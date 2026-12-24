@@ -1,23 +1,38 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! `GET /api/shell/badges`: coalesced, non-blocking count summary for the
-//! persistent navigation chrome (`home`, `curation`, and `import`).
+//! `GET /api/shell/badges`: count summary for the persistent navigation chrome
+//! (`home`, `curation`, and `import`), counted once for every page.
+//!
+//! A request says how old a count it accepts with `Cache-Control: max-age`, at
+//! most a minute, and `Age` tells how old the one it got is. One that says
+//! nothing gets a count that began after it asked. No request gets one that
+//! began before the last change was over ([`crate::last_change`]), so a problem
+//! the owner has just resolved doesn't come back with the next page.
 
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::extract::Extension;
+use axum::http::{HeaderMap, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
 use solstone_core_backup_web::BackupWebDeps;
-use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
+use solstone_core_convey_http::owner_read::{OwnerReadRole, join_failed, spawn_blocking_work};
 use solstone_core_import_web::ImportRouteSlot;
+use solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation;
 
 use crate::JournalRoot;
+use crate::kept_answer::{KeptAnswers, Worked};
+
+/// The oldest count any request can accept. Much of what is counted comes to
+/// pass with time, and says nothing when it does.
+const OLDEST_COUNT: Duration = Duration::from_secs(60);
+/// How many languages' counts are kept.
+const KEPT_COUNTS: usize = 4;
 
 // One slot per router. A restore at the same path starts with a new verdict.
 #[derive(Default)]
@@ -142,58 +157,113 @@ pub(crate) fn routes_with_speech(
     speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
 ) -> Router {
+    let counter = Arc::new(Counter {
+        backup_deps,
+        import_route,
+        search,
+        speech_catalog,
+        speech_readiness,
+        kept: KeptAnswers::new(OwnerReadRole::ShellBadges, KEPT_COUNTS),
+    });
     Router::new().route(
         "/api/shell/badges",
         get(
             move |locale: Option<
                 Extension<solstone_core_convey_http::coalesce::ResponseLocale>,
             >,
-                  journal: Extension<Arc<JournalRoot>>,
-                  fixed_clock: Option<Extension<crate::FixedClock>>| {
-                get_badges(
-                    locale,
-                    journal,
-                    fixed_clock.and_then(|Extension(clock)| clock.0),
-                    backup_deps.clone(),
-                    import_route.clone(),
-                    Arc::clone(&search),
-                    speech_catalog.clone(),
-                    Arc::clone(&speech_readiness),
-                )
+                  Extension(journal): Extension<Arc<JournalRoot>>,
+                  fixed_clock: Option<Extension<crate::FixedClock>>,
+                  changes: Option<Extension<crate::last_change::LastChange>>,
+                  headers: HeaderMap| {
+                let asked = Instant::now();
+                let oldest = asked.checked_sub(accepted_age(&headers)).unwrap_or(asked);
+                let changed = changes.and_then(|Extension(changes)| changes.over());
+                let since = changed.map_or(oldest, |changed| changed.max(oldest));
+                let locale = crate::window_catalog::response_locale(locale);
+                let fixed_now = fixed_clock.and_then(|Extension(clock)| clock.0);
+                Arc::clone(&counter).answer(journal, locale, fixed_now, since)
             },
-        )
-        .layer(solstone_core_convey_http::coalesce::layer()),
+        ),
     )
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn get_badges(
-    locale: Option<Extension<solstone_core_convey_http::coalesce::ResponseLocale>>,
-    Extension(journal): Extension<Arc<JournalRoot>>,
-    fixed_now: Option<jiff::Timestamp>,
+/// How old a count a request accepts.
+fn accepted_age(headers: &HeaderMap) -> Duration {
+    headers
+        .get(header::CACHE_CONTROL)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| {
+            value
+                .split(',')
+                .find_map(|part| part.trim().strip_prefix("max-age=")?.parse().ok())
+        })
+        .map_or(Duration::ZERO, Duration::from_secs)
+        .min(OLDEST_COUNT)
+}
+
+/// What the counts are kept by: the language, and a test's fixed clock.
+type Question = (&'static str, Option<jiff::Timestamp>);
+
+struct Counter {
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
     search: solstone_core_home_web::SearchProblemReader,
     speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
-) -> Response {
-    let locale = crate::window_catalog::response_locale(locale);
-    spawn_blocking_response(OwnerReadRole::ShellBadges, move || {
+    kept: Arc<KeptAnswers<Question, Value>>,
+}
+
+impl Counter {
+    async fn answer(
+        self: Arc<Self>,
+        journal: Arc<JournalRoot>,
+        locale: &'static str,
+        fixed_now: Option<jiff::Timestamp>,
+        since: Instant,
+    ) -> Response {
+        let root = Arc::clone(&journal);
+        let generation = spawn_blocking_work(OwnerReadRole::ShellBadges, move || {
+            whole_journal_restore_generation(&root.0)
+        });
+        let Ok(generation) = generation.await else {
+            return join_failed();
+        };
+        let counter = Arc::clone(&self);
+        let count = move || {
+            Some(Worked {
+                value: counter.count(&journal.0, locale, fixed_now),
+                keep: true,
+            })
+        };
+        let answer = (self.kept)
+            .since(&(locale, fixed_now), generation, since, Instant::now, count)
+            .await;
+        let Some(answer) = answer else {
+            return join_failed();
+        };
+        let age = answer.began.elapsed().as_secs().to_string();
+        ([(header::AGE, age)], Json(&answer.value)).into_response()
+    }
+
+    fn count(
+        &self,
+        root: &Path,
+        locale: &'static str,
+        fixed_now: Option<jiff::Timestamp>,
+    ) -> Value {
         let now = fixed_now.unwrap_or_else(jiff::Timestamp::now);
-        let failing = search(now, locale).is_some();
-        Json(badges_payload_at_with_speech(
-            &journal.0,
-            &backup_deps,
-            import_route.as_deref(),
+        let failing = (self.search)(now, locale).is_some();
+        badges_payload_at_with_speech(
+            root,
+            &self.backup_deps,
+            self.import_route.as_deref(),
             locale,
             failing,
             now,
-            &speech_catalog,
-            speech_readiness.as_ref(),
-        ))
-        .into_response()
-    })
-    .await
+            &self.speech_catalog,
+            self.speech_readiness.as_ref(),
+        )
+    }
 }
 
 pub(crate) fn apply_security_to_home_badge(
@@ -404,6 +474,8 @@ fn tiles_waiting_count(root: &Path) -> usize {
 #[cfg(all(test, feature = "host"))]
 mod tests {
     use std::fs;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex, mpsc};
 
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
@@ -427,7 +499,6 @@ mod tests {
     #[tokio::test]
     async fn search_badge_keeps_the_last_completed_verdict_until_one_refresh_finishes() {
         use super::{Duration, Instant, SearchBadge};
-        use std::sync::{Arc, Mutex, mpsc};
 
         let cache = Arc::new(Mutex::new(SearchBadge::default()));
         let mut now = Instant::now();
@@ -595,6 +666,278 @@ mod tests {
         assert_eq!(reviews.len(), 1);
         assert_eq!(reviews[0]["id"], staged_id);
         assert_eq!(reviews[0]["swept_after_hour"], true);
+    }
+
+    /// What the next count does before it reads anything.
+    enum Next {
+        Count,
+        WaitFor(mpsc::Receiver<()>),
+        Fail,
+    }
+
+    /// The route, and a tally of the counts made.
+    struct Counted {
+        dir: tempfile::TempDir,
+        app: axum::Router,
+        counts: Arc<AtomicUsize>,
+        next: Arc<Mutex<Next>>,
+    }
+
+    impl Counted {
+        fn new() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path().to_path_buf();
+            let counts = Arc::<AtomicUsize>::default();
+            let next = Arc::new(Mutex::new(Next::Count));
+            let (tally, taken) = (Arc::clone(&counts), Arc::clone(&next));
+            let search = Arc::new(move |_, _| {
+                tally.fetch_add(1, Ordering::SeqCst);
+                let next = std::mem::replace(&mut *taken.lock().unwrap(), Next::Count);
+                match next {
+                    Next::Count => {}
+                    Next::WaitFor(gate) => gate.recv().unwrap(),
+                    Next::Fail => panic!("on purpose"),
+                }
+                None
+            });
+            let deps = solstone_core_backup_web::BackupWebDeps::new(root.clone());
+            let app = super::routes(deps, None, search)
+                .route("/change", axum::routing::post(|| async {}))
+                .layer(super::Extension(Arc::new(crate::JournalRoot(root))));
+            Self {
+                dir,
+                app,
+                counts,
+                next,
+            }
+        }
+
+        fn next_count(&self, next: Next) {
+            *self.next.lock().unwrap() = next;
+        }
+
+        fn counts(&self) -> usize {
+            self.counts.load(Ordering::SeqCst)
+        }
+
+        /// Asks with a language and what the page says of the count's age.
+        async fn ask_in(&self, locale: &'static str, accepts: Option<&str>) -> StatusCode {
+            let mut request = Request::get("/api/shell/badges");
+            if let Some(accepts) = accepts {
+                request = request.header("cache-control", accepts);
+            }
+            let locale = solstone_core_convey_http::coalesce::ResponseLocale(locale);
+            let request = request.extension(locale).body(Body::empty()).unwrap();
+            let response = self.app.clone().oneshot(request).await.unwrap();
+            if response.status() == StatusCode::OK {
+                assert!(response.headers().contains_key("age"));
+            }
+            response.status()
+        }
+
+        async fn ask(&self, accepts: &str) -> StatusCode {
+            self.ask_in("en-US", Some(accepts)).await
+        }
+    }
+
+    #[tokio::test]
+    async fn one_count_does_for_every_page_that_accepts_it() {
+        let journal = Counted::new();
+        for _ in 0..3 {
+            assert_eq!(journal.ask("max-age=59").await, StatusCode::OK);
+        }
+        assert_eq!(journal.counts(), 1);
+        // One that began before what the page heard of doesn't do, nor does any
+        // for a reader that doesn't say.
+        journal.ask("max-age=0").await;
+        assert_eq!(journal.counts(), 2);
+        journal.ask_in("en-US", None).await;
+        assert_eq!(journal.counts(), 3);
+        // Each language has its own words, so its own count.
+        journal.ask_in("de-DE", Some("max-age=59")).await;
+        assert_eq!(journal.counts(), 4);
+        journal.ask("max-age=59").await;
+        assert_eq!(journal.counts(), 4);
+    }
+
+    #[tokio::test]
+    async fn pages_asking_at_once_share_one_count() {
+        let journal = Counted::new();
+        let (release, gate) = mpsc::channel();
+        journal.next_count(Next::WaitFor(gate));
+        let asks = futures_util::future::join_all((0..4).map(|_| journal.ask("max-age=59")));
+        let released = async {
+            while journal.counts() == 0 {
+                tokio::task::yield_now().await;
+            }
+            release.send(()).unwrap();
+        };
+        let (answers, ()) = tokio::join!(asks, released);
+        assert_eq!(answers, [StatusCode::OK; 4]);
+        assert_eq!(journal.counts(), 1);
+    }
+
+    /// The local port and the paired door as they are served: one set of
+    /// routes, and what each door puts around it.
+    fn doors(routes: axum::Router, root: &std::path::Path) -> [(axum::Router, AccessBasis); 2] {
+        use solstone_core_convey_http::identity::{Carrier, LinkedDeviceCid};
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::create_dir_all(root.join("link")).unwrap();
+        let setup = r#"{"setup":{"completed_at":1}}"#;
+        fs::write(root.join("config/journal.json"), setup).unwrap();
+        let cid = format!("sha256:{}", "01".repeat(32));
+        let mut ledger = AuthorizationLedger::new(root);
+        let paired_at = "2026-09-16T00:00:00Z";
+        ledger
+            .add(ClientEntry::new(
+                &cid,
+                "phone",
+                paired_at,
+                "fixture",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        let (_, authorization) = tokio::sync::watch::channel(ledger.read_state().into());
+        let phone = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
+            leaf_spki: vec![],
+        };
+        let routes = crate::session_gate::apply_layer(routes, root.to_path_buf());
+        let door = crate::authorization_gate::authorized_router_with_router(
+            routes.clone(),
+            root.to_path_buf(),
+            authorization,
+        );
+        [
+            (crate::change_once::apply(routes), AccessBasis::Localhost),
+            (door.into_inner(), phone),
+        ]
+    }
+
+    async fn ask_at((app, who): &(axum::Router, AccessBasis)) {
+        let request = Request::get("/api/shell/badges")
+            .header("cache-control", "max-age=59")
+            .extension(who.clone())
+            .body(Body::empty())
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    async fn post(
+        (app, who): &(axum::Router, AccessBasis),
+        path: &str,
+        name: Option<&str>,
+    ) -> StatusCode {
+        let mut request = Request::post(path).extension(who.clone());
+        if let Some(name) = name {
+            request = request.header("x-solstone-change", name);
+        }
+        let request = request.body(Body::empty()).unwrap();
+        app.clone().oneshot(request).await.unwrap().status()
+    }
+
+    #[tokio::test]
+    async fn a_change_through_either_door_drops_the_kept_count_at_both() {
+        let journal = Counted::new();
+        let doors = doors(journal.app.clone(), journal.dir.path());
+        ask_at(&doors[0]).await;
+        assert_eq!(journal.counts(), 1);
+        let name = "00112233445566778899aabbccddeeff";
+        // Some apps don't name their changes.
+        for name in [Some(name), None] {
+            for changed in &doors {
+                let before = journal.counts();
+                let answer = post(changed, "/change", name).await;
+                assert_eq!(answer, StatusCode::OK);
+                for asked in doors.iter().chain(&doors) {
+                    ask_at(asked).await;
+                }
+                assert_eq!(journal.counts(), before + 1, "{name:?} {:?}", changed.1);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_change_drops_the_kept_count_when_it_is_over_not_when_its_connection_goes() {
+        let journal = Counted::new();
+        let (started, has_started) = tokio::sync::oneshot::channel();
+        let (finish, may_finish) = tokio::sync::oneshot::channel();
+        let (ended, has_ended) = tokio::sync::oneshot::channel();
+        let ends = Arc::new(Mutex::new(Some((started, may_finish, ended))));
+        let slow = move || {
+            let (started, may_finish, ended) = ends.lock().unwrap().take().unwrap();
+            async move {
+                started.send(()).unwrap();
+                may_finish.await.unwrap();
+                ended.send(()).unwrap();
+            }
+        };
+        let routes = (journal.app.clone()).route("/slow", axum::routing::post(slow));
+        let doors = doors(routes, journal.dir.path());
+        tokio::select! {
+            _ = post(&doors[1], "/slow", None) => panic!("answered before it was over"),
+            begun = has_started => begun.unwrap(),
+        }
+        // Its connection is gone now. This count begins before the change lands.
+        ask_at(&doors[0]).await;
+        ask_at(&doors[0]).await;
+        assert_eq!(journal.counts(), 1);
+        finish.send(()).unwrap();
+        has_ended.await.unwrap();
+        ask_at(&doors[0]).await;
+        ask_at(&doors[0]).await;
+        assert_eq!(journal.counts(), 2);
+    }
+
+    #[tokio::test]
+    async fn a_failed_count_is_said_to_have_failed() {
+        let journal = Counted::new();
+        journal.next_count(Next::Fail);
+        let failed = StatusCode::INTERNAL_SERVER_ERROR;
+        assert_eq!(journal.ask("max-age=59").await, failed);
+        assert_eq!(journal.ask("max-age=59").await, StatusCode::OK);
+        journal.next_count(Next::Fail);
+        assert_eq!(journal.ask("max-age=0").await, failed);
+        assert_eq!(journal.counts(), 3);
+    }
+
+    #[tokio::test]
+    async fn a_whole_journal_restore_drops_the_kept_count() {
+        use solstone_core_journal_io::whole_journal_restore::{
+            WholeJournalRestoreSource, publish_whole_journal_restore,
+        };
+        let journal = Counted::new();
+        journal.ask("max-age=59").await;
+        let source = WholeJournalRestoreSource::Byo {
+            repository: "test".to_owned(),
+            backend: "local".to_owned(),
+        };
+        let snapshot = "a".repeat(64);
+        publish_whole_journal_restore(journal.dir.path(), &source, &snapshot, "all").unwrap();
+        journal.ask("max-age=59").await;
+        assert_eq!(journal.counts(), 2);
+    }
+
+    #[test]
+    fn a_request_says_how_old_a_count_it_accepts_and_never_over_a_minute() {
+        for (header, seconds) in [
+            (None, 0),
+            (Some("no-cache"), 0),
+            (Some("max-age=soon"), 0),
+            (Some("max-age=0"), 0),
+            (Some("no-transform, max-age=12"), 12),
+            (Some("max-age=86400"), 60),
+        ] {
+            let mut headers = super::HeaderMap::new();
+            if let Some(header) = header {
+                headers.insert(super::header::CACHE_CONTROL, header.parse().unwrap());
+            }
+            let accepted = super::accepted_age(&headers);
+            assert_eq!(accepted.as_secs(), seconds, "{header:?}");
+        }
     }
 
     #[test]

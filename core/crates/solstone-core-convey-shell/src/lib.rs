@@ -163,6 +163,8 @@ pub use export::prepared_export_path;
 pub use tiles_routes::register_tile_reader;
 mod form_body_guard;
 mod items;
+mod kept_answer;
+mod last_change;
 #[cfg(feature = "host")]
 mod link_health_cache;
 #[cfg(feature = "host")]

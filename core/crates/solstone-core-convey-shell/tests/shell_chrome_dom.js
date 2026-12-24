@@ -551,6 +551,7 @@ function createHarness(options = {}) {
     MutationObserver: MutationObserverShim,
     setTimeout: setTimeoutFn,
     clearTimeout: clearTimeoutFn,
+    clearInterval() {},
     navigator,
     location,
     top: null,
@@ -3613,8 +3614,9 @@ asyncCase('status_pane keeps /api/shell/badges single-flight and coalesces SSE b
   assert.strictEqual(badgeFetches, 1, 'initial fetch started');
 
   // Overlapping explicit refreshes and SSE bursts do not start a second concurrent request.
-  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
-  sseInstance.onmessage({ data: JSON.stringify({ tract: 'change' }) });
+  const telling = JSON.stringify({ tract: 'importer', event: 'completed' });
+  sseInstance.onmessage({ data: telling });
+  sseInstance.onmessage({ data: telling });
   harness.window.dispatchEvent(new harness.window.CustomEvent('sol:refresh-shell-badges'));
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.strictEqual(badgeFetches, 1, 'overlapping calls wait for in-flight request');
@@ -3626,10 +3628,169 @@ asyncCase('status_pane keeps /api/shell/badges single-flight and coalesces SSE b
 
   // Immediately after completion, SSE bursts respect the 6s cooldown rather than firing at 1.5s.
   scheduledTimers.length = 0;
-  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
-  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
+  sseInstance.onmessage({ data: telling });
+  sseInstance.onmessage({ data: telling });
   assert.strictEqual(scheduledTimers.length, 1, 'burst schedules one timer');
   assert.ok(scheduledTimers[0].ms >= 5000, 'SSE refresh respects cooldown after completion');
+});
+
+// The status pane on a clock of its own. `asks` is what each badge request says
+// of the count's age, and `answer` is how the journal answers the next ones.
+async function badgePage() {
+  const harness = createHarness({
+    fetchResponses: {
+      '/api/system/status': {
+        status: 200,
+        body: JSON.stringify({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+      },
+    },
+  });
+  const { window, context } = harness;
+  const page = { ...harness, asks: [], timers: [], rests: [], now: 1_700_000_000_000 };
+  page.answer = () => ({ ok: true, status: 200, age: 0 });
+  page.pass = async (ms) => {
+    page.now += ms;
+    const due = page.timers.filter((timer) => timer.at <= page.now);
+    page.timers = page.timers.filter((timer) => timer.at > page.now);
+    due.forEach((timer) => timer.fn());
+    await settle();
+  };
+  page.emit = (tract, message) => page.listeners[tract]?.({ tract, ...message });
+  page.listeners = {};
+  context.Date = class extends Date { static now() { return page.now; } };
+  window.setTimeout = context.setTimeout = (fn, ms) => {
+    const id = page.timers.length ? page.timers.at(-1).id + 1 : 1;
+    page.timers.push({ id, fn, ms, at: page.now + ms });
+    return id;
+  };
+  window.clearTimeout = context.clearTimeout = (id) => { page.timers = page.timers.filter((timer) => timer.id !== id); };
+  // Only the badges' own interval: the status read keeps its minute.
+  window.setInterval = (fn, ms) => { page.rests.push({ fn, ms }); return page.rests.length; };
+  window.clearInterval = (id) => { page.rests[id - 1].stopped = true; };
+  window.appEvents = {
+    statusLabel: 'connected',
+    statusLabelMessage: '',
+    setCaptureStatus() {},
+    onConnectionState() {},
+    listen(tract, fn) { page.listeners[tract] = fn; },
+  };
+  const baseFetch = window.fetch;
+  window.fetch = context.fetch = async (url, options) => {
+    if (String(url) !== '/api/shell/badges') return baseFetch(url, options);
+    page.asks.push(options.headers['Cache-Control']);
+    const { age, ...response } = page.answer();
+    const counted = { home: { issues: 0, severity: null }, curation: 0, import: 0 };
+    return { ...response, headers: new Headers({ age: String(age) }), json: async () => counted };
+  };
+  window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), context, { filename: 'status_pane.js' });
+  page.resting = () => page.rests.filter((rest) => !rest.stopped).slice(1).map((rest) => rest.ms);
+  await page.pass(100);
+  // Past the pause that follows a count.
+  await page.pass(10000);
+  assert.strictEqual(page.asks.length, 1, 'counted once at first');
+  return page;
+}
+
+asyncCase('only what can change a count has the page ask for it again', async () => {
+  const page = await badgePage();
+  const routine = [
+    ['observe', { event: 'status' }],
+    ['observe', { event: 'observing' }],
+    ['observe', { event: 'observed' }],
+    ['cortex', { event: 'status' }],
+    ['cortex', { event: 'finish' }],
+    ['supervisor', { event: 'status' }],
+    ['supervisor', { event: 'queue' }],
+    ['supervisor', { event: 'started', service: 'importer' }],
+    ['supervisor', { event: 'stopped', service: 'segment' }],
+    ['supervisor', { event: 'stopped' }],
+    ['importer', { event: 'status' }],
+    ['importer', { event: 'file_imported' }],
+    ['change', { event: 'changed', kind: 'day', key: '20261101' }],
+    ['change', { event: 'changed', kind: 'system', key: 'calendar' }],
+  ];
+  for (const [tract, message] of routine) page.emit(tract, message);
+  await page.pass(10000);
+  assert.strictEqual(page.asks.length, 1);
+
+  const telling = [
+    ['change', { event: 'changed', kind: 'system', key: 'search-health' }],
+    ['importer', { event: 'started' }],
+    ['importer', { event: 'completed' }],
+    ['importer', { event: 'error' }],
+    ['supervisor', { event: 'stopped', service: 'importer' }],
+    ['supervisor', { event: 'stopped', service: 'brain' }],
+    ['supervisor', { event: 'stopped', service: 'maintenance:backup:run' }],
+    ['owner_notice', { event: 'raise', key: 'backup', title: 'an invented problem' }],
+    ['owner_notice', { event: 'clear', key: 'backup' }],
+  ];
+  for (const [tract, message] of telling) {
+    const before = page.asks.length;
+    page.emit(tract, message);
+    page.emit(tract, message);
+    await page.pass(1500);
+    assert.strictEqual(page.asks.length, before + 1, `${tract} ${JSON.stringify(message)}`);
+    // A count from before the event doesn't do.
+    assert.strictEqual(page.asks.at(-1), 'max-age=1');
+    await page.pass(10000);
+  }
+});
+
+asyncCase('a notice that is only sent again asks for no recount', async () => {
+  const page = await badgePage();
+  const notice = { event: 'raise', key: 'backup', title: 'an invented problem' };
+  page.emit('owner_notice', notice);
+  await page.pass(10000);
+  page.emit('owner_notice', notice);
+  await page.pass(10000);
+  assert.strictEqual(page.asks.length, 2);
+  page.emit('owner_notice', { ...notice, title: 'another invented problem' });
+  await page.pass(10000);
+  assert.strictEqual(page.asks.length, 3);
+});
+
+asyncCase('what the owner does is counted at once, and a save soon after', async () => {
+  const page = await badgePage();
+  const tell = (type) => page.window.dispatchEvent(new page.window.CustomEvent(type));
+  tell('sol:refresh-shell-badges');
+  await settle();
+  assert.deepStrictEqual(page.asks, ['max-age=59', 'max-age=0']);
+  await page.pass(10000);
+  // An event has set a later time already.
+  page.emit('importer', { event: 'completed' });
+  tell('sol:change-answered');
+  await page.pass(250);
+  assert.strictEqual(page.asks.length, 3);
+  // Many saves in a row are counted together.
+  for (let at = 0; at < 10; at += 1) {
+    tell('sol:change-answered');
+    await page.pass(300);
+  }
+  assert.strictEqual(page.asks.length, 3);
+  await page.pass(3000);
+  assert.strictEqual(page.asks.length, 4);
+});
+
+asyncCase('a page asks again when its count is a minute old, and sooner after a failed one', async () => {
+  const page = await badgePage();
+  assert.deepStrictEqual(page.resting(), [60000]);
+  const askAgain = async (answer) => {
+    page.answer = () => answer;
+    page.rests.filter((rest) => !rest.stopped).at(-1).fn();
+    await settle();
+  };
+  // Another page had it made 20 seconds ago.
+  await askAgain({ ok: true, status: 200, age: 20 });
+  assert.strictEqual(page.asks.at(-1), 'max-age=59');
+  assert.deepStrictEqual(page.resting(), [40000]);
+  await askAgain({ ok: false, status: 500, age: 0 });
+  assert.deepStrictEqual(page.resting(), [15000]);
+  assert.strictEqual(page.chrome.getBadge('home')?.marker, '!');
+  await askAgain({ ok: true, status: 200, age: 0 });
+  assert.deepStrictEqual(page.resting(), [60000]);
+  assert.strictEqual(page.chrome.getBadge('home'), null);
 });
 
 asyncCase('home rail badge ignores SSE-only disconnect and quietNotifs, while keeping real health uncertainty', async () => {

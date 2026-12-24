@@ -67,6 +67,46 @@ window.whenShellReady(() => {
   let lastBadgesCompletedAt = 0;
   const BADGES_SSE_DEBOUNCE_MS = 1500;
   const BADGES_SSE_COOLDOWN_MS = 6000;
+  const BADGES_SAVE_DELAY_MS = 250;
+  const BADGES_REST_MS = 60000;
+  const BADGES_RETRY_MS = 15000;
+  // When something last happened that can change a count. The journal keeps its
+  // last count for every page, and one that began after this is as good as new.
+  let badgesReasonAt = 0;
+  let badgesRefreshAt = 0;
+  let stopBadgesRest = null;
+
+  // It waits while the page is hidden and runs again on return.
+  const every = window.AppServices?.visibleInterval
+    ? (fn, ms) => window.AppServices.visibleInterval(fn, ms)
+    : (fn, ms) => {
+      const id = window.setInterval(fn, ms);
+      return () => window.clearInterval(id);
+    };
+
+  // Work that ends while the journal takes things in, over and over, says
+  // nothing here: what it leaves behind is counted within the minute.
+  const lastOwnerNotice = new Map();
+  const CHANGES_A_COUNT = {
+    change: (message) => message.kind === 'system' && message.key === 'search-health',
+    importer: (message) => ['started', 'completed', 'error'].includes(message.event),
+    supervisor: (message) => message.event === 'stopped'
+      && /^(importer|brain|maintenance:backup)\b/.test(message.service || ''),
+    // A notice is sent again for as long as it stands.
+    owner_notice(message) {
+      const said = JSON.stringify([message.event, message.title, message.message]);
+      if (lastOwnerNotice.get(message.key) === said) return false;
+      lastOwnerNotice.set(message.key, said);
+      return true;
+    }
+  };
+
+  // Asks again when the count just shown is a minute old, so that every page
+  // asks at the same moment and one count does for them all.
+  function restBadges(ms) {
+    stopBadgesRest?.();
+    stopBadgesRest = every(() => fetchShellBadges(), ms);
+  }
 
   function syncHomeBadge() {
     if (!window.solShellChrome?.setBadge) return;
@@ -98,10 +138,12 @@ window.whenShellReady(() => {
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('sol:home-badge-delta', syncHomeBadge);
     window.addEventListener('sol:refresh-shell-badges', () => fetchShellBadges({ immediate: true }));
+    window.addEventListener('sol:change-answered', () => recountBadges(BADGES_SAVE_DELAY_MS));
   }
 
   function fetchShellBadges(options) {
     const immediate = Boolean(options && options.immediate === true);
+    if (immediate) badgesReasonAt = Date.now();
     if (badgesInFlight) {
       if (immediate) badgesPendingImmediate = true;
       else badgesPendingScheduled = true;
@@ -112,11 +154,18 @@ window.whenShellReady(() => {
       badgesRefreshTimer = null;
     }
     badgesInFlight = true;
-    const reqOpts = window.solWindowRequest
-      ? window.solWindowRequest('/api/shell/badges', { credentials: 'same-origin', cache: 'no-store' })
-      : { credentials: 'same-origin', cache: 'no-store' };
-    fetch('/api/shell/badges', reqOpts)
-      .then(r => r.ok ? r.json() : null)
+    const accepted = Math.min(BADGES_REST_MS - 1000, Math.max(0, Date.now() - badgesReasonAt));
+    const asked = {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'max-age=' + Math.floor(accepted / 1000) }
+    };
+    let age = 0;
+    fetch('/api/shell/badges', window.solWindowRequest?.('/api/shell/badges', asked) || asked)
+      .then(r => {
+        age = Number(r.headers?.get?.('age')) || 0;
+        return r.ok ? r.json() : null;
+      })
       .catch(() => null)
       .then(data => {
         if (data && typeof data === 'object') {
@@ -147,6 +196,7 @@ window.whenShellReady(() => {
       .then(() => {
         badgesInFlight = false;
         lastBadgesCompletedAt = Date.now();
+        restBadges(badgesFetchFailed ? BADGES_RETRY_MS : Math.max(1000, BADGES_REST_MS - age * 1000));
         if (badgesPendingImmediate) {
           badgesPendingImmediate = false;
           badgesPendingScheduled = false;
@@ -158,14 +208,23 @@ window.whenShellReady(() => {
       });
   }
 
-  function scheduleBadgesRefresh() {
-    if (badgesRefreshTimer !== null) return;
+  function recountBadges(debounce) {
+    badgesReasonAt = Date.now();
+    scheduleBadgesRefresh(debounce);
+  }
+
+  function scheduleBadgesRefresh(debounce = BADGES_SSE_DEBOUNCE_MS) {
     if (badgesInFlight) {
       badgesPendingScheduled = true;
       return;
     }
     const elapsed = lastBadgesCompletedAt ? Math.max(0, Date.now() - lastBadgesCompletedAt) : BADGES_SSE_COOLDOWN_MS;
-    const delay = Math.max(BADGES_SSE_DEBOUNCE_MS, BADGES_SSE_COOLDOWN_MS - elapsed);
+    const delay = Math.max(debounce, BADGES_SSE_COOLDOWN_MS - elapsed);
+    if (badgesRefreshTimer !== null) {
+      if (badgesRefreshAt <= Date.now() + delay) return;
+      window.clearTimeout(badgesRefreshTimer);
+    }
+    badgesRefreshAt = Date.now() + delay;
     badgesRefreshTimer = window.setTimeout(() => {
       badgesRefreshTimer = null;
       fetchShellBadges();
@@ -1107,15 +1166,14 @@ window.whenShellReady(() => {
     window.setTimeout(() => fetchShellBadges(), 0);
   }
   // The capture rollup, the quiet-device count and the version come from this
-  // read only. It waits while the page is hidden and reads again on return.
-  const every = window.AppServices?.visibleInterval
-    ? (fn, ms) => window.AppServices.visibleInterval(fn, ms)
-    : (fn, ms) => window.setInterval(fn, ms);
+  // read only.
   every(fetchSystemStatus, 60000);
-  every(() => fetchShellBadges(), 60000);
+  restBadges(BADGES_REST_MS);
   if (window.appEvents?.listen) {
-    for (const tract of ['change', 'importer', 'supervisor', 'owner_notice', 'observe', 'cortex']) {
-      window.appEvents.listen(tract, scheduleBadgesRefresh);
+    for (const [tract, changesACount] of Object.entries(CHANGES_A_COUNT)) {
+      window.appEvents.listen(tract, (message) => {
+        if (changesACount(message)) recountBadges();
+      });
     }
     window.appEvents.listen('notifications', () => {
       if (statusPaneOpen) fetchNoticeDoorCount();

@@ -827,6 +827,31 @@ asyncCase('saveControl: a control keeps what the owner chose when nobody can say
   }
 });
 
+asyncCase('a change is told of once it is answered, refused or lost, and a read never is', async () => {
+  const page = makePage({ scripts: ['api.js'] });
+  const { window } = page;
+  let told = 0;
+  window.addEventListener('sol:change-answered', () => { told += 1; });
+  const send = (url, options) => { window.fetch(url, options).catch(() => {}); };
+  send('/app/x/api/list');
+  send('https://elsewhere.test/hook', { method: 'POST' });
+  for (let at = 0; at < 3; at += 1) send('/app/x/api/add', { method: 'POST' });
+  window.apiJson('/app/x/api/add', { method: 'PUT', body: '{}' }).catch(() => {});
+  await flush();
+  assert.strictEqual(told, 0, 'not before the journal has answered');
+  const [list, elsewhere, saved, refused, lost, put] = page.server.calls;
+  list.respond(200, '{}', JSON_TYPE);
+  elsewhere.respond(200, '{}', JSON_TYPE);
+  await flush();
+  assert.strictEqual(told, 0);
+  saved.respond(200, '{}', JSON_TYPE);
+  refused.respond(409, '{}', JSON_TYPE);
+  lost.failTransport();
+  put.respond(200, '{}', JSON_TYPE);
+  await flush();
+  assert.strictEqual(told, 4);
+});
+
 asyncCase('names: "already taken" is a lost reply, never a refusal, also where the view lists its status', async () => {
   for (const status of [500, 409]) {
     const page = makePage({ scripts: ['api.js'] });

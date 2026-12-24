@@ -32,9 +32,17 @@ view except more. Pins (`convey.pinned_views`, defaulting to `memories`,
 (`convey.pin_offers_seen`) live in `config/journal.json` and are inserted on
 each `/api/shell` request the same way `clock` is. `PUT /api/shell/pins`
 returns `{"pinned":[...]}`, `PUT /api/shell/pin-offers` returns
-`{"pin_offers_seen":[...]}`, and `GET /api/shell/badges` returns coalesced
-counts for `home`, `curation`, and `import`. Facet selection belongs to the
-workspace that owns it.
+`{"pin_offers_seen":[...]}`, and `GET /api/shell/badges` returns counts for
+`home`, `curation`, and `import`. Facet selection belongs to the workspace that
+owns it.
+
+The badge count is kept in memory for every open page. A request takes one up to
+a minute old with `Cache-Control: max-age=<seconds>`, and without it gets a new
+one. Any request that changes something drops the kept count when it is over,
+whether it came by the local port, the socket or a paired device. What the
+command line or the journal's own work changes doesn't. A page asks again when
+its count is a minute old, and sooner only for the events listed in
+`static/status_pane.js`: add one there when it can change a count.
 
 ### HTTP API conventions
 

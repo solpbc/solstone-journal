@@ -57,7 +57,7 @@ pub(crate) fn apply_layer_with_owner(
     include_agents: bool,
     target_use: TargetUseOwner,
 ) -> axum::Router {
-    router.route_layer(middleware::from_fn_with_state(
+    crate::last_change::apply(router).route_layer(middleware::from_fn_with_state(
         SessionGateState {
             target_use,
             journal_root,

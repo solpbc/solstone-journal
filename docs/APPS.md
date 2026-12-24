@@ -40,8 +40,9 @@ The desktop side rail groups `home` (displayed as `today`; `/app/today` and `/ap
 journal`, pinned `shape` views and `more` under `shaping`, and pinned `runs`
 views plus the fixed management rail (`sources`, `import`, `agents` when agent
 routes are mounted, `network`, `settings`, ordered by `rail_rank`) under
-`running`. `GET /api/shell/badges` serves coalesced count badges for `home`,
-`curation`, and `import`. `/app/more/` lists every served view except more:
+`running`. `GET /api/shell/badges` serves count badges for `home`,
+`curation`, and `import`, counted once for every open page.
+`/app/more/` lists every served view except more:
 what it shows, where its contents come from, and, for some views, a state line
 read from that view's own endpoint, and a pin control for each pinnable view.
 

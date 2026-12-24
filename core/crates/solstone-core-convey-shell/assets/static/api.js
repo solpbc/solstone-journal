@@ -940,12 +940,20 @@
     const headers = new Headers(init?.headers || (isRequest(input) ? input.headers : undefined));
     const name = window.crypto.getRandomValues(new Uint8Array(16));
     headers.set(CHANGE_HEADER, Array.from(name, (byte) => byte.toString(16).padStart(2, '0')).join(''));
-    return send(input, { ...init, headers }).then((response) => {
+    const answered = send(input, { ...init, headers }).then((response) => {
       // The answer to the change itself went with the cut connection, so this is
       // a lost reply. It says nothing of how the change ended.
       if (CHANGE_TAKEN.test(response.headers.get('content-type') || '')) throw new TypeError('The reply was lost');
       return response;
     });
+    // A lost reply or a refusal may have changed something too.
+    answered.then(tellOfChange, tellOfChange);
+    return answered;
+  }
+
+  function tellOfChange() {
+    if (typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
+    window.dispatchEvent(new CustomEvent('sol:change-answered'));
   }
 
   function isOwnUrl(value) {

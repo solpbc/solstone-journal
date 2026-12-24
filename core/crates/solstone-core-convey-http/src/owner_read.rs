@@ -377,16 +377,24 @@ impl OwnerReadRole {
     }
 }
 
+/// Run `f` on the blocking pool as `role`'s work. It runs to its end whether or
+/// not anyone waits for it.
+pub fn spawn_blocking_work<T, F>(role: OwnerReadRole, f: F) -> tokio::task::JoinHandle<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    tokio::task::spawn_blocking(move || {
+        enter_expensive_work(role);
+        f()
+    })
+}
+
 pub async fn spawn_blocking_response<F>(role: OwnerReadRole, f: F) -> Response
 where
     F: FnOnce() -> Response + Send + 'static,
 {
-    match tokio::task::spawn_blocking(move || {
-        enter_expensive_work(role);
-        f()
-    })
-    .await
-    {
+    match spawn_blocking_work(role, f).await {
         Ok(response) => response,
         Err(_) => join_failed(),
     }
