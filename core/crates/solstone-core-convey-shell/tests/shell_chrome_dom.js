@@ -3890,6 +3890,51 @@ asyncCase('a page whose stylesheet never comes shows nothing, so it loads again 
   assert.strictEqual(away.reloads(), 1);
 });
 
+asyncCase('an answer that comes after the code did never loads the page again', async () => {
+  const held = () => { let give; const answer = new Promise((resolve) => { give = resolve; }); return [answer, give]; };
+  const starts = (h) => { h.window.solDashboardLock = {}; h.touch('input'); };
+  for (const [name, options, ask, start] of [
+    ['the offered button', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); },
+      (h) => { starts(h); h.main.replaceChildren(); }],
+    ['the offered button, still there', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); }, starts],
+    ['the offered button, gone without the code', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); },
+      (h) => h.main.replaceChildren()],
+    ['the PIN\'s button', { styled: true, covered: true },
+      async (h) => { await h.wait(); await h.press(h.document.getElementById('dashboard-lock-retry')); }, starts],
+    ['a missing stylesheet', { styled: false }, (h) => h.wait(), starts],
+    ['a file that failed', {}, (h) => h.fail(SHELL_SCRIPT), starts],
+  ]) {
+    for (const status of [200, 404, 0]) {
+      const [answer, give] = held();
+      const h = coldPage([answer], { storage: mapStorage(), readyState: 'interactive', ...options });
+      await ask(h);
+      assert.strictEqual(h.asked.length, 1, name);
+      start(h);
+      const drawn = h.main.children.length;
+      give(status);
+      await settle();
+      assert.deepStrictEqual([h.reloads(), h.main.children.length], [0, drawn], `${name}, ${status}`);
+      const pin = h.document.getElementById('dashboard-lock-retry');
+      assert.strictEqual(pin.disabled, false, `${name}: the lock's own button works on`);
+      if (name === 'the PIN\'s button') {
+        // It's the lock's from now on. What was offered before does nothing more.
+        for (const listener of pin.listeners.click?.splice(0) || []) listener({ currentTarget: pin });
+        await settle();
+        assert.deepStrictEqual([h.reloads(), h.asked.length], [0, 1], name);
+      }
+    }
+  }
+});
+
+asyncCase('an offer left on the lock\'s own button does nothing once the code has come', async () => {
+  const h = coldPage([200], { storage: mapStorage(), covered: true, readyState: 'interactive', styled: true });
+  await h.wait();
+  h.window.solDashboardLock = {};
+  const pin = h.document.getElementById('dashboard-lock-retry');
+  await h.press(pin);
+  assert.deepStrictEqual([h.asked, h.reloads(), pin.disabled], [[], 0, false]);
+});
+
 asyncCase('an offer doesn\'t wait for a file that hangs', async () => {
   const h = coldPage([500], { storage: mapStorage(), readyState: 'loading' });
   await h.fail(SHELL_SCRIPT);
