@@ -145,8 +145,9 @@
   // a sentence, before it has changed anything. Without an answer, `from` is
   // read, and `pick` takes from it what the answer would have brought, or null;
   // `proves` says whether that can only have come from this change. `late` is
-  // given the answer when it comes after all.
-  async function change(method, path, body, { subject, kind, repeatable = false, refused = [], from, pick, proves = () => true, late }) {
+  // given the answer when it comes after all. `intent` stands for a body that
+  // mustn't be kept.
+  async function change(method, path, body, { subject, kind, intent = JSON.stringify(body), repeatable = false, refused = [], from, pick, proves = () => true, late }) {
     let read = null; // what was read last to tell, and after how many answers
     const shape = ({ state, value, error }) => {
       const seen = read && read.at === answers ? read.data : null;
@@ -167,7 +168,7 @@
       subject,
       kind,
       repeatable,
-      intent: `${method} ${path} ${JSON.stringify(body)}`,
+      intent: `${method} ${path} ${intent}`,
       refused: (error) => refused.includes(error.status) && Boolean(serverSentence({ data: error.payload })) && !error.reasonCode,
       send: () => send(ctx, method, path, body),
       check: from && look,
@@ -1771,11 +1772,18 @@
   }
 
   // Hands the sign-in page's answer to the journal, which takes it only once.
-  function finishSignin(attemptId, callbackUrl) {
+  // It works like a password, so what is remembered of the change tells one
+  // address from the next by a count.
+  function finishSignin(signin, attemptId, callbackUrl) {
+    if (signin.given !== callbackUrl) {
+      signin.given = callbackUrl;
+      signin.givenCount = (signin.givenCount || 0) + 1;
+    }
     const was = S.status && S.status.data;
     return change('POST', '/signin/finish', { attempt_id: attemptId, callback_url: callbackUrl }, {
       subject: 'sign-in',
       kind: 'sign-in',
+      intent: `${attemptId} ${signin.givenCount}`,
       // Once taken, a second one is told so with a 409: the read says.
       refused: [400, 410],
       from: '/status',
@@ -1843,7 +1851,7 @@
         si.error = null;
         repaintSignin();
       }
-      const r = si.still() ? await finishSignin(attemptId || si.attemptId, callbackUrl) : NOT_SENT;
+      const r = si.still() ? await finishSignin(si, attemptId || si.attemptId, callbackUrl) : NOT_SENT;
       if (r.state === 'not_sent') si.callbackUrl = callbackUrl;
       return r.ok ? { ok: true, status: r.data && r.data.status } : { ok: false, error: failText(r, t('signin.failed')) };
     };
@@ -1927,7 +1935,7 @@
     si.phase = 'finishing';
     si.error = null;
     repaintSignin();
-    const r = await finishSignin(si.attemptId, url);
+    const r = await finishSignin(si, si.attemptId, url);
     if (S.signin !== si) return;
     if (r.ok) {
       const controller = si.controller;

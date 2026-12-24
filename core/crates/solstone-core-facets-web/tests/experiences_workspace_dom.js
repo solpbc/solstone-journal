@@ -1359,6 +1359,24 @@ for (const [lock, during] of Object.entries(LOCKS)) {
   });
 }
 
+test('sharing: what is remembered of a sign-in never holds its address, and another address is another change', async () => {
+  const { start, press } = SHARING['signing in'];
+  const env = await createPage({ sharing: social(start) });
+  const { SolWrites } = env.win;
+  const kept = [];
+  env.win.SolWrites = { ...SolWrites, settle: (page, change) => { kept.push(change.intent); return SolWrites.settle(page, change); } };
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-tab="people"]');
+  env.answers[`POST ${SOCIAL}/signin/finish`] = () => answered(410, 'that sign-in is over');
+  await press(env);
+  await submit(env, '[data-share-signin-paste]');
+  await env.typeInto('[data-share-signin-paste-input]', 'https://journal.example/back?code=2');
+  await submit(env, '[data-share-signin-paste]');
+  assert.strictEqual(kept.length, 3);
+  assert.ok(!kept.join().includes('code'), kept.join());
+  assert.deepStrictEqual([kept[0] === kept[1], kept[1] === kept[2]], [true, false]);
+});
+
 test('sharing: an address that was held goes with its sign-in: sent, called off, or left', async () => {
   const held = async () => {
     const page = await appSignin();
