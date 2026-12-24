@@ -1272,11 +1272,14 @@ async fn a_stay_kept_where_it_cant_be_read_leaves_no_day_looking_empty() {
         for day in ["20261001", "20261002", "20261003", "20261004"] {
             let (_, _, page) = get(root.path(), &format!("/app/map/api/day/{day}")).await;
             found.push((day, "day", page));
-            for uri in ["/app/map/api/week/20261002", "/app/map/api/month/202610"] {
-                let (_, _, page) = get(root.path(), uri).await;
+            for (name, uri) in [
+                ("week", format!("/app/map/api/week/{day}")),
+                ("month", "/app/map/api/month/202610".to_owned()),
+            ] {
+                let (_, _, page) = get(root.path(), &uri).await;
                 let days = page["days"].as_array().unwrap();
                 let entry = days.iter().find(|entry| entry["day"] == *day).unwrap();
-                found.push((day, uri, entry.clone()));
+                found.push((day, name, entry.clone()));
             }
         }
         lock(0o755);
