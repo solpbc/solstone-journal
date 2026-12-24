@@ -19,6 +19,7 @@ use solstone_core_sol_client::secret_input::{
     read_secret_with, redact_secrets,
 };
 use solstone_core_sol_client::transport::{ApiRequest, HttpMethod, TimeoutPolicy, locale_headers};
+use solstone_core_window_catalog as window;
 
 use crate::Outcome;
 
@@ -329,6 +330,11 @@ fn run_status(locale: &str, transport: &dyn HttpTransport, json_out: bool) -> Ou
         .get("recovery")
         .and_then(Value::as_str)
         .unwrap_or("unknown");
+    if state == "unavailable" {
+        let mut lines = vec![window::text(locale, "journal.setup.recovery.unavailable")];
+        lines.extend(said_and_help(locale, &body));
+        return ok_outcome(lines.join("\n"));
+    }
     let mut lines = vec![display_for(
         locale,
         "journal.cli.journal.recovery.status.state",
@@ -578,11 +584,28 @@ fn creds_error_outcome(locale: &str, err: SecretInputError) -> Outcome {
 fn client_error_outcome(locale: &str, error: ClientError, secrets: &[&str]) -> Outcome {
     let raw = match &error {
         ClientError::Unreachable { .. } => service_down_for(locale),
-        ClientError::ReasonRejected { detail, .. } => {
+        ClientError::ReasonRejected {
+            detail, payload, ..
+        } => {
             let base = error.message_for(locale);
-            match detail.as_deref().filter(|s| !s.trim().is_empty()) {
-                Some(detail) if detail != base => format!("{base}: {detail}"),
-                _ => base,
+            let said = match detail.as_deref() {
+                // The journal is back, so it isn't a restore that didn't complete.
+                Some("configuration_unconfirmed") => window::text(
+                    locale,
+                    "journal.setup.restore.reason.configuration.unconfirmed",
+                ),
+                _ => match detail.as_deref().filter(|s| !s.trim().is_empty()) {
+                    Some(detail) if detail != base => format!("{base}: {detail}"),
+                    _ => base,
+                },
+            };
+            // The rest is for a restore that stopped, not a request that was refused.
+            if error.reason_code() == Some("restore_failed") {
+                let mut lines = vec![said];
+                lines.extend(said_and_help(locale, payload));
+                lines.join("\n")
+            } else {
+                said
             }
         }
         _ => {
@@ -595,6 +618,18 @@ fn client_error_outcome(locale: &str, error: ClientError, secrets: &[&str]) -> O
         }
     };
     err_outcome(redact_secrets(&raw, secrets), EXIT_FAILED)
+}
+
+/// What the backup tool or the journal said, the step it gives, and where to
+/// get help.
+fn said_and_help(locale: &str, answer: &Value) -> Vec<String> {
+    ["error_text", "guidance"]
+        .iter()
+        .filter_map(|field| answer.get(field).and_then(Value::as_str))
+        .filter(|line| !line.trim().is_empty())
+        .map(str::to_owned)
+        .chain([render_for(locale, "journal.cli.backup.step.support", &[])])
+        .collect()
 }
 
 fn ok_outcome(text: String) -> Outcome {
@@ -714,6 +749,93 @@ mod tests {
         assert!(stdout.contains("snap-123"), "{stdout}");
         assert!(stdout.contains("/journal"), "{stdout}");
         pending.assert_done();
+    }
+
+    const HELP: &str = "get help: https://support.solstone.app/\n";
+
+    #[test]
+    fn a_record_that_cannot_be_used_says_why_and_where_to_get_help() {
+        let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/init/api/recovery".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(resp(
+                200,
+                json!({
+                    "recovery": "unavailable",
+                    "error_text": "synthetic: malformed",
+                    "detail": "synthetic detail",
+                    "in_progress": false
+                }),
+                TimeoutPolicy::Api,
+            )),
+        }]);
+        let outcome = run_status(ENGLISH, &transport, false);
+        let Outcome::LocalSuccess { stdout, .. } = outcome else {
+            panic!("expected exit 0, got {outcome:?}");
+        };
+        let sentence = window::text(ENGLISH, "journal.setup.recovery.unavailable");
+        assert_eq!(stdout, format!("{sentence}\nsynthetic: malformed\n{HELP}"));
+        transport.assert_done();
+    }
+
+    #[test]
+    fn a_retry_that_stops_says_what_the_backup_tool_said_and_where_to_get_help() {
+        let unconfirmed = window::text(
+            ENGLISH,
+            "journal.setup.restore.reason.configuration.unconfirmed",
+        );
+        for (detail, first) in [
+            ("snapshot_list_failed", "synthetic: snapshot_list_failed"),
+            ("configuration_unconfirmed", unconfirmed.as_str()),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Post,
+                    path: "/init/api/recovery/retry".to_owned(),
+                    params: vec![],
+                    json: Some(json!({"recovery_key": "made-up"})),
+                    headers: vec![],
+                    policy: TimeoutPolicy::SseOpen,
+                },
+                result: Ok(resp(
+                    409,
+                    json!({
+                        "error": "synthetic",
+                        "reason_code": "restore_failed",
+                        "detail": detail,
+                        "error_text": "synthetic refusal of made-up",
+                        "guidance": "synthetic step"
+                    }),
+                    TimeoutPolicy::SseOpen,
+                )),
+            }]);
+            let options = RetryOptions {
+                key_source: SecretSource::Stdin,
+                snapshot_id: None,
+                subtree: None,
+                byo_credentials_file: None,
+                broker_endpoint: None,
+                json: false,
+            };
+            let mut stdin = Cursor::new(b"made-up\n".to_vec());
+            let outcome = run_retry_with(ENGLISH, &transport, &options, &mut stdin, |_| {
+                unreachable!("stdin mode")
+            });
+            let Outcome::LocalFailure { stderr, .. } = outcome else {
+                panic!("expected failure, got {outcome:?}");
+            };
+            assert_eq!(
+                stderr,
+                format!("{first}\nsynthetic refusal of <redacted>\nsynthetic step\n{HELP}")
+            );
+            transport.assert_done();
+        }
     }
 
     #[test]

@@ -36,6 +36,8 @@ const RECORD_VERSION: u64 = 1;
 const MAX_OBLIGATION_BYTES: u64 = 8192;
 const OBLIGATION_LOCK: &str = "whole-journal-restore.lock";
 const OBLIGATION_NAME: &str = "whole-journal-restore.json";
+#[cfg(unix)]
+const CHANGED_WHILE_READ: &str = "the journal folder changed while it was read";
 
 /// Whether ordinary owner use may proceed.
 ///
@@ -129,29 +131,56 @@ impl std::error::Error for WholeJournalRestoreWriteError {}
 
 /// Read the obligation. This function does not create, repair, or delete it.
 pub fn read_whole_journal_restore(journal: &Path) -> WholeJournalRestoreReadiness {
-    let bytes = match marker_bytes(journal) {
-        Marker::Absent => return WholeJournalRestoreReadiness::Absent,
-        Marker::Unavailable => return WholeJournalRestoreReadiness::Unavailable,
-        Marker::Bytes(bytes) => bytes,
-    };
-    let root = match JournalRoot::open(journal) {
-        Ok(root) => root,
-        Err(error) => {
-            log::warn!("whole-journal restore obligation root is unavailable: {error}");
-            return WholeJournalRestoreReadiness::Unavailable;
-        }
-    };
-    if let Err(error) = root.revalidate_canonical_binding() {
-        log::warn!("whole-journal restore obligation root changed: {error}");
-        return WholeJournalRestoreReadiness::Unavailable;
-    }
-    match interpret(&root, &bytes) {
-        Ok(record) => WholeJournalRestoreReadiness::Pending(Box::new(record)),
+    match read_whole_journal_restore_record(journal) {
+        Ok(None) => WholeJournalRestoreReadiness::Absent,
+        Ok(Some(record)) => WholeJournalRestoreReadiness::Pending(Box::new(record)),
         Err(reason) => {
             log::warn!("whole-journal restore obligation is not usable: {reason}");
             WholeJournalRestoreReadiness::Unavailable
         }
     }
+}
+
+/// The obligation, or why it can't be used, for the owner to open. The reason
+/// names the kind of failure and the place, never what the file holds, except
+/// the path of a journal it was made for somewhere else.
+pub fn read_whole_journal_restore_record(
+    journal: &Path,
+) -> Result<Option<WholeJournalRestore>, String> {
+    read_record(journal).map_err(|reason| {
+        let reason = without_journal_path(&reason, journal);
+        format!("{WHOLE_JOURNAL_RESTORE_FILE}: {reason}")
+    })
+}
+
+/// `text` without where this journal is. An owner can send what they open to
+/// somebody else, and the path often holds their name.
+pub fn without_journal_path(text: &str, journal: &Path) -> String {
+    let mut text = text.to_owned();
+    for place in journal
+        .canonicalize()
+        .iter()
+        .map(std::path::PathBuf::as_path)
+        .chain([journal])
+    {
+        if place.parent().is_none() {
+            continue;
+        }
+        let place = place.display().to_string();
+        text = text.replace(&format!("{place}{}", std::path::MAIN_SEPARATOR), "");
+        text = text.replace(&place, "the journal folder");
+    }
+    text
+}
+
+fn read_record(journal: &Path) -> Result<Option<WholeJournalRestore>, String> {
+    let bytes = match marker_bytes(journal) {
+        Marker::Absent => return Ok(None),
+        Marker::Unavailable(reason) => return Err(reason),
+        Marker::Bytes(bytes) => bytes,
+    };
+    let root = open_root(journal).map_err(|error| error.to_string())?;
+    interpret(&root, &bytes).map(Some)
 }
 
 /// `Open` only when the obligation is absent. Every other read is `Paused`.
@@ -204,7 +233,7 @@ pub fn publish_restore_with_settings(
                 .map_err(|error| error.to_string())
                 .and_then(|_| match marker_bytes(root.canonical_path()) {
                     Marker::Absent => Ok(()),
-                    Marker::Bytes(_) | Marker::Unavailable => {
+                    Marker::Bytes(_) | Marker::Unavailable(_) => {
                         Err("obligation already exists".to_owned())
                     }
                 })
@@ -261,7 +290,7 @@ pub fn adopt_restore_with_settings(
                     "obligation disappeared before adoption",
                 ));
             }
-            Marker::Bytes(_) | Marker::Unavailable => {
+            Marker::Bytes(_) | Marker::Unavailable(_) => {
                 return Err(WholeJournalRestoreWriteError::Invalid(
                     "obligation changed before adoption",
                 ));
@@ -309,7 +338,7 @@ pub fn clear_whole_journal_restore(
     require_same_binding(&root, expected)?;
     match marker_bytes(root.canonical_path()) {
         Marker::Absent => return Ok(()),
-        Marker::Unavailable => {
+        Marker::Unavailable(_) => {
             return Err(WholeJournalRestoreWriteError::Invalid(
                 "obligation is not a regular file",
             ));
@@ -744,21 +773,24 @@ pub(crate) fn restore_target_quiescent(journal: &Path) -> bool {
             == 0
 }
 
-fn interpret(root: &JournalRoot, bytes: &[u8]) -> Result<WholeJournalRestore, &'static str> {
+fn interpret(root: &JournalRoot, bytes: &[u8]) -> Result<WholeJournalRestore, String> {
     let record: WholeJournalRestore =
         serde_json::from_slice(bytes).map_err(|_| "obligation is malformed")?;
     if record.v != RECORD_VERSION {
-        return Err("obligation version is not current");
+        return Err("obligation version is not current".into());
     }
     if record.attempt == 0 {
-        return Err("obligation attempt is missing");
+        return Err("obligation attempt is missing".into());
     }
     let canonical = canonical_root(root).map_err(|_| "journal path is not unicode")?;
     if record.root != canonical {
-        return Err("obligation is bound to a different journal");
+        return Err(format!(
+            "obligation is bound to a different journal, at {}",
+            record.root
+        ));
     }
     if SavedPlace::at_path(root, &record.root_identity, &record.root).is_none() {
-        return Err("obligation is bound to a different journal identity");
+        return Err("obligation is bound to a different journal identity".into());
     }
     validate_source(&record.source)?;
     validate_snapshot_id(&record.snapshot_id)?;
@@ -771,8 +803,15 @@ fn interpret(root: &JournalRoot, bytes: &[u8]) -> Result<WholeJournalRestore, &'
 
 enum Marker {
     Absent,
-    Unavailable,
+    /// With the kind of failure and the place, for the owner to open.
+    Unavailable(String),
     Bytes(Vec<u8>),
+}
+
+impl Marker {
+    fn unavailable(reason: impl std::fmt::Display) -> Self {
+        Self::Unavailable(reason.to_string())
+    }
 }
 
 #[cfg(unix)]
@@ -786,13 +825,14 @@ fn marker_bytes(journal: &Path) -> Marker {
     }
     let root = match open_root(journal) {
         Ok(root) => root,
-        Err(_) => return Marker::Unavailable,
+        Err(error) => return Marker::unavailable(error),
     };
     let health_name = OsStr::new("health");
     let health = match open_flat_directory_bound(&root, health_name, root.canonical_path()) {
         Ok(Some(health)) => health,
         Ok(None) if root.revalidate_canonical_binding().is_ok() => return Marker::Absent,
-        _ => return Marker::Unavailable,
+        Ok(None) => return Marker::unavailable(CHANGED_WHILE_READ),
+        Err(error) => return Marker::unavailable(error),
     };
     let result = read_observed_file_bounded(
         &health,
@@ -819,13 +859,15 @@ fn marker_bytes(journal: &Path) -> Marker {
                         if valid {
                             Ok(Some(observed))
                         } else {
-                            return Marker::Unavailable;
+                            return Marker::unavailable("the retired record is not usable");
                         }
                     }
-                    _ => return Marker::Unavailable,
+                    Ok(None) => return Marker::unavailable(CHANGED_WHILE_READ),
+                    Err(error) => return Marker::unavailable(error),
                 }
             }
-            _ => return Marker::Unavailable,
+            Ok(_) => return Marker::unavailable("there is more than one retired record"),
+            Err(error) => return Marker::unavailable(error),
         },
         other => other,
     };
@@ -835,12 +877,12 @@ fn marker_bytes(journal: &Path) -> Marker {
             Ok(Some(current)) if current.identity() == health.identity()
         )
     {
-        return Marker::Unavailable;
+        return Marker::unavailable(CHANGED_WHILE_READ);
     }
     match result {
         Ok(Some(observed)) => Marker::Bytes(observed.bytes),
         Ok(None) => Marker::Absent,
-        Err(_) => Marker::Unavailable,
+        Err(error) => Marker::unavailable(error),
     }
 }
 
@@ -856,29 +898,18 @@ fn marker_bytes(journal: &Path) -> Marker {
     }
     match fs::symlink_metadata(&file) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => Marker::Absent,
-        Err(error) => {
-            log::warn!("whole-journal restore obligation is unreadable: {error}");
-            Marker::Unavailable
-        }
+        Err(error) => Marker::unavailable(format_args!("obligation is unreadable: {error}")),
         Ok(meta) if meta.file_type().is_symlink() || !meta.is_file() => {
-            log::warn!("whole-journal restore obligation is not a regular file");
-            Marker::Unavailable
+            Marker::unavailable("obligation is not a regular file")
         }
         Ok(meta) if meta.len() > MAX_OBLIGATION_BYTES => {
-            log::warn!("whole-journal restore obligation is too large");
-            Marker::Unavailable
+            Marker::unavailable("obligation is too large")
         }
         Ok(_) => match read_regular(&file) {
             Ok(bytes) if bytes.len() as u64 <= MAX_OBLIGATION_BYTES => Marker::Bytes(bytes),
-            Ok(_) => {
-                log::warn!("whole-journal restore obligation is too large");
-                Marker::Unavailable
-            }
+            Ok(_) => Marker::unavailable("obligation is too large"),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Marker::Absent,
-            Err(error) => {
-                log::warn!("whole-journal restore obligation is unreadable: {error}");
-                Marker::Unavailable
-            }
+            Err(error) => Marker::unavailable(format_args!("obligation is unreadable: {error}")),
         },
     }
 }
@@ -886,13 +917,11 @@ fn marker_bytes(journal: &Path) -> Marker {
 fn parent_marker(path: &Path) -> Option<Marker> {
     match fs::symlink_metadata(path) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => Some(Marker::Absent),
-        Err(error) => {
-            log::warn!("whole-journal restore obligation parent is unreadable: {error}");
-            Some(Marker::Unavailable)
-        }
+        Err(error) => Some(Marker::unavailable(format_args!(
+            "obligation parent is unreadable: {error}"
+        ))),
         Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => {
-            log::warn!("whole-journal restore obligation parent is substituted");
-            Some(Marker::Unavailable)
+            Some(Marker::unavailable("obligation parent is substituted"))
         }
         Ok(_) => None,
     }
@@ -921,7 +950,7 @@ fn require_same_binding(
 fn require_absent(journal: &Path) -> Result<(), WholeJournalRestoreWriteError> {
     match marker_bytes(journal) {
         Marker::Absent => Ok(()),
-        Marker::Bytes(_) | Marker::Unavailable => Err(WholeJournalRestoreWriteError::Invalid(
+        Marker::Bytes(_) | Marker::Unavailable(_) => Err(WholeJournalRestoreWriteError::Invalid(
             "obligation already exists",
         )),
     }
@@ -1700,6 +1729,53 @@ mod tests {
             WholeJournalRestoreReadiness::Unavailable
         ));
         assert!(path.is_dir());
+    }
+
+    #[test]
+    fn a_record_that_cannot_be_used_says_why_and_not_what_it_holds() {
+        let journal = journal();
+        let path = journal.path().join(WHOLE_JOURNAL_RESTORE_FILE);
+        assert_eq!(read_whole_journal_restore_record(journal.path()), Ok(None));
+        let record = publish_whole_journal_restore(journal.path(), &source(), SNAPSHOT, "/journal")
+            .expect("publish");
+        assert_eq!(
+            read_whole_journal_restore_record(journal.path()),
+            Ok(Some(record.clone()))
+        );
+
+        let mut moved = record.clone();
+        moved.root = "/other/journal".into();
+        let mut newer = record.clone();
+        newer.v = RECORD_VERSION + 1;
+        let mut replaced = record.clone();
+        replaced.root_identity = "0".into();
+        let mut unusable = record.clone();
+        unusable.subtree = "held-by-the-file\n".into();
+        let oversized = vec![b' '; MAX_OBLIGATION_BYTES as usize + 1];
+        for (bytes, names_folder) in [
+            (br#"{"v":"held-by-the-file"}"#.to_vec(), false),
+            (oversized, false),
+            (serde_json::to_vec(&newer).unwrap(), false),
+            (serde_json::to_vec(&replaced).unwrap(), false),
+            (serde_json::to_vec(&unusable).unwrap(), false),
+            (serde_json::to_vec(&moved).unwrap(), true),
+        ] {
+            fs::write(&path, bytes).unwrap();
+            assert!(matches!(
+                read_whole_journal_restore(journal.path()),
+                WholeJournalRestoreReadiness::Unavailable
+            ));
+            let said = read_whole_journal_restore_record(journal.path()).expect_err("a reason");
+            assert!(said.starts_with(WHOLE_JOURNAL_RESTORE_FILE), "{said}");
+            assert!(!said.contains("held-by-the-file"), "{said}");
+            assert_eq!(said.contains("/other/journal"), names_folder, "{said}");
+            assert!(!said.contains(journal.path().to_str().unwrap()), "{said}");
+        }
+
+        fs::remove_file(&path).unwrap();
+        fs::create_dir(&path).unwrap();
+        let said = read_whole_journal_restore_record(journal.path()).expect_err("a reason");
+        assert!(!said.contains(journal.path().to_str().unwrap()), "{said}");
     }
 
     #[test]

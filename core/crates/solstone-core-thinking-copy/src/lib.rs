@@ -1940,6 +1940,13 @@ const SETUP_RESTORE_COPY: &[(&str, &str)] = &[
         "generic",
         "journal.window.backup.copy.restore.hosted.status.retryable",
     ),
+    ("get_help", "journal.window.health.link.label.get.help"),
+    (
+        "technical_details",
+        "journal.window.backup.status.visible.text.technical.details",
+    ),
+    ("no_message", "journal.window.backup.status.no.message"),
+    ("open_journal", "journal.window.link.open.journal"),
 ];
 
 /// Restore refusals, keyed by the reason code the restore routes return.
@@ -2000,6 +2007,10 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
     ),
     (
+        "expired",
+        "journal.window.backup.copy.operation.reason.labels.expired",
+    ),
+    (
         "cancelled",
         "journal.window.backup.copy.restore.hosted.errors.cancelled",
     ),
@@ -2008,12 +2019,20 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.network.error",
     ),
     (
+        "portal_error",
+        "journal.window.backup.copy.operation.reason.labels.portal.error",
+    ),
+    (
         "broker_unreachable",
         "journal.window.backup.copy.operation.reason.labels.broker.unreachable",
     ),
     (
         "hosted_entitlement_inactive",
         "journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive",
+    ),
+    (
+        "configuration_unconfirmed",
+        "journal.setup.restore.reason.configuration.unconfirmed",
     ),
 ];
 

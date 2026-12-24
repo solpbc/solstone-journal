@@ -37,7 +37,7 @@ fn restart(fixture: &Fixture) {
 
 /// What the setup page sends when the owner enters their key and their
 /// storage's keys and carries on.
-async fn carry_on(fixture: &Fixture) -> Result<(), String> {
+async fn carry_on(fixture: &Fixture) -> Result<(), crate::RestoreRefusal> {
     let mut deps = crate::BackupWebDeps::with_root(fixture.retained.clone()).unwrap();
     deps.runner = fixture.runner.clone();
     deps.executable = fixture.deps.executable.clone();

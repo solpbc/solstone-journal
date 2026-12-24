@@ -238,7 +238,7 @@ m6a6f75726e616c2e73657475702e7265636f766572792e73746f70 = Wiederherstellung stop
 
 m6a6f75726e616c2e73657475702e7265636f766572792e73746f702e756e72656164 = das Stoppergebnis war nicht lesbar. prüfe den Wiederherstellungsstatus.
 
-m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = der Wiederherstellungsdatensatz ist nicht lesbar. dein Journal ist nicht einsatzbereit.
+m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = the restore's record can't be used, so your journal isn't ready. get help, and leave your backup as it is until then: it may hold the only copy of your journal.
 
 m6a6f75726e616c2e73657475702e7265636f766572792e756e66696e6973686564 = die Wiederherstellung ist noch nicht fertig. gib zum Fortfahren deinen Wiederherstellungsschlüssel ein.
 
@@ -351,6 +351,8 @@ m6a6f75726e616c2e73657475702e726573746f72652e6c6174657374 = · neueste
 m6a6f75726e616c2e73657475702e726573746f72652e6e6f6e65 = an diesem Ziel gibt es keine Sicherung eines Journals.
 
 m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = ältere Sicherungen anzeigen
+
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e636f6e66696775726174696f6e2e756e636f6e6669726d6564 = your journal was restored, but its backup settings couldn't be confirmed. open your journal and check that encrypted backup is on.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein – dein Journal ist nicht einsatzbereit. starte stattdessen ein neues Journal oder hole dir Hilfe unter { "support.solstone.app" }.
 
@@ -3201,6 +3203,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6f66666c6f61642e7265636f72642e756e617661696c61626c65 = das Verzeichnis der ausgelagerten Medien in deiner Sicherung fehlt oder ist unlesbar. deine Sicherung blieb unverändert. wurde dein Journal verschoben oder kopiert, hol den Ordner health zurück und versuch es erneut.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e706f7274616c2e6572726f72 = the services portal didn't give an answer your journal could use. try again shortly.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368 = das passt nicht zu deinem Wiederherstellungsschlüssel. gib ihn aus deiner gespeicherten Kopie erneut ein.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = an diesem Ziel wurde kein Sicherungs-Repository gefunden.
@@ -3208,6 +3212,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e756e737570706f72746564 = das Repository muss mit { "s3:" } oder { "b2:" } beginnen, passend zum gewählten Speichertyp (zum Beispiel { "s3:s3.amazonaws.com/your-bucket" } oder { "b2:your-bucket:journal" }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f72652e707265706172652e65787069726564 = die Freigabe hat zu lange gedauert. versuch es noch einmal.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f7265642e756e636f6e6669726d6564 = your journal was restored, but its backup settings couldn't be confirmed. check that encrypted backup is on.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e736e617073686f742e636174616c6f672e696e76616c6964 = die Sicherungsliste konnte nicht gelesen werden, oder diese Sicherung fehlt dort. versuch es erneut.
 

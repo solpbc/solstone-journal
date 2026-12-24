@@ -213,7 +213,7 @@ fn the_list_gets_past_an_abandoned_lock_and_never_waits_for_one_in_use() {
     assert!(cleared.get(), "the restore that follows is told");
     assert_eq!(runner.around_the_lock(), waited("snapshots", 0));
     let (listed, runner) = list(FOR_GOOD, false);
-    assert_eq!(listed, Err("locked"));
+    assert_eq!(listed.map_err(|stop| stop.reason), Err("locked"));
     assert_eq!(runner.around_the_lock(), waited("snapshots", 0));
     let (listed, runner) = list(0, false);
     assert_eq!(listed, Ok(1));
@@ -240,7 +240,10 @@ fn a_read_only_restore_never_unlocks_or_waits() {
         true,
         &Cell::new(false),
     );
-    assert_eq!(listed.map(|_| ()), Err("locked"));
+    assert_eq!(
+        listed.map(|_| ()).map_err(|stop| stop.reason),
+        Err("locked")
+    );
     assert_eq!(runner.calls.borrow().len(), 1);
 
     for (blocked, reason) in [

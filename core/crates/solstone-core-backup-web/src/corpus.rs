@@ -4241,7 +4241,7 @@ async fn refused_handoff_validation_is_shared_by_poll_and_local_transport() {
         let _ = activate_unbound_restore(&deps, &capability).await;
         let done = wait_terminal(&deps).await;
         assert_eq!(done["operation"]["phase"], "error");
-        assert_eq!(done["operation"]["reason_code"], "failed");
+        assert_eq!(done["operation"]["reason_code"], "portal_error");
         assert_handoff_state_cleared(&deps);
         assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
         assert_eq!(credentials_posts(&http), 0);
@@ -4316,7 +4316,7 @@ async fn refused_handoff_validation_is_shared_by_poll_and_local_transport() {
     assert_eq!(body["reason_code"], "invalid_request_value");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_handoff_state_cleared(&deps);
 }
 
@@ -4434,7 +4434,7 @@ async fn restore_handoff_needs_subscription_can_retry_with_a_new_generation() {
     let _ = activate_unbound_restore(&malformed_deps, &capability).await;
     let malformed_done = wait_terminal(&malformed_deps).await;
     assert_eq!(malformed_done["operation"]["phase"], "error");
-    assert_eq!(malformed_done["operation"]["reason_code"], "failed");
+    assert_eq!(malformed_done["operation"]["reason_code"], "portal_error");
     assert_handoff_state_cleared(&malformed_deps);
     assert!(solstone_core_backup::load_hosted_binding(malformed_root.path()).is_none());
     assert_eq!(credentials_posts(&malformed_http), 0);
@@ -5250,7 +5250,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("unreachable"),
+            reason: Some("network_error"),
         },
         Case {
             name: "http other".into(),
@@ -5258,7 +5258,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "http 410".into(),
@@ -5282,7 +5282,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "http 500".into(),
@@ -5294,7 +5294,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "malformed json".into(),
@@ -5306,7 +5306,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "unknown status".into(),
@@ -5314,7 +5314,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
     ];
     let binding = crate::test_support::hosted_binding();
@@ -5348,7 +5348,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
                 credentials: false,
                 init: false,
                 phase: "error",
-                reason: Some("failed"),
+                reason: Some("portal_error"),
             });
         }
     }
@@ -5378,12 +5378,35 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             http.clone(),
             Some(restic.path().to_path_buf()),
         );
-        let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
+        let (_, started) = post_json(&deps, "/app/backup/enable-hosted", None).await;
         let done = wait_terminal(&deps).await;
         assert_eq!(done["operation"]["phase"], case.phase, "{}", case.name);
         match case.reason {
             Some(reason) => assert_eq!(done["operation"]["reason_code"], reason, "{}", case.name),
             None => assert!(done["operation"]["reason_code"].is_null(), "{}", case.name),
+        }
+        // What the portal did is there to open, and only for the portal's own
+        // failures. The one-time code and the answer are in no part of it.
+        let said = done["operation"]["error_text"].as_str();
+        match case.reason {
+            Some("network_error" | "portal_error") => {
+                let said = said.unwrap_or_else(|| panic!("{}: nothing was said", case.name));
+                if let Some(status) = case
+                    .name
+                    .strip_prefix("http ")
+                    .filter(|status| status.parse::<u16>().is_ok())
+                {
+                    assert!(said.contains(status), "{}: {said}", case.name);
+                }
+                let operation = done["operation"].to_string();
+                assert!(
+                    !operation.contains(&portal_nonce(&started)),
+                    "{}",
+                    case.name
+                );
+                assert!(!operation.contains(&binding.broker_token), "{}", case.name);
+            }
+            _ => assert_eq!(said, None, "{}", case.name),
         }
         assert!(
             !crate::operation::is_busy(&deps.operations),
@@ -5469,7 +5492,7 @@ async fn hosted_poll_needs_subscription_rejects_non_https_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_eq!(done["hosted"]["bound"], false);
 }
 
@@ -6095,7 +6118,7 @@ async fn handoff_needs_subscription_missing_field_is_failed() {
     assert_eq!(body["reason_code"], "missing_required_field");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
 }
 
@@ -6116,7 +6139,7 @@ async fn hosted_poll_approved_wrong_origin_is_failed() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
     assert_eq!(credentials_posts(&http), 0);
 }
@@ -6151,7 +6174,7 @@ async fn handoff_approved_wrong_origin_is_rejected() {
     assert_json_hides_secrets(&body, None);
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
     assert_eq!(credentials_posts(&http), 0);
     assert_eq!(runner.calls.lock().unwrap().len(), 0);
@@ -6205,7 +6228,7 @@ async fn hosted_poll_wrong_origin_matches_local_wrong_origin_contract() {
         ("local", &local, local_binding, local_creds),
     ] {
         assert_eq!(body["operation"]["phase"], "error", "{label}");
-        assert_eq!(body["operation"]["reason_code"], "failed", "{label}");
+        assert_eq!(body["operation"]["reason_code"], "portal_error", "{label}");
         assert_eq!(binding, None, "{label}");
         assert_eq!(creds, 0, "{label}");
         assert!(!body.to_string().contains("broker-token-secret"), "{label}");
@@ -6230,7 +6253,7 @@ async fn hosted_poll_needs_subscription_rejects_wrong_origin_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_eq!(done["hosted"]["bound"], false);
 }
 
@@ -6252,7 +6275,7 @@ async fn hosted_poll_needs_subscription_rejects_userinfo_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -6272,7 +6295,7 @@ async fn handoff_needs_subscription_rejects_non_https_subscribe_url() {
     assert_eq!(body["reason_code"], "invalid_request_value");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
 }
 
 #[cfg(feature = "full-tests")]

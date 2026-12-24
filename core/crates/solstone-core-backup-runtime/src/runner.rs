@@ -622,6 +622,20 @@ pub enum RunnerError {
     Process(#[source] io::Error),
 }
 
+impl RunnerError {
+    /// For the owner to open. The I/O error's own text can name an argument or
+    /// the environment, so only its kind is said.
+    pub(crate) fn kind_text(&self) -> Option<String> {
+        match self {
+            Self::Process(error) => Some(format!(
+                "the backup tool didn't run to its end: {}",
+                error.kind()
+            )),
+            _ => None,
+        }
+    }
+}
+
 pub fn select_summary(parsed: &Value) -> Option<&serde_json::Map<String, Value>> {
     match parsed {
         Value::Object(record)

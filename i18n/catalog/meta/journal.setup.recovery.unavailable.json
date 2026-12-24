@@ -1,13 +1,13 @@
 {
-  "description": "Status shown when setup can't read its record of an unfinished restore.",
-  "context": "First-run setup page, resuming a restore. Status line.",
+  "description": "Shown when setup's record of an unfinished restore can't be used: it can't be read, or it is for another folder.",
+  "context": "First-run setup page, resuming a restore. Status line, with a link to get help and the technical details under it. The terminal prints it too.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "700ce71f67b5ca7493f1ef8f9d53f01cc8ce44f125709f45b0295cd4b6f241e2",
-  "max_length": 96,
+  "source_revision": "8b837d200f7b5e2371241b855c799fa3106d7878839d18a2baa451e558f12b4d",
+  "max_length": 260,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

@@ -238,7 +238,7 @@ m6a6f75726e616c2e73657475702e7265636f766572792e73746f70 = parar restauração
 
 m6a6f75726e616c2e73657475702e7265636f766572792e73746f702e756e72656164 = não foi possível ler o resultado da parada. verifique o estado da restauração.
 
-m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = não foi possível ler o que ficou registrado sobre a restauração. seu diário não está pronto para uso.
+m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = the restore's record can't be used, so your journal isn't ready. get help, and leave your backup as it is until then: it may hold the only copy of your journal.
 
 m6a6f75726e616c2e73657475702e7265636f766572792e756e66696e6973686564 = a restauração não terminou. digite sua chave de recuperação para continuar.
 
@@ -351,6 +351,8 @@ m6a6f75726e616c2e73657475702e726573746f72652e6c6174657374 = · mais recente
 m6a6f75726e616c2e73657475702e726573746f72652e6e6f6e65 = não há backup de nenhum diário nesse destino.
 
 m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = mostrar backups mais antigos
+
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e636f6e66696775726174696f6e2e756e636f6e6669726d6564 = your journal was restored, but its backup settings couldn't be confirmed. open your journal and check that encrypted backup is on.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = o backup não passou na verificação de integridade e pode estar danificado, então seu diário não está pronto para uso. comece um novo diário em vez disso, ou peça ajuda em { "support.solstone.app" }.
 
@@ -3256,6 +3258,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6f66666c6f61642e7265636f72642e756e617661696c61626c65 = o registro do que a liberação de espaço de mídia moveu para o seu backup está ausente ou não pode ser lido, então nenhuma alteração no backup foi feita. se o seu diário foi movido ou copiado, traga de volta a pasta health dele e tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e706f7274616c2e6572726f72 = the services portal didn't give an answer your journal could use. try again shortly.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368 = isso não corresponde à sua chave de recuperação. digite novamente a chave a partir da sua cópia salva.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = nenhum repositório de backup foi encontrado nesse destino.
@@ -3263,6 +3267,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e756e737570706f72746564 = o repositório precisa começar com { "s3:" } ou { "b2:" }, de acordo com o tipo de armazenamento que você escolheu (por exemplo { "s3:s3.amazonaws.com/your-bucket" } ou { "b2:your-bucket:journal" }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f72652e707265706172652e65787069726564 = a aprovação demorou demais. tente novamente.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f7265642e756e636f6e6669726d6564 = your journal was restored, but its backup settings couldn't be confirmed. check that encrypted backup is on.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e736e617073686f742e636174616c6f672e696e76616c6964 = não foi possível ler a lista de backups, ou esse backup não está mais nela. tente novamente.
 

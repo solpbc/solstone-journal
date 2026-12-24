@@ -114,7 +114,7 @@ async fn late_poll_failures_preserve_callback_admission_and_complete_worker_term
                         &deps.operations,
                         generation,
                         "owned-nonce",
-                        "expired",
+                        operation::Terminal::error("expired"),
                     );
                     assert_eq!(operation::generation_of(&deps.operations), Some(next));
                     assert!(
@@ -318,7 +318,12 @@ async fn failed_poll_start_panic_and_unsupported_transport_release_owned_generat
                 }
                 let generation = begin_poll(&deps);
                 let done = wait_terminal(&deps).await;
-                assert_eq!(done["operation"]["reason_code"], "failed");
+                let reason = if failure == "unsupported" {
+                    "portal_error"
+                } else {
+                    "failed"
+                };
+                assert_eq!(done["operation"]["reason_code"], reason, "{failure}");
                 assert_eq!(http.request_count(), 0);
                 assert!(!deps.handoff_poll_lease.load(Ordering::Acquire));
                 assert!(!operation::handoff_poll_active(&deps.operations));

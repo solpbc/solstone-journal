@@ -369,6 +369,7 @@ fn format_resolution_error(
                         files_restored: None,
                         bytes_expected: None,
                         bytes_restored: None,
+                        error_text: Some(detail.to_owned()),
                     },
                 ),
                 json_output,
@@ -1313,10 +1314,48 @@ fn restore_json(result: &RestoreOutcome) -> Value {
         "files_restored": result.files_restored,
         "bytes_expected": result.bytes_expected,
         "bytes_restored": result.bytes_restored,
+        "error_text": result.error_text,
     })
 }
 
+/// The words for these are the whole cause, and the step is in them.
+pub(crate) fn plain_restore_reason(reason: &str) -> bool {
+    matches!(
+        reason,
+        RESTORE_REASON_JOURNAL_ALREADY_SET_UP
+            | RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND
+            | "missing_required_field"
+            | "invalid_key"
+            | "insufficient_free_space"
+            | "journal_snapshot_not_found"
+            | "no_hosted_backup"
+            | "hosted_backup_expired"
+            | "hosted_entitlement_inactive"
+            | "restore_prepare_expired"
+            | "expired"
+            | "cancelled"
+            | "restore_storage_needed"
+    )
+}
+
 fn restore_result(result: RestoreOutcome, json_output: bool) -> CliRun {
+    let plain = result
+        .reason_code
+        .as_deref()
+        .is_none_or(plain_restore_reason);
+    let error_text = result.error_text.clone();
+    let mut output = restore_result_line(result, json_output);
+    if !json_output && output.exit_code != 0 && !plain {
+        let help = copy::text("journal.cli.backup.step.support");
+        for line in error_text.into_iter().chain([help]) {
+            output.stderr.push_str(&line);
+            output.stderr.push('\n');
+        }
+    }
+    output
+}
+
+fn restore_result_line(result: RestoreOutcome, json_output: bool) -> CliRun {
     if json_output {
         let mut output = render_json(Ok::<_, String>(restore_json(&result)));
         if result.status != "ok" {
@@ -3914,6 +3953,7 @@ mod tests {
                     files_restored: counters,
                     bytes_expected: counters,
                     bytes_restored: counters,
+                    error_text: None,
                 },
             )
         };
@@ -3932,11 +3972,11 @@ mod tests {
         );
         assert_eq!(
             trimmed.stderr,
-            "Error: restore failed: stopped without a reason (timeout); files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown.\n"
+            "Error: restore failed: stopped without a reason (timeout); files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown.\nget help: https://support.solstone.app/\n"
         );
         assert_eq!(
             restore_result(outcome("error", Some("timeout"), Some(42)), false).stderr,
-            "Error: restore failed: stopped without a reason (timeout); files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42.\n"
+            "Error: restore failed: stopped without a reason (timeout); files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42.\nget help: https://support.solstone.app/\n"
         );
         assert_eq!(
             restore_result(
@@ -3944,7 +3984,7 @@ mod tests {
                 false,
             )
             .stderr,
-            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup (reason_code=integrity_unverified).\n"
+            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup (reason_code=integrity_unverified).\nget help: https://support.solstone.app/\n"
         );
         assert_eq!(
             restore_result(
@@ -3952,7 +3992,7 @@ mod tests {
                 false
             )
             .stderr,
-            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the backup failed its integrity check and may be damaged, so your journal isn't set to the backup (reason_code=integrity_failed).\n"
+            "Error: restore finished with a problem: files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42; the backup failed its integrity check and may be damaged, so your journal isn't set to the backup (reason_code=integrity_failed).\nget help: https://support.solstone.app/\n"
         );
         let mut ok = outcome("ok", None, Some(42));
         ok.integrity_ok = true;
@@ -3964,8 +4004,21 @@ mod tests {
         let summary_missing = outcome("degraded", Some("restore_summary_missing"), None);
         assert_eq!(
             restore_result(summary_missing, false).stderr,
-            "Error: restore finished with a problem: files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown; restore summary was missing or malformed (reason_code=restore_summary_missing).\n"
+            "Error: restore finished with a problem: files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown; restore summary was missing or malformed (reason_code=restore_summary_missing).\nget help: https://support.solstone.app/\n"
         );
+
+        let mut said = outcome("error", Some("timeout"), Some(42));
+        said.error_text = Some("synthetic: no route".into());
+        assert!(
+            restore_result(said.clone(), false)
+                .stderr
+                .ends_with(".\nsynthetic: no route\nget help: https://support.solstone.app/\n")
+        );
+        let json: Value = serde_json::from_str(&restore_result(said, true).stdout).unwrap();
+        assert_eq!(json["error_text"], "synthetic: no route");
+        // The words are the whole cause here, so there is nothing more to open.
+        let space = outcome("error", Some("insufficient_free_space"), None);
+        assert_eq!(restore_result(space, false).stderr.lines().count(), 1);
     }
 
     #[test]

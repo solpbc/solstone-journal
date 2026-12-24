@@ -2465,6 +2465,23 @@ testCase('a restore from setup or a retried restore reads as a restore, never as
   assert.ok(failed.text.includes("restore: couldn't finish."), failed.text);
 });
 
+asyncCase('an action the portal stopped names it, and a restore with unconfirmed settings says it was restored', async () => {
+  const said = async (operation) => {
+    const harness = createHarness({ statusQueue: [{ ...status(), enabled: true, operation }] });
+    await ready(harness);
+    return harness.root.querySelector('[data-operation-error]').textContent;
+  };
+  const stopped = (kind, reason_code) => said({ kind, phase: 'error', reason_code, elapsed_ms: 0 });
+  const portal = await stopped('enable_hosted', 'portal_error');
+  assert.ok(portal.includes('portal'), portal);
+  for (const kind of ['restore_hosted', 'restore_recovery']) {
+    const restored = await stopped(kind, 'configuration_unconfirmed');
+    assert.ok(restored.includes('was restored'), restored);
+  }
+  const moved = await stopped('offload', 'configuration_unconfirmed');
+  assert.ok(!moved.includes('was restored'), moved);
+});
+
 testCase('a paused backup reads as the owner\'s choice, never as failing', () => {
   const harness = createHarness();
   const view = harness.window.BackupStatus.select(served({

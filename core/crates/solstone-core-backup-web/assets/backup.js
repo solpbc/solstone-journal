@@ -332,6 +332,7 @@
       "restore_prepare_expired": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restore.prepare.expired'),
       "malformed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.malformed'),
       "network_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.network.error'),
+      "portal_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.portal.error'),
       "broker_unreachable": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.broker.unreachable'),
       "broker_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.broker.error'),
       "hosted_entitlement_inactive": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive'),
@@ -1789,6 +1790,9 @@
         ? offloadRestoreReasonLabel(operation.reason_code)
         // Turning on is refused by the destination, which may be what rejected the credentials.
         : (operation.kind === 'enable' && destinationLabels[operation.reason_code])
+          // Moving media ends with this code too, and nothing was restored there.
+          || (operation.kind.startsWith('restore') && operation.reason_code === 'configuration_unconfirmed'
+            && window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restored.unconfirmed'))
           || reasonLabel(operation.reason_code);
     }
     setText('[data-operation-error]', errorLabel);

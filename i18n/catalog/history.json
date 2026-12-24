@@ -2679,6 +2679,18 @@
       "selector": null
     },
     {
+      "id": "journal.setup.restore.reason.configuration.unconfirmed",
+      "resource": "m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e636f6e66696775726174696f6e2e756e636f6e6669726d6564",
+      "namespace": "journal.setup.restore.reason.configuration",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.setup.restore.reason.integrity.failed",
       "resource": "m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564",
       "namespace": "journal.setup.restore.reason.integrity",
@@ -24480,6 +24492,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.backup.copy.operation.reason.labels.portal.error",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e706f7274616c2e6572726f72",
+      "namespace": "journal.window.backup.copy.operation.reason.labels.portal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368",
       "namespace": "journal.window.backup.copy.operation.reason.labels.recovery.key",
@@ -24540,6 +24564,18 @@
       "id": "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f72652e707265706172652e65787069726564",
       "namespace": "journal.window.backup.copy.operation.reason.labels.restore.prepare",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.restored.unconfirmed",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f7265642e756e636f6e6669726d6564",
+      "namespace": "journal.window.backup.copy.operation.reason.labels.restored",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

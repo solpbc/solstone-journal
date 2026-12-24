@@ -1,0 +1,16 @@
+{
+  "description": "A whole restore finished, but the last setting, that sol pbc operates this backup, couldn't be confirmed.",
+  "context": "Journal window, backup view. Line under the action that failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6051c0ed683a8ca2d801c2ca54601dd6d73510a143f865359d590b4b849fc9e7",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

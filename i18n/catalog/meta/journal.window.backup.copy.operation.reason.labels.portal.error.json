@@ -1,0 +1,16 @@
+{
+  "description": "Unusable answer from the services portal while waiting for the owner's approval.",
+  "context": "Journal window backup view, first-run setup page and terminal. The portal failed, not the owner's storage or key.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3418dc46467bff5728c7c82cca4eff00f3e35fe3c9b34a90604b41d241daf972",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

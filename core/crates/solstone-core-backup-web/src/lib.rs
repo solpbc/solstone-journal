@@ -71,6 +71,7 @@ mod validation;
 pub mod route_lifetime;
 
 pub use operation::{AdmitWrite, WriteGuard, admit_write};
+pub use response::result_message as guidance_message;
 pub(crate) use route_lifetime::LifetimeRunner;
 pub use route_lifetime::{BackupRouteDrain, BackupRouteLifetime, BackupRouteStop};
 pub use validation::{HandoffFieldError, require_https_portal_url};
@@ -889,9 +890,19 @@ where
 
 fn map_restore(result: RestoreOutcome) -> Terminal {
     match result.status.as_str() {
-        "ok" => Terminal::restore("done", None, result.recording_failure),
-        "degraded" => Terminal::restore("degraded", result.reason_code, result.recording_failure),
-        _ => Terminal::restore("error", result.reason_code, result.recording_failure),
+        "ok" => Terminal::restore("done", None, result.recording_failure, None),
+        "degraded" => Terminal::restore(
+            "degraded",
+            result.reason_code,
+            result.recording_failure,
+            result.error_text,
+        ),
+        _ => Terminal::restore(
+            "error",
+            result.reason_code,
+            result.recording_failure,
+            result.error_text,
+        ),
     }
 }
 
@@ -1423,12 +1434,85 @@ fn restore_pending_response(deps: &BackupWebDeps) -> Option<axum::response::Resp
     )
 }
 
+/// Why a recorded restore didn't go through: its reason code, and for the owner
+/// to open, what the backup tool said and what it says to do.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RestoreRefusal {
+    pub reason: String,
+    pub error_text: Option<String>,
+    pub guidance: Option<String>,
+}
+
+impl From<String> for RestoreRefusal {
+    fn from(reason: String) -> Self {
+        Self {
+            reason,
+            error_text: None,
+            guidance: None,
+        }
+    }
+}
+
+impl From<&str> for RestoreRefusal {
+    fn from(reason: &str) -> Self {
+        reason.to_owned().into()
+    }
+}
+
+impl From<&RestoreRefusal> for Terminal {
+    fn from(refusal: &RestoreRefusal) -> Self {
+        Self {
+            error_text: refusal.error_text.clone(),
+            guidance: refusal.guidance.clone(),
+            ..Self::error(refusal.reason.clone())
+        }
+    }
+}
+
+/// Keep why a restore stopped before it had an operation of its own, for a page
+/// loaded since. Nothing is kept over an operation that is still going.
+pub(crate) fn kept(deps: &BackupWebDeps, refusal: RestoreRefusal) -> RestoreRefusal {
+    if let Ok(frame) = recovery_owner::RecoveryFrame::begin(&deps.operations) {
+        frame.finish(Terminal::from(&refusal));
+    }
+    refusal
+}
+
+impl From<solstone_core_backup_runtime::ClosedToolError> for RestoreRefusal {
+    fn from(error: solstone_core_backup_runtime::ClosedToolError) -> Self {
+        Self {
+            reason: error.to_string(),
+            error_text: Some(error.detail().to_owned()),
+            guidance: Some(error.guidance().to_owned()),
+        }
+    }
+}
+
+impl From<solstone_core_backup_runtime::restore::RestoreStop> for RestoreRefusal {
+    fn from(stop: solstone_core_backup_runtime::restore::RestoreStop) -> Self {
+        Self {
+            error_text: stop.error_text,
+            ..stop.reason.into()
+        }
+    }
+}
+
+impl From<solstone_core_backup_runtime::HostedCredsUnavailable> for RestoreRefusal {
+    fn from(error: solstone_core_backup_runtime::HostedCredsUnavailable) -> Self {
+        Self {
+            reason: error.reason_code().to_owned(),
+            error_text: error.error_text,
+            guidance: None,
+        }
+    }
+}
+
 /// Continue the recorded restore through the retained caller lifetime.
 pub fn recover_recorded_journal_with(
     deps: &BackupWebDeps,
     body: &[u8],
     drain: &mut dyn FnMut() -> Result<Box<dyn PausedRestore>, String>,
-) -> Result<(), String> {
+) -> Result<(), RestoreRefusal> {
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, read_whole_journal_restore,
     };
@@ -1483,7 +1567,7 @@ pub fn recover_recorded_journal_with(
         }
         let credentials =
             fetch_hosted_credentials(deps.http.as_ref(), grant, "restore", deps.version)
-                .map_err(|e| e.reason_code().to_owned())?;
+                .map_err(|error| kept(deps, error.into()))?;
         return run_recorded(
             deps,
             operated_destination(grant, &credentials),
@@ -1525,9 +1609,16 @@ pub(crate) fn run_recorded(
     grant: Option<&HostedBinding>,
     drain: &mut dyn FnMut() -> Result<Box<dyn PausedRestore>, String>,
     after: impl FnOnce(Terminal, Arc<solstone_core_journal_io::JournalRoot>) -> Terminal,
-) -> Result<(), String> {
+) -> Result<(), RestoreRefusal> {
     let frame = recovery_owner::RecoveryFrame::begin(&deps.operations)?;
-    let tools = resolve_tools(deps).map_err(|error| error.to_string())?;
+    let tools = match resolve_tools(deps) {
+        Ok(tools) => tools,
+        Err(error) => {
+            let refusal = RestoreRefusal::from(error);
+            frame.finish(Terminal::from(&refusal));
+            return Err(refusal);
+        }
+    };
     let runner = LifetimeRunner::new(deps.runner.as_ref(), frame.cancellation());
     let mut paused = None;
     let root = deps.retained_root().map_err(|error| error.to_string())?;
@@ -1568,10 +1659,14 @@ pub(crate) fn run_recorded(
     };
     let mut result = match outcome.status.as_str() {
         "ok" | "degraded" => Ok(()),
-        _ => Err(outcome
-            .reason_code
-            .clone()
-            .unwrap_or_else(|| "restore_failed".into())),
+        _ => Err(RestoreRefusal {
+            reason: outcome
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "restore_failed".into()),
+            error_text: outcome.error_text.clone(),
+            guidance: None,
+        }),
     };
     let resume_unchanged = outcome.resume_unchanged;
     let mut terminal = map_restore(outcome);
@@ -1597,11 +1692,13 @@ pub(crate) fn run_recorded(
             Err("restore_failed".into())
         } else {
             match paused.take() {
-                Some(attempt) => attempt.resume(&|| {
-                    runner
-                        .cancellation()
-                        .is_some_and(|stop| stop.is_cancelled())
-                }),
+                Some(attempt) => attempt
+                    .resume(&|| {
+                        runner
+                            .cancellation()
+                            .is_some_and(|stop| stop.is_cancelled())
+                    })
+                    .map_err(RestoreRefusal::from),
                 None => Err("restore couldn't confirm your journal was paused".into()),
             }
         };
@@ -1613,16 +1710,20 @@ pub(crate) fn run_recorded(
         };
     }
     if result.is_ok() && terminal.phase == "error" {
-        result = Err(terminal
-            .reason_code
-            .clone()
-            .unwrap_or_else(|| "restore_failed".into()));
+        result = Err(RestoreRefusal {
+            reason: terminal
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "restore_failed".into()),
+            error_text: terminal.error_text.clone(),
+            guidance: None,
+        });
     }
     if grant.is_some()
         && result.is_ok()
         && let Err(reason) = hosted_transfer::forget(&root)
     {
-        result = Err(reason.clone());
+        result = Err(reason.clone().into());
         terminal = Terminal::error(reason);
     }
     drop(paused);
@@ -1695,10 +1796,10 @@ fn retry_destination(
     deps: &BackupWebDeps,
     record: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestore,
     payload: &Map<String, Value>,
-) -> Result<(MobileRestoreIdentity, Destination), String> {
+) -> Result<(MobileRestoreIdentity, Destination), RestoreRefusal> {
     use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource;
     let journal = &deps.journal_root;
-    let mismatch = || Err("restore_source_mismatch".to_owned());
+    let mismatch = || Err("restore_source_mismatch".into());
     match &record.source {
         WholeJournalRestoreSource::Hosted {
             account_id,
@@ -1803,10 +1904,10 @@ fn hosted_destination_from_binding(
     deps: &BackupWebDeps,
     identity: MobileRestoreIdentity,
     binding: &HostedBinding,
-) -> Result<(MobileRestoreIdentity, Destination), String> {
+) -> Result<(MobileRestoreIdentity, Destination), RestoreRefusal> {
     let credentials =
         fetch_hosted_credentials(deps.http.as_ref(), binding, "maintenance", deps.version)
-            .map_err(|error| error.reason_code().to_owned())?;
+            .map_err(|error| kept(deps, error.into()))?;
     Ok((identity, operated_destination(binding, &credentials)))
 }
 
@@ -2030,12 +2131,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
         let reason = match validation::refused_reason(&refused_payload) {
             Ok(reason) => reason,
             Err(error) => {
-                operation::finish(
+                operation::finish_terminal(
                     &deps.operations,
                     generation,
-                    "error",
-                    Some("failed".into()),
-                    None,
+                    handoff_poll::unusable_answer(),
                 );
                 return handoff_field_response(error);
             }
@@ -2069,12 +2168,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
     let generation = matched.generation;
     if payload.get("needs_subscription") == Some(&Value::Bool(true)) {
         if let Err(error) = validate_needs_subscription(&payload, &deps.portal_base) {
-            operation::finish(
+            operation::finish_terminal(
                 &deps.operations,
                 generation,
-                "error",
-                Some("failed".into()),
-                None,
+                handoff_poll::unusable_answer(),
             );
             return error;
         }
@@ -2084,12 +2181,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
     let binding = match hosted_binding_from_payload(&payload, &deps.portal_base) {
         Ok(binding) => binding,
         Err(error) => {
-            operation::finish(
+            operation::finish_terminal(
                 &deps.operations,
                 generation,
-                "error",
-                Some("failed".into()),
-                None,
+                handoff_poll::unusable_answer(),
             );
             return error;
         }
@@ -2216,7 +2311,12 @@ pub(crate) fn consume_hosted(
         deps.version,
     ) {
         Ok(credentials) => credentials,
-        Err(error) => return Terminal::error(error.reason_code()),
+        Err(error) => {
+            return Terminal {
+                error_text: error.error_text.clone(),
+                ..Terminal::error(error.reason_code())
+            };
+        }
     };
     let destination = operated_destination(&binding, &credentials);
     if kind == "enable_hosted" {
@@ -2312,7 +2412,10 @@ pub(crate) fn consume_hosted(
                 });
                 Terminal::phase("choose_backup", None)
             }
-            Err(reason) => Terminal::error(reason),
+            Err(stop) => Terminal {
+                error_text: stop.error_text,
+                ..Terminal::error(stop.reason)
+            },
         };
     }
     // Setup's marker is gone and nothing was recorded: the owner went back while

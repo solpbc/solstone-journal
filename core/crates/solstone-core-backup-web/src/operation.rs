@@ -608,7 +608,7 @@ pub(crate) fn fail_handoff_poll(
     slot: &SharedOperationSlot,
     generation: u64,
     nonce: &str,
-    reason: &str,
+    terminal: Terminal,
 ) {
     let mut guard = slot.lock().expect("operation slot lock");
     let Some(current) = guard.current.as_mut() else {
@@ -622,7 +622,7 @@ pub(crate) fn fail_handoff_poll(
     {
         return;
     }
-    finish_or_defer(current, Terminal::error(reason));
+    finish_or_defer(current, terminal);
 }
 
 pub fn current(slot: &SharedOperationSlot) -> Option<Operation> {
@@ -816,7 +816,11 @@ pub fn finish(
     );
 }
 
-fn finish_terminal(slot: &SharedOperationSlot, generation: u64, terminal: Terminal) -> bool {
+pub(crate) fn finish_terminal(
+    slot: &SharedOperationSlot,
+    generation: u64,
+    terminal: Terminal,
+) -> bool {
     let mut guard = slot.lock().expect("operation slot lock");
     if guard.archive.is_busy() {
         return false;
@@ -874,7 +878,7 @@ impl Terminal {
             phase: "error".into(),
             reason_code: Some(error.to_string()),
             detail: Some(error.detail().to_owned()),
-            error_text: None,
+            error_text: Some(error.detail().to_owned()),
             guidance: Some(error.guidance().to_owned()),
             recording_failure: None,
             report: None,
@@ -897,12 +901,13 @@ impl Terminal {
         phase: impl Into<String>,
         reason_code: Option<String>,
         recording_failure: Option<String>,
+        error_text: Option<String>,
     ) -> Self {
         Self {
             phase: phase.into(),
             reason_code,
             detail: None,
-            error_text: None,
+            error_text,
             guidance: None,
             recording_failure,
             report: None,
@@ -1733,7 +1738,7 @@ mod handoff_state_tests {
                 .nonce
                 .is_none()
         );
-        fail_handoff_poll(&slot, 2, "nonce", "expired");
+        fail_handoff_poll(&slot, 2, "nonce", Terminal::error("expired"));
         finish_handoff_poll(&slot, 1);
         assert_eq!(current(&slot).unwrap().phase, "cancelling");
         finish_handoff_poll(&slot, 2);
@@ -1745,7 +1750,7 @@ mod handoff_state_tests {
         slot.lock().unwrap().current =
             Some(admitted_slot("restore_hosted", next, None, None, None));
         finish_handoff_poll(&slot, 2);
-        fail_handoff_poll(&slot, 2, "nonce", "failed");
+        fail_handoff_poll(&slot, 2, "nonce", Terminal::error("failed"));
         assert_eq!(generation_of(&slot), Some(next));
         assert!(!is_terminal(&current(&slot).unwrap().phase));
     }
@@ -1771,7 +1776,7 @@ mod handoff_state_tests {
             if !poll_first {
                 assert!(!is_terminal(&current(&slot).unwrap().phase));
                 assert!(!mark_cancelled(&slot, 2));
-                fail_handoff_poll(&slot, 2, "nonce", "expired");
+                fail_handoff_poll(&slot, 2, "nonce", Terminal::error("expired"));
                 finish_handoff_poll(&slot, 2);
             }
             assert_failure(&slot);

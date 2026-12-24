@@ -8736,6 +8736,8 @@ journal.window.backup.copy.operation.reason.labels.network.error = the services 
 
 journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = the record of what media offload moved into your backup is missing or can't be read, so no backup changes were made. if your journal was moved or copied, bring back its health folder, then try again.
 
+journal.window.backup.copy.operation.reason.labels.portal.error = the services portal didn't give an answer your journal could use. try again shortly.
+
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = that didn't match your recovery key. re-enter the key from your saved copy.
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = no backup repository was found at that destination.
@@ -8743,6 +8745,8 @@ journal.window.backup.copy.operation.reason.labels.repo.missing = no backup repo
 journal.window.backup.copy.operation.reason.labels.repository.unsupported = the repository has to start with { $slot1 } or { $slot2 }, matching the backend you chose (for example { $slot3 } or { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = the approval took too long. try again.
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = your journal was restored, but its backup settings couldn't be confirmed. check that encrypted backup is on.
 
 journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = the backup list couldn't be read, or that backup isn't in it anymore. try again.
 
@@ -21593,7 +21597,7 @@ journal.setup.recovery.stop = stop restore
 
 journal.setup.recovery.stop.unread = the stop result couldn't be read. check restore status.
 
-journal.setup.recovery.unavailable = the restore record can't be read. your journal isn't ready to use.
+journal.setup.recovery.unavailable = the restore's record can't be used, so your journal isn't ready. get help, and leave your backup as it is until then: it may hold the only copy of your journal.
 
 journal.setup.recovery.unfinished = the restore hasn't finished. enter your recovery key to continue.
 
@@ -21620,6 +21624,8 @@ journal.setup.restore.latest = · latest
 journal.setup.restore.none = there's no backup of a journal at that destination.
 
 journal.setup.restore.older = show older backups
+
+journal.setup.restore.reason.configuration.unconfirmed = your journal was restored, but its backup settings couldn't be confirmed. open your journal and check that encrypted backup is on.
 
 journal.setup.restore.reason.integrity.failed = the backup failed its integrity check and may be damaged, so your journal isn't ready to use. start a new journal instead, or get help at { $support }.
 

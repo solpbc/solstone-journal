@@ -16,12 +16,13 @@ use solstone_core_backup::{Destination, HostedBinding};
 use solstone_core_backup_runtime::BackupServices;
 use solstone_core_backup_runtime::restore::{
     JournalBackup, MobileRestoreIdentity, MobileSelection, RESTORE_REASON_SNAPSHOT_CATALOG_INVALID,
-    RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS, list_journal_backups,
+    RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS, RestoreStop, list_journal_backups,
 };
 use solstone_core_backup_runtime::restore_sweep::{abandon_init_restore, mark_init_restore};
+use solstone_core_journal_io::whole_journal_restore::without_journal_path;
 
 use crate::first_restore::PausedRestore;
-use crate::{BackupWebDeps, response, validation};
+use crate::{BackupWebDeps, RestoreRefusal, response, validation};
 
 /// What encrypted backup needs to continue once the owner has chosen.
 pub(crate) struct HostedChoice {
@@ -48,7 +49,10 @@ pub async fn api(deps: BackupWebDeps, op: String, body: Bytes, drain: Drain) -> 
                 && crate::hosted_transfer::recorded_source(&deps.journal_root).is_none()
                 && let Err(error) = mark_init_restore(&deps.journal_root)
             {
-                return failed(&error.to_string());
+                return failed(&without_journal_path(
+                    &error.to_string(),
+                    &deps.journal_root,
+                ));
             }
             crate::restore_hosted_prepare_route(deps).await
         }
@@ -78,7 +82,11 @@ async fn blocking(
 }
 
 fn failed(detail: &str) -> Response {
-    refused("restore_failed", detail)
+    let refusal = RestoreRefusal {
+        error_text: Some(detail.to_owned()),
+        ..RestoreRefusal::from("restore_failed")
+    };
+    response::restore_refused(refusal, detail)
 }
 
 fn refused(reason: &str, detail: &str) -> Response {
@@ -105,7 +113,7 @@ pub(crate) fn search(
     destination: &Destination,
     key: &str,
     read_only: bool,
-) -> Result<Vec<JournalBackup>, &'static str> {
+) -> Result<Vec<JournalBackup>, RestoreStop> {
     let cleared = Cell::new(false);
     let found = list_journal_backups(services, destination, key, read_only, &cleared);
     if cleared.get() {
@@ -122,12 +130,15 @@ fn find(deps: &BackupWebDeps, body: &Bytes) -> Response {
     let destination: Destination = crate::destination_from_payload(&payload);
     let tools = match crate::resolve_tools(deps) {
         Ok(tools) => tools,
-        Err(error) => return refused(&error.to_string(), error.detail()),
+        Err(error) => {
+            let detail = error.detail().to_owned();
+            return response::restore_refused(error.into(), &detail);
+        }
     };
     let services = crate::services(deps, deps.runner.as_ref(), &tools);
     match search(deps, &services, &destination, &key, false) {
         Ok(backups) => response::success(json!({ "backups": backups })),
-        Err(reason) => refused(reason, ""),
+        Err(stop) => response::restore_refused(stop.into(), ""),
     }
 }
 
@@ -138,10 +149,10 @@ fn selection(payload: &Map<String, Value>) -> Result<MobileSelection, Response> 
     })
 }
 
-fn outcome(result: Result<(), String>) -> Response {
+fn outcome(result: Result<(), RestoreRefusal>) -> Response {
     match result {
         Ok(()) => response::success(json!({ "accepted": true })),
-        Err(reason) => refused(&reason, ""),
+        Err(refusal) => response::restore_refused(refusal, ""),
     }
 }
 
@@ -155,7 +166,10 @@ fn start(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         Err(error) => return error,
     };
     if let Err(error) = mark_init_restore(&deps.journal_root) {
-        return failed(&error.to_string());
+        return failed(&without_journal_path(
+            &error.to_string(),
+            &deps.journal_root,
+        ));
     }
     outcome(crate::run_recorded(
         deps,
@@ -227,7 +241,9 @@ fn choose(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         deps.version,
     ) {
         Ok(credentials) => credentials,
-        Err(error) => return refused(error.reason_code(), ""),
+        Err(error) => {
+            return response::restore_refused(crate::kept(deps, error.into()), "");
+        }
     };
     let destination = crate::operated_destination(&held.binding, &credentials);
     let binding = held.binding;
@@ -265,7 +281,10 @@ fn abandon(deps: &BackupWebDeps) -> Response {
             }
             response::success(json!({ "abandoned": true }))
         }
-        Err(error) => failed(&error.to_string()),
+        Err(error) => failed(&without_journal_path(
+            &error.to_string(),
+            &deps.journal_root,
+        )),
     }
 }
 

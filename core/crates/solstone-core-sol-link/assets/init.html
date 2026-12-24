@@ -79,8 +79,7 @@
     body[data-recovery] #setup-mark,
     body[data-recovery] #setup-thinking,
     body[data-recovery] #downloads,
-    body[data-recovery] #setup-footer,
-    body[data-recovery] #setup-help { display: none !important; }
+    body[data-recovery] #setup-footer { display: none !important; }
     #setup-recovery label { display: block; margin-top: 1rem; }
     #setup-recovery input { display: block; box-sizing: border-box; width: 100%; min-height: 46px; padding: .6rem; font-size: 1rem; }
     #setup-recovery button { min-height: 46px; }
@@ -100,6 +99,12 @@
     .restore-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
     #setup-recovery details { margin-top: 1rem; overflow-wrap: anywhere; }
     #setup-recovery summary { cursor: pointer; }
+    .restore-way-out { margin: 0.25rem 0 0.75rem; }
+    .restore-way-out a { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange-text-aa); }
+    #setup-restore .restore-way-out details, #setup-recovery .restore-way-out details { margin: 0; overflow-wrap: anywhere; }
+    .restore-way-out summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--ink-soft); }
+    .restore-way-out details p { margin: 0 0 0.5rem; }
+    .restore-way-out pre { margin: 0 0 0.5rem; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
     .machine-card {
       margin-bottom: 2rem;
       padding: 1rem;
@@ -227,12 +232,14 @@
         </div>
         <p id="restore-status" role="status" aria-live="polite"></p>
         <div id="restore-error" class="error-message" role="alert" tabindex="-1" hidden></div>
+        <div id="restore-way-out" class="restore-way-out" hidden></div>
         <div class="restore-actions"><button type="button" id="restore-back" class="setup-linkish"></button></div>
       </section>
 
       <section id="setup-recovery" hidden aria-labelledby="recovery-heading">
         <h2 id="recovery-heading" tabindex="-1"></h2>
         <p id="recovery-message" role="status" aria-live="polite"></p>
+        <div id="recovery-state-way-out" class="restore-way-out" hidden></div>
         <p id="recovery-expectation" hidden></p>
         <p id="recovery-source"></p>
         <form id="recovery-form" hidden>
@@ -258,6 +265,8 @@
         <button id="recovery-check" type="button" class="settings-preset-btn"></button>
         <button id="recovery-back" type="button" class="setup-linkish" hidden></button>
         <div id="recovery-error" class="error-message" role="alert" tabindex="-1" hidden></div>
+        <div id="recovery-way-out" class="restore-way-out" hidden></div>
+        <a id="recovery-open" class="cta-button" href="/" hidden></a>
         <details id="recovery-details" hidden><summary id="recovery-details-summary"></summary><p id="recovery-selection"></p></details>
       </section>
 
@@ -462,15 +471,125 @@
       return (reasons && Object.prototype.hasOwnProperty.call(reasons, reason) && reasons[reason]) || '';
     }
 
-    function recoveryError(message) {
-      const error = document.getElementById('recovery-error');
-      error.textContent = message;
-      error.hidden = !message;
+    // A failure is { text, code, said, plain }: the sentence, and what the owner
+    // can open under it. A bare string is the page's own words, with nothing
+    // behind them.
+    function showFailure(name, failure) {
+      const shown = typeof failure === 'string' ? { text: failure, plain: true } : failure;
+      const text = (shown && shown.text) || '';
+      const line = document.getElementById(`${name}-error`);
+      if (line.textContent !== text) line.textContent = text;
+      line.hidden = !text;
+      drawWayOut(`${name}-way-out`, text && !shown.plain ? shown : null);
+    }
+
+    // The state is read every second, so this is drawn again only when what it
+    // says changes: an open fold stays open, and focus stays where it was.
+    const drawnWaysOut = {};
+    function drawWayOut(id, failure) {
+      const drawing = failure ? JSON.stringify([failure.code || '', failure.said || '']) : '';
+      if ((drawnWaysOut[id] || '') === drawing) return;
+      drawnWaysOut[id] = drawing;
+      const box = document.getElementById(id);
+      box.hidden = !failure;
+      box.replaceChildren();
+      if (!failure) return;
+      const line = (parent, tag, text) => {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      };
+      const help = setupCopy && setupCopy.help;
+      if (help && help.href) {
+        const link = line(box, 'a', restoreCopy('get_help'));
+        link.href = help.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      const details = document.createElement('details');
+      box.append(details);
+      line(details, 'summary', restoreCopy('technical_details'));
+      if (failure.code) line(details, 'p', failure.code);
+      if (failure.said) {
+        const said = line(details, 'pre', failure.said);
+        said.setAttribute('dir', 'ltr');
+        said.setAttribute('lang', 'en');
+      } else {
+        line(details, 'p', restoreCopy('no_message'));
+      }
+    }
+
+    // Why the restore stopped. It stays until the owner tries again.
+    let recoveryFailure = null;
+    // Setup's state couldn't be read. The next read that works clears it.
+    let recoveryUnread = null;
+    // The restore finished and only its last setting couldn't be confirmed, so
+    // the page stays to say so.
+    let restoreUnconfirmed = false;
+    let lastFailureRead = false;
+
+    function recoveryError(failure) {
+      recoveryFailure = failure || null;
+      drawRecoveryError();
+    }
+
+    function drawRecoveryError() {
+      // Every step but support is wrong when the restore's record can't be used.
+      const unusable = recoveryState && recoveryState.recovery === 'unavailable';
+      showFailure('recovery', (!unusable && recoveryFailure) || recoveryUnread);
+    }
+
+    // The journal keeps why the last try stopped, for a page loaded since.
+    async function readLastFailure() {
+      if (lastFailureRead || recoveryFailure) return;
+      lastFailureRead = true;
+      try {
+        const { operation } = await restorePost('status');
+        if (recoveryFailure || recoveryRequestInFlight || recoveryPortalPending) return;
+        if (operation && operation.phase === 'error' && String(operation.kind).startsWith('restore')) {
+          recoveryError(restoreFailure(operation, true));
+        }
+      } catch (_) { /* The page still says the restore hasn't finished. */ }
+    }
+
+    function retryFailure(error) {
+      const answer = error.payload || {};
+      if (!error.reasonCode) {
+        return { text: recoveryCopy('result_unread'), said: unreadAnswer('/init/api/recovery/retry', error.status) };
+      }
+      // A restore that stopped has its own code in the detail.
+      const detail = typeof error.rawDetail === 'string' ? error.rawDetail : '';
+      const coded = error.reasonCode === 'restore_failed' && /^[a-z0-9_]+$/.test(detail);
+      const code = coded ? detail : error.reasonCode;
+      return {
+        text: answer.guidance || restoreReasonCopy(code) || error.serverMessage || recoveryCopy('result_unread'),
+        code,
+        said: answer.error_text || (coded ? '' : detail),
+        plain: !answer.guidance && PLAIN_RESTORE_REASONS.has(code),
+      };
+    }
+
+    // The restore came back, so there is nothing here to continue or undo.
+    function showRestoreUnconfirmed(failure) {
+      restoreUnconfirmed = true;
+      showRecovery({ in_progress: false });
+      for (const id of ['recovery-message', 'recovery-check', 'recovery-details']) document.getElementById(id).hidden = true;
+      const open = document.getElementById('recovery-open');
+      open.textContent = restoreCopy('open_journal');
+      open.hidden = false;
+      recoveryError(failure);
     }
 
     function showRecovery(state) {
+      if (!recoveryShown) {
+        // What stopped it may have been said on the restore view already.
+        recoveryFailure = recoveryFailure || restoreViewFailure;
+        applySetupHelp();
+      }
       recoveryShown = true;
       recoveryState = state;
+      recoveryUnread = null;
       for (const id of ['setup-heading', 'welcome-beats', 'section-machine-card', 'setup-mark', 'setup-thinking', 'downloads', 'setup-footer', 'setup-restore']) {
         document.getElementById(id).hidden = true;
       }
@@ -479,7 +598,8 @@
       const ready = state.recovery === 'pending' && state.source && state.in_progress === false;
       const needsStorage = state.storage_saved === false;
       document.getElementById('recovery-form').hidden = !ready;
-      document.getElementById('recovery-back').hidden = !(state.init_restore === true && state.in_progress === false);
+      const unusable = !active && state.recovery === 'unavailable';
+      document.getElementById('recovery-back').hidden = unusable || !(state.init_restore === true && state.in_progress === false);
       document.getElementById('recovery-expectation').hidden = !active;
       document.getElementById('recovery-stop').hidden = !active;
       document.getElementById('recovery-continue').disabled = recoveryRequestInFlight || recoveryPortalPending;
@@ -492,6 +612,9 @@
         : state.recovery === 'unavailable'
           ? recoveryCopy('unavailable')
           : recoveryCopy('checking');
+      drawWayOut('recovery-state-way-out', unusable ? { said: state.error_text } : null);
+      drawRecoveryError();
+      if (ready && !recoveryRequestInFlight && !recoveryPortalPending) readLastFailure();
       const source = state.source;
       document.getElementById('recovery-sign-in').hidden = !ready || source.kind !== 'hosted';
       document.getElementById('recovery-source').textContent = source && source.kind === 'byo' ? source.repository : '';
@@ -545,13 +668,19 @@
           try {
             await apiCall('/init/api/recovery/retry', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
           } catch (error) {
-            recoveryError(restoreReasonCopy(error.rawDetail) || error.serverMessage || recoveryCopy('result_unread'));
+            if (restoreEnded(error.rawDetail)) {
+              showRestoreUnconfirmed(retryFailure(error));
+              return;
+            }
+            recoveryError(retryFailure(error));
             // The keys it already had may be the reason.
             if (source && source.kind === 'byo' && !payload.credentials) document.getElementById('recovery-credentials').open = true;
           } finally {
             recoveryRequestInFlight = false;
-            showRecovery(recoveryState);
-            runInitialStateRead();
+            if (!restoreUnconfirmed) {
+              showRecovery(recoveryState);
+              runInitialStateRead();
+            }
           }
         });
         document.getElementById('recovery-sign-in').addEventListener('click', signInToRestore);
@@ -561,7 +690,11 @@
           button.disabled = true;
           try {
             await apiCall('/init/api/recovery/stop', {method: 'POST'});
-          } catch (error) { recoveryError(error.serverMessage || recoveryCopy('stop_unread')); }
+          } catch (error) {
+            recoveryError(error.reasonCode
+              ? { text: error.serverMessage || recoveryCopy('stop_unread'), code: error.reasonCode, said: error.rawDetail }
+              : { text: recoveryCopy('stop_unread'), said: unreadAnswer('/init/api/recovery/stop', error.status) });
+          }
           finally { button.disabled = false; runInitialStateRead(); }
         });
       }
@@ -882,7 +1015,11 @@
       applyRestoreCopy();
       const footer = document.getElementById('setup-footer');
       if (footer && setupCopy.footer) footer.textContent = setupCopy.footer;
-      const help = setupCopy.help;
+      applySetupHelp();
+    }
+
+    function applySetupHelp() {
+      const help = setupCopy && setupCopy.help;
       const helpEl = document.getElementById('setup-help');
       if (helpEl && help && help.text && help.link && help.href) {
         document.getElementById('setup-help-text').textContent = help.text;
@@ -1471,11 +1608,46 @@
       }
     }
 
-    function setRestoreMessage(status, error) {
+    let restoreViewFailure = null;
+    function setRestoreMessage(status, failure) {
       restoreEl('restore-status').textContent = status || '';
-      const box = restoreEl('restore-error');
-      box.textContent = error || '';
-      box.hidden = !error;
+      restoreViewFailure = failure || null;
+      showFailure('restore', restoreViewFailure);
+    }
+
+    // The sentence for these is the whole story, so there is nothing to open.
+    const PLAIN_RESTORE_REASONS = new Set([
+      'missing_required_field',
+      'invalid_key',
+      'insufficient_free_space',
+      'journal_snapshot_not_found',
+      'no_hosted_backup',
+      'hosted_backup_expired',
+      'hosted_entitlement_inactive',
+      'popup_preflight_failed',
+      'restore_prepare_expired',
+      'expired',
+      'cancelled',
+      'restore_storage_needed',
+    ]);
+
+    // The restore itself is done and only its last setting couldn't be confirmed.
+    const restoreEnded = code => code === 'configuration_unconfirmed';
+
+    // An answer this page couldn't use: where it asked and the status, never the
+    // answer.
+    const unreadAnswer = (route, status) => `${route}: ${status ? `HTTP ${status}` : 'no answer'}`;
+
+    // From a refusal or an operation: both hold the reason, what was said, and
+    // sometimes the step that was given with it.
+    function restoreFailure(error, started, allowPickerCopy) {
+      const { reason_code: code = '', error_text: said, unread, guidance } = error || {};
+      return {
+        text: guidance || restoreReason(code, started, allowPickerCopy),
+        code,
+        said: said || unread || '',
+        plain: !guidance && PLAIN_RESTORE_REASONS.has(code),
+      };
     }
 
     const RESTORE_CATALOG_REASONS = {
@@ -1524,14 +1696,21 @@
     }
 
     async function restorePost(op, body) {
-      const response = await fetch(`/init/api/restore/${op}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(body || {}),
-      });
+      const route = `/init/api/restore/${op}`;
+      let response;
       let payload = null;
+      try {
+        response = await fetch(route, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body || {}),
+        });
+      } catch (_) {
+        throw { unanswered: true, unread: unreadAnswer(route) };
+      }
       try { payload = await response.json(); } catch (_) { payload = null; }
-      if (!response.ok) throw payload || {};
+      if (!payload) throw { unanswered: response.ok, unread: unreadAnswer(route, response.status) };
+      if (!response.ok) throw payload.reason_code ? payload : { unread: unreadAnswer(route, response.status) };
       return payload;
     }
 
@@ -1632,33 +1811,44 @@
       request.then(() => {
         clearInterval(watcher);
         window.location.reload();
-      }, error => {
+      }, async error => {
         clearInterval(watcher);
         const code = error && error.reason_code;
+        if (restoreEnded(code)) {
+          restoreEl('setup-restore').hidden = true;
+          showRestoreUnconfirmed(restoreFailure(error, true));
+          return;
+        }
+        if (error && error.unanswered) {
+          // That says nothing about the restore. Setup's own state does.
+          if (!recoveryShown) await runInitialStateRead();
+          if (!recoveryShown) restoreFailed(restoreFailure(error, false));
+          return;
+        }
         if (hostedChoose && !recoveryShown && HOSTED_CHOOSE_REPICK_REASONS.has(code)) {
           restoreEl('setup-restore').hidden = false;
           restoreEl('restore-find').hidden = true;
           restoreEl('restore-choose').hidden = false;
           restoreEl('restore-back').hidden = false;
-          setRestoreMessage('', restoreReason(code, false, true));
+          setRestoreMessage('', restoreFailure(error, false, true));
           restoreEl('restore-error').focus();
           return;
         }
         const started = !(hostedChoose && HOSTED_CHOOSE_PRESTART_REASONS.has(code));
         restoreEl('setup-restore').hidden = true;
         runInitialStateRead();
-        restoreFailed(restoreReason(code, started, !recoveryShown));
+        restoreFailed(restoreFailure(error, started, !recoveryShown));
       });
     }
 
     // A failure before anything was recorded stays on the restore view.
-    function restoreFailed(message) {
+    function restoreFailed(failure) {
       restoreEl('setup-restore').hidden = recoveryShown;
-      if (recoveryShown) { recoveryError(message); return; }
+      if (recoveryShown) { recoveryError(failure); return; }
       restoreEl('restore-find').hidden = false;
       restoreEl('restore-choose').hidden = true;
       restoreEl('restore-back').hidden = false;
-      setRestoreMessage('', message);
+      setRestoreMessage('', failure);
     }
 
     async function findOwnStorage(event) {
@@ -1676,7 +1866,7 @@
         if (!payload.backups.length) setRestoreMessage('', restoreCopy('none'));
         else showBackupChoice(payload.backups);
       } catch (error) {
-        setRestoreMessage('', restoreReason(error.reason_code));
+        setRestoreMessage('', restoreFailure(error));
       } finally {
         button.disabled = false;
       }
@@ -1693,7 +1883,12 @@
           if (recoveryShown) {
             const chosen = payload.backups.find(backup => backup.id === recoveryState.snapshot_id && backup.subtree === recoveryState.subtree);
             if (!chosen) throw {reason_code:'restore_source_mismatch'};
-            await restorePost('hosted/choose', {snapshot_id:chosen.id});
+            try {
+              await restorePost('hosted/choose', {snapshot_id:chosen.id});
+            } catch (error) {
+              // No answer says nothing about the restore. The page reads its state.
+              if (!error.unanswered) throw error;
+            }
             window.location.reload();
             return;
           }
@@ -1701,7 +1896,7 @@
           return;
         }
         if (operation.phase === 'needs_subscription') throw { reason_code: 'hosted_entitlement_inactive' };
-        if (['error', 'refused'].includes(operation.phase)) throw { reason_code: operation.reason_code };
+        if (['error', 'refused'].includes(operation.phase)) throw operation;
       }
     }
 
@@ -1735,11 +1930,12 @@
         await restorePost('hosted/activate', { capability: restoreCapability });
         await pollHostedRestore();
       } catch (error) {
-        restoreFailed(restoreReason(error.reason_code));
+        if (restoreEnded(error.reason_code)) showRestoreUnconfirmed(restoreFailure(error, true));
+        else restoreFailed(restoreFailure(error));
       } finally {
         recoveryPortalPending = false;
         button.disabled = false;
-        if (recoveryShown) showRecovery(recoveryState);
+        if (recoveryShown && !restoreUnconfirmed) showRecovery(recoveryState);
       }
     }
 
@@ -1760,8 +1956,8 @@
         if (restoreTouched || recoveryShown) await restorePost('abandon');
         window.location.reload();
       } catch (error) {
-        if (recoveryShown) recoveryError(restoreReason(error.reason_code));
-        else setRestoreMessage('', restoreReason(error.reason_code));
+        if (recoveryShown) recoveryError(restoreFailure(error));
+        else setRestoreMessage('', restoreFailure(error));
       }
     }
 
@@ -1781,6 +1977,7 @@
     // ========== END RESTORE ==========
 
     function shouldPoll() {
+      if (restoreUnconfirmed) return false;
       if (recoveryShown) return true;
       if (saveThinkingInFlight || downloadsNeedReconciliation) return true;
       if (!setupState || !setupState.downloads) return false;
@@ -1804,6 +2001,11 @@
       }
     }
 
+    function showStateUnread(err) {
+      recoveryUnread = { text: errorText(err), code: err.reasonCode, said: unreadAnswer('/init/api/state', err.status) };
+      drawRecoveryError();
+    }
+
     async function pollTick() {
       if (stateReadInFlight) return;
       stateReadInFlight = true;
@@ -1823,6 +2025,7 @@
         const opts = controller ? { signal: controller.signal } : {};
         const freshState = await apiCall('/init/api/state', opts);
         if (deadlineTimeout) clearTimeout(deadlineTimeout);
+        if (restoreUnconfirmed) return;
         if (freshState && freshState.recovery) { showRecovery(freshState); return; }
         if (recoveryShown) { window.location.href = freshState && freshState.done && freshState.redirect ? freshState.redirect : '/init'; return; }
         if (freshState && freshState.downloads) {
@@ -1831,7 +2034,8 @@
       } catch (err) {
         if (deadlineTimeout) clearTimeout(deadlineTimeout);
         if (reconciling) downloadsNeedReconciliation = true;
-        if (recoveryShown) recoveryError(errorText(err));
+        if (restoreUnconfirmed) return;
+        if (recoveryShown) showStateUnread(err);
         else showCurrentError(errorText(err));
       } finally {
         stateReadInFlight = false;
@@ -1867,6 +2071,7 @@
           return;
         }
 
+        if (restoreUnconfirmed) return;
         if (freshState && freshState.recovery) { showRecovery(freshState); return; }
         if (recoveryShown) { window.location.href = freshState && freshState.done && freshState.redirect ? freshState.redirect : '/init'; return; }
 
@@ -1914,6 +2119,8 @@
         }
       } catch (err) {
         if (deadlineTimeout) clearTimeout(deadlineTimeout);
+        if (restoreUnconfirmed) return;
+        if (recoveryShown) { showStateUnread(err); return; }
         showMarkError(errorText(err));
         const setupRetry = document.getElementById('setup-retry');
         if (setupRetry) {

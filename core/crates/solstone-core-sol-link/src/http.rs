@@ -116,7 +116,11 @@ pub trait SetupHost: Send + Sync {
 
     /// Continue the recorded whole-journal restore. The host must use the
     /// obligation's snapshot and subtree, and must drain admitted work first.
-    fn recover_whole_journal(&self, _journal_root: &Path, _body: &[u8]) -> Result<(), String> {
+    fn recover_whole_journal(
+        &self,
+        _journal_root: &Path,
+        _body: &[u8],
+    ) -> Result<(), RecoveryRefusal> {
         Err("recovery retry is not available in this host".into())
     }
 
@@ -127,6 +131,32 @@ pub trait SetupHost: Send + Sync {
 
     fn recovery_in_progress(&self, _journal_root: &Path) -> Option<bool> {
         None
+    }
+}
+
+/// Why continuing a restore didn't go through: its reason code or words, what
+/// the backup tool said for the owner to open, and the window message that says
+/// what to do, when there is one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecoveryRefusal {
+    pub reason: String,
+    pub error_text: Option<String>,
+    pub guidance: Option<&'static str>,
+}
+
+impl From<String> for RecoveryRefusal {
+    fn from(reason: String) -> Self {
+        Self {
+            reason,
+            error_text: None,
+            guidance: None,
+        }
+    }
+}
+
+impl From<&str> for RecoveryRefusal {
+    fn from(reason: &str) -> Self {
+        reason.to_owned().into()
     }
 }
 
@@ -2288,31 +2318,22 @@ fn recovery_paused(journal: &Path) -> bool {
 }
 
 fn recovery_projection(locale: &str, journal: &Path, host: &dyn SetupHost) -> Option<Response> {
-    use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreReadiness;
-    match solstone_core_journal_io::whole_journal_restore::read_whole_journal_restore(journal) {
-        WholeJournalRestoreReadiness::Absent if !recovery_paused(journal) => None,
-        WholeJournalRestoreReadiness::Absent => Some(recovery_state_response(
-            locale,
-            "waiting",
-            None,
-            host.recovery_in_progress(journal),
-            journal,
-        )),
-        WholeJournalRestoreReadiness::Pending(record) => Some(recovery_state_response(
-            locale,
-            "pending",
-            Some(&record),
-            host.recovery_in_progress(journal),
-            journal,
-        )),
-        WholeJournalRestoreReadiness::Unavailable => Some(recovery_state_response(
-            locale,
-            "unavailable",
-            None,
-            host.recovery_in_progress(journal),
-            journal,
-        )),
-    }
+    let read =
+        solstone_core_journal_io::whole_journal_restore::read_whole_journal_restore_record(journal);
+    let (state, record, problem) = match read {
+        Ok(None) if !recovery_paused(journal) => return None,
+        Ok(None) => ("waiting", None, None),
+        Ok(Some(record)) => ("pending", Some(record), None),
+        Err(problem) => ("unavailable", None, Some(problem)),
+    };
+    Some(recovery_state_response(
+        locale,
+        state,
+        record.as_ref(),
+        problem,
+        host.recovery_in_progress(journal),
+        journal,
+    ))
 }
 
 /// Whether the journal holds the owner's keys to the storage a stopped restore
@@ -2347,6 +2368,7 @@ fn recovery_state_response(
     locale: &str,
     state: &'static str,
     record: Option<&solstone_core_journal_io::whole_journal_restore::WholeJournalRestore>,
+    problem: Option<String>,
     active: Option<bool>,
     journal: &Path,
 ) -> Response {
@@ -2355,6 +2377,7 @@ fn recovery_state_response(
         "journal_ready": false,
         "done": false,
         "recovery": state,
+        "error_text": problem,
         "detail": text(locale, RECOVERY_STATUS_DETAIL),
         "in_progress": active,
         "source": record.map(|record| &record.source),
@@ -2416,31 +2439,33 @@ async fn recovery_status(
     if let Some(response) = recovery_open_or_local(locale, &basis, &state.journal_root) {
         return response;
     }
-    use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreReadiness;
-    match solstone_core_journal_io::whole_journal_restore::read_whole_journal_restore(
+    let in_progress = state.host.recovery_in_progress(&state.journal_root);
+    match solstone_core_journal_io::whole_journal_restore::read_whole_journal_restore_record(
         &state.journal_root,
     ) {
-        WholeJournalRestoreReadiness::Pending(record) => Json(json!({
+        Ok(Some(record)) => Json(json!({
             "recovery": "pending",
             "detail": text(locale, RECOVERY_STATUS_DETAIL),
             "retry_detail": text(locale, RECOVERY_RETRY_DETAIL),
-            "in_progress": state.host.recovery_in_progress(&state.journal_root),
+            "in_progress": in_progress,
             "snapshot_id": record.snapshot_id,
             "subtree": record.subtree,
             "source": record.source,
         }))
         .into_response(),
-        WholeJournalRestoreReadiness::Unavailable => Json(json!({
+        Err(problem) => Json(json!({
             "recovery": "unavailable",
+            "error_text": problem,
             "detail": text(locale, RECOVERY_STATUS_DETAIL),
-            "in_progress": state.host.recovery_in_progress(&state.journal_root),
+            "in_progress": in_progress,
         }))
         .into_response(),
-        WholeJournalRestoreReadiness::Absent => recovery_state_response(
+        Ok(None) => recovery_state_response(
             locale,
             "waiting",
             None,
-            state.host.recovery_in_progress(&state.journal_root),
+            None,
+            in_progress,
             &state.journal_root,
         ),
     }
@@ -2481,20 +2506,24 @@ async fn recovery_retry(
             "detail": text(locale, RECOVERY_RETRY_DETAIL),
         }))
         .into_response(),
-        Ok(Err(error)) if error == RESTORE_STORAGE_NEEDED => error_envelope(
+        Ok(Err(refusal)) if refusal.reason == RESTORE_STORAGE_NEEDED => error_envelope(
             RESTORE_STORAGE_NEEDED,
             text(locale, "journal.setup.recovery.credentials.incomplete"),
             "",
             StatusCode::CONFLICT,
         )
         .into_response(),
-        Ok(Err(error)) => error_envelope(
-            "restore_failed",
-            text(locale, "journal.setup.refusal.the.restore.didn.t.complete"),
-            error,
+        Ok(Err(refusal)) => (
             StatusCode::CONFLICT,
+            Json(json!({
+                "error": text(locale, "journal.setup.refusal.the.restore.didn.t.complete"),
+                "reason_code": "restore_failed",
+                "detail": refusal.reason,
+                "error_text": refusal.error_text,
+                "guidance": refusal.guidance.map(|id| text(locale, id)),
+            })),
         )
-        .into_response(),
+            .into_response(),
         Err(error) => {
             log::warn!("setup restore worker failed: {error}");
             error_envelope(
@@ -3033,7 +3062,11 @@ mod recovery_route_tests {
             NoopSetupHost.catalog_facts()
         }
 
-        fn recover_whole_journal(&self, _: &Path, body: &[u8]) -> Result<(), String> {
+        fn recover_whole_journal(
+            &self,
+            _: &Path,
+            body: &[u8],
+        ) -> Result<(), super::RecoveryRefusal> {
             self.events.lock().expect("events").push("retry");
             *self.body.lock().expect("body") = body.to_vec();
             if String::from_utf8_lossy(body).contains("without storage") {
@@ -3373,6 +3406,7 @@ mod recovery_route_tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["recovery"], "pending");
+        assert!(body["error_text"].is_null());
         assert_eq!(body["snapshot_id"], SNAPSHOT);
         assert_eq!(body["subtree"], "/journal");
         assert_eq!(body["source"]["kind"], "byo");
@@ -3570,7 +3604,19 @@ mod recovery_route_tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["recovery"], "unavailable");
+        assert!(body["error_text"].is_string());
         assert_eq!(body["journal_ready"], false);
+        let (_, recovery, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/recovery",
+            None,
+        )
+        .await;
+        assert_eq!(recovery["recovery"], "unavailable");
+        assert_eq!(recovery["error_text"], body["error_text"]);
         assert_eq!(
             std::fs::read(journal.path().join("config/journal.json")).unwrap(),
             b"{"
