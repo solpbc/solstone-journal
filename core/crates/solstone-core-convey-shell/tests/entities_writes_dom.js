@@ -2846,6 +2846,34 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  const ticked = (p) => p.byId('journal-dups-panel').querySelectorAll('.journal-dup-row input').filter((box) => box.checked).length;
+  await test('keeping many separate, and only the first batch went: the pairs that didn\'t go stay picked, and those only', async () => {
+    const p = await TIDY['keeping many separate'].open();
+    await TIDY['keeping many separate'].press(p);
+    await settle();
+    p.lock();
+    p.unlock();
+    for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.j.pairs.length, ticked(p)], [10, 10]);
+    p.byId('journal-dups-panel').querySelector('[data-action="dup-keep"]').click();
+    for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.j.pairs.length, sentTo(p, KEEP).map((body) => body.items.length)], [0, [50, 10]]);
+  });
+
+  await test('merging pairs, and one doesn\'t go: it stays picked, and only that one', async () => {
+    const p = await open('/app/entities/?folder=duplicates', withPairs(pair(1), pair(2)));
+    p.j.writes.unshift([/^POST \/app\/curation\/api\/entity\/accept-batch$/, (body) => {
+      p.j.writes.shift();
+      const commit = p.j.writes.find(([address]) => address.test('POST /app/curation/api/entity/accept-batch'))[1];
+      p.link(false);
+      return commit(body);
+    }]);
+    await pairStatus(p, 'dup-merge');
+    p.link(true);
+    for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.j.commits, p.j.pairs.length, ticked(p)], [['pair s1'], 1, 1]);
+  });
+
   await test('hiding a few that the journal says it can\'t, or that never left the page: told as not hidden', async () => {
     for (const no of [refusal(409, 'principal_entity_protected'), refusal(409, 'entity_record_damaged')]) {
       const p = await open('/app/entities/?folder=ids', withIds(2));

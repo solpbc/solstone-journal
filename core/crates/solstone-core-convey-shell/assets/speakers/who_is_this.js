@@ -323,7 +323,8 @@
       }
       this.backdrop.hidden = false;
       this.renderLoading();
-      return this.loadPresence();
+      this.loading = this.loadPresence();
+      return this.loading;
     }
 
     close(options) {
@@ -938,6 +939,9 @@
         else buttons().forEach((button) => { button.disabled = false; });
       };
       const draw = async (result) => {
+        // Opened again and still loading, the sheet shows the change as out once
+        // it has loaded, and is then told how it ended.
+        if (out && openSheet && !openSheet.presence) await openSheet.loading;
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
         free();
         const sheet = at() || this;

@@ -2114,6 +2114,30 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.ok(sheet(p).textContent.includes('Near c1') && !card(p, 'c1'));
   });
 
+  for (const [how, how2] of Object.entries({ saved: null, 'not saved': [{ error: 'no: conflict', reason_code: 'invalid_request_value' }, 400] })) {
+    await test(`a name ${how} while the sheet, opened again, is still loading: told there once it has loaded`, async () => {
+      const p = await open('/app/speakers/');
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      p.holds.push((call) => call.method === 'POST' || call.url.endsWith('/presence'));
+      p.q('.spk-who-confirm').click();
+      await settle();
+      await closeSheet(p);
+      await openVoice(p, 'c1');
+      const facts = p.calls.filter((call) => call.url.endsWith('/presence')).at(-1);
+      p.holds.length = 0;
+      if (how2) p.writes()[0].answer(...how2);
+      else await answer(p, p.writes()[0]);
+      await settle();
+      facts.answer(p.j.answers(facts.url));
+      await settle();
+      assert.ok(!p.q('.spk-who-person-action'), sheet(p).textContent);
+      assert.strictEqual(Boolean(p.q('.spk-who-undo')), !how2);
+      assert.strictEqual(sheet(p).textContent.includes('no: conflict'), Boolean(how2));
+      assert.deepStrictEqual([p.notices.length, Boolean(card(p, 'c1'))], [0, Boolean(how2)]);
+    });
+  }
+
   await test('a name that fails with the sheet opened again: said there, and another can be picked', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');

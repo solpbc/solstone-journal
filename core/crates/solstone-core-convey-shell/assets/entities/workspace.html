@@ -13890,10 +13890,9 @@ async function finishDuplicateReport(report, { again = false } = {}) {
     f += 1;
     if (!status && !listed.has(key)) unsettled ||= window.SolWrites.unsettledText('unconfirmed');
   });
-  if (!again) {
-    tidyState.dupConfirm = null;
-    tidyState.dupSelected.clear();
-  }
+  if (!again) tidyState.dupConfirm = null;
+  // A pair that wasn't sent, or that nobody can speak for, stays picked.
+  report.statuses.forEach((status, key) => { if (status !== 'failed') tidyState.dupSelected.delete(key); });
   const text = report.kind === 'merge' ? mergeReportText(m, f, t) : keepReportText(m, f, t);
   // The one without an answer may still be merged, or kept.
   tidyState.dupStatus = [m || !unsettled ? text : '', unsettled].filter(Boolean).join(' ');
