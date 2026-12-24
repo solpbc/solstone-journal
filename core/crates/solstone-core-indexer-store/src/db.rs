@@ -924,21 +924,21 @@ fn drop_views(conn: &Connection) -> Result<(), StoreError> {
     Ok(())
 }
 
+pub(crate) fn files_has_column(conn: &Connection, name: &str) -> Result<bool, StoreError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('files') WHERE name=?)",
+        [name],
+        |row| row.get(0),
+    )?)
+}
+
 fn create_schema(conn: &Connection) -> Result<(), StoreError> {
     drop_views(conn)?;
     conn.execute(CREATE_FILES, [])?;
-    if !conn.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('files') WHERE name='display_stamp')",
-        [],
-        |row| row.get::<_, bool>(0),
-    )? {
+    if !files_has_column(conn, "display_stamp")? {
         conn.execute("ALTER TABLE files ADD COLUMN display_stamp TEXT", [])?;
     }
-    if !conn.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('files') WHERE name='size')",
-        [],
-        |row| row.get::<_, bool>(0),
-    )? {
+    if !files_has_column(conn, "size")? {
         conn.execute("ALTER TABLE files ADD COLUMN size INTEGER", [])?;
     }
     conn.execute(CREATE_CHUNKS, [])?;

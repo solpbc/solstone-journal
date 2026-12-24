@@ -139,6 +139,11 @@ pub struct IndexHealth {
     /// Recorded failure attempt count on `@edges` when `edges_failed` is true.
     #[serde(default)]
     pub edges_failed_attempts: u32,
+    /// The journal could not be walked, so the counts above measure nothing.
+    /// `failure` alone does not say so: a scan that stopped reads the same,
+    /// and the work list can replace it. Not part of the reported value.
+    #[serde(skip)]
+    pub unmeasured: bool,
 }
 
 /// Measure the index and fold recent failed updates into one value.
@@ -441,6 +446,7 @@ fn unmeasured(locale: &str) -> IndexHealth {
         indexed_days: 0,
         edges_failed: false,
         edges_failed_attempts: 0,
+        unmeasured: true,
     }
 }
 
@@ -598,6 +604,7 @@ fn index_health_from_outcomes(
             .map_or(0, |scan| scan.indexed_days),
         edges_failed: false,
         edges_failed_attempts: 0,
+        unmeasured: false,
     }
 }
 
@@ -983,6 +990,53 @@ mod tests {
             with_work_list(journal.path(), unreadable, ENGLISH).failure,
             Some(IndexFailure::Unreadable)
         );
+    }
+
+    /// The scan counts a file rewritten at another length as changed, whatever
+    /// its time. The status didn't, so a failed update to it went unreported.
+    #[test]
+    fn a_failed_update_shows_when_only_the_files_length_changed() {
+        let journal = tempfile::tempdir().unwrap();
+        let note = journal.path().join("chronicle/20260101/talents/flow.md");
+        std::fs::create_dir_all(note.parent().unwrap()).unwrap();
+        std::fs::write(&note, "# Flow\n\none").unwrap();
+        solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+        let now = Timestamp::now();
+        let logs = journal.path().join("chronicle/20260101/health");
+        std::fs::create_dir_all(&logs).unwrap();
+        let attempt = serde_json::json!({
+            "ts": now.as_millisecond(),
+            "event": "index.attempt",
+            "path": "20260101/talents/flow.md",
+            "outcome": "failed",
+        });
+        std::fs::write(logs.join("think.jsonl"), attempt.to_string() + "\n").unwrap();
+        let failing = || {
+            let observations = read_indexing_observations(journal.path(), now);
+            assert_eq!(observations.outcomes.len(), 1);
+            [
+                evaluate_index_health(journal.path(), now).failure
+                    == Some(IndexFailure::FailedFiles),
+                evaluate_index_health_recent(journal.path(), &observations).failure
+                    == Some(IndexFailure::FailedFiles),
+                dashboard_search_problem(journal.path(), now, ENGLISH).is_some(),
+                search_index_failing(journal.path(), now),
+            ]
+        };
+        assert_eq!(failing(), [false; 4]);
+
+        let modified = std::fs::metadata(&note).unwrap().modified().unwrap();
+        std::fs::write(&note, "# Flow\n\none and more").unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&note)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+        assert_eq!(failing(), [true; 4]);
+
+        solstone_core_indexer_store::scan::scan_journal(journal.path(), false).unwrap();
+        assert_eq!(failing(), [false; 4]);
     }
 
     /// A journal whose last finished daily check ended `age_ms` ago, and a

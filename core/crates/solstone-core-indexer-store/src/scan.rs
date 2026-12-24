@@ -649,13 +649,8 @@ fn scan_journal_pass(
     let mut speech_failed = false;
     for (rel, path) in &files {
         let memory_note = is_memory_note(rel);
-        let observed = if memory_note {
-            memory_file_mtime_secs(path).map(|mtime| (mtime, None))
-        } else {
-            file_mtime_and_size(path).map(|(mtime, size)| (mtime, Some(size)))
-        };
-        match observed {
-            Ok((mtime, size)) => {
+        match FileStamp::observe(path, memory_note) {
+            Ok(observed) => {
                 let needs_index = if memory_note
                     || written_activity(path, rel)
                     || solstone_core_format::content::screen_text::is_screen_text_path(rel)
@@ -672,10 +667,10 @@ fn scan_journal_pass(
                 } else {
                     !db_stamps
                         .get(rel)
-                        .is_some_and(|stamp| stamp.matches(mtime, size))
+                        .is_some_and(|stamp| stamp.matches(observed))
                 };
                 if needs_index {
-                    to_index.push((rel.clone(), path.clone(), mtime, size));
+                    to_index.push((rel.clone(), path.clone(), observed));
                 }
             }
             Err(error) => {
@@ -687,7 +682,11 @@ fn scan_journal_pass(
                         [("rel", &(rel)), ("error", &(error))],
                     ));
                 if memory_note {
-                    to_index.push((rel.clone(), path.clone(), 0, None));
+                    let unread = FileStamp {
+                        mtime: 0,
+                        size: None,
+                    };
+                    to_index.push((rel.clone(), path.clone(), unread));
                 } else if !is_not_found(&error) {
                     // A file removed since discovery is gone, not failed.
                     report.fail(Some(rel), None);
@@ -703,7 +702,7 @@ fn scan_journal_pass(
     // a rebuild repairs the days the owner most likely searches first. Files
     // with no day, and facet files named by theirs, sort by that day or today.
     let today = solstone_core_time::day_key(jiff::ZonedDateTime::now().date());
-    to_index.sort_by(|(a, _, _, _), (b, _, _, _)| {
+    to_index.sort_by(|(a, _, _), (b, _, _)| {
         solstone_core_indexer_todo::sort_day(b, &today)
             .cmp(solstone_core_indexer_todo::sort_day(a, &today))
             .then_with(|| a.cmp(b))
@@ -721,10 +720,10 @@ fn scan_journal_pass(
         .is_some_and(|attempts| attempts < 3)
         && to_index
             .iter()
-            .filter(|(rel, path, mtime, size)| {
+            .filter(|(rel, path, observed)| {
                 !db_stamps
                     .get(rel)
-                    .is_some_and(|stamp| stamp.matches(*mtime, *size))
+                    .is_some_and(|stamp| stamp.matches(*observed))
                     && crate::status::eligible(path, rel)
             })
             .count()
@@ -762,7 +761,7 @@ fn scan_journal_pass(
     // they are; the edge pass below reports that file once for the whole scan.
     let mut calendar_zone_readable: Option<bool> = None;
     let mut hides = HideCache::default();
-    for (rel, path, mtime, size) in &to_index {
+    for (rel, path, observed) in &to_index {
         let family = match resolve_content_shape(path, rel) {
             ContentResolution::Indexed(family) => family,
             ContentResolution::Unrecognized => {
@@ -779,7 +778,7 @@ fn scan_journal_pass(
                 Ok(original) => Some(original),
                 Err(result @ OriginalRead::Unavailable { .. }) => {
                     report.skipped += 1;
-                    report.fail(Some(rel), Some(*mtime));
+                    report.fail(Some(rel), Some(observed.mtime));
                     report
                         .warnings
                         .push(original_read_label(&result).context_slot(
@@ -795,7 +794,9 @@ fn scan_journal_pass(
                         memory_scan_decision(
                             false,
                             has_memory_row,
-                            db_stamps.get(rel).is_some_and(|s| s.mtime == *mtime),
+                            db_stamps
+                                .get(rel)
+                                .is_some_and(|s| s.mtime == observed.mtime),
                         ),
                         MemoryScanDecision::Cleanup
                     );
@@ -806,7 +807,7 @@ fn scan_journal_pass(
                     commit_scanned(tx, checkpoint)?;
                     report.skipped += 1;
                     if matches!(result, OriginalRead::Corrupt) {
-                        report.fail(Some(rel), Some(*mtime));
+                        report.fail(Some(rel), Some(observed.mtime));
                         report
                             .warnings
                             .push(original_read_label(&result).context_slot(
@@ -831,7 +832,9 @@ fn scan_journal_pass(
             if memory_scan_decision(
                 memory_original.is_some(),
                 has_memory_row,
-                db_stamps.get(rel).is_some_and(|s| s.mtime == *mtime),
+                db_stamps
+                    .get(rel)
+                    .is_some_and(|s| s.mtime == observed.mtime),
             ) == MemoryScanDecision::Skip
             {
                 continue;
@@ -840,7 +843,7 @@ fn scan_journal_pass(
         if family == Family::Activity
             && db_stamps
                 .get(rel.as_str())
-                .is_some_and(|stamp| stamp.matches(*mtime, *size))
+                .is_some_and(|stamp| stamp.matches(*observed))
             && activity_source_current(&conn, rel, path, &hides.decide(journal, rel))?
         {
             continue;
@@ -848,7 +851,7 @@ fn scan_journal_pass(
         if family == Family::ScreenText
             && db_stamps
                 .get(rel.as_str())
-                .is_some_and(|stamp| stamp.matches(*mtime, *size))
+                .is_some_and(|stamp| stamp.matches(*observed))
             && screen_text_file_current(&conn, journal, rel)?
         {
             continue;
@@ -856,7 +859,7 @@ fn scan_journal_pass(
         if family == Family::Audio
             && db_stamps
                 .get(rel.as_str())
-                .is_some_and(|stamp| stamp.matches(*mtime, *size))
+                .is_some_and(|stamp| stamp.matches(*observed))
             && audio_file_chunks_current(&conn, rel, path, &hides.decide(journal, rel))?
         {
             continue;
@@ -873,7 +876,7 @@ fn scan_journal_pass(
             journal,
             rel,
             path,
-            *mtime,
+            observed.mtime,
             FileUpdate::IfChanged,
             family,
             memory_original.as_ref(),
@@ -883,7 +886,7 @@ fn scan_journal_pass(
             Err(StoreError::Io(error)) => {
                 crate::recovery::report_if_damage_text(journal, &error.to_string());
                 report.skipped += 1;
-                report.fail(Some(rel), Some(*mtime));
+                report.fail(Some(rel), Some(observed.mtime));
                 if family == Family::Audio {
                     speech_failed = true;
                 }
@@ -899,7 +902,7 @@ fn scan_journal_pass(
                 if family == Family::Audio {
                     speech_failed = true;
                 }
-                report.undecided(rel, *mtime, cause);
+                report.undecided(rel, observed.mtime, cause);
             }
             None => report.indexed += 1,
         }
@@ -1063,15 +1066,10 @@ pub(crate) fn plan_scan_turns(
     };
     let mut planned = Vec::new();
     for (rel, path) in files {
-        let observed = if is_memory_note(&rel) {
-            memory_file_mtime_secs(&path).map(|mtime| (mtime, None))
-        } else {
-            file_mtime_and_size(&path).map(|(mtime, size)| (mtime, Some(size)))
-        };
-        if observed.is_ok_and(|(mtime, size)| {
+        if FileStamp::observe(&path, is_memory_note(&rel)).is_ok_and(|observed| {
             !db_stamps
                 .get(&rel)
-                .is_some_and(|stamp| stamp.matches(mtime, size))
+                .is_some_and(|stamp| stamp.matches(observed))
         }) && crate::status::eligible(&path, &rel)
         {
             planned.push(PlannedFile { rel, path });
@@ -1149,24 +1147,11 @@ fn index_planned_file(
     let ContentResolution::Indexed(family) = resolve_content_shape(path, rel) else {
         return Ok(false);
     };
-    let observed = if is_memory_note(rel) {
-        memory_file_mtime_secs(path).map(|mtime| (mtime, None))
-    } else {
-        file_mtime_and_size(path).map(|(mtime, size)| (mtime, Some(size)))
-    };
-    let Ok((mtime, size)) = observed else {
+    let Ok(observed) = FileStamp::observe(path, is_memory_note(rel)) else {
         return Ok(false);
     };
-    let stored: Option<FileStamp> = conn
-        .query_row("SELECT mtime, size FROM files WHERE path=?", [rel], |row| {
-            Ok(FileStamp {
-                mtime: row.get(0)?,
-                size: row.get(1)?,
-            })
-        })
-        .optional()?;
     // A queued save got here first.
-    if stored.is_some_and(|stamp| stamp.matches(mtime, size)) {
+    if stored_file_stamp(conn, rel)?.is_some_and(|stamp| stamp.matches(observed)) {
         return Ok(false);
     }
     let memory_original = if family == Family::AgentMemory {
@@ -1188,7 +1173,7 @@ fn index_planned_file(
         journal,
         rel,
         path,
-        mtime,
+        observed.mtime,
         FileUpdate::IfChanged,
         family,
         memory_original.as_ref(),
@@ -2628,39 +2613,55 @@ fn edge_value_to_sql(value: &EdgeValue) -> SqlValue {
     }
 }
 
+/// How the index tells whether a file changed since it was indexed. The scan
+/// and the read-only status both compare it, so they agree on what is waiting.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct FileStamp {
-    mtime: i64,
-    size: Option<i64>,
+pub(crate) struct FileStamp {
+    pub(crate) mtime: i64,
+    /// `None` for an agent-memory note, whose time also covers its sidecars,
+    /// and for a row written before sizes were recorded.
+    pub(crate) size: Option<i64>,
 }
 
 impl FileStamp {
-    fn matches(self, observed_mtime: i64, observed_size: Option<i64>) -> bool {
-        self.mtime == observed_mtime
-            && match (self.size, observed_size) {
+    /// The stamp of a file on disk now.
+    pub(crate) fn observe(path: &Path, memory_note: bool) -> Result<Self, StoreError> {
+        if memory_note {
+            return Ok(Self {
+                mtime: memory_file_mtime_secs(path)?,
+                size: None,
+            });
+        }
+        let (mtime, size) = file_mtime_and_size(path)?;
+        Ok(Self {
+            mtime,
+            size: Some(size),
+        })
+    }
+
+    /// The same time, and the same size where both sides have one.
+    pub(crate) fn matches(self, observed: Self) -> bool {
+        self.mtime == observed.mtime
+            && match (self.size, observed.size) {
                 (Some(stored), Some(observed)) => stored == observed,
                 _ => true,
             }
     }
 }
 
-pub(crate) fn load_file_mtimes(conn: &Connection) -> Result<BTreeMap<String, i64>, StoreError> {
-    let mut statement =
-        conn.prepare("SELECT path, mtime FROM files WHERE path NOT LIKE 'entity_search:%'")?;
-    let rows = statement.query_map([], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-    })?;
-    let mut mtimes = BTreeMap::new();
-    for row in rows {
-        let (path, mtime) = row?;
-        mtimes.insert(path, mtime);
-    }
-    Ok(mtimes)
-}
-
-fn load_file_stamps(conn: &Connection) -> Result<BTreeMap<String, FileStamp>, StoreError> {
-    let mut statement =
-        conn.prepare("SELECT path, mtime, size FROM files WHERE path NOT LIKE 'entity_search:%'")?;
+/// Every indexed file's stored stamp. The status opens an index read-only, so
+/// it can meet one from before `files` had a size column.
+pub(crate) fn load_file_stamps(
+    conn: &Connection,
+) -> Result<BTreeMap<String, FileStamp>, StoreError> {
+    let size = if crate::db::files_has_column(conn, "size")? {
+        "size"
+    } else {
+        "NULL"
+    };
+    let mut statement = conn.prepare(&format!(
+        "SELECT path, mtime, {size} FROM files WHERE path NOT LIKE 'entity_search:%'"
+    ))?;
     let rows = statement.query_map([], |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -2676,6 +2677,17 @@ fn load_file_stamps(conn: &Connection) -> Result<BTreeMap<String, FileStamp>, St
         stamps.insert(path, stamp);
     }
     Ok(stamps)
+}
+
+fn stored_file_stamp(conn: &Connection, rel: &str) -> Result<Option<FileStamp>, StoreError> {
+    Ok(conn
+        .query_row("SELECT mtime, size FROM files WHERE path=?", [rel], |row| {
+            Ok(FileStamp {
+                mtime: row.get(0)?,
+                size: row.get(1)?,
+            })
+        })
+        .optional()?)
 }
 
 enum SegmentMigrationOutcome {
@@ -3194,20 +3206,16 @@ fn ensure_file_current(
     memory_original: Option<&ReadyMemoryOriginal>,
     hides: &mut HideCache,
 ) -> Result<FileOutcome, StoreError> {
-    let observed_size = (!is_memory_note(rel))
-        .then(|| file_size_bytes(path).ok())
-        .flatten();
-    let stored_stamp: Option<FileStamp> = conn
-        .query_row("SELECT mtime, size FROM files WHERE path=?", [rel], |row| {
-            Ok(FileStamp {
-                mtime: row.get(0)?,
-                size: row.get(1)?,
-            })
-        })
-        .optional()?;
+    let observed = FileStamp {
+        mtime,
+        size: (!is_memory_note(rel))
+            .then(|| file_size_bytes(path).ok())
+            .flatten(),
+    };
+    let stored_stamp = stored_file_stamp(conn, rel)?;
     if family != Family::Glow
         && !matches!(update, FileUpdate::Force)
-        && stored_stamp.is_some_and(|stamp| stamp.matches(mtime, observed_size))
+        && stored_stamp.is_some_and(|stamp| stamp.matches(observed))
         && activity_membership_current(conn, rel)?
         && (family != Family::Activity
             || activity_source_current(conn, rel, path, &hides.decide(journal, rel))?)
@@ -3234,14 +3242,17 @@ fn ensure_file_current(
     })?;
     // A file whose hide can't be read keeps no rows and is not current, so
     // every scan tries it again until the hide reads.
-    let (stored, stored_size) = if outcome.undecidable.is_some() {
-        (UNDECIDED_MTIME, None)
+    let stored = if outcome.undecidable.is_some() {
+        FileStamp {
+            mtime: UNDECIDED_MTIME,
+            size: None,
+        }
     } else {
-        (mtime, observed_size)
+        observed
     };
     conn.execute(
         "REPLACE INTO files(path, mtime, size) VALUES (?, ?, ?)",
-        params![rel, stored, stored_size],
+        params![rel, stored.mtime, stored.size],
     )?;
     if let Some(stamp) = &outcome.display_stamp {
         conn.execute(
@@ -3664,7 +3675,7 @@ pub(crate) fn is_memory_note(rel: &str) -> bool {
         .is_some_and(|spec| spec.family == Family::AgentMemory)
 }
 
-pub(crate) fn memory_file_mtime_secs(path: &Path) -> Result<i64, StoreError> {
+fn memory_file_mtime_secs(path: &Path) -> Result<i64, StoreError> {
     let segment = path
         .parent()
         .ok_or_else(|| StoreError::MissingFile(path.to_path_buf()))?;

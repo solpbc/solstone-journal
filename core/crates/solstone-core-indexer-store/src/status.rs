@@ -4,7 +4,7 @@
 //! Read-only index status: how far the index is from the files on disk.
 //!
 //! Opens the index read-only, never creates it, never takes the writer lease and
-//! never writes. Walks the journal with the status walk and the scan's stat rule
+//! never writes. Walks the journal with the status walk and the scan's file stamp
 //! and compares against the `files` table. Reads no journal content: the only
 //! bytes read besides the index are per-directory `shape.json` sidecars, and
 //! only for discovered paths the index has no row for.
@@ -27,7 +27,7 @@ use crate::db::{
 use crate::generation::{
     INDEX_GENERATION, IndexStamp, ScanReceipt, WRITER_VERSION, has_sqlite_header, read_stamp,
 };
-use crate::scan::{file_mtime_secs, is_memory_note, load_file_mtimes, memory_file_mtime_secs};
+use crate::scan::{FileStamp, is_memory_note, load_file_stamps};
 
 const SAMPLE_LIMIT: usize = 5;
 
@@ -65,7 +65,8 @@ pub struct IndexStatus {
     pub discovered: usize,
     /// Rows in the index's file table.
     pub indexed: usize,
-    /// On disk and indexed at the same modification time.
+    /// On disk and indexed, with the same modification time and, where the
+    /// index recorded one, the same size.
     pub current: usize,
     /// On disk, indexed, but modified since.
     pub stale: BTreeSet<String>,
@@ -478,13 +479,8 @@ pub fn inspect_index_in(journal: &Path, locale: &str) -> Result<IndexStatus, Sto
     }
 
     for (rel, path) in &files {
-        let observed = if is_memory_note(rel) {
-            memory_file_mtime_secs(path)
-        } else {
-            file_mtime_secs(path)
-        };
-        let observed = match observed {
-            Ok(mtime) => mtime,
+        let observed = match FileStamp::observe(path, is_memory_note(rel)) {
+            Ok(observed) => observed,
             // Removed since discovery: gone, as the next walk will show.
             Err(StoreError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => continue,
             Err(_) => {
@@ -497,13 +493,13 @@ pub fn inspect_index_in(journal: &Path, locale: &str) -> Result<IndexStatus, Sto
             }
         };
         if let Some(failed_mtime) = failed_at.remove(rel)
-            && failed_mtime.is_none_or(|mtime| mtime == observed)
+            && failed_mtime.is_none_or(|mtime| mtime == observed.mtime)
         {
             status.failed.insert(rel.clone());
             continue;
         }
         match stored.get(rel) {
-            Some(mtime) if *mtime == observed => status.current += 1,
+            Some(stamp) if stamp.matches(observed) => status.current += 1,
             Some(_) if eligible(path, rel) => {
                 status.stale.insert(rel.clone());
             }
@@ -574,7 +570,7 @@ fn read_index(
     status: &mut IndexStatus,
     locale: &str,
     edge_paths: &mut Vec<String>,
-) -> Result<BTreeMap<String, i64>, StoreError> {
+) -> Result<BTreeMap<String, FileStamp>, StoreError> {
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     conn.execute_batch("PRAGMA query_only=ON; PRAGMA busy_timeout=5000;")?;
     // A stamp that cannot be read refuses every write, but search and the
@@ -606,7 +602,7 @@ fn read_index(
     if !crate::db::sqlite_table_exists(&conn, "files")? {
         return Ok(BTreeMap::new());
     }
-    load_file_mtimes(&conn)
+    load_file_stamps(&conn)
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -704,6 +700,115 @@ mod tests {
         let json = status.to_json_value();
         assert_eq!(json["files"]["stale"], 1);
         assert_eq!(json["generation"]["generation"], 1);
+    }
+
+    /// Rewrite a file without moving its time.
+    fn rewrite_at_the_same_time(journal: &Journal, rel: &str, text: impl AsRef<[u8]>) {
+        let path = journal.0.join(rel);
+        let modified = fs::metadata(&path)
+            .and_then(|metadata| metadata.modified())
+            .expect("modification time");
+        fs::write(&path, text).expect("rewrite");
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .and_then(|file| file.set_modified(modified))
+            .expect("restore modification time");
+    }
+
+    fn stale(journal: &Journal) -> Vec<String> {
+        let status = inspect_index(&journal.0).expect("status");
+        assert_eq!(status.pending(), status.stale.len());
+        status.stale.into_iter().collect()
+    }
+
+    #[test]
+    fn a_file_rewritten_at_another_length_is_stale_until_the_next_scan() {
+        let journal = Journal::new("size");
+        journal.write("chronicle/20260717/talents/flow.md", "# Flow\n\none");
+        scan_journal(&journal.0, true).expect("scan");
+        assert!(stale(&journal).is_empty());
+
+        rewrite_at_the_same_time(
+            &journal,
+            "chronicle/20260717/talents/flow.md",
+            "# Flow\n\none and more",
+        );
+        assert_eq!(stale(&journal), ["20260717/talents/flow.md"]);
+        assert_eq!(scan_journal(&journal.0, false).expect("scan").indexed, 1);
+        assert!(stale(&journal).is_empty());
+
+        // Rewritten at another length into something the scan cannot read: what
+        // the last scan failed on is named failed, not stale.
+        rewrite_at_the_same_time(&journal, "chronicle/20260717/talents/flow.md", [0xff]);
+        assert_eq!(scan_journal(&journal.0, false).expect("scan").failed, 1);
+        let status = inspect_index(&journal.0).expect("status");
+        assert_eq!((status.failed.len(), status.stale.len()), (1, 0));
+    }
+
+    /// Before sizes were kept, a row had only a time to compare.
+    #[test]
+    fn a_row_without_a_size_compares_on_time_alone() {
+        let journal = Journal::new("no-size");
+        journal.write("chronicle/20260717/talents/flow.md", "# Flow\n\none");
+        scan_journal(&journal.0, true).expect("scan");
+        rewrite_at_the_same_time(
+            &journal,
+            "chronicle/20260717/talents/flow.md",
+            "# Flow\n\none and more",
+        );
+        let conn = Connection::open(db_path(&journal.0)).expect("open");
+        conn.execute("UPDATE files SET size = NULL", [])
+            .expect("clear sizes");
+        assert!(stale(&journal).is_empty());
+
+        conn.execute("ALTER TABLE files DROP COLUMN size", [])
+            .expect("an index from before the column");
+        let status = inspect_index(&journal.0).expect("status");
+        assert_eq!(status.database, IndexDatabase::Present);
+        assert_eq!((status.current, status.pending()), (1, 0));
+        assert!(!crate::db::files_has_column(&conn, "size").expect("columns"));
+    }
+
+    /// A ledger's stamp keeps nanoseconds. An agent-memory note's has no size,
+    /// and its time is the newest of the note and its sidecars.
+    #[test]
+    fn ledgers_and_memory_notes_compare_their_own_stamps() {
+        let journal = Journal::new("own-stamps");
+        let set = |rel: &str, seconds, nanos| {
+            let time = std::time::UNIX_EPOCH + std::time::Duration::new(seconds, nanos);
+            fs::File::options()
+                .write(true)
+                .open(journal.0.join("chronicle").join(rel))
+                .and_then(|file| file.set_modified(time))
+                .expect("set modification time");
+        };
+        let ledger = "20260717/default/090000_300/transaction_rows.jsonl";
+        journal.write(&format!("chronicle/{ledger}"), "{}\n");
+        set(ledger, 1_784_000_000, 100);
+        let memory = format!("20260717/agent-memory-{}/100000_300", "a".repeat(64));
+        let (note, ready) = (format!("{memory}/note.txt"), format!("{memory}/ready.json"));
+        journal.write(&format!("chronicle/{note}"), "short");
+        journal.write(&format!("chronicle/{ready}"), "{}");
+        set(&note, 1_784_000_000, 0);
+        set(&ready, 1_784_000_060, 0);
+        // The rows a scan stores for them.
+        let conn = crate::db::open_index(&journal.0).expect("create index");
+        conn.execute(
+            "INSERT INTO files(path, mtime, size)
+             VALUES (?1, 1784000000000000100, 3), (?2, 1784000060, NULL)",
+            [ledger, note.as_str()],
+        )
+        .expect("seed rows");
+        drop(conn);
+        assert_eq!(inspect_index(&journal.0).expect("status").current, 2);
+
+        rewrite_at_the_same_time(&journal, &format!("chronicle/{note}"), "a longer note");
+        assert_eq!(inspect_index(&journal.0).expect("status").current, 2);
+
+        // Edited again within the second, at the same length.
+        set(ledger, 1_784_000_000, 900);
+        assert_eq!(stale(&journal), [ledger]);
     }
 
     #[test]

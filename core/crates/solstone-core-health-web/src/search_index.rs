@@ -187,6 +187,7 @@ pub(crate) fn evaluate_search_index_in(
     };
 
     let coverage = match index.failure {
+        _ if index.unmeasured => "unknown",
         Some(
             solstone_core_system_health::IndexFailure::Unreadable
             | solstone_core_system_health::IndexFailure::DamageCheck,
@@ -210,6 +211,111 @@ pub(crate) fn evaluate_search_index_in(
         index,
         classification,
         diagnostics: observations.diagnostics.clone(),
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod coverage_tests {
+    use std::fs;
+
+    use solstone_core_indexer_store::scan::scan_journal;
+    use solstone_core_system_health::IndexFailure;
+
+    use super::*;
+
+    fn journal() -> tempfile::TempDir {
+        let journal = tempfile::tempdir().unwrap();
+        let talents = journal.path().join("chronicle/20261005/talents");
+        fs::create_dir_all(&talents).unwrap();
+        fs::write(talents.join("flow.md"), "# Flow\n\none").unwrap();
+        scan_journal(journal.path(), true).unwrap();
+        journal
+    }
+
+    fn health(journal: &Path) -> SearchIndexHealth {
+        evaluate_search_index(journal, &FsIndexMetadata, Timestamp::now())
+    }
+
+    /// A list that is there and can't be read: a file where its folder goes.
+    fn break_work_list(journal: &Path) {
+        let _ = fs::remove_dir_all(journal.join("indexer/todo"));
+        fs::write(journal.join("indexer/todo"), "").unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn coverage_is_unknown_while_the_journal_cannot_be_walked() {
+        use std::os::unix::fs::PermissionsExt;
+
+        use solstone_core_indexer_store::todo::Entry;
+
+        /// Work that has failed three times.
+        fn queue(journal: &Path, key: &str, kind: &str) {
+            let entry = Entry {
+                key: key.to_owned(),
+                kind: kind.to_owned(),
+                enqueued_ms: 1,
+                attempts: 3,
+                not_before_ms: u64::MAX,
+            };
+            let root = journal.join("indexer/todo");
+            fs::create_dir_all(&root).unwrap();
+            let bytes = serde_json::to_vec(&entry).unwrap();
+            fs::write(root.join(entry.filename()), bytes).unwrap();
+        }
+
+        type Arrange = fn(&Path);
+        let cases: [(IndexFailure, Arrange); 4] = [
+            (IndexFailure::ScanFailed, |_| {}),
+            (IndexFailure::FailedDeletions, |journal| {
+                queue(journal, "20260101/talents/gone.md", "path");
+            }),
+            (IndexFailure::FailedWork, |journal| {
+                queue(journal, "@scan-full", "scan-full");
+            }),
+            (IndexFailure::ScanFailed, break_work_list),
+        ];
+        for (failure, arrange) in cases {
+            let journal = journal();
+            arrange(journal.path());
+            let day = journal.path().join("chronicle/20261005");
+            let readable = fs::metadata(&day).unwrap().permissions();
+            fs::set_permissions(&day, fs::Permissions::from_mode(0o0)).unwrap();
+            let denied = fs::read_dir(&day).is_err();
+            let blocked = health(journal.path());
+            fs::set_permissions(&day, readable).unwrap();
+            if !denied {
+                // A privileged test process bypasses mode-bit read denial.
+                return;
+            }
+            assert_eq!(blocked.index.failure, Some(failure));
+            assert_eq!(blocked.state, "failing", "{failure:?}");
+            assert_eq!(blocked.coverage, "unknown", "{failure:?}");
+            let value = serde_json::to_value(&blocked).unwrap();
+            assert!(value["index"]["failure"].is_string());
+            assert!(value["index"].get("unmeasured").is_none());
+        }
+    }
+
+    /// Both report the same failure as a walk that fails, over counts that
+    /// were measured.
+    #[test]
+    fn coverage_stands_when_only_the_last_scan_or_the_work_list_failed() {
+        let stopped = journal();
+        let conn = solstone_core_indexer_store::db::open_index(stopped.path()).unwrap();
+        conn.execute(
+            "UPDATE index_meta SET value = json_set(value, '$.error', 'stopped') WHERE key = 'last_scan'",
+            [],
+        )
+        .unwrap();
+        drop(conn);
+        let unlisted = journal();
+        break_work_list(unlisted.path());
+        for journal in [stopped, unlisted] {
+            let measured = health(journal.path());
+            assert_eq!(measured.index.failure, Some(IndexFailure::ScanFailed));
+            assert_eq!(measured.coverage, "complete");
+        }
     }
 }
 
