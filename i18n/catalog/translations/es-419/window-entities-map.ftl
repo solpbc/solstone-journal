@@ -1383,23 +1383,6 @@ journal.window.facets.awareness.response.detail.unknown.section = no existe la s
 
 journal.window.facets.awareness.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
 
-journal.window.facets.curation.ambiguity.batch.hint = marca solo los nombres que se refieren a la misma entrada antes de elegir.
-journal.window.facets.curation.ambiguity.choose.name = elegir { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences =
-    { $quantity ->
-        [one] { $count } aparición
-        [many] { $count } apariciones
-       *[other] { $count } apariciones
-    }
-
-journal.window.facets.curation.ambiguity.occurrences =
-    { $quantity ->
-        [one] { $count } aparición
-        [many] { $count } apariciones
-       *[other] { $count } apariciones
-    }
-
 journal.window.facets.curation.ambiguity.question = ¿cuál coincide con "{ $ambiguous_name }"?
 
 journal.window.facets.curation.evidence.showing.partial =
@@ -1548,13 +1531,6 @@ journal.window.facets.curation.response.detail.missing.field = Falta { $field_na
 journal.window.facets.curation.response.detail.unknown.group = grupo de curation desconocido: { $group }
 
 journal.window.facets.curation.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
-
-journal.window.facets.curation.review.total =
-    { $quantity ->
-        [one] { $count } sugerencia para revisar. elige un grupo para empezar.
-        [many] { $count } sugerencias para revisar. elige un grupo para empezar.
-       *[other] { $count } sugerencias para revisar. elige un grupo para empezar.
-    }
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" y "{ $target_name }" podrían ser el mismo hablante. ¿fusionarlos?
 
@@ -3706,11 +3682,7 @@ journal.window.facets.awareness.response.one.import.answer = indica solo una de 
 
 journal.window.facets.curation.button.label.try.again = reintentar
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = cada pregunta y sus fuentes
-
 journal.window.facets.curation.disclosure.label.source.evidence = evidencia de la fuente
-
-journal.window.facets.curation.disclosure.label.source.identifiers = identificadores de la fuente
 
 journal.window.facets.curation.disclosure.label.technical.details = detalles técnicos
 
@@ -3867,10 +3839,6 @@ journal.window.facets.curation.response.pair.below.threshold = el par de candida
 journal.window.facets.curation.response.pair.rejected = no se puede fusionar una candidata rechazada
 
 journal.window.facets.curation.response.speaker.busy.detail = se están procesando las sugerencias de hablantes. vuelve a intentarlo
-
-journal.window.facets.curation.status.text.journal = diario
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = por favor, selecciona al menos una pregunta para resolver.
 
 journal.window.facets.curation.status.text.restore.to.review = devolver a revisión
 

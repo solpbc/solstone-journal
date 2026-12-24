@@ -2575,28 +2575,11 @@ journal.window.facets.awareness.response.imports.busy.detail = దిగుమ�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో ఒక్కటే ఇవ్వండి
 
-journal.window.facets.curation.ambiguity.batch.hint = ఎంచుకునే ముందు ఒకే ఎంట్రీని సూచించే పేర్లను మాత్రమే టిక్ చేయండి.
-journal.window.facets.curation.ambiguity.choose.name = "{ $candidate_name }" పేరును ఎంచుకోండి
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    [one] { $count } సారి నమోదైంది
-   *[other] { $count } సార్లు నమోదైంది
-}
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    [one] { $count } సారి నమోదైంది
-   *[other] { $count } సార్లు నమోదైంది
-}
-
 journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" అనే పేరుకు సరిపోయేది ఏది?
 
 journal.window.facets.curation.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = విడివిడి ప్రశ్నలు, మూలాలు
-
 journal.window.facets.curation.disclosure.label.source.evidence = మూల ఆధారం
-
-journal.window.facets.curation.disclosure.label.source.identifiers = మూల ఐడెంటిఫయర్‌లు
 
 journal.window.facets.curation.disclosure.label.technical.details = సాంకేతిక వివరాలు
 
@@ -2858,16 +2841,7 @@ journal.window.facets.curation.response.pair.rejected = నిరాకరిం
 
 journal.window.facets.curation.response.speaker.busy.detail = మాట్లాడిన వారి సూచనలపై పని జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.curation.review.total = { $quantity ->
-    [one] సమీక్షించాల్సిన { $count } సూచన. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
-   *[other] సమీక్షించాల్సిన { $count } సూచనలు. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
-}
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" మరియు "{ $target_name }" పేర్లు ఒకే వ్యక్తివి కావచ్చు. వారిని జత చేయాలా?
-
-journal.window.facets.curation.status.text.journal = జర్నల్
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = పరిష్కరించడానికి కనీసం ఒక ప్రశ్నను ఎంచుకోండి.
 
 journal.window.facets.curation.status.text.restore.to.review = మళ్ళీ సమీక్షకు పంపండి
 

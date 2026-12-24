@@ -2575,28 +2575,11 @@ journal.window.facets.awareness.response.imports.busy.detail = Import läuft. ve
 
 journal.window.facets.awareness.response.one.import.answer = genau eines von { $slot1 } angeben
 
-journal.window.facets.curation.ambiguity.batch.hint = hake nur die Namen an, die sich auf denselben Eintrag beziehen, bevor du wählst.
-journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } wählen
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    [one] { $count } Vorkommen
-   *[other] { $count } Vorkommen
-}
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    [one] { $count } Vorkommen
-   *[other] { $count } Vorkommen
-}
-
 journal.window.facets.curation.ambiguity.question = welcher Eintrag stimmt mit "{ $ambiguous_name }" überein?
 
 journal.window.facets.curation.button.label.try.again = erneut versuchen
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = einzelne Fragen und Quellen
-
 journal.window.facets.curation.disclosure.label.source.evidence = Quellennachweis
-
-journal.window.facets.curation.disclosure.label.source.identifiers = Quellenkennungen
 
 journal.window.facets.curation.disclosure.label.technical.details = technische Details
 
@@ -2858,16 +2841,7 @@ journal.window.facets.curation.response.pair.rejected = abgelehnter Kandidat kan
 
 journal.window.facets.curation.response.speaker.busy.detail = die Sprechervorschläge werden gerade bearbeitet. versuch es erneut.
 
-journal.window.facets.curation.review.total = { $quantity ->
-    [one] { $count } Vorschlag zum Prüfen. wähle eine Gruppe, um anzufangen.
-   *[other] { $count } Vorschläge zum Prüfen. wähle eine Gruppe, um anzufangen.
-}
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" und "{ $target_name }" könnten derselbe Sprecher sein. sie zusammenführen?
-
-journal.window.facets.curation.status.text.journal = Journal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = bitte wähle mindestens eine Frage zum Klären aus.
 
 journal.window.facets.curation.status.text.restore.to.review = zum Prüfen wiederherstellen
 

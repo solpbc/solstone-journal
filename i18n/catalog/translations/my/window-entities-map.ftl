@@ -2342,26 +2342,11 @@ journal.window.facets.awareness.response.imports.busy.detail = ထည့်သ�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 } ထဲမှ တစ်ခုတည်းကို ပေးပါ
 
-journal.window.facets.curation.ambiguity.batch.hint = မရွေးမီ ထည့်သွင်းချက်တစ်ခုတည်းကို ရည်ညွှန်းသည့် အမည်များကိုသာ အမှန်ခြစ်ပါ။
-journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } ကို ရွေး
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    *[other] တွေ့ရသည် { $count } ကြိမ်
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    *[other] တွေ့ရသည် { $count } ကြိမ်
-    }
-
 journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" နှင့် မည်သည့်အရာ ကိုက်ညီသနည်း။
 
 journal.window.facets.curation.button.label.try.again = ထပ်စမ်းပါ
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = မေးခွန်းတစ်ခုချင်းစီနှင့် ရင်းမြစ်များ
-
 journal.window.facets.curation.disclosure.label.source.evidence = ရင်းမြစ်မှ အထောက်အထား
-
-journal.window.facets.curation.disclosure.label.source.identifiers = ရင်းမြစ် သတ်မှတ်အမှတ်အသားများ
 
 journal.window.facets.curation.disclosure.label.technical.details = နည်းပညာ အသေးစိတ်
 
@@ -2597,15 +2582,7 @@ journal.window.facets.curation.response.pair.rejected = ငြင်းထား
 
 journal.window.facets.curation.response.speaker.busy.detail = ပြောသူ အကြံပြုချက်များကို လုပ်ဆောင်နေသည်။ ထပ်စမ်းပါ
 
-journal.window.facets.curation.review.total = { $quantity ->
-    *[other] ပြန်စစ်ရန် အကြံပြုချက် { $count } ခု ရှိသည်။ စတင်ရန် အုပ်စုတစ်ခု ရွေးပါ။
-    }
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" နှင့် "{ $target_name }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမည်လား။
-
-journal.window.facets.curation.status.text.journal = ဂျာနယ်
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = ဖြေရှင်းရန် မေးခွန်း အနည်းဆုံးတစ်ခု ရွေးပါ။
 
 journal.window.facets.curation.status.text.restore.to.review = ပြန်စစ်ရန် ပြန်ထား
 

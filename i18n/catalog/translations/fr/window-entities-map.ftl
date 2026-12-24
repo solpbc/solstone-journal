@@ -2850,30 +2850,11 @@ journal.window.facets.awareness.response.imports.busy.detail = importations en c
 
 journal.window.facets.awareness.response.one.import.answer = indique une seule valeur parmi { $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = coche uniquement les noms qui désignent la même entrée avant de choisir.
-journal.window.facets.curation.ambiguity.choose.name = choisir { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-        [one] { $count } occurrence
-        [many] { $count } d’occurrences
-       *[other] { $count } occurrences
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-        [one] { $count } occurrence
-        [many] { $count } d’occurrences
-       *[other] { $count } occurrences
-    }
-
 journal.window.facets.curation.ambiguity.question = quelle entrée correspond à "{ $ambiguous_name }" ?
 
 journal.window.facets.curation.button.label.try.again = réessayer
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = questions individuelles et sources
-
 journal.window.facets.curation.disclosure.label.source.evidence = éléments de preuve des sources
-
-journal.window.facets.curation.disclosure.label.source.identifiers = identifiants des sources
 
 journal.window.facets.curation.disclosure.label.technical.details = détails techniques
 
@@ -3169,17 +3150,7 @@ journal.window.facets.curation.response.pair.rejected = impossible de fusionner 
 
 journal.window.facets.curation.response.speaker.busy.detail = les suggestions de voix sont occupées. réessaie
 
-journal.window.facets.curation.review.total = { $quantity ->
-        [one] { $count } suggestion à vérifier. choisis un groupe pour commencer.
-        [many] { $count } de suggestions à vérifier. choisis un groupe pour commencer.
-       *[other] { $count } suggestions à vérifier. choisis un groupe pour commencer.
-    }
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" et "{ $target_name }" pourraient être la même personne qui parle. les fusionner ?
-
-journal.window.facets.curation.status.text.journal = journal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = sélectionne au moins une question à résoudre.
 
 journal.window.facets.curation.status.text.restore.to.review = remettre à vérifier
 

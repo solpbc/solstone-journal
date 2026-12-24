@@ -3467,8 +3467,6 @@ journal.window.import.strings.delete.import.delete.this.import = ลบการ
 
 journal.window.import.strings.detected.time.detected.time = เวลาที่ตรวจพบ
 
-journal.window.import.strings.drawer.label.bookkeeping = บันทึกการนำเข้า
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = ส่วนแสดงแผงรายละเอียดใช้งานไม่ได้
 
 journal.window.import.strings.entities.entities = เอนทิตี
@@ -3497,15 +3495,11 @@ journal.window.import.strings.files.files = ไฟล์
 
 journal.window.import.strings.has.gaps.contains.gaps = มีช่วงที่ขาดหาย
 
-journal.window.import.strings.identity.differs.identity.differs = ข้อมูลระบุตัวตนต่างกัน
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = บันทึกรูปภาพโดยไม่มีคำอธิบายภาพ
 
 journal.window.import.strings.import.time.import.time = เวลานำเข้า
 
 journal.window.import.strings.imports.imports = การนำเข้า
-
-journal.window.import.strings.leads.title.where.this.landed = ตำแหน่งที่บันทึกข้อมูลนี้
 
 journal.window.import.strings.merge.highlights.merge.highlights = ไฮไลต์การรวม
 
@@ -3518,8 +3512,6 @@ journal.window.import.strings.not.started.not.started = ยังไม่เร
 journal.window.import.strings.nothing.to.import.nothing.to.import = ไม่มีข้อมูลให้นำเข้า
 
 journal.window.import.strings.original.file.original.file = ไฟล์ต้นฉบับ
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = ข้อมูลระบุตัวเจ้าของต่างกัน
 
 journal.window.import.strings.pending.pending = รอดำเนินการ
 
@@ -3565,15 +3557,11 @@ journal.window.import.strings.starting.starting = กำลังเริ่ม
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = โหลดสถานะการนำเข้าไม่ได้ ตรวจสอบอีกครั้ง
 
-journal.window.import.strings.status.status = สถานะ
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = ไม่มีข้อมูลสถานะการนำเข้า
 
 journal.window.import.strings.summary.errors.summary.errors = ข้อผิดพลาดในสรุป
 
 journal.window.import.strings.target.day.target.day = วันที่เป้าหมาย
-
-journal.window.import.strings.unavailable.description.unavailable.description = ไม่มีคำอธิบาย
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = หน้าที่เข้าถึงไม่ได้
 

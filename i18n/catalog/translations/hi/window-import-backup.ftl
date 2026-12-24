@@ -3651,8 +3651,6 @@ journal.window.import.strings.delete.import.delete.this.import = यह इं�
 
 journal.window.import.strings.detected.time.detected.time = पहचाना गया समय
 
-journal.window.import.strings.drawer.label.bookkeeping = काम का हिसाब
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = पैनल दिखाने की सुविधा उपलब्ध नहीं
 
 journal.window.import.strings.entities.entities = पहचानी गई इकाइयाँ
@@ -3681,15 +3679,11 @@ journal.window.import.strings.files.files = फ़ाइलें
 
 journal.window.import.strings.has.gaps.contains.gaps = कुछ हिस्से छूटे हैं
 
-journal.window.import.strings.identity.differs.identity.differs = पहचान अलग है
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = इमेज उसके दृश्य वर्णन के बिना सहेजी गई
 
 journal.window.import.strings.import.time.import.time = इंपोर्ट का समय
 
 journal.window.import.strings.imports.imports = इंपोर्ट
-
-journal.window.import.strings.leads.title.where.this.landed = डेटा कहाँ पहुँचा
 
 journal.window.import.strings.merge.highlights.merge.highlights = मिलाने की मुख्य बातें
 
@@ -3702,8 +3696,6 @@ journal.window.import.strings.not.started.not.started = शुरू नही�
 journal.window.import.strings.nothing.to.import.nothing.to.import = इंपोर्ट करने के लिए कुछ नहीं है
 
 journal.window.import.strings.original.file.original.file = मूल फ़ाइल
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = मालिक की पहचान अलग है
 
 journal.window.import.strings.pending.pending = प्रतीक्षा में
 
@@ -3749,15 +3741,11 @@ journal.window.import.strings.starting.starting = शुरू हो रहा 
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = इंपोर्ट की स्थिति लोड नहीं हो सकी। फिर जाँचें।
 
-journal.window.import.strings.status.status = स्थिति
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = इंपोर्ट की स्थिति उपलब्ध नहीं
 
 journal.window.import.strings.summary.errors.summary.errors = सार की त्रुटियाँ
 
 journal.window.import.strings.target.day.target.day = चुना गया दिन
-
-journal.window.import.strings.unavailable.description.unavailable.description = वर्णन उपलब्ध नहीं
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = पेज उपलब्ध नहीं
 

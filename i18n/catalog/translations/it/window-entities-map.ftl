@@ -2584,30 +2584,11 @@ journal.window.facets.awareness.response.imports.busy.detail = importazioni in c
 
 journal.window.facets.awareness.response.one.import.answer = scegli una sola opzione tra { $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = seleziona solo i nomi che si riferiscono allo stesso elemento prima di scegliere.
-journal.window.facets.curation.ambiguity.choose.name = scegli { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    [one] { $count } occorrenza
-    [many] { $count } di occorrenze
-   *[other] { $count } occorrenze
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    [one] { $count } occorrenza
-    [many] { $count } di occorrenze
-   *[other] { $count } occorrenze
-    }
-
 journal.window.facets.curation.ambiguity.question = quale elemento corrisponde a "{ $ambiguous_name }"?
 
 journal.window.facets.curation.button.label.try.again = riprova
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = singole domande e relative fonti
-
 journal.window.facets.curation.disclosure.label.source.evidence = prova della fonte
-
-journal.window.facets.curation.disclosure.label.source.identifiers = identificatori della fonte
 
 journal.window.facets.curation.disclosure.label.technical.details = dettagli tecnici
 
@@ -2891,17 +2872,7 @@ journal.window.facets.curation.response.pair.rejected = non è possibile unire l
 
 journal.window.facets.curation.response.speaker.busy.detail = i suggerimenti sui parlanti sono in elaborazione. riprova
 
-journal.window.facets.curation.review.total = { $quantity ->
-    [one] { $count } suggerimento da rivedere. scegli un gruppo per iniziare.
-    [many] { $count } di suggerimenti da rivedere. scegli un gruppo per iniziare.
-   *[other] { $count } suggerimenti da rivedere. scegli un gruppo per iniziare.
-    }
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" e "{ $target_name }" potrebbero essere lo stesso parlante. vuoi unirli?
-
-journal.window.facets.curation.status.text.journal = diario
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = per favore seleziona almeno una domanda da risolvere.
 
 journal.window.facets.curation.status.text.restore.to.review = riporta in revisione
 

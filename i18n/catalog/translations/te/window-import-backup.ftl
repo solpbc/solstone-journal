@@ -3768,8 +3768,6 @@ journal.window.import.strings.delete.import.delete.this.import = ఈ దిగ�
 
 journal.window.import.strings.detected.time.detected.time = గుర్తించిన సమయం
 
-journal.window.import.strings.drawer.label.bookkeeping = దిగుమతి రికార్డు
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = దిగుమతి వివరాలు చూపడం సాధ్యం కాలేదు
 
 journal.window.import.strings.entities.entities = ఎంటిటీలు
@@ -3798,15 +3796,11 @@ journal.window.import.strings.files.files = ఫైల్‌లు
 
 journal.window.import.strings.has.gaps.contains.gaps = ఖాళీలు ఉన్నాయి
 
-journal.window.import.strings.identity.differs.identity.differs = గుర్తింపు వేరు
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = చిత్రం విజువల్ వివరణ లేకుండా సేవ్ అయింది
 
 journal.window.import.strings.import.time.import.time = దిగుమతి సమయం
 
 journal.window.import.strings.imports.imports = దిగుమతులు
-
-journal.window.import.strings.leads.title.where.this.landed = ఇది ఎక్కడ చేరింది
 
 journal.window.import.strings.merge.highlights.merge.highlights = కలిపిన వివరాల్లో ముఖ్యమైనవి
 
@@ -3819,8 +3813,6 @@ journal.window.import.strings.not.started.not.started = స్టార్ట్
 journal.window.import.strings.nothing.to.import.nothing.to.import = దిగుమతి చేయడానికి ఏమీ లేదు
 
 journal.window.import.strings.original.file.original.file = అసలు ఫైల్
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = మీ గుర్తింపు వేరు
 
 journal.window.import.strings.pending.pending = వేచి ఉంది
 
@@ -3866,15 +3858,11 @@ journal.window.import.strings.starting.starting = స్టార్ట్ అ�
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = దిగుమతి స్థితి లోడ్ కాలేదు. మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.import.strings.status.status = స్థితి
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = దిగుమతి స్థితి అందుబాటులో లేదు
 
 journal.window.import.strings.summary.errors.summary.errors = సారాంశ లోపాలు
 
 journal.window.import.strings.target.day.target.day = లక్ష్య రోజు
-
-journal.window.import.strings.unavailable.description.unavailable.description = అందుబాటులో లేని వివరణ
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = అందుబాటులో లేని పేజీలు
 

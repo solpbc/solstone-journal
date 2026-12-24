@@ -1124,18 +1124,6 @@ journal.window.facets.awareness.response.imports.busy.detail = impor sedang sibu
 
 journal.window.facets.awareness.response.one.import.answer = berikan tepat satu dari { $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = centang hanya nama yang merujuk pada entri yang sama sebelum memilih.
-
-journal.window.facets.curation.ambiguity.choose.name = pilih { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    *[other] { $count } kemunculan
-}
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    *[other] { $count } kemunculan
-}
-
 journal.window.facets.curation.ambiguity.question = mana yang cocok dengan "{ $ambiguous_name }"?
 
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
@@ -1150,11 +1138,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
 
 journal.window.facets.curation.button.label.try.again = coba lagi
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = pertanyaan dan sumber masing-masing
-
 journal.window.facets.curation.disclosure.label.source.evidence = bukti sumber
-
-journal.window.facets.curation.disclosure.label.source.identifiers = pengenal sumber
 
 journal.window.facets.curation.disclosure.label.technical.details = detail teknis
 
@@ -1392,17 +1376,9 @@ journal.window.facets.curation.response.pair.rejected = tidak dapat menggabungka
 
 journal.window.facets.curation.response.speaker.busy.detail = saran pembicara sedang sibuk; coba lagi
 
-journal.window.facets.curation.review.total = { $quantity ->
-    *[other] { $count } saran untuk ditinjau. pilih grup untuk memulai.
-}
-
 journal.window.facets.curation.set.aside.subtitle = ditangani atau disisihkan secara otomatis; tidak termasuk dalam jumlah di atas.
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" dan "{ $target_name }" mungkin pembicara yang sama. gabungkan?
-
-journal.window.facets.curation.status.text.journal = jurnal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = silakan pilih minimal satu pertanyaan untuk diselesaikan.
 
 journal.window.facets.curation.status.text.restore.to.review = pulihkan untuk ditinjau
 

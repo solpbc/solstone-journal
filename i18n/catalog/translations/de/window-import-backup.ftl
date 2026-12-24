@@ -3650,8 +3650,6 @@ journal.window.import.strings.delete.import.delete.this.import = diesen Import l
 
 journal.window.import.strings.detected.time.detected.time = erkannte Zeit
 
-journal.window.import.strings.drawer.label.bookkeeping = Importprotokoll
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = Importdetails können nicht angezeigt werden
 
 journal.window.import.strings.entities.entities = Entitäten
@@ -3680,15 +3678,11 @@ journal.window.import.strings.files.files = Dateien
 
 journal.window.import.strings.has.gaps.contains.gaps = enthält Lücken
 
-journal.window.import.strings.identity.differs.identity.differs = Identität unterscheidet sich
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = Bild ohne visuelle Beschreibung gespeichert
 
 journal.window.import.strings.import.time.import.time = Importzeit
 
 journal.window.import.strings.imports.imports = Importe
-
-journal.window.import.strings.leads.title.where.this.landed = wo der Import gespeichert wurde
 
 journal.window.import.strings.merge.highlights.merge.highlights = wichtige Ergebnisse der Zusammenführung
 
@@ -3701,8 +3695,6 @@ journal.window.import.strings.not.started.not.started = nicht gestartet
 journal.window.import.strings.nothing.to.import.nothing.to.import = nichts zu importieren
 
 journal.window.import.strings.original.file.original.file = Originaldatei
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = wem das Journal gehört, ist unterschiedlich angegeben
 
 journal.window.import.strings.pending.pending = ausstehend
 
@@ -3748,15 +3740,11 @@ journal.window.import.strings.starting.starting = wird gestartet…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = der Status des Imports ließ sich nicht laden. prüfe erneut.
 
-journal.window.import.strings.status.status = Status
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = Importstatus nicht verfügbar
 
 journal.window.import.strings.summary.errors.summary.errors = Fehler der Zusammenfassung
 
 journal.window.import.strings.target.day.target.day = Zieltag
-
-journal.window.import.strings.unavailable.description.unavailable.description = Beschreibung nicht verfügbar
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = Seiten nicht verfügbar
 

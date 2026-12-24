@@ -3481,8 +3481,6 @@ journal.window.import.strings.delete.import.delete.this.import = ဤထည့်
 
 journal.window.import.strings.detected.time.detected.time = တွေ့ရှိသည့်အချိန်
 
-journal.window.import.strings.drawer.label.bookkeeping = ထည့်သွင်းမှု စာရင်းမှတ်တမ်း
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = ဘေးအကွက်ကို ပြသသည့် အစိတ်အပိုင်း မရနိုင်ပါ
 
 journal.window.import.strings.entities.entities = မှတ်သားထားသည့် အရာများ
@@ -3511,15 +3509,11 @@ journal.window.import.strings.files.files = ဖိုင်များ
 
 journal.window.import.strings.has.gaps.contains.gaps = လိုနေသည့် အပိုင်းများရှိသည်
 
-journal.window.import.strings.identity.differs.identity.differs = အထောက်အထား ကွာခြားသည်
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = ပုံကို သိမ်းပြီး၊ ပုံအကြောင်း ဖော်ပြချက်မပါပါ
 
 journal.window.import.strings.import.time.import.time = ထည့်သွင်းချိန်
 
 journal.window.import.strings.imports.imports = ထည့်သွင်းမှုများ
-
-journal.window.import.strings.leads.title.where.this.landed = ထည့်သွင်းခဲ့သည့် နေရာ
 
 journal.window.import.strings.merge.highlights.merge.highlights = ပေါင်းစည်းမှု အထူးမှတ်ချက်များ
 
@@ -3532,8 +3526,6 @@ journal.window.import.strings.not.started.not.started = မစတင်ရသေ
 journal.window.import.strings.nothing.to.import.nothing.to.import = ထည့်သွင်းရန် ဘာမှမရှိပါ
 
 journal.window.import.strings.original.file.original.file = မူရင်းဖိုင်
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = ပိုင်ရှင် အထောက်အထား ကွာခြားသည်
 
 journal.window.import.strings.pending.pending = စောင့်နေသည်
 
@@ -3579,15 +3571,11 @@ journal.window.import.strings.starting.starting = စတင်နေသည်…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = ထည့်သွင်းမှု အခြေအနေကို ဖွင့်မရပါ။ ပြန်စစ်ပါ။
 
-journal.window.import.strings.status.status = အခြေအနေ
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = ထည့်သွင်းမှု အခြေအနေ မရနိုင်ပါ
 
 journal.window.import.strings.summary.errors.summary.errors = အနှစ်ချုပ် အမှားများ
 
 journal.window.import.strings.target.day.target.day = သတ်မှတ်ရက်
-
-journal.window.import.strings.unavailable.description.unavailable.description = ဖော်ပြချက် မရနိုင်ပါ
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = မရနိုင်သည့် စာမျက်နှာများ
 

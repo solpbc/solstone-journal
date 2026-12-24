@@ -3467,8 +3467,6 @@ journal.window.import.strings.delete.import.delete.this.import = 删除这次导
 
 journal.window.import.strings.detected.time.detected.time = 检测到的时间
 
-journal.window.import.strings.drawer.label.bookkeeping = 导入记录
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = 详情面板不可用
 
 journal.window.import.strings.entities.entities = 实体
@@ -3497,15 +3495,11 @@ journal.window.import.strings.files.files = 文件
 
 journal.window.import.strings.has.gaps.contains.gaps = 包含缺失的段
 
-journal.window.import.strings.identity.differs.identity.differs = 身份不一致
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = 图像已保存，但没有视觉描述
 
 journal.window.import.strings.import.time.import.time = 导入时间
 
 journal.window.import.strings.imports.imports = 导入
-
-journal.window.import.strings.leads.title.where.this.landed = 导入到哪里
 
 journal.window.import.strings.merge.highlights.merge.highlights = 合并要点
 
@@ -3518,8 +3512,6 @@ journal.window.import.strings.not.started.not.started = 未开始
 journal.window.import.strings.nothing.to.import.nothing.to.import = 没有可导入的内容
 
 journal.window.import.strings.original.file.original.file = 原始文件
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = 拥有者身份不一致
 
 journal.window.import.strings.pending.pending = 等待中
 
@@ -3565,15 +3557,11 @@ journal.window.import.strings.starting.starting = 正在启动…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = 未能加载这次导入的状态。再次检查。
 
-journal.window.import.strings.status.status = 状态
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = 导入状态不可用
 
 journal.window.import.strings.summary.errors.summary.errors = 摘要中的错误
 
 journal.window.import.strings.target.day.target.day = 目标日期
-
-journal.window.import.strings.unavailable.description.unavailable.description = 描述不可用
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = 页面不可用
 

@@ -2569,28 +2569,11 @@ journal.window.facets.awareness.response.imports.busy.detail = अभी इं�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 } में से ठीक एक दें
 
-journal.window.facets.curation.ambiguity.batch.hint = चुनने से पहले सिर्फ़ उन्हीं नामों पर टिक करें जो एक ही प्रविष्टि के हैं।
-journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } चुनें
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    [one] { $count } बार
-    *[other] { $count } बार
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    [one] { $count } बार
-    *[other] { $count } बार
-    }
-
 journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" इनमें से किससे मेल खाता है?
 
 journal.window.facets.curation.button.label.try.again = फिर कोशिश करें
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = अलग-अलग सवाल और डेटा स्रोत
-
 journal.window.facets.curation.disclosure.label.source.evidence = डेटा स्रोत से मिला साक्ष्य
-
-journal.window.facets.curation.disclosure.label.source.identifiers = डेटा स्रोतों के पहचानकर्ता
 
 journal.window.facets.curation.disclosure.label.technical.details = तकनीकी विवरण
 
@@ -2852,16 +2835,7 @@ journal.window.facets.curation.response.pair.rejected = अस्वीकार
 
 journal.window.facets.curation.response.speaker.busy.detail = अभी वक्ता के सुझावों पर काम चल रहा है। फिर कोशिश करें।
 
-journal.window.facets.curation.review.total = { $quantity ->
-    [one] समीक्षा के लिए { $count } सुझाव है। शुरू करने के लिए समूह चुनें।
-    *[other] समीक्षा के लिए { $count } सुझाव हैं। शुरू करने के लिए समूह चुनें।
-    }
-
 journal.window.facets.curation.speaker.merge.question = हो सकता है "{ $source_name }" और "{ $target_name }" एक ही वक्ता हों। इन्हें मिलाएँ?
-
-journal.window.facets.curation.status.text.journal = जर्नल
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = सुलझाने के लिए कम से कम एक सवाल चुनें।
 
 journal.window.facets.curation.status.text.restore.to.review = समीक्षा में वापस लाएँ
 

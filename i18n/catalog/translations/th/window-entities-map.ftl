@@ -2340,26 +2340,11 @@ journal.window.facets.awareness.response.imports.busy.detail = กำลัง�
 
 journal.window.facets.awareness.response.one.import.answer = ระบุเพียงค่าเดียวจาก { $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = ทำเครื่องหมายเฉพาะชื่อที่หมายถึงรายการเดียวกันก่อนเลือก
-journal.window.facets.curation.ambiguity.choose.name = เลือก { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    *[other] พบ { $count } ครั้ง
-}
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    *[other] พบ { $count } ครั้ง
-}
-
 journal.window.facets.curation.ambiguity.question = รายการใดตรงกับ "{ $ambiguous_name }"?
 
 journal.window.facets.curation.button.label.try.again = ลองอีกครั้ง
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = คำถามและแหล่งข้อมูลแต่ละรายการ
-
 journal.window.facets.curation.disclosure.label.source.evidence = หลักฐานจากแหล่งข้อมูล
-
-journal.window.facets.curation.disclosure.label.source.identifiers = ตัวระบุแหล่งข้อมูล
 
 journal.window.facets.curation.disclosure.label.technical.details = รายละเอียดทางเทคนิค
 
@@ -2595,15 +2580,7 @@ journal.window.facets.curation.response.pair.rejected = รวมรายกา
 
 journal.window.facets.curation.response.speaker.busy.detail = กำลังจัดการคำแนะนำผู้พูดอยู่ ลองอีกครั้ง
 
-journal.window.facets.curation.review.total = { $quantity ->
-    *[other] มีคำแนะนำให้ตรวจทาน { $count } รายการ เลือกกลุ่มเพื่อเริ่ม
-}
-
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" และ "{ $target_name }" อาจเป็นผู้พูดคนเดียวกัน ต้องการรวมไหม?
-
-journal.window.facets.curation.status.text.journal = journal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = เลือกอย่างน้อยหนึ่งคำถามเพื่อแก้ไข
 
 journal.window.facets.curation.status.text.restore.to.review = กู้คืนเพื่อให้ตรวจทานอีกครั้ง
 

@@ -3811,8 +3811,6 @@ journal.window.import.strings.delete.import.delete.this.import = supprimer cette
 
 journal.window.import.strings.detected.time.detected.time = heure détectée
 
-journal.window.import.strings.drawer.label.bookkeeping = suivi de l’importation
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = affichage du volet indisponible
 
 journal.window.import.strings.entities.entities = entités
@@ -3841,15 +3839,11 @@ journal.window.import.strings.files.files = fichiers
 
 journal.window.import.strings.has.gaps.contains.gaps = présente des lacunes
 
-journal.window.import.strings.identity.differs.identity.differs = identité différente
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = image enregistrée sans description visuelle
 
 journal.window.import.strings.import.time.import.time = heure d’importation
 
 journal.window.import.strings.imports.imports = importations
-
-journal.window.import.strings.leads.title.where.this.landed = où cette importation a été placée
 
 journal.window.import.strings.merge.highlights.merge.highlights = points clés de la fusion
 
@@ -3862,8 +3856,6 @@ journal.window.import.strings.not.started.not.started = pas démarré
 journal.window.import.strings.nothing.to.import.nothing.to.import = rien à importer
 
 journal.window.import.strings.original.file.original.file = fichier d’origine
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = identité du propriétaire différente
 
 journal.window.import.strings.pending.pending = en attente
 
@@ -3909,15 +3901,11 @@ journal.window.import.strings.starting.starting = démarrage en cours…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = impossible de charger l’état de l’importation. vérifie à nouveau.
 
-journal.window.import.strings.status.status = état
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = état de l’importation indisponible
 
 journal.window.import.strings.summary.errors.summary.errors = erreurs du résumé
 
 journal.window.import.strings.target.day.target.day = journée de destination
-
-journal.window.import.strings.unavailable.description.unavailable.description = description indisponible
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = pages indisponibles
 

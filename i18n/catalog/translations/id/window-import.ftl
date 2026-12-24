@@ -2720,8 +2720,6 @@ journal.window.import.strings.delete.import.delete.this.import = hapus impor ini
 
 journal.window.import.strings.detected.time.detected.time = waktu terdeteksi
 
-journal.window.import.strings.drawer.label.bookkeeping = detail internal
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = perender laci tidak tersedia
 
 journal.window.import.strings.entities.entities = entitas
@@ -2750,15 +2748,11 @@ journal.window.import.strings.files.files = file
 
 journal.window.import.strings.has.gaps.contains.gaps = memiliki bagian yang kosong
 
-journal.window.import.strings.identity.differs.identity.differs = identitas berbeda
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = gambar disimpan tanpa deskripsi visual
 
 journal.window.import.strings.import.time.import.time = waktu impor
 
 journal.window.import.strings.imports.imports = impor
-
-journal.window.import.strings.leads.title.where.this.landed = tempat data ini disimpan
 
 journal.window.import.strings.merge.highlights.merge.highlights = sorotan penggabungan
 
@@ -2771,8 +2765,6 @@ journal.window.import.strings.not.started.not.started = belum dimulai
 journal.window.import.strings.nothing.to.import.nothing.to.import = tidak ada yang dapat diimpor
 
 journal.window.import.strings.original.file.original.file = file asli
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = identitas pemilik berbeda
 
 journal.window.import.strings.pending.pending = menunggu
 
@@ -2820,15 +2812,11 @@ journal.window.import.strings.starting.starting = memulai…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = tidak dapat memuat status impor. periksa lagi.
 
-journal.window.import.strings.status.status = status
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = status impor tidak tersedia
 
 journal.window.import.strings.summary.errors.summary.errors = kesalahan ringkasan
 
 journal.window.import.strings.target.day.target.day = hari target
-
-journal.window.import.strings.unavailable.description.unavailable.description = deskripsi tidak tersedia
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = halaman tidak tersedia
 

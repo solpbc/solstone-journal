@@ -1150,22 +1150,6 @@ journal.window.facets.awareness.response.imports.busy.detail = as importações 
 
 journal.window.facets.awareness.response.one.import.answer = informe exatamente um de { $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = antes de escolher, marque apenas os nomes que se referem à mesma entrada.
-
-journal.window.facets.curation.ambiguity.choose.name = escolher { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-        [one] { $count } ocorrência
-        [many] { $count } de ocorrências
-       *[other] { $count } ocorrências
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-        [one] { $count } ocorrência
-        [many] { $count } de ocorrências
-       *[other] { $count } ocorrências
-    }
-
 journal.window.facets.curation.ambiguity.question = qual corresponde a "{ $ambiguous_name }"?
 
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
@@ -1194,11 +1178,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
 
 journal.window.facets.curation.button.label.try.again = tentar novamente
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = perguntas e fontes individuais
-
 journal.window.facets.curation.disclosure.label.source.evidence = indícios da fonte
-
-journal.window.facets.curation.disclosure.label.source.identifiers = identificadores da fonte
 
 journal.window.facets.curation.disclosure.label.technical.details = detalhes técnicos
 
@@ -1496,19 +1476,9 @@ journal.window.facets.curation.response.pair.rejected = não é possível mescla
 
 journal.window.facets.curation.response.speaker.busy.detail = as sugestões de quem falou estão ocupadas; tente novamente
 
-journal.window.facets.curation.review.total = { $quantity ->
-        [one] { $count } sugestão para revisar. escolha um grupo para começar.
-        [many] { $count } de sugestões para revisar. escolha um grupo para começar.
-       *[other] { $count } sugestões para revisar. escolha um grupo para começar.
-    }
-
 journal.window.facets.curation.set.aside.subtitle = resolvidas ou deixadas de lado automaticamente; não incluídas na contagem acima.
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" e "{ $target_name }" podem ser a mesma pessoa falando. mesclar?
-
-journal.window.facets.curation.status.text.journal = diário
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = selecione pelo menos uma pergunta para resolver.
 
 journal.window.facets.curation.status.text.restore.to.review = restaurar para revisão
 

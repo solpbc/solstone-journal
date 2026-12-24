@@ -2340,26 +2340,11 @@ journal.window.facets.awareness.response.imports.busy.detail = 导入正忙；�
 
 journal.window.facets.awareness.response.one.import.answer = 只能提供其中一项：{ $slot1 }
 
-journal.window.facets.curation.ambiguity.batch.hint = 选择前，只勾选指向同一条目的名称。
-journal.window.facets.curation.ambiguity.choose.name = 选择 { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    *[other] { $count } 次出现
-}
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    *[other] { $count } 次出现
-}
-
 journal.window.facets.curation.ambiguity.question = 哪个条目与“{ $ambiguous_name }”匹配？
 
 journal.window.facets.curation.button.label.try.again = 重试
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = 单独的问题和来源
-
 journal.window.facets.curation.disclosure.label.source.evidence = 来源证据
-
-journal.window.facets.curation.disclosure.label.source.identifiers = 来源标识符
 
 journal.window.facets.curation.disclosure.label.technical.details = 技术详细信息
 
@@ -2595,15 +2580,7 @@ journal.window.facets.curation.response.pair.rejected = 无法合并已拒绝的
 
 journal.window.facets.curation.response.speaker.busy.detail = 说话人建议正忙；重试
 
-journal.window.facets.curation.review.total = { $quantity ->
-    *[other] 有 { $count } 条建议待检查。选择一个组开始。
-}
-
 journal.window.facets.curation.speaker.merge.question = “{ $source_name }”和“{ $target_name }”可能是同一个说话人。要合并它们吗？
-
-journal.window.facets.curation.status.text.journal = journal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = 请至少选择一个要解决的问题。
 
 journal.window.facets.curation.status.text.restore.to.review = 恢复到待检查
 
