@@ -92,15 +92,17 @@ impl HeaderCache {
         conn.execute_batch("PRAGMA synchronous=NORMAL;")?;
         let ready: i64 = conn.query_row(
             "SELECT COUNT(*) FROM sqlite_master
-             WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings'))
+             WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings','pending_decisions'))
                 OR (type='index' AND name IN ('messages_by_id','folder_locations_by_mailbox'))",
             [],
             |r| r.get(0),
         )?;
-        if ready < 6 {
+        if ready < 7 {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             tx.execute_batch(
-                "CREATE TABLE IF NOT EXISTS messages (
+                "CREATE TABLE IF NOT EXISTS pending_decisions (id INTEGER PRIMARY KEY);
+                 INSERT OR IGNORE INTO pending_decisions VALUES (1);
+                 CREATE TABLE IF NOT EXISTS messages (
                      key TEXT PRIMARY KEY,
                      message_id TEXT,
                      uid INTEGER NOT NULL DEFAULT 0,
@@ -154,9 +156,30 @@ impl HeaderCache {
         Ok(row)
     }
 
+    // Publish the invalidation with the changed rows and cursor. A later
+    // folder failure or restart cannot turn the next scan into a quiet tick.
+    fn invalidate_decisions(tx: &rusqlite::Transaction<'_>) -> Result<()> {
+        tx.execute("INSERT OR IGNORE INTO pending_decisions VALUES (1)", [])?;
+        Ok(())
+    }
+
+    pub(crate) fn decisions_pending(&self) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row("SELECT EXISTS(SELECT 1 FROM pending_decisions)", [], |r| {
+                r.get(0)
+            })?)
+    }
+
+    pub(crate) fn decisions_published(&self) -> Result<()> {
+        self.conn.execute("DELETE FROM pending_decisions", [])?;
+        Ok(())
+    }
+
     /// Reset all cached rows and scan cursors (used when switching accounts).
     pub fn clear_all(&mut self) -> Result<()> {
         let tx = self.conn.transaction()?;
+        Self::invalidate_decisions(&tx)?;
         tx.execute("DELETE FROM messages", [])?;
         tx.execute("DELETE FROM scan_state", [])?;
         tx.execute("DELETE FROM folder_locations", [])?;
@@ -171,6 +194,7 @@ impl HeaderCache {
     /// and keeping every other folder's scan progress intact.
     pub fn clear_mailbox(&mut self, mailbox: &str) -> Result<()> {
         let tx = self.conn.transaction()?;
+        Self::invalidate_decisions(&tx)?;
         clear_mailbox_in_tx(&tx, mailbox)?;
         tx.execute(
             "DELETE FROM folder_missing_listings WHERE mailbox = ?1",
@@ -254,6 +278,7 @@ impl HeaderCache {
                 .unwrap_or(0)
                 .saturating_add(1);
             if next_count >= threshold {
+                Self::invalidate_decisions(&tx)?;
                 clear_mailbox_in_tx(&tx, &mb)?;
                 tx.execute(
                     "DELETE FROM folder_missing_listings WHERE mailbox = ?1",
@@ -311,6 +336,9 @@ impl HeaderCache {
         rows: &[Header],
     ) -> Result<()> {
         let tx = self.conn.transaction()?;
+        if !rows.is_empty() {
+            Self::invalidate_decisions(&tx)?;
+        }
         for h in rows {
             let existing: Option<String> = tx
                 .query_row(

@@ -66,15 +66,19 @@ fn open_db(root: &Path) -> Result<Connection> {
     db.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
     let ready: i64 = db.query_row(
         "SELECT COUNT(*) FROM sqlite_master
-         WHERE type='table' AND name IN ('items','checked','requests','forecast_images','reports')",
+         WHERE type='table' AND name IN ('items','checked','requests','forecast_images','reports','raw_notices','vacated')",
         [],
         |r| r.get(0),
     )?;
-    if ready < 5 {
+    if ready < 7 {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         tx.execute_batch(
             "CREATE TABLE IF NOT EXISTS items (
             id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL, info TEXT NOT NULL, installing INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS vacated (
+               id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL, run TEXT NOT NULL,
+               dest_day TEXT NOT NULL, dest_segment TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS raw_notices (id TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS checked (
             account TEXT NOT NULL, key TEXT NOT NULL, policy TEXT NOT NULL,
             PRIMARY KEY(account,key));
@@ -87,6 +91,81 @@ fn open_db(root: &Path) -> Result<Connection> {
         tx.commit()?;
     }
     Ok(db)
+}
+
+/// Pending notices are independent of the fetch policy and its checked
+/// keys. A crash after installing a file must not require another download.
+pub(crate) fn acknowledge(root: &Path, segments: &[CreatedEmailSegment]) -> Result<()> {
+    if segments.iter().all(|s| s.attachment_files.is_empty()) {
+        return Ok(());
+    }
+    let mut db = open_db(root)?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    for path in segments.iter().flat_map(|s| &s.attachment_files) {
+        if let Some((id, _)) = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(segment_items::parse_raw_attachment_name)
+        {
+            tx.execute("DELETE FROM raw_notices WHERE id=?1", [id])?;
+        }
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+pub(crate) fn replay_notices(root: &Path, hook: Option<BatchPublishHook<'_>>) -> Result<()> {
+    let Some(publish) = hook else { return Ok(()) };
+    if !db_path(root).is_file() {
+        return Ok(());
+    }
+    let db = open_db(root)?;
+    let mut notices = BTreeMap::new();
+    let mut pending = Vec::new();
+    {
+        let mut stmt=db.prepare("SELECT n.id,i.day,i.segment FROM raw_notices n LEFT JOIN items i ON n.id=i.id WHERE i.installing IS NULL OR i.installing=0")?;
+        let mut rows = stmt.query([])?;
+        while let Some(row) = rows.next()? {
+            let id: String = row.get(0)?;
+            let day: Option<String> = row.get(1)?;
+            let segment: Option<String> = row.get(2)?;
+            pending.push((id, day, segment));
+        }
+    }
+    // Release the SQLite reader before taking the segment lock. A local
+    // retry records its notice under this lock before resetting the verdict.
+    for (id, day, segment) in pending {
+        if let (Some(day), Some(segment)) = (day, segment)
+            && let Some(dir) = segment_dir(root, &day, &segment).filter(|d| live(d))
+        {
+            let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
+            if live(&dir)
+                && let Some(raw) = segment_items::find_raw_attachment(&dir, &id)
+                && !segment_items::is_settled(&dir, &id)
+            {
+                notices
+                    .entry((day.clone(), segment.clone()))
+                    .or_insert_with(|| CreatedEmailSegment {
+                        day,
+                        segment,
+                        file: dir.join("conversation_transcript.jsonl"),
+                        attachment_files: Vec::new(),
+                        transcript_created: false,
+                    })
+                    .attachment_files
+                    .push(raw);
+            } else {
+                db.execute("DELETE FROM raw_notices WHERE id=?1", [id])?;
+            }
+        } else {
+            db.execute("DELETE FROM raw_notices WHERE id=?1", [id])?;
+        }
+    }
+    let batch: Vec<_> = notices.into_values().collect();
+    if !batch.is_empty() && publish("", &batch)? {
+        acknowledge(root, &batch)?;
+    }
+    Ok(())
 }
 
 fn segment_dir(root: &Path, day: &str, segment: &str) -> Option<PathBuf> {
@@ -163,9 +242,10 @@ pub(crate) fn populate_initial_attachments(
     identity: &AccountIdentity,
     header: &Header,
     html: Option<&str>,
+    parent: Option<&str>,
     allowed: bool,
 ) {
-    let list = candidates(header, html);
+    let list = crate::attachment_parts::candidates_with_parent(header, html, parent);
     if list.is_empty() {
         return;
     }
@@ -358,7 +438,14 @@ impl Worker<'_> {
             let prior_ctx = previous
                 .and_then(|v| v.get("inline_context"))
                 .and_then(Value::as_str);
-            if c.inline && c.disposition == CandidateDisposition::InlineUncertain {
+            // The immutable occurrence was classified with the full parent
+            // during landing. This pass has only the child HTML.
+            if c.inline
+                && (c.disposition == CandidateDisposition::InlineUncertain
+                    || (c.disposition == CandidateDisposition::InlineDecorative
+                        && prior_ctx == Some("authored")
+                        && known_by_id.contains_key(id.as_str())))
+            {
                 c.disposition = match prior_ctx {
                     Some("decoration") => CandidateDisposition::InlineDecorative,
                     Some("authored") if c.part.size > AUTO_ENCODED_LIMIT as u64 => {
@@ -448,7 +535,7 @@ pub(crate) fn land_new_segments(
     decisions: &[Decision],
     batch_landed: &[LandedRecord],
     prefetched_html: &HashMap<String, String>,
-    created_segments: &mut [CreatedEmailSegment],
+    created_segments: &mut Vec<CreatedEmailSegment>,
 ) -> Result<()> {
     if choice.attachments == AttachmentScope::Names || batch_landed.is_empty() {
         return Ok(());
@@ -557,7 +644,16 @@ pub(crate) fn land_new_segments(
                 }
             } else {
                 // Only possible if a shared parent retry targeted a prior segment.
-                seg_index.insert((h_day, h_seg), usize::MAX);
+                if let Some(dir) = segment_dir(root, &h_day, &h_seg).filter(|d| live(d)) {
+                    seg_index.insert((h_day.clone(), h_seg.clone()), created_segments.len());
+                    created_segments.push(CreatedEmailSegment {
+                        day: h_day,
+                        segment: h_seg,
+                        file: dir.join("conversation_transcript.jsonl"),
+                        attachment_files: paths,
+                        transcript_created: false,
+                    });
+                }
             }
         }
         if !checked_keys.is_empty() {
@@ -617,6 +713,14 @@ pub(crate) fn enrich(
     let storage_key = identity.storage_key();
     let db = open_db(root)?;
     let policy = policy_key(choice);
+    // Count even a request whose last eligible reply disappeared. Snapshot
+    // before checked so a concurrent queue invalidation gets another pass.
+    let requested: HashSet<String> = db
+        .prepare("SELECT id FROM requests")?
+        .query_map([], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    attempted_requests.extend(requested.iter().cloned());
+
     let checked: HashSet<String> = db
         .prepare("SELECT key FROM checked WHERE account=?1 AND policy=?2")?
         .query_map(params![storage_key, policy], |r| r.get(0))?
@@ -667,12 +771,6 @@ pub(crate) fn enrich(
     if groups.is_empty() {
         return Ok(());
     }
-    let requested: HashSet<String> = db
-        .prepare("SELECT id FROM requests")?
-        .query_map([], |r| r.get::<_, String>(0))?
-        .collect::<rusqlite::Result<_>>()?;
-    attempted_requests.extend(requested.iter().cloned());
-
     let mut worker = Worker {
         root,
         account: &storage_key,
@@ -776,8 +874,8 @@ pub(crate) fn enrich(
                     })
                 })
                 .collect();
-            if !notices.is_empty() {
-                publish(run_id, &notices);
+            if !notices.is_empty() && publish(run_id, &notices)? {
+                acknowledge(root, &notices)?;
             }
         }
 
@@ -856,6 +954,28 @@ pub(crate) fn hosted_item_locations(root: &Path) -> Result<HashMap<String, (Stri
         })?
         .collect::<rusqlite::Result<HashMap<_, _>>>()?;
     Ok(rows)
+}
+
+/// Called after the files are gone, while the transcript can still name
+/// them on retry. Never forget an item already moved to another host.
+pub fn forget_removed_files(root: &Path, day: &str, segment: &str, ids: &[String]) -> Result<()> {
+    if !db_path(root).is_file() {
+        return Ok(());
+    }
+    let mut db = open_db(root)?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    for id in ids {
+        if tx.execute(
+            "DELETE FROM items WHERE id=?1 AND day=?2 AND segment=?3",
+            params![id, day, segment],
+        )? > 0
+        {
+            tx.execute("DELETE FROM requests WHERE id=?1", [id])?;
+            tx.execute("DELETE FROM raw_notices WHERE id=?1", [id])?;
+        }
+    }
+    tx.commit()?;
+    Ok(())
 }
 
 /// Remove `attachment-state.sqlite` bookkeeping for mailbox-deleted messages
@@ -1069,6 +1189,104 @@ pub fn relocate_shared_items_before_removal(
     if removing_segments.is_empty() || !db_path(root).is_file() {
         return Ok(RelocationOutcome::default());
     }
+    let mut pending = RelocationOutcome::default();
+    {
+        let db = open_db(root)?;
+        let mut stmt=db.prepare("SELECT v.id,v.day,v.segment,v.run,v.dest_day,v.dest_segment FROM vacated v
+            JOIN items i ON v.id=i.id AND v.dest_day=i.day AND v.dest_segment=i.segment AND i.installing=0")?;
+        let mut rows = stmt.query([])?;
+        let mut landed = None;
+        while let Some(row) = rows.next()? {
+            let src = (row.get::<_, String>(1)?, row.get::<_, String>(2)?);
+            if !removing_segments.contains(&src) {
+                continue;
+            }
+            if landed.is_none() {
+                landed = Some(store::read_landed(root)?);
+            }
+            let run: String = row.get(3)?;
+            if !landed.as_ref().is_some_and(|records| {
+                records.iter().any(|r| {
+                    r.day == src.0
+                        && r.segment == src.1
+                        && r.run_id == run
+                        && removing_sent_keys.contains(&r.key)
+                })
+            }) {
+                continue;
+            }
+            let id: String = row.get(0)?;
+            let dst_day: String = row.get(4)?;
+            let dst_seg: String = row.get(5)?;
+            let Some(dir) = segment_dir(root, &dst_day, &dst_seg).filter(|d| live(d)) else {
+                return Err(EmailError::Storage(
+                    "relocated attachment unavailable".into(),
+                ));
+            };
+            let item = dir.join(ITEMS_DIR).join(&id);
+            let raws = segment_items::find_all_raw_attachments(&dir, &id);
+            let source = segment_dir(root, &src.0, &src.1)
+                .ok_or_else(|| storage("invalid attachment source"))?;
+            if (!item.is_dir() && raws.is_empty())
+                || (segment_items::published_item(&source, &id).is_some()
+                    && segment_items::published_item(&dir, &id).is_none())
+            {
+                return Err(EmailError::Storage("relocated attachment missing".into()));
+            }
+            pending
+                .reindex_paths
+                .extend(published_transcript_files(&item));
+            pending.pending_raw_files.extend(
+                raws.into_iter()
+                    .map(|path| (dst_day.clone(), dst_seg.clone(), path)),
+            );
+            pending.vacated_host_items.push((src.0, src.1, id));
+        }
+    }
+    let moved = move_shared_items(
+        root,
+        removing_segments,
+        removing_sent_keys,
+        deleting_parent_keys,
+    )?;
+    pending.reindex_paths.extend(moved.reindex_paths);
+    pending.pending_raw_files.extend(moved.pending_raw_files);
+    pending.vacated_host_items.extend(moved.vacated_host_items);
+    Ok(pending)
+}
+
+pub(crate) fn acknowledge_relocation(
+    root: &Path,
+    removed: &[String],
+    segments: &[String],
+) -> Result<()> {
+    if !db_path(root).is_file() || (removed.is_empty() && segments.is_empty()) {
+        return Ok(());
+    }
+    let mut db = open_db(root)?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    for id in removed {
+        tx.execute("DELETE FROM vacated WHERE id=?1", [id])?;
+    }
+    for rel in segments {
+        tx.execute(
+            "DELETE FROM vacated WHERE day || '/import.email/' || segment = ?1",
+            [rel],
+        )?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+fn move_shared_items(
+    root: &Path,
+    removing_segments: &[(String, String)],
+    removing_sent_keys: &HashSet<String>,
+    deleting_parent_keys: &HashSet<String>,
+) -> Result<RelocationOutcome> {
+    if removing_segments.is_empty() || !db_path(root).is_file() {
+        return Ok(RelocationOutcome::default());
+    }
     let removing_set: HashSet<(&str, &str)> = removing_segments
         .iter()
         .map(|(d, s)| (d.as_str(), s.as_str()))
@@ -1225,7 +1443,16 @@ pub fn relocate_shared_items_before_removal(
             }
         }
 
+        let run = landed
+            .iter()
+            .find(|r| r.day == *src_day && r.segment == *src_seg)
+            .ok_or_else(|| EmailError::Storage("missing attachment source".into()))?;
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute("INSERT OR REPLACE INTO vacated(id,day,segment,run,dest_day,dest_segment) VALUES (?1,?2,?3,?4,?5,?6)",
+            params![id,src_day,src_seg,run.run_id,dst_day,dst_seg])?;
+        if !dst_pending_raw.is_empty() {
+            tx.execute("INSERT OR IGNORE INTO raw_notices(id) VALUES (?1)", [id])?;
+        }
         tx.execute(
             "UPDATE items SET day=?1, segment=?2, installing=0 WHERE id=?3",
             params![dst_day, dst_seg, id],

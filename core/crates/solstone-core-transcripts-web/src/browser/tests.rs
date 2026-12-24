@@ -2381,6 +2381,177 @@ async fn browser_window_location_day_beside_positive_and_hidden_twins() {
     assert_eq!(b_hid["items"][0]["lines"].as_array().unwrap().len(), 0);
 }
 
+/// A day with a visit to a named place and an entry that has no name.
+fn write_named_visit(root: &Path, day: &str) {
+    let base = root.join("chronicle").join(day);
+    write_file(
+        &base.join("phone/090000_3600/location.jsonl"),
+        concat!(
+            "{\"accuracy\":\"full\",\"fix_count\":0,\"gap\":false,\"kind\":\"location\",\"platform\":\"ios\",\"schema\":\"solstone.location.segment/1\",\"source\":\"location\",\"tier\":\"full\"}\n",
+            "{\"arrival\":\"2026-03-04T09:00:00Z\",\"departure\":\"2026-03-04T10:00:00Z\",\"h_acc\":12.0,\"lat\":39.7555,\"lon\":-105.2211,\"schema\":\"solstone.location.visit/1\"}\n"
+        ),
+    );
+    write_file(
+        &base.join("phone/140000_60/location.jsonl"),
+        "{\"lat\":1}\n",
+    );
+    let mut store = solstone_core_location::places::PlaceStore::default();
+    store.places.push(solstone_core_location::places::Place {
+        id: "place_cafe_1".to_owned(),
+        latitude: 39.7555,
+        longitude: -105.2211,
+        name: Some("Cedar Cafe".to_owned()),
+        alias: None,
+        hidden: false,
+        days: vec![day.to_owned()],
+        dormant: false,
+    });
+    store.write(root).unwrap();
+    solstone_core_location::rebuild_day(
+        root,
+        day,
+        solstone_core_location::area_tier().expect("bundled area tier"),
+        None,
+        &store,
+        &solstone_core_location::JournalDirectory::read(root),
+        &solstone_core_time::zone("UTC").unwrap(),
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_location_entry_is_named_with_its_day_for_each_reader_and_not_while_hidden() {
+    use solstone_core_convey_http::coalesce::ResponseLocale;
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    write_named_visit(root, day);
+
+    // The named entry's place, the unnamed one's, and the day's revision, from
+    // the day and from the list of location entries.
+    let read = async |locale: &'static str| {
+        let app = || test_router(root, now).layer(axum::Extension(ResponseLocale(locale)));
+        let place = |segments: &Value, key: &str| {
+            let segment = segments
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|segment| segment["key"] == key)
+                .unwrap_or_else(|| panic!("no {key}: {segments}"));
+            segment.get("place").cloned()
+        };
+        let (status, body, raw) =
+            get_json(app(), &format!("/app/transcripts/api/browser/day/{day}")).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let (status, listed, raw) =
+            get_json(app(), &format!("/app/transcripts/api/location/{day}")).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let named = place(&body["segments"], "090000_3600");
+        assert_eq!(place(&listed["segments"], "090000_3600"), named);
+        assert_eq!(place(&body["segments"], "140000_60"), None);
+        assert_eq!(place(&listed["segments"], "140000_60"), None);
+        (named, body["revision"].clone())
+    };
+    let hide = |hidden: bool| {
+        let mut store = solstone_core_location::places::PlaceStore::read_strict(root).unwrap();
+        store.places[0].hidden = hidden;
+        store.write(root).unwrap();
+    };
+
+    let (english, revision) = read("en-US").await;
+    let (german, _) = read("de").await;
+    assert!(
+        english
+            .as_ref()
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("Cedar Cafe"),
+        "{english:?}"
+    );
+    assert!(
+        german
+            .as_ref()
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("Cedar Cafe")
+    );
+    assert_ne!(german, english, "each reader has their own words");
+
+    // The opened entry says the same.
+    let (_, window, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/window/{day}?mode=window&from_min=540&to_min=600"),
+    )
+    .await;
+    assert_eq!(
+        Some(&window["items"][0]["lines"][0]["text"]),
+        english.as_ref()
+    );
+
+    hide(true);
+    let (hidden, same_day) = read("en-US").await;
+    assert_eq!(hidden, None);
+    assert_eq!(same_day, revision, "the day itself was not read again");
+    hide(false);
+    assert_eq!(read("en-US").await, (english, revision));
+}
+
+#[tokio::test]
+async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let base = root.join("chronicle").join(day);
+    for path in [
+        "talk/095000_8100",
+        "talk/101000_300",
+        "desk/110500_300",
+        "desk/235000_1200",
+    ] {
+        write_file(
+            &base.join(path).join("audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"00:00:05\",\"text\":\"words\"}\n",
+        );
+    }
+    // Began the evening before, and ended here at 01:30.
+    write_file(
+        &base.join("laptop/000000_0/claude_code_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-03T23:40:00Z", "last_sent_at": "2026-03-04T01:30:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-03T23:40:00Z", "text": "words"})
+        ),
+    );
+    let now = Timestamp::from_second(1_772_750_000).unwrap();
+    let (status, body, raw) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let hours = body["hours"].as_array().unwrap();
+    let count = |hour: usize| hours[hour]["count"].as_u64().unwrap();
+    assert_eq!(
+        (0..24).map(count).sum::<u64>(),
+        body["segments"].as_array().unwrap().len() as u64,
+        "{hours:?}"
+    );
+    assert_eq!(
+        [0, 1, 9, 10, 11, 12, 23].map(count),
+        [1, 0, 1, 1, 1, 0, 1],
+        "{hours:?}"
+    );
+    // An hour an entry runs into still lists its stream.
+    assert_eq!(hours[1]["streams"], json!(["laptop"]));
+    assert_eq!(hours[12]["streams"], json!(["talk"]));
+}
+
 #[tokio::test]
 async fn browser_compare_week_clamping_fallback_and_bounds() {
     let tmp = TempDir::new().unwrap();
@@ -4436,6 +4607,87 @@ fn a_screen_text_preview_starts_at_the_first_words() {
     );
     // A record without times has no notice to step over.
     assert_eq!(preview("plain words\n"), ["plain words"]);
+}
+
+/// The marks that dress saved screen text are not words. What only looks like
+/// one is.
+#[test]
+fn a_screen_preview_drops_marks_and_keeps_words() {
+    let temporary = TempDir::new().unwrap();
+    let dir = temporary.path();
+    let preview = |segment_text: Option<&str>| {
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            dir,
+            segment_text,
+            &[dir.join("screen.jsonl")],
+            0,
+            3,
+            &mut lines,
+            &mut false,
+        );
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>()
+    };
+    let pane = |content: &str| {
+        let row = json!({"timestamp": 1.0, "content": {"tmux": {
+            "window": {"name": ""}, "panes": [{"active": true, "content": content}]}}});
+        write_file(&dir.join("screen.jsonl"), row.to_string());
+        preview(None)
+    };
+    let seen = |content: &str| {
+        let row = json!({"timestamp": 1.0, "content": {"text": content},
+            "analysis": {"visual_description": "a described window"}});
+        write_file(&dir.join("screen.jsonl"), row.to_string());
+        preview(None)
+    };
+
+    for (saved, words) in [
+        ("## **Kite** plans", "Kite plans"),
+        ("run `make kites` first", "run make kites first"),
+        (
+            "\u{2502} \u{e0b0} main \u{e0b0} \u{2588}\u{2591} 40% \u{2502}",
+            "main 40%",
+        ),
+        ("\u{f0219} notes \u{100003}", "notes"),
+        (
+            "\u{91cd}\u{8981}\u{306a}**\u{51e7}**\u{306e}\u{8a71}",
+            "\u{91cd}\u{8981}\u{306a}\u{51e7}\u{306e}\u{8a71}",
+        ),
+        // Kept as written.
+        (
+            "C# and #1, snake_case * 2 - ok? #kites",
+            "C# and #1, snake_case * 2 - ok? #kites",
+        ),
+        ("ls src/**/*.rs && 2**8", "ls src/**/*.rs && 2**8"),
+        (
+            "\u{43f}\u{440}\u{438}\u{432}\u{435}\u{442} \u{1f389} \u{e9}t\u{e9}",
+            "\u{43f}\u{440}\u{438}\u{432}\u{435}\u{442} \u{1f389} \u{e9}t\u{e9}",
+        ),
+    ] {
+        assert_eq!(pane(saved), [words]);
+        assert_eq!(seen(saved), [words]);
+    }
+    // A line with nothing left gives way to the next one.
+    assert_eq!(
+        pane("**\n\u{e0a0} \u{2588}\n```\nfirst words"),
+        ["first words"]
+    );
+    let long_rule = format!("{}\nfirst words", "\u{2500}".repeat(400));
+    assert_eq!(seen(&long_rule), ["first words"]);
+    assert_eq!(seen("```rust\nfn main()"), ["fn main()"]);
+    assert_eq!(seen("\u{2588}\u{2588} **"), ["a described window"]);
+    // A mark doesn't keep a secret from the mask.
+    assert!(!seen("**password:** `hunter2`").join("").contains("hunter2"));
+
+    // The saved record keeps its marks: only the preview goes without them.
+    let record = "## 00:05 \u{b7} notes\n```rust\n\\*\\*Kite\\*\\* \\`plans\\`\n\u{e0b0} \u{2588}\n- ## Boats\n";
+    write_file(&dir.join("talents/screen_text.md"), record);
+    fs::remove_file(dir.join("screen.jsonl")).unwrap();
+    assert_eq!(preview(Some("090000_300")), ["Kite plans", "Boats"]);
+    assert_eq!(
+        fs::read_to_string(dir.join("talents/screen_text.md")).unwrap(),
+        record
+    );
 }
 
 #[test]

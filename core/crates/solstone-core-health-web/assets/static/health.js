@@ -2473,10 +2473,23 @@
     return el;
   }
 
+  // What wasn't done, or can't be confirmed, by the finding it is about. A newer
+  // receipt draws the rows again, and one that lists the finding still says so.
+  const integrityUndone = new Map();
+  const findingKey = ({ kind = 'missing_original', path, facet, search_reason: reason }) => JSON.stringify([kind, path ?? facet ?? reason]);
+  function hostFinding(host, finding) {
+    host.finding = findingKey(finding);
+    if (integrityUndone.has(host.finding)) integrityHostStatus(host, integrityUndone.get(host.finding), true);
+  }
+
   // A result shows where the button was pressed. When the fix took that row
   // off the page, it shows at the top of the section instead.
   function showIntegrityResult(host, message, isError = false) {
-    if (host && host.isConnected) integrityHostStatus(host, message, isError);
+    const row = !host || host.isConnected ? host
+      : Array.from(document.querySelectorAll('[data-integrity-host]')).find(other => other.finding && other.finding === host.finding);
+    if (isError && row?.finding) integrityUndone.set(row.finding, message);
+    else integrityUndone.delete(host?.finding);
+    if (row) integrityHostStatus(row, message, isError);
     else setIntegrityStatus(message, isError);
   }
 
@@ -2574,7 +2587,10 @@
         section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn.dataset.integrityAction}"]`), section,
       ]);
       if (done) {
-        if (onDone) onDone.show(held);
+        if (onDone) {
+          integrityUndone.delete(host?.finding);
+          onDone.show(held);
+        }
         // The line at the top is the last press's.
         else if (doneMessage || press === integrityPresses) showIntegrityResult(host, doneMessage);
         return;
@@ -2593,6 +2609,11 @@
       late: tell,
       ...settling,
     });
+    // Its `first` found that the question has to be asked again.
+    if (outcome.state === 'changed') {
+      triggerBtn.textContent = idleLabel;
+      return outcome;
+    }
     if (outcome.state === 'refused') {
       if (already && outcome.error.reasonCode === already) outcome = { state: 'saved' };
       // What it was about may not be there any more.
@@ -2601,6 +2622,7 @@
     triggerBtn.textContent = idleLabel;
     holdIntegrity(false);
     tell(outcome);
+    return outcome;
   }
 
   async function postIntegritySearchAction(url, triggerBtn) {
@@ -3070,6 +3092,7 @@
     if (bodyEl.textContent) row.appendChild(bodyEl);
     if (actionsEl.children.length > 0) row.appendChild(actionsEl);
     appendIntegrityDetails(row, detailLines);
+    hostFinding(row, finding);
     return row;
   }
 
@@ -3200,12 +3223,14 @@
       },
     ));
     row.appendChild(actions);
+    hostFinding(row, finding);
     return row;
   }
 
   function renderIntegrityOlderMissing(olderList) {
     const host = document.getElementById('integrityOlderMissing');
     if (!host) return;
+    const wasOpen = Boolean(host.querySelector('details')?.open);
     host.replaceChildren();
     if (!Array.isArray(olderList) || olderList.length === 0) {
       host.hidden = true;
@@ -3219,6 +3244,7 @@
 
     const details = document.createElement('details');
     details.className = 'integrity-older-details';
+    details.open = wasOpen;
     const summary = document.createElement('summary');
     summary.textContent = window.JournalI18n.render('journal.window.health.integrity.older.missing.trigger');
     details.appendChild(summary);
@@ -3233,9 +3259,9 @@
         // The journal records all that its list holds by then. So the question
         // names that list, and is asked again if it isn't the same any more.
         const listed = () => (state.integrity?.older_missing_originals || []).map(entry => entry.path);
-        let named;
+        let outcome;
         do {
-          named = listed();
+          const named = listed();
           if (!named.length) return;
           const ok = await askIntegrityConfirm({
             title: renderCount('journal.window.health.integrity.older.missing.bulk.confirm.title', named.length),
@@ -3248,23 +3274,25 @@
             opener: btn,
           });
           if (!ok) return;
-          unshare();
-          try {
-            await readState();
-          } catch (error) {
-            showIntegrityResult(null, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
-            return;
-          }
-        } while (String(listed()) !== String(named));
-        await postIntegrityJson(
-          '/app/health/api/integrity/record-missing',
-          { older_missing_originals: true },
-          btn,
-          window.JournalI18n.render('journal.window.health.integrity.action.working'),
-          window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
-          // One it can't record is refused after others have been.
-          { subject: 'older-missing', kind: 'record-missing', refused: ['invalid_request'] },
-        );
+          outcome = await postIntegrityJson(
+            '/app/health/api/integrity/record-missing',
+            { older_missing_originals: true },
+            btn,
+            window.JournalI18n.render('journal.window.health.integrity.action.working'),
+            window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
+            {
+              subject: 'older-missing',
+              kind: 'record-missing',
+              // One it can't record is refused after others have been.
+              refused: ['invalid_request'],
+              first: async (end) => {
+                unshare();
+                await readState();
+                if (String(listed()) !== String(named)) end({ state: 'changed' });
+              },
+            },
+          );
+        } while (outcome.state === 'changed');
       },
     ));
     details.appendChild(controls);
@@ -3320,6 +3348,7 @@
         },
       ));
       li.appendChild(rowActions);
+      hostFinding(li, entry);
       list.appendChild(li);
     }
     details.appendChild(list);
@@ -3624,6 +3653,12 @@
       }
       scopeNote.textContent = noteText;
       scopeNote.hidden = !noteText;
+    }
+
+    // A finding that left the list and is found again is a new one.
+    if (!same && !norm.receiptUnavailable) {
+      const listed = new Set([...norm.findings, ...norm.olderMissing].map(findingKey));
+      integrityUndone.forEach((_, finding) => { if (!listed.has(finding)) integrityUndone.delete(finding); });
     }
 
     if (findingsHost && !same) {
@@ -4225,8 +4260,9 @@
   const REPROCESS_REFUSED = ['missing_required_field', 'invalid_request_value', 'invalid_day', 'reprocess_past_only', 'reprocess_no_thinking_engine'];
 
   // Work stays listed until it has run, and each request for it may cost the
-  // owner, so this page keeps the answers to its own that were saved, or are
-  // still `open`.
+  // owner, so this page keeps the answers to its own, by what was asked for: a
+  // step, or else a day or what holds the queue. They say what a press still has
+  // to ask for, and what a row has to say of all it stands for now.
   const retries = new Map();
   const pressedRows = new Set();
 
@@ -4237,10 +4273,21 @@
     return left.length ? { units: left, anew: false } : { units, anew: true };
   }
 
+  // A press on several stops at an answer that nobody can vouch for, and at a
+  // lock, also one that is over by then. What it didn't get to is told as not
+  // sent, but for what another press asked for: that is still out, or was
+  // answered in a turn after this press `began`.
+  const answeredIn = new Map();
+  function leftUnsent(units, began, told = retries) {
+    const message = window.SolWrites.unsettledText('not_sent');
+    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !(answeredIn.get(unit) > began))
+      .forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
+  }
+
   // Asks for one piece of work again. No read shows a request that was saved,
   // so a lost reply stays unconfirmed. `settled`: the journal has answered for
   // this one, whatever it said. `late` hears an answer that came after all.
-  async function postRetryWork(body, endpoint = '/app/health/api/retry-work', late = null) {
+  async function postRetryWork(about, body, endpoint = '/app/health/api/retry-work', late = null) {
     const read = ({ state: outcome, value, error }) => {
       const reply = outcome === 'saved' ? value : error?.payload;
       const held = reply?.status === 'held';
@@ -4250,15 +4297,20 @@
       const answer = {
         settled,
         saved,
-        open,
+        // Nothing vouches for the one before it either, until one is answered.
+        open: open || (!settled && Boolean(retries.get(about)?.open)),
         message: (settled && reply?.message) || (saved
           ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved')
           : unsavedText({ state: outcome === 'saved' ? 'unconfirmed' : outcome, error }, window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'))),
       };
-      if (body.unit && (saved || open)) retries.set(body.unit, answer);
-      else if (settled) retries.delete(body.unit);
+      retries.set(about, answer);
+      answeredIn.set(about, askNow().turn);
+      retriedAll?.hear(about, answer);
       return answer;
     };
+    answeredIn.set(about, Infinity);
+    // It is on its way again, whatever kept it before.
+    if (!retries.get(about)?.saved && !retries.get(about)?.open) retries.delete(about);
     return read(await changeHealth(endpoint, body, {
       subject: `retry:${body.unit || body.day || 'safety'}`,
       kind: 'retry',
@@ -4268,20 +4320,51 @@
   }
 
   // What to say of the requests for several pieces of work: how many were saved,
-  // and what became of one that wasn't. `told` holds the answers a press got,
-  // because work that has run leaves `retries`.
-  function retriedText(units, told, others = answer => !answer.saved) {
-    const answers = units.map(unit => told.get(unit) || retries.get(unit)).filter(Boolean);
+  // and of the others what can't be confirmed and what wasn't sent, or else why
+  // one was refused. `told` holds the answers a press for all of them got, because
+  // work that has run leaves `retries`. `gone` are open ones of steps that left.
+  function retriedText(units, told = retries, others = answer => !answer.saved, gone = []) {
+    const answers = [...gone, ...units.map(unit => told.get(unit) || retries.get(unit)).filter(Boolean)];
     const saved = answers.filter(answer => answer.saved).length;
-    const other = answers.find(answer => !answer.settled) || answers.find(others);
+    const unsettled = answers.filter(answer => !answer.settled);
+    const unsaved = unsettled.length ? unsettled : answers.filter(others).slice(0, 1);
     return [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
       ['saved', String(saved)], ['total', String(units.length)],
       ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]),
-    other?.message].filter(Boolean).join(' ');
+    ...new Set(unsaved.map(answer => answer.message))].filter(Boolean).join(' ');
   }
-  function tellRetried(row, units, told) {
-    row.querySelector('[data-retry-feedback]').textContent = units.length > 1
-      ? retriedText(units, told) : told.get(units[0]).message;
+
+  const unitsOf = hold => (hold.items || [hold]).map(item => item.unit).filter(Boolean);
+  // What a request for a hold without a step is kept by.
+  const wholeOf = hold => hold.day || hold.key;
+
+  // The one row that says what became of a request without a step: the one it
+  // was made on, or else the first of the same day, or else that of its steps.
+  function tellsWhole(hold, holds) {
+    const row = retries.get(wholeOf(hold))?.row;
+    const same = holds.filter(other => !unretryableHold(other) && wholeOf(other) === wholeOf(hold));
+    return hold === (same.find(other => other.key === row) || same.find(other => !unitsOf(other).length) || same[0]);
+  }
+
+  // Steps pressed on the row of this one that have left the list with nobody
+  // able to say what became of the request.
+  function goneFrom(hold, holds) {
+    if (!hold.unit) return [];
+    const listed = new Set(holds.flatMap(unitsOf));
+    return [...retries.keys()].filter(unit => retries.get(unit).open && retries.get(unit).day === hold.day && !listed.has(unit));
+  }
+
+  // A row's line, for the steps it has now. Of one nobody asked for it only says
+  // that it isn't among those saved, and a day that was is no word on a step.
+  function retriedLine(hold, holds) {
+    const units = unitsOf(hold);
+    const answers = units.map(unit => retries.get(unit)).filter(Boolean);
+    const gone = goneFrom(hold, holds).map(unit => retries.get(unit));
+    const lines = units.length > 1 && answers.length ? [retriedText(units, undefined, undefined, gone)]
+      : [...gone, ...answers.filter(answer => !answer.quiet)].map(answer => answer.message);
+    const whole = retries.get(wholeOf(hold));
+    if (whole && tellsWhole(hold, holds) && !(units.length && whole.saved)) lines.push(whole.message);
+    return lines.filter((line, i) => line && !lines.slice(0, i).some(said => said.includes(line))).join(' ');
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
@@ -4415,10 +4498,13 @@
     const work = [...queuedHolds, ...heldRows(setAside.filter(hold => !unreadableHold(hold)))];
     const holds = [...work, ...files];
     const inventory = state.work?.inventory;
-    // Work that left the list and is held again is a new failure.
+    // Work that left the list and is held again is a new failure. A request for
+    // it that nobody could confirm is still told, on the row of its day's steps.
     if (inventory) {
-      const held = new Set((inventory.holds || []).map(hold => hold.retry_unit));
-      retries.forEach((_, unit) => { if (!held.has(unit)) retries.delete(unit); });
+      const held = new Set([...(inventory.holds || []).map(hold => hold.retry_unit),
+        ...holds.filter(hold => !unretryableHold(hold)).map(wholeOf)]);
+      const days = new Set(holds.filter(hold => hold.unit).map(hold => hold.day));
+      retries.forEach(({ open, day }, about) => { if (!held.has(about) && !(open && days.has(day))) retries.delete(about); });
     }
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
@@ -4472,18 +4558,18 @@
     }
     const visible = [...heldWorkPageRows(section, 'work', work), ...heldWorkPageRows(section, 'files', files)];
     const keys = new Set(visible.map(hold => hold.key));
-    const unitsOf = hold => (hold.items || [hold]).map(item => item.unit).filter(Boolean);
     // The key goes by what is set aside now. A row with any of the same steps, or
     // the same day's, is still that row, and a pressed one also while the list
-    // shows another page: focus, and what became of the press, stay with it.
-    const isRowOf = hold => (row) => (unitsOf(hold).length ? unitsOf(hold).some(unit => row.heldUnits.includes(unit))
-      : Boolean(hold.day) && !unretryableHold(hold) && row.heldDay === hold.day);
+    // shows another page: focus, and the press while it is out, stay with it.
+    const isRowOf = hold => (row) => unitsOf(hold).some(unit => row.heldUnits.includes(unit))
+      || (Boolean(hold.day) && !unretryableHold(hold) && row.heldDay === hold.day);
     pressedRows.forEach((row) => { if (!holds.some(hold => isRowOf(hold)(row))) pressedRows.delete(row); });
     const known = Array.from(new Set([...section.querySelectorAll('.held-work-row'), ...pressedRows]));
     const existingRows = new Map(known.filter(row => keys.has(row.dataset.key)).map(row => [row.dataset.key, row]));
     const spare = known.filter(row => !keys.has(row.dataset.key));
-    for (const hold of visible.filter(item => !existingRows.has(item.key))) {
-      const at = spare.findIndex(isRowOf(hold));
+    // The day's own rows choose first.
+    for (const hold of visible.filter(item => !existingRows.has(item.key)).sort((a, b) => !unitsOf(b).length - !unitsOf(a).length)) {
+      const at = spare.findIndex(row => !holds.some(other => other.key === row.dataset.key) && isRowOf(hold)(row));
       if (at < 0) continue;
       spare[at].dataset.key = hold.key;
       existingRows.set(hold.key, spare.splice(at, 1)[0]);
@@ -4538,6 +4624,9 @@
       row.heldUnits = unitsOf(hold);
       row.heldDay = row.heldUnits.length || unretryableHold(hold) ? null : hold.day;
       row.querySelector('p').textContent = line;
+      const feedback = row.querySelector('[data-retry-feedback]');
+      const said = row.asking ? feedback.textContent : retriedLine(hold, holds);
+      if (feedback.textContent !== said) feedback.textContent = said;
       row.querySelector('pre').textContent = JSON.stringify(hold.evidence, null, 2);
       const retry = row.querySelector('button');
       const guidance = row.querySelector('[data-hold-guidance]');
@@ -4597,31 +4686,44 @@
         }
         retry.onclick = async () => {
           if (window.SolFocus.isBusy(retry)) return;
-          const feedback = row.querySelector('[data-retry-feedback]');
           window.SolFocus.setBusy(retry, true);
           pressedRows.add(row);
+          row.asking = true;
           feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.checking.this.work');
           try {
             const endpoint = hold.unit || !hold.day ? '/app/health/api/retry-work' : '/app/health/api/reprocess';
             const units = hold.items ? hold.items.map(item => item.unit) : [hold.unit];
             const left = retriesLeft(units);
-            const told = new Map(units.filter(unit => !left.units.includes(unit)).map(unit => [unit, retries.get(unit)]));
             if (left.anew) units.forEach(unit => retries.delete(unit));
+            // What the row said of the whole day, or of a step that left, has been read.
+            if (hold.unit && tellsWhole(hold, holds)) retries.delete(hold.day);
+            goneFrom(hold, holds).forEach(unit => retries.delete(unit));
+            const still = window.solContinuity.visit();
+            const began = askNow().turn;
+            let reached = 0;
             for (const unit of left.units) {
+              if (!still()) break;
+              reached += 1;
               const wasOpen = retries.get(unit)?.open;
               const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
-              const answer = await postRetryWork(body, endpoint, (late) => {
-                told.set(unit, late);
-                if (!window.SolFocus.isBusy(retry)) tellRetried(row, units, told);
+              const from = { row: hold.key, day: unit && hold.day };
+              const answer = await postRetryWork(unit || wholeOf(hold), body, endpoint, (late) => {
+                Object.assign(late, from);
+                renderHeldWork();
               });
-              told.set(unit, answer);
+              Object.assign(answer, from);
               // Nothing vouches for this one, so the rest wait for the owner.
               // One already open is passed over: the owner has been asked.
               if (!answer.settled && !wasOpen) break;
             }
-            tellRetried(row, units, told);
+            leftUnsent(left.units.slice(reached), began);
+            row.asking = false;
+            renderHeldWork();
             await loadHealthState();
-          } finally { window.SolFocus.setBusy(retry, false); }
+          } finally {
+            row.asking = false;
+            window.SolFocus.setBusy(retry, false);
+          }
         };
       }
     }
@@ -4637,7 +4739,7 @@
   // it is captured when the confirm opens, and renders leave it alone until
   // the loop has finished.
   let retryAll = null;
-  let retriedAll = null; // The answers the last one got
+  let retriedAll = null; // What hears the answers for the last one's work
 
   function retryAllUnits(holds) {
     return holds.filter(hold => hold.unit && !unretryableHold(hold)).map(hold => hold.unit);
@@ -4695,29 +4797,42 @@
       const controls = [open, confirmButton, cancel];
       controls.forEach(control => window.SolFocus.setBusy(control, true));
       result.hidden = false;
-      const told = retriedAll = new Map();
+      const told = new Map();
       const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
-      for (const [index, unit] of units.entries()) {
+      // Also an answer to a row's own press, and one that comes after the result.
+      const hear = (unit, answer) => {
+        if (!units.includes(unit) || told.get(unit)?.saved) return;
+        told.set(unit, answer);
+        if (!retryAll) tellAll();
+      };
+      retriedAll = { hear };
+      const still = window.solContinuity.visit();
+      const began = askNow().turn;
+      let reached = 0;
+      for (const unit of units) {
+        if (!still()) break;
+        reached += 1;
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
-          ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
+          ['done', String(reached)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
         // Saved meanwhile, by its own row.
-        if (retries.get(unit)?.saved) continue;
-        // One not saved says why on its own row, when that row is shown.
+        if ((told.get(unit) || retries.get(unit))?.saved) continue;
+        // One not saved says why on its own row. One saved leaves it to the
+        // result of them all, unless its row has others.
         const tellRow = (answer) => {
-          told.set(unit, answer);
           const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.heldUnits?.includes(unit));
-          if (row && !(answer.saved && row.heldUnits.length < 2)) tellRetried(row, row.heldUnits, told);
+          answer.quiet = answer.saved && !(row?.heldUnits.length > 1);
+          renderHeldWork();
         };
         const wasOpen = retries.get(unit)?.open;
-        const answer = await postRetryWork({ unit }, undefined, (late) => {
-          tellRow(late);
-          if (!retryAll && retriedAll === told) tellAll();
-        });
+        const asked = postRetryWork(unit, { unit }, undefined, tellRow);
+        renderHeldWork();
+        const answer = await asked;
         tellRow(answer);
         // Nothing vouches for this one, so the rest wait for the owner. One
         // already open is passed over: the owner has been asked.
         if (!answer.settled && !wasOpen) break;
       }
+      leftUnsent(units.slice(reached), began, told);
       retryAll = null;
       controls.forEach(control => window.SolFocus.setBusy(control, false));
       confirm.hidden = true;
@@ -4852,7 +4967,11 @@
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
 
-    if (saved === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    // So is work of a day, or set aside, that the journal couldn't read. A pass
+    // that only isn't finished is no such thing.
+    if (saved === null || saved?.work?.inventory?.unreadable?.length || saved?.work?.retry_errors?.length) {
+      return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    }
     // An answer can also say that it doesn't know. A new journal's answers do,
     // until its first pass, and that is no problem.
     if (saved && !saved.backlog?.not_yet) {
@@ -4981,7 +5100,9 @@
   }
 
   let healthInfoRead = false;
+  let infoAskedAt = null;
   function readInfo() {
+    infoAskedAt = Date.now();
     return readPart('brain', '/app/health/api/info', (info) => {
       healthInfoRead = true;
       state.localHost = info.hostname;
@@ -4997,6 +5118,14 @@
   // Since when thinking is being checked. The journal saying so once more is no
   // new check; a press is.
   let checkingSince = null;
+  // Nothing tells the page how a check ended, and the reply to a press still says
+  // what was known before it. So thinking is read again every ten seconds while
+  // it is being checked, and for half a minute after a press.
+  let checkAnsweredAt = null;
+  function followCheck() {
+    const pressed = checkAnsweredAt !== null && !isOld(checkAnsweredAt, 30000);
+    if ((pressed || reading('brain')?.state === 'checking') && isOld(infoAskedAt, 10000)) loadHealthInfo();
+  }
   drawnBy('brain', (brain) => {
     checkingSince = brain?.state === 'checking' ? checkingSince ?? Date.now() : null;
     if (!brain && !state.connected && !healthInfoRead) connectError = true;
@@ -5135,6 +5264,7 @@
       late: tell,
     });
     window.SolFocus.setBusy(button, false);
+    checkAnsweredAt = Date.now();
     tell(outcome);
   }
 
@@ -7821,7 +7951,9 @@
   // What is on the page gets old while it rests, too.
   const keepTime = () => {
     drawReadings();
-    if (!window.solContinuity.resting()) updateConnectionHealth();
+    if (window.solContinuity.resting()) return;
+    updateConnectionHealth();
+    followCheck();
   };
   let connectionHealthTimer = setInterval(keepTime, 5000);
 

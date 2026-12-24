@@ -460,8 +460,9 @@ doesn't show it yet doesn't mean it failed.
 it, reads the saved state when the reply is lost, and says what became of it. Its
 answers are listed at the top of that file. A change that has to read something
 before it can go does that in `first`, not in `send`: a lock, a lost link or a view
-that goes then ends it before it is sent, also when the lock is already over. Only
-the shell calls `lock`, `dropAll` and `otherJournal`.
+that goes then ends it before it is sent, also when the lock is already over. A change
+that the page starts by itself passes `unasked`: it asks the owner nothing and leaves
+no notice. Only the shell calls `lock`, `dropAll` and `otherJournal`.
 
 **And it is made once** (`src/change_once.rs`). A browser that finds a used
 connection cut before any reply sends the same request again by itself, and the
@@ -486,7 +487,7 @@ as a lost reply: the first copy may have been carried out, so the outcome is
   taken.
 
 **A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
-does a PIN grant that runs out. Behind it `settle` sends, reads and tells nothing,
+does a PIN grant that runs out, or the device's own lock when that is in use. Behind it `settle` sends, reads and tells nothing,
 and what returns by itself (`ctx.onReturn`, `ctx.visibleInterval`) waits. The
 stream stays open, but a view's `ctx.listen` handlers don't run while the page
 rests, so a view reads in `ctx.onReturn` what its events would have told it. The
@@ -506,7 +507,12 @@ it before each further change. A lock may have come and gone since the last one,
 the owner who is there now didn't start this.
 
 **A change isn't sent while the link is known lost or the PIN is needed, then or
-later.** It rejects at once as `not_sent`. For a lost link the shell tells the owner
+later.** It rejects at once as `not_sent`. Whether the PIN is needed is judged when the
+change wants to go, not when the policy was last read: its time can run out on a page
+that is hidden. The device's own lock has the same time, from when it was last known open;
+the app's word that it is locked counts at once. Once the page knows that the policy
+has changed, nothing goes until the new one is read. What a view saves as the page is being hidden still goes.
+Behind the PIN only `POST /api/dashboard-lock/verify` leaves the page. For a lost link the shell tells the owner
 that it wasn't saved. `resumes: true` is only for a sender that finds its own place
 again: the pieces of an upload that has started, never its commit, and the notices'
 seen marks, which wait by themselves until the notice is on screen.
@@ -557,10 +563,14 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   itself has answered something asked after the app's word, that word no longer
   counts, until a read gets no answer. An answer to something asked before the
   app's word uncovers nothing.
-- **A refusal by the phone's proxy** asks the app once to restore access, however
-  many requests were refused together. Each read is then asked once more. If the
-  app can't restore it, the page reloads once. A refused change isn't sent again
-  and never reloads the page, because the owner may still be typing.
+- **A refusal by the phone's proxy** (a `403` with `X-SPL-Loopback-Refused`) asks
+  the app once to restore access, however many requests were refused together. Each
+  read is then asked once more. If the app can't restore it, the app has no link to
+  the journal, so the page treats it as a lost link: it stays as it is and goes on
+  asking (`isGatewayFailure` in `static/api.js`). It never reloads, because the load
+  would be refused too, and the owner's place and typing would be gone. A refused
+  change isn't sent again. Only an app that can't restore access gets one reload.
+  A `401` or `403` from the journal itself is never treated like this.
 - Every form of the dashboard's document has the type
   `text/html; charset=utf-8; solstone-continuity=1`. An app prepares a page only
   if its document says so, and cancels one that doesn't before it runs. A `304`

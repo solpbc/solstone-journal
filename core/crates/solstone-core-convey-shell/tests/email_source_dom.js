@@ -201,7 +201,9 @@ function harness(manifestDir, handler, opts = {}) {
     vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/static/oauth-broker.js'), 'utf8'), ctx);
   }
   vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/email_source.js'), 'utf8'), ctx);
+  // `pageState` shows a test what the page holds and doesn't draw.
+  vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/email_source.js'), 'utf8')
+    .replace('const state = {', 'const state = window.pageState = {'), ctx);
 
   async function answer({ url, method, body }) {
     requests.push({ url, method, body });
@@ -5462,20 +5464,107 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
-  await test('sign-in, finish: an address the app hands back behind a lock goes after the unlock, once', async () => {
-    const { h, j } = await offer();
+  // Holds a step of the app's until the lock has come, and maybe gone.
+  const overLock = async (h, ended, go) => {
+    await h.shell.lock();
+    if (ended) await h.shell.unlock();
+    go();
+    await h.shell.tick();
+    if (!ended) await h.shell.unlock();
+    await h.shell.flush();
+  };
+  for (const ended of [false, true]) {
+    const when = ended ? 'after a lock that is over' : 'behind a lock';
+
+    await test(`sign-in, finish: an address the app hands back ${when} waits in its field, and goes once the owner says so`, async () => {
+      const { h, j } = await offer();
+      h.win.solstoneOAuthBroker = nativeBroker(j);
+      let back = null;
+      j.back = new Promise((resolve) => { back = resolve; });
+      await signIn(h);
+      await overLock(h, ended, () => {
+        back();
+        if (!ended) assert.ok(!holds(h, 'once-only'));
+      });
+      assert.deepStrictEqual(j.sent, ['start']);
+      assert.ok(says(h, NOT_SENT) && !says(h, UNSURE) && canGoOn(h));
+      assert.strictEqual(h.root.querySelector('#email-oauth-callback-url').value, ADDRESS);
+      assert.ok(h.root.querySelector('[data-oauth-paste-fold]').open);
+      await act(h, 'oauth-paste-submit');
+      assert.deepStrictEqual([j.sent, h.shell.questions.length, pill(h)], [['start', 'finish'], 0, 'on']);
+      h.handle.dispose();
+    });
+
+    await test(`sign-in: a step that comes up ${when} doesn’t go by itself`, async () => {
+      for (const [snap, before, step] of [
+        [OFFERED, 0, (run) => run.start({ redirectUri: null })],
+        [MICROSOFT, 1, (run) => run.start({ redirectUri: null })],
+        [MICROSOFT, 1, (run) => run.startDeviceCode({})],
+      ]) {
+        const { h, j } = await offer(snap);
+        let ready = null;
+        const wait = new Promise((resolve) => { ready = resolve; });
+        h.win.solstoneOAuthBroker = {
+          async run(steps) {
+            j.fate = { status: 400, body: { code: 'invalid_redirect_uri' } };
+            if (before) await steps.start({ redirectUri: 'app.solstone:/callback' });
+            j.fate = null;
+            await wait;
+            const { available } = await step(steps);
+            return { ok: false, outcome: available ? 'cancelled' : 'unavailable' };
+          },
+          cancelActive() {},
+        };
+        await signIn(h);
+        await overLock(h, ended, ready);
+        assert.strictEqual(j.sent.length, before);
+        assert.ok(says(h, NOT_SENT) && !isWaiting(h) && works(h));
+        h.win.solstoneOAuthBroker = waitingBroker;
+        await signIn(h);
+        assert.ok(isWaiting(h) && j.sent.length === before + 1, 'the next press goes');
+        h.handle.dispose();
+      }
+    });
+
+    await test(`sign-in: one the app gives up ${when} isn’t called off by itself`, async () => {
+      for (const outcome of ['error', 'cancelled', 'thrown']) {
+        const { h, j } = await offer();
+        let give = null;
+        const wait = new Promise((resolve) => { give = resolve; });
+        h.win.solstoneOAuthBroker = {
+          async run({ start }) {
+            await start({ redirectUri: 'app.solstone:/callback' });
+            await wait;
+            if (outcome === 'thrown') throw new Error('the app is gone');
+            return { ok: false, strategy: 'native_broker', outcome };
+          },
+          cancelActive() {},
+        };
+        await signIn(h);
+        await overLock(h, ended, give);
+        assert.deepStrictEqual(j.sent, ['start'], outcome);
+        assert.ok(!isWaiting(h) && works(h), outcome);
+        h.handle.dispose();
+      }
+    });
+  }
+
+  await test('a disconnect found to be made only after a lock leaves the sign-in begun before it, and calls nothing off', async () => {
+    const { h, j } = await open({ ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'gmail_sign_in_stopped', auth_mode: 'gmail_api', gmail_sign_in_offered: true });
     h.win.solstoneOAuthBroker = nativeBroker(j);
     let back = null;
     j.back = new Promise((resolve) => { back = resolve; });
-    await signIn(h);
+    await act(h, 'gmail-reconnect');
+    j.fate = 'held';
+    await MADE.disconnect.press(h);
     await h.shell.lock();
-    back();
-    await h.shell.tick();
-    assert.deepStrictEqual(j.sent, ['start']);
-    assert.ok(!holds(h, 'once-only'));
     await h.shell.unlock();
-    assert.deepStrictEqual(j.sent, ['start', 'finish']);
-    assert.strictEqual(pill(h), 'on');
+    await h.shell.tick();
+    assert.deepStrictEqual([pill(h), j.sent], ['off', ['start', 'disconnect']]);
+    j.fate = null;
+    back();
+    await h.shell.flush();
+    assert.ok(canGoOn(h) && j.sent.length === 2);
     h.handle.dispose();
   });
 
@@ -6268,6 +6357,284 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.deepStrictEqual([j.sent, h.shell.questions.length], [['connect', 'connect'], 0]);
     assert.strictEqual(j.bodies[1].app_password, 'newer pass word');
     h.handle.dispose();
+  });
+
+  await test('another password isn’t called saved for the one before it, which landed meanwhile', async () => {
+    for (const [name, field, button] of [
+      ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
+    ]) {
+      const { h, j } = await open(MADE[name].snap);
+      j.fate = 'late';
+      await MADE[name].press(h);
+      assert.ok(says(h, UNSURE), name);
+      h.root.querySelector(field).input('newer pass word');
+      j.land();
+      j.fate = 'gone';
+      await act(h, button);
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [2, 0], name);
+      assert.ok(says(h, UNSURE) && !says(h, 'journal.window.sources.email.gmail.recover.saved'), name);
+      h.handle.dispose();
+    }
+  });
+
+  await test('another password that is lost isn’t called saved for the first one, which lands late', async () => {
+    for (const [name, field, button] of [
+      ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
+    ]) {
+      const saved = (h) => says(h, 'journal.window.sources.email.gmail.recover.saved') || !says(h, UNSURE);
+      const again = async (h) => {
+        if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+        h.root.querySelector(field).input('newer pass word');
+        await act(h, button);
+      };
+
+      const { h, j } = await open(MADE[name].snap);
+      let drop = null;
+      j.fate = 'late';
+      await MADE[name].press(h);
+      j.fate = new Promise((resolve) => { drop = resolve; });
+      h.shell.say(true);
+      await again(h);
+      j.land();
+      drop(LOST);
+      await settle();
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length, saved(h)], [2, 1, false], name);
+      h.handle.dispose();
+
+      // The first one is answered only after the owner has left and come back.
+      const back = await open(MADE[name].snap);
+      back.j.fate = 'slow';
+      await MADE[name].press(back.h);
+      back.h.handle.dispose();
+      back.h.shell.mount('email', back.h.root, () => {});
+      await settle();
+      back.j.fate = 'gone';
+      await again(back.h);
+      back.j.answer();
+      await settle();
+      assert.deepStrictEqual([back.j.sent.length, saved(back.h)], [2, false], name);
+      back.h.handle.dispose();
+    }
+  });
+
+  await test('a password the owner was asked about, also after a reload, is called saved only by its own reply', async () => {
+    for (const [name, field, button, landed] of [
+      ['connect', '#email-app-password', 'connect', { ...STEADY, account: 'maya@example.com' }],
+      ['recoverPassword', '#email-new-password', 'save-password', STEADY],
+    ]) {
+      // The first time it is turned away before the journal sees it, and the
+      // second press isn't asked about any more.
+      for (const barred of [false, true]) {
+        kept.clear();
+        const gone = await open(MADE[name].snap, null, { sessionStorage: storage });
+        gone.j.fate = 'gone';
+        await MADE[name].press(gone.h);
+        assert.ok(says(gone.h, UNSURE), name);
+
+        const { h, j } = await open(MADE[name].snap, null, { sessionStorage: storage });
+        h.shell.say(true);
+        if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+        h.root.querySelector(field).input('newer pass word');
+        if (barred) {
+          j.fate = 'barred';
+          await act(h, button);
+          assert.ok(says(h, NOT_SENT), name);
+        }
+        let drop = null;
+        j.fate = new Promise((resolve) => { drop = resolve; });
+        await act(h, button);
+        j.snap = landed;
+        drop(LOST);
+        await settle();
+        assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [1, 1], name);
+        assert.ok(says(h, UNSURE) && !says(h, 'journal.window.sources.email.gmail.recover.saved'), name);
+        h.handle.dispose();
+        gone.h.handle.dispose();
+      }
+
+      // Its own reply proves it.
+      kept.clear();
+      const gone = await open(MADE[name].snap, null, { sessionStorage: storage });
+      gone.j.fate = 'gone';
+      await MADE[name].press(gone.h);
+      const { h, j } = await open(MADE[name].snap, null, { sessionStorage: storage });
+      h.shell.say(true);
+      await MADE[name].press(h);
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [1, 1], name);
+      assert.ok(MADE[name].made(h) && !says(h, UNSURE), name);
+      h.handle.dispose();
+      gone.h.handle.dispose();
+
+      // The same one again, in the same visit, after the question.
+      const same = await open(MADE[name].snap);
+      same.j.fate = 'gone';
+      await MADE[name].press(same.h);
+      same.h.shell.say(true);
+      same.j.fate = 'silent';
+      await act(same.h, button);
+      assert.deepStrictEqual([same.j.sent.length, same.h.shell.questions.length], [2, 1], name);
+      assert.ok(says(same.h, UNSURE), name);
+      same.h.handle.dispose();
+
+      // Without a question a read does.
+      const plain = await open(MADE[name].snap);
+      plain.j.fate = 'silent';
+      await MADE[name].press(plain.h);
+      assert.ok(MADE[name].made(plain.h) && !says(plain.h, UNSURE), name);
+      assert.strictEqual(plain.h.shell.questions.length, 0, name);
+      plain.h.handle.dispose();
+    }
+  });
+
+  await test('the same password for another server isn’t called connected for the first one, which lands late', async () => {
+    const send = async (h) => {
+      const form = h.root.querySelector('form');
+      form.fire({ type: 'submit', target: form, preventDefault() {} });
+      await settle();
+    };
+    for (const barred of [false, true]) {
+      const { h, j } = await open(NONE);
+      j.fate = 'late';
+      await connectImap(h);
+      assert.ok(says(h, UNSURE));
+      h.root.querySelector('#email-imap-host').input('mail.example.org');
+      h.shell.say(true);
+      if (barred) {
+        j.fate = 'barred';
+        await send(h);
+        assert.ok(says(h, NOT_SENT));
+      }
+      let drop = null;
+      j.fate = new Promise((resolve) => { drop = resolve; });
+      await send(h);
+      j.land();
+      drop(LOST);
+      await settle();
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length, j.bodies.pop().host], [2, 1, 'mail.example.org']);
+      assert.ok(says(h, UNSURE));
+      h.handle.dispose();
+    }
+  });
+
+  await test('a password that was refused leaves no doubt about the next one', async () => {
+    const { h, j } = await open(NONE);
+    j.fate = { status: 400, body: { error: 'x', code: 'auth_failed' } };
+    await MADE.connect.press(h);
+    h.root.querySelector('#email-app-password').input('newer pass word');
+    j.fate = 'silent';
+    await act(h, 'connect');
+    assert.ok(MADE.connect.made(h) && !says(h, UNSURE));
+    h.handle.dispose();
+
+    const late = await inDoubt('connect');
+    await late.reply({ error: 'x', code: 'auth_failed' }, 400);
+    late.h.root.querySelector('#email-app-password').input('newer pass word');
+    late.j.fate = 'silent';
+    await act(late.h, 'connect');
+    assert.ok(MADE.connect.made(late.h) && !says(late.h, UNSURE));
+    late.h.handle.dispose();
+  });
+
+  await test('another password, typed after leaving while the first is out, goes as well', async () => {
+    for (const [name, field, button] of [
+      ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
+    ]) {
+      const { h, j } = await open(MADE[name].snap);
+      j.fate = 'slow';
+      await MADE[name].press(h);
+      h.handle.dispose();
+      h.shell.mount('email', h.root, () => {});
+      await settle();
+      if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+      h.root.querySelector(field).input('newer pass word');
+      j.fate = null;
+      await act(h, button);
+      j.answer();
+      await settle();
+      assert.strictEqual(j.sent.length, 2, name);
+      assert.strictEqual(Object.values(j.bodies[1]).includes('newer pass word'), true, name);
+      assert.ok(MADE[name].made(h) && !says(h, UNSURE), name);
+      h.handle.dispose();
+    }
+  });
+
+  await test('a reason for a sign-in the page isn’t about any more is told with its mailbox, and the page stays as it is', async () => {
+    const wrong = { status: 400, body: { error: 'x', code: 'auth_failed' } };
+    const toGmail = async (h) => {
+      await press(h, '[data-provider="gmail"]');
+      h.root.querySelector('#email-app-password').input('newer pass word');
+    };
+    const toServer = async (h) => {
+      h.root.querySelector('#email-imap-host').input('mail.example.org');
+      h.root.querySelector('#email-app-password').input('newer pass word');
+    };
+    for (const [reason, moveOn, title] of [
+      [wrong, toGmail, 'journal.window.sources.email.error.imap.auth'],
+      [wrong, toServer, 'journal.window.sources.email.error.imap.auth'],
+      [CERTIFICATE, toServer, FAILED],
+    ]) {
+      for (const late of [true, false]) {
+        const { h, j } = await open(NONE);
+        let answer = null;
+        j.fate = new Promise((resolve) => { answer = resolve; });
+        await connectImap(h);
+        if (late) {
+          await h.shell.wait(181000);
+          await h.shell.wait(181000);
+          assert.ok(says(h, UNSURE));
+        }
+        await moveOn(h);
+        answer(reason);
+        await settle();
+        assert.strictEqual(h.root.querySelectorAll('.ss-notice.err, [data-cert-fingerprint], [data-email-action="trust-cert"]').length, 0, title);
+        assert.deepStrictEqual(h.shell.notices.map((one) => [one.title, one.message]), [[copy.render(title), 'maya@example.org']]);
+        assert.ok(h.root.querySelector('#email-app-password').value === 'newer pass word' && works(h), title);
+        h.handle.dispose();
+      }
+    }
+
+    const { h, j, reply } = await inDoubt('recoverPassword', REJECTED);
+    j.snap = { ...REJECTED, account: 'other@example.com' };
+    await h.shell.show(false);
+    await h.shell.show(true);
+    await settle();
+    await reply(wrong.body, 400);
+    assert.ok(!says(h, UNSURE) && !says(h, 'journal.window.sources.email.error.auth'));
+    assert.deepStrictEqual(h.shell.notices.map((one) => [one.title, one.message]), [
+      [copy.render('journal.window.sources.email.error.auth'), 'maya@example.com'],
+    ]);
+    h.handle.dispose();
+  });
+
+  await test('a password or an address in doubt isn’t kept once the owner has left', async () => {
+    for (const [field, secret, go] of [
+      ['#email-app-password', PASSWORD, async () => {
+        const box = await open(NONE);
+        box.j.fate = 'gone';
+        await MADE.connect.press(box.h);
+        return box.h;
+      }],
+      ['#email-new-password', PASSWORD, async () => {
+        const box = await open(REJECTED);
+        box.j.fate = 'gone';
+        await MADE.recoverPassword.press(box.h);
+        return box.h;
+      }],
+      ['#email-oauth-callback-url', ADDRESS, async () => {
+        const box = await waiting();
+        box.j.fate = 'gone';
+        await paste(box.h);
+        return box.h;
+      }],
+    ]) {
+      const h = await go();
+      const input = h.root.querySelector(field);
+      const held = () => [input.value === secret, Object.values(h.win.pageState).includes(secret)];
+      assert.ok(says(h, UNSURE), field);
+      assert.deepStrictEqual(held(), [true, true], field);
+      h.handle.dispose();
+      assert.deepStrictEqual(held(), [false, false], field);
+    }
   });
 
   await test('a late reply to a connect whose mailbox is gone again leaves what the owner typed', async () => {

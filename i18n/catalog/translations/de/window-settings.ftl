@@ -198,36 +198,6 @@ journal.window.network.delivery.connection.unavailable = Verbindung nicht verfü
 
 journal.window.network.delivery.earlier = früher hinzugefügt
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] vor { $count } Tag hinzugefügt
-       *[other] vor { $count } Tagen hinzugefügt
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] vor { $count } Stunde hinzugefügt
-       *[other] vor { $count } Stunden hinzugefügt
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] vor { $count } Minute hinzugefügt
-       *[other] vor { $count } Minuten hinzugefügt
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] vor { $count } Monat hinzugefügt
-       *[other] vor { $count } Monaten hinzugefügt
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] vor { $count } Sekunde hinzugefügt
-       *[other] vor { $count } Sekunden hinzugefügt
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] vor { $count } Woche hinzugefügt
-       *[other] vor { $count } Wochen hinzugefügt
-    }
-
 journal.window.network.delivery.failing = Uploads abgewiesen
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = wird gerade in dein Journal übernommen

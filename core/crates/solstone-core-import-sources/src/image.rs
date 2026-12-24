@@ -1030,9 +1030,6 @@ fn allocate_image_segment(
                 path: candidate_path.clone(),
                 detail: error.to_string(),
             };
-        // A key the owner removed is free again: what arrives is new data. Only
-        // a removal still in progress steps on. A preview does not touch the
-        // tombstone; a publish lets it give way before the write lock is taken.
         let removed = match solstone_core_segment::owner_deletion_state(&candidate_path)
             .map_err(candidate_io)?
         {
@@ -1041,6 +1038,34 @@ fn allocate_image_segment(
             solstone_core_segment::OwnerDeletionState::Staged
             | solstone_core_segment::OwnerDeletionState::Occupied => continue,
         };
+        // Activity corrections and receipt suppression address a photo by
+        // coordinate. Keep a removed import's place reserved, even after its
+        // trash item expires. A deliberate new import gets a fresh place.
+        if removed && stream == "import.image" {
+            use solstone_core_segment::photo_receipt::{
+                JournalPhotoReceiptStore, PhotoSegmentCoordinate,
+            };
+            let io = |detail: String| ImageImportError::JournalIo {
+                path: candidate_path.clone(),
+                detail,
+            };
+            let marker =
+                fs::read(candidate_path.join("tombstone.json")).map_err(|e| io(e.to_string()))?;
+            let marker: serde_json::Value =
+                serde_json::from_slice(&marker).map_err(|e| io(e.to_string()))?;
+            if marker.get("cid").is_some()
+                || !JournalPhotoReceiptStore::new(journal_root)
+                    .lookup_segment_receipts(&PhotoSegmentCoordinate {
+                        day: day.clone(),
+                        stream: stream.to_owned(),
+                        segment: segment.clone(),
+                    })
+                    .map_err(|e| io(e.to_string()))?
+                    .is_empty()
+            {
+                continue;
+            }
+        }
         let reclaimed = removed && publish && {
             match solstone_core_segment::reclaim_for_arrival(&candidate_path)
                 .map_err(candidate_io)?
@@ -1066,6 +1091,36 @@ fn allocate_image_segment(
         } else {
             None
         };
+        if stream == "import.image"
+            && !candidate_path
+                .try_exists()
+                .map_err(|e| ImageImportError::JournalIo {
+                    path: candidate_path.clone(),
+                    detail: e.to_string(),
+                })?
+        {
+            use solstone_core_segment::photo_receipt::{
+                JournalPhotoReceiptStore, PhotoSegmentCoordinate,
+            };
+            let io = |detail: String| ImageImportError::JournalIo {
+                path: candidate_path.clone(),
+                detail,
+            };
+            let coord = PhotoSegmentCoordinate {
+                day: day.clone(),
+                stream: stream.into(),
+                segment: segment.clone(),
+            };
+            if JournalPhotoReceiptStore::new(journal_root)
+                .has_segment_index(&coord)
+                .map_err(|e| io(e.to_string()))?
+                || solstone_core_trash::claimed_paths(journal_root, "")
+                    .map_err(|e| io(e.to_string()))?
+                    .contains(&format!("chronicle/{day}/{stream}/{segment}"))
+            {
+                continue;
+            }
+        }
         let create = if reclaimed {
             // Under the lock, the reclaimed folder is ours only while it is
             // still empty; anything written into it meanwhile steps us on.
@@ -1972,6 +2027,7 @@ fn upright_matches_preview(upright: &DynamicImage, preview_upright: &DynamicImag
 fn photo_receipt_segment_live_or_pending(
     journal_root: &Path,
     rec: &solstone_core_segment::photo_receipt::PhotoReceiptRecord,
+    allow_pending: bool,
 ) -> bool {
     let Ok(dir) = contained_path(
         journal_root,
@@ -1990,7 +2046,9 @@ fn photo_receipt_segment_live_or_pending(
     }
     if rec.stream == solstone_core_segment::PHOTOS_SOURCE {
         if solstone_core_segment::photo_observation::library_photo_is_raw_pending(&dir) {
-            return true;
+            // An installed fallback already owns its pixels. Only the
+            // earlier locked attachment path may claim a pending copy.
+            return allow_pending;
         }
         return !solstone_core_segment::photo_observation::library_photo_is_private(&dir)
             && solstone_core_segment::photo_observation::read_photo_observation(&dir).is_some();
@@ -2007,6 +2065,103 @@ fn map_receipt_error(
         path: journal_root.join("config/photos/received"),
         detail: error.to_string(),
     }
+}
+
+pub mod pending;
+
+// The receipt identifies the candidate, but staging can be discarded only
+// while both the processing copy and its original still match the manifest.
+fn pending_pixels_match(
+    dir: &Path,
+    digest: &str,
+    rec: &solstone_core_segment::photo_receipt::PhotoReceiptRecord,
+) -> Result<bool, ImageImportError> {
+    use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW};
+    use solstone_core_segment::photo_observation::is_library_photo_original_filename;
+    let path = dir.join(LIBRARY_PHOTO_INPUT);
+    let bytes = fs::read(&path).map_err(|e| ImageImportError::JournalIo {
+        path: path.clone(),
+        detail: e.to_string(),
+    })?;
+    use solstone_core_segment::photo_receipt::{PhotoReceiptRecord, collection_ref_hash};
+    let Ok(input) = serde_json::from_slice::<pending::Input<PhotoReceiptRecord>>(&bytes) else {
+        return Ok(false);
+    };
+    let result = dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
+    match fs::read(&result) {
+        Ok(bytes)
+            if !matches!(
+                serde_json::from_slice(&bytes),
+                Ok(pending::Disposition::Pending)
+            ) =>
+        {
+            return Ok(false);
+        }
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            return Err(ImageImportError::JournalIo {
+                path: result,
+                detail: e.to_string(),
+            });
+        }
+        _ => {}
+    }
+    let receipt = &input.receipt;
+    if receipt.receipt_id.is_none()
+        || receipt.receipt_id != rec.receipt_id
+        || receipt.owner_suppressed
+        || receipt.coordinate() != rec.coordinate()
+    {
+        return Ok(false);
+    }
+    if let Some(source) = &input.collection_source {
+        if source.collection.validate().is_err()
+            || source.collection_hash != collection_ref_hash(&source.collection)
+            || !rec
+                .source_refs
+                .iter()
+                .any(|r| r.alias_hash == source.primary_alias.alias_key_hash())
+        {
+            return Ok(false);
+        }
+    } else if rec.collection_hash.is_some() {
+        return Ok(false);
+    }
+    let matches =
+        |name: &str, expected: &str, size: Option<u64>| -> Result<bool, ImageImportError> {
+            let path = dir.join(name);
+            if !path.try_exists().map_err(|e| ImageImportError::JournalIo {
+                path: path.clone(),
+                detail: e.to_string(),
+            })? {
+                return Ok(false);
+            }
+            let actual = fs::metadata(&path).map_err(|e| ImageImportError::JournalIo {
+                path: path.clone(),
+                detail: e.to_string(),
+            })?;
+            if size != Some(actual.len()) {
+                return Ok(false);
+            }
+            Ok(hash_source(&path)
+                .map_err(|e| ImageImportError::JournalIo {
+                    path,
+                    detail: e.to_string(),
+                })?
+                .as_str()
+                == expected)
+        };
+    if !matches(LIBRARY_PHOTO_RAW, &input.sha256, Some(input.bytes))? {
+        return Ok(false);
+    }
+    if let Some(name) = input.retained_source_file.as_deref() {
+        if !is_library_photo_original_filename(name)
+            || input.retained_source_sha256.as_deref() != Some(digest)
+        {
+            return Ok(false);
+        }
+        return matches(name, digest, input.retained_source_bytes);
+    }
+    Ok(input.sha256 == digest)
 }
 
 /// Read-only lookup for an existing live or pending `photos` observation that
@@ -2092,7 +2247,7 @@ pub fn find_matching_live_photo_for_direct_import(
     };
     let found = store
         .lookup_photo_receipt(&lookup, &|rec| {
-            photo_receipt_segment_live_or_pending(journal_root, rec)
+            photo_receipt_segment_live_or_pending(journal_root, rec, true)
         })
         .map_err(|e| map_receipt_error(journal_root, e))?;
 
@@ -2347,11 +2502,13 @@ pub fn attach_direct_import_to_existing_photo<'p>(
         let receipts = store
             .lookup_segment_receipts(&attachment.target)
             .map_err(|e| map_receipt_error(journal_root, e))?;
-        let matches_pending_verified = receipts.iter().any(|r| {
+        let Some(rec) = receipts.iter().find(|r| {
             !r.owner_suppressed
                 && r.verified_original_sha256() == Some(attachment.source_sha256.as_str())
-        });
-        if !matches_pending_verified {
+        }) else {
+            return Ok(None);
+        };
+        if !pending_pixels_match(&seg_dir, &attachment.source_sha256, rec)? {
             return Ok(None);
         }
         let upgraded = store
@@ -2822,7 +2979,7 @@ fn record_direct_import_photo_receipt(
     let store = JournalPhotoReceiptStore::new(journal_root);
     match store
         .record_photo_receipt(&req, &|rec| {
-            photo_receipt_segment_live_or_pending(journal_root, rec)
+            photo_receipt_segment_live_or_pending(journal_root, rec, false)
         })
         .map_err(|e| map_receipt_error(journal_root, e))?
     {

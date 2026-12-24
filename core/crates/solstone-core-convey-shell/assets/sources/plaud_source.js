@@ -18,8 +18,6 @@
   const POLL_SYNCING_MS = 2000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const POLL_ATTEMPT_MS = 1500;
   const MAX_POLL_ERRORS = 12;
   // The journal exchanges the address with Plaud, then waits its turn to save.
@@ -105,9 +103,12 @@
       pending: null,
       // The address of a sign-in works once: it is kept nowhere but here, and
       // only while its attempt is open. One the app handed over, which the owner
-      // never typed, goes with a lock.
+      // never typed, goes with a lock. If it is unsent it is held instead: not
+      // drawn, and sent at the next press.
       pasteDraft: '',
       pasteHanded: false,
+      pasteUnsent: false,
+      pasteHeld: false,
       pasteError: '',
       signInError: '',
       actionError: '',
@@ -233,9 +234,9 @@
 
     // Settles a change that is `compared` with what was so right before it.
     // `shown` gets that too, or null when no read said so, and `keep` the test
-    // for this one change. With `anew` each press is a change of its own.
-    async function settleCompared({ shown, send, keep = () => {}, anew = false, ...change }) {
-      const where = global.location.pathname;
+    // for this one change. With `anew` each press is a change of its own. `still`
+    // is false once the PIN was needed after the owner's press: then nothing goes.
+    async function settleCompared({ shown, keep = () => {}, anew = false, still = () => true, ...change }) {
       const settle = () => {
         let before = null;
         const proves = (read) => shown(read, before);
@@ -243,24 +244,19 @@
         return global.SolWrites.settle(ctx, {
           ...change,
           shown: proves,
-          send: async () => {
+          first: async (end) => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(change.subject);
-            before = await readBefore();
-            if (ended()) {
-              global.AppServices?.notifications?.show({
-                icon: 'triangle-alert', title: global.SolWrites.unsettledText('not_sent'), action: where,
-              });
-              return UNSENT;
-            }
-            return send();
+            if (!still()) end({ state: 'not_sent' });
+            else before = await readBefore();
+            if (ended()) end({ state: 'not_sent' });
           },
         });
       };
       let result = await settle();
       // The one before was made after all, and this press asks for one of its own.
       if (anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
-      return result.value === UNSENT ? { state: 'not_sent' } : result;
+      return result;
     }
 
     // Sends one change. The journal can make it and then lose the reply or
@@ -370,7 +366,7 @@
     // Sends the address the sign-in came back to. Answers with how the attempt
     // ended, or, while it goes on, with what to say. `late` gets the same once
     // more if the answer comes after that.
-    async function finishAttempt(attemptId, callbackUrl, late) {
+    async function finishAttempt(attemptId, callbackUrl, late, still) {
       let seen = null;
       const look = async () => {
         seen = await readAttempt(attemptId);
@@ -389,25 +385,32 @@
             || t('journal.window.settings.plaud.response.callback.invalid'),
         };
       };
-      return ending(await global.SolWrites.settle(ctx, {
+      const result = await global.SolWrites.settle(ctx, {
         subject: `plaud attempt ${attemptId}`,
         intent: callbackUrl,
         kind: 'plaud-finish',
         // Its other answers can follow an attempt that is over: a read tells.
         refused: (error) => codeOf(error) === 'callback_invalid' || NOT_YOURS.includes(codeOf(error)),
-        send: () => ctx.read(attemptUrl(attemptId) + '/finish', {
-          method: 'POST', headers: JSON_TYPE, body: JSON.stringify({ callback_url: callbackUrl }), noAuthRedirect: true,
-        }),
+        ...(still ? { first: async (end) => { if (!still()) end({ state: 'not_sent' }); } } : {}),
+        send: () => {
+          state.pasteUnsent = false;
+          return ctx.read(attemptUrl(attemptId) + '/finish', {
+            method: 'POST', headers: JSON_TYPE, body: JSON.stringify({ callback_url: callbackUrl }), noAuthRedirect: true,
+          });
+        },
         check: look,
         shown: (read) => read.state === 'signed_in',
         limitMs: FINISH_LIMIT_MS,
         late: async (answer) => late(await ending(answer)),
-      }));
+      });
+      state.pasteUnsent = result.state === 'not_sent';
+      if (state.pasteHeld && !state.pasteUnsent) forgetReturn();
+      return ending(result);
     }
 
     function forgetReturn() {
       state.pasteDraft = '';
-      state.pasteHanded = false;
+      state.pasteHanded = state.pasteHeld = false;
       const field = root.querySelector('#plaudPasteUrlInput');
       if (field) field.value = '';
     }
@@ -698,13 +701,14 @@
 
     // Starts an attempt. A lost reply is made good by the status, which names
     // the attempt this device has open.
-    async function beginAttempt(payload) {
+    async function beginAttempt(payload, still) {
       const subject = 'plaud sign-in';
       let shown = null;
       const result = await settleCompared({
         subject,
         intent: JSON.stringify(payload),
         kind: 'plaud-sign-in',
+        still,
         refused: (error) => ['invalid_redirect_uri', 'busy', 'signin_unavailable', ...NOT_YOURS].includes(codeOf(error)),
         send: () => ctx.read(SIGN_IN_API, {
           method: 'POST', headers: JSON_TYPE, body: JSON.stringify(payload), noAuthRedirect: true,
@@ -750,7 +754,9 @@
       }
 
       const controller = new AbortController();
+      const still = global.solContinuity.visit();
       state.signInController = controller;
+      forgetReturn();
       state.signingIn = true;
       state.busy = 'sign-in';
       state.signInError = '';
@@ -766,7 +772,7 @@
           signal: controller.signal,
           start: async ({ strategy, redirectUri }) => {
             const native = strategy === broker.STRATEGIES.NATIVE_BROKER;
-            const attempt = await during(() => beginAttempt(native && redirectUri ? { redirect_uri: redirectUri } : {}));
+            const attempt = await during(() => beginAttempt(native && redirectUri ? { redirect_uri: redirectUri } : {}, still));
             if (native) {
               state.pending = { mode: 'native', attemptId: attempt.attempt_id };
               paint();
@@ -779,10 +785,12 @@
             };
           },
           finish: async ({ attemptId, callbackUrl, started, signal }) => {
+            if (ended() || signal.aborted) return { state: 'cancelled' };
             let took = null;
             state.pasteDraft = callbackUrl;
-            state.pasteHanded = true;
-            outcome = await during(() => finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer)));
+            state.pasteHanded = state.pasteUnsent = true;
+            state.pasteHeld = !still();
+            outcome = await during(() => finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer), still));
             if (outcome.state === 'pending' && outcome.ours && !ended() && !signal.aborted) {
               // Its attempt is still open, so the address can be sent from here.
               const waiting = awaitAttempt({
@@ -1078,10 +1086,10 @@
             'data-bwignore': 'true',
             'data-focus-id': 'plaud-paste-url',
           });
-          urlInput.value = state.pasteDraft;
+          urlInput.value = state.pasteHeld ? '' : state.pasteDraft;
           urlInput.addEventListener('input', () => {
             state.pasteDraft = urlInput.value;
-            state.pasteHanded = false;
+            state.pasteHanded = state.pasteHeld = false;
             if (state.pasteError) {
               state.pasteError = '';
               const e = root.querySelector('#plaudPasteErr');
@@ -1289,7 +1297,15 @@
       restoreFocus(held, explicitFocusIds);
     }
 
-    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (state.pasteHanded) forgetReturn(); });
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (!state.pasteHanded) return;
+      if (!state.pasteUnsent) forgetReturn();
+      else {
+        state.pasteHeld = true;
+        const field = root.querySelector('#plaudPasteUrlInput');
+        if (field) field.value = '';
+      }
+    });
     // A poll reads on return by itself.
     ctx.onReturn(() => (state.data ? readAgain(state.stopPoll ? PREFS : [readStatus, ...PREFS], true) : loadInitial(true)));
 

@@ -54,6 +54,34 @@ pub struct Choice {
 }
 
 impl Choice {
+    /// Apply the same fixed history boundary to estimates and confirmed edits.
+    pub fn candidate(
+        previous: Option<&Self>,
+        range: RangePreset,
+        types: Vec<MessageType>,
+        now: Timestamp,
+        zone: &TimeZone,
+    ) -> Self {
+        let since_ms = match range {
+            RangePreset::All | RangePreset::None => None,
+            _ => range_cutoff_ms(range, now, zone).map(|cut| {
+                previous
+                    .filter(|p| p.range == range)
+                    .and_then(|p| p.since_ms)
+                    .map_or(cut, |old| old.min(cut))
+            }),
+        };
+        Self {
+            attachments: previous.map(|p| p.attachments).unwrap_or_default(),
+            keep_originals: previous.is_some_and(|p| p.keep_originals),
+            range,
+            types,
+            since_ms,
+            confirmed_at_ms: previous.map_or(now.as_millisecond(), |p| p.confirmed_at_ms),
+            updated_at: now.to_string(),
+        }
+    }
+
     /// Whether `sent_ms` falls within this choice's date range.
     #[must_use]
     pub fn includes_time(&self, sent_ms: Option<i64>) -> bool {
@@ -217,8 +245,8 @@ pub struct ChoicePreview {
 pub fn preview_choice(
     decisions: &[Decision],
     landed_keys: &BTreeSet<String>,
-    range: RangePreset,
-    types: &[MessageType],
+    choice: &Choice,
+    saved: Option<&Choice>,
     now: Timestamp,
     zone: &TimeZone,
     folder_cap_warning: Option<u64>,
@@ -235,19 +263,13 @@ pub fn preview_choice(
         }
     }
 
-    let cut_30d = range_cutoff_ms(RangePreset::Last30d, now, zone);
-    let cut_6m = range_cutoff_ms(RangePreset::Last6m, now, zone);
-    let cut_1y = range_cutoff_ms(RangePreset::Last1y, now, zone);
-
-    let in_preset = |d: &Decision, preset: RangePreset| -> bool {
-        match preset {
-            RangePreset::All => true,
-            RangePreset::None => false,
-            RangePreset::Last30d => cut_30d.is_none_or(|c| d.sent_ms.is_some_and(|ms| ms >= c)),
-            RangePreset::Last6m => cut_6m.is_none_or(|c| d.sent_ms.is_some_and(|ms| ms >= c)),
-            RangePreset::Last1y => cut_1y.is_none_or(|c| d.sent_ms.is_some_and(|ms| ms >= c)),
-        }
-    };
+    let range = choice.range;
+    let types = choice.types.as_slice();
+    let candidate = |preset| Choice::candidate(saved, preset, Vec::new(), now, zone);
+    let month = candidate(RangePreset::Last30d);
+    let half_year = candidate(RangePreset::Last6m);
+    let year = candidate(RangePreset::Last1y);
+    let prospective = candidate(RangePreset::None);
 
     let type_ticked = |d: &Decision| d.message_type.is_some_and(|t| types.contains(&t));
 
@@ -263,7 +285,7 @@ pub fn preview_choice(
     let mut delta_ts = Vec::new();
 
     for d in &eligible {
-        if in_preset(d, range)
+        if choice.includes_time(d.sent_ms)
             && let Some(mt) = d.message_type
         {
             match mt {
@@ -276,22 +298,28 @@ pub fn preview_choice(
             continue;
         }
         let is_new = !landed_keys.contains(&d.key);
-        if in_preset(d, RangePreset::Last30d) {
+        if month.includes_time(d.sent_ms) {
             ranges.last_30d += 1;
             if is_new {
                 range_deltas.last_30d += 1;
             }
         }
-        if in_preset(d, RangePreset::Last6m) {
+        if half_year.includes_time(d.sent_ms) {
             ranges.last_6m += 1;
             if is_new {
                 range_deltas.last_6m += 1;
             }
         }
-        if in_preset(d, RangePreset::Last1y) {
+        if year.includes_time(d.sent_ms) {
             ranges.last_1y += 1;
             if is_new {
                 range_deltas.last_1y += 1;
+            }
+        }
+        if prospective.includes_time(d.sent_ms) {
+            ranges.none += 1;
+            if is_new {
+                range_deltas.none += 1;
             }
         }
         ranges.all += 1;
@@ -299,7 +327,7 @@ pub fn preview_choice(
             range_deltas.all += 1;
         }
 
-        if in_preset(d, range) {
+        if choice.includes_time(d.sent_ms) {
             let ms = d.sent_ms.unwrap_or(0);
             selected_ts.push(ms);
             if is_new {

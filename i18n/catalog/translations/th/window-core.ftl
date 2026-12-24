@@ -3846,8 +3846,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = ไม่ถึ�
 
 journal.window.shared.status.pane.visible.text.unknown = ไม่ทราบ
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = ไม่ทราบสถานะการอัปเดต
-
 journal.window.shared.status.pane.visible.text.view.device.health = ดูสถานะอุปกรณ์ →
 
 journal.window.shared.status.pane.visible.text.view.device.status = ดูสถานะอุปกรณ์ →

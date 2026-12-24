@@ -701,6 +701,9 @@ fn compute_pair(
 
 /// Discover all candidate `(still, activity)` pairs on `day` and evaluate conservative
 /// deterministic rules `D1` (explicit member segment) and `D2` (when `d2_enabled`).
+///
+/// A picture folder that can't be read is an error. What this finds decides which
+/// saved links are taken off, so it never answers from part of the pictures.
 pub fn discover_day(
     journal_root: &Path,
     day: &str,
@@ -732,7 +735,9 @@ pub fn discover_day(
     // 2. Scan visual stills across `[day - 1, day, day + 1]`.
     let mut raw_stills = BTreeMap::<VisualStillKey, VisualStillObservation>::new();
     for scan_day in adjacent_days(day) {
-        for still in scan_day_visual_stills(journal_root, &scan_day) {
+        let stills = scan_day_visual_stills(journal_root, &scan_day)
+            .map_err(|err| format!("pictures on {scan_day} couldn't be read: {err}"))?;
+        for still in stills {
             raw_stills.insert(still.r#ref.key(), still);
         }
     }
@@ -752,9 +757,14 @@ pub fn discover_day(
         ) {
             Ok(Some(hits)) => {
                 for hit in hits {
-                    if let Some(obs) =
-                        read_segment_visual_still(journal_root, &hit.day, &hit.stream, &hit.segment)
-                    {
+                    let found = read_segment_visual_still(
+                        journal_root,
+                        &hit.day,
+                        &hit.stream,
+                        &hit.segment,
+                    )
+                    .map_err(|err| format!("pictures on {} couldn't be read: {err}", hit.day))?;
+                    if let Some(obs) = found {
                         let key = obs.r#ref.key();
                         raw_stills.entry(key.clone()).or_insert(obs);
                         fts_pairs.entry((key, act_idx)).or_insert(hit.matched_token);

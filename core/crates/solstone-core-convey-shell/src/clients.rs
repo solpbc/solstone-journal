@@ -816,6 +816,8 @@ fn source_delivery_json(
                 if OWN_CAPTURE_SOURCES.contains(&source.as_str()) {
                     value["carried"] =
                         carried_json(journal, carried_lookup, &client.cid, source, row);
+                    value["carried_recently"] =
+                        carried_recently_json(journal, carried_lookup, &client.cid, source, row);
                 }
                 (source.clone(), value)
             })
@@ -844,6 +846,43 @@ fn carried_json(
         &segment.name,
     );
     Value::Array(kinds.into_iter().map(|kind| json!(kind.as_str())).collect())
+}
+
+/// Each kind the device itself sent under this own-capture source lately, with
+/// when it was accepted, or null for one whose time was never logged. Null as a
+/// whole when it can't be read.
+fn carried_recently_json(
+    journal: &std::path::Path,
+    carried_lookup: &std::cell::OnceCell<solstone_core_ingest::CarriedLookup>,
+    cid: &str,
+    source: &str,
+    row: &solstone_core_sol_link::client_status::SourceDeliveryRow,
+) -> Value {
+    let Some(segment) = row.last_accepted_segment.as_ref() else {
+        return json!({});
+    };
+    let lookup = carried_lookup.get_or_init(|| solstone_core_ingest::CarriedLookup::load(journal));
+    solstone_core_ingest::recent_kinds(
+        journal,
+        lookup,
+        cid,
+        source,
+        &segment.day,
+        &segment.name,
+        row.last_accepted_ingest_at.as_deref().unwrap_or_default(),
+    )
+    .map_or(Value::Null, |kinds| {
+        kinds
+            .into_iter()
+            .map(|(kind, at)| {
+                let at = at.and_then(|at| jiff::Timestamp::from_millisecond(at).ok());
+                (
+                    kind.as_str(),
+                    json!(at.map(solstone_core_time::utc_rfc3339)),
+                )
+            })
+            .collect()
+    })
 }
 
 fn source_delivery_state(state: SourceDelivery) -> &'static str {
@@ -1461,7 +1500,9 @@ mod tests {
         let delivery = &body["clients"][0]["source_delivery"];
         // No receipt for that segment on disk: nothing is claimed.
         assert_eq!(delivery[""]["carried"], json!([]));
+        assert_eq!(delivery[""]["carried_recently"], json!({}));
         assert!(delivery["browser"].get("carried").is_none());
+        assert!(delivery["browser"].get("carried_recently").is_none());
     }
 
     fn journal_with_a_device_seen_before(at: &str) -> EstablishedJournal {
@@ -1611,10 +1652,12 @@ mod tests {
         ];
         for source in ["", "browser", "calendar", "audio", "location"] {
             let object = delivery[source].as_object().expect(source);
-            // The device's own capture also says what its latest upload carried.
+            // The device's own capture also says what its latest upload and its
+            // recent ones carried.
+            let own = ["carried", "carried_recently"];
             let expected = keys
                 .into_iter()
-                .chain(source.is_empty().then_some("carried"))
+                .chain(own.into_iter().filter(|_| source.is_empty()))
                 .collect::<BTreeSet<_>>();
             assert_eq!(
                 object.keys().map(String::as_str).collect::<BTreeSet<_>>(),

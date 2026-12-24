@@ -381,6 +381,7 @@ impl MaintenancePermit {
 pub(crate) struct LifetimeRunner<'a> {
     inner: &'a dyn ToolRunner,
     cancellation: ArchiveCancellation,
+    limit_is_an_answer: bool,
 }
 
 impl<'a> LifetimeRunner<'a> {
@@ -388,13 +389,21 @@ impl<'a> LifetimeRunner<'a> {
         Self {
             inner,
             cancellation,
+            limit_is_an_answer: false,
         }
+    }
+
+    /// Windows can reach a command's limit without being able to say the process
+    /// ended, and gives an error. Say it timed out there too, as everywhere else.
+    pub(crate) fn answering_at_the_limit(mut self) -> Self {
+        self.limit_is_an_answer = true;
+        self
     }
 }
 
 impl<'a> ToolRunner for LifetimeRunner<'a> {
     fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
-        self.inner.run_cancellable(request, &self.cancellation)
+        self.run_cancellable(request, &self.cancellation)
     }
 
     fn run_cancellable(
@@ -402,7 +411,18 @@ impl<'a> ToolRunner for LifetimeRunner<'a> {
         request: &ToolRequest<'_>,
         cancellation: &ArchiveCancellation,
     ) -> std::io::Result<ToolOutput> {
-        self.inner.run_cancellable(request, cancellation)
+        match self.inner.run_cancellable(request, cancellation) {
+            Err(error)
+                if self.limit_is_an_answer && error.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                Ok(ToolOutput {
+                    returncode: 124,
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                })
+            }
+            ran => ran,
+        }
     }
 
     fn cancellation(&self) -> Option<&ArchiveCancellation> {

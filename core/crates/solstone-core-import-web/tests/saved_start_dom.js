@@ -20,6 +20,7 @@ module.exports = async function savedStartCases(crateDir) {
   const saves = window => {
     const settle = (url, body, refused) => window.apiJson(url, { method: 'POST', body: JSON.stringify(body) })
       .then(value => ({ state: 'saved', value }), error => ({ state: refused(error) ? 'refused' : 'unconfirmed', error }));
+    window.solContinuity = { visit: () => () => true };
     window.SolWrites = { unsettledText: state => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : '') };
     return {
       meta: (_saved, body) => settle('/app/import/api/meta', body, error => [400, 404].includes(error.status)),

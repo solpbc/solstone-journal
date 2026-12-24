@@ -1489,6 +1489,7 @@
     // `undo` puts the control back to the saved choice when this one isn't saved.
     async function updateMetaAndRepreview(patch, undo = null) {
       if (!savedEligible(flow.data) || !current()) return;
+      const still = window.solContinuity.visit();
       const metadata = flow.data.import_json;
       const drafted = flow.draftSelection;
       if (patch.bulk_selection) flow.draftSelection = patch.bulk_selection;
@@ -1534,7 +1535,7 @@
         await runPreview();
       };
       try {
-        const write = () => saves.meta(importRef, metaBody, told);
+        const write = () => saves.meta(importRef, metaBody, told, still);
         flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
         await told(await flow.pendingMeta);
       } catch (err) {
@@ -1809,7 +1810,8 @@
       // If Evernote notebook changed, persist it via /meta right before /start.
       if (isEvernote && flow.notebookDraft !== String(metadata.notebook || '')) {
         const notebook = flow.notebookDraft;
-        const result = await saves.meta(importRef, { import_id: id, path: metadata.file_path, notebook });
+        const still = window.solContinuity.visit();
+        const result = await saves.meta(importRef, { import_id: id, path: metadata.file_path, notebook }, null, still);
         if (!current() || result.state === 'dropped') return;
         if (result.state !== 'saved') {
           flow.error = unsavedText(result, strings.settings_failed);
@@ -1818,8 +1820,8 @@
         }
         metadata.notebook = notebook;
         flow.binding = savedBinding(flow.data);
-        // Pressed before the owner was away: the start takes another press.
-        if (result.drawn && !result.value) { draw(); return; }
+        // Pressed before the owner was away, or before a lock: the start takes another press.
+        if (!still() || (result.drawn && !result.value)) { draw(); return; }
       }
       // If context note changed without blur/change firing yet, save & re-preview first so /start never hits 409 SourceChanged.
       if (!isBodySource && !isEvernote && flow.settingDraft.trim() !== String(metadata.setting || '')) {

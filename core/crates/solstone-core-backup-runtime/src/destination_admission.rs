@@ -72,42 +72,12 @@ pub struct AdmittedDestination {
         unix,
         not(any(target_os = "linux", target_os = "android", target_os = "ios"))
     ))]
-    retained_root: Option<Arc<JournalRoot>>,
+    retained_root: Arc<JournalRoot>,
     #[cfg(target_os = "ios")]
     target: crate::ios_callable::RestoreTarget,
 }
 
 impl AdmittedDestination {
-    pub fn admit(path: &Path) -> Result<Self, DestinationAdmissionError> {
-        #[cfg(any(test, feature = "test-hooks", feature = "test-support"))]
-        {
-            if FORCE_ADMISSION_FAILURE.with(|cell| cell.get()) {
-                return Err(DestinationAdmissionError::Failed);
-            }
-        }
-        #[cfg(any(windows, target_os = "linux", target_os = "android", target_os = "ios"))]
-        {
-            Self::admit_bound(Arc::new(
-                JournalRoot::open(path).map_err(|_| DestinationAdmissionError::Failed)?,
-            ))
-        }
-        #[cfg(all(
-            unix,
-            not(any(target_os = "linux", target_os = "android", target_os = "ios"))
-        ))]
-        {
-            Ok(Self {
-                path: path.to_path_buf(),
-                retained_root: None,
-            })
-        }
-        #[cfg(not(any(unix, windows)))]
-        {
-            let _ = path;
-            Err(DestinationAdmissionError::Failed)
-        }
-    }
-
     /// Admit the host's original target without reopening its pathname.
     pub fn admit_bound(root: Arc<JournalRoot>) -> Result<Self, DestinationAdmissionError> {
         #[cfg(any(test, feature = "test-hooks", feature = "test-support"))]
@@ -158,7 +128,7 @@ impl AdmittedDestination {
         {
             Ok(Self {
                 path: root.canonical_path().to_owned(),
-                retained_root: Some(root),
+                retained_root: root,
             })
         }
         #[cfg(not(any(unix, windows)))]
@@ -202,10 +172,9 @@ impl AdmittedDestination {
             not(any(target_os = "linux", target_os = "android", target_os = "ios"))
         ))]
         {
-            if let Some(root) = &self.retained_root {
-                root.revalidate_canonical_binding()
-                    .map_err(|_| DestinationAdmissionError::Failed)?;
-            }
+            self.retained_root
+                .revalidate_canonical_binding()
+                .map_err(|_| DestinationAdmissionError::Failed)?;
             Ok(&self.path)
         }
         #[cfg(target_os = "ios")]
@@ -256,88 +225,4 @@ impl AdmittedDestination {
     pub(crate) fn child_lock(&self) -> BorrowedFd<'_> {
         self.child_lock.as_fd()
     }
-}
-
-pub fn admit_restore_destination(
-    path: &Path,
-) -> Result<AdmittedDestination, DestinationAdmissionError> {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    {
-        let absolute = std::path::absolute(path).map_err(|_| DestinationAdmissionError::Failed)?;
-        let mut existing = absolute.as_path();
-        let mut missing = Vec::new();
-        loop {
-            match std::fs::symlink_metadata(existing) {
-                Ok(_) => break,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    missing.push(
-                        existing
-                            .file_name()
-                            .ok_or(DestinationAdmissionError::Failed)?
-                            .to_owned(),
-                    );
-                    existing = existing.parent().ok_or(DestinationAdmissionError::Failed)?;
-                }
-                Err(_) => return Err(DestinationAdmissionError::Failed),
-            }
-        }
-        let mut parent =
-            JournalRoot::open(existing).map_err(|_| DestinationAdmissionError::Failed)?;
-        for name in missing.into_iter().rev() {
-            parent
-                .revalidate_canonical_binding()
-                .map_err(|_| DestinationAdmissionError::Failed)?;
-            let retained = PathBuf::from(format!("/proc/self/fd/{}/.", parent.as_fd().as_raw_fd()))
-                .join(&name);
-            std::fs::create_dir(&retained).map_err(|_| DestinationAdmissionError::Failed)?;
-            parent
-                .revalidate_canonical_binding()
-                .map_err(|_| DestinationAdmissionError::Failed)?;
-            parent = JournalRoot::open(&parent.canonical_path().join(name))
-                .map_err(|_| DestinationAdmissionError::Failed)?;
-        }
-        AdmittedDestination::admit(parent.canonical_path())
-    }
-    #[cfg(windows)]
-    {
-        use solstone_core_journal_io::name_admission::check_portable_component;
-        use std::path::Component;
-        if !path.is_absolute()
-            || path
-                .components()
-                .any(|part| matches!(part, Component::ParentDir | Component::CurDir))
-        {
-            return Err(DestinationAdmissionError::Failed);
-        }
-        let mut existing = path;
-        let mut missing = Vec::new();
-        loop {
-            match std::fs::symlink_metadata(existing) {
-                Ok(_) => break,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    let name = existing
-                        .file_name()
-                        .and_then(|name| name.to_str())
-                        .ok_or(DestinationAdmissionError::Failed)?;
-                    check_portable_component(name)
-                        .map_err(|_| DestinationAdmissionError::Failed)?;
-                    missing.push(name.to_owned());
-                    existing = existing.parent().ok_or(DestinationAdmissionError::Failed)?;
-                }
-                Err(_) => return Err(DestinationAdmissionError::Failed),
-            }
-        }
-        // Admit every existing ancestor before the first directory creation. Each
-        // new directory is then retained before it becomes a creation parent.
-        let mut admitted = AdmittedDestination::admit(existing)?;
-        for name in missing.into_iter().rev() {
-            let target = admitted.revalidate_for_target()?.join(name);
-            std::fs::create_dir(&target).map_err(|_| DestinationAdmissionError::Failed)?;
-            admitted.revalidate_for_target()?;
-            admitted = AdmittedDestination::admit(&target)?;
-        }
-        Ok(admitted)
-    }
-    #[cfg(all(not(windows), not(any(target_os = "linux", target_os = "android"))))]
-    AdmittedDestination::admit(path)
 }

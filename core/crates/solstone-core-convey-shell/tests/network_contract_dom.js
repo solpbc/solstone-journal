@@ -1711,6 +1711,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const added = ago(300);
     const live = (seen, srcElapsed) => Object.assign({}, SECOND, {
       capture_state: 'idle',
+      capture_elapsed_ms: srcElapsed,
       last_seen_at: ago(seen),
       last_accepted_ingest_at: added,
       source_delivery: {
@@ -1727,12 +1728,14 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeList = pageNodes(p).filter((node) => node.nodeType === 1);
     head.focus();
     later = 120;
-    p.state.clients = [DELIVERED, live(30, 330000), NEVER];
+    p.state.clients = [DELIVERED, live(30, 390000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === head, `list focus stays on the same card link (on ${focusOn(p)})`);
     const afterList = pageNodes(p).filter((node) => node.nodeType === 1);
     assert.ok(afterList.length === beforeList.length && afterList.every((node, i) => node === beforeList[i]), 'no list element was replaced');
+    const wording = (age) => p.window.JournalI18n.render('journal.window.health.device.activity.last.added', [['age', age]]);
+    assert.strictEqual(firstPill, wording(p.window.SolDeviceCard.formatRelativeAgo(Date.now() - 300000)), 'said as on status, with the age the rows use');
     assert.ok(pill.textContent !== firstPill, `status pill updated in place (${firstPill} -> ${pill.textContent})`);
 
     // Same invariant inside Device Detail for [data-check-in] even as source_delivery.audio.elapsed_ms ticks
@@ -1743,13 +1746,43 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeDetail = pageNodes(p).filter((node) => node.nodeType === 1);
     unpairBtn.focus();
     later = 240;
-    p.state.clients = [DELIVERED, live(10, 360000), NEVER];
+    p.state.clients = [DELIVERED, live(10, 420000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === unpairBtn, `detail focus stays on the same button (on ${focusOn(p)})`);
     const afterDetail = pageNodes(p).filter((node) => node.nodeType === 1);
     assert.ok(afterDetail.length === beforeDetail.length && afterDetail.every((node, i) => node === beforeDetail[i]), 'no detail element was replaced');
     assert.ok(checkIn.textContent === p.window.NetworkRender.checkInLabel(p.state.clients[1]) && checkIn.textContent !== firstCheckIn, `check-in updated in place (${checkIn.textContent})`);
+  });
+
+  await test('a device lists each kind it sent lately, the page says that looks back only so far, and the times move in place', async () => {
+    const at = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const sends = Object.assign({}, SECOND, {
+      last_accepted_ingest_at: at(5),
+      source_delivery: {
+        'mobile-segment': {
+          state: 'current', elapsed_ms: 300000, last_accepted_ingest_at: at(5), ingest_rejection: null,
+          carried: ['screen'], carried_recently: { location: at(40), screen: at(5) },
+        },
+      },
+    });
+    const p = await listPage([sends, NEVER]);
+    assert.strictEqual(p.byId('clientsRecentNote').hidden, false);
+    const times = p.q(`.client-card[data-cid="${SECOND.cid}"]`).querySelectorAll('.sol-device-source-time');
+    assert.strictEqual(times.length, 2);
+    assert.notStrictEqual(times[0].textContent, times[1].textContent, 'each has its own time');
+    p.window.SolDeviceCard.formatRelativeAgo = (ms) => `later than ${ms}`;
+    p.clock.advance(30000);
+    await settle();
+    const recently = sends.source_delivery['mobile-segment'].carried_recently;
+    assert.deepStrictEqual(times.map((el) => el.textContent), [recently.screen, recently.location].map((iso) => `later than ${Date.parse(iso)}`));
+    await openDeviceDetail(p, SECOND.cid);
+    assert.ok(p.q('#network-device-detail [data-device-sources-recent]'));
+
+    const other = await listPage([DELIVERED]);
+    assert.strictEqual(other.byId('clientsRecentNote').hidden, true);
+    await openDeviceDetail(other, DELIVERED.cid);
+    assert.ok(!other.q('#network-device-detail [data-device-sources-recent]'));
   });
 
   await test('a clients poll that changes a card draws the list again and keeps focus on that card', async () => {
@@ -3441,6 +3474,28 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     }
   });
 
+  await test('a link that ran out while nobody could say whether it was used is asked about until the journal does', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    for (const used of [true, false]) {
+      const { p, j, dialog, open } = await openCode({ keyed: true });
+      j.ending = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark: { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] } } : body); };
+      await open();
+      p.press(p.q('[data-pairing-action="updated"]'));
+      await settle();
+      const checks = () => p.writes().filter((call) => call.body && JSON.parse(call.body).invitation === 'check').length;
+      p.statuses.push([(call) => Boolean(call.body) && JSON.parse(call.body).invitation === 'check', 500]);
+      await pass(p, 140000);
+      assert.ok(!dialog('expired').hidden, `${used}: its time is over`);
+      p.statuses.length = 0;
+      j.usedKeyed = used;
+      await pass(p, 6000);
+      assert.ok(dialog('complete').hidden === !used && dialog('expired').hidden === used, `${used}: the page says what became of it`);
+      const asked = checks();
+      await pass(p, 20000);
+      assert.ok(checks() === asked, `${used}: and asks no more`);
+    }
+  });
+
   await test('a link that ran out unheard is nothing to the next one', async () => {
     const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
     const { p, j, dialog, open } = await openCode({ keyed: true });
@@ -3627,6 +3682,92 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     await pass(p, 40000);
     assert.ok(headline(p) === said(p, 'journal.window.network.free.pending.headline') && p.byId('link-private-link-operation-detail').textContent !== unsettled(p), `it waits (says "${headline(p)}")`);
     assert.ok(j.changes.length === 1, 'sent once');
+  });
+
+  await test('a pairing told the network is closed is offered again once an earlier press has opened it', async () => {
+    const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+    for (const how of ['ok', 'commit-lost-body']) {
+      const { p, j, dialog, open, reason } = await openCode({ open: false, ending: closed });
+      await open();
+      j.ending = 'held';
+      p.press(p.q('[data-pairing-action="local-network-open"]'));
+      await settle();
+      const opening = j.changes.at(-1);
+      p.press(p.q('[data-pairing-action="close"]'));
+      await settle();
+      j.ending = closed;
+      await open();
+      const [opener, again] = ['local-network-open', 'regenerate'].map((action) => dialog('unavailable').querySelector(`[data-pairing-action="${action}"]`));
+      assert.ok(!opener.hidden && again.hidden, `${how}: closed, as far as anyone knows`);
+      const sent = j.changes.length;
+      await pass(p, 100);
+      opener.focus();
+      ENDINGS[how](opening, () => { j.open = true; return j.local(); });
+      await pass(p, 3000);
+      assert.ok(dialog('unavailable').contains(p.doc.activeElement) && p.doc.activeElement !== opener, `${how}: focus stays in the dialog (on ${focusOn(p)})`);
+      assert.ok(reason() === copy.PAIR_START_FAIL_BODY && opener.hidden && !again.hidden, `${how}: the pairing is what's left (says "${reason()}")`);
+      assert.ok(j.changes.length === sent, `${how}: and nothing is made by itself`);
+      j.ending = 'ok';
+      p.press(again);
+      await settle();
+      assert.ok(dialog('link-value').textContent === material().pair_link, `${how}: the next press makes a code`);
+    }
+  });
+
+  await test('a link to pair a device opens nothing once the page has been locked', async () => {
+    for (const over of [false, true]) {
+      const said = over ? 'over' : 'locked';
+      const j = keeping();
+      const p = makePage(env, '/app/network/?pair=phone', { answers: j.answers });
+      p.holds.push((call) => call.url === '/app/network/api/state');
+      p.loadScript();
+      p.place();
+      await p.mount();
+      await settle();
+      await lock(p);
+      if (over) await unlock(p);
+      p.holds.length = 0;
+      p.calls.filter((call) => call.url === '/app/network/api/state' && !call.settled).forEach((call) => call.answer(j.answers(call.url, {}, call)));
+      await pass(p, 1000);
+      if (!over) await unlock(p);
+      await pass(p, 5000);
+      assert.ok(p.writes().length === 0 && p.byId('link-pairing-dialog').hidden, `${said}: no code is asked for (${p.writes().length} sent)`);
+      p.press(p.q('[data-pairing-action="open"]'));
+      await settle();
+      assert.ok(p.byId('link-pairing-link-value').textContent === material().pair_link, `${said}: the button makes one`);
+    }
+  });
+
+  await test('what was to follow a request that was out at a lock never goes', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const mark = { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] };
+    const marked = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark } : body); };
+    const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+    const FOLLOWS = {
+      'the network opened, then a code': [{ open: false, ending: closed }, ({ open }) => open(), '[data-pairing-action="local-network-open"]'],
+      'a link closed, then another': [{ keyed: true, ending: marked }, async ({ p, open }) => { await open(); p.press(p.q('[data-pairing-action="updated"]')); await settle(); }, '[data-pairing-action="older"]'],
+    };
+    for (const [name, [start, before, press]] of Object.entries(FOLLOWS)) {
+      for (const over of [false, true]) {
+        const said = `${name}, ${over ? 'over' : 'locked'}`;
+        const at = await openCode(start);
+        const { p, j } = at;
+        await before(at);
+        let make;
+        j.ending = (call, commit) => { make = () => call.answer(commit()); };
+        p.press(p.q(press));
+        await settle();
+        const sent = j.changes.length;
+        j.ending = 'ok';
+        await lock(p);
+        if (over) await unlock(p);
+        make();
+        await pass(p, 1000);
+        if (!over) await unlock(p);
+        await pass(p, 5000);
+        assert.ok(j.changes.length === sent, `${said}: ${j.changes.length - sent} more sent (${j.changes.slice(sent).map((call) => `${call.url} ${call.body}`)})`);
+      }
+    }
   });
 
   await test('a control stays busy while the press that took it over is out', async () => {

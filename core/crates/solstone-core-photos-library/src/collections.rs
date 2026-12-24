@@ -180,14 +180,19 @@ fn lock_collection(journal: &Path, collection: &PhotoCollectionRef) -> Result<Fi
     create_directory_with_mode(&config_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
     let collections_dir = journal.join(COLLECTIONS_DIR_REL);
     create_directory_with_mode(&collections_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    hold_lock(
+    let lock = hold_lock(
         collection_lock_path(journal, collection),
         LockOptions {
             timeout: LOCK_TIMEOUT,
             ..LockOptions::default()
         },
     )
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    if let Some(delta) = read_json_optional::<FolderDelta>(&folder_delta_path(journal, collection))?
+    {
+        delta.finish(journal, collection)?;
+    }
+    Ok(lock)
 }
 
 fn ensure_collection_dirs(
@@ -645,9 +650,7 @@ pub fn record_has_live_or_pending_custody(journal: &Path, rec: &PhotoReceiptReco
     {
         return match result["status"].as_str() {
             Some("kept") => true,
-            Some("pending") => {
-                dir.join(LIBRARY_PHOTO_RAW).is_file() && dir.join(LIBRARY_PHOTO_INPUT).is_file()
-            }
+            Some("pending") => crate::raw::raw_committed(journal, &PhotoReceipt::from(rec)),
             Some("left_out" | "copy_unavailable") => false,
             _ => false,
         };
@@ -1528,7 +1531,8 @@ fn load_folder_candidates(
     journal: &Path,
     collection: &PhotoCollectionRef,
 ) -> Result<Vec<FolderPhotoCandidate>, String> {
-    read_folder_batches(journal, collection, false)
+    check_folder_delta(journal, collection)?;
+    read_folder_batches(journal, collection, true)
 }
 
 fn read_folder_batches(
@@ -1578,6 +1582,82 @@ fn read_folder_batches(
     Ok(by_id.into_values().collect())
 }
 
+// The delta owns the complete postimage until every projection is durable.
+// Readers cannot treat partially replaced chunks as a finished scan.
+#[derive(Serialize, Deserialize)]
+struct FolderDelta {
+    devices: CollectionDevicesFile,
+    candidates: Vec<FolderPhotoCandidate>,
+    state: CollectionState,
+    wanted: Option<CollectionWantedStateFile>,
+    cancelled: Vec<(String, Option<String>, CollectionWantedEntry)>,
+}
+
+fn folder_delta_path(journal: &Path, collection: &PhotoCollectionRef) -> PathBuf {
+    collection_root(journal, collection).join("folder-delta.json")
+}
+
+fn check_folder_delta(journal: &Path, collection: &PhotoCollectionRef) -> Result<(), String> {
+    if folder_delta_path(journal, collection)
+        .try_exists()
+        .map_err(|e| e.to_string())?
+    {
+        return Err(SCAN_BUSY.to_owned());
+    }
+    Ok(())
+}
+
+impl FolderDelta {
+    fn finish(mut self, journal: &Path, collection: &PhotoCollectionRef) -> Result<String, String> {
+        let PhotoCollectionRef::Folder { device_cid, .. } = collection else {
+            return Err(SCAN_RESTART.into());
+        };
+        if &self.state.collection != collection
+            || self.candidates.len() != self.state.scan_items_checked
+        {
+            return Err(SCAN_RESTART.into());
+        }
+        for (rid, local_id, entry) in &self.cancelled {
+            if let CollectionWantedEntry::Received {
+                receipt_id,
+                coordinate,
+                candidate_revision,
+                primary_alias,
+                ..
+            } = entry
+            {
+                cancel_pending_entry(
+                    journal,
+                    collection,
+                    device_cid,
+                    rid,
+                    local_id.as_deref(),
+                    candidate_revision.as_deref(),
+                    primary_alias.as_ref(),
+                    coordinate,
+                    receipt_id,
+                    "selection_changed",
+                )?;
+            }
+        }
+        rewrite_folder_batches(journal, collection, &self.candidates)?;
+        if let Some(wanted) = self.wanted {
+            save_collection_wanted(journal, collection, &wanted)?;
+        }
+        rebuild_folder_selection_locked(journal, collection, &self.candidates, &mut self.state)?;
+        #[cfg(test)]
+        if crate::holding::FAIL_GENERATION_AFTER_BATCHES.with(std::cell::Cell::get)
+            == Some(usize::MAX)
+        {
+            return Err("interrupted before state".into());
+        }
+        save_collection_devices(journal, collection, &self.devices)?;
+        save_collection_state(journal, collection, &self.state)?;
+        fs::remove_file(folder_delta_path(journal, collection)).map_err(|e| e.to_string())?;
+        Ok(self.state.selection_revision.unwrap_or_default())
+    }
+}
+
 fn rewrite_folder_batches(
     journal: &Path,
     collection: &PhotoCollectionRef,
@@ -1585,18 +1665,21 @@ fn rewrite_folder_batches(
 ) -> Result<(), String> {
     let scan_dir = collection_root(journal, collection).join("scan");
     create_directory_with_mode(&scan_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    if let Ok(entries) = fs::read_dir(&scan_dir) {
-        for entry in entries.filter_map(Result::ok) {
-            if entry
-                .file_name()
-                .to_str()
-                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-            {
-                let _ = fs::remove_file(entry.path());
-            }
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            fs::remove_file(entry.path()).map_err(|e| e.to_string())?;
         }
     }
     for (idx, chunk) in candidates.chunks(1_000).enumerate() {
+        #[cfg(test)]
+        if crate::holding::FAIL_GENERATION_AFTER_BATCHES.with(std::cell::Cell::get) == Some(idx) {
+            return Err("interrupted folder batch".into());
+        }
         write_json_compact_private(
             &scan_dir.join(format!("batch-{idx:06}.json")),
             &FolderScanBatchFile {
@@ -1612,6 +1695,7 @@ fn load_folder_decisions(
     journal: &Path,
     collection: &PhotoCollectionRef,
 ) -> Result<Vec<PhotoDecision>, String> {
+    check_folder_delta(journal, collection)?;
     Ok(
         read_json_optional(&collection_root(journal, collection).join("selection/decisions.json"))?
             .unwrap_or_default(),
@@ -1674,6 +1758,18 @@ fn cancel_pending_entry(
     receipt_id: &str,
     reason: &str,
 ) -> Result<(), String> {
+    // A linked direct import owns its own segment. The collection has
+    // no pending library input there and may only release its reference.
+    if coordinate.stream == "import.image" {
+        SegmentDir::resolve(
+            journal,
+            &coordinate.day,
+            &coordinate.segment,
+            &coordinate.stream,
+        )
+        .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
     if let Some(alias) = stored_primary_alias {
         raw_cancel_collection_revision(journal, coordinate, receipt_id, alias, reason)?;
     }
@@ -1689,6 +1785,45 @@ fn cancel_pending_entry(
         }
     }
     Ok(())
+}
+
+fn withdrawn_copy(proof: &serde_json::Value) -> bool {
+    proof["status"] == "left_out"
+        && matches!(
+            proof["reason"].as_str(),
+            Some("selection_changed" | "source_off")
+        )
+}
+
+// Only positive evidence against this particular receipt can reopen it.
+// The receipt lookup has already excluded live copies and owner deletions.
+fn folder_copy_unavailable(
+    journal: &Path,
+    coordinate: &PhotoSegmentCoordinate,
+    receipt_id: &str,
+) -> Result<bool, String> {
+    if coordinate.stream != PHOTOS_SOURCE {
+        return Ok(false);
+    }
+    let dir = SegmentDir::resolve(journal, &coordinate.day, &coordinate.segment, PHOTOS_SOURCE)
+        .map_err(|e| e.to_string())?;
+    let path = dir.path();
+    if !matches!(owner_deletion_state(path), Ok(OwnerDeletionState::Live)) {
+        return Ok(false);
+    }
+    let Some(proof) = read_json_optional::<serde_json::Value>(&path.join(LIBRARY_PHOTO_RESULT))?
+    else {
+        return Ok(false);
+    };
+    match proof["status"].as_str() {
+        Some("copy_unavailable") => Ok(proof["receipt_id"].as_str() == Some(receipt_id)),
+        Some("left_out") if withdrawn_copy(&proof) => {
+            Ok(proof["receipt_id"].as_str() == Some(receipt_id))
+        }
+        // The pending marker is a fixed tag. Its matching ID is in the input.
+        Some("pending") => crate::raw::pending_pixels_missing(journal, path, receipt_id),
+        _ => Ok(false),
+    }
 }
 
 fn cancel_all_pending_collection_revisions(
@@ -2104,34 +2239,25 @@ pub fn folder_scan_changes(
             .into_iter()
             .map(|c| (c.candidate_id.clone(), c))
             .collect();
+    // Older interrupted rewrites can have a valid-looking prefix. Require
+    // a fresh listing if the previous selection proves rows are missing.
+    if load_folder_decisions(journal, &collection)?
+        .iter()
+        .any(|d| !by_id.contains_key(&d.id))
+    {
+        return Err(SCAN_RESTART.into());
+    }
     let mut wanted = load_collection_wanted(journal, &collection)?;
     let mut wanted_dirty = false;
     let is_opted_in = state.is_configured();
 
+    let mut cancelled = Vec::new();
     for rid in &removed_ids {
         let prev = by_id.remove(rid);
         state.prospective_arrival_ids.remove(rid);
         state.prospective_original_ids.remove(rid);
-        if let Some(CollectionWantedEntry::Received {
-            receipt_id,
-            coordinate,
-            candidate_revision,
-            primary_alias,
-            ..
-        }) = wanted.items.get(rid).cloned()
-        {
-            cancel_pending_entry(
-                journal,
-                &collection,
-                cid,
-                rid,
-                prev.as_ref().map(|c| c.item_id.as_str()),
-                candidate_revision.as_deref(),
-                primary_alias.as_ref(),
-                &coordinate,
-                &receipt_id,
-                "selection_changed",
-            )?;
+        if let Some(entry @ CollectionWantedEntry::Received { .. }) = wanted.items.get(rid) {
+            cancelled.push((rid.clone(), prev.map(|c| c.item_id), entry.clone()));
         }
         if !matches!(
             wanted.items.get(rid),
@@ -2220,11 +2346,6 @@ pub fn folder_scan_changes(
     }
 
     let merged: Vec<FolderPhotoCandidate> = by_id.into_values().collect();
-    rewrite_folder_batches(journal, &collection, &merged)?;
-    if wanted_dirty {
-        save_collection_wanted(journal, &collection, &wanted)?;
-    }
-
     state.scan_items_checked = merged.len();
     state.scan_items_total = merged.len();
     state.last_scan_at = Some(now_iso.clone());
@@ -2235,9 +2356,6 @@ pub fn folder_scan_changes(
         state.recognized_export = recognized_export;
     }
     state.updated_at = Some(now_iso.clone());
-
-    let _out = rebuild_folder_selection_locked(journal, &collection, &merged, &mut state)?;
-    save_collection_state(journal, &collection, &state)?;
 
     let mut devices = load_collection_devices(journal, &collection)?;
     if let Some(dev) = devices.devices.get_mut(cid) {
@@ -2251,9 +2369,17 @@ pub fn folder_scan_changes(
         if let Some(cnt) = waiting_count {
             dev.waiting_count = cnt;
         }
-        save_collection_devices(journal, &collection, &devices)?;
     }
-    let srev = state.selection_revision.clone().unwrap_or_default();
+    let delta = FolderDelta {
+        devices,
+        candidates: merged,
+        state,
+        wanted: wanted_dirty.then_some(wanted),
+        cancelled,
+    };
+    write_json_compact_private(&folder_delta_path(journal, &collection), &delta)?;
+    let srev = delta.finish(journal, &collection)?;
+
     drop(lock);
     let status = folder_collection_status_at(journal, &collection, store, now_ts)?;
     Ok((srev, status))
@@ -2894,14 +3020,19 @@ pub fn lease_folder_wanted_at(
 
         let retry_at = match wanted_state.items.get(&d.id) {
             Some(entry) if entry.is_gone() => continue,
-            Some(
-                CollectionWantedEntry::NoiseDropped { .. }
-                | CollectionWantedEntry::OthersNoFaceMatch { .. },
-            ) => continue,
+            Some(CollectionWantedEntry::NoiseDropped { .. }) if !is_edited_new_rev => continue,
+            Some(CollectionWantedEntry::OthersNoFaceMatch { .. }) => continue,
             Some(CollectionWantedEntry::Received {
-                candidate_revision, ..
-            })
-            | Some(CollectionWantedEntry::Landed {
+                candidate_revision,
+                coordinate,
+                receipt_id,
+                ..
+            }) if *candidate_revision == cand.revision
+                && !folder_copy_unavailable(journal, coordinate, receipt_id)? =>
+            {
+                continue;
+            }
+            Some(CollectionWantedEntry::Landed {
                 candidate_revision, ..
             }) if *candidate_revision == cand.revision => continue,
             Some(CollectionWantedEntry::Leased {
@@ -3124,19 +3255,21 @@ pub fn resolve_folder_item_id(
         device_cid: cid.to_owned(),
         folder_id: folder_id.to_owned(),
     };
-    let root = collection_root(journal, &collection);
-    if !root.is_dir() {
-        return Ok(None);
-    }
-    let candidates = load_folder_candidates(journal, &collection)?;
-    if let Some(found) = candidates.iter().find(|c| c.relative_path == relative_path) {
-        return Ok(Some(found.item_id.clone()));
-    }
-    let links = load_event_links(journal, &collection)?;
-    Ok(links
-        .links
-        .get(relative_path)
-        .and_then(|link| link.item_id.clone()))
+    read_folder_generation(journal, &collection, || {
+        let root = collection_root(journal, &collection);
+        if !root.is_dir() {
+            return Ok(None);
+        }
+        let candidates = load_folder_candidates(journal, &collection)?;
+        if let Some(found) = candidates.iter().find(|c| c.relative_path == relative_path) {
+            return Ok(Some(found.item_id.clone()));
+        }
+        let links = load_event_links(journal, &collection)?;
+        Ok(links
+            .links
+            .get(relative_path)
+            .and_then(|link| link.item_id.clone()))
+    })
 }
 
 /// Event-link update produced by a watched-folder copy-day activity upload.
@@ -3320,14 +3453,22 @@ pub fn folder_pending_pixels_remaining(
     cid: &str,
     folder_id: &str,
     store: &dyn PhotoReceiptStore,
-) -> u64 {
+) -> Option<u64> {
     let collection = PhotoCollectionRef::Folder {
         device_cid: cid.to_owned(),
         folder_id: folder_id.to_owned(),
     };
-    folder_collection_status_at(journal, &collection, store, Timestamp::now())
-        .map(|s| s.counts.waiting_on_device)
-        .unwrap_or(0)
+    read_folder_generation(journal, &collection, || {
+        read_folder_collection_dashboard_snapshot_at(
+            journal,
+            &collection,
+            store,
+            Timestamp::now(),
+            true,
+        )
+    })
+    .map(|(s, _)| s.counts.waiting_on_device)
+    .ok()
 }
 
 // ---------------------------------------------------------------------------
@@ -3734,7 +3875,27 @@ pub fn receive_collection_photo_copy(
             }
             FolderReceiptLookupState::Live(_) | FolderReceiptLookupState::None => {}
         }
-        if is_edited_new_rev
+        if delivered_alias.is_none()
+            && effective_rendition.revision.is_none()
+            && effective_rendition.edit_id.is_none()
+            && let Some(digest) = crate::raw::changed_direct_original(
+                journal,
+                &ReceiptAliasKey::FolderItem {
+                    device_cid: device_cid.clone(),
+                    folder_id: folder_id.clone(),
+                    item_id: base_local_id.clone(),
+                },
+                req.bytes,
+            )
+            .map_err(PhotoCopyError::Retry)?
+        {
+            effective_rendition.revision = Some(candidate_revision.clone().unwrap_or(digest));
+        }
+        if (is_edited_new_rev
+            || matches!(
+                delivered_alias,
+                Some(ReceiptAliasKey::FolderItemRevision { .. })
+            ))
             && effective_rendition.revision.is_none()
             && effective_rendition.edit_id.is_none()
             && let Some(ref rev) = candidate_revision
@@ -4090,6 +4251,58 @@ pub fn folder_collection_dashboard_snapshot_at(
     store: &dyn PhotoReceiptStore,
     now: Timestamp,
 ) -> Result<(PhotoCollectionStatus, FolderPhotoDashboardDetails), String> {
+    read_folder_generation(journal, collection, || {
+        read_folder_collection_dashboard_snapshot_at(journal, collection, store, now, false)
+    })
+}
+
+fn read_folder_generation<T>(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    read: impl FnOnce() -> Result<T, String>,
+) -> Result<T, String> {
+    let snapshot = || {
+        let fp = crate::holding::file_fingerprint(
+            &collection_root(journal, collection).join("state.json"),
+        )
+        .map_err(|e| e.to_string())?;
+        if folder_delta_path(journal, collection)
+            .try_exists()
+            .map_err(|e| e.to_string())?
+        {
+            return Err(SCAN_BUSY.to_owned());
+        }
+        Ok(fp)
+    };
+    let before = snapshot()?;
+    let out = read()?;
+    check_folder_delta(journal, collection)?;
+    if snapshot()? != before {
+        return Err(SCAN_BUSY.to_owned());
+    }
+    Ok(out)
+}
+
+// A dashboard may still show the rest of the folder on a read error.
+// An acknowledgement must not turn that partial view into an exact count.
+fn count_evidence<T, E: std::fmt::Display>(
+    value: Result<T, E>,
+    strict: bool,
+) -> Result<Option<T>, String> {
+    match value {
+        Ok(v) => Ok(Some(v)),
+        Err(e) if strict => Err(e.to_string()),
+        Err(_) => Ok(None),
+    }
+}
+
+fn read_folder_collection_dashboard_snapshot_at(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    store: &dyn PhotoReceiptStore,
+    now: Timestamp,
+    strict_count: bool,
+) -> Result<(PhotoCollectionStatus, FolderPhotoDashboardDetails), String> {
     collection.validate().map_err(|e| e.0)?;
     let fallback_name = match collection {
         PhotoCollectionRef::Folder { folder_id, .. } => folder_id.clone(),
@@ -4183,6 +4396,15 @@ pub fn folder_collection_dashboard_snapshot_at(
             .into_iter()
             .map(|c| (c.candidate_id.clone(), c))
             .collect();
+    if strict_count
+        && (state.scan_items_checked > 0 || !candidates.is_empty())
+        && !collection_root(journal, collection)
+            .join("selection/decisions.json")
+            .try_exists()
+            .map_err(|e| e.to_string())?
+    {
+        return Err("missing folder selection".into());
+    }
     let decisions = load_folder_decisions(journal, collection)?;
     let corrections = load_collection_corrections(journal, collection)?;
     let keep_set: HashSet<&str> = corrections.keep_assets.iter().map(String::as_str).collect();
@@ -4287,10 +4509,12 @@ pub fn folder_collection_dashboard_snapshot_at(
                 &coordinate.segment,
                 &coordinate.stream,
             )
-            && let Ok(Some(res)) =
-                read_json_optional::<serde_json::Value>(&seg_dir.path().join(LIBRARY_PHOTO_RESULT))
+            && let Some(res) = count_evidence(
+                read_json_optional::<serde_json::Value>(&seg_dir.path().join(LIBRARY_PHOTO_RESULT)),
+                strict_count,
+            )?
+            .flatten()
         {
-            let path = seg_dir.path();
             let same_revision = !is_edited_new_rev
                 && cand.is_none_or(|c| candidate_revision.as_deref() == c.revision.as_deref());
             match res["status"].as_str() {
@@ -4312,12 +4536,22 @@ pub fn folder_collection_dashboard_snapshot_at(
                         receipt_live = true;
                     }
                 }
-                Some("left_out") if same_revision => {
-                    noise_dropped = true;
-                }
-                Some("pending") if same_revision && path.join(LIBRARY_PHOTO_RAW).is_file() => {
+                Some("pending")
+                    if same_revision
+                        && let Some(CollectionWantedEntry::Received { receipt_id, .. }) =
+                            w_entry
+                        && seg_dir.path().join(LIBRARY_PHOTO_RAW).is_file()
+                        && count_evidence(
+                            folder_copy_unavailable(journal, coordinate, receipt_id),
+                            strict_count,
+                        )? == Some(false) =>
+                {
                     pending_analysis = true;
                 }
+                Some("left_out") if same_revision && !withdrawn_copy(&res) => {
+                    noise_dropped = true;
+                }
+
                 _ => {}
             }
         }
@@ -4332,17 +4566,20 @@ pub fn folder_collection_dashboard_snapshot_at(
                 },
                 Some(c),
             ) = (collection, cand)
-            && let Ok(check) = lookup_folder_receipt_state(
-                store,
-                device_cid,
-                folder_id,
-                &c.item_id,
-                wanted.delivered_revision(&d.id),
-                wanted.delivered_alias(&d.id),
-                c.revision.as_deref(),
-                is_edited_new_rev,
-                &pending_check,
-            )
+            && let Some(check) = count_evidence(
+                lookup_folder_receipt_state(
+                    store,
+                    device_cid,
+                    folder_id,
+                    &c.item_id,
+                    wanted.delivered_revision(&d.id),
+                    wanted.delivered_alias(&d.id),
+                    c.revision.as_deref(),
+                    is_edited_new_rev,
+                    &pending_check,
+                ),
+                strict_count,
+            )?
         {
             match check {
                 FolderReceiptLookupState::OwnerSuppressed => {
@@ -4873,49 +5110,51 @@ pub fn list_folder_review_candidates(
     bucket_filter: Option<&str>,
 ) -> Result<Vec<FolderReviewCandidate>, String> {
     collection.validate().map_err(|e| e.0)?;
-    let root = collection_root(journal, collection);
-    if !root.join("state.json").is_file() {
-        return Ok(Vec::new());
-    }
-    let candidates: BTreeMap<String, FolderPhotoCandidate> =
-        load_folder_candidates(journal, collection)?
-            .into_iter()
-            .map(|c| (c.candidate_id.clone(), c))
-            .collect();
-    let decisions = load_folder_decisions(journal, collection)?;
-    let mut out = Vec::new();
-    for d in decisions {
-        if d.decision != DecisionKind::LeftOut || !is_reviewable_left_out_reason(&d.reason) {
-            continue;
+    read_folder_generation(journal, collection, || {
+        let root = collection_root(journal, collection);
+        if !root.join("state.json").is_file() {
+            return Ok(Vec::new());
         }
-        let Some(bucket) = left_out_bucket(&d.reason) else {
-            continue;
-        };
-        if let Some(filter) = bucket_filter.map(str::trim).filter(|s| !s.is_empty())
-            && filter != "left_out"
-            && bucket != filter
-        {
-            continue;
+        let candidates: BTreeMap<String, FolderPhotoCandidate> =
+            load_folder_candidates(journal, collection)?
+                .into_iter()
+                .map(|c| (c.candidate_id.clone(), c))
+                .collect();
+        let decisions = load_folder_decisions(journal, collection)?;
+        let mut out = Vec::new();
+        for d in decisions {
+            if d.decision != DecisionKind::LeftOut || !is_reviewable_left_out_reason(&d.reason) {
+                continue;
+            }
+            let Some(bucket) = left_out_bucket(&d.reason) else {
+                continue;
+            };
+            if let Some(filter) = bucket_filter.map(str::trim).filter(|s| !s.is_empty())
+                && filter != "left_out"
+                && bucket != filter
+            {
+                continue;
+            }
+            let Some(cand) = candidates.get(&d.id) else {
+                continue;
+            };
+            out.push(FolderReviewCandidate {
+                candidate_id: d.id,
+                item_id: cand.item_id.clone(),
+                relative_path: cand.relative_path.clone(),
+                bucket: bucket.to_owned(),
+                reason: d.reason,
+                detail: d.detail,
+                owner_marked: d.owner_marked,
+                owner_marks: d.owner_marks,
+                captured_at: d.captured_at.or(d.local_iso),
+                local_date: d.local_date,
+                availability: d.availability,
+            });
         }
-        let Some(cand) = candidates.get(&d.id) else {
-            continue;
-        };
-        out.push(FolderReviewCandidate {
-            candidate_id: d.id,
-            item_id: cand.item_id.clone(),
-            relative_path: cand.relative_path.clone(),
-            bucket: bucket.to_owned(),
-            reason: d.reason,
-            detail: d.detail,
-            owner_marked: d.owner_marked,
-            owner_marks: d.owner_marks,
-            captured_at: d.captured_at.or(d.local_iso),
-            local_date: d.local_date,
-            availability: d.availability,
-        });
-    }
-    out.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
-    Ok(out)
+        out.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
+        Ok(out)
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -5714,6 +5953,45 @@ pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<u
     remove_collections(journal, cid, false)
 }
 
+// Activity can arrive before the first scan establishes state.json.
+// Only the exact directory written by record_folder_event_links identifies
+// an owner. Recheck it under the collection lock before removing anything.
+fn prescan_folder(journal: &Path, root: &Path) -> Result<PhotoCollectionRef, String> {
+    for item in fs::read_dir(root).map_err(|e| e.to_string())? {
+        let item = item.map_err(|e| e.to_string())?;
+        if item.file_name() != "event_links.json" {
+            return Err("missing collection identity".into());
+        }
+        crate::cleanup_entry(&item.path(), false)?;
+    }
+    let links = read_json_optional::<FolderEventLinksFile>(&root.join("event_links.json"))?
+        .ok_or("missing collection identity")?;
+    let first = links.links.values().next().ok_or("empty folder links")?;
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: first.device_cid.clone(),
+        folder_id: first.folder_id.clone(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+    if links.schema != 1
+        || collection_root(journal, &collection) != root
+        || links.links.iter().any(|(key, link)| {
+            solstone_core_format::folder::check_relative_path(key).is_err()
+                || *key != link.relative_path
+                || link.device_cid != first.device_cid
+                || link.folder_id != first.folder_id
+                || link.updated_at.parse::<Timestamp>().is_err()
+                || solstone_core_format::calendar::segment_window(
+                    &link.event_day,
+                    &link.event_segment,
+                )
+                .is_none()
+        })
+    {
+        return Err("inconsistent folder links".into());
+    }
+    Ok(collection)
+}
+
 pub(crate) fn remove_collections(journal: &Path, cid: &str, strict: bool) -> Result<usize, String> {
     let base = journal.join(COLLECTIONS_DIR_REL);
     let exists = if strict {
@@ -5761,7 +6039,7 @@ pub(crate) fn remove_collections(journal: &Path, cid: &str, strict: bool) -> Res
                         .next()
                         .is_some() =>
             {
-                return Err("missing collection identity".into());
+                collections.push(prescan_folder(journal, &entry.path())?);
             }
             #[cfg(windows)]
             Ok(None) if strict => {
@@ -5805,13 +6083,15 @@ pub(crate) fn remove_collections(journal: &Path, cid: &str, strict: bool) -> Res
             for file in ["state.json", "devices.json", "wanted/state.json"] {
                 crate::cleanup_entry(&root.join(file), false)?;
             }
-            let mut state = load_collection_state(journal, &collection)?
-                .ok_or("missing collection identity")?;
-            if state.collection != collection || state.schema != 1 {
+            if let Some(mut state) = load_collection_state(journal, &collection)? {
+                if state.collection != collection || state.schema != 1 {
+                    return Err("changed collection identity".into());
+                }
+                if matches!(&collection, PhotoCollectionRef::Library { .. }) {
+                    retire_library_writer(journal, &mut state, cid)?;
+                }
+            } else if prescan_folder(journal, &root)? != collection {
                 return Err("changed collection identity".into());
-            }
-            if matches!(&collection, PhotoCollectionRef::Library { .. }) {
-                retire_library_writer(journal, &mut state, cid)?;
             }
         } else if !root.is_dir() {
             continue;

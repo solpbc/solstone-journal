@@ -116,10 +116,16 @@ pub fn hosted_binding_wrong_origin() -> HostedBinding {
     }
 }
 
+/// A journal with a hosted backup. A closed local port stands in for the
+/// service, so a test that uses the real client can't reach the live one.
 pub fn hosted_bound_root() -> TempDir {
     let root = self::root("healthy");
     set_mode(root.path(), "operated").expect("mode");
-    save_hosted_binding(root.path(), &hosted_binding()).expect("binding");
+    let binding = HostedBinding {
+        broker_endpoint: "http://127.0.0.1:9".into(),
+        ..hosted_binding()
+    };
+    save_hosted_binding(root.path(), &binding).expect("binding");
     root
 }
 

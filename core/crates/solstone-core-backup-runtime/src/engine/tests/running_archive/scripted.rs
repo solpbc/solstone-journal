@@ -1077,7 +1077,7 @@ mod uploads {
     use solstone_core_journal_io::media::ArchiveSource;
     use std::os::fd::AsRawFd;
 
-    const ID_READ: &str = "cat config --no-cache --retry-lock 30m --quiet";
+    const ID_READ: &str = "cat config --no-cache --retry-lock 25m --quiet";
 
     fn attempted(returncode: Option<i32>, snapshot: Option<&str>) -> ArchiveRemoteEffects {
         ArchiveRemoteEffects::Attempted {

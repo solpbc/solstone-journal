@@ -259,10 +259,6 @@ journal.window.health.device.capture.idle =
        *[other] निष्क्रिय: { $seconds } सेकंड
     }
 
-journal.window.health.device.capture.offline.adding = { $device } आपके जर्नल में डेटा जोड़ रहा है। अभी इसकी लाइव जानकारी नहीं मिल रही।
-
-journal.window.health.device.capture.offline.last.added = { $device } ने { $age } आपके जर्नल में डेटा जोड़ा। अभी इसकी लाइव जानकारी नहीं मिल रही।
-
 journal.window.health.device.delivery.last.known = आखिरी ज्ञात स्थिति: { $status }
 
 journal.window.health.device.delivery.unavailable = भेजे गए डेटा की स्थिति जाँची नहीं जा सकी।
@@ -337,8 +333,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: { $day }
 
 journal.window.health.disclosure.label.inspection.details = निरीक्षण का विवरण
 
-journal.window.health.disclosure.label.review.items.on.hold = रोके गए आइटम की समीक्षा करें
-
 journal.window.health.errors.advice.import = इंपोर्ट नहीं हो सका। मूल फ़ाइल जाँचें और फिर कोशिश करें, या { $log_link_start }फ़ाइल इंपोर्टर के लॉग देखें{ $log_link_end }।
 
 journal.window.health.errors.advice.import.stage = { $stage } पर इंपोर्ट नहीं हो सका। मूल फ़ाइल जाँचें और फिर कोशिश करें, या { $log_link_start }फ़ाइल इंपोर्टर के लॉग देखें{ $log_link_end }।
@@ -408,8 +402,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = आपके डिवाइसों से डेटा पहुँचने की स्थिति अभी उपलब्ध नहीं है।
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = जर्नल की लाइव सेवाएँ और प्रोसेसिंग चल रही हैं।
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = जर्नल की सेवाओं से संपर्क नहीं हो सका। जाँचें कि आपका जर्नल चल रहा है।
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = कतार में मौजूद काम की स्थिति अभी उपलब्ध नहीं है।
@@ -458,10 +450,6 @@ journal.window.health.history.cost.consent = { $recordings } पुराने 
 
 
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
-
-journal.window.health.history.summary.current = { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
-
-journal.window.health.history.summary.stale = आखिरी जाँच: { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
 
 journal.window.health.importer.open.import = इंपोर्ट खोलें
 
@@ -5066,10 +5054,6 @@ journal.window.transcripts.social.trash.note = Bluesky या आपके ख�
 journal.window.health.work.hold.summary.all = { $quantity ->
     [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है।
    *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं।
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है · { $retryable } की फिर कोशिश हो सकती है।
-   *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं · { $retryable } की फिर कोशिश हो सकती है।
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $total } दिन में से { $checked } की जाँच हुई ({ $range })। { $unreadable_quantity ->

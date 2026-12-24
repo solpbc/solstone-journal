@@ -3,7 +3,7 @@
 
 // What became of a change.
 //
-//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, late })
+//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, late })
 //
 // A change is sent once. Its reply can be lost after the journal has saved
 // it, and the journal can save it and then answer with an error, so a failed
@@ -29,6 +29,9 @@
 // is not. Every other change has a `kind`, a fixed word such as 'add'. A value
 // may have one too, and then it names that one setting and no other.
 //
+// `unasked` is for a change the page starts by itself. Where the owner would be
+// asked, it is `not_sent` instead, and no notice tells of it.
+//
 // The kind and the view's name are all that a reload or a lock leaves of a
 // change still open. Afterwards the first press of each change of that kind
 // asks: once for each setting, and for a setting with its own kind just once.
@@ -40,7 +43,8 @@
 // is answered. A `send` that reads by itself can't be stopped like that. Where
 // the read settles the question, `first` calls the function it is given with
 // the result, and nothing goes. If it throws, the change is `not_sent`, or
-// `denied`.
+// `denied`. It is given `{ asked }` too: true when the owner has just said to go on
+// although an earlier change is in doubt. A read can then show the earlier one.
 //
 // `check` reads the saved state and answers true when it shows this change.
 // Better, it answers with what it read and `shown` is asked about that, so a
@@ -85,6 +89,12 @@
   // The views and kinds of change that a reload left with one nobody can speak
   // for. Never what the change was.
   const OPEN_KEY = 'solstone.openWrites';
+  // As a number, so that what is stored, also during a lock, names neither.
+  const markOf = (view, kind) => {
+    let mark = 5381;
+    for (const letter of `${view} ${kind}`) mark = ((mark * 33) ^ letter.charCodeAt(0)) >>> 0;
+    return mark.toString(36);
+  };
 
   // The views with a question open, by their context.
   const pages = new Map();
@@ -115,7 +125,7 @@
   // Changes from before a lock that may still land, or that the owner was told
   // may have been made, without what they were.
   const sealed = new Set();
-  // From a lock until the unlock. Nothing is stored, told or sent meanwhile.
+  // From a lock until the unlock. Nothing is told or sent meanwhile.
   let locked = false;
   // Those of `sealed` whose reply came, or was lost, behind the lock.
   const behind = new Set();
@@ -124,7 +134,6 @@
   const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
 
   function store() {
-    if (locked) return;
     const open = new Set([...carried, ...marksOf(sealed), ...marksOf(unsettled.values())]);
     try {
       if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(Array.from(open)));
@@ -178,14 +187,13 @@
 
   // What became of a change from before a lock that no control waits for.
   function report(sent) {
-    const view = sent.mark.split(' ')[0].replace('page:', '');
     let state = '';
     if (sent.answered === 'refused' || sent.answered === 'not_sent') state = 'not_sent';
     else if (sent.answered === 'unknown' && !sent.doubted) {
       state = 'unconfirmed';
       sent.doubted = true;
     }
-    notice(unsettledText(state), `/app/${view}/`);
+    if (!sent.unasked) notice(unsettledText(state), `/app/${sent.view}/`);
   }
 
   // Lets go of a change from before a lock once it can't land any more, unless
@@ -217,7 +225,7 @@
       pages.delete(ctx);
       // A lost change outlives the view, and must not keep it.
       unsettled.forEach((sent) => { if (sent.page === page) sent.page = sent.late = null; });
-      unsent.forEach((act) => notice(unsettledText('not_sent'), act.where));
+      unsent.forEach((act) => { if (!act.unasked) notice(unsettledText('not_sent'), act.where); });
     });
     return page;
   }
@@ -236,7 +244,7 @@
   }
 
   function settle(ctx, {
-    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, late = null,
+    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, unasked = false, late = null,
     answerMs = ANSWER_MS, limitMs = LIMIT_MS
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
@@ -249,7 +257,7 @@
     if (before && before.intent === intent) return before.result;
 
     const key = keyOf(ctx, subject);
-    const mark = `${ctx.view} ${kind || 'value'}`;
+    const mark = markOf(ctx.view, kind || 'value');
     const voucher = repeatable ? key : `${key}\u0000${intent}`;
     let finish;
     let open = true;
@@ -259,10 +267,13 @@
     let change = null; // this change, or the same one sent by an earlier press
     let doubted = null; // the same change, sent earlier, that this press asks about
     let asked = null; // the change whose reply this act is waiting for
+    let insisted = false; // the owner said to go on although an earlier change is in doubt
+    let vouch = null; // lets go of that doubt, once this change goes
     const ended = window.SolStore.createAbort();
     const timers = new Set();
     const act = {
       intent,
+      unasked,
       where: window.location.pathname,
       held: false, // it hasn't been sent, and nobody has been asked about it
       result: new Promise((resolve) => { finish = resolve; })
@@ -363,9 +374,13 @@
 
     // Sends the change, once. What it leaves in `unsettled` outlives this act
     // and its view.
+    const say = (title) => { if (!unasked) notice(title, act.where); };
+
     function dispatch(loose, known) {
+      vouch?.();
       const sent = {
-        mark, intent, shown, repeatable, loose, page, late,
+        view: ctx.view === 'page' ? String(act.where).split('/')[2] || 'home' : ctx.view,
+        mark, intent, shown, repeatable, unasked, loose, page, late,
         lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
       };
       unsettled.set(key, sent);
@@ -391,7 +406,7 @@
         if (answer.state === 'unknown') {
           sent.lostAt = Date.now();
           if (untold && !sent.doubted && unsettled.get(key) === sent) {
-            notice(unsettledText('unconfirmed'), act.where);
+            say(unsettledText('unconfirmed'));
           }
         } else if (unsettled.get(key) === sent) {
           const tell = untold && sent.doubted ? sent.late : null;
@@ -404,8 +419,8 @@
           store();
           if (tell) tell(answer);
           else if (untold) {
-            notice(answer.state === 'refused' ? answer.error?.serverMessage
-              : answer.state === 'not_sent' ? unsettledText('not_sent') : '', act.where);
+            say(answer.state === 'refused' ? answer.error?.serverMessage
+              : answer.state === 'not_sent' ? unsettledText('not_sent') : '');
           }
         }
         return answer;
@@ -413,11 +428,18 @@
       return sent;
     }
 
+    // Until the change goes, a lost link or a wait that takes too long ends it.
+    // Whoever waits clears `act.unsent` afterwards, and with it the time limit.
+    function waitUnsent() {
+      const unsent = () => act.end({ state: 'not_sent' });
+      act.unsent = unsent;
+      if (window.appEvents.linkLost()) unsent();
+      later(() => { if (act.unsent === unsent) unsent(); }, answerMs);
+    }
+
     // True once the older change has been answered.
     async function turn(older) {
-      act.unsent = () => act.end({ state: 'not_sent' });
-      if (window.appEvents.linkLost()) act.unsent();
-      later(act.unsent, answerMs);
+      waitUnsent();
       const answer = await wait(older);
       older.asking.delete(act);
       if (answer.state === 'denied') act.end(answer);
@@ -485,20 +507,26 @@
       }
       if (same && repeatable) return true;
       if (last && last.lostAt === null && !last.loose) return true;
+      if (unasked) {
+        act.end({ state: 'not_sent' });
+        return false;
+      }
       act.held = false;
       if (!(await acknowledged())) {
         held(last);
         return false;
       }
+      insisted = true;
       // It may have landed while the question was open.
       if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
       // The owner has answered for it.
       if (!open) return false;
-      unsettled.delete(key);
-      if (!last && repeatable && kind) {
-        carried.delete(mark);
-        sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
-      } else if (!last) vouched.add(voucher);
+      vouch = () => {
+        if (!last && repeatable && kind) {
+          carried.delete(mark);
+          sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
+        } else if (!last) vouched.add(voucher);
+      };
       return true;
     }
 
@@ -507,12 +535,10 @@
     // What `first` answers with. The act may have ended by then.
     async function readFirst() {
       act.held = true;
-      act.unsent = () => act.end({ state: 'not_sent' });
-      if (window.appEvents.linkLost()) act.unsent();
-      later(act.unsent, answerMs);
+      waitUnsent();
       if (!open) return undefined;
       try {
-        return await first((result) => act.end(result));
+        return await first((result) => act.end(result), { asked: insisted });
       } catch (error) {
         act.end({ state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error });
         return undefined;
@@ -545,7 +571,13 @@
           act.end({ state: 'not_sent' });
           return;
         }
-        change = dispatch(Boolean(now && last.intent === intent && (last.lostAt !== null || last.loose)), known);
+        // A lock can be found out only by asking. It ends this one here, before the
+        // earlier change is let go of for it.
+        if (window.solDashboardLock?.pinNeeded) {
+          act.end({ state: 'not_sent' });
+          return;
+        }
+        change = dispatch(Boolean(now && !insisted && last.intent === intent && (last.lostAt !== null || last.loose)), known);
       }
       act.held = false;
       limit(onScreenMs() + limitMs);
@@ -580,8 +612,9 @@
   let whole = null;
   function wholePage() {
     whole ||= {
-      // Of the page a change is made on, which isn't always the first one.
-      get view() { return `page:${String(window.location.pathname).split('/')[2] || ''}`; },
+      // One name for the whole document: a change can go, or be asked about, once
+      // the owner has moved on, and still has to find the one before it.
+      view: 'page',
       disposed: false,
       setTimeout: (fn, ms) => window.setTimeout(fn, ms),
       clearTimeout: (id) => window.clearTimeout(id),
@@ -623,7 +656,8 @@
 
     // The page is covered, and may be uncovered by the same owner. Nothing open
     // may draw any more and nothing keeps what the changes were, here or in
-    // storage. In this document it still knows where one is open.
+    // storage. It still knows where one is open and of what kind, also after a
+    // reload.
     lock() {
       locked = true;
       pages.forEach(close);
@@ -633,7 +667,7 @@
       });
       unsettled.clear();
       vouched.clear();
-      forget();
+      store();
     },
 
     // Access has ended, and the page is on its way out.

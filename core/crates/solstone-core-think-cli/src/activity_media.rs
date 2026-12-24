@@ -365,57 +365,70 @@ mod tests {
         .unwrap();
         fs::create_dir_all(root.join("chronicle").join(day)).unwrap();
         if with_cluster_photo {
-            let dir = root.join("chronicle").join(day).join("photos/090500_1");
-            fs::create_dir_all(&dir).unwrap();
-            let bytes = b"cluster-photo-bytes";
-            fs::write(dir.join("original.jpg"), bytes).unwrap();
-            fs::write(dir.join("image_transcript.md"), "# photo\n").unwrap();
-            fs::write(
-                dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
-                serde_json::to_vec(&json!({ "status": "kept" })).unwrap(),
-            )
-            .unwrap();
-            let sha = format!("{:x}", Sha256::digest(bytes));
-            let obs = PhotoObservation {
-                schema: PHOTO_OBSERVATION_SCHEMA,
-                observation_revision: 1,
-                source: PhotoObservationSource {
-                    day: day.to_owned(),
-                    stream: "photos".to_owned(),
-                    segment: "090500_1".to_owned(),
-                    artifact_selector: "original.jpg".to_owned(),
-                    source_sha256: Some(sha),
-                    asset_id: None,
-                    import_id: None,
-                    original_filename: Some("IMG_1.jpg".to_owned()),
-                    retained_original_selector: None,
-                    retained_original_sha256: None,
-                },
-                width: Some(100),
-                height: Some(100),
-                format: Some("jpeg".to_owned()),
-                time: PhotoObservationTime {
-                    captured_at: Some("2026-04-14T09:05:00Z".to_owned()),
-                    placed_at: "2026-04-14T09:05:00".to_owned(),
-                    utc_offset_seconds: Some(0),
-                    tz: None,
-                    precision: PhotoTimePrecision::Second,
-                    provenance: PhotoTimeProvenance::LibraryMetadata,
-                    time_source: "capture".to_owned(),
-                },
-                state: PhotoObservationState::Ready,
-                state_reason: None,
-                retry_count: 0,
-                owner_caption: None,
-                description: Some(AttributedText::model("Whiteboard architecture notes")),
-                visible_text: None,
-                belonging_class: Some(BelongingClass::ReferenceToRemember),
-                faces: Vec::new(),
-                faces_checked: true,
-                updated_at: "2026-04-14T09:05:05Z".to_owned(),
-            };
-            write_photo_observation(&dir, &obs).unwrap();
+            write_kept_photo(
+                root,
+                day,
+                "090500_1",
+                b"cluster-photo-bytes",
+                "2026-04-14T09:05:00",
+            );
         }
+    }
+
+    /// A kept photo with a description, taken at `at` UTC.
+    fn write_kept_photo(root: &Path, day: &str, segment: &str, bytes: &[u8], at: &str) {
+        let dir = root
+            .join("chronicle")
+            .join(day)
+            .join("photos")
+            .join(segment);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("original.jpg"), bytes).unwrap();
+        fs::write(dir.join("image_transcript.md"), "# photo\n").unwrap();
+        fs::write(
+            dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&json!({ "status": "kept" })).unwrap(),
+        )
+        .unwrap();
+        let obs = PhotoObservation {
+            schema: PHOTO_OBSERVATION_SCHEMA,
+            observation_revision: 1,
+            source: PhotoObservationSource {
+                day: day.to_owned(),
+                stream: "photos".to_owned(),
+                segment: segment.to_owned(),
+                artifact_selector: "original.jpg".to_owned(),
+                source_sha256: Some(format!("{:x}", Sha256::digest(bytes))),
+                asset_id: None,
+                import_id: None,
+                original_filename: Some("IMG_1.jpg".to_owned()),
+                retained_original_selector: None,
+                retained_original_sha256: None,
+            },
+            width: Some(100),
+            height: Some(100),
+            format: Some("jpeg".to_owned()),
+            time: PhotoObservationTime {
+                captured_at: Some(format!("{at}Z")),
+                placed_at: at.to_owned(),
+                utc_offset_seconds: Some(0),
+                tz: None,
+                precision: PhotoTimePrecision::Second,
+                provenance: PhotoTimeProvenance::LibraryMetadata,
+                time_source: "capture".to_owned(),
+            },
+            state: PhotoObservationState::Ready,
+            state_reason: None,
+            retry_count: 0,
+            owner_caption: None,
+            description: Some(AttributedText::model("Whiteboard architecture notes")),
+            visible_text: None,
+            belonging_class: Some(BelongingClass::ReferenceToRemember),
+            faces: Vec::new(),
+            faces_checked: true,
+            updated_at: format!("{at}Z"),
+        };
+        write_photo_observation(&dir, &obs).unwrap();
     }
 
     fn shipped_payload_roots() -> (std::path::PathBuf, std::path::PathBuf) {
@@ -921,6 +934,326 @@ mod tests {
             let outcome = super::run(&context, &mut log, false, None).unwrap();
             assert_eq!(dispatches.load(Ordering::SeqCst), 0);
             assert_eq!(outcome.success, 0);
+        }
+    }
+
+    /// A day whose neighbour can't be read is not a day with fewer pictures.
+    #[cfg(unix)]
+    mod unreadable_folder {
+        use std::collections::{BTreeMap, BTreeSet};
+        use std::os::unix::fs::PermissionsExt;
+        use std::path::PathBuf;
+
+        use solstone_core_facets::{
+            ActivityCoord, ActivityMediaLink, ActivityMediaOrigin, ActivityMediaRelation,
+            apply_activity_media_cluster_checked, get_activity_record, read_activity_media_links,
+            remove_activity_media_link, restore_activity_media_link,
+        };
+        use solstone_core_segment::visual_still::{
+            VisualStillKey, VisualStillKind, VisualStillRef,
+        };
+        use solstone_core_talent_runtime::activity_media::{
+            D2_ENABLED, DEFAULT_WINDOW_MIN, POLICY_VERSION, plan_day_media,
+        };
+
+        use super::*;
+
+        const DAY: &str = "20260414";
+        const NEXT: &str = "20260415";
+        const NOW_MS: i64 = 1_796_800_000_000;
+
+        /// Unreadable until dropped.
+        struct Locked(PathBuf);
+        impl Locked {
+            fn new(path: PathBuf) -> Self {
+                fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+                assert!(fs::read_dir(&path).is_err(), "run without root");
+                Self(path)
+            }
+        }
+        impl Drop for Locked {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+            }
+        }
+
+        type DuringRun = dyn Fn() -> UseEndState + Send + Sync;
+        /// Ends every use with what `0` returns, called while the run waits.
+        struct Cortex(Box<DuringRun>);
+        impl CortexBoundary for Cortex {
+            fn dispatch(
+                &self,
+                _: &tokio::runtime::Runtime,
+                _: &CortexRequest,
+            ) -> Result<String, DispatchFailure> {
+                panic!("expected dispatch_prepared")
+            }
+            fn dispatch_prepared(
+                &self,
+                _: &tokio::runtime::Runtime,
+                _: &CortexRequest,
+                _: Option<&str>,
+                prepare: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+            ) -> Result<String, DispatchFailure> {
+                let id = "use-media-unreadable";
+                prepare(id).map_err(|_| DispatchFailure::Unavailable)?;
+                Ok(id.to_owned())
+            }
+            fn wait(
+                &self,
+                _: &tokio::runtime::Runtime,
+                ids: &[String],
+                _: Option<std::time::Duration>,
+            ) -> Result<WaitForUsesReport, String> {
+                let end_state = (self.0)();
+                let completed = ids.iter().map(|id| {
+                    let completion = UseCompletion {
+                        end_state,
+                        finish_fields: Default::default(),
+                    };
+                    (id.clone(), completion)
+                });
+                Ok(WaitForUsesReport {
+                    completed: completed.collect(),
+                    timed_out: Vec::new(),
+                })
+            }
+        }
+
+        fn run(
+            root: &Path,
+            during: impl Fn() -> UseEndState + Send + Sync + 'static,
+        ) -> Result<crate::dispatch::ModeResult, String> {
+            let (talent_root, apps_root) = shipped_payload_roots();
+            let context = ThinkContext::new_with_roots(
+                root,
+                DAY.to_owned(),
+                root.join("chronicle").join(DAY),
+                NOW_MS,
+                Arc::new(|| NOW_MS),
+                talent_root,
+                apps_root,
+            )
+            .unwrap()
+            .with_boundary(Arc::new(Cortex(Box::new(during))));
+            super::super::run(
+                &context,
+                &mut RunLogWriter::open(root, DAY, "media"),
+                false,
+                None,
+            )
+        }
+
+        fn key(day: &str, segment: &str) -> VisualStillKey {
+            VisualStillKey {
+                day: day.to_owned(),
+                stream: "photos".to_owned(),
+                segment: segment.to_owned(),
+                artifact_selector: "original.jpg".to_owned(),
+            }
+        }
+
+        fn activity() -> ActivityCoord {
+            ActivityCoord {
+                facet: "work".to_owned(),
+                day: DAY.to_owned(),
+                id: "w1".to_owned(),
+            }
+        }
+
+        /// Which pictures the activity has, and whether the owner put each there.
+        fn links(root: &Path) -> BTreeMap<VisualStillKey, ActivityMediaOrigin> {
+            let row = get_activity_record(root, "work", DAY, "w1")
+                .unwrap()
+                .unwrap();
+            (read_activity_media_links(&row).iter())
+                .map(|link| (link.r#ref.key(), link.origin))
+                .collect()
+        }
+
+        fn activity_file(root: &Path) -> Vec<u8> {
+            fs::read(root.join(format!("facets/work/activities/{DAY}.jsonl"))).unwrap()
+        }
+
+        fn state_file(root: &Path) -> Vec<u8> {
+            fs::read(provenance_path(root, DAY).unwrap()).unwrap()
+        }
+
+        const MIDNIGHT: &str = "000500_1";
+        const PINNED: &str = "120000_1";
+        const REMOVED: &str = "110000_1";
+        const MEMBER: &str = "235000_300";
+
+        /// One activity late on `DAY`, settled, with an automatic link to a picture
+        /// just past midnight. The owner put one picture back and took one off.
+        fn settled() -> tempfile::TempDir {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            seed_media_journal(root, DAY, false);
+            let rows = String::from_utf8(activity_file(root)).unwrap();
+            let mut row: serde_json::Value = serde_json::from_str(rows.trim()).unwrap();
+            row["stream"] = json!("photos");
+            row["segments"] = json!(["234000_600", MEMBER]);
+            fs::write(
+                root.join(format!("facets/work/activities/{DAY}.jsonl")),
+                format!("{row}\n"),
+            )
+            .unwrap();
+            write_kept_photo(root, NEXT, MIDNIGHT, b"midnight", "2026-04-15T00:05:00");
+            write_kept_photo(root, DAY, PINNED, b"pinned", "2026-04-14T12:00:00");
+            write_kept_photo(root, DAY, REMOVED, b"removed", "2026-04-14T11:00:00");
+            for (day, segment) in [(NEXT, MIDNIGHT), (DAY, PINNED), (DAY, REMOVED)] {
+                link(root, day, segment);
+            }
+            for segment in [PINNED, REMOVED] {
+                remove_activity_media_link(
+                    root,
+                    &activity(),
+                    &key(DAY, segment),
+                    "2026-04-15T08:00:00Z",
+                )
+                .unwrap();
+            }
+            restore_activity_media_link(
+                root,
+                &activity(),
+                &key(DAY, PINNED),
+                "2026-04-15T08:01:00Z",
+            )
+            .unwrap();
+            assert_eq!(run(root, || UseEndState::Finish).unwrap().failed, 0);
+            assert!(read_provenance(root, DAY).unwrap().settled);
+            assert_eq!(links(root), kept());
+            tmp
+        }
+
+        fn kept() -> BTreeMap<VisualStillKey, ActivityMediaOrigin> {
+            BTreeMap::from([
+                (key(NEXT, MIDNIGHT), ActivityMediaOrigin::AutoTalent),
+                (key(DAY, PINNED), ActivityMediaOrigin::Owner),
+            ])
+        }
+
+        /// Link a picture as the matching talent does.
+        fn link(root: &Path, day: &str, segment: &str) {
+            let link = ActivityMediaLink {
+                r#ref: VisualStillRef {
+                    day: day.to_owned(),
+                    stream: "photos".to_owned(),
+                    segment: segment.to_owned(),
+                    kind: VisualStillKind::Photo,
+                    artifact_selector: "original.jpg".to_owned(),
+                    source_sha256: None,
+                    observation_revision: 1,
+                },
+                relation: ActivityMediaRelation::SceneOfActivity,
+                origin: ActivityMediaOrigin::AutoTalent,
+                evidence: vec!["still.description".to_owned()],
+                rank: 1,
+                policy_version: POLICY_VERSION.to_owned(),
+                packet_fingerprint: "earlier".to_owned(),
+                partial_input: false,
+                linked_at: "2026-04-15T07:00:00Z".to_owned(),
+            };
+            let report = apply_activity_media_cluster_checked(
+                root,
+                DAY,
+                &BTreeSet::from(["work".to_owned()]),
+                &BTreeSet::new(),
+                &BTreeSet::new(),
+                false,
+                &BTreeMap::from([(("work".to_owned(), "w1".to_owned()), vec![link])]),
+            )
+            .unwrap();
+            assert_eq!(report.links_added, 1);
+        }
+
+        #[test]
+        fn an_unreadable_folder_changes_nothing_and_the_retry_links_what_is_there() {
+            for shut in [
+                PathBuf::from(NEXT),
+                Path::new(NEXT).join("photos"),
+                Path::new(NEXT).join("photos").join(MIDNIGHT),
+            ] {
+                let tmp = settled();
+                let root = tmp.path();
+                write_kept_photo(root, DAY, MEMBER, b"member", "2026-04-14T23:50:00");
+                mark_day_media_pending(root, DAY, NOW_MS - 1, true, "new_photo").unwrap();
+                let before = (activity_file(root), state_file(root));
+
+                let lock = Locked::new(root.join("chronicle").join(&shut));
+                let failed = run(root, || panic!("nothing is sent from part of a day"));
+                drop(lock);
+                assert!(failed.is_err(), "{shut:?}: {failed:?}");
+                assert!(
+                    before == (activity_file(root), state_file(root)),
+                    "{shut:?}"
+                );
+                let waiting = read_pending_media_day(root, DAY).expect("the day still waits");
+                assert_eq!(waiting.attempts, 1);
+                assert!(waiting.live_arrival && waiting.next_retry_ms > Some(NOW_MS));
+
+                assert_eq!(run(root, || UseEndState::Finish).unwrap().failed, 0);
+                let mut linked = kept();
+                linked.insert(key(DAY, MEMBER), ActivityMediaOrigin::AutoRule);
+                assert_eq!(links(root), linked, "{shut:?}");
+                assert!(read_provenance(root, DAY).unwrap().settled);
+                assert!(read_pending_media_day(root, DAY).is_none());
+
+                // Pictures that are really gone: the automatic link goes, the owner's stays.
+                fs::remove_dir_all(root.join("chronicle").join(NEXT)).unwrap();
+                fs::remove_dir_all(root.join("chronicle").join(DAY).join("photos").join(PINNED))
+                    .unwrap();
+                run(root, || UseEndState::Finish).unwrap();
+                linked.remove(&key(NEXT, MIDNIGHT));
+                assert_eq!(links(root), linked, "{shut:?}");
+            }
+        }
+
+        #[test]
+        fn a_folder_that_shuts_during_the_run_stops_the_cleanup_and_keeps_the_day_waiting() {
+            let tmp = settled();
+            let root = tmp.path().to_path_buf();
+            write_kept_photo(&root, DAY, MEMBER, b"member", "2026-04-14T23:50:00");
+            // One picture went, so a clean run would take its link off.
+            write_kept_photo(&root, DAY, "233000_1", b"gone", "2026-04-14T23:30:00");
+            link(&root, DAY, "233000_1");
+            fs::remove_dir_all(root.join(format!("chronicle/{DAY}/photos/233000_1"))).unwrap();
+            mark_day_media_pending(&root, DAY, NOW_MS - 1, true, "new_photo").unwrap();
+
+            let journal = root.clone();
+            let outcome = run(&root, move || {
+                let _lock = Locked::new(journal.join("chronicle").join(NEXT));
+                // What the matching talent does first with each group of pictures.
+                let again = plan_day_media(
+                    &journal,
+                    DAY,
+                    DEFAULT_WINDOW_MIN,
+                    None,
+                    None,
+                    D2_ENABLED,
+                    "2026-04-15T09:00:00Z",
+                );
+                match again {
+                    Ok(_) => UseEndState::Finish,
+                    Err(_) => UseEndState::Error,
+                }
+            })
+            .unwrap();
+            assert_eq!(outcome.failed, 1);
+            // The rule link came from a complete plan, so it stays. Nothing is taken off.
+            let mut linked = kept();
+            linked.insert(key(DAY, MEMBER), ActivityMediaOrigin::AutoRule);
+            linked.insert(key(DAY, "233000_1"), ActivityMediaOrigin::AutoTalent);
+            assert_eq!(links(&root), linked);
+            assert!(!read_provenance(&root, DAY).unwrap().settled);
+            assert_eq!(read_pending_media_day(&root, DAY).unwrap().attempts, 1);
+
+            assert_eq!(run(&root, || UseEndState::Finish).unwrap().failed, 0);
+            linked.remove(&key(DAY, "233000_1"));
+            assert_eq!(links(&root), linked);
+            assert!(read_provenance(&root, DAY).unwrap().settled);
+            assert!(read_pending_media_day(&root, DAY).is_none());
         }
     }
 }

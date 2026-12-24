@@ -6,11 +6,12 @@
 
 use super::*;
 use solstone_core_journal_io::activity_obligations::observe_obligations;
+use solstone_core_journal_io::saved_place::saved_before_a_restart;
 use solstone_core_retention::RemovalReason;
 use solstone_core_retention::door::remove_segments;
 use solstone_core_retention::mark_mutation::PlannedMarkMutation;
 use solstone_core_retention::restore_intent::{
-    AbandonedRestoreHold, AbandonedRestoreRelease, recover_abandoned_restores,
+    AbandonedRestoreHold, AbandonedRestoreRelease, MarkRetirement, recover_abandoned_restores,
 };
 use solstone_core_retention::{MarkId, MarkState, Proposal, Target};
 
@@ -32,6 +33,34 @@ pub(super) fn stop_before_the_offer_changes(f: &Fixture) -> Mark {
         .replacement()
         .unwrap()
         .clone()
+}
+
+/// The computer restarted, and gave the journal's disk another device number.
+/// Everything saved before then has the old one. Returns the offer as it should
+/// end up.
+pub(super) fn restart(f: &Fixture) -> Mark {
+    let before = |saved: &str| saved_before_a_restart(&f.root, saved);
+    fs::write(f.ledger(), before(&fs::read_to_string(f.ledger()).unwrap())).unwrap();
+
+    let mut mark = f.mark.clone().unwrap();
+    let mut proof = mark.offload.take().unwrap().proof;
+    proof.journal_id = before(&proof.journal_id);
+    mark.offload = Some(OffloadOffer::new(proof).unwrap());
+    let mut register = review_context::load_at_root(&f.root).unwrap();
+    register.marks.insert(mark.id.clone(), mark.clone());
+    save(f, &register);
+
+    let plan = PlannedMarkMutation::remainder(&mark, &["b.flac".to_owned()]).unwrap();
+    let remainder = plan.replacement().unwrap().clone();
+    let path = intent_path(f);
+    let mut intent: serde_json::Value =
+        serde_json::from_str(&before(&fs::read_to_string(&path).unwrap())).unwrap();
+    let plan = Box::new(plan);
+    intent["retirement"] = serde_json::to_value(MarkRetirement::Exact { plan }).unwrap();
+    let intent = serde_json::to_vec(&intent).unwrap();
+    RestoreIntent::decode(Ok(&intent)).unwrap();
+    fs::write(path, intent).unwrap();
+    remainder
 }
 
 /// The same crash one write later, before the intent is removed.
@@ -177,22 +206,27 @@ fn save(f: &Fixture, register: &Register) {
 
 #[test]
 fn owner_deletion_finishes_it_and_proceeds() {
-    let f = Fixture::new(true);
-    let remainder = stop_before_the_offer_changes(&f);
-    assert!(!every_offer_can_be_approved(&f));
-    let ledger = fs::read(f.ledger()).unwrap();
+    for restarted in [false, cfg!(unix)] {
+        let f = Fixture::new(true);
+        let mut remainder = stop_before_the_offer_changes(&f);
+        if restarted {
+            remainder = restart(&f);
+        }
+        assert!(!every_offer_can_be_approved(&f));
+        let ledger = fs::read(f.ledger()).unwrap();
 
-    assert!(delete_another_recording(&f));
+        assert!(delete_another_recording(&f), "restarted: {restarted}");
 
-    nothing_left_over(&f);
-    assert_eq!(offers(&f), [remainder]);
-    assert!(every_offer_can_be_approved(&f));
-    assert_eq!(
-        fs::read(f.ledger()).unwrap(),
-        ledger,
-        "nothing is recorded twice"
-    );
-    assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
+        nothing_left_over(&f);
+        assert_eq!(offers(&f), [remainder]);
+        assert!(every_offer_can_be_approved(&f));
+        assert_eq!(
+            fs::read(f.ledger()).unwrap(),
+            ledger,
+            "nothing is recorded twice"
+        );
+        assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
+    }
 }
 
 #[test]

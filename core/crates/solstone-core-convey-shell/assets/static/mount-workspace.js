@@ -428,7 +428,7 @@
         discard: () => {}
       }));
     const { response } = request;
-    if (window.isLoopbackRefusal?.(response)) {
+    if (window.isLoopbackRefusal?.(response) && !window.isGatewayFailure(response)) {
       window.recoverFromLoopbackRefusal?.();
     }
     if (response.redirected) {

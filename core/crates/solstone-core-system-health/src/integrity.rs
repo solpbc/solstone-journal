@@ -22,8 +22,8 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{RetiredEntities, read_retired_entities};
 use solstone_core_facets::{
-    RetiredFacets, facet_declaration_entry, list_facet_directories, observe_facet_declaration,
-    read_retired_facets,
+    RetiredFacets, facet_declaration_entry, list_activity_day_stems, list_facet_directories,
+    load_activity_records_readable, observe_facet_declaration, read_retired_facets,
 };
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
@@ -197,6 +197,9 @@ pub struct IntegrityFinding {
     pub file_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newest_day: Option<String>,
+    /// How many activities one of [`LEFTOVER_FACET_FOLDERS`] holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activity_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heal_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -214,6 +217,10 @@ pub struct IntegrityFinding {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
 }
+
+/// Folders the journal made under `facets/` when it couldn't file an activity
+/// under a facet. Any other name, however close, may be one the owner gave.
+const LEFTOVER_FACET_FOLDERS: [&str; 2] = ["__", "__RUNTIME_FACETS__"];
 
 impl IntegrityFinding {
     fn base(tier: u8, kind: &str) -> Self {
@@ -237,6 +244,7 @@ impl IntegrityFinding {
             facet: None,
             file_count: None,
             newest_day: None,
+            activity_count: None,
             heal_count: None,
             logs: None,
             free_bytes: None,
@@ -943,6 +951,20 @@ fn facet_folder_holds(folder: &Path) -> (Option<usize>, Option<String>) {
     (files, newest)
 }
 
+/// Every activity in a facet folder, the ones the owner hid too. `None` when a
+/// day can't be read.
+fn facet_folder_activities(journal: &Path, facet: &str) -> Option<usize> {
+    list_activity_day_stems(journal, facet)
+        .ok()?
+        .iter()
+        .map(|day| {
+            load_activity_records_readable(journal, facet, day, true)
+                .ok()
+                .map(|records| records.len())
+        })
+        .sum()
+}
+
 fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
     let Ok(dirs) = list_facet_directories(journal) else {
         return;
@@ -964,6 +986,9 @@ fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
                 let (files, newest_day) = facet_folder_holds(&journal.join("facets").join(&name));
                 finding.file_count = files;
                 finding.newest_day = newest_day;
+                if LEFTOVER_FACET_FOLDERS.contains(&name.as_str()) {
+                    finding.activity_count = facet_folder_activities(journal, &name);
+                }
                 finding.path = Some(format!("facets/{name}"));
                 finding.facet = Some(name);
                 findings.push(finding);
@@ -1724,6 +1749,50 @@ mod tests {
             r#"{"setup":{"completed_at":1700000000000},"identity":{"timezone":"UTC"}}"#,
         )
         .unwrap();
+    }
+
+    #[test]
+    fn only_the_two_leftover_folders_are_counted_by_activity() {
+        let dir = tempfile::tempdir().unwrap();
+        let day = |facet: &str, day: &str, rows: &[&str]| {
+            let folder = dir.path().join("facets").join(facet).join("activities");
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(folder.join(format!("{day}.jsonl")), rows.join("\n")).unwrap();
+        };
+        let one = r#"{"id": "reading_090000_300", "activity": "reading"}"#;
+        let two = r#"{"id": "coding_100000_300", "activity": "coding"}"#;
+        let hidden = r#"{"id": "meeting_110000_300", "activity": "meeting", "hidden": true}"#;
+        day("__", "20261118", &[one, two, "{\"half"]);
+        day("__", "20261119", &[hidden]);
+        fs::write(dir.path().join("facets/__/notes.md"), b"a").unwrap();
+        fs::create_dir_all(dir.path().join("facets/__RUNTIME_FACETS__")).unwrap();
+        // Names an owner could have given, however close.
+        let owned = [
+            "_",
+            "___",
+            "__work__",
+            "__RUNTIME_FACET__",
+            "RUNTIME_FACETS",
+        ];
+        for name in owned {
+            day(name, "20261118", &[one]);
+        }
+
+        let receipt = full_scan(dir.path());
+        let count = |name: &str| {
+            let finding = receipt
+                .findings
+                .iter()
+                .find(|f| f.kind == "undeclared_facet" && f.facet.as_deref() == Some(name));
+            finding
+                .unwrap_or_else(|| panic!("{name} is listed"))
+                .activity_count
+        };
+        assert_eq!(count("__"), Some(3));
+        assert_eq!(count("__RUNTIME_FACETS__"), Some(0));
+        for name in owned {
+            assert_eq!(count(name), None, "{name}");
+        }
     }
 
     /// A count that missed a folder would understate what moving the facet to

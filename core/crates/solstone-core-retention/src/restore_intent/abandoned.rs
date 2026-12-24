@@ -333,9 +333,6 @@ mod local {
             return Err(Hold::Unreadable);
         }
         let root = activity.journal_root();
-        if intent.destination.root != root.identity().observation_id() {
-            return Err(Hold::DestinationChanged);
-        }
         let segment = intent.locator.relative_segment();
         let (Some(parent), Some(name)) = (segment.parent(), segment.file_name()) else {
             return Err(Hold::DestinationChanged);
@@ -346,12 +343,9 @@ mod local {
             .open_child(name)
             .map_err(|_| Hold::DestinationChanged)?
             .ok_or(Hold::DestinationChanged)?;
-        if parent.identity() != intent.destination.parent
-            || parent.identity() != intent.stage.parent
-            || live.identity() != intent.destination.segment
-        {
-            return Err(Hold::DestinationChanged);
-        }
+        let intent = intent
+            .read_back(root, parent.identity(), live.identity())
+            .ok_or(Hold::DestinationChanged)?;
         let release = match live.observe_file(selected_name(&intent)) {
             // Publication records its outcome before anything later; none, or
             // one with no effect, means no file was placed.

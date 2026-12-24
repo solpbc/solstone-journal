@@ -2010,11 +2010,10 @@
         // Another copy may be ready by now, with a question or a save of its own.
         const onAnother = () => Boolean(ui.state?.ready) && ui.state.ready.export_id !== targetId;
         const discarded = (state) => {
-          if (!onAnother()) {
-            ui.confirmDiscard = false;
-            ui.discardConflict = false;
-            ui.nativeState = null;
-          }
+          if (onAnother()) return;
+          ui.confirmDiscard = false;
+          ui.discardConflict = false;
+          ui.nativeState = null;
           // A discarded copy leaves nothing behind. One that expired, or was
           // replaced, is gone too, and the journal says which. One that another
           // requester's copy replaced looks discarded but for that copy.

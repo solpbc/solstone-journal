@@ -567,6 +567,8 @@
 
   function showPanel(name) {
     if (name !== 'display') dropShownKey();
+    // A turn-on that is refused comes back to the form from the management panel.
+    if (name !== 'destination' && name !== 'management') dropAccepted();
     for (const item of root.querySelectorAll('[data-backup-panel]')) {
       item.hidden = item.getAttribute('data-backup-panel') !== name;
     }
@@ -931,13 +933,19 @@
   }
 
   // What is typed now, and a way to say it was saved: unless it has changed
-  // since, the next draw shows the saved value.
+  // since, the next draw shows the saved value. `held` is false once the owner
+  // has typed something else, which nothing said of this press is about.
   function typedFields(fields) {
     const typed = Array.from(fields).filter(Boolean).map((field) => [field, field.value]);
-    return () => {
-      for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
+    return {
+      saved() {
+        for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
+      },
+      held: () => typed.every(([field, value]) => field.value === value || field.value === drawnFields.get(field)),
     };
   }
+
+  const limitFields = () => ['budget', 'floor'].map((name) => root.querySelector(`[data-offload-${name}-input]`));
 
   function gbFieldBytes(field) {
     const saved = savedGbFields.get(field);
@@ -1810,6 +1818,7 @@
     delete next.success;
     state = Object.assign({}, state, next);
     renderStatus();
+    if (state.enabled) dropAccepted();
     syncDestinationInUse();
   }
 
@@ -1886,6 +1895,10 @@
     if (title) window.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action: where });
   }
 
+  // The last press on each subject. One that sets something else doesn't stand
+  // for the one before it, whose end is then told in a notice that names it.
+  const lastPress = new Map();
+
   // Stands for what was sent wherever it is only told from the next one, so that
   // no key or password is kept there. The same text gives the same mark, on this
   // page only.
@@ -1907,6 +1920,8 @@
   //
   // `first` is given the status as it is right before the change goes, since the
   // owner may have had a question to answer; without that status nothing goes.
+  // `choice` tells presses that set different things apart, `name` is what the
+  // owner pressed, and `more` is for a first step that another one follows.
   // `starts` is for what runs on after its reply. `over` says of a status whether
   // an older press, found to have been made, is finished with; then this one goes.
   async function change(path, body, options) {
@@ -1923,13 +1938,16 @@
   }
 
   async function changed(path, body, {
-    subject, tell, shown, first, starts = false, over, seen = (read) => read, refused = [400, 409], ...options
+    subject, tell, shown, first, starts = false, over, seen = (read) => read, refused = [400, 409],
+    kind, choice = kind, name = '', more = false, ...options
   }) {
     let sent = body ? JSON.stringify(body) : undefined;
     const where = window.location.pathname;
     let read = null;
-    let unsent = false;
-    let closed = false;
+    let went = false;
+    const press = { choice, open: true };
+    lastPress.set(subject, press);
+    const still = window.solContinuity.visit();
     let cut = window.solContinuity.resting();
     const stopRest = window.solContinuity.onReturn(() => {}, { onRest() { cut = true; } });
     const landed = () => {
@@ -1948,6 +1966,21 @@
       return (cut || !now) && result.error?.reasonCode === 'backup_busy' && !operationActive(now?.operation)
         ? { state: 'unconfirmed' } : result;
     }
+    const tellOvertaken = (result) => window.AppServices?.notifications?.show({
+      icon: 'triangle-alert', title: offloadActionError(unsaved(result)), message: name, action: where,
+    });
+    // No answer to a press that another one took over from. Once that one waits
+    // no more, or after a lock, writes.js tells of it.
+    async function missed(result) {
+      const by = lastPress.get(subject);
+      const untold = () => still() && workspaceCurrent();
+      if (press.open || press.told || !by.open || by.choice === choice || result.state === 'denied' || !untold()) return;
+      if (result.state === 'unknown') {
+        const now = shown && await readSavedStatus().catch(() => null);
+        result = { state: now && shown(now) === true ? 'saved' : 'unconfirmed' };
+      } else if (!starts) result = await readBack(result);
+      if (result.state !== 'saved' && untold()) tellOvertaken(result);
+    }
     function ended({ state }) {
       if (shown && state === 'unconfirmed') inDoubt.set(subject, { shown, starts, landed });
       else if (state !== 'not_sent' && state !== 'dropped') inDoubt.delete(subject);
@@ -1955,21 +1988,14 @@
     }
     const settle = () => window.SolWrites.settle(page, {
       subject,
+      kind,
       intent: `${path} ${markOf(sent || '')}`,
+      ...(first ? { async first(end) {
+        const now = await readSavedStatus();
+        if (workspaceCurrent()) first(now);
+        else end({ state: 'not_sent' });
+      } } : {}),
       send: async () => {
-        if (first) {
-          unsent = true;
-          try {
-            first(await readSavedStatus());
-          } catch (error) {
-            return { instead: { state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error } };
-          }
-          // Nothing is sent from behind the lock, or once the owner was told.
-          if (closed || window.solDashboardLock?.covered === true || !workspaceCurrent()) {
-            return { instead: { state: 'not_sent' } };
-          }
-          unsent = false;
-        }
         const request = {
           method: 'POST',
           headers: sent ? { 'Content-Type': 'application/json' } : {},
@@ -1977,11 +2003,14 @@
           noAuthRedirect: true,
         };
         sent = null;
-        return page.read(path, request);
+        went = true;
+        const reply = page.read(path, request);
+        reply.catch((error) => missed({ state: window.writeOutcome(error, { refused }), error }));
+        return reply;
       },
       refused,
       async late(answer) {
-        const result = await readBack(answer.value?.instead || answer);
+        const result = await readBack(answer);
         ended(result);
         if (!workspaceCurrent()) {
           tellElsewhere(result, where);
@@ -2000,9 +2029,16 @@
     });
     let result = await settle();
     if (result.earlier && workspaceCurrent() && over?.(read)) result = await settle();
-    closed = true;
+    press.open = false;
     stopRest();
-    result = result.value?.instead || (unsent ? { state: 'not_sent' } : await readBack(result));
+    if (result.state === 'dropped' && workspaceCurrent()) {
+      // Another press took over, and may end without a status that shows this one.
+      returnOwed = true;
+      press.told = (!went || more) && lastPress.get(subject).choice !== choice;
+      if (press.told) tellOvertaken({ state: 'not_sent' });
+      throw { dropped: true };
+    }
+    result = await readBack(result);
     ended(result);
     if (!workspaceCurrent()) {
       tellElsewhere(result, where);
@@ -2269,28 +2305,20 @@
     return Array.from(root.querySelectorAll('[data-backup-panel]')).find((item) => !item.hidden);
   }
 
-  // One press of each control at a time, and one of those that change the same thing.
-  const ONE_AT_A_TIME = {
-    pause: 'paused',
-    resume: 'paused',
-    'offload-enable': 'offload',
-    'offload-save': 'offload',
-    'offload-disable': 'offload',
-    'offload-restore-day': 'restore',
-    'switch-restore-first': 'restore',
-    'teardown-restore-first': 'restore',
-  };
-  const pressing = new Set();
+  // Only the very same press again does nothing while the first is out: `press`
+  // names the control and what it sends. Another choice goes on, and waits its
+  // turn in writes.js.
+  const pressing = new Map();
 
   async function once(press, button, act) {
     if (pressing.has(press)) return;
-    pressing.add(press);
+    pressing.set(press, button);
     button?.setAttribute('aria-busy', 'true');
     try {
       await act();
     } finally {
       pressing.delete(press);
-      button?.removeAttribute('aria-busy');
+      if (!Array.from(pressing.values()).includes(button)) button?.removeAttribute('aria-busy');
     }
   }
 
@@ -2341,6 +2369,7 @@
   }
 
   function coverKey() {
+    dropAccepted();
     keyBefore = currentRecoveryDisplay || keyBefore;
     renderRecoveryGrid('');
   }
@@ -2372,7 +2401,8 @@
       else if (!currentRecoveryDisplay) renderRecoveryGrid(now);
     } catch (error) {
       if (window.logError) window.logError(error, { context: 'backup recovery key check failed' });
-      if (keyStatus && !currentRecoveryDisplay) showPanel(initialPanel());
+      // Nobody can say that it is still the one. The button shows the current one.
+      if (keyStatus) showPanel(initialPanel());
     }
   }
 
@@ -2525,10 +2555,10 @@
 
   // Starts what runs on after its reply. An earlier run can look the same, so
   // it is told by what was there right before.
-  async function startOperation(path, body, kind, tell) {
+  async function startOperation(path, body, kind, tell, name) {
     let before = null;
     const payload = await change(path, body, {
-      subject: kind, kind, tell, starts: true,
+      subject: kind, kind, tell, starts: true, choice: `${kind} ${body?.day || ''}`, name,
       first(now) { before = now; },
       shown: (now) => before !== null && startedSince(kind, before, now),
       // A new key that waits to be saved is shown first, and so is what runs.
@@ -2581,9 +2611,29 @@
     });
   }
 
+  // Secrets that were accepted have no more use in the form.
+  function clearCredentials(form) {
+    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
+      if (form.elements[name]) form.elements[name].value = '';
+    }
+  }
+
+  // The journal keeps the saved ones for blank ones only once backup is on.
+  // Until then every save needs them again, so they stay in the form of the
+  // first setup, until that is left or a lock covers it.
+  function dropAccepted() {
+    const form = root.querySelector('[data-destination-form]');
+    const typed = () => markOf(JSON.stringify(destinationBody(form)));
+    if (!form || destinationEditing || !destinationSaved || typed() !== destinationSaved) return;
+    clearCredentials(form);
+    destinationSaved = typed();
+  }
+
   async function saveDestination(form, tell) {
     const body = destinationBody(form);
-    const mark = markOf(JSON.stringify(body));
+    const typed = () => markOf(JSON.stringify(destinationBody(form)));
+    const mark = typed();
+    const keep = () => { destinationSaved = mark; };
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
@@ -2591,16 +2641,18 @@
     try {
       const payload = await changeDestination(body, movedTo(body), (err) => {
         if (err === null) {
-          destinationSaved = mark;
+          keep();
           syncDestinationInUse();
         }
         tell(err);
       });
       const status = payload.destination_status || {};
       const saved = status.saved !== false;
-      if (saved) destinationSaved = mark;
+      if (saved) keep();
       applyPayload(payload);
       if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      // Something else is typed by now: the line below names what was saved.
+      else if (typed() !== destinationSaved) destinationMessage('', null);
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
       else destinationMessage(destinationLabels[status.reason_code] || status.message || '', null);
     } finally {
@@ -2733,9 +2785,7 @@
     const destination = state.destination || {};
     form.elements.repository.value = destination.repository || '';
     form.elements.backend.value = destination.backend === 'b2' ? 'b2' : 's3';
-    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
-      if (form.elements[name]) form.elements[name].value = '';
-    }
+    clearCredentials(form);
     setMode('byo');
     syncBackendFields();
     setDestinationEditMode(true);
@@ -2745,6 +2795,7 @@
   }
 
   function closeDestinationEdit(savedMessage) {
+    clearCredentials(root.querySelector('[data-destination-form]'));
     setDestinationEditMode(false);
     destinationMessage('', null);
     showPanel('management');
@@ -2809,21 +2860,21 @@
     const { credentials: _secret, ...edit } = body;
     const opened = destinationEdits;
     const isOpen = () => destinationEditing && destinationEdits === opened;
-    // The check can take minutes. What was typed or opened since is left alone.
+    const notice = (icon, title) => window.AppServices?.notifications?.show({
+      icon, title, message: edit.repository, action: window.location.pathname,
+    });
+    // The check can take minutes. What was typed or opened since is left alone,
+    // and a notice names the place this is about.
     const close = (savedMessage) => {
+      if (isOpen()) destinationMessage('', null);
       if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
-      if (!isOpen()) return;
-      destinationMessage('', null);
-      if (markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else if (isOpen() && markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else notice('circle-check', savedMessage);
     };
     const tell = (err) => {
       if (err === null) close(offloadMessages.saved);
       else if (!isOpen()) {
-        if (!err.dropped) {
-          window.AppServices?.notifications?.show({
-            icon: 'triangle-alert', title: editRefusal(err), message: edit.repository, action: window.location.pathname,
-          });
-        }
+        if (!err.dropped) notice('triangle-alert', editRefusal(err));
       } else if (err.dropped) destinationMessage('', null);
       else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
       else destinationMessage(editRefusal(err), 'refused');
@@ -2863,7 +2914,8 @@
         applyCleanupFence();
         return;
       }
-      const tell = (err) => tellAction(button, action, err);
+      const limits = typedFields(limitFields());
+      const tell = (err) => tellAction(button, action, err, limits);
       try {
         if (action === 'offload-prepare') {
           await prepareCopies();
@@ -2889,12 +2941,13 @@
           return;
         }
         const day = button.getAttribute('data-offload-day-value') || '';
-        await once(ONE_AT_A_TIME[action] || `${action} ${day}`, button, () => {
+        const sent = ['offload-save', 'offload-enable'].includes(action) ? JSON.stringify(offloadConfigBody()) : day;
+        await once(`${action} ${sent}`, button, () => {
           showActionNote(button, null);
-          return act(action, day, tell);
+          return act(action, day, tell, button.getAttribute('aria-label') || button.textContent);
         });
       } catch (err) {
-        if (['offload-restore-day', 'teardown-restore-first', 'switch-restore-first'].includes(action)) {
+        if (!err?.dropped && ['offload-restore-day', 'teardown-restore-first', 'switch-restore-first'].includes(action)) {
           showMessage('[data-offload-restore-status]', '');
         }
         tell(err);
@@ -2903,7 +2956,7 @@
   }
 
   // Where each control's errors are said.
-  function tellAction(button, action, err) {
+  function tellAction(button, action, err, limits) {
     if (err?.dropped) return;
     if (['copy-key', 'save-key'].includes(action)) {
       showError('[data-recovery-error]', err);
@@ -2912,7 +2965,7 @@
     } else if (action === 'offload-restore-day' || action === 'switch-restore-first') {
       showMessage('[data-offload-restore-status]', err === null ? '' : offloadActionError(err));
     } else if (action.startsWith('offload-')) {
-      showMessage('[data-offload-config-status]', err === null ? offloadMessages.saved : offloadActionError(err));
+      showMessage('[data-offload-config-status]', err === null ? limits.held() && offloadMessages.saved : offloadActionError(err));
     } else if (['enable-backup', 'existing-confirm'].includes(action)) {
       destinationMessage(errorText(err), 'refused');
     } else {
@@ -2924,7 +2977,7 @@
   }
 
   async function changeOffload(path, body, options) {
-    const saved = typedFields(['budget', 'floor'].map((name) => root.querySelector(`[data-offload-${name}-input]`)));
+    const { saved } = typedFields(limitFields());
     const payload = await change(path, body, {
       subject: 'offload',
       // The status has the settings, and the media is as it was drawn.
@@ -2944,15 +2997,16 @@
     return applyOffloadPayload(payload);
   }
 
-  function saveOffloadLimits(tell) {
+  function saveOffloadLimits(tell, options) {
     const body = offloadConfigBody();
     return changeOffload('/app/backup/offload/config', body, {
-      kind: 'offload-limits', repeatable: true, tell,
+      kind: 'offload-limits', repeatable: true, tell, ...options,
       shown: ({ offload }) => offload?.budget_bytes === body.budget_bytes && offload?.floor_bytes === body.floor_bytes,
     });
   }
 
-  async function act(action, day, tell) {
+  async function act(action, day, tell, name) {
+    const still = window.solContinuity.visit();
     if (action === 'destination-edit') openDestinationEdit();
     if (action === 'destination-edit-cancel') closeDestinationEdit('');
     if (action === 'switch-cancel') hideSwitchGate();
@@ -3025,7 +3079,7 @@
       closeDestinationEdit('');
       const totalBytes = offloadState.payload?.backup_only?.total_bytes;
       showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
-      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell);
+      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell, name);
     }
     if (action === 'teardown-restore-first') {
       const totalBytes =
@@ -3033,36 +3087,32 @@
         offloadState.payload.backup_only &&
         offloadState.payload.backup_only.total_bytes;
       showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
-      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell);
+      await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell, name);
       if (root.querySelector('[data-teardown-gate]')?.hidden) return;
       resetTeardownGate();
       root.querySelector('[data-action="teardown-open"]')?.focus?.();
     }
+    if (['offload-enable', 'offload-save', 'offload-disable'].includes(action)) showMessage('[data-offload-config-status]', '');
     if (action === 'offload-enable') {
       const limits = offloadLimitState();
       if (limits.exactlyOnePositive) {
         showMessage('[data-offload-config-status]', offloadCopy.invalid_limits || '');
         return;
       }
-      if (limits.bothPositive && !await saveOffloadLimits(tell)) return;
+      if (limits.bothPositive) {
+        if (!await saveOffloadLimits(tell, { choice: 'offload-on', name, more: true })) return;
+        if (!still()) throw unsaved({ state: 'not_sent' });
+      }
       // This also starts the first check, so it isn't sent again unasked.
       if (await changeOffload('/app/backup/offload/enable', null, {
-        kind: 'offload-on', shown: ({ offload }) => offload?.enabled === true, tell,
-      })) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
+        kind: 'offload-on', shown: ({ offload }) => offload?.enabled === true, tell, name,
+      })) tell(null);
     }
-    if (action === 'offload-save') {
-      if (await saveOffloadLimits(tell)) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
-    }
+    if (action === 'offload-save' && await saveOffloadLimits(tell, { name })) tell(null);
     if (action === 'offload-disable') {
       if (await changeOffload('/app/backup/offload/disable', null, {
-        kind: 'offload-off', repeatable: true, shown: ({ offload }) => offload?.enabled === false, tell,
-      })) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
+        kind: 'offload-off', repeatable: true, shown: ({ offload }) => offload?.enabled === false, tell, name,
+      })) tell(null);
     }
     if (action === 'offload-restore-day') {
       const entry =
@@ -3073,7 +3123,7 @@
         '[data-offload-restore-status]',
         offloadRestoreExpectation(entry && entry.backup_only_bytes),
       );
-      await startOperation('/app/backup/offload/restore', { day }, 'offload_restore', tell);
+      await startOperation('/app/backup/offload/restore', { day }, 'offload_restore', tell, name);
     }
     if (action === 'offload-show-all-days') {
       offloadDaysExpanded = true;
@@ -3090,21 +3140,29 @@
         const from = shownPanel();
         const tell = (err) => {
           showError('[data-confirm-error]', err);
+          if (err === null) matched();
           if (err === null && shownPanel() === from) showPanel(managedMode() ? 'management' : 'destination');
         };
-        await once('confirm', root.querySelector('[data-confirm-submit]'), async function () {
+        const input = root.querySelector('[data-confirm-input]');
+        const typed = markOf(input.value);
+        // Once it has matched, the key has no more use here.
+        const matched = () => { if (markOf(input.value) === typed) input.value = ''; };
+        const still = window.solContinuity.visit();
+        await once(`confirm ${typed}`, root.querySelector('[data-confirm-submit]'), async function () {
           try {
-            const entered = root.querySelector('[data-confirm-input]').value || '';
             // Already confirmed, no read can say that this key matched.
             let was = true;
-            const payload = await change('/app/backup/confirm', { recovery_key: entered }, {
+            const payload = await change('/app/backup/confirm', { recovery_key: input.value }, {
               subject: 'recovery-key-confirmed', kind: 'confirm', repeatable: true, tell,
               first(read) { was = read.recovery_key_confirmed === true; },
               shown: (read) => !was && read.recovery_key_confirmed === true,
             });
+            matched();
             applyPayload(payload);
             showMessage('[data-confirm-error]', '');
             if (shownPanel() !== from) return;
+            // It matched. Turning on takes a press of its own after a lock.
+            if (!still()) { tell(null); return; }
             if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
               if (state.mode !== 'operated' && !state.enabled) await turnOn(undefined, tell);
               else showPanel('management');
@@ -3150,12 +3208,13 @@
         for (const input of fields) {
           body[input.getAttribute('data-retention-field')] = input.value;
         }
-        const saved = typedFields(fields);
+        const { saved, held } = typedFields(fields);
         const tell = (err) => {
           if (err === null) saved();
           showError('[data-retention-status]', err);
         };
-        await once('retention', retentionForm.querySelector('button[type="submit"]'), async function () {
+        await once(`retention ${JSON.stringify(body)}`, retentionForm.querySelector('button[type="submit"]'), async function () {
+          showMessage('[data-retention-status]', '');
           try {
             const payload = await change('/app/backup/retention', body, {
               subject: 'retention', kind: 'retention', repeatable: true, tell,
@@ -3163,11 +3222,21 @@
             });
             saved();
             applyPayload(payload);
-            showMessage('[data-retention-status]', phaseLabels.done || '');
+            showMessage('[data-retention-status]', held() && phaseLabels.done);
           } catch (err) {
             tell(err);
           }
         });
+      });
+    }
+
+    // What was saved is said only until something else is typed.
+    for (const [form, line, said] of [
+      ['[data-retention-form]', '[data-retention-status]', phaseLabels.done],
+      ['[data-offload-enable-form]', '[data-offload-config-status]', offloadMessages.saved],
+    ]) {
+      root.querySelector(form)?.addEventListener('input', function () {
+        if (root.querySelector(line)?.textContent === said) showMessage(line, '');
       });
     }
 

@@ -278,6 +278,12 @@ pub trait Kind {
         Ok(())
     }
 
+    /// Recheck claims under the trash lock, before moving any paths or
+    /// committing to irreversible removal, including after interruption.
+    fn check_claims(&self, _journal: &Path, _item: &Item, _erase: bool) -> Result<(), String> {
+        Ok(())
+    }
+
     /// Whether `path` holds the thing itself, rather than nothing or only the
     /// marker its detach left there. Asked under the hold.
     fn present(&self, journal: &Path, path: &str) -> bool;
@@ -553,6 +559,10 @@ fn detach_as(
     let _lock = lock(journal)?;
     let companions = kind.companions(journal, &item).map_err(TrashError::Io)?;
     item.paths.extend(companions);
+    // An interrupted publication is a durable claim in its own right.
+    // Check before creating it, while no other item can move.
+    kind.check_claims(journal, &item, false)
+        .map_err(TrashError::Held)?;
     if kind.may_be_needed(&item.unit) {
         item.erase_at = not_before_needing(journal, &item)?;
     }
@@ -686,6 +696,8 @@ fn attach_as(
         State::Attaching => {}
         State::Detaching | State::Erasing => return Err(TrashError::InFlight),
     }
+    kind.check_claims(journal, &item, false)
+        .map_err(TrashError::Held)?;
     if item.state == State::Trashed {
         // Asked again under the trash's lock, before it starts back: a home that
         // moved into the trash just now is seen. A recover already under way
@@ -772,6 +784,20 @@ fn erase_as(
     erase_as_choosing(journal, kinds, id, action, surface, operation, false)
 }
 
+fn check_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), TrashError> {
+    if let Ok(kind) = kind_for(kinds, &item.unit) {
+        kind.check_claims(journal, item, true)
+            .map_err(TrashError::Held)?;
+    }
+    for other in needing(journal, item)? {
+        if let Ok(kind) = kind_for(kinds, &other.unit) {
+            kind.check_claims(journal, &other, true)
+                .map_err(TrashError::Held)?;
+        }
+    }
+    Ok(())
+}
+
 fn erase_as_choosing(
     journal: &Path,
     kinds: &[&dyn Kind],
@@ -785,6 +811,7 @@ fn erase_as_choosing(
     let mut item = read_item(journal, id)?.ok_or(TrashError::NotInTrash)?;
     match item.state {
         State::Trashed => {
+            check_erase(journal, kinds, &item)?;
             // Advance the permanent-erasure epoch and set erasing=true BEFORE
             // publishing State::Erasing, running hooks, or unlinking files so
             // any concurrent export or watcher sees the invalidation in O(1)
@@ -802,6 +829,7 @@ fn erase_as_choosing(
             publish(journal, &item)?;
         }
         State::Erasing => {
+            check_erase(journal, kinds, &item)?;
             erasure_epoch::begin_erasure(journal)?;
         }
         State::Detaching | State::Attaching => return Err(TrashError::InFlight),
@@ -1001,6 +1029,9 @@ pub fn recover_stretch(
         let inside: Vec<&str> = members.iter().map(|item| item.id.as_str()).collect();
         let everything = all_items(journal)?;
         for item in &members {
+            kind_for(kinds, &item.unit)?
+                .check_claims(journal, item, false)
+                .map_err(TrashError::Held)?;
             for need in &item.needs {
                 let outside = everything.iter().find(|other| {
                     !inside.contains(&other.id.as_str())
@@ -1101,6 +1132,9 @@ pub fn erase_stretch_with(
             .any(|item| matches!(item.state, State::Detaching | State::Attaching))
         {
             return Err(TrashError::InFlight);
+        }
+        for item in &members {
+            check_erase(journal, kinds, item)?;
         }
         erasure_epoch::begin_erasure(journal)?;
         let pending = Pending {
@@ -1498,6 +1532,19 @@ pub fn holders(journal: &Path, path: &str, except: &str) -> Result<Vec<String>, 
         }
     }
     Ok(found)
+}
+
+/// All outstanding path claims, including unfinished moves and erasures.
+/// Like holding(), this reads the records without acquiring the trash lock.
+pub fn claimed_paths(
+    journal: &Path,
+    except: &str,
+) -> Result<std::collections::BTreeSet<String>, TrashError> {
+    Ok(every_item(journal, true)?
+        .into_iter()
+        .filter(|i| i.id != except)
+        .flat_map(|i| i.paths)
+        .collect())
 }
 
 /// The id of every item the trash holds, whatever its state.
@@ -2287,6 +2334,8 @@ fn resume_detach(journal: &Path, kinds: &[&dyn Kind], id: &str) -> Result<(), Tr
     if item.state != State::Detaching {
         return Ok(());
     }
+    kind.check_claims(journal, &item, false)
+        .map_err(TrashError::Held)?;
     finish_detach(journal, kind, &mut item, hold.as_ref())
 }
 
@@ -2850,6 +2899,7 @@ mod tests {
 
     #[derive(Default)]
     struct Fake {
+        conflict: bool,
         seen: RefCell<Vec<(Change, Vec<String>)>>,
         fail_references: std::cell::Cell<bool>,
         refuse_check_at: std::cell::Cell<u32>,
@@ -2859,6 +2909,16 @@ mod tests {
     }
 
     impl Kind for Fake {
+        fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {
+            if self.conflict && !erase && item.state == State::Detaching {
+                assert!(read_item(journal, &item.id).unwrap().is_none());
+                return Err("another item holds the path".into());
+            }
+            if self.conflict && erase && !item.needs.is_empty() {
+                return Err("another item holds the dependent path".into());
+            }
+            Ok(())
+        }
         fn handles(&self, unit: &Unit) -> bool {
             matches!(unit, Unit::Segment { .. })
         }
@@ -3265,6 +3325,68 @@ mod tests {
 
     /// A refusal before anything moved leaves the recording in place and no
     /// item for a sweep to finish later.
+    #[test]
+    fn trash_claim_refusal_precedes_publication_and_leaves_the_first_recoverable() {
+        let (_dir, root) = journal();
+        let mut kind = Fake::default();
+        let first = trash(&root, &kind);
+        fs::remove_file(root.join(SEGMENT).join("tombstone.json")).unwrap();
+        fs::write(root.join(SEGMENT).join("audio.flac"), b"replacement").unwrap();
+        kind.conflict = true;
+        assert!(matches!(
+            detach(
+                &root,
+                &kind,
+                unit(),
+                Action::SegmentDelete,
+                web(),
+                vec![SEGMENT.into()]
+            ),
+            Err(TrashError::Held(_))
+        ));
+        assert_eq!(all_items(&root).unwrap().len(), 1);
+        attach(&root, &[&kind], &first.id, Action::Recover, web()).unwrap();
+    }
+
+    #[test]
+    fn trash_claim_rechecked_before_resumed_erase_marks_dependent() {
+        let (_dir, root) = journal();
+        let mut kind = Fake::default();
+        let mut first = trash(&root, &kind);
+        let path = "config/related";
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(root.join(path), b"dependent").unwrap();
+        let mut child = detach(
+            &root,
+            &kind,
+            unit(),
+            Action::SegmentDelete,
+            web(),
+            vec![path.into()],
+        )
+        .unwrap();
+        child.needs = vec![SEGMENT.into()];
+        publish(&root, &child).unwrap();
+        first.state = State::Erasing;
+        first.pending = Some(Pending {
+            action: Action::EmptyTrash,
+            surface: web(),
+            at: utc_z(Timestamp::now(), Precision::Millis),
+            operation: None,
+            backups: false,
+        });
+        publish(&root, &first).unwrap();
+        kind.conflict = true;
+        assert!(matches!(
+            erase(&root, &[&kind], &first.id, Action::Erase, web()),
+            Err(TrashError::Held(_))
+        ));
+        assert_eq!(
+            read_item(&root, &child.id).unwrap().unwrap().state,
+            State::Trashed
+        );
+    }
+
     #[test]
     fn a_detach_refused_before_the_move_leaves_nothing_behind() {
         let (_dir, root) = journal();

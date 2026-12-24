@@ -568,6 +568,7 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
         }
     };
     outside.lease = Some(admitted.teardown_lease().clone());
+    crate::ledger::settle_unfinished_lines(outside.root.as_ref().expect("admitted root"));
     let operated = admitted
         .configuration()
         .backup()
@@ -614,7 +615,7 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
     // Up to 2.0.41 the nightly job left a time in the settings even with offload
     // off, so what is in the backup decides. No job of this journal's adds to it
     // while this turn-off has the storage.
-    let only_backups = super::record_missing(admitted.journal_root(), admitted.configuration())
+    let only_backups = super::record_incomplete(admitted.journal_root(), admitted.configuration())
         && outside
             .operation
             .as_ref()

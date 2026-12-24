@@ -2655,6 +2655,28 @@ asyncCase('messages: a page with no view on it yet reloads once for another buil
   }
 });
 
+// With such an app a refusal is a lost link: a load would be refused as well.
+asyncCase('a view or its text refused by the proxy of an app that restores access never reloads the page', async () => {
+  const refuse = (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' });
+  for (const [name, path] of [['text', partAddress('de', 'transcripts')], ['view', '/app/transcripts/workspace']]) {
+    const page = await openInGerman();
+    const draft = typeInto(page, 'half a thought');
+    page.window.solDashboardHost = { onScreen: true, preparing: false, restoresAccess: true, sending: () => 0, restoreAccess: async () => false, describeView() {} };
+    page.server.answers.set(path, refuse);
+    page.click('/app/transcripts/');
+    await page.clock.advance(10000);
+    assert.ok(page.server.of(path).length > 0, `${name}: it was asked for`);
+    assert.deepStrictEqual(page.record.reloads, [], name);
+    assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought', name);
+    stayed(page);
+    if (name === 'text') {
+      const failed = page.window.prepareWorkspace('transcripts', `<h2>{{${messageOf('de', 'transcripts').id}}}</h2>`).then(() => null, (error) => error);
+      await page.clock.advance(10000);
+      assert.strictEqual((await failed)?.reason, 'unreachable');
+    }
+  }
+});
+
 // A field of the view on the page, as the view drew it, and what the owner types
 // into it.
 function fieldOn(page, props = {}) {
@@ -4453,10 +4475,10 @@ asyncCase('change: on a known loss nothing is sent, the caller hears not_sent, a
   // One that finds its own place again, and the PIN, are sent.
   window.apiJson('/app/x/api/upload', { method: 'POST', body: '{}', resumes: true }).catch(() => {});
   window.fetch('/app/x/api/upload', { method: 'PUT', body: 'x', resumes: true }).catch(() => {});
-  window.fetch('/api/dashboard-lock/unlock', { method: 'POST', body: '{}' }).catch(() => {});
+  window.fetch('/api/dashboard-lock/verify', { method: 'POST', body: '{}' }).catch(() => {});
   await page.clock.advance(50);
   assert.strictEqual(page.server.of('/app/x/api/upload').length, 2);
-  assert.strictEqual(page.server.of('/api/dashboard-lock/unlock').length, 1);
+  assert.strictEqual(page.server.of('/api/dashboard-lock/verify').length, 1);
   assert.strictEqual(page.notice(), null);
   // Nothing that was stopped goes out by itself.
   page.setLinkLost(false);

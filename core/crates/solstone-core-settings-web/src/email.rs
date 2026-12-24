@@ -51,7 +51,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_email::attachment_sync;
-use solstone_core_email::choice::{AttachmentScope, Choice, range_cutoff_ms};
+use solstone_core_email::choice::AttachmentScope;
 use solstone_core_email::discovery::{self, DiscoveryResult};
 use solstone_core_email::error::EmailError;
 use solstone_core_email::gmail::{self, CustodyGmailTokenStore, GmailTokenStore, GoogleClient};
@@ -59,9 +59,7 @@ use solstone_core_email::gmail_sign_in::{
     self, GmailAttemptLookupError, GmailBeginError, GmailSignInAttempt, GmailSignInFailure,
     GmailSignInOutcome, GmailSignInPurpose, GrantedGmailSignIn,
 };
-use solstone_core_email::imap::{
-    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapSource, ReconnectingImapSource,
-};
+use solstone_core_email::imap::{DEFAULT_RECONNECT_BACKOFF, ImapSource};
 use solstone_core_email::microsoft::{
     CustodyMicrosoftTokenStore, MicrosoftClient, MicrosoftTokenStore,
 };
@@ -83,8 +81,8 @@ use solstone_core_email::store::{
     PROVIDER_MICROSOFT, TlsMode,
 };
 use solstone_core_email::sync::{
-    self, CreatedEmailSegment, SyncOptions, find_run, is_valid_run_id, run_day_bounds,
-    run_live_message_count, run_live_segments,
+    self, CreatedEmailSegment, MailboxConnection, SyncOptions, find_run, is_valid_run_id,
+    run_day_bounds, run_live_message_count, run_live_segments,
 };
 use solstone_core_import::email_delete::{
     EditedSegmentUpdate, EmailDeletionBatch, StripReplyToEdit, WholeSegmentDelete,
@@ -167,7 +165,7 @@ pub(crate) struct EmailService {
     target_use: TargetUseOwner,
     root: PathBuf,
     busy: Arc<AtomicBool>,
-    resync_requested: Arc<AtomicBool>,
+    resync_requested: Arc<Mutex<Option<String>>>,
     opener: ImapOpener,
     discoverer: EmailDiscoverer,
     reconnect_backoff: Duration,
@@ -197,7 +195,7 @@ impl EmailService {
             target_use,
             root,
             busy: Arc::new(AtomicBool::new(false)),
-            resync_requested: Arc::new(AtomicBool::new(false)),
+            resync_requested: Arc::new(Mutex::new(None)),
             opener,
             discoverer,
             reconnect_backoff: DEFAULT_RECONNECT_BACKOFF,
@@ -212,7 +210,7 @@ impl EmailService {
             target_use: TargetUseOwner::new(&root),
             root,
             busy: Arc::new(AtomicBool::new(false)),
-            resync_requested: Arc::new(AtomicBool::new(false)),
+            resync_requested: Arc::new(Mutex::new(None)),
             opener,
             discoverer: Arc::new(discovery::discover_email_with_options),
             reconnect_backoff: Duration::ZERO,
@@ -965,6 +963,7 @@ fn install_gmail_sign_in(
             }
             installer = attempt.map(gmail_sign_in::begin_install).transpose()?;
             custody.store(&granted.tokens).map_err(storage)?;
+            let installed = Timestamp::now();
             let result = (svc.opener)(&cfg).and_then(|reader| {
                 // Confirm custody is readable. Logout would write the old UID map.
                 // Reopen after the switch with the committed mailbox's map.
@@ -973,7 +972,7 @@ fn install_gmail_sign_in(
                     &svc.root,
                     &cfg,
                     &[mailbox],
-                    Timestamp::now(),
+                    installed,
                     http,
                     || saved = true,
                 )
@@ -986,7 +985,7 @@ fn install_gmail_sign_in(
                 }
             }
             result.map_err(verify)?;
-            Ok(cfg)
+            Ok((cfg, installed))
         })();
         if !same && !unreadable {
             if saved {
@@ -998,17 +997,19 @@ fn install_gmail_sign_in(
             }
         }
         drop(lock);
-        let cfg = result?;
+        let (cfg, installed) = result?;
         let source = (svc.opener)(&cfg).map_err(verify)?;
+        let connection = MailboxConnection::installed(cfg, installed);
         if purpose == GmailSignInPurpose::Switch {
             record_switch_receipt(&svc.root);
         }
         let has_choice = store::read_choice(&svc.root).map_err(storage)?.is_some();
         let started = if has_choice {
             update_email_schedule(&svc.root, true).map_err(storage)?;
-            spawn_background_sync_with_optional_source(svc, Some(source)).map_err(storage)?
+            spawn_background_sync_with_optional_source(svc, Some((source, connection)))
+                .map_err(storage)?
         } else {
-            spawn_background_scan_with_source(svc, source, cfg).map_err(storage)?
+            spawn_background_scan_with_source(svc, source, connection).map_err(storage)?
         };
         let status = snapshot_value(svc).map_err(storage)?;
         Ok((started, status))
@@ -2103,7 +2104,7 @@ fn map_email_error(err: &EmailError) -> Response {
     error_response(status, err.code(), &err.to_string())
 }
 
-fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) {
+fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) -> bool {
     let mut files: Vec<String> = paths
         .iter()
         .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
@@ -2115,7 +2116,7 @@ fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBu
     files.sort();
     files.dedup();
     if files.is_empty() {
-        return;
+        return true;
     }
     if let Err(err) = solstone_core_ingest::notify_ingested_files(
         root,
@@ -2127,7 +2128,9 @@ fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBu
         &files,
     ) {
         log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
+        return false;
     }
+    true
 }
 
 fn notify_relocated_raw_attachments(root: &Path, pending_raw_files: &[(String, String, PathBuf)]) {
@@ -2147,9 +2150,13 @@ fn notify_relocated_raw_attachments(root: &Path, pending_raw_files: &[(String, S
     }
 }
 
-fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment]) {
+fn publish_email_batch(
+    root: &Path,
+    run_id: &str,
+    created: &[CreatedEmailSegment],
+) -> solstone_core_email::error::Result<bool> {
     if created.is_empty() {
-        return;
+        return Ok(true);
     }
     let newly_created: Vec<&CreatedEmailSegment> = created
         .iter()
@@ -2185,20 +2192,24 @@ fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment
         }) {
             Ok(record) if record.status == PublicationStatus::Success => {}
             Ok(_) => {
-                log::warn!(
-                    "email batch publication reported partial or failed status for {run_id}"
-                );
+                return Err(solstone_core_email::error::EmailError::Storage(
+                    "email batch publication incomplete".into(),
+                ));
             }
             Err(err) => {
-                log::warn!("email batch publication failed for {run_id}: {err}");
+                return Err(solstone_core_email::error::EmailError::Storage(
+                    err.to_string(),
+                ));
             }
         }
     }
+    let mut notified = true;
     for seg in created {
         if !seg.attachment_files.is_empty() {
-            notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
+            notified &= notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
         }
     }
+    Ok(notified)
 }
 
 fn apply_mailbox_deletions(
@@ -2235,11 +2246,23 @@ fn apply_mailbox_deletions(
                     .collect(),
                 remove_item_ids: e.remove_item_ids.clone(),
                 vacated_item_ids: e.vacated_item_ids.clone(),
+                refresh_digest: e.refresh_digest.clone(),
             })
             .collect(),
+        removed_before_restart: plan.removed_before_restart.clone(),
         reindex_paths: plan.reindex_paths.clone(),
     };
-    let applied = apply_email_deletions(root, &batch).map_err(EmailError::Storage)?;
+    let applied = apply_email_deletions(
+        root,
+        &batch,
+        |root, day, segment, ids| {
+            solstone_core_email::attachment_sync::forget_removed_files(root, day, segment, ids)
+                .map_err(|e| e.to_string())
+        },
+        solstone_core_email::reconcile::confirm_whole,
+        solstone_core_email::reconcile::prepare_rewrite,
+    )
+    .map_err(EmailError::Storage)?;
     notify_relocated_raw_attachments(root, &plan.pending_raw_files);
     Ok(AppliedMailboxDeletions {
         deleted_sent_keys: applied.deleted_sent_keys,
@@ -2296,7 +2319,13 @@ fn snapshot_value(svc: &EmailService) -> Result<Value, EmailError> {
 }
 
 fn drain_pending_resync(svc: &EmailService) {
-    if !svc.resync_requested.swap(false, Ordering::SeqCst) {
+    let Some(pending) = svc.resync_requested.lock().unwrap().take() else {
+        return;
+    };
+    let Ok(connection) = MailboxConnection::current(&svc.root) else {
+        return;
+    };
+    if connection.connected_at() != pending {
         return;
     }
     if store::is_cancel_requested(&svc.root)
@@ -2305,174 +2334,118 @@ fn drain_pending_resync(svc: &EmailService) {
     {
         return;
     }
-    if let Err(err) = spawn_background_sync_with_optional_source(svc, None)
+    if let Err(err) = spawn_for_connection(svc, None, connection, false)
         && !matches!(err, EmailError::NotConnected | EmailError::Cancelled)
     {
         log::warn!("email deferred resync start failed: {err}");
     }
 }
 
+type OpenMailbox = (Box<dyn ImapSource + Send>, MailboxConnection);
+
 fn spawn_background_scan_with_source(
     svc: &EmailService,
     source: Box<dyn ImapSource + Send>,
-    cfg: ImapConnectionConfig,
+    connection: MailboxConnection,
 ) -> Result<bool, EmailError> {
-    let Some(guard) = svc.begin_background()? else {
-        let mut src = source;
-        let _ = src.logout();
-        return Ok(false);
-    };
-    let svc_after = svc.clone();
-    let root = svc.root.clone();
-    let opener = Arc::clone(&svc.opener);
-    let backoff = svc.reconnect_backoff;
-    tokio::task::spawn_blocking(move || {
-        let zone = store::journal_timezone(&root);
-        let now = Timestamp::now();
-        let mut reconnecting = ReconnectingImapSource::with_initial(
-            source,
-            move || (opener)(&cfg),
-            DEFAULT_RECONNECT_RETRIES,
-            backoff,
-        );
-        if let Err(err) = sync::run_header_scan(&root, &mut reconnecting, now, &zone, false)
-            && !matches!(err, EmailError::Cancelled)
-        {
-            log::warn!("email header scan stopped: {err}");
-        }
-        let _ = reconnecting.logout();
-        drop(guard);
-        drain_pending_resync(&svc_after);
-    });
-    Ok(true)
+    spawn_mailbox_work(svc, Some((source, connection)), true)
 }
 
 fn spawn_background_scan(svc: &EmailService) -> Result<bool, EmailError> {
-    let Some(creds) = store::read_credentials(&svc.root)? else {
-        return Err(EmailError::NotConnected);
-    };
-    let meta = store::read_account(&svc.root)?;
-    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
-    let Some(guard) = svc.begin_background()? else {
-        return Ok(false);
-    };
-    let svc_after = svc.clone();
-    let root = svc.root.clone();
-    let opener = Arc::clone(&svc.opener);
-    let backoff = svc.reconnect_backoff;
-    tokio::task::spawn_blocking(move || {
-        let zone = store::journal_timezone(&root);
-        let now = Timestamp::now();
-        match (opener)(&cfg) {
-            Ok(source) => {
-                let reopen = Arc::clone(&opener);
-                let reopen_cfg = cfg.clone();
-                let mut reconnecting = ReconnectingImapSource::with_initial(
-                    source,
-                    move || (reopen)(&reopen_cfg),
-                    DEFAULT_RECONNECT_RETRIES,
-                    backoff,
-                );
-                if let Err(err) = sync::run_header_scan(&root, &mut reconnecting, now, &zone, false)
-                    && !matches!(err, EmailError::Cancelled)
-                {
-                    log::warn!("email header scan stopped: {err}");
-                }
-                let _ = reconnecting.logout();
-            }
-            Err(err) => {
-                if let Some(reason) = err.attention_reason() {
-                    let _ = sync::record_attention(&root, reason);
-                }
-                log::warn!("email header scan connect failed: {err}");
-            }
-        }
-        drop(guard);
-        drain_pending_resync(&svc_after);
-    });
-    Ok(true)
+    spawn_mailbox_work(svc, None, true)
 }
 
 fn spawn_background_sync_with_optional_source(
     svc: &EmailService,
-    preopened: Option<Box<dyn ImapSource + Send>>,
+    preopened: Option<OpenMailbox>,
 ) -> Result<bool, EmailError> {
-    let Some(creds) = store::read_credentials(&svc.root)? else {
-        if let Some(mut s) = preopened {
-            let _ = s.logout();
-        }
-        return Err(EmailError::NotConnected);
+    spawn_mailbox_work(svc, preopened, false)
+}
+
+fn spawn_mailbox_work(
+    svc: &EmailService,
+    preopened: Option<OpenMailbox>,
+    scan_only: bool,
+) -> Result<bool, EmailError> {
+    let (initial, connection) = match preopened {
+        Some((source, connection)) => (Some(source), connection),
+        None => (None, MailboxConnection::current(&svc.root)?),
     };
-    let meta = store::read_account(&svc.root)?;
-    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
-    let guard = match svc.begin_background()? {
-        Some(guard) => guard,
-        None => {
-            svc.resync_requested.store(true, Ordering::SeqCst);
-            // Re-check once after setting `resync_requested` (SeqCst pair with
-            // `drop(guard)` + `resync_requested.swap(false)` in `drain_pending_resync`)
-            // so a wakeup arriving during `logout()` can never be lost.
-            match svc.begin_background()? {
-                Some(guard) => {
-                    svc.resync_requested.store(false, Ordering::SeqCst);
-                    guard
-                }
-                None => {
-                    if let Some(mut s) = preopened {
-                        let _ = s.logout();
-                    }
-                    return Ok(false);
-                }
-            }
+    spawn_for_connection(svc, initial, connection, scan_only)
+}
+fn spawn_for_connection(
+    svc: &EmailService,
+    initial: Option<Box<dyn ImapSource + Send>>,
+    connection: MailboxConnection,
+    scan_only: bool,
+) -> Result<bool, EmailError> {
+    let mut guard = svc.begin_background();
+    if matches!(guard, Ok(None)) && !scan_only {
+        // Pair with drain_pending_resync so a request during logout isn't lost.
+        *svc.resync_requested.lock().unwrap() = Some(connection.connected_at().to_owned());
+        guard = svc.begin_background();
+        if matches!(guard, Ok(Some(_))) {
+            svc.resync_requested.lock().unwrap().take();
         }
+    }
+    let Ok(Some(guard)) = guard else {
+        if let Some(source) = initial {
+            connection.discard(source);
+        }
+        return guard.map(|_| false);
     };
-    let svc_after = svc.clone();
-    let root = svc.root.clone();
-    let opener = Arc::clone(&svc.opener);
-    let backoff = svc.reconnect_backoff;
+    let svc = svc.clone();
     tokio::task::spawn_blocking(move || {
-        let zone = store::journal_timezone(&root);
+        let root = &svc.root;
+        let zone = store::journal_timezone(root);
         let now = Timestamp::now();
-        let opened = match preopened {
-            Some(source) => Ok(source),
-            None => (opener)(&cfg),
-        };
-        match opened {
-            Ok(source) => {
-                let reopen = Arc::clone(&opener);
-                let reopen_cfg = cfg.clone();
-                let mut reconnecting = ReconnectingImapSource::with_initial(
-                    source,
-                    move || (reopen)(&reopen_cfg),
-                    DEFAULT_RECONNECT_RETRIES,
-                    backoff,
-                );
-                let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
-                    publish_email_batch(&root, run_id, batch);
-                };
-                let reconciler =
-                    |root: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(root, plan);
-                if let Err(err) = sync::run_sync_with_hooks(
-                    &root,
-                    &mut reconnecting,
-                    now,
-                    &zone,
-                    SyncOptions::default(),
-                    Some(&publisher),
-                    Some(&reconciler),
-                ) && !matches!(err, EmailError::Cancelled)
-                {
-                    log::warn!("email sync stopped: {err}");
+        let outcome = connection.run(
+            root,
+            initial,
+            |cfg| (svc.opener)(cfg),
+            svc.reconnect_backoff,
+            |err| {
+                if scan_only {
+                    if let Some(reason) = err.attention_reason() {
+                        let _ = sync::record_attention(root, reason);
+                    }
+                } else {
+                    let _ = sync::record_sync_failure(root, err);
                 }
-                let _ = reconnecting.logout();
-            }
-            Err(err) => {
-                let _ = sync::record_sync_failure(&root, &err);
-                log::warn!("email sync connect failed: {err}");
-            }
+            },
+            |client| {
+                if scan_only {
+                    sync::run_header_scan(root, client, now, &zone, true)?;
+                } else {
+                    let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
+                        publish_email_batch(root, run_id, batch)
+                    };
+                    let reconciler = |root: &Path, plan: &MailboxDeletionPlan| {
+                        apply_mailbox_deletions(root, plan)
+                    };
+                    sync::run_sync_with_hooks(
+                        root,
+                        client,
+                        now,
+                        &zone,
+                        SyncOptions {
+                            lock_held: true,
+                            ..Default::default()
+                        },
+                        Some(&publisher),
+                        Some(&reconciler),
+                    )?;
+                }
+                Ok(())
+            },
+        );
+        if let Err(err) = outcome
+            && !matches!(err, EmailError::Cancelled)
+        {
+            log::warn!("email background check stopped: {err}");
         }
         drop(guard);
-        drain_pending_resync(&svc_after);
+        drain_pending_resync(&svc);
     });
     Ok(true)
 }
@@ -2536,31 +2509,14 @@ async fn get_choice_preview(
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let zone = store::journal_timezone(&root);
         let now = Timestamp::now();
-        let (preview, earliest_month) =
+        let _guard =
+            sync::ChoiceSession::open(&root, params.get("connection").map(String::as_str))?;
+        let (preview, earliest_month, file_choice, previous) =
             sync::choice_preview_with_earliest(&root, range, &types, now, &zone)?;
-        let existing_choice = store::read_choice(&root)?;
-        let covered_ranges = existing_choice
-            .as_ref()
-            .map(|c| sync::covered_ranges_for(c.range))
-            .unwrap_or_default();
+        let covered_ranges = previous.map(sync::covered_ranges_for).unwrap_or_default();
         let mut val =
             serde_json::to_value(preview).map_err(|e| EmailError::Storage(e.to_string()))?;
         if let Some(obj) = val.as_object_mut() {
-            let file_choice = Choice {
-                attachments: AttachmentScope::Names,
-                keep_originals: false,
-                range,
-                types: types.clone(),
-                since_ms: existing_choice
-                    .as_ref()
-                    .filter(|c| c.range == range)
-                    .and_then(|c| c.since_ms)
-                    .or_else(|| range_cutoff_ms(range, now, &zone)),
-                confirmed_at_ms: existing_choice
-                    .as_ref()
-                    .map_or(now.as_millisecond(), |c| c.confirmed_at_ms),
-                updated_at: now.to_string(),
-            };
             let counts =
                 attachment_sync::preview(&root, &file_choice, &store::read_decisions(&root)?)?;
             obj.insert(
@@ -2907,29 +2863,29 @@ fn finish_oauth_attempt_and_verify(
             return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
         }
     };
+    let installed = Timestamp::now();
     if let Err(err) = sync::connect_and_verify_config_with_google(
         &svc.root,
         &cfg,
         source.as_mut(),
-        Timestamp::now(),
+        installed,
         svc.google.http.as_ref(),
     ) {
         let _ = source.logout();
         let _ = email_oauth::sign_out(&svc.root);
         return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
     }
+    let connection = MailboxConnection::installed(cfg, installed);
     let has_choice = store::read_choice(&svc.root)
         .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
         .is_some();
     let started = if has_choice {
         update_email_schedule(&svc.root, true)
             .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?;
-        spawn_background_sync_with_optional_source(svc, Some(source))
+        spawn_background_sync_with_optional_source(svc, Some((source, connection)))
             .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
     } else {
-        let mut reopen_cfg = cfg;
-        reopen_cfg.oauth_access_token = None;
-        spawn_background_scan_with_source(svc, source, reopen_cfg)
+        spawn_background_scan_with_source(svc, source, connection)
             .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
     };
     let status = snapshot_value(svc)
@@ -3172,17 +3128,22 @@ async fn connect_email(svc: EmailService, body: Bytes) -> Response {
     let svc_bg = svc.clone();
     let result = tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let mut source = (svc_bg.opener)(&cfg)?;
+        let installed = Timestamp::now();
         if let Err(err) = sync::connect_and_verify_config_with_google(
             &svc_bg.root,
             &cfg,
             source.as_mut(),
-            Timestamp::now(),
+            installed,
             svc_bg.google.http.as_ref(),
         ) {
             let _ = source.logout();
             return Err(err);
         }
-        let started = spawn_background_scan_with_source(&svc_bg, source, cfg)?;
+        let started = spawn_background_scan_with_source(
+            &svc_bg,
+            source,
+            MailboxConnection::installed(cfg, installed),
+        )?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
             "success": true,
@@ -3329,17 +3290,15 @@ async fn save_choice_route(svc: EmailService, body: Bytes) -> Response {
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let zone = store::journal_timezone(&svc_bg.root);
         let now = Timestamp::now();
-        let choice = sync::save_choice_with_files(
-            &svc_bg.root,
-            range,
-            types,
-            now,
-            &zone,
-            attachments,
-            keep_originals,
-        )?;
+        let expected = value
+            .get("connection")
+            .map(|val| val.as_str().ok_or(EmailError::Busy))
+            .transpose()?;
+        let session = sync::ChoiceSession::open(&svc_bg.root, expected)?;
+        let choice = session.save(range, types, now, &zone, attachments, keep_originals)?;
         update_email_schedule(&svc_bg.root, true)?;
         let started = spawn_background_sync_with_optional_source(&svc_bg, None)?;
+        drop(session);
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
             "success": true,
@@ -3494,13 +3453,15 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
             let _ = source.logout();
             return Err(err);
         }
+        let connection = MailboxConnection::current(&svc_bg.root)?;
         drop(lock);
         let has_choice = store::read_choice(&svc_bg.root)?.is_some();
         if has_choice {
             update_email_schedule(&svc_bg.root, true)?;
-            let _ = spawn_background_sync_with_optional_source(&svc_bg, Some(source))?;
+            let _ =
+                spawn_background_sync_with_optional_source(&svc_bg, Some((source, connection)))?;
         } else {
-            let _ = spawn_background_scan_with_source(&svc_bg, source, cfg)?;
+            let _ = spawn_background_scan_with_source(&svc_bg, source, connection)?;
         }
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
@@ -3525,7 +3486,7 @@ async fn disconnect_email(svc: EmailService) -> Response {
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let _ = store::request_cancel(&svc_bg.root);
         update_email_schedule(&svc_bg.root, false)?;
-        svc_bg.resync_requested.store(false, Ordering::SeqCst);
+        svc_bg.resync_requested.lock().unwrap().take();
         sync::disconnect_with_google(&svc_bg.root, Timestamp::now(), svc_bg.google.http.as_ref())?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
@@ -3563,6 +3524,7 @@ async fn run_delete_preview(svc: EmailService, AxumPath(id): AxumPath<String>) -
     }
     let root = svc.root.clone();
     match tokio::task::spawn_blocking(move || -> Result<Option<Value>, EmailError> {
+        let _lock = sync::lock_runs(&root)?;
         let Some(run) = find_run(&root, &id)? else {
             return Ok(None);
         };
@@ -3625,6 +3587,7 @@ async fn run_delete_execute(
     );
     let root = svc.root.clone();
     match tokio::task::spawn_blocking(move || -> Result<Option<Value>, EmailError> {
+        let _lock = sync::lock_runs(&root)?;
         let Some(run) = find_run(&root, &id)? else {
             return Ok(None);
         };
@@ -3715,7 +3678,9 @@ async fn run_delete_execute(
                         erase_at = Some(item.erase_at.clone());
                     }
                     all_erased &= erased;
-                    trash_ids.push(item.id);
+                    if !erased {
+                        trash_ids.push(item.id);
+                    }
                 }
                 solstone_core_trash::SetResult::Refused(_) => {
                     failed_segments += 1;
@@ -4026,6 +3991,124 @@ mod tests {
         std::fs::rename(&journal, directory.path().join("retired")).unwrap();
         std::fs::create_dir(&journal).unwrap();
         assert!(matches!(svc.begin_background(), Err(EmailError::Cancelled)));
+    }
+
+    #[tokio::test]
+    async fn replacement_rejects_a_web_preopen_and_a_late_failure() {
+        for scan in [true, false] {
+            let tmp = crate::test_support::established_root();
+            let root = tmp.path();
+            let shared = Arc::new(Mutex::new(MockMailboxState {
+                expected_password: String::new(),
+                all_mail_hidden: false,
+                messages: vec![],
+                deleted_keys: vec![],
+                bodies_fetched: 0,
+            }));
+            let mut src = MockImapSource { state: shared };
+            let now = Timestamp::now();
+            let install = |account, reader: &mut MockImapSource| {
+                sync::connect_and_verify(root, account, "abcd1234efgh5678", reader, now).unwrap()
+            };
+            install("one@example.test", &mut src);
+            let connection = MailboxConnection::current(root).unwrap();
+            let switch = || {
+                sync::disconnect(root, now).unwrap();
+                install(
+                    "two@example.test",
+                    &mut MockImapSource {
+                        state: Arc::clone(&src.state),
+                    },
+                );
+                store::request_cancel(root).unwrap();
+            };
+            let (entered, opening) = std::sync::mpsc::channel();
+            let (release, blocked) = std::sync::mpsc::channel();
+            let blocked = Mutex::new(blocked);
+            let svc = EmailService::with_opener(
+                root.to_owned(),
+                Arc::new(move |_| {
+                    entered.send(()).unwrap();
+                    blocked
+                        .lock()
+                        .unwrap()
+                        .recv_timeout(Duration::from_secs(5))
+                        .unwrap();
+                    Err(EmailError::AuthFailed)
+                }),
+            );
+            assert!(spawn_mailbox_work(&svc, None, scan).unwrap());
+            opening.recv_timeout(Duration::from_secs(5)).unwrap();
+            switch();
+            release.send(()).unwrap();
+            wait_until_idle(&svc).await;
+            assert!(store::read_state(root).unwrap().attention_reason.is_none());
+            assert!(spawn_mailbox_work(&svc, Some((Box::new(src), connection)), scan).unwrap());
+            wait_until_idle(&svc).await;
+            assert!(store::is_cancel_requested(root));
+            assert!(!store::header_cache_path(root).exists());
+            assert_eq!(
+                store::read_account(root).unwrap().unwrap().account,
+                "two@example.test"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn run_deletion_counts_only_detached_segments() {
+        for blocked in 0..=2 {
+            let tmp = crate::test_support::established_root();
+            let root = tmp.path();
+            let svc = EmailService::with_opener(
+                root.to_owned(),
+                Arc::new(|_| panic!("local trash only")),
+            );
+            let id = "email-test";
+            let mut records = Vec::new();
+            for i in 0..2 {
+                let day = "20261203";
+                let segment = format!("12000{i}_300");
+                let rel = format!("{day}/import.email/{segment}");
+                let dir = root.join("chronicle").join(&rel);
+                std::fs::create_dir_all(&dir).unwrap();
+                std::fs::write(dir.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+                if i < blocked {
+                    // The segment guard cannot inspect a file as a talents directory.
+                    std::fs::write(dir.join("talents"), "blocked").unwrap();
+                }
+                records.push(store::LandedRecord {
+                    day: day.into(),
+                    segment,
+                    segment_rel: rel,
+                    run_id: id.into(),
+                    key: format!("m{i}"),
+                    sha256: String::new(),
+                    landed_at: Timestamp::now().to_string(),
+                });
+            }
+            store::write_landed(root, &records).unwrap();
+            store::write_runs(
+                root,
+                &[store::SyncRunRecord {
+                    id: id.into(),
+                    synced_at: Timestamp::now().to_string(),
+                    range_label: None,
+                    messages: 2,
+                    segments: records.iter().map(|r| r.segment_rel.clone()).collect(),
+                }],
+            )
+            .unwrap();
+            let (status, result) = read_json(
+                run_delete_execute(svc, AxumPath(id.into()), HeaderMap::new(), Bytes::new()).await,
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{result}");
+            assert_eq!(result["failed_segments"], blocked, "{result}");
+            assert_eq!(result["moved_segments"], 2 - blocked);
+            assert_eq!(result["moved_messages"], 2 - blocked);
+            assert_eq!(result["trash_ids"].as_array().unwrap().len(), 2 - blocked);
+            assert_eq!(run_live_message_count(root, id).unwrap(), blocked);
+        }
     }
 
     #[tokio::test]
@@ -5420,6 +5503,45 @@ mod tests {
                 account: account.into(),
             },
         }
+    }
+
+    #[tokio::test]
+    async fn stale_dashboard_cannot_preview_save_or_schedule_a_replacement() {
+        let mailbox = google_mailbox();
+        mailbox.connect_with_app_password().await;
+        let prior = store::read_account(mailbox.path())
+            .unwrap()
+            .unwrap()
+            .connected_at;
+        mailbox.connect_with_app_password().await;
+        let before = mailbox.choice_bytes();
+        let count = mailbox.modes.lock().unwrap().len();
+        let (preview, _) = mailbox
+            .send(
+                Request::get(format!(
+                    "/app/sources/api/email/choice-preview?range=none&connection={prior}"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            )
+            .await;
+        let (save, _) = mailbox
+            .send(
+                Request::post("/app/sources/api/email/choice")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"range":"none","types":["replies"],"connection":prior}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        wait_until_idle(&mailbox.svc).await;
+        assert!(
+            !preview.is_success() && !save.is_success(),
+            "{preview} {save}"
+        );
+        assert_eq!(before, mailbox.choice_bytes());
+        assert_eq!(count, mailbox.modes.lock().unwrap().len());
     }
 
     #[tokio::test]
@@ -7145,7 +7267,7 @@ mod tests {
         let held = svc.begin_background().unwrap().expect("acquire busy");
         let started = spawn_background_sync_with_optional_source(&svc, None).unwrap();
         assert!(!started);
-        assert!(svc.resync_requested.load(Ordering::SeqCst));
+        assert!(svc.resync_requested.lock().unwrap().is_some());
         // Cancel guard prevents reconnect after cancel.
         store::request_cancel(jr).unwrap();
         drop(held);

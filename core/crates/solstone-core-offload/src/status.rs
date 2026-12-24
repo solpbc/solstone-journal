@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use crate::ledger::catalog_journal;
+use crate::ledger::{catalog_journal, had_a_line_cut};
 use crate::measurement::{RawMediaPopulation, measure_local_media};
 use serde_json::{Value, json};
 use solstone_core_backup::get_backup_config;
@@ -141,6 +141,8 @@ pub fn checked_offload_status(journal: &Path) -> Result<OffloadStatus, OffloadSt
     let config = get_backup_config(journal).map_err(OffloadStatusError::Config)?;
     let mut observed = observe_catalog_media(&catalog, &local);
     apply_segment_states(journal, &mut observed);
+    // A line cut from the record may have named something the totals leave out.
+    observed.catalog_degraded |= had_a_line_cut(journal);
     let mut value = checked_media_value_with_observed(&catalog, &local, observed)?;
     for key in [
         "offload",
@@ -865,6 +867,34 @@ mod segment_state_tests {
             assert!(value["backup_only"]["total_bytes"].is_null(), "{layout}");
             assert_eq!(value["backup_only"]["unknown_files"], 1, "{layout}");
         }
+    }
+
+    /// What only a cut-off line named is in no total, so the totals say so.
+    #[test]
+    fn totals_are_incomplete_once_a_line_was_cut_from_the_record() {
+        let journal = tempfile::tempdir().unwrap();
+        fs::create_dir_all(journal.path().join("chronicle/20260101/010000_001_full")).unwrap();
+        write_bound_ledger(
+            journal.path(),
+            "20260101",
+            "_default",
+            "010000_001",
+            "010000_001_full",
+            "direct",
+            7,
+        );
+        let totals = || {
+            let value = build_checked_offload_status(journal.path()).unwrap().value;
+            value["backup_only"].clone()
+        };
+        assert_eq!(totals()["complete"], true);
+        let ledger = ledger_path_for_day(journal.path(), "20260101").unwrap();
+        fs::write(ledger.with_file_name("20260101.wedged-1-cut.txt"), b"{").unwrap();
+        let totals = totals();
+        assert_eq!(totals["complete"], false);
+        assert_eq!(totals["degraded"], true);
+        assert!(totals["total_days"].is_null());
+        assert_eq!(totals["known_days"], 1);
     }
 
     #[cfg(unix)]

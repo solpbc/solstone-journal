@@ -20,6 +20,7 @@ use solstone_core_journal_io::media::{
     PublicationEffect, PublicationReceipt,
 };
 use solstone_core_journal_io::paths::{DEFAULT_STREAM, Segment, SegmentLayout};
+use solstone_core_journal_io::saved_place::SavedPlace;
 
 use crate::archive_catalog::{
     ArchiveWitness, LegacyRestoreBinding, LegacyRestoreOperation, RestoreDisposition,
@@ -376,6 +377,41 @@ pub struct RestoreIntent {
 }
 
 impl RestoreIntent {
+    /// This intent as the journal's own, given the day or stream folder and the
+    /// segment folder it is about as they are now. A restart can change the
+    /// device number of every folder and file in it. `None` is another place.
+    pub fn read_back(
+        mut self,
+        root: &solstone_core_journal_io::JournalRoot,
+        parent: MediaIdentity,
+        segment: MediaIdentity,
+    ) -> Option<Self> {
+        let place = SavedPlace::with_folders(
+            root,
+            &self.destination.root,
+            &[
+                (self.destination.parent, parent),
+                (self.stage.parent, parent),
+                (self.destination.segment, segment),
+            ],
+        )?;
+        self.destination.root = root.identity().observation_id();
+        self.destination.parent = parent;
+        self.destination.segment = segment;
+        self.stage.parent = parent;
+        self.stage.directory = place.now(self.stage.directory)?;
+        self.stage.leaf = place.now(self.stage.leaf)?;
+        if let Some(outcome) = &mut self.outcome
+            && let Some(file) = outcome.identity
+        {
+            outcome.identity = Some(place.now(file)?);
+        }
+        if let Some(confirmed) = &mut self.confirmed {
+            confirmed.identity = place.now(confirmed.identity)?;
+        }
+        Some(self)
+    }
+
     pub fn new(
         locator: RestoreLocator,
         witness: ArchiveWitness,

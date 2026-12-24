@@ -363,6 +363,44 @@ fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
     }
 }
 
+#[test]
+fn a_cut_line_in_the_record_does_not_stop_a_planned_run() {
+    let ends = |tail: &[u8]| {
+        let dir = tempfile::tempdir().unwrap();
+        config(dir.path(), None);
+        let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
+        fs::create_dir_all(dir.path().join("chronicle")).unwrap();
+        fs::create_dir_all(dir.path().join("health/offload")).unwrap();
+        let ledger = dir.path().join("health/offload/20261009.jsonl");
+        fs::write(&ledger, tail).unwrap();
+        let slot = operation::new_slot();
+        let begin = begin_owned(&slot, "offload", Arc::clone(&root), clock()).unwrap();
+        let worker_slot = Arc::clone(&slot);
+        thread::spawn(move || {
+            create_planned(
+                &worker_slot,
+                begin,
+                solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
+                Path::new("/must-not-open/restic"),
+            );
+        })
+        .join()
+        .unwrap();
+        assert_eq!(fs::read(&ledger).unwrap(), b"");
+        released(&slot, &root, &clock());
+        let view = operation::current(&slot).unwrap();
+        (view.phase, view.reason_code)
+    };
+    let expected = ends(b"");
+    for tail in [
+        &b"{"[..],
+        b"{\"event_kind\":\"offload_archive_v2\",\"sch",
+        &[0; 32],
+    ] {
+        assert_eq!(ends(tail), expected);
+    }
+}
+
 /// How a run that uploaded and offered both files ended.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Created {

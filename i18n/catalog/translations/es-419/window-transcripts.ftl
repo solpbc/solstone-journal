@@ -74,10 +74,6 @@ journal.window.health.device.capture.idle =
        *[other] inactivo: { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } está agregando datos a tu diario. por ahora no hay detalles en tiempo real.
-
-journal.window.health.device.capture.offline.last.added = { $device } agregó datos a tu diario { $age }. por ahora no hay detalles en tiempo real.
-
 journal.window.health.device.delivery.last.known = último estado conocido: { $status }
 
 journal.window.health.device.delivery.unavailable = no se pudo revisar el estado de la entrega.
@@ -244,10 +240,6 @@ journal.window.health.history.cost.consent = completar { $recordings } segmentos
 
 
 journal.window.health.history.rate.hourly = aproximadamente { $rate } por hora
-
-journal.window.health.history.summary.current = { $metrics }. hasta { $through_day }; hoy y ayer van por separado.
-
-journal.window.health.history.summary.stale = última revisión: { $metrics }. hasta { $through_day }; hoy y ayer van por separado.
 
 journal.window.health.integrity.maintenance.heading = mantenimiento
 
@@ -877,8 +869,6 @@ journal.window.health.button.label.try.again = reintentar
 
 journal.window.health.disclosure.label.inspection.details = detalles de la inspección
 
-journal.window.health.disclosure.label.review.items.on.hold = revisar elementos retenidos
-
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = todavía no hay dispositivos vinculados.
 
 journal.window.health.glance.devices.manage.manage.in.network = administrar en la red →
@@ -894,8 +884,6 @@ journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = uno de t
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = por ahora se desconoce el estado de entrega de algunos de tus dispositivos.
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = el estado de entrega de tus dispositivos no está disponible ahora.
-
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = los servicios en vivo del diario y el procesamiento están funcionando.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = no se pudo conectar con los servicios del diario. revisa que tu diario esté en ejecución.
 
@@ -5472,11 +5460,6 @@ journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } elemento en espera en tu diario.
     [many] { $total } de elementos en espera en tu diario.
    *[other] { $total } elementos en espera en tu diario.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } elemento en espera en tu diario · puedes reintentar { $retryable }.
-    [many] { $total } de elementos en espera en tu diario · puedes reintentar { $retryable }.
-   *[other] { $total } elementos en espera en tu diario · puedes reintentar { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } de { $total } día revisado ({ $range }). { $unreadable_quantity ->

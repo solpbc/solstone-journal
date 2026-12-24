@@ -1306,7 +1306,9 @@ module.exports = async function settingsContractCases(crateDir) {
     p.loadScripts();
     p.place();
     await p.mount();
-    p.press(p.q('#trashList input[type="checkbox"]'));
+    const box = p.q('#trashList input[type="checkbox"]');
+    box.checked = true;
+    p.doc.dispatch(box, { type: 'change' });
     await settle();
     p.press(p.byId('trashEraseBtn'));
     await settle();
@@ -5910,9 +5912,9 @@ module.exports = async function settingsContractCases(crateDir) {
   // ---- reads that get no answer, and drawing again
 
   // Every read of `url` gets no answer until the hold is taken off.
-  const unanswered = (p, url) => {
+  const unanswered = (p, url, now = () => true) => {
     const hold = (call) => {
-      if (call.method !== 'GET' || call.url !== url) return false;
+      if (call.method !== 'GET' || call.url !== url || !now()) return false;
       Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
       return true;
     };
@@ -5947,8 +5949,10 @@ module.exports = async function settingsContractCases(crateDir) {
 
   await test('what the trash says it did is gone from the list when the list itself cannot be read', async () => {
     const p = await keptPage('/app/settings/#trash');
-    unanswered(p, '/app/settings/api/trash');
+    // From the erase on: one that can't be looked at before isn't sent.
+    unanswered(p, '/app/settings/api/trash', () => p.journal.sent.length > 0);
     await CHANGES['an erase'].press(p);
+    await readsOver(p);
     await readsOver(p);
     assert.ok(CHANGES['an erase'].shows(p));
     p.leave();
@@ -6060,7 +6064,7 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
-  await test('what left the trash is told in the same words with its reply and without, the backups too', async () => {
+  await test('what left the trash is told in the same words with its reply and without, and of the backups only what the journal says', async () => {
     const eraseFacet = async (p) => {
       for (const id of ['facetDeleteBtn', 'facetDeleteModalErase', 'facetDeleteModalEraseConfirm']) { p.press(p.byId(id)); p.clock.advance(20); await settle(); }
     };
@@ -6082,7 +6086,7 @@ module.exports = async function settingsContractCases(crateDir) {
         assert.strictEqual(p.journal.sent.length, 1);
         const said = facet ? JSON.stringify([p.notices.at(-1)].map(({ title, message }) => [title, message])) : lineOf(p, 'trashResult');
         normal ??= said;
-        assert.ok(said.includes('from the backups'), said);
+        assert.strictEqual(said.includes('from the backups'), facet, said);
         assert.strictEqual(said, normal, `${name}, ${mode}`);
         p.leave();
       }
@@ -6490,6 +6494,108 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(p.notices.at(-1).title, p.window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer'));
   });
 
+  // As the journal's own erase and recover answer: an erase of what isn't in the
+  // trash any more counts as done, with nothing recorded and the backups not asked.
+  const actsAsJournal = (p) => {
+    p.asked = [];
+    p.window.BackupErase.chosen = () => p.ticked === true;
+    p.window.BackupErase.receipt = (_choice, n) => (p.ticked ? `and ${n} from the backups` : '');
+    p.holds.unshift((call) => {
+      const [, act] = call.url.match(/\/api\/trash\/(erase|recover|empty)$/) || [];
+      if (call.method !== 'POST' || !act || p.journal.mode !== null) return false;
+      const { ids, backups } = JSON.parse(call.body);
+      const { kept } = p.journal;
+      p.journal.sent.push(call);
+      p.meanwhile?.();
+      const answer = { done: [], failed: [] };
+      for (const id of ids || kept.trash.items.map((item) => item.id)) {
+        const there = kept.trash.items.some((item) => item.id === id);
+        if (there) leftTrash(kept, act === 'recover' ? 'recovered' : 'erased', id);
+        if (there && backups) p.asked.push(id);
+        if (there || act !== 'recover') answer.done.push(id);
+        else answer.failed.push({ id, reason: 'gone' });
+      }
+      Promise.resolve().then(() => call.answer(answer));
+      return true;
+    });
+  };
+  const trashCount = (p, act, n) => p.window.JournalI18n.render(`journal.window.settings.trash.${act}.segment.count`, [['quantity', p.window.JournalI18n.cardinalQuantity(n)], ['count', String(n)]]);
+  const goneOne = (p) => p.window.JournalI18n.render('journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the');
+
+  await test('what left the trash before a press is not sent, and is told as the history has it, with no word of the backups', async () => {
+    for (const [name, how, act] of [['an erase', 'recovered', 'recover'], ['an erase', 'erased', 'erase'], ['a recover', 'erased', 'erase'], ['a recover', 'recovered', 'recover'], ['an empty trash', 'recovered', 'recover']]) {
+      const p = await pageOf(name);
+      actsAsJournal(p);
+      p.ticked = true;
+      const left = name === 'an empty trash' ? ['t1', 't2', 't3'] : ['t2'];
+      left.forEach((id) => leftTrash(p.journal.kept, how, id));
+      await done(p, name);
+      assert.strictEqual(p.journal.sent.length, 0, `${name}: ${how}`);
+      assert.strictEqual(lineOf(p, 'trashResult'), trashCount(p, act, left.length), `${name}: ${how}`);
+      p.leave();
+    }
+    // Nothing in the history says which.
+    const p = await pageOf('an erase');
+    p.journal.kept.trash.items.splice(1, 1);
+    await done(p, 'an erase');
+    assert.deepStrictEqual([p.journal.sent.length, lineOf(p, 'trashResult')], [0, goneOne(p)]);
+    p.leave();
+  });
+
+  await test('of several picked, only those still in the trash are sent, and each is told as what became of it', async () => {
+    const p = await pageOf('an erase');
+    actsAsJournal(p);
+    tick(p, p.qa('#trashList input[type="checkbox"]')[0]);
+    leftTrash(p.journal.kept, 'recovered', 't1');
+    await done(p, 'an erase');
+    assert.deepStrictEqual(p.journal.sent.map((call) => JSON.parse(call.body).ids), [['t2']]);
+    assert.strictEqual(lineOf(p, 'trashResult'), `${trashCount(p, 'erase', 1)} ${trashCount(p, 'recover', 1)}`);
+    p.leave();
+  });
+
+  await test("an erase answered as done is told as erased only where the history says so: recovered after the last look, or with nothing to say it", async () => {
+    for (const how of ['recovered', 'replacing', 'unsaid', 'unreadable']) {
+      const p = await pageOf('an erase');
+      actsAsJournal(p);
+      p.ticked = true;
+      const { kept } = p.journal;
+      p.meanwhile = () => {
+        if (how === 'recovered' || how === 'replacing') leftTrash(kept, 'recovered', 't2');
+        // What the recover replaced is recorded under the same item.
+        if (how === 'replacing') kept.removals.entries.push({ ...kept.removals.entries[0], id: 'op-erased-t2-u2', event: 'erased' });
+        if (how === 'unsaid') kept.trash.items.splice(1, 1);
+      };
+      const seen = how === 'unreadable' ? blindAfter(p, HISTORY) : null;
+      await done(p, 'an erase');
+      assert.deepStrictEqual([p.journal.sent.length, p.asked.length], [1, how === 'unreadable' ? 1 : 0], how);
+      assert.strictEqual(lineOf(p, 'trashResult'), how === 'unsaid' || how === 'unreadable' ? goneOne(p) : trashCount(p, 'recover', 1), how);
+      seen?.();
+      p.leave();
+    }
+    const p = await pageOf('an empty trash');
+    actsAsJournal(p);
+    p.meanwhile = () => leftTrash(p.journal.kept, 'recovered', 't3');
+    await done(p, 'an empty trash');
+    assert.strictEqual(lineOf(p, 'trashResult'), `${trashCount(p, 'erase', 2)} ${trashCount(p, 'recover', 1)}`);
+    p.leave();
+  });
+
+  await test('an erase after a recover, or after an erase without the backups, that was made after all says what that one did', async () => {
+    for (const [before, act] of [['a recover', 'recover'], ['an erase', 'erase']]) {
+      const p = await pageOf(before);
+      actsAsJournal(p);
+      p.journal.mode = 'none';
+      await done(p, before);
+      p.journal.commit(p.journal.sent[0]);
+      p.journal.mode = null;
+      p.ticked = true;
+      await done(p, 'an erase');
+      assert.deepStrictEqual([p.journal.sent.length, p.asked, p.window.SolQuestion.asked], [1, [], 0], before);
+      assert.strictEqual(lineOf(p, 'trashResult'), trashCount(p, act, 1), before);
+      p.leave();
+    }
+  });
+
   await test('a stretch of time in the trash is told as erased once every part of it is', async () => {
     for (const whole of [true, false]) {
       const p = await pageOf('an erase', (kept) => { kept.trash.items[1] = { ...trashItem('t2'), kind: 'stretch', ids: ['20261101T070000000Z-aa', '20261101T070000000Z-bb'], imports: [], kinds: [], from: '2026-11-01T07:00:00', to: '2026-11-01T08:00:00' }; });
@@ -6738,21 +6844,25 @@ module.exports = async function settingsContractCases(crateDir) {
       p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
     };
     const TABLE = {
-      'a facet added': ['facetCreateName', CHANGES['a facet added'].press, (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetsList').textContent.includes('lab new')],
-      'an activity of their own': ['customActivityName', CHANGES['an activity of their own'].press, (p) => p.byId('customActivityModal').style.display === 'block' && CHANGES['an activity of their own'].shows(p)],
+      'a facet added': ['facetCreateName', CHANGES['a facet added'].press, (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetsList').textContent.includes('lab new'), 'facet.create.created.this.facet'],
+      'an activity of their own': ['customActivityName', CHANGES['an activity of their own'].press, (p) => p.byId('customActivityModal').style.display === 'block' && CHANGES['an activity of their own'].shows(p), 'activity.create.created.an.activity'],
       'a clue kept out': ['facetCluesAddInput', addClue, (p) => !p.byId('facetCluesAddPanel').hidden && p.qa('#facetCluesListed .clues-row-name').at(-1).textContent === 'Dana'],
     };
-    for (const [name, [field, press, drawn]] of Object.entries(TABLE)) {
+    for (const [name, [field, press, drawn, made]] of Object.entries(TABLE)) {
       const p = await keptPage(`/app/settings/${CHANGES[name].at}`);
       const address = () => new URL(p.entry().url).pathname;
       const before = address();
       p.journal.mode = 'late';
       await press(p);
       await settle();
+      const sent = p.byId(field).value.trim();
       p.byId(field).value = 'typed since';
       p.journal.late.forEach((answer) => answer());
       await settle();
       assert.ok(drawn(p), field);
+      // The dialog that stays open doesn't show what was made.
+      assert.deepStrictEqual(p.notices.map(({ title, message }) => [title, message]),
+        made ? [[p.window.JournalI18n.render(`journal.window.settings.facet.action.labels.${made}`), sent]] : [], name);
       assert.deepStrictEqual([p.byId(field).value, address()], ['typed since', before]);
       p.leave();
     }
@@ -6824,7 +6934,7 @@ module.exports = async function settingsContractCases(crateDir) {
   await test('logs can be deleted only as they were listed: other days picked meanwhile have to be listed first', async () => {
     const p = await keptPage(`/app/settings/${CHANGES['logs deleted now'].at}`);
     const confirm = p.byId('cleanupLogsConfirmBtn');
-    for (const ending of ['refused', 'saved']) {
+    for (const [ending, listed] of [['refused', false], ['saved', false], ['refused', true], ['saved', true]]) {
       p.journal.sent.length = 0;
       p.journal.late.length = 0;
       p.journal.kept.logs = 4;
@@ -6838,10 +6948,12 @@ module.exports = async function settingsContractCases(crateDir) {
       await settle();
       p.byId('cleanupLogsDaysInput').value = '60';
       p.doc.dispatch(p.byId('cleanupLogsDaysInput'), { type: 'input' });
+      if (listed) p.press(p.byId('cleanupLogsPreviewBtn'));
+      await settle();
       if (ending === 'saved') p.journal.late.forEach((answer) => answer());
       else p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_request_value' }, 400);
       await settle();
-      assert.deepStrictEqual([confirm.disabled, confirm.getAttribute('aria-busy'), p.byId('cleanupLogsModal').style.display], [true, null, 'block'], ending);
+      assert.deepStrictEqual([confirm.disabled, confirm.getAttribute('aria-busy'), p.byId('cleanupLogsModal').style.display], [!listed, null, 'block'], `${ending}, ${listed}`);
       assert.strictEqual(confirm.textContent, p.window.JournalI18n.render('journal.window.settings.button.label.delete.logs'));
     }
     p.leave();
@@ -6981,7 +7093,8 @@ module.exports = async function settingsContractCases(crateDir) {
       out.forEach((call) => call.answer(name === 'the PIN' ? p.journal.kept.pin : { entries: [], facets: [] }));
       await settle();
       assert.strictEqual(p.journal.sent.length, 0, name);
-      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.action]), [[p.unsettled('not_sent'), `/app/settings/${CHANGES[name].at}`]], name);
+      // The shared helper's own notice, which leads to the page.
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.action.split('#')[0]]), [[p.unsettled('not_sent'), '/app/settings/']], name);
     }
   });
 
@@ -7165,9 +7278,11 @@ module.exports = async function settingsContractCases(crateDir) {
       p.journal.commit(p.journal.sent[0]);
       p.journal.mode = 'refuse';
       await make(p, next);
-      // The PIN's other changes are made from the policy as this page read it.
+      // The PIN's other changes are made from the policy as this page read it,
+      // and what has left the trash can't be recovered or erased any more.
       const pin = either(next).at === '#lock';
-      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [0, pin ? 1 : 2]);
+      const over = pin || either(next).at === '#trash';
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [0, over ? 1 : 2]);
       if (pin) assert.strictEqual(lineOf(p, 'pinResult'), p.window.JournalI18n.render('journal.window.settings.pin.conflict'));
       else assert.ok(p.said().includes('the journal says why') || !p.said().includes(p.unsettled('not_sent')));
       p.leave();
@@ -7202,6 +7317,116 @@ module.exports = async function settingsContractCases(crateDir) {
     p.doc.fire({ type: 'visibilitychange' });
     await settle();
   };
+  await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
+    for (const name of ['an erase', 'a recover', 'an empty trash']) {
+      const p = await pageOf(name);
+      const looks = heldReads(p, '/app/settings/api/trash');
+      await CHANGES[name].press(p);
+      await settle();
+      assert.strictEqual(looks.length, 1, name);
+      await lock(p);
+      await unlock(p);
+      looks[0].answer(p.journal.kept.trash);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 0, name);
+      looks.slice(1).forEach((look) => look.answer(p.journal.kept.trash));
+      await settle();
+      assert.strictEqual(lineOf(p, 'trashResult'), p.unsettled('not_sent'), name);
+      p.leave();
+    }
+  });
+
+  await test('clues that wait for a change before them are sent by no unlock and no time limit: they are told as not sent, and stay picked', async () => {
+    for (const how of ['a lock', 'no answer']) {
+      const p = await pageOf('a clue moved');
+      const act = async (row, button, confirm) => {
+        p.press(p.qa('#facetCluesListed .clues-row')[row].querySelectorAll('.clues-row-actions button')[button]);
+        p.clock.advance(20);
+        await settle();
+        p.press(p.byId(confirm));
+        await settle();
+      };
+      p.journal.mode = 'late';
+      await act(0, 1, 'facetCluesKeepOutConfirm');
+      await act(1, 0, 'facetCluesMoveConfirm');
+      if (how === 'a lock') {
+        await lock(p);
+        await unlock(p);
+      } else for (let i = 0; i < 14; i += 1) { p.clock.advance(5000); await settle(); }
+      assert.deepStrictEqual(p.journal.sent.map((call) => call.method), ['DELETE'], how);
+      assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]),
+        [[p.unsettled('not_sent'), 'Bob', `/app/settings/facets/${SLUG}#clues`]], how);
+      assert.ok(p.main.textContent.includes(p.unsettled('unconfirmed')), `${how}: the first keeps its own line`);
+      const boxes = () => p.qa('#facetCluesListed input[type="checkbox"]');
+      assert.deepStrictEqual(boxes().map((box) => box.checked), [true, true], how);
+      // The next press isn't held up by them.
+      tick(p, boxes()[0]);
+      await settle();
+      p.journal.mode = null;
+      await CHANGES['a clue moved'].press(p);
+      await settle();
+      assert.deepStrictEqual(p.journal.sent.slice(1).map((call) => JSON.parse(call.body).entity), ['Bob'], how);
+      p.leave();
+    }
+  });
+
+  await test('several clues stop at a lock, also when it is over before the next one goes', async () => {
+    const p = await pageOf('a clue moved');
+    p.press(p.byId('facetCluesSelectBtn'));
+    await settle();
+    tick(p, p.byId('facetCluesPickAll'));
+    await settle();
+    const looks = heldReads(p, '/app/settings/api/facets/clues');
+    p.journal.mode = 'refuse';
+    await CHANGES['a clue moved'].press(p);
+    await settle();
+    assert.deepStrictEqual([p.journal.sent.length, looks.length], [1, 1], 'the refusal is read back');
+    await lock(p);
+    await unlock(p);
+    p.holds.shift();
+    looks.forEach((look) => look.answer({
+      cap: 20, active_facet_count: 2, muted_facets: [],
+      facets: p.journal.kept.facets.map((facet) => ({ ...facet, attached_count: 1, has_principal: false, listed: facet.clues.map(clueIn), waiting: [], shared: [] })),
+    }));
+    await settle();
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    assert.ok(p.main.textContent.includes(p.unsettled('not_sent')));
+    p.leave();
+  });
+
+  await test("a PIN refused as changed elsewhere is told also when the policy can't be read then, or its section is left", async () => {
+    for (const how of ['not read', 'left']) {
+      const p = await keptPage('/app/settings/#lock', (kept) => { kept.pin.enabled = false; });
+      p.journal.mode = 'late';
+      p.press(p.byId('pinSet'));
+      for (const id of ['pinNew', 'pinConfirm']) p.byId(id).value = '22';
+      p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+      await settle();
+      const reads = heldReads(p, '/api/dashboard-lock');
+      p.journal.sent[0].answer({ reason_code: 'dashboard_lock_changed' }, 409);
+      await settle();
+      reads[0].answer(p.journal.kept.pin);
+      await settle();
+      assert.strictEqual(reads.length, 2, how);
+      if (how === 'left') {
+        await openSection(p, 'profile');
+        reads[1].answer(p.journal.kept.pin);
+      } else {
+        for (let i = 1; i < 4; i += 1) {
+          reads[i]?.fail(new TypeError('Failed to fetch'));
+          await settle();
+          p.clock.advance(6000);
+          await settle();
+        }
+      }
+      await settle();
+      assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]),
+        [['conflict', 'title'].map((id) => p.window.JournalI18n.render(`journal.window.settings.pin.${id}`)).concat('/app/settings/#lock')], how);
+      p.leave();
+    }
+  });
+
   // How these show it when a read says so, and not the reply.
   const LOCKED = {
     "an activity's priority": { shows: (p) => p.qa('.activity-priority')[0].dataset.saved === 'high' },

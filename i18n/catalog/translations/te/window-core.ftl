@@ -4139,8 +4139,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = ఒక నిమ
 
 journal.window.shared.status.pane.visible.text.unknown = తెలియదు
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = అప్‌డేట్ స్థితి తెలియదు
-
 journal.window.shared.status.pane.visible.text.view.device.health = పరికర స్థితి చూడండి →
 
 journal.window.shared.status.pane.visible.text.view.device.status = పరికరం స్థితి చూడండి →

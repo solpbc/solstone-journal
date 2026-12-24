@@ -215,7 +215,7 @@ function entityJournal(env) {
       note(facet, id).content = body.content;
       return { success: true };
     }],
-    [/^POST \/app\/entities\/api\/(work|home)\/entity\/[^/]+\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, id, verb) => {
+    [/^POST \/app\/entities\/api\/(work|home|garden)\/entity\/[^/]+\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, id, verb) => {
       j.commits.push(`${verb} ${facet} ${id}`);
       const one = note(facet, id);
       if (verb === 'move') Object.assign(one, { facet: body.to_facet, id: 80 });
@@ -273,10 +273,9 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   const env = pageEnv(manifestDir);
   const { copy } = env;
 
-  async function open(address, prepare = () => {}) {
-    const j = entityJournal(env);
+  async function open(address, prepare = () => {}, { journal: j = entityJournal(env), storage } = {}) {
     prepare(j);
-    const p = await boot(env, address, { answers: j.answers });
+    const p = await boot(env, address, { answers: j.answers, storage });
     // The page's time moves with the case's clock.
     p.context.Date = class extends Date { static now() { return 1_800_000_000_000 + p.clock.now(); } };
     return Object.assign(p, { j });
@@ -1091,9 +1090,27 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         if (CHANGES[change].kept && !away) assert.ok(CHANGES[change].kept(p));
       }
     });
+
+    await test(`${change}, a lock while what is there is read, over again before the answer: nothing goes, and it says so`, async () => {
+      const p = await open(CHANGES[change].at, CHANGES[change].prepare);
+      await drawn(p);
+      const known = p.calls.length;
+      p.holds.push((call) => call.method === 'GET');
+      await CHANGES[change].press(p);
+      await settle();
+      const reading = p.calls.slice(known).filter((call) => !call.settled);
+      assert.ok(reading.length > 0 && p.j.sent.length === 0, 'it is read before anything goes');
+      p.lock();
+      p.unlock();
+      p.holds.length = 0;
+      reading.forEach((call) => call.answer(p.j.answers(call.url, {})));
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.j.sent, CHANGES[change].failed(p)], [[], notSent(p)]);
+      if (CHANGES[change].kept) assert.ok(CHANGES[change].kept(p));
+    });
   }
 
-  await test('a change pressed right before the view is left still goes, once what is there was read', async () => {
+  await test('a change pressed right before the view is left, with what is there still being read: it doesn\'t go, and a notice says so', async () => {
     const p = await open('/app/entities/#p1');
     p.holds.push((call) => call.method === 'GET');
     CHANGES['adding a note'].press(p);
@@ -1103,7 +1120,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.holds.length = 0;
     first.answer({ total: 0, all_count: 0, offset: 0, limit: 200, has_more: false, items: [], hidden_items: [], hidden_count: 0 });
     await settle();
-    assert.deepStrictEqual([p.j.commits, p.notices.length], [['note work'], 0]);
+    assert.deepStrictEqual([p.j.commits, p.notices.map((notice) => notice.title)], [[], [notSent(p)]]);
   });
 
   // ---- a lock over the page, and the one read after it
@@ -1249,6 +1266,70 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     readOnce(await locked(q), readOf('/app/entities/?facet=home#p1'));
     assert.strictEqual(q.byId('attach-description').value, 'half a reason');
   });
+
+  // Both pages of an entity, with something half written on each.
+  const HALF = {
+    'an entity\'s page': {
+      at: '/app/entities/#p1', url: `${ONE}/p1`, view: 'journal-entity-detail-view', name: 'journal-detail-name',
+      write(p) {
+        p.byId('journal-tab-manage').click();
+        p.byId('journal-detail-edit-name').value = 'Half a name';
+        p.byId('journal-add-note-btn').click();
+        p.byId('journal-notes-composer').querySelector('textarea').value = 'half a note';
+        noteDo(p, 'edit');
+        noteRow(p).querySelector('textarea').value = 'half an edit';
+      },
+      written: (p) => [p.byId('journal-detail-edit-name').value, p.byId('journal-notes-composer').querySelector('textarea')?.value, noteRow(p)?.querySelector('textarea')?.value],
+    },
+    'a facet\'s page of an entity': {
+      at: '/app/entities/?facet=work#p1', url: `${API}/work/entity/p1`, view: 'entity-detail-view', name: 'detail-name',
+      write(p) {
+        p.byId('detail-description-container').querySelector('.entity-desc-display').click();
+        p.byId('detail-description-container').querySelector('textarea').value = 'half a line';
+      },
+      written: (p) => [p.byId('detail-description-container').querySelector('textarea')?.value],
+    },
+  };
+  for (const [name, { at, url, view, name: heading, write, written }] of Object.entries(HALF)) {
+    for (const [how, reply] of Object.entries({
+      'a 500': refusal(500, 'entity_operation_failed'),
+      'the entity gone': refusal(404, 'entity_not_found'),
+    })) {
+      await test(`${name}, read on return with ${how}: the page and what is half written stay, also when it is tried again`, async () => {
+        const p = await open(at, withNote);
+        write(p);
+        const typed = written(p);
+        assert.ok(typed.every(Boolean), typed.join());
+        const retry = () => p.byId(view).querySelector('.surface-state-retry');
+        const stays = (when) => {
+          assert.deepStrictEqual(written(p), typed, when);
+          assert.deepStrictEqual([p.visible(heading), p.byId(heading).textContent], [true, 'Person p1'], when);
+        };
+        p.j.get[url] = reply;
+        await locked(p);
+        stays('after the return');
+        assert.ok(retry()?.checkVisibility(), 'it says so, and can be tried again');
+        retry().focus();
+        retry().click();
+        await settle();
+        stays('tried again, and no');
+        assert.ok(p.doc.activeElement === retry() && retry().checkVisibility(), 'it still says so');
+        p.j.get = {};
+        p.j.entities.get('p1').name = 'Person one';
+        retry().click();
+        await settle();
+        assert.deepStrictEqual(written(p), typed, 'tried again, and read');
+        assert.deepStrictEqual([Boolean(retry()), p.byId(heading).textContent, p.doc.activeElement.id], [false, 'Person one', heading]);
+      });
+    }
+
+    await test(`${name}, access refused on return: the page goes at once`, async () => {
+      const p = await open(at, withNote);
+      p.j.get[url] = () => json(403, {});
+      await locked(p);
+      assert.ok(p.loads.length > 0 && p.loads.every((to) => to === `${ORIGIN}/`), p.loads.join());
+    });
+  }
 
   await test('a lock over an entity\'s page: the list behind it is current too, before the owner goes back to it', async () => {
     for (const [at, view, list] of [['/app/entities/#p1', 'journal-entity-detail-view', 'journal-entity-cards-content'], ['/app/entities/?facet=work#p1', 'entity-detail-view', 'all-entities-tbody']]) {
@@ -1789,6 +1870,362 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit textarea', facetsBox(p))?.value, 'neighbour and friend');
   });
 
+  const composer = (p) => ONLY(p, '.facet-add-composer', facetsBox(p));
+  const threeFacets = (j) => { j.get['/app/settings/api/facets'] = () => ({ facets: ['work', 'home', 'garden'].map((name) => ({ name, title: name, color: '#2f6fdd' })) }); };
+  for (const [how, ends] of Object.entries(LATER)) {
+    for (const words of ['neighbour', 'grows beans']) {
+      await test(`adding an entity to a facet, ${how}, and another facet picked meanwhile with "${words}": the composer stays, and adds it there too`, async () => {
+        const p = await open('/app/entities/?tab=facets#p1', threeFacets);
+        facetDo(p, 'add-toggle');
+        composer(p).querySelector('select').value = 'home';
+        composer(p).querySelector('input').value = 'neighbour';
+        const call = await pressed(p, () => facetDo(p, 'add-submit'));
+        composer(p).querySelector('select').value = 'garden';
+        composer(p).querySelector('input').value = words;
+        await ends(p, call);
+        assert.deepStrictEqual([composer(p).checkVisibility(), composer(p).querySelector('select').value, composer(p).querySelector('input').value], [true, 'garden', words]);
+        p.j.next = null;
+        p.j.writes.unshift([/^POST \/app\/entities\/api\/garden$/, (body) => { p.j.commits.push(`garden ${body.description}`); return { success: true }; }]);
+        facetDo(p, 'add-submit');
+        await settle();
+        assert.deepStrictEqual(p.j.commits, ['attach Person p1 home', `garden ${words}`]);
+      });
+    }
+  }
+
+  await test('an entity added to the last facet there was: the editor its words went on in doesn\'t open again with them', async () => {
+    const editor = (p) => ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit', facetsBox(p));
+    const typedSince = async () => {
+      const p = await open('/app/entities/?tab=facets#p1');
+      const call = await pressed(p, () => CHANGES['adding an entity to a facet'].press(p));
+      composer(p).querySelector('input').value = 'neighbour, met at the fair';
+      await answered(p, call);
+      return p;
+    };
+    const p = await typedSince();
+    editor(p).querySelectorAll('button').at(-1).click();
+    await locked(p);
+    assert.ok(!editor(p), 'cancelled');
+
+    const save = async (q) => {
+      editor(q).querySelector('textarea').value = 'colleague';
+      editor(q).querySelector('.btn-primary').click();
+      await settle();
+      assert.deepStrictEqual([facetNamed(q, 'p1', 'home').description, Boolean(editor(q))], ['colleague', false]);
+    };
+    await save(await typedSince());
+
+    const q = await open('/app/entities/?tab=facets#p1');
+    q.j.next = { reply: noAnswer };
+    CHANGES['adding an entity to a facet'].press(q);
+    await settle();
+    q.j.next = null;
+    ONLY(q, '[data-facet-name="home"] [data-facet-action="context"]', facetsBox(q)).click();
+    await save(q);
+    await locked(q);
+    assert.ok(!editor(q), 'nothing typed late');
+  });
+
+  // The journal's own fold: the first copy that shows names the row. Asked for
+  // one facet, it answers with the copy there.
+  const folded = (...facets) => (j) => {
+    j.notes = facets.map((facet, i) => ({ id: i + 1, facet, entity: 'p1', content: 'runs planning' }));
+    j.entities.get('p1').facets = facets.map((facet) => j.facetOf(facet));
+    const [notesAt, inFacet] = j.reads.find(([address]) => address.test(`${ONE}/p1/observations`));
+    j.reads.unshift([notesAt, (id, query) => {
+      if (query.get('facet')) return inFacet(id, query);
+      const all = j.notes.map((one) => ({ ...one, facet_title: one.facet, facet_color: '#2f6fdd', source_day: '20261101', edited: false }));
+      const live = all.filter((one) => !one.hidden);
+      const items = live.slice(0, 1).map((one) => ({ ...one, copies: live.map(({ id, facet, facet_title }) => ({ id, facet, facet_title })) }));
+      return { total: items.length, all_count: items.length, offset: 0, limit: 200, has_more: false, items, hidden_items: all.filter((one) => one.hidden), hidden_count: all.length - live.length };
+    }]);
+  };
+  const keepPanel = (p) => noteRow(p)?.querySelector('.note-move-panel');
+  const shownIn = (p) => p.j.notes.filter((one) => !one.hidden).map((one) => one.facet);
+  await test('keeping a note in one facet, and another picked meanwhile: the panel closes, and the note stays there', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepPanel(p).querySelector('.btn-primary').click());
+    keepPanel(p).querySelector('select').value = 'work';
+    await answered(p, call);
+    assert.ok(!keepPanel(p));
+    assert.deepStrictEqual([shownIn(p), Boolean(noteRow(p))], [['home'], true]);
+  });
+
+  await test('keeping a note in one facet, made for only some of the others: the panel closes, as its choice is out of date', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    p.j.writes.unshift([/^POST \/app\/entities\/api\/garden\/entity\/[^/]+\/observations\/\d+\/hide$/, refusal(400, 'missing_required_field')]);
+    noteDo(p, 'keep');
+    keepPanel(p).querySelector('.btn-primary').click();
+    await settle();
+    assert.ok(!keepPanel(p));
+    assert.deepStrictEqual([shownIn(p), lastNotice(p)], [['home', 'garden'], 'no: missing_required_field']);
+  });
+
+  // `at` makes the first press's change, whose reply was lost, at one point of the
+  // second press, which keeps the note in the other facet.
+  const keepIn = (p, facet) => {
+    if (!keepPanel(p)) noteDo(p, 'keep');
+    const select = keepPanel(p).querySelector('select');
+    select.value = facet;
+    select.onchange();
+    keepPanel(p).querySelector('.btn-primary').click();
+  };
+  const hides = (p) => p.j.sent.filter((line) => /\/hide\b/.test(line)).map((line) => line.split('/')[4]);
+  const lostKeep = async (p, facet) => {
+    p.j.next = { late: true, reply: noAnswer };
+    keepIn(p, facet);
+    await settle();
+    for (let i = 0; i < 12 && keepPanel(p).querySelector('.error-message').hidden; i += 1) await pass(p, 60000);
+    p.j.next = null;
+    assert.strictEqual(keepPanel(p).querySelector('.error-message').textContent, unconfirmed(p));
+  };
+  for (const [when, at] of Object.entries({
+    'before the second press': (p, land) => land(),
+    'between its read and its request': (p, land) => {
+      // The journal has read both by then, and both still show.
+      const [notesAt, read] = p.j.reads[0];
+      let left = 2;
+      p.j.reads.unshift([notesAt, (id, query) => {
+        const answer = structuredClone(read(id, query));
+        if (query.get('facet') && (left -= 1) === 0) land();
+        return answer;
+      }]);
+    },
+    'after its request': () => {},
+  })) {
+    await test(`keeping a note in one facet, unconfirmed, then in another, and the first lands ${when}: it stays in the first`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      await lostKeep(p, 'home');
+      const land = () => p.j.late.splice(0).forEach((commit) => commit());
+      at(p, land);
+      keepIn(p, 'work');
+      await settle();
+      land();
+      assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+      // What the row offers is what there is, as soon as a read shows it.
+      if (keepPanel(p)) keepIn(p, 'work');
+      await pass(p, 1000);
+      assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p)), Boolean(noteRow(p))], [['home'], ['work'], false, true]);
+      assert.strictEqual(noteRow(p).dataset.foldedCopies, undefined);
+    });
+  }
+
+  await test('keeping a note in one facet, unconfirmed: another isn\'t kept meanwhile, and the same one is, once', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    await lostKeep(p, 'home');
+    keepIn(p, 'work');
+    await settle();
+    assert.deepStrictEqual([hides(p), keepPanel(p).querySelector('.error-message').textContent], [['work'], unconfirmed(p)]);
+    keepIn(p, 'home');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p))], [['home'], ['work', 'work'], false]);
+  });
+
+  await test('keeping a note in one facet while keeping it in another is still out, also from a view that went: it stays in the first', async () => {
+    for (const between of [() => {}, async (p) => {
+      await goTo(p, '/app/entities/#p2');
+      await goTo(p, '/app/entities/#p1');
+    }]) {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      noteDo(p, 'keep');
+      const call = await pressed(p, () => keepIn(p, 'home'));
+      await between(p);
+      noteDo(p, 'keep');
+      keepIn(p, 'work');
+      await settle();
+      await answered(p, call);
+      assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+    }
+  });
+
+  await test('keeping a note in one facet on a slow save, and the panel opened again meanwhile: it closes too', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepIn(p, 'home'));
+    keepPanel(p).querySelectorAll('button').at(-1).click();
+    assert.ok(!keepPanel(p));
+    noteDo(p, 'keep');
+    await answered(p, call);
+    assert.deepStrictEqual([shownIn(p), Boolean(keepPanel(p)), Boolean(noteRow(p))], [['home'], false, true]);
+    assert.ok(!noteRow(p).querySelector('[data-note-action="keep"]'));
+  });
+
+  await test('keeping a note in one facet, saved while the read before another is on its way: it stays in the first', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepIn(p, 'home'));
+    noteDo(p, 'keep');
+    const read = [];
+    p.holds.push((one) => one.method === 'GET' && one.url.includes('/observations?') && one.url.includes('facet=work') && read.push([one, p.j.answers(one.url, { method: 'GET' })]));
+    keepIn(p, 'work');
+    await settle();
+    p.holds.length = 0;
+    assert.strictEqual(read.length, 1);
+    await answered(p, call);
+    read.forEach(([one, answer]) => one.answer(answer));
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+  });
+
+  for (const [at, facet] of ['home', 'work'].entries()) {
+    await test(`keeping a note in one facet, hidden there meanwhile (${facet}): nothing goes, and the row shows what is left`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+      noteDo(p, 'keep');
+      p.j.notes[at].hidden = true;
+      keepIn(p, facet);
+      await settle();
+      assert.deepStrictEqual([shownIn(p).length, hides(p), Boolean(keepPanel(p)), lastNotice(p)], [2, [], false, notSent(p)]);
+      assert.strictEqual(noteRow(p).dataset.foldedCopies, '2');
+    });
+  }
+
+  const saysKept = (p) => p.notices.some((notice) => notice.title.startsWith('kept in'));
+  const undoLast = async (p) => {
+    await p.notices.at(-1).buttons[0].onClick();
+    await settle();
+  };
+  await test('keeping a note in one of three facets: one press, one request for each of the others, and its undo', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    keepIn(p, 'work');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), p.notices.map((one) => one.title)], [['work'], ['home', 'garden'], ['kept in work; hidden from home and garden.']]);
+    await undoLast(p);
+    assert.deepStrictEqual([shownIn(p), p.j.sent.length], [['home', 'work', 'garden'], 4]);
+  });
+
+  for (const [first, second] of [['home', 'work'], ['work', 'home']]) {
+    for (const keep of [first, second]) {
+      await test(`hiding a note in ${first} and ${second}, and keeping it in ${keep} pressed while the second is out: never told as kept`, async () => {
+        const p = await open('/app/entities/#p1', folded(first, second));
+        p.holds.push((call) => call.url.includes(`/api/${second}/`) && call.url.endsWith('/hide'));
+        noteDo(p, 'hide');
+        await settle();
+        const out = p.writes().at(-1);
+        keepIn(p, keep);
+        await settle();
+        p.holds.length = 0;
+        await answered(p, out);
+        for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+        assert.deepStrictEqual([shownIn(p), hides(p), saysKept(p)], [[], [first, second], false]);
+      });
+    }
+
+    await test(`keeping a note in ${first}, lost, pressed again and saved, undone, then in ${second}: the lost one can still land, so nothing goes`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      await lostKeep(p, first);
+      keepIn(p, first);
+      await settle();
+      assert.deepStrictEqual([shownIn(p), saysKept(p)], [[first], true]);
+      await undoLast(p);
+      assert.strictEqual(shownIn(p).length, 2);
+      p.notices.length = 0;
+      keepIn(p, second);
+      await settle();
+      p.j.late.pop()();
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([shownIn(p), hides(p), saysKept(p)], [[first], [second, second], false]);
+    });
+
+    await test(`keeping a note in ${first}, lost, and after a reload in ${second}, with a yes to the question: nothing goes`, async () => {
+      const storage = new Map();
+      const p = await open('/app/entities/#p1', folded('home', 'work'), { storage });
+      await lostKeep(p, first);
+      const q = await open('/app/entities/#p1', undefined, { journal: p.j, storage });
+      for (let i = 0; i < 2; i += 1) {
+        keepIn(q, second);
+        await settle();
+        assert.ok(asking(q));
+        await answer(q);
+        assert.strictEqual(keepPanel(q).querySelector('.error-message').textContent, unconfirmed(q));
+      }
+      p.j.late.pop()();
+      for (let i = 0; i < 3; i += 1) await pass(q, 1000);
+      assert.deepStrictEqual([shownIn(q), hides(q), saysKept(q)], [[first], [second], false]);
+      // Hiding it as a whole goes as before.
+      noteDo(q, 'hide');
+      await settle();
+      for (let i = 0; i < 2 && asking(q); i += 1) await answer(q);
+      assert.deepStrictEqual(shownIn(q), []);
+    });
+
+    // The yes was to another change of the note, and speaks for this one too.
+    for (const [what, act] of Object.entries({
+      'its words changed': async (q) => {
+        noteDo(q, 'edit');
+        noteRow(q).querySelector('textarea').value = 'runs the planning';
+        noteRow(q).querySelector('.btn-primary').click();
+      },
+      'the whole row hidden and put back': async (q) => noteDo(q, 'hide'),
+    })) {
+      await test(`keeping a note in ${first}, lost, a reload, ${what}, then in ${second}: nothing goes`, async () => {
+        const storage = new Map();
+        const p = await open('/app/entities/#p1', folded('home', 'work'), { storage });
+        await lostKeep(p, first);
+        const q = await open('/app/entities/#p1', undefined, { journal: p.j, storage });
+        await act(q);
+        await settle();
+        assert.ok(asking(q));
+        for (let i = 0; i < 4 && asking(q); i += 1) await answer(q);
+        if (!shownIn(q).length) await undoLast(q);
+        for (let i = 0; i < 4 && asking(q); i += 1) await answer(q);
+        assert.strictEqual(shownIn(q).length, 2);
+        const known = hides(q).length;
+        q.notices.length = 0;
+        keepIn(q, second);
+        await settle();
+        for (let i = 0; i < 2 && asking(q); i += 1) await answer(q);
+        p.j.late.pop()();
+        for (let i = 0; i < 3; i += 1) await pass(q, 1000);
+        assert.deepStrictEqual([shownIn(q), hides(q).length, saysKept(q)], [[first], known, false]);
+      });
+    }
+  }
+
+  await test('keeping a note in one of three facets, lost, then in another: what went is told with its undo, and one copy stays', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    await lostKeep(p, 'home');
+    keepIn(p, 'garden');
+    await settle();
+    assert.ok(asking(p));
+    await answer(p);
+    p.j.late.pop()();
+    assert.deepStrictEqual([shownIn(p), hides(p), p.notices.map((one) => one.title)], [['garden'], ['work', 'home'], ['note hidden from home.', unconfirmed(p)]]);
+    await p.notices[0].buttons[0].onClick();
+    await settle();
+    assert.deepStrictEqual(shownIn(p), ['home', 'garden']);
+  });
+
+  // Another tab or device hides the kept copy after the last read before the
+  // request: the page can't stop that, and says only what it hid.
+  for (const [how, meanwhile] of Object.entries({
+    'hidden there by another tab meanwhile': (p) => { p.j.notes[0].hidden = true; },
+    'and no read answers after it': (p) => { p.j.get[`${ONE}/p1/observations`] = noAnswer; },
+  })) {
+    await test(`keeping a note in one facet, ${how}: told as hidden, not as kept, with its undo`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'garden', 'work'));
+      p.j.notes[1].hidden = true;
+      const call = await pressed(p, () => keepIn(p, 'home'));
+      meanwhile(p);
+      await answered(p, call);
+      for (let i = 0; i < 8; i += 1) await pass(p, 10000);
+      assert.deepStrictEqual([hides(p), p.notices.map((one) => one.title), Boolean(keepPanel(p))], [['work'], ['note hidden from work.'], false]);
+      p.j.get = {};
+      p.j.sent.length = 0;
+      await undoLast(p);
+      assert.deepStrictEqual(p.j.sent.map((line) => line.split('/')[4] + line.split('/').at(-1)), ['workunhide']);
+    });
+  }
+
+  await test('keeping a note in one facet, one of the others hidden meanwhile: only the one that shows is hidden', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'garden', 'work'));
+    noteDo(p, 'keep');
+    p.j.notes[1].hidden = true;
+    keepIn(p, 'home');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p))], [['home'], ['work'], false]);
+  });
+
   await test('attaching on a facet\'s page: what is typed while it is out goes on as the description', async () => {
     const p = await open('/app/entities/?facet=home#p1');
     p.byId('attach-description').value = 'neighbour';
@@ -1855,6 +2292,16 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       call.answer(...no);
       await settle();
       assert.deepStrictEqual(ticked(p), [true, count > 1, true]);
+    });
+
+    await test(`${name}, not made, and the owner has let them go and ticked another before the answer: only that one is ticked`, async () => {
+      const [p, call] = await started();
+      p.byId(select.replace('select-btn', 'pick-done-some')).click();
+      p.byId(select).click();
+      tick(p, boxes(p)[2]);
+      call.answer(...no);
+      await settle();
+      assert.deepStrictEqual(ticked(p), [false, false, true]);
     });
   }
 
@@ -2159,6 +2606,188 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     const lost = await open('/app/entities/?folder=duplicates', withPairs(pair(1)));
     lost.j.next = { commit: false, reply: () => { lost.j.pairs = []; return noAnswer(); } };
     assert.strictEqual(await pairStatus(lost, 'dup-keep'), unconfirmed(lost));
+  });
+
+  // ---- tidy-up: many in one press, a batch at a time
+
+  const sentTo = (p, path) => p.j.sent.filter((line) => line.startsWith(`POST ${path} `)).map((line) => JSON.parse(line.slice(line.indexOf('{'))));
+  const BLOCK = `${API}/journal/block`;
+  const UNBLOCK = `${API}/journal/unblock`;
+  const KEEP = '/app/curation/api/entity/dismiss-batch';
+  // Names that look like an ID, hidden and put back by operation as the journal does.
+  const withIds = (count) => (j) => {
+    const left = Array.from({ length: count }, (_, i) => `id${i}`);
+    j.hiddenBy = new Map();
+    j.reads.unshift([/^\/app\/entities\/api\/journal\/tidy-up$/, () => ({
+      id_shaped: { count: left.length, actionable: true, members: [...left], items: left.slice(0, 50).map((id) => ({ id, name: id })) }, duplicates: { count: 0, members: [], items: [] }, damage: { count: 0, paths: [] },
+    })]);
+    j.writes.unshift([/^POST \/app\/entities\/api\/journal\/block$/, ({ operation, ids }) => {
+      ids.forEach((id) => { if (left.includes(id)) left.splice(left.indexOf(id), 1); j.hiddenBy.set(id, operation); });
+      return { hidden: ids, already_hidden: [], missing: [], unreadable: [] };
+    }], [/^POST \/app\/entities\/api\/journal\/unblock$/, ({ operation, limit }) => {
+      const mine = [...j.hiddenBy].filter(([, by]) => by === operation).map(([id]) => id);
+      const back = mine.slice(0, limit);
+      back.forEach((id) => { j.hiddenBy.delete(id); left.push(id); });
+      return { restored: back.map((id) => ({ id })), failed: [], skipped: [], remaining: mine.length - back.length };
+    }]);
+  };
+  const toast = (p) => p.byId('journal-tidy-toast');
+  const toastDo = (p, action) => toast(p).querySelector(`[data-action="${action}"]`).click();
+  const toastText = (p) => toast(p).querySelector('.journal-tidy-toast-text').textContent;
+  const TIDY = {
+    'hiding many': {
+      path: BLOCK, open: () => open('/app/entities/?folder=ids', withIds(60)),
+      async press(p) {
+        p.byId('journal-ids-panel').querySelector('[data-action="ids-select-all"]').click();
+        p.byId('journal-ids-panel').querySelector('[data-action="tidy-hide"]').click();
+      },
+      says: toastText, stopped: () => 'hiding stopped partway. undo puts back everything it hid.', again: (p) => toastDo(p, 'retry-hide'), partly: (p) => toastText(p).startsWith('hiding stopped'),
+      done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p).startsWith('hid 60')], [60, true]), batches: 2,
+    },
+    'putting many back': {
+      path: UNBLOCK,
+      async open() {
+        const p = await open('/app/entities/?folder=ids', withIds(60));
+        await TIDY['hiding many'].press(p);
+        for (let i = 0; i < 3; i += 1) await pass(p, 200);
+        return p;
+      },
+      press: async (p) => toastDo(p, 'undo'),
+      says: toastText, stopped: unconfirmed, again: (p) => toastDo(p, 'retry-undo'), partly: (p) => toastText(p).startsWith('undo stopped after putting back 50 of 60'),
+      done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 60 entities.']), batches: 2,
+    },
+    'keeping many separate': {
+      path: KEEP, open: () => open('/app/entities/?folder=duplicates', withPairs(...Array.from({ length: 60 }, (_, i) => pair(i + 1)))),
+      async press(p) {
+        p.byId('journal-dups-panel').querySelectorAll('.journal-dup-row input').forEach((box) => { box.checked = true; p.doc.dispatch(box, { type: 'change' }); });
+        p.byId('journal-dups-panel').querySelector('[data-action="dup-keep"]').click();
+      },
+      says: (p) => p.byId('journal-dups-panel').textContent, stopped: unconfirmed, again(p) { return this.press(p); }, partly: (p) => /kept 50 of 60/.test(p.byId('journal-dups-panel').textContent) && p.byId('journal-dups-panel').textContent.includes(notSent(p)),
+      done: (p) => assert.deepStrictEqual([p.j.pairs.length, p.byId('journal-dups-panel').textContent.includes(unconfirmed(p))], [0, false]), batches: 2,
+    },
+  };
+  for (const [name, tidy] of Object.entries(TIDY)) {
+    for (const [how, next] of Object.entries({ 'made, and the answer lost': { reply: noAnswer }, 'not made, and no answer': { commit: false, reply: noAnswer }, 'a 500': { commit: false, reply: refusal(500, 'entity_operation_failed') } })) {
+      await test(`${name}, ${how}: sent once, not told as failed, and the owner can go on with it`, async () => {
+        const p = await tidy.open();
+        const sent = () => sentTo(p, tidy.path);
+        p.j.next = next;
+        await tidy.press(p);
+        for (let i = 0; i < 6; i += 1) await pass(p, 2000);
+        assert.strictEqual(sent().length, 1);
+        assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+        assert.ok(!/still under hidden|still listed/.test(tidy.says(p)), tidy.says(p));
+        p.j.next = null;
+        await tidy.again(p);
+        for (let i = 0; i < 4; i += 1) await pass(p, 200);
+        assert.ok(!asking(p));
+        tidy.done(p);
+        assert.strictEqual(new Set(sent().map((body) => body.operation)).size, 1, 'one operation');
+      });
+    }
+
+    await test(`${name}, a lock while the first batch is out: nothing more goes, behind it or after it`, async () => {
+      const p = await tidy.open();
+      const call = await pressed(p, () => tidy.press(p));
+      p.lock();
+      call.answer(p.j.answers(call.url, { method: call.method, body: JSON.stringify(call.body) }));
+      const known = p.writes().length;
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known, 'behind the lock');
+      p.unlock();
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known, 'after it');
+      assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+    });
+
+    await test(`${name}, a lock between two batches, over again before the next: it doesn't go`, async () => {
+      const p = await tidy.open();
+      await tidy.press(p);
+      await settle();
+      assert.strictEqual(sentTo(p, tidy.path).length, 1);
+      p.lock();
+      p.unlock();
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(sentTo(p, tidy.path).length, 1);
+      assert.ok(tidy.partly(p), tidy.says(p));
+    });
+
+    await test(`${name}, answered after nobody could tell: counted, and nothing more goes by itself`, async () => {
+      const p = await tidy.open();
+      const call = await pressed(p, () => tidy.press(p));
+      for (let i = 0; i < 12 && !tidy.says(p).includes(tidy.stopped(p)); i += 1) await pass(p, 60000);
+      assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+      const known = p.writes().length;
+      await answered(p, call);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known);
+      assert.ok(name === 'hiding many' || !tidy.says(p).includes(unconfirmed(p)), tidy.says(p));
+    });
+  }
+
+  await test('putting 170 back, the first answer lost: all of them are counted, once none is left', async () => {
+    const p = await open('/app/entities/?folder=ids', withIds(170));
+    await TIDY['hiding many'].press(p);
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    p.j.next = { reply: noAnswer };
+    toastDo(p, 'undo');
+    await settle();
+    p.j.next = null;
+    for (let i = 0; i < 4; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [120, unconfirmed(p)]);
+    toastDo(p, 'retry-undo');
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 170 entities.']);
+  });
+
+  await test('putting 170 back, one answer lost for good and the next one late: that one doesn\'t settle the first', async () => {
+    const p = await open('/app/entities/?folder=ids', withIds(170));
+    await TIDY['hiding many'].press(p);
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    p.j.next = { reply: noAnswer };
+    toastDo(p, 'undo');
+    await settle();
+    p.j.next = null;
+    for (let i = 0; i < 4; i += 1) await pass(p, 1000);
+    const call = await pressed(p, () => toastDo(p, 'retry-undo'));
+    for (let i = 0; i < 12 && toast(p).dataset.tidyState !== 'undo-stopped'; i += 1) await pass(p, 60000);
+    await answered(p, call);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [70, unconfirmed(p)]);
+    toastDo(p, 'retry-undo');
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 170 entities.']);
+  });
+
+  for (const [how, no] of Object.entries({ 'the link was lost': null, 'the journal refused it': refusal(409, 'principal_entity_protected') })) {
+    await test(`hiding a few, and ${how}: they stay picked, and "try again" hides them`, async () => {
+      const p = await open('/app/entities/?folder=ids', withIds(10));
+      if (no) p.j.next = { commit: false, reply: no };
+      else p.link(false);
+      await TIDY['hiding many'].press(p);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      p.j.next = null;
+      if (!no) p.link(true);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([toastText(p), p.j.hiddenBy.size], ['couldn\'t hide them.', 0]);
+      toastDo(p, 'retry-new');
+      for (let i = 0; i < 6; i += 1) await pass(p, 200);
+      assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p).startsWith('hid 10')], [10, true]);
+    });
+  }
+
+  await test('hiding a few that the journal says it can\'t, or that never left the page: told as not hidden', async () => {
+    for (const no of [refusal(409, 'principal_entity_protected'), refusal(409, 'entity_record_damaged')]) {
+      const p = await open('/app/entities/?folder=ids', withIds(2));
+      p.j.next = { commit: false, reply: no };
+      await TIDY['hiding many'].press(p);
+      await settle();
+      assert.ok(toastText(p).startsWith('couldn\'t hide them'), toastText(p));
+    }
+    const p = await open('/app/entities/?folder=ids', withIds(2));
+    p.link(false);
+    await TIDY['hiding many'].press(p);
+    await settle();
+    assert.deepStrictEqual([p.j.sent.length, toastText(p)], [0, 'couldn\'t hide them.']);
   });
 
   await test('connections stay when more of them can\'t be read, and are read again on return', async () => {

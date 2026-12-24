@@ -587,6 +587,36 @@ async function run() {
   triggerBtn.click();
   await new Promise((resolve) => setTimeout(resolve, 50));
 
+  // The open calendar stays inside the page, whichever side its control is on
+  // and whether or not a rail stands beside the page.
+  const page = documentObj.createElement('main');
+  page.setAttribute('id', 'main-content');
+  body.appendChild(page);
+  documentObj.documentElement = documentElement;
+  const navRoot = documentObj.querySelector('[data-date-nav-root]');
+  const popover = documentObj.querySelector('[data-date-nav-popover]');
+  const at = (element, left, width) => { element.getBoundingClientRect = () => ({ left, width, right: left + width }); };
+  const placed = (screen, rail, left, width) => {
+    documentElement.clientWidth = screen;
+    at(page, rail, screen - rail);
+    at(navRoot, left, width);
+    at(navRoot.querySelector('.date-nav-content__bar'), left, width);
+    at(popover, 0, Math.min(336, screen - 32));
+    documentObj.dispatchEvent({ type: 'resize' });
+    const { width: wide } = popover.getBoundingClientRect();
+    const from = popover.style.left ? left + parseFloat(popover.style.left) : left + width - wide;
+    return { from, to: from + wide };
+  };
+  for (const [screen, rail] of [[360, 0], [768, 112], [1138, 220], [1280, 220]]) {
+    for (const left of [rail + 4, rail + 60, screen - 260]) {
+      const { from, to } = placed(screen, rail, left, 250);
+      assert.ok(from >= rail && to <= screen, `calendar at ${from} to ${to} on a page from ${rail} to ${screen}`);
+    }
+  }
+  placed(1280, 220, 1000, 250);
+  assert.ok(!popover.style.left, 'a control at the right keeps the calendar under its right edge');
+  body.children.splice(body.children.indexOf(page), 1);
+
   // Read cells in October grid
   const cells = documentObj.querySelectorAll('[data-date-nav-cell="day"]');
   const cell20261001 = cells.find((c) => c.dataset.value === '20261001');

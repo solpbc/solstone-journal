@@ -1233,6 +1233,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
     fn refresh_all_mail(&mut self) -> Result<MailboxInfo> {
         let ids = self.list_ids("-in:trash -in:spam")?;
         self.listed.clear();
+        self.cache.clear();
         for (hex_id, _thread_hex) in ids {
             let uid = self.map.assign(&hex_id)?;
             self.listed.push(ListedId { hex_id, uid });
@@ -1279,6 +1280,12 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         let Some(body) = self.get_message(hex_id, "format=raw")? else {
             return Ok(None);
         };
+        if label_ids_of(&body)
+            .iter()
+            .any(|label| matches!(label.as_str(), "TRASH" | "SPAM" | "DRAFT"))
+        {
+            return Ok(None);
+        }
         let raw_b64 = body.get("raw").and_then(Value::as_str).unwrap_or("");
         let raw = base64url_decode(raw_b64)
             .ok_or_else(|| EmailError::Protocol("gmail message raw was not base64".into()))?;

@@ -12,8 +12,6 @@
   const FOLLOW_MS = 30000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const codeOf = (error) => (error && error.payload && error.payload.error) || '';
 
   function mount(ctx, root, frame) {
@@ -29,7 +27,8 @@
     let look = null; // what the wait for a sign-in reads
     // What is typed, for a form that is drawn again. The address of a sign-in
     // works once: it is kept nowhere but here, and only while its attempt is open.
-    // One the app `handed` over, which the owner never typed, goes with a lock.
+    // One the app `handed` over, which the owner never typed, goes with a lock. If
+    // it is `unsent` it is `held` instead: not drawn, and sent at the next press.
     let draft = {}, returned = {};
     // Changes nothing has confirmed yet, by subject. A later status can.
     const unconfirmed = new Map();
@@ -83,8 +82,8 @@
     // drawn. It answers also when the page has gone, so the change can end.
     const readBefore = () => readStatus(true, global.SolWrites.page(),
       { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
-    function notify(title, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: copy('name'), action });
+    function notify(title) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: copy('name'), action: global.location.pathname });
     }
     // A change has ended, and the owner has gone on since: what is open stays.
     // `text` tells it, unless the account is there to show it.
@@ -99,37 +98,43 @@
     // so before the change if it is `compared` with that, or null when no read
     // said so, and `made` takes over what the change is known to have made.
     // `over` is asked whether a reason given by the journal is how it ended, and
-    // `done` is what tells an owner who has gone on that it was made.
+    // `done` is what tells an owner who has gone on that it was made. `still` is
+    // false once the PIN was needed after the owner's press: then nothing goes.
     async function make(path, method, value, {
-      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false, done,
+      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false, done, still, sending = () => {},
     }) {
       const request = { method, noAuthRedirect: true };
       if (value !== undefined) {
         request.headers = { 'Content-Type': 'application/json' };
         request.body = JSON.stringify(value);
       }
-      const where = global.location.pathname;
       let before = null;
       const proves = (read) => shown(read, before);
-      let result = await global.SolWrites.settle(ctx, {
+      const result = await global.SolWrites.settle(ctx, {
         subject, kind, repeatable,
         intent: JSON.stringify([method, value]),
         refused: (error) => refused.includes(codeOf(error)) || refused.includes(error.status),
-        send: async () => {
+        ...(compared || still ? { first: async (end) => {
           // A doubt about an earlier one must not settle this one.
           unconfirmed.delete(subject);
-          if (compared) before = await readBefore();
-          if (compared && ended()) {
-            notify(global.SolWrites.unsettledText('not_sent'), where);
-            return UNSENT;
-          }
-          return ctx.read(api + path, request);
+          if (still && !still()) end({ state: 'not_sent' });
+          else if (compared) before = await readBefore();
+          if (ended()) end({ state: 'not_sent' });
+        } } : {}),
+        send: () => {
+          unconfirmed.delete(subject);
+          sending();
+          return ctx.read(api + path, request).catch((error) => {
+            // The journal gives only a code. The helper tells this when nobody
+            // waits for the refusal any more.
+            if (error?.payload) error.serverMessage = `${copy(errorKey(codeOf(error)))} · ${copy('name')}`;
+            throw error;
+          });
         },
         check: () => readStatus(),
         shown: proves,
         late: (answer) => takeLate(subject, answer, made, done),
       });
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = codeOf(result.error);
       let saved = result.state === 'saved';
       // An attempt that is gone may have been used by the same change before.
@@ -184,10 +189,11 @@
       await readStatus().catch(() => {});
       if (!ended() && drawn(subject) && status.pending_setup?.attemptId !== id) draw(text);
     }
-    async function start(value) {
+    async function start(value, still) {
       await change('/sign-in', 'POST', value, {
         subject: 'oura sign-in',
         kind: 'oura-sign-in',
+        still,
         // Each comes before the attempt there was is replaced.
         refused: ['owner_required', 400, 409],
         compared: true,
@@ -203,11 +209,14 @@
       const address = root.querySelector('#oura-return');
       if (address) address.value = '';
     }
-    async function finishAttempt(id, callbackUrl) {
+    async function finishAttempt(id, callbackUrl, still) {
+      const address = returned;
       try {
         await change('/sign-in/' + encodeURIComponent(id), 'POST', { callback_url: callbackUrl }, {
           subject: 'oura attempt ' + id,
           kind: 'oura-finish',
+          still,
+          sending() { address.unsent = false; },
           // After the first three, each uses the attempt up without connecting
           // anything: it comes before the journal saves what Oura gave it.
           refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback',
@@ -224,7 +233,8 @@
           },
         });
       } catch (err) {
-        if (err.message === 'denied') forgetReturn();
+        address.unsent = err.message === 'not_sent';
+        if (err.message === 'denied' || (returned === address && address.held && !address.unsent)) forgetReturn();
         throw err;
       }
     }
@@ -343,7 +353,7 @@
       const returnRow = frame.el(doc, 'div', 'oura-return-row');
       address.parentNode.appendChild(returnRow);
       returnRow.appendChild(address);
-      address.value = returned.value || '';
+      address.value = returned.held ? '' : returned.value || '';
       address.addEventListener('input', () => { returned = { id, value: address.value }; });
       address.addEventListener('focus', keepReturnVisible);
       let finishing = false;
@@ -352,7 +362,7 @@
         finish.disabled = true;
         finishing = true;
         try {
-          await finishAttempt(id, address.value.trim());
+          await finishAttempt(id, returned.held ? returned.value : address.value.trim());
           if (ended()) return;
           if (at === screens) await load();
           else passed();
@@ -587,7 +597,9 @@
       const broker = global.solstoneOAuthBroker;
       if (!broker) { await load(copy('failed'), editApp); return; }
       const controller = new AbortController();
+      const still = global.solContinuity.visit();
       active = controller;
+      returned = {};
       const panel = screen('setting_up');
       panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('waiting')));
       const actions = frame.el(doc, 'div', 'ss-act-row');
@@ -610,7 +622,7 @@
           stopOnPortConflict: true, allowJournalLoopback: false, signal: controller.signal,
           start: async ({ redirectUri }) => {
             if (redirectUri && redirectUri !== redirect && redirectUri !== mobileRedirect) throw new Error('invalid_redirect');
-            const value = await start({ redirect_uri: redirectUri || redirect, app });
+            const value = await start({ redirect_uri: redirectUri || redirect, app }, still);
             app = null;
             draft = {};
             attempt = value.attemptId;
@@ -624,10 +636,11 @@
             return value;
           },
           finish: async ({ attemptId, callbackUrl }) => {
+            if (ended() || controller.signal.aborted) throw new Error('cancelled');
             // From here on the journal decides what becomes of it.
             attempt = null;
-            returned = { id: attemptId, value: callbackUrl, handed: true };
-            try { await finishAttempt(attemptId, callbackUrl); } catch (err) {
+            returned = { id: attemptId, value: callbackUrl, handed: true, unsent: true, held: !still() };
+            try { await finishAttempt(attemptId, callbackUrl, still); } catch (err) {
               if (err.stays) attempt = attemptId;
               throw err;
             }
@@ -652,12 +665,20 @@
         return;
       }
       if (handed) return;
-      if (attempt) {
+      if (attempt && (explicitCancel || still())) {
         try { await cancelAttempt(attempt); } catch (err) { if (explicitCancel) notice = err; }
       }
       if (!ended()) await load(notice, editApp && Boolean(draft.client));
     }
-    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (returned.handed) forgetReturn(); });
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (!returned.handed) return;
+      if (!returned.unsent) forgetReturn();
+      else {
+        returned.held = true;
+        const address = root.querySelector('#oura-return');
+        if (address) address.value = '';
+      }
+    });
     // A sign-in that is followed reads by itself, unless it is only followed
     // since the page came back.
     ctx.onReturn(() => {

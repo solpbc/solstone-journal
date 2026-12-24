@@ -5,10 +5,12 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
+use std::time::Duration;
 
 use serde_json::json;
 
 use super::*;
+use crate::repo::{INIT_LIMIT, WRITE_LIMIT};
 use crate::runner::{ToolOutput, ToolRequest};
 
 const RESTIC: &str = "/fixture/restic";
@@ -407,8 +409,11 @@ fn every_call_has_a_limit() {
     ] {
         turn_on(&storage, true).unwrap();
         for (call, limit) in storage.calls.borrow().iter() {
-            let write = matches!(call[0].as_str(), "init" | "key");
-            let expected = if write { WRITE_LIMIT } else { LOOK_LIMIT };
+            let expected = match call[0].as_str() {
+                "init" => INIT_LIMIT,
+                "key" => WRITE_LIMIT,
+                _ => LOOK_LIMIT,
+            };
             assert_eq!(*limit, Some(expected), "{call:?}");
         }
     }

@@ -14,8 +14,9 @@ use axum::http::{Request, StatusCode};
 use serde_json::Value;
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup_runtime::{
-    AdmittedDestination, BackupServices, ToolOutput, ToolRequest, ToolRunner, restore_journal,
-    run_restic, test_support::RestoreRecorderSpy, windows_cleanup::RetainingToolRunner,
+    AdmittedDestination, BackupServices, ToolOutput, ToolRequest, ToolRunner,
+    restore::restore_during_setup, run_restic, test_support::RestoreRecorderSpy,
+    windows_cleanup::RetainingToolRunner,
 };
 use solstone_core_system::process::{
     BoundedHelperBudget, BoundedHelperCleanup, BoundedHelperError, BoundedHelperRequest,
@@ -479,7 +480,7 @@ fn restore_engines_preserve_configuration_while_writer_cleanup_is_pending() {
         .unwrap()
         .clone(),
     };
-    let result = restore_journal(
+    let result = restore_during_setup(
         root.path(),
         &services,
         &recorder,
@@ -724,7 +725,8 @@ async fn backup_native_cleanup_ownership() {
 
     let staging = Arc::new(tempfile::tempdir().unwrap());
     let staging_path = staging.path().to_path_buf();
-    let admitted = Arc::new(AdmittedDestination::admit(staging.path()).unwrap());
+    let folder = Arc::new(solstone_core_journal_io::JournalRoot::open(staging.path()).unwrap());
+    let admitted = Arc::new(AdmittedDestination::admit_bound(folder).unwrap());
     let weak_staging = Arc::downgrade(&staging);
     let weak_admitted = Arc::downgrade(&admitted);
     let mut resources = BoundedHelperResources::new();

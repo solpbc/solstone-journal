@@ -8,7 +8,9 @@ use jiff::tz::TimeZone;
 use serde_json::{Map, Value};
 use solstone_core_journal_io::{MalformedPolicy, ReadError, read_json};
 
-use super::config::{RESERVED_METADATA_KEYS, is_interval, json_truthy, metadata_from_raw};
+use super::config::{
+    RESERVED_METADATA_KEYS, enabled_schedule_entry, is_interval, json_truthy, metadata_from_raw,
+};
 use super::due::{compute_next_run, effective_every, local_from_epoch, state_entry};
 use super::{ScheduleConfig, ScheduleEntry, ScheduleNow};
 
@@ -242,6 +244,34 @@ pub fn build_schedule_report_in(
         config_path: config_path_display,
         no_config: false,
     }
+}
+
+/// When one enabled entry is next due, in epoch milliseconds, without changing
+/// config or scheduler state.
+///
+/// An entry whose run is outstanding answers the mark it was due at, which has
+/// passed. `None` when the entry is off or absent, or when either file can't be
+/// read as what it should be.
+pub fn read_next_due(
+    config_path: impl AsRef<Path>,
+    state_path: impl AsRef<Path>,
+    name: &str,
+    now: &ScheduleNow,
+) -> Option<i64> {
+    let locale = solstone_core_cli_copy::ENGLISH;
+    let raw = load_raw_config(locale, config_path.as_ref()).ok()??;
+    let entry = enabled_schedule_entry(raw.get(name)?)?;
+    let (state, unreadable) = load_report_state(locale, state_path.as_ref());
+    if unreadable.is_some() {
+        return None;
+    }
+    let config = metadata_from_raw(&raw);
+    Some(compute_next_run(
+        &entry,
+        state_entry(&state, name),
+        &config,
+        now,
+    ))
 }
 
 fn load_raw_config(locale: &str, path: &Path) -> Result<Option<Map<String, Value>>, String> {

@@ -251,7 +251,9 @@ impl Worker<'_> {
             }
             if let Some(raw_path) = segment_items::find_raw_attachment(&hd, id) {
                 if manual {
-                    push_added(added_by_host, &host_day, &host_seg, raw_path);
+                    if !segment_items::is_settled(&hd, id) {
+                        push_added(added_by_host, &host_day, &host_seg, raw_path);
+                    }
                     completed_requested.push(id.to_owned());
                 }
                 return Ok(ItemOutcome::Done);
@@ -496,6 +498,7 @@ impl Worker<'_> {
                  ON CONFLICT(id) DO UPDATE SET day=excluded.day, segment=excluded.segment, info=excluded.info, installing=1",
                 params![id, host_day, host_seg, info],
             )?;
+            tx.execute("INSERT OR IGNORE INTO raw_notices(id) VALUES (?1)", [id])?;
             tx.commit()?;
 
             // 4. Clear stale `state.json` (on manual retry or upgraded `ambiguous`/`too_large`).

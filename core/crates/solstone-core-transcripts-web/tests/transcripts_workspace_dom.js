@@ -9804,6 +9804,20 @@ test('receipt: every answer to a set and to a stretch has its own card', async (
       assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be'));
     }],
     [true, (record) => madeStretch(record, { erased: true }), (env, notice) => assertTitle(notice, stretchTitle(env, 'erase'), 'erased')],
+    // `erased` is about what could be moved: with some or all of it refused, the rest is still there.
+    [true, (record) => madeStretch(record, { erased: true, moved: 2, refused: [{ reason: 'other' }] }), (env, notice) => {
+      assertTitle(notice, stretchTitle(env, 'erase'), 'part erased');
+      assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be'));
+      assert.ok(!notice.autoDismiss);
+    }],
+    [true, (record) => madeStretch(record, { erased: true, moved: 0, refused: [{ reason: 'other' }, { reason: 'other' }] }), (env, notice) => {
+      assert.strictEqual(notice.title, render(env, 'journal.window.transcripts.stretch.copy.title.nothing.was.moved'));
+      assert.strictEqual(notice.message, TRASH_COPY.receipt.eraseRefused.message);
+    }],
+    [false, (record) => madeStretch(record, { moved: 0, refused: [{ reason: 'other' }] }), (_env, notice) => {
+      assert.strictEqual(notice.title, TRASH_COPY.receipt.moveRefused.title);
+      assert.strictEqual(notice.message, TRASH_COPY.receipt.moveRefused.message);
+    }],
     [true, (record) => madeStretch(record, { erased: false }), (_env, notice) => assert.strictEqual(notice.title, TRASH_COPY.receipt.eraseFailed.title)],
     [false, () => ({ status: 409, body: { reason_code: 'stretch_empty' } }), (env, notice) => (
       assert.strictEqual(notice.title, render(env, 'journal.window.transcripts.stretch.copy.title.nothing.was.moved')))],

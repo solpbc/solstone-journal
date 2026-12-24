@@ -68,7 +68,7 @@ journal.window.agents.accessible.name.can.suggest.corrections = boleh menyaranka
 
 journal.window.agents.accessible.name.connect.an.agent = hubungkan agen
 
-journal.window.agents.accessible.name.how.your.agents.reach.your.journal = cara agen terhubung ke jurnal Anda
+journal.window.agents.accessible.name.how.your.agents.reach.your.journal = cara agen Anda terhubung ke jurnal Anda
 
 journal.window.agents.accessible.name.one.request = satu permintaan
 
@@ -80,7 +80,7 @@ journal.window.agents.accessible.name.where.is.this.agent = di mana agen ini
 
 journal.window.agents.accessible.name.which.agent = agen mana
 
-journal.window.agents.activity.asked.nothing = tidak ada kata pencarian atau tanggal yang diberikan.
+journal.window.agents.activity.asked.nothing = agen tidak memberikan kata pencarian atau tanggal.
 
 journal.window.agents.activity.asked.query = "{ $query }"
 
@@ -104,7 +104,7 @@ journal.window.agents.activity.item.entity = entitas: { $name }
 
 journal.window.agents.activity.item.facet = faset: { $name }
 
-journal.window.agents.activity.item.memory = ingatan tersimpan
+journal.window.agents.activity.item.memory = kenangan tersimpan
 
 journal.window.agents.activity.item.other = item di jurnal Anda
 
@@ -130,7 +130,7 @@ journal.window.agents.activity.outcome.stored = disimpan
 
 journal.window.agents.activity.reason.audit.unavailable = catatan audit tidak dapat ditulis
 
-journal.window.agents.activity.reason.cursor.unavailable = inisialisasi kursor ingatan tidak tersedia
+journal.window.agents.activity.reason.cursor.unavailable = inisialisasi kursor kenangan tidak tersedia
 
 journal.window.agents.activity.reason.different.bytes = pengenal operasi terikat pada byte yang berbeda
 
@@ -164,13 +164,13 @@ journal.window.agents.activity.reason.missing.week = koneksi ini tidak memiliki 
 
 journal.window.agents.activity.reason.no.read = koneksi ini tidak memiliki izin baca
 
-journal.window.agents.activity.reason.not.indexed = materi yang diminta belum diindeks
+journal.window.agents.activity.reason.not.indexed = materi yang diminta tidak diindeks
 
 journal.window.agents.activity.reason.operation.conflict = operasi dengan ID ini sudah diproses dengan argumen yang berbeda
 
-journal.window.agents.activity.reason.original.encoding = file asli ingatan bukan UTF-8 yang valid
+journal.window.agents.activity.reason.original.encoding = file asli kenangan bukan UTF-8 yang valid
 
-journal.window.agents.activity.reason.original.unconfirmed = file asli ingatan tidak dapat dikonfirmasi ulang sebelum diserahkan
+journal.window.agents.activity.reason.original.unconfirmed = file asli kenangan tidak dapat dikonfirmasi ulang sebelum diserahkan
 
 journal.window.agents.activity.reason.outside.permission = permintaan berada di luar izin koneksi ini
 
@@ -218,23 +218,23 @@ journal.window.agents.activity.reason.read.transcripts = koneksi ini tidak memil
 
 journal.window.agents.activity.reason.read.womens.health = koneksi ini tidak memiliki izin untuk membaca siklus dan kehamilan
 
-journal.window.agents.activity.reason.receipt.unconfirmed = penyiapan bukti ingatan tidak dapat dikonfirmasi; ulangi operasi yang sama
+journal.window.agents.activity.reason.receipt.unconfirmed = penyiapan bukti kenangan tidak dapat dikonfirmasi; ulangi operasi yang sama
 
-journal.window.agents.activity.reason.record.read = item ingatan tidak dapat dibaca
+journal.window.agents.activity.reason.record.read = item kenangan tidak dapat dibaca
 
-journal.window.agents.activity.reason.record.validation = validasi item ingatan gagal
+journal.window.agents.activity.reason.record.validation = validasi item kenangan gagal
 
 journal.window.agents.activity.reason.reference.missing = referensi tidak merujuk ke apa pun yang boleh dibaca koneksi ini
 
-journal.window.agents.activity.reason.reservation.publication = reservasi ingatan tidak dapat dipublikasikan
+journal.window.agents.activity.reason.reservation.publication = reservasi kenangan tidak dapat dipublikasikan
 
-journal.window.agents.activity.reason.response.preparation = respons ingatan tidak dapat disiapkan
+journal.window.agents.activity.reason.response.preparation = respons kenangan tidak dapat disiapkan
 
-journal.window.agents.activity.reason.response.serialization = respons ingatan tidak dapat diserialisasi
+journal.window.agents.activity.reason.response.serialization = respons kenangan tidak dapat diserialisasi
 
 journal.window.agents.activity.reason.unenforceable = izin tersimpan untuk koneksi ini tidak dapat diterapkan oleh build ini
 
-journal.window.agents.activity.reason.week.whole = koneksi ini hanya dapat membaca minggu atau rentang tanggal dengan akses ke seluruh jurnal.
+journal.window.agents.activity.reason.week.whole = koneksi ini dapat membaca minggu atau rentang tanggal hanya dengan akses ke seluruh jurnal.
 
 journal.window.agents.activity.reason.whole.place = memfilter berdasarkan tempat perlu akses seluruh jurnal
 
@@ -257,7 +257,7 @@ journal.window.agents.activity.tally.deleted = { $quantity ->
     }
 
 journal.window.agents.activity.tally.empty = { $quantity ->
-       *[other] { $number_start }{ $count }{ $number_end } tidak ada yang cocok
+       *[other] { $number_start }{ $count }{ $number_end } tanpa kecocokan
     }
 
 journal.window.agents.activity.tally.error = { $quantity ->
@@ -324,7 +324,7 @@ journal.window.agents.button.label.bring.my.address.back = kembalikan alamat say
 
 journal.window.agents.button.label.change.permissions = ubah izin
 
-journal.window.agents.button.label.change.what.it.may.see = ubah apa yang boleh dilihat
+journal.window.agents.button.label.change.what.it.may.see = ubah apa yang boleh dilihatnya
 
 journal.window.agents.button.label.check = periksa
 
@@ -342,7 +342,7 @@ journal.window.agents.button.label.dismiss = tutup
 
 journal.window.agents.button.label.done = selesai
 
-journal.window.agents.button.label.keep.it.on = tetap aktifkan
+journal.window.agents.button.label.keep.it.on = biarkan tetap aktif
 
 journal.window.agents.button.label.make.a.new.code = buat kode baru
 
@@ -350,7 +350,7 @@ journal.window.agents.button.label.make.a.pairing.code = buat kode pemasangan
 
 journal.window.agents.button.label.next = berikutnya
 
-journal.window.agents.button.label.not.now = nanti saja
+journal.window.agents.button.label.not.now = jangan sekarang
 
 journal.window.agents.button.label.remove = keluarkan
 
@@ -384,7 +384,7 @@ journal.window.agents.button.label.turn.off = nonaktifkan
 
 journal.window.agents.button.label.turn.off.solstone.me = nonaktifkan solstone.me
 
-journal.window.agents.byo.dns.address.mismatch.detail = nama ini mengarah ke{ $slot1 }{ $resolved_addresses }. nama ini seharusnya memiliki satu record A, untuk server Anda di{ $slot2 }{ $relay_address }, dan tidak ada record A atau AAAA lain. jika penyedia DNS Anda menyediakan proxy atau CDN untuk nama ini, nonaktifkan.
+journal.window.agents.byo.dns.address.mismatch.detail = nama ini mengarah ke{ $slot1 }{ $resolved_addresses }. nama ini seharusnya memiliki satu record A, untuk server Anda di{ $slot2 }{ $relay_address }, dan tidak ada record A atau AAAA lain. jika penyedia DNS Anda menyediakan proxy atau CDN untuk nama ini, nonaktifkan fitur itu.
 
 journal.window.agents.byo.dns.address.nonpublic.also = nama ini juga mengarah ke { $addresses }, yang tidak ada di internet. hapus record itu. Claude tidak akan terhubung ke nama yang memilikinya.
 
@@ -400,7 +400,7 @@ journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = re
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = nama ini adalah CNAME. ganti dengan record A untuk server Anda.
 
-journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = jurnal Anda tidak dapat memeriksa DNS baru saja. jurnal mencoba lagi.
+journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = jurnal Anda tadi tidak dapat memeriksa DNS. jurnal mencoba lagi.
 
 journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = pemeriksaan DNS memerlukan waktu terlalu lama. jurnal mencoba lagi.
 
@@ -416,25 +416,25 @@ journal.window.agents.byo.host.ready = { $domain } sudah siap.
 
 journal.window.agents.byo.off.action = nonaktifkan domain
 
-journal.window.agents.byo.off.receipt = domain Anda nonaktif. pemasangan agen dan pengaturan disimpan.
+journal.window.agents.byo.off.receipt = domain Anda nonaktif. pemasangan agen dan pengaturan tetap disimpan.
 
 journal.window.agents.byo.off.receipt.undo = aktifkan kembali
 
-journal.window.agents.byo.off.scope.note = menonaktifkan menghentikan agen di domain Anda sampai Anda mengaktifkannya kembali. pemasangan agen, pengaturan domain Anda, dan ingatan agen yang tersimpan tetap disimpan.
+journal.window.agents.byo.off.scope.note = menonaktifkannya akan menghentikan agen di domain Anda sampai Anda mengaktifkannya kembali. pemasangan agen, pengaturan domain Anda, dan kenangan yang disimpan agen tetap ada.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = jurnal Anda belum memiliki sertifikatnya.
 
 journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = alamat Anda terhubung ke jurnal Anda melalui server Anda. pemeriksaan ini berjalan dari perangkat ini, jadi jika agen masih tidak dapat terhubung, periksa firewall server Anda.
 
-journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = alamat Anda belum terhubung ke jurnal Anda. periksa bahwa port 443 terbuka di server Anda dan di firewall penyedia Anda.
+journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = alamat Anda belum terhubung ke jurnal Anda. pastikan port 443 terbuka di server Anda dan di firewall penyedia Anda.
 
-journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = ada hal lain yang menjawab di alamat Anda, bukan jurnal Anda. periksa bahwa record A mengarah ke server Anda dan tidak ada proxy atau CDN di depannya.
+journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = ada hal lain yang menjawab di alamat Anda, bukan jurnal Anda. pastikan record A mengarah ke server Anda dan tidak ada proxy atau CDN di depannya.
 
-journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = server Anda tidak menerima akses masuk jurnal Anda. tempel lagi perintahnya di server itu.
+journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = server Anda tidak menerima akun jurnal Anda. tempel lagi perintahnya di server itu.
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = menghubungkan ke server Anda…
 
-journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = server Anda tidak mengizinkan jurnal Anda menggunakan port 443. mungkin ada hal lain yang menggunakan port itu, atau perintahnya tidak selesai.
+journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = server Anda tidak mengizinkan jurnal Anda menggunakan port 443. mungkin ada hal lain di server itu yang menggunakan port tersebut, atau perintahnya tidak selesai.
 
 journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = identitas server Anda berubah sejak terakhir kali jurnal Anda terhubung. jika Anda membangun ulang server itu, pilih "percayai lagi". jika tidak, periksa apakah alamat tersebut masih milik server Anda.
 
@@ -442,9 +442,9 @@ journal.window.agents.byo.relay.copy.relay.not.configured.save.your.server.s.add
 
 journal.window.agents.byo.relay.copy.relay.ok.connected.to.your.server = terhubung ke server Anda.
 
-journal.window.agents.byo.relay.unreachable.address = jurnal Anda tidak dapat terhubung ke server Anda di { $server_address }. periksa alamatnya, dan bahwa server Anda menerima SSH.
+journal.window.agents.byo.relay.unreachable.address = jurnal Anda tidak dapat terhubung ke server Anda di { $server_address }. periksa alamatnya, dan pastikan server Anda menerima SSH.
 
-journal.window.agents.byo.relay.unreachable.unknown = jurnal Anda tidak dapat terhubung ke server Anda di alamat itu. periksa alamatnya, dan bahwa server Anda menerima SSH.
+journal.window.agents.byo.relay.unreachable.unknown = jurnal Anda tidak dapat terhubung ke server Anda di alamat itu. periksa alamatnya, dan pastikan server Anda menerima SSH.
 
 journal.window.agents.byo.unconnected = agen tidak membaca apa pun sampai Anda menghubungkannya dan memilih apa yang boleh dilihatnya.
 
@@ -502,7 +502,7 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = hubungkan { $agent_name } lagi
 
-journal.window.agents.connection.again.instructions = menyiapkan { $agent_name } lagi, atau memindahkannya ke perangkat lain? hubungkan lagi dari sini agar tetap menjadi agen ini, lengkap dengan ingatan dan apa yang boleh dilihatnya. yang terhubung sekarang berhenti bekerja setelah yang baru terhubung.
+journal.window.agents.connection.again.instructions = { $agent_name } disiapkan lagi, atau dipindahkan ke perangkat lain? hubungkannya lagi dari sini agar tetap menjadi agen ini, lengkap dengan kenangannya dan apa yang boleh dilihatnya. yang terhubung sekarang berhenti bekerja setelah yang baru terhubung.
 
 journal.window.agents.connection.agents.on.this.device.and.through = agen di perangkat ini, dan melalui solstone.me, tetap bekerja.
 
@@ -510,7 +510,7 @@ journal.window.agents.connection.agents.on.this.device.keep.working = agen di pe
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = agen melalui solstone.me tetap bekerja.
 
-journal.window.agents.connection.disconnect.agent.confirmation = putuskan koneksi agen ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.disconnect.agent.confirmation = putuskan koneksi agen ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.domain = domain Anda
 
@@ -520,7 +520,7 @@ journal.window.agents.connection.journals.computer = komputer jurnal Anda
 
 journal.window.agents.connection.label.unnamed = agen terhubung
 
-journal.window.agents.connection.memory.again.instructions = hubungkan { $agent_name } lagi dari sini agar dapat mencari ingatan ini kembali. pilih apa yang boleh dilihatnya saat menghubungkannya.
+journal.window.agents.connection.memory.again.instructions = hubungkan { $agent_name } lagi dari sini agar dapat menemukan kenangan ini lagi. pilih apa yang boleh dilihatnya saat menghubungkannya.
 
 journal.window.agents.connection.network = jaringan Anda
 
@@ -532,7 +532,7 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
        *[other] mencoba { $count } kali sejak itu, terakhir { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } tetap terhubung, lengkap dengan ingatan dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan ingatannya sampai Anda melanjutkannya.
+journal.window.agents.connection.pause.description = { $agent_name } tetap terhubung, lengkap dengan kenangannya dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan kenangannya sampai Anda melanjutkannya.
 
 journal.window.agents.connection.pause.named = jeda { $agent_name }
 
@@ -542,14 +542,14 @@ journal.window.agents.connection.permissions.heading = apa yang boleh dilihat { 
 
 journal.window.agents.connection.permissions.heading.all = izin untuk { $agent_name }
 
-journal.window.agents.connection.permissions.revoked = { $agent_name } kehilangan akses pada permintaan berikutnya. apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.permissions.revoked = { $agent_name } kehilangan akses pada permintaan berikutnya. apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->
-        [local] jurnal Anda memutuskan koneksi { $agent_name } di komputer jurnal Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [lan] jurnal Anda memutuskan koneksi { $agent_name } di jaringan Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [relay] jurnal Anda memutuskan koneksi { $agent_name } di solstone.me karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-        [byo] jurnal Anda memutuskan koneksi { $agent_name } di domain Anda sendiri karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
-       *[other] jurnal Anda memutuskan koneksi { $agent_name } karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkan lagi dengan kode pemasangan baru.
+       [local] jurnal Anda memutuskan koneksi { $agent_name } di komputer jurnal Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [lan] jurnal Anda memutuskan koneksi { $agent_name } di jaringan Anda karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [relay] jurnal Anda memutuskan koneksi { $agent_name } di solstone.me karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       [byo] jurnal Anda memutuskan koneksi { $agent_name } di domain Anda sendiri karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
+       *[other] jurnal Anda memutuskan koneksi { $agent_name } karena token yang dipakainya untuk tetap terhubung digunakan dua kali. hubungkannya lagi dengan kode pemasangan baru.
     }
 
 journal.window.agents.connection.request.more.count = { $quantity ->
@@ -558,11 +558,11 @@ journal.window.agents.connection.request.more.count = { $quantity ->
 
 journal.window.agents.connection.request.tool = menggunakan { $tool_name }
 
-journal.window.agents.connection.request.waiting = belum ada. tanyakan sesuatu yang dapat ditemukan { $agent_name } di jurnal Anda, dan setiap permintaan akan muncul di sini saat tiba.
+journal.window.agents.connection.request.waiting = belum ada. tanyakan kepada { $agent_name } sesuatu yang dapat ditemukannya di jurnal Anda, dan setiap permintaan akan muncul di sini saat tiba.
 
 journal.window.agents.connection.resume.named = lanjutkan { $agent_name }
 
-journal.window.agents.connection.revoke.key.confirmation = cabut kunci ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan ingatannya tetap di jurnal Anda.
+journal.window.agents.connection.revoke.key.confirmation = cabut kunci ini? apa yang sudah dibacanya tetap bersamanya. aktivitas dan kenangannya tetap di jurnal Anda.
 
 journal.window.agents.connection.route = { $route ->
         [local] terhubung di perangkat yang menjalankan jurnal Anda.
@@ -572,7 +572,7 @@ journal.window.agents.connection.route = { $route ->
        *[other] terhubung.
     }
 
-journal.window.agents.connection.solstone.me.address.returned = alamat solstone.me Anda { $address } kembali ke jurnal ini pada { $returned_at }. jika itu bukan Anda, beri tahu dukungan di portal layanan. jika agen tidak dapat terhubung ke jurnal Anda, hubungkan lagi dengan kode pemasangan baru.
+journal.window.agents.connection.solstone.me.address.returned = alamat solstone.me Anda { $address } kembali ke jurnal ini pada { $returned_at }. jika itu bukan Anda, beri tahu dukungan di portal layanan. jika agen tidak dapat terhubung ke jurnal Anda, hubungkannya lagi dengan kode pemasangan baru.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } terhubung
 
@@ -582,11 +582,11 @@ journal.window.agents.connection.status.again.heading.with.key = { $agent_name }
 
 journal.window.agents.connection.status.heading = { $agent_name } terhubung.
 
-journal.window.agents.connection.the.ones.you.connected.this.way = agen yang dihubungkan dengan cara ini tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
+journal.window.agents.connection.the.ones.you.connected.this.way = agen yang Anda hubungkan dengan cara ini tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
 
 journal.window.agents.connection.this.device = perangkat ini
 
-journal.window.agents.connection.to.bring.it.back.with.its = untuk mengembalikannya beserta ingatannya, hubungkan lagi dari agen sebelumnya.
+journal.window.agents.connection.to.bring.it.back.with.its = untuk mengembalikannya beserta kenangannya, hubungkannya lagi dari agen sebelumnya.
 
 journal.window.agents.connection.unreadable.support = jurnal Anda tidak dapat membaca pengaturan agennya, jadi tidak ada agen yang dapat menggunakan jurnal Anda sampai pengaturan itu terbaca. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah. coba lagi sebentar lagi, dan jika terus terjadi, { $support_link }.
 
@@ -596,9 +596,9 @@ journal.window.agents.disclosure.label.about.this.address = tentang alamat ini
 
 journal.window.agents.disclosure.label.certificate.fingerprint = sidik jari sertifikat
 
-journal.window.agents.disclosure.label.forward.port.yourself.instead = teruskan port 443 sendiri sebagai gantinya
+journal.window.agents.disclosure.label.forward.port.yourself.instead = teruskan sendiri port 443 sebagai gantinya
 
-journal.window.agents.disclosure.label.how.this.is.protected = cara ini dilindungi
+journal.window.agents.disclosure.label.how.this.is.protected = bagaimana ini dilindungi
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = biarkan agen di jaringan Anda memverifikasi alamat ini
 
@@ -638,7 +638,7 @@ journal.window.agents.ideas.prompt.people.circles = petakan orang-orang yang pal
 
 journal.window.agents.ideas.prompt.photos = ubah foto tahun ini menjadi lembar kontak hari demi hari, dengan satu baris singkat untuk setiap foto.
 
-journal.window.agents.ideas.prompt.places.list = buat daftar tempat dan perjalanan dari tahun saya.
+journal.window.agents.ideas.prompt.places.list = buat daftar tempat dan perjalanan saya sepanjang tahun ini.
 
 journal.window.agents.ideas.prompt.places.map = buat peta tempat saya menghabiskan tahun ini, beserta perjalanan yang saya lakukan.
 
@@ -666,7 +666,7 @@ journal.window.agents.lan.off.paired.closed = agar agen di perangkat lain pada W
 
 journal.window.agents.lan.on.confirm.action = buka di Wi-Fi atau VPN saya
 
-journal.window.agents.lan.on.confirm.body = mengaktifkan ini juga membuka akses jaringan lokal di pengaturan jaringan agar perangkat yang dipasangkan dapat terhubung melalui Wi-Fi atau VPN. agen tetap perlu kode pemasangan untuk terhubung.
+journal.window.agents.lan.on.confirm.body = mengaktifkan ini juga membuka akses jaringan lokal di pengaturan jaringan agar perangkat Anda yang dipasangkan dapat terhubung melalui Wi-Fi atau VPN. agen tetap perlu kode pemasangan untuk terhubung.
 
 journal.window.agents.lan.on.confirm.cancel = biarkan nonaktif
 
@@ -704,49 +704,49 @@ journal.window.agents.local.address.taken = aktif, tetapi ada hal lain yang mema
 
 journal.window.agents.local.addresses.one.taken = aktif, tetapi ada hal lain yang memakai salah satu alamat jurnal Anda
 
-journal.window.agents.local.taken.address.warning = ada hal lain di perangkat ini yang menggunakan { $address }. agen yang menggunakan alamat itu akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $address }, dan tutup jika ada yang terbuka.
+journal.window.agents.local.taken.address.warning = ada hal lain di perangkat ini yang menggunakan { $address }. agen yang menggunakan alamat itu akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $address }, dan tutup jika ada yang terbuka.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-       *[other] ada hal lain di perangkat ini yang menggunakan alamat ini. agen yang memakainya akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $addresses }. jika ada yang terbuka, tutup.
+       *[other] ada hal lain di perangkat ini yang menggunakan alamat ini. agen yang memakainya akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda. sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui { $addresses }. jika ada yang terbuka, tutup.
     }
 
 journal.window.agents.me.off.confirm.action = nonaktifkan solstone.me
 
 journal.window.agents.me.off.confirm.body = agen di perangkat ini, Wi-Fi atau VPN Anda, atau domain Anda sendiri tetap bekerja. agen yang terhubung ke jurnal Anda melalui solstone.me berhenti terhubung, dan jurnal Anda tetap tidak berubah. menonaktifkan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.agents.me.off.receipt = solstone.me nonaktif. alamat dan pemasangan agen Anda disimpan.
+journal.window.agents.me.off.receipt = solstone.me nonaktif. alamat dan pemasangan agen Anda tetap disimpan.
 
 journal.window.agents.me.pairing.cue = menghubungkan agen baru memerlukan kode pemasangan sekali pakai dari hubungkan agen terlebih dahulu.
 
-journal.window.agents.memories.agent.heading = ingatan { $agent_name }
+journal.window.agents.memories.agent.heading = kenangan { $agent_name }
 
-journal.window.agents.memories.empty.key = tidak ada ingatan di jurnal Anda dari kunci ini.
+journal.window.agents.memories.empty.key = tidak ada kenangan di jurnal Anda dari kunci ini.
 
-journal.window.agents.memories.empty.pairing = tidak ada ingatan di jurnal Anda dari pemasangan ini.
+journal.window.agents.memories.empty.pairing = tidak ada kenangan di jurnal Anda dari pemasangan ini.
 
-journal.window.agents.memory.agent.disconnected.lead = { $agent_name } sudah tidak terhubung. ingatannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
+journal.window.agents.memory.agent.disconnected.lead = { $agent_name } sudah tidak terhubung. kenangannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
 
-journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } sudah tidak terhubung. ingatannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
+journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } sudah tidak terhubung. kenangannya tetap di jurnal Anda sampai Anda menghapusnya. jurnal Anda tidak memeriksanya.
 
 journal.window.agents.memory.agent.saved.lead = apa yang disimpan { $agent_name }, dengan kata-katanya sendiri. jurnal Anda menyimpan ini sebagaimana ditulis dan tidak memeriksanya.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
-       *[other] sudah tidak terhubung · { $count } ingatan
+       *[other] sudah tidak terhubung · { $count } kenangan
     }
 
 journal.window.agents.memory.disconnected.count.latest = { $quantity ->
-       *[other] sudah tidak terhubung · { $count } ingatan · terbaru { $day }
+       *[other] sudah tidak terhubung · { $count } kenangan · terbaru { $day }
     }
 
 journal.window.agents.memory.label.count = { $quantity ->
-       *[other] { $count } ingatan
+       *[other] { $count } kenangan
     }
 
 journal.window.agents.memory.recall.count = { $quantity ->
-       *[other] agen dapat mencari kembali { $count } ingatannya.
+       *[other] agen dapat menemukan lagi { $count } kenangannya.
     }
 
-journal.window.agents.memory.receipt.erase.failed = tidak dapat menghapus permanen ingatan itu
+journal.window.agents.memory.receipt.erase.failed = tidak dapat menghapus permanen kenangan itu
 
 journal.window.agents.memory.receipt.erase.when = { $when ->
         [today] dihapus permanen hari ini kecuali Anda memulihkannya.
@@ -754,17 +754,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
        *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
     }
 
-journal.window.agents.memory.receipt.erased = ingatan dihapus permanen dari jurnal Anda
+journal.window.agents.memory.receipt.erased = kenangan dihapus permanen dari jurnal Anda
 
-journal.window.agents.memory.receipt.recovered = ingatan dipulihkan
+journal.window.agents.memory.receipt.recovered = kenangan dipulihkan
 
-journal.window.agents.memory.receipt.recovery.failed = tidak dapat memulihkan ingatan itu
+journal.window.agents.memory.receipt.recovery.failed = tidak dapat memulihkan kenangan itu
 
 journal.window.agents.memory.see.all.count = { $quantity ->
        *[other] lihat semua { $count }
     }
 
-journal.window.agents.message.changing.your.journal.s.address.disconnects = mengubah alamat jurnal Anda memutuskan koneksi agen yang dipasangkan di alamat lama. lanjutkan?
+journal.window.agents.message.changing.your.journal.s.address.disconnects = mengubah alamat jurnal Anda akan memutuskan koneksi agen yang dipasangkan di alamat lama. lanjutkan?
 
 journal.window.agents.message.it.may.already.be.back.in = mungkin sudah kembali di jurnal Anda. muat ulang untuk memeriksa.
 
@@ -796,7 +796,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.name.tiles.run = Tiles (tiles.run)
 
-journal.window.agents.network.certificate.agent.variables = saat memulai Claude Code, atur { $claude_variable } ke file itu. untuk Codex CLI, atur { $codex_variable } ke file itu. biarkan verifikasi TLS tetap aktif. gunakan pengaturan ini hanya untuk agen yang memerlukan alamat ini: agen akan mempercayai setiap sertifikat yang ditandatangani CA jurnal Anda. pengaturan ini tidak membuat browser Anda mempercayai CA tersebut. jika alamat jaringan perangkat ini berubah, gunakan alamat barunya; CA yang sama menandatangani sertifikat barunya.
+journal.window.agents.network.certificate.agent.variables = saat memulai Claude Code, atur { $claude_variable } ke file itu. untuk Codex CLI, atur { $codex_variable } ke file itu. biarkan verifikasi TLS tetap aktif. gunakan pengaturan ini hanya untuk agen yang memerlukan alamat ini: agen itu akan memercayai setiap sertifikat yang ditandatangani CA jurnal Anda. pengaturan ini tidak membuat browser Anda memercayai CA tersebut. jika alamat jaringan perangkat ini berubah, gunakan alamat barunya; CA yang sama menandatangani sertifikat barunya.
 
 journal.window.agents.notice.connected.body = jika Anda yang menghubungkannya, tidak ada yang perlu dilakukan. jika bukan, putuskan koneksinya di tampilan agen.
 
@@ -830,11 +830,11 @@ journal.window.agents.pair.again.heading = hubungkan { $agent_name } lagi
 
 journal.window.agents.pair.again.heading.marked = hubungkan { $agent_name }{ $agent_key } lagi
 
-journal.window.agents.pair.again.keeps.memories = ingatannya tetap disimpan.
+journal.window.agents.pair.again.keeps.memories = kenangannya tetap disimpan.
 
-journal.window.agents.pair.again.replaces.current = ingatan dan apa yang boleh dilihatnya tetap disimpan. yang terhubung sekarang berhenti bekerja setelah yang baru ini terhubung.
+journal.window.agents.pair.again.replaces.current = kenangannya dan apa yang boleh dilihatnya tetap disimpan. yang terhubung sekarang berhenti bekerja setelah yang baru ini terhubung.
 
-journal.window.agents.pair.browser.check.prefix = browser Anda membuka halaman jurnal Anda. periksa bahwa alamatnya diawali dengan { $address } sebelum melanjutkan.
+journal.window.agents.pair.browser.check.prefix = browser Anda membuka halaman jurnal Anda. pastikan alamatnya diawali dengan { $address } sebelum melanjutkan.
 
 journal.window.agents.pair.chatgpt.add.server = di chatgpt.com, buka { $plugins_start }Plugins{ $plugins_end }, pilih { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, tempel alamatnya, pilih { $authorization_start }OAuth{ $authorization_end }, lalu { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
@@ -844,7 +844,7 @@ journal.window.agents.pair.chatgpt.plugin.setup = di chatgpt.com, buka { $plugin
 
 journal.window.agents.pair.chatgpt.short.address.label = alamat solstone.me Anda (untuk plugin solstone di ChatGPT)
 
-journal.window.agents.pair.claude.code.configure = jalankan { $command } { $copy_button } lalu, di Claude Code, ketik { $menu_command }, pilih { $server } dan autentikasi.
+journal.window.agents.pair.claude.code.configure = jalankan { $command } { $copy_button } lalu, di Claude Code, ketik { $menu_command }, pilih { $server } dan lakukan autentikasi.
 
 journal.window.agents.pair.code.copy.label = salin kode pemasangan
 
@@ -888,7 +888,7 @@ journal.window.agents.pair.open.code.for.route = { $route ->
 
 journal.window.agents.pair.pick.agent.first = pilih agen di atas untuk mendapatkan kode pemasangan dan langkah penyiapannya.
 
-journal.window.agents.pair.relay.turning.on = solstone.me masih diaktifkan. kembali ke sini setelah siap.
+journal.window.agents.pair.relay.turning.on = solstone.me masih dalam proses pengaktifan. kembali ke sini setelah siap.
 
 journal.window.agents.pair.route.label = rute koneksi
 
@@ -904,7 +904,7 @@ journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }dijeda p
 
 journal.window.agents.paused.by.owner.details = Anda menjeda{ $slot1 }{ $agent_name }{ $slot2 }pada{ $slot3 }{ $pause_day }.
 
-journal.window.agents.permission.changes.apply = perubahan berlaku sejak permintaan berikutnya.
+journal.window.agents.permission.changes.apply = perubahan berlaku mulai permintaan berikutnya.
 
 journal.window.agents.permission.facet.many = { $categories }{ $slot1 }di{ $slot2 }{ $count }{ $slot3 }faset yang dipilih
 
@@ -916,7 +916,7 @@ journal.window.agents.permission.kind.audio.media.description = agen ini dapat m
 
 journal.window.agents.permission.kind.audio.media.label = sertakan audio
 
-journal.window.agents.permission.kind.body.description = pengukuran, tidur, olahraga, sesi kesadaran penuh, dan yang Anda catat, seperti makanan atau gejala, yang diimpor dari aplikasi dan perangkat seperti Apple Health, Oura, atau Strava, beserta nilainya dan catatan yang Anda tulis di sana.
+journal.window.agents.permission.kind.body.description = pengukuran, tidur, olahraga, sesi kesadaran penuh, dan yang Anda catat, seperti makanan atau gejala, yang diimpor dari aplikasi dan perangkat seperti Apple Health, Oura, atau Strava, beserta nilainya dan catatan apa pun yang Anda tulis pada data tersebut.
 
 journal.window.agents.permission.kind.body.label = data tubuh
 
@@ -932,7 +932,7 @@ journal.window.agents.permission.kind.entities.description = orang, tempat, dan 
 
 journal.window.agents.permission.kind.entities.label = entitas
 
-journal.window.agents.permission.kind.facets.description = deskripsi faset, aktivitas, acara faset, dan ringkasan yang dibuat dari jenis lain di jurnal Anda. membaca detail aslinya memerlukan izin masing-masing.
+journal.window.agents.permission.kind.facets.description = deskripsi faset, aktivitas, acara faset, dan ringkasan yang dibuat dari jenis data lain di jurnal Anda. membaca detail aslinya memerlukan izin masing-masing.
 
 journal.window.agents.permission.kind.facets.label = ringkasan
 
@@ -944,7 +944,7 @@ journal.window.agents.permission.kind.home.description = kedatangan, keberangkat
 
 journal.window.agents.permission.kind.home.label = rumah
 
-journal.window.agents.permission.kind.messages.description = kata yang ditulis dan dikirim di obrolan dan obrolan AI yang diimpor, serta email yang Anda pilih untuk disimpan, ditambah detail yang diambil dari kata-kata tersebut. lampiran email hanya disebutkan namanya di sini; isinya tidak disertakan. agen perlu izin transkrip dan pesan keduanya untuk membaca percakapan saat jurnal Anda tidak dapat membedakan apakah percakapan itu diucapkan atau ditulis.
+journal.window.agents.permission.kind.messages.description = kata yang ditulis dan dikirim di obrolan dan obrolan AI yang diimpor, serta email yang Anda pilih untuk disimpan, ditambah detail yang diambil dari kata-kata tersebut. lampiran email hanya disebutkan namanya di sini; isinya tidak disertakan. agen perlu izin transkrip sekaligus izin pesan untuk membaca percakapan saat jurnal Anda tidak dapat membedakan apakah percakapan itu diucapkan atau ditulis.
 
 journal.window.agents.permission.kind.messages.label = pesan
 
@@ -968,7 +968,7 @@ journal.window.agents.permission.kind.screen.text.description = teks dan ringkas
 
 journal.window.agents.permission.kind.screen.text.label = teks layar
 
-journal.window.agents.permission.kind.screenshots.description = agen ini dapat melihat tangkapan layar Anda dan meminta gambar apa yang ada di layar Anda pada momen tertentu, jika jurnal Anda masih menyimpan rekamannya.
+journal.window.agents.permission.kind.screenshots.description = agen ini dapat melihat tangkapan layar Anda dan meminta gambar tampilan layar Anda pada momen tertentu, jika jurnal Anda masih menyimpan rekamannya.
 
 journal.window.agents.permission.kind.screenshots.label = sertakan tangkapan layar
 
@@ -988,7 +988,7 @@ journal.window.agents.permission.kind.transactions.description = ringkasan trans
 
 journal.window.agents.permission.kind.transactions.label = transaksi
 
-journal.window.agents.permission.kind.transcripts.description = kata yang diucapkan lantang, detail yang diambil dari kata-kata tersebut, dan catatan yang disimpan aplikasi rapat bersamanya.
+journal.window.agents.permission.kind.transcripts.description = kata yang diucapkan, detail yang diambil dari kata-kata tersebut, dan catatan yang disimpan aplikasi rapat bersamanya.
 
 journal.window.agents.permission.kind.transcripts.label = transkrip
 
@@ -1004,7 +1004,7 @@ journal.window.agents.permission.places.precision.full.description = nama tempat
 
 journal.window.agents.permission.places.precision.full.label = lokasi persis
 
-journal.window.agents.permission.places.precision.heading = tingkat detail lokasi saat tempat aktif
+journal.window.agents.permission.places.precision.heading = tingkat detail lokasi saat izin tempat aktif
 
 journal.window.agents.permission.places.precision.names.description = nama tempat, nama area, dan waktu, tanpa koordinat atau sel kisi.
 
@@ -1034,7 +1034,7 @@ journal.window.agents.section.heading.earlier.agents = agen sebelumnya
 
 journal.window.agents.section.heading.its.activity = aktivitasnya
 
-journal.window.agents.section.heading.its.memories = ingatannya
+journal.window.agents.section.heading.its.memories = kenangannya
 
 journal.window.agents.section.heading.no.agents.connected.yet = belum ada agen yang terhubung
 
@@ -1064,7 +1064,7 @@ journal.window.agents.section.heading.what.was.released = yang diserahkan
 
 journal.window.agents.section.heading.your.agents = agen Anda
 
-journal.window.agents.service.account.changed = { $slot1 } mengaitkan alamat Anda ke salinan lain dari jurnal ini, jadi alamat tersebut tetap nonaktif di sini. hal ini terjadi saat jurnal dipulihkan atau disiapkan ulang. kembalikan ke sini, dan salinan lainnya berhenti menggunakannya.
+journal.window.agents.service.account.changed = { $slot1 } mengaitkan alamat Anda ke salinan lain dari jurnal ini, jadi alamat tersebut tetap nonaktif di sini. hal ini terjadi saat jurnal dipulihkan atau disiapkan ulang. kembalikan alamat itu ke sini, dan salinan lainnya akan berhenti menggunakannya.
 
 journal.window.agents.service.address.not.ready = alamat { $slot1 } Anda belum siap. jurnal Anda terus mencoba sendiri.
 
@@ -1076,9 +1076,9 @@ journal.window.agents.service.certificate.wait = kuota otoritas sertifikat saat 
 
 journal.window.agents.service.not.accepted = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.service.not.accepted.address.kept = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. alamat Anda disimpan, dan jurnal Anda terus mencoba sendiri.
+journal.window.agents.service.not.accepted.address.kept = { $slot1 } tidak menerima permintaan jurnal Anda. jika Anda belum mengizinkan { $slot1 } untuk jurnal ini, nonaktifkan lalu aktifkan kembali { $slot1 } untuk melakukannya. alamat Anda tetap disimpan, dan jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.service.offline = jurnal Anda sedang offline. agen Anda akan terhubung setelah kembali online
+journal.window.agents.service.offline = jurnal Anda sedang offline. agen Anda akan terhubung setelah jurnal kembali online
 
 journal.window.agents.service.retrying = jurnal terus mencoba sendiri
 
@@ -1086,7 +1086,7 @@ journal.window.agents.service.services.unavailable = komputer ini tidak dapat te
 
 journal.window.agents.service.subscription = { $slot1 } belum aktif. jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
 
-journal.window.agents.service.subscription.address.kept = { $slot1 } belum aktif. alamat Anda disimpan, dan jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
+journal.window.agents.service.subscription.address.kept = { $slot1 } belum aktif. alamat Anda tetap disimpan, dan jurnal Anda terus mencoba sendiri. selesaikan pengaktifannya di portal layanan.
 
 journal.window.agents.service.update.required = { $slot1 } perlu versi jurnal Anda yang lebih baru. perbarui jurnal Anda di komputer tempat jurnal berjalan, dan alamat Anda akan aktif sendiri.
 
@@ -1206,7 +1206,7 @@ journal.window.agents.status.text.the.journal.did.not.return.its = jurnal tidak 
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi. penyimpanan ingatan mungkin sudah tercatat.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = permintaan tercatat, tetapi hasilnya tidak dikonfirmasi. kenangan mungkin sudah tersimpan.
 
 journal.window.agents.status.text.turning.on = mengaktifkan
 
@@ -1232,7 +1232,7 @@ journal.window.agents.tiles.heading = saran petak
 
 journal.window.agents.tiles.open.link = buka petak
 
-journal.window.agents.tiles.permission.description = baca file di petak mana pun dan sarankan petak baru atau pembaruan untuk Anda tinjau di tampilan petak. tidak dapat membaca apa yang disimpan petak, dan hanya Anda yang dapat menambahkan atau memperbarui petak.
+journal.window.agents.tiles.permission.description = agen dapat membaca file di petak mana pun serta menyarankan petak baru atau pembaruan untuk Anda tinjau di tampilan petak. agen tidak dapat membaca apa yang disimpan petak, dan hanya Anda yang dapat menambahkan atau memperbarui petak.
 
 journal.window.agents.tiles.permission.heading = petak
 
@@ -1250,9 +1250,9 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
 
 journal.window.agents.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
 
-journal.window.agents.title.delete.this.memory = hapus ingatan ini?
+journal.window.agents.title.delete.this.memory = hapus kenangan ini?
 
-journal.window.agents.title.erase.this.memory.now = hapus permanen ingatan ini sekarang?
+journal.window.agents.title.erase.this.memory.now = hapus permanen kenangan ini sekarang?
 
 journal.window.agents.title.moved.to.the.trash = dipindahkan ke tong sampah
 
@@ -1270,9 +1270,9 @@ journal.window.agents.trash.copy.move.to.trash.move.to.trash = pindahkan ke tong
 
 journal.window.agents.trash.copy.open.trash.open.trash = buka tong sampah
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = kenangan ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = kenangan ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
 journal.window.agents.trash.copy.recover.recover = pulihkan
 
@@ -1280,7 +1280,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = rin
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = ringkasan yang dibuat darinya di tempat lain di jurnal Anda tetap di tempatnya dan mungkin masih menyebutkannya.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = kode sudah aktif, tetapi kode hanya ditampilkan sekali. buat kode baru, lalu hubungkan lagi dari agen Anda.
+journal.window.agents.visible.text.a.code.is.already.open.but = sudah ada kode yang aktif, tetapi kode hanya ditampilkan sekali. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = domain atau subdomain yang DNS-nya mengizinkan Anda menambahkan record A dan record CAA
 
@@ -1300,7 +1300,7 @@ journal.window.agents.visible.text.add.these.two.records.for = tambahkan kedua r
 
 journal.window.agents.visible.text.address = alamat
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = agen yang terhubung melalui solstone.me tidak dapat terhubung ke jurnal Anda selama solstone.me nonaktif. alamat dan agen Anda disimpan: mengaktifkan kembali menggunakan alamat yang sama, tanpa sertifikat baru selama sertifikat yang ada masih berlaku.
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = agen yang terhubung melalui solstone.me tidak dapat terhubung ke jurnal Anda selama solstone.me nonaktif. alamat dan agen Anda tetap disimpan: jika diaktifkan kembali, alamat yang sama digunakan, tanpa sertifikat baru selama sertifikat yang ada masih berlaku.
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = agen yang terhubung melalui solstone.me berhenti terhubung ke jurnal Anda pada permintaan berikutnya.
 
@@ -1308,7 +1308,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = agen di per
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agen di perangkat yang sama dengan jurnal Anda
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang Anda hubungkan disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
+journal.window.agents.visible.text.agents.on.this.device.can.t = agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang Anda hubungkan tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = agen di perangkat ini berhenti terhubung ke jurnal Anda dalam beberapa detik.
 
@@ -1322,7 +1322,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = agen 
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = agen di perangkat lain pada Wi-Fi atau VPN Anda · gunakan alamat di jaringan yang sama dengan perangkat itu
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = agen yang menggunakannya akan terhubung ke program di sana, bukan jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = agen yang menggunakannya akan terhubung ke apa pun yang ada di sana, bukan ke jurnal Anda. itu mungkin jurnal di bawah akun lain pada perangkat ini, atau program yang menyamar sebagai jurnal Anda.
 
 journal.window.agents.visible.text.and = dan
 
@@ -1334,47 +1334,47 @@ journal.window.agents.visible.text.can.suggest.corrections = boleh menyarankan k
 
 journal.window.agents.visible.text.certificates.are.rationed.each.week.and = sertifikat dijatah setiap minggu, dan jatah minggu ini sudah habis. jurnal Anda mencoba lagi sendiri.
 
-journal.window.agents.visible.text.check.the.address.starts.with = periksa alamatnya diawali dengan
+journal.window.agents.visible.text.check.the.address.starts.with = pastikan alamatnya diawali dengan
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = hubungkan satu agar dapat mencari dan membaca jurnal Anda, dalam batas yang Anda pilih.
+journal.window.agents.visible.text.connect.one.to.let.it.search = hubungkan satu agen agar dapat mencari dan membaca jurnal Anda, dalam batas yang Anda pilih.
 
 journal.window.agents.visible.text.copied = disalin
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = tidak mengharapkan halaman itu? tutup saja. tidak ada yang terhubung sampai Anda memasukkan kodenya.
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = unduh sertifikat CA LAN publik jurnal Anda di sini, lalu pindahkan file itu ke komputer yang menjalankan agen Anda. sebelum mempercayainya di sana, periksa sidik jari SHA-256-nya terhadap nilai ini:
+journal.window.agents.visible.text.download.your.journal.s.public.lan = unduh sertifikat CA LAN publik jurnal Anda di sini, lalu pindahkan file itu ke komputer yang menjalankan agen Anda. sebelum memercayainya di sana, cocokkan sidik jari SHA-256-nya dengan nilai ini:
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = delapan karakter acak tanpa informasi apa pun milik Anda. karena alamat ini mendapat sertifikat asli, alamat ini ditulis ke log sertifikat publik. catatan itu permanen: tetap ada meskipun Anda menonaktifkan solstone.me, dan menunjukkan bahwa sebuah alamat pernah ada, bukan milik siapa.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = setiap agen dapat menyimpan dan mencari kembali catatannya sendiri, apa pun yang Anda pilih di sini.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = setiap agen dapat menyimpan dan menemukan lagi catatannya sendiri, apa pun yang Anda pilih di sini.
 
 journal.window.agents.visible.text.facets = faset
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = selesaikan pengaktifannya di portal layanan, dan jurnal Anda akan mengambilnya sendiri.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = selesaikan pengaktifannya di portal layanan, dan jurnal Anda akan mendeteksinya sendiri.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = dari perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.visible.text.how.your.agents.reach.your.journal = cara agen terhubung ke jurnal Anda
+journal.window.agents.visible.text.how.your.agents.reach.your.journal = cara agen Anda terhubung ke jurnal Anda
 
 journal.window.agents.visible.text.if.another.device.can.t.reach = jika perangkat lain tidak dapat terhubung ke alamat itu, periksa apakah firewall perangkat ini memblokir koneksi masuk.
 
-journal.window.agents.visible.text.if.the.device.running.your.journal = jika perangkat yang menjalankan jurnal Anda dapat menjalankan OpenSSH di sampingnya, teruskan port TCP 443 dari server publik yang Anda kendalikan ke alamat ini, dengan membiarkan byte terenkripsi tetap utuh.
+journal.window.agents.visible.text.if.the.device.running.your.journal = jika perangkat yang menjalankan jurnal Anda juga dapat menjalankan OpenSSH, teruskan port TCP 443 dari server publik yang Anda kendalikan ke alamat ini, dengan membiarkan byte terenkripsi tetap utuh.
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = jika Anda belum mengizinkan solstone.me untuk jurnal ini, nonaktifkan lalu aktifkan kembali untuk melakukannya. jurnal Anda terus mencoba sendiri, sekitar setiap lima menit.
 
-journal.window.agents.visible.text.if.your.dns.host.s.form = jika formulir penyedia DNS Anda memiliki kolom terpisah, gunakan flags 0, tag issue, dan teks di antara tanda kutip sebagai nilainya. jika menawarkan proxy atau CDN untuk nama ini, nonaktifkan. record CAA hanya mengizinkan jurnal Anda mendapatkan sertifikat untuk nama persis ini, meskipun siapa pun yang dapat mengubah DNS domain Anda tetap dapat mendapatkan sertifikat yang mencakupnya.
+journal.window.agents.visible.text.if.your.dns.host.s.form = jika formulir penyedia DNS Anda memiliki kolom terpisah, gunakan flags 0, tag issue, dan teks di antara tanda kutip sebagai nilainya. jika penyedia menawarkan proxy atau CDN untuk nama ini, nonaktifkan fitur itu. record CAA hanya mengizinkan jurnal Anda mendapatkan sertifikat untuk nama persis ini, meskipun siapa pun yang dapat mengubah DNS domain Anda tetap dapat memperoleh sertifikat yang mencakupnya.
 
-journal.window.agents.visible.text.in.your.agent.add.your.journal = di agen Anda, tambahkan alamat jurnal Anda dan mulai menghubungkan.
+journal.window.agents.visible.text.in.your.agent.add.your.journal = di agen Anda, tambahkan alamat jurnal Anda, lalu mulai koneksinya.
 
 journal.window.agents.visible.text.it.can.t.read.your.journal = agen tidak dapat membaca jurnal Anda lagi. aktivitasnya tetap di jurnal Anda.
 
 journal.window.agents.visible.text.it.hasn.t.tried.to.reach = agen belum mencoba terhubung ke jurnal Anda sejak saat itu.
 
-journal.window.agents.visible.text.it.may.see = boleh dilihat
+journal.window.agents.visible.text.it.may.see = boleh dilihatnya
 
-journal.window.agents.visible.text.it.prints.ready.when.it.s = akan mencetak "ready" setelah selesai.
+journal.window.agents.visible.text.it.prints.ready.when.it.s = perintah itu akan mencetak "ready" setelah selesai.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = tetap terhubung, lengkap dengan ingatan dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan ingatannya sampai Anda melanjutkannya.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = agen tetap terhubung, lengkap dengan kenangannya dan apa yang boleh dilihatnya, tetapi tidak dapat membaca jurnal Anda atau menggunakan kenangannya sampai Anda melanjutkannya.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = berlaku sekali dan kedaluwarsa setelah 10 menit.
 
@@ -1386,7 +1386,7 @@ journal.window.agents.visible.text.local.socket = socket lokal
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = buat kode pemasangan terlebih dahulu. jurnal Anda hanya mengizinkan agen mulai terhubung selama kode masih aktif.
 
-journal.window.agents.visible.text.none.of.the.ways.an.agent = tidak ada cara bagi agen untuk terhubung ke jurnal Anda yang siap saat ini.
+journal.window.agents.visible.text.none.of.the.ways.an.agent = saat ini belum ada cara yang siap bagi agen untuk terhubung ke jurnal Anda.
 
 journal.window.agents.visible.text.on.a.public.server.you.control = di server publik yang Anda kendalikan, teruskan port TCP 443 melalui OpenSSH ke socket ini di perangkat yang menjalankan jurnal Anda, dengan membiarkan byte terenkripsi tetap utuh. proses SSH harus berjalan di bawah akun yang sama dengan jurnal Anda.
 
@@ -1398,7 +1398,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = hanya agen di p
 
 journal.window.agents.visible.text.only.on.the.device.running.your = hanya di perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = menampilkan hingga 100 permintaan yang cocok pertama yang ditemukan sejauh ini. total hanya mencerminkan permintaan yang ditampilkan.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = menampilkan hingga 100 permintaan cocok pertama yang ditemukan sejauh ini. total hanya mencerminkan permintaan yang ditampilkan.
 
 journal.window.agents.visible.text.paused = dijeda
 
@@ -1410,21 +1410,21 @@ journal.window.agents.visible.text.socket = socket
 
 journal.window.agents.visible.text.something.else.is.using.this.address = ada hal lain yang menggunakan alamat ini.
 
-journal.window.agents.visible.text.that.memory.isn.t.in.your = ingatan itu sudah tidak ada di jurnal Anda.
+journal.window.agents.visible.text.that.memory.isn.t.in.your = kenangan itu sudah tidak ada di jurnal Anda.
 
-journal.window.agents.visible.text.the.address.and.your.agents.are = alamat dan agen Anda disimpan: mengaktifkan kembali menggunakan alamat yang sama, tanpa sertifikat baru selama sertifikat yang ada masih berlaku. catatan sertifikat publiknya tetap ada dalam kedua kasus.
+journal.window.agents.visible.text.the.address.and.your.agents.are = alamat dan agen Anda tetap disimpan: jika diaktifkan kembali, alamat yang sama digunakan, tanpa sertifikat baru selama sertifikat yang ada masih berlaku. catatan sertifikat publiknya tetap ada dalam kedua kasus.
 
 journal.window.agents.visible.text.the.address.is.eight.random.characters = alamat tersebut terdiri dari delapan karakter acak tanpa informasi apa pun milik Anda. karena mendapat sertifikat asli, alamat tersebut ditulis ke log sertifikat publik. catatan itu permanen, dan menunjukkan bahwa sebuah alamat pernah ada, bukan milik siapa.
 
 journal.window.agents.visible.text.the.address.s.certificate.is.past = sertifikat alamat sudah melewati masa perpanjangannya dan perpanjangannya belum berhasil. jurnal Anda terus mencoba sendiri. jika sertifikat kedaluwarsa lebih dulu, agen akan melihat peringatan dari sisinya.
 
-journal.window.agents.visible.text.the.browser.on.that.device.opens = browser di perangkat itu membuka halaman jurnal Anda. browser mungkin memperingatkan tentang sertifikat kecuali Anda sudah mempercayai CA LAN jurnal Anda di sana.
+journal.window.agents.visible.text.the.browser.on.that.device.opens = browser di perangkat itu membuka halaman jurnal Anda. browser mungkin memperingatkan tentang sertifikat kecuali Anda sudah memercayai CA LAN jurnal Anda di sana.
 
 journal.window.agents.visible.text.the.device.running.your.journal.on = jurnal Anda berjalan dan online saat agen Anda terhubung
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = kode terakhir terlalu sering salah dimasukkan, sehingga tidak berlaku lagi.
 
-journal.window.agents.visible.text.the.ones.you.connected.are.kept = agen yang Anda hubungkan disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali. aktivitasnya tetap di jurnal Anda.
+journal.window.agents.visible.text.the.ones.you.connected.are.kept = agen yang Anda hubungkan tetap disimpan, lengkap dengan apa yang boleh dilihat masing-masing, untuk saat Anda mengaktifkan fitur ini kembali. aktivitasnya tetap di jurnal Anda.
 
 journal.window.agents.visible.text.the.open.code.no.longer.works = kode yang aktif tidak berlaku lagi. buat yang baru untuk agen ini.
 
@@ -1446,7 +1446,7 @@ journal.window.agents.visible.text.this.device.has.no.local.network = perangkat 
 
 journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = perangkat ini tidak terhubung ke solstone.me saat ini, jadi agen tidak dapat terhubung ke jurnal Anda melaluinya. jurnal Anda terus mencoba sendiri.
 
-journal.window.agents.visible.text.this.isn.t.available.in.this = ini belum tersedia di versi jurnal Anda ini.
+journal.window.agents.visible.text.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
 journal.window.agents.visible.text.this.isn.t.available.on.windows = ini belum tersedia di Windows.
 
@@ -1456,9 +1456,9 @@ journal.window.agents.visible.text.turn.this.on.for.agents.on = aktifkan ini unt
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = dua record di penyedia DNS Anda
 
-journal.window.agents.visible.text.until.it.can.these.addresses.stay = sampai dapat, alamat ini tetap tertutup. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
+journal.window.agents.visible.text.until.it.can.these.addresses.stay = sampai jurnal dapat membacanya, alamat ini tetap tertutup. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = sampai dapat, ini tetap seperti sebelumnya, dan saat ini agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
+journal.window.agents.visible.text.until.it.can.this.stays.as = sampai jurnal dapat membacanya, ini tetap seperti sebelumnya, dan saat ini agen di perangkat ini tidak dapat terhubung ke jurnal Anda. agen yang terhubung dan apa yang boleh dilihat masing-masing tidak berubah.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = sampai masalah ini teratasi, jangan masukkan kode pemasangan di halaman yang dibuka melalui alamat ini, dan tutup jika ada yang terbuka.
 
@@ -1474,7 +1474,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = saat aktif, agen me
 
 journal.window.agents.visible.text.where.is.this.agent = di mana agen ini?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = cara apa pun yang digunakan agen, agen hanya membaca apa yang Anda izinkan untuk dilihat.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = cara apa pun yang digunakan agen, agen hanya membaca apa yang Anda izinkan untuk dilihatnya.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = Anda menyetujuinya di portal layanan, lalu fitur itu aktif di sini.
 
@@ -1490,9 +1490,9 @@ journal.window.agents.visible.text.your.journal.can.t.read.this = jurnal Anda ti
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = jurnal Anda tidak dapat membuka alamatnya di jaringan Anda. jurnal terus mencoba sendiri.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.its = jurnal Anda tidak dapat membaca ingatannya.
+journal.window.agents.visible.text.your.journal.couldn.t.read.its = jurnal Anda tidak dapat membaca kenangannya.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca ingatan ini.
+journal.window.agents.visible.text.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca kenangan ini.
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = jurnal Anda melakukannya sendiri. Anda dapat meninggalkan halaman ini.
 
@@ -1510,21 +1510,21 @@ journal.window.agents.visible.text.your.journal.s.address = alamat jurnal Anda
 
 journal.window.agents.visible.text.your.journal.s.certificate.for.these = sertifikat jurnal Anda untuk alamat ini memiliki sidik jari SHA-256 berikut:
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi opsi ini tetap dinonaktifkan. mengaktifkan ini mengganti nilai tersebut.
+journal.window.agents.visible.text.your.journal.s.settings.file.has = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi opsi ini tetap dinonaktifkan. jika Anda mengaktifkan opsi ini, nilai tersebut akan diganti.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi agen di perangkat ini tidak diberi akses. mengaktifkan ini mengganti nilai tersebut.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = file pengaturan jurnal Anda memiliki nilai yang tidak dipahami untuk opsi ini, jadi agen di perangkat ini tidak diberi akses. jika Anda mengaktifkan opsi ini, nilai tersebut akan diganti.
 
 journal.window.agents.visible.text.your.server = server Anda
 
-journal.window.agents.visible.text.your.solstone.me.address.stays.yours = alamat solstone.me Anda tetap milik Anda. menonaktifkannya di sini tidak mengubah apa pun di portal layanan. kelola di sana, dan jika Anda kembali, alamatnya tetap sama.
+journal.window.agents.visible.text.your.solstone.me.address.stays.yours = bagaimanapun, alamat solstone.me Anda tetap milik Anda. menonaktifkan solstone.me di sini tidak mengubah apa pun di portal layanan. kelola di sana, dan jika Anda kembali, alamatnya tetap sama.
 
-journal.window.agents.visible.text.your.whole.journal.includes.everything.now = seluruh jurnal Anda mencakup semuanya sekarang dan apa pun yang ditambahkan nanti, termasuk faset yang Anda buat nanti. faset yang dipilih berkembang sesuai isinya; faset yang Anda buat nanti tidak disertakan.
+journal.window.agents.visible.text.your.whole.journal.includes.everything.now = seluruh jurnal Anda mencakup semuanya sekarang dan apa pun yang ditambahkan nanti, termasuk faset yang Anda buat nanti. faset yang dipilih ikut mencakup isi baru yang ditambahkan ke dalamnya; faset yang Anda buat nanti tidak disertakan.
 
 journal.window.agents.window.explanation.a.key.you.created.anyone.holding = kunci yang Anda buat. siapa pun yang memegangnya dapat membaca apa yang boleh dilihat kunci itu sampai Anda menjeda atau mencabutnya.
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = kode yang lebih baru sudah dibuat, jadi kode ini tidak berlaku lagi. buat kode baru di sini, lalu hubungkan lagi dari agen Anda.
 
-journal.window.agents.window.explanation.add.the.address.where.your.agent = tambahkan alamatnya di tempat agen Anda meminta server MCP, lalu minta agen terhubung. jika agen sudah memiliki alamatnya, minta terhubung lagi.
+journal.window.agents.window.explanation.add.the.address.where.your.agent = tambahkan alamatnya di tempat agen Anda meminta server MCP, lalu minta agen terhubung. jika agen sudah memiliki alamatnya, minta agen itu terhubung lagi.
 
 journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = agen di mana saja, seperti ChatGPT dan Claude, terhubung ke jurnal Anda di alamatnya sendiri, melalui relai yang dioperasikan { $slot1 } untuk Anda.
 
@@ -1574,7 +1574,7 @@ journal.window.agents.window.explanation.in.claude.if.solstone.is.in = di Claude
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = tidak ada opsi yang aktif saat ini.
 
-journal.window.agents.window.explanation.none.of.its.memories.are.left = tidak ada ingatannya yang tersisa di jurnal Anda.
+journal.window.agents.window.explanation.none.of.its.memories.are.left = tidak ada kenangannya yang tersisa di jurnal Anda.
 
 journal.window.agents.window.explanation.nothing.until.you.choose = tidak ada sampai Anda memilih
 
@@ -1588,7 +1588,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = aktif, menunggu An
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = dioperasikan oleh { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = dipasangkan di browser Anda. dapat membaca apa yang boleh dilihatnya sampai Anda menjeda atau memutuskan koneksinya. jika tidak menggunakan jurnal Anda selama 30 hari, agen dijeda sampai Anda melanjutkannya.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = dipasangkan di browser Anda. agen dapat membaca apa yang boleh dilihatnya sampai Anda menjeda atau memutuskan koneksinya. jika tidak menggunakan jurnal Anda selama 30 hari, agen dijeda sampai Anda melanjutkannya.
 
 journal.window.agents.window.explanation.paused.after.days.unused = dijeda setelah 30 hari tidak digunakan
 
@@ -1602,25 +1602,25 @@ journal.window.agents.window.explanation.something.else.on.this.device.is.varian
 
 journal.window.agents.window.explanation.the.device.running.your.journal = perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.window.explanation.the.local.address.is.in.use = alamat lokal sedang digunakan atau dicadangkan. bebaskan sebelum mencoba lagi.
+journal.window.agents.window.explanation.the.local.address.is.in.use = alamat lokal sedang digunakan atau direservasi. bebaskan alamat itu sebelum mencoba lagi.
 
 journal.window.agents.window.explanation.this.code.expired.before.an.agent = kode ini kedaluwarsa sebelum agen menggunakannya. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
 journal.window.agents.window.explanation.this.code.was.entered.wrong.too = kode ini terlalu sering salah dimasukkan, sehingga tidak berlaku lagi. buat kode baru, lalu hubungkan lagi dari agen Anda.
 
-journal.window.agents.window.explanation.this.isn.t.available.in.this = ini belum tersedia di versi jurnal Anda ini.
+journal.window.agents.window.explanation.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
 journal.window.agents.window.explanation.this.isn.t.available.on.windows = ini belum tersedia di Windows.
 
-journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ingatan ini tidak dapat dibaca.
+journal.window.agents.window.explanation.this.memory.couldn.t.be.read = kenangan ini tidak dapat dibaca.
 
 journal.window.agents.window.explanation.turn.off.agents.on.this.device = nonaktifkan agen di perangkat ini
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = gunakan alamat ini hanya untuk agen di perangkat yang menjalankan jurnal Anda. untuk agen di perangkat lain, aktifkan agen di jaringan Anda dan gunakan alamat jaringan.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.all = jurnal Anda tidak dapat membaca semua ini. yang lainnya ada di bawah.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.all = jurnal Anda tidak dapat membaca sebagian di antaranya. yang lainnya ada di bawah.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca ingatan ini.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.these = jurnal Anda tidak dapat membaca kenangan ini.
 
 journal.window.agents.window.explanation.your.journal.holds.its.own.private = jurnal Anda menyimpan kunci privatnya sendiri. relai meneruskan byte terenkripsi yang tidak dapat dibacanya. { $slot1 } melihat bahwa ada koneksi terenkripsi.
 
@@ -1642,7 +1642,7 @@ journal.window.agents.window.state.text.both.records.found = kedua record ditemu
 
 journal.window.agents.window.state.text.change.address = ubah alamat
 
-journal.window.agents.window.state.text.closed.here = ditutup di sini
+journal.window.agents.window.state.text.closed.here = tertutup di sini
 
 journal.window.agents.window.state.text.couldn.t.complete = tidak dapat diselesaikan
 
@@ -1660,7 +1660,7 @@ journal.window.agents.window.state.text.nothing.matched = tidak ada yang cocok
 
 journal.window.agents.window.state.text.original.deleted = file asli dihapus
 
-journal.window.agents.window.state.text.paused.by.you = Anda jeda
+journal.window.agents.window.state.text.paused.by.you = dijeda oleh Anda
 
 journal.window.agents.window.state.text.remove.address = hapus alamat
 
@@ -1674,30 +1674,30 @@ journal.window.agents.window.state.text.unknown.ending = hasil tidak diketahui
 
 journal.window.agents.window.state.text.your.server = server Anda
 
-journal.window.backup.age.backup.failed.clock = upaya cadangan gagal · { $recorded_at }
+journal.window.backup.age.backup.failed.clock = upaya pencadangan gagal · { $recorded_at }
 
 journal.window.backup.age.backup.failed.day = { $quantity ->
-       *[other] upaya cadangan gagal { $count } hari yang lalu
+       *[other] upaya pencadangan gagal { $count } hari yang lalu
     }
 
 journal.window.backup.age.backup.failed.hour = { $quantity ->
-       *[other] upaya cadangan gagal { $count } jam yang lalu
+       *[other] upaya pencadangan gagal { $count } jam yang lalu
     }
 
 journal.window.backup.age.backup.failed.minute = { $quantity ->
-       *[other] upaya cadangan gagal { $count } menit yang lalu
+       *[other] upaya pencadangan gagal { $count } menit yang lalu
     }
 
 journal.window.backup.age.backup.failed.month = { $quantity ->
-       *[other] upaya cadangan gagal { $count } bulan yang lalu
+       *[other] upaya pencadangan gagal { $count } bulan yang lalu
     }
 
 journal.window.backup.age.backup.failed.second = { $quantity ->
-       *[other] upaya cadangan gagal { $count } detik yang lalu
+       *[other] upaya pencadangan gagal { $count } detik yang lalu
     }
 
 journal.window.backup.age.backup.failed.week = { $quantity ->
-       *[other] upaya cadangan gagal { $count } minggu yang lalu
+       *[other] upaya pencadangan gagal { $count } minggu yang lalu
     }
 
 journal.window.backup.age.check.failed.clock = pemeriksaan acak gagal · { $recorded_at }
@@ -1791,11 +1791,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] cadangan Anda menyimpan satu-satunya salinan { $days } hari ({ $backup_size }) file asli lama, jadi jurnal Anda belum akan menghapusnya. pulihkan dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda.
+       *[other] cadangan Anda menyimpan satu-satunya salinan file asli lama dari { $days } hari ({ $backup_size }), jadi jurnal Anda belum akan menghapus cadangan itu. pulihkan file tersebut dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] cadangan Anda menyimpan satu-satunya salinan { $days } hari ({ $backup_size }) file asli lama, jadi jurnal Anda belum akan menghapusnya. pulihkan dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+       *[other] cadangan Anda menyimpan satu-satunya salinan file asli lama dari { $days } hari ({ $backup_size }), jadi jurnal Anda belum akan menghapus cadangan itu. pulihkan file tersebut dulu, lalu kembali untuk menonaktifkan dan menghapus cadangan Anda. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
     }
 
 journal.window.backup.copy.action.labels.backup.now = cadangkan sekarang
@@ -1806,29 +1806,29 @@ journal.window.backup.copy.action.labels.change.destination = ubah tujuan
 
 journal.window.backup.copy.action.labels.check.cleanup = periksa lagi
 
-journal.window.backup.copy.action.labels.cleanup.blocked = tidak dapat memastikan bahwa tugas jurnal telah berhenti. tugas ini harus berhenti sebelum tindakan cadangan dapat dilanjutkan.
+journal.window.backup.copy.action.labels.cleanup.blocked = tidak dapat memastikan bahwa tugas jurnal telah berhenti. tugas ini harus berhenti sebelum tindakan pencadangan dapat dilanjutkan.
 
 journal.window.backup.copy.action.labels.cleanup.checking = memeriksa ketersediaan cadangan
 
 journal.window.backup.copy.action.labels.cleanup.contended = coba periksa lagi sebentar lagi.
 
-journal.window.backup.copy.action.labels.cleanup.waiting = tindakan cadangan sedang menunggu
+journal.window.backup.copy.action.labels.cleanup.waiting = tindakan pencadangan sedang menunggu
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = konfirmasi kunci baru
 
-journal.window.backup.copy.action.labels.enable = aktifkan cadangan
+journal.window.backup.copy.action.labels.enable = aktifkan pencadangan
 
-journal.window.backup.copy.action.labels.finish.cleanup = selesaikan penghentian cadangan
+journal.window.backup.copy.action.labels.finish.cleanup = selesaikan penghentian pencadangan
 
 journal.window.backup.copy.action.labels.finish.task = selesaikan penghentian tugas
 
-journal.window.backup.copy.action.labels.finishing.cleanup = menghentikan cadangan…
+journal.window.backup.copy.action.labels.finishing.cleanup = menghentikan pencadangan…
 
 journal.window.backup.copy.action.labels.finishing.task = menghentikan tugas…
 
-journal.window.backup.copy.action.labels.pause = jeda cadangan
+journal.window.backup.copy.action.labels.pause = jeda pencadangan
 
-journal.window.backup.copy.action.labels.resume = lanjutkan cadangan
+journal.window.backup.copy.action.labels.resume = lanjutkan pencadangan
 
 journal.window.backup.copy.action.labels.rotate.key = ganti kunci pemulihan
 
@@ -1856,21 +1856,21 @@ journal.window.backup.copy.destination.edit.checking = memeriksa tujuan…
 
 journal.window.backup.copy.destination.edit.confirm.action = gunakan tujuan baru
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = tidak dapat memeriksa sekarang berapa hari jurnal Anda yang hanya ada di cadangan itu.
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = tidak dapat memeriksa sekarang berapa hari dari jurnal Anda yang hanya ada di cadangan itu.
 
 journal.window.backup.copy.destination.edit.confirm.lead = cadangan Anda yang ada tetap di tempatnya, tidak tersentuh. setelah beralih, jurnal Anda tidak akan mencadangkan ke sana atau memulihkan darinya.
 
 journal.window.backup.copy.destination.edit.confirm.title = cadangkan ke tempat baru?
 
-journal.window.backup.copy.destination.edit.keep.hint = biarkan keduanya kosong untuk menyimpan kredensial yang Anda gunakan sekarang.
+journal.window.backup.copy.destination.edit.keep.hint = biarkan keduanya kosong untuk tetap menggunakan kredensial yang sekarang Anda gunakan.
 
 journal.window.backup.copy.destination.edit.lead = ubah repositori, kredensial, atau keduanya. kunci pemulihan Anda tetap sama.
 
 journal.window.backup.copy.destination.edit.no.change = itu sudah tujuan Anda.
 
-journal.window.backup.copy.destination.edit.partial.credentials = masukkan keduanya, atau biarkan keduanya kosong untuk menyimpan kredensial yang Anda gunakan sekarang.
+journal.window.backup.copy.destination.edit.partial.credentials = masukkan keduanya, atau biarkan keduanya kosong untuk tetap menggunakan kredensial yang sekarang Anda gunakan.
 
-journal.window.backup.copy.destination.edit.refusals.auth.failed = tujuan menolak kredensial, jadi tidak ada yang disimpan. periksa dan coba lagi.
+journal.window.backup.copy.destination.edit.refusals.auth.failed = tujuan menolak kredensial, jadi tidak ada yang disimpan. periksa kredensial itu dan coba lagi.
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu, jadi tidak ada yang disimpan. periksa nama bucket di repositori.
 
@@ -1898,9 +1898,9 @@ journal.window.backup.copy.destination.existing.back = masukkan tujuan lain
 
 journal.window.backup.copy.destination.existing.lead = jurnal Anda sudah memiliki cadangan di sana. jika Anda menggunakannya, salinan baru ditambahkan ke salinan yang ada di dalamnya.
 
-journal.window.backup.copy.destination.existing.saved = tersimpan. jurnal Anda sudah memiliki cadangan di sana, jadi Anda akan ditanya tentang cadangan itu saat mengaktifkan cadangan.
+journal.window.backup.copy.destination.existing.saved = tersimpan. jurnal Anda sudah memiliki cadangan di sana, jadi Anda akan ditanya tentang cadangan itu saat mengaktifkan pencadangan.
 
-journal.window.backup.copy.destination.existing.shared = jika salinan jurnal Anda di komputer lain mencadangkan ke sana juga, kedua komputer berbagi satu cadangan: menonaktifkan dan menghapus cadangan di salah satunya menghapusnya untuk keduanya.
+journal.window.backup.copy.destination.existing.shared = jika salinan jurnal Anda di komputer lain mencadangkan ke sana juga, kedua komputer berbagi satu cadangan: jika cadangan dinonaktifkan dan dihapus di salah satunya, cadangan itu terhapus untuk keduanya.
 
 journal.window.backup.copy.destination.existing.title = gunakan cadangan yang sudah ada di sana?
 
@@ -1916,11 +1916,11 @@ journal.window.backup.copy.destination.field.labels.repository = repositori
 
 journal.window.backup.copy.destination.field.labels.secret.access.key = secret access key
 
-journal.window.backup.copy.destination.in.use.saved = mengaktifkan cadangan menggunakan tujuan yang Anda simpan:
+journal.window.backup.copy.destination.in.use.saved = saat diaktifkan, pencadangan menggunakan tujuan yang Anda simpan:
 
-journal.window.backup.copy.destination.in.use.unsaved = simpan tujuan ini sebelum mengaktifkan cadangan, atau kosongkan kolom ini untuk menggunakan yang Anda simpan:
+journal.window.backup.copy.destination.in.use.unsaved = simpan tujuan ini sebelum mengaktifkan pencadangan, atau kosongkan kolom ini untuk menggunakan yang Anda simpan:
 
-journal.window.backup.copy.destination.in.use.unsaved.first = simpan tujuan ini sebelum mengaktifkan cadangan.
+journal.window.backup.copy.destination.in.use.unsaved.first = simpan tujuan ini sebelum mengaktifkan pencadangan.
 
 journal.window.backup.copy.destination.modes.byo.desc = bucket Anda, kredensial Anda. default.
 
@@ -1928,21 +1928,21 @@ journal.window.backup.copy.destination.modes.byo.note = { $slot1 } tidak pernah 
 
 journal.window.backup.copy.destination.modes.byo.title = milik Anda sendiri
 
-journal.window.backup.copy.destination.modes.hosted.cta = siapkan cadangan →
+journal.window.backup.copy.destination.modes.hosted.cta = siapkan pencadangan →
 
 journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } menjalankan bagian di luar perangkat untuk Anda.
 
-journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } hanya pernah menyimpan salinan terenkripsi yang dienkripsi di perangkat Anda sebelum keluar.
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } hanya pernah menyimpan salinan terenkripsi, yang dienkripsi di perangkat Anda sebelum salinan itu keluar dari sana.
 
 journal.window.backup.copy.destination.modes.hosted.title = dioperasikan oleh { $slot1 }
 
 journal.window.backup.copy.destination.object.lock.summary = catatan penyiapan bucket
 
-journal.window.backup.copy.destination.object.lock.warning = jangan aktifkan Object Lock mode Compliance di bucket. hal ini bertentangan dengan pemangkasan cadangan dan pembersihan kunci. jika Anda perlu sifat tidak dapat diubah, gunakan mode Governance.
+journal.window.backup.copy.destination.object.lock.warning = jangan aktifkan Object Lock mode Compliance di bucket. hal ini bertentangan dengan penghapusan cadangan lama dan pembersihan penguncian. jika Anda memerlukan data yang tidak dapat diubah, gunakan mode Governance.
 
 journal.window.backup.copy.destination.reason.labels.auth.failed = tujuan menolak kunci atau kredensial. periksa kunci pemulihan dan detail tujuan.
 
-journal.window.backup.copy.destination.reason.labels.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu. periksa bahwa repositori menggunakan nama bucket, bukan nama kunci penyimpanan Anda. jika bucket belum ada, buat dulu di penyedia penyimpanan Anda.
+journal.window.backup.copy.destination.reason.labels.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu. pastikan repositori menggunakan nama bucket, bukan nama kunci penyimpanan Anda. jika bucket belum ada, buat dulu di penyedia penyimpanan Anda.
 
 journal.window.backup.copy.destination.reason.labels.locked = tujuan sedang sibuk. coba lagi sebentar lagi.
 
@@ -1972,15 +1972,15 @@ journal.window.backup.copy.hosted.manage.label = kelola cadangan Anda di portal 
 
 journal.window.backup.copy.hosted.open.portal = buka portal layanan
 
-journal.window.backup.copy.hosted.setup.hint = ini menyiapkan cadangan terenkripsi, dioperasikan oleh { $slot1 }. selesaikan pengaktifannya di portal layanan yang terbuka, lalu kembali ke sini. jurnal Anda tetap di perangkat Anda; hanya salinan terenkripsi yang dikirim ke penyimpanan yang dioperasikan { $slot2 }, dan { $slot3 } tidak pernah dapat membacanya.
+journal.window.backup.copy.hosted.setup.hint = tindakan ini menyiapkan cadangan terenkripsi, dioperasikan oleh { $slot1 }. selesaikan pengaktifannya di portal layanan yang terbuka, lalu kembali ke sini. jurnal Anda tetap di perangkat Anda; hanya salinan terenkripsi yang dikirim ke penyimpanan yang dioperasikan { $slot2 }, dan { $slot3 } tidak pernah dapat membacanya.
 
-journal.window.backup.copy.intro.bullets.item1 = dienkripsi di perangkat Anda sebelum keluar
+journal.window.backup.copy.intro.bullets.item1 = dienkripsi di perangkat Anda sebelum dikirim keluar
 
-journal.window.backup.copy.intro.bullets.item2 = opsional, selalu
+journal.window.backup.copy.intro.bullets.item2 = selalu opsional
 
 journal.window.backup.copy.intro.bullets.item3 = hapus kapan saja
 
-journal.window.backup.copy.intro.optional = jurnal Anda tinggal di perangkat Anda; cadangan bersifat opsional.
+journal.window.backup.copy.intro.optional = jurnal Anda ada di perangkat Anda; cadangan bersifat opsional.
 
 journal.window.backup.copy.intro.steps = Anda akan menyimpan kunci pemulihan, lalu memilih tempat cadangan terenkripsi Anda disimpan. pemulihan memerlukan kunci itu dan satu hal lagi: detail penyimpanan Anda, atau akses masuk ke portal layanan jika { $slot1 } menjalankan penyimpanan Anda.
 
@@ -1988,7 +1988,7 @@ journal.window.backup.copy.intro.subtitle = buat salinan terenkripsi dari jurnal
 
 journal.window.backup.copy.intro.title = cadangan terenkripsi
 
-journal.window.backup.copy.key.clipboard.caveat = menyalin menempatkan kunci pemulihan Anda di papan klip. bersihkan setelah Anda menyimpannya.
+journal.window.backup.copy.key.clipboard.caveat = menyalin akan menaruh kunci pemulihan Anda di papan klip. bersihkan papan klip setelah Anda menyimpan kunci itu.
 
 journal.window.backup.copy.key.continue = lanjutkan
 
@@ -2006,17 +2006,17 @@ journal.window.backup.copy.key.theft.honesty = siapa pun yang memiliki kunci pem
 
 journal.window.backup.copy.management.destructive.action = nonaktifkan dan hapus cadangan
 
-journal.window.backup.copy.management.destructive.caption = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.destructive.caption = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.pause.caption = menghentikan pencadangan, pemeriksaan acak, pembersihan, dan pemindahan media sampai Anda melanjutkan. cadangan, kunci, dan riwayat Anda tetap seperti semula.
+journal.window.backup.copy.management.pause.caption = tindakan ini menghentikan pencadangan, pemeriksaan acak, pembersihan, dan pemindahan media sampai Anda melanjutkan. cadangan, kunci, dan riwayat Anda tetap seperti semula.
 
-journal.window.backup.copy.management.pause.title = jeda cadangan
+journal.window.backup.copy.management.pause.title = jeda pencadangan
 
 journal.window.backup.copy.management.paused.body = tidak ada pencadangan yang berjalan sampai Anda melanjutkan. cadangan Anda tetap seperti semula, dan pemulihan tetap berfungsi.
 
-journal.window.backup.copy.management.paused.hosted.note = menjeda tidak menonaktifkan cadangan terenkripsi di portal layanan.
+journal.window.backup.copy.management.paused.hosted.note = menjeda pencadangan tidak akan menonaktifkan cadangan terenkripsi di portal layanan.
 
-journal.window.backup.copy.management.paused.title = cadangan dijeda
+journal.window.backup.copy.management.paused.title = pencadangan dijeda
 
 journal.window.backup.copy.management.retention.hint = berapa banyak salinan terbaru yang disimpan di setiap interval.
 
@@ -2030,21 +2030,21 @@ journal.window.backup.copy.management.retention.labels.weekly = mingguan
 
 journal.window.backup.copy.management.rotate.confirm.action = ganti kunci
 
-journal.window.backup.copy.management.rotate.confirm.body = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan terbuka dengan kunci baru, tanpa mencadangkan ulang semuanya. simpan dan konfirmasi kunci baru di layar berikutnya sebelum keluar.
+journal.window.backup.copy.management.rotate.confirm.body = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya. simpan dan konfirmasi kunci baru di layar berikutnya sebelum meninggalkan layar itu.
 
-journal.window.backup.copy.management.rotate.confirm.cancel = simpan kunci saat ini
+journal.window.backup.copy.management.rotate.confirm.cancel = pertahankan kunci saat ini
 
 journal.window.backup.copy.management.rotate.confirm.title = ganti kunci pemulihan Anda?
 
-journal.window.backup.copy.management.rotate.key.caption = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan terbuka dengan kunci baru, tanpa mencadangkan ulang semuanya.
+journal.window.backup.copy.management.rotate.key.caption = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya.
 
 journal.window.backup.copy.management.rotate.key.summary = ganti kunci pemulihan Anda
 
-journal.window.backup.copy.management.status.labels.backup.attempt.unknown = upaya cadangan terbaru tidak diketahui.
+journal.window.backup.copy.management.status.labels.backup.attempt.unknown = upaya pencadangan terbaru tidak diketahui.
 
 journal.window.backup.copy.management.status.labels.backup.history.note = ini adalah hasil sebelumnya. hasil ini tidak mengonfirmasi apa yang tersimpan di tujuan cadangan Anda saat ini atau apakah sudah diverifikasi.
 
-journal.window.backup.copy.management.status.labels.backup.history.unknown = cadangan berhasil terakhir tidak diketahui.
+journal.window.backup.copy.management.status.labels.backup.history.unknown = pencadangan terakhir yang berhasil tidak diketahui.
 
 journal.window.backup.copy.management.status.labels.destination = tempat cadangan Anda disimpan
 
@@ -2052,11 +2052,11 @@ journal.window.backup.copy.management.status.labels.disabled = nonaktif
 
 journal.window.backup.copy.management.status.labels.enabled = aktif
 
-journal.window.backup.copy.management.status.labels.last.backup = upaya cadangan terbaru
+journal.window.backup.copy.management.status.labels.last.backup = upaya pencadangan terbaru
 
 journal.window.backup.copy.management.status.labels.last.prune = pembersihan terakhir
 
-journal.window.backup.copy.management.status.labels.last.successful.backup = cadangan berhasil terakhir
+journal.window.backup.copy.management.status.labels.last.successful.backup = pencadangan terakhir yang berhasil
 
 journal.window.backup.copy.management.status.labels.last.verification = verifikasi terakhir
 
@@ -2074,15 +2074,15 @@ journal.window.backup.copy.management.teardown.confirm.action = hapus cadangan
 
 journal.window.backup.copy.management.teardown.confirm.prompt = ketik delete untuk mengonfirmasi
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. jika tidak, tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. di luar kedua kondisi itu, tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan cadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda untuk selamanya dan menghentikan pencadangan baru. jurnal Anda tetap tidak berubah. menghapus cadangan ini di sini tidak mengubah apa pun di portal layanan.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. jika tidak, tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = jurnal Anda tidak dapat memeriksa apakah ada file asli lama yang hanya berada di cadangan ini. jurnal memeriksa lagi sebelum menghapus apa pun dan berhenti jika ada yang hanya disimpan di sana, atau jika masih tidak dapat memeriksa. di luar kedua kondisi itu, tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan cadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
+journal.window.backup.copy.management.teardown.gate.zero.lead = tindakan ini menghapus cadangan terenkripsi Anda dan menghentikan pencadangan baru, meskipun versi lama atau salinan terkunci mungkin tetap berada di penyedia penyimpanan Anda sampai Anda menghapusnya di sana. jurnal Anda tetap tidak berubah.
 
-journal.window.backup.copy.management.teardown.hosted.done = cadangan nonaktif dan dihapus. kelola cadangan terenkripsi di portal layanan.
+journal.window.backup.copy.management.teardown.hosted.done = cadangan sudah nonaktif dan telah dihapus. kelola cadangan terenkripsi di portal layanan.
 
 journal.window.backup.copy.management.teardown.restore.first.action = pulihkan file asli lama terlebih dahulu
 
@@ -2104,7 +2104,7 @@ journal.window.backup.copy.offload.actions.save = simpan batas
 
 journal.window.backup.copy.offload.backup.only.label = hanya disimpan di cadangan
 
-journal.window.backup.copy.offload.disable.note = berhenti mencantumkan file asli lama untuk dihapus. file asli lama yang sudah hanya disimpan di cadangan Anda tetap di sana, terenkripsi dan siap dipulihkan kapan saja.
+journal.window.backup.copy.offload.disable.note = file asli lama tidak lagi dicantumkan untuk dihapus. file asli lama yang sudah disimpan hanya di cadangan Anda tetap di sana, terenkripsi dan siap dipulihkan kapan saja.
 
 journal.window.backup.copy.offload.enable.hint = pilih berapa banyak media lama yang boleh keluar dari komputer jurnal Anda setelah verifikasi cadangan.
 
@@ -2160,9 +2160,9 @@ journal.window.backup.copy.offload.messages.saved = tersimpan
 
 journal.window.backup.copy.offload.not.ready = aktifkan cadangan terenkripsi dan konfirmasi kunci pemulihan Anda sebelum menggunakan pemindahan media.
 
-journal.window.backup.copy.offload.paused.enable.note = lanjutkan cadangan untuk mengaktifkan pemindahan media.
+journal.window.backup.copy.offload.paused.enable.note = lanjutkan pencadangan untuk mengaktifkan pemindahan media.
 
-journal.window.backup.copy.offload.paused.note = pemindahan media dijeda bersama cadangan. tidak ada media yang keluar dari komputer jurnal Anda sampai Anda melanjutkan.
+journal.window.backup.copy.offload.paused.note = pemindahan media dijeda bersama pencadangan. tidak ada media yang keluar dari komputer jurnal Anda sampai Anda melanjutkan.
 
 journal.window.backup.copy.offload.preparation.checking = memeriksa penyiapan…
 
@@ -2188,11 +2188,11 @@ journal.window.backup.copy.offload.restore.reason.labels.failed = pemulihan medi
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = komputer ini perlu lebih banyak ruang kosong sebelum memulihkan media.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = sebagian catatan tentang isi cadangan Anda tidak dapat dibaca, jadi pemulihan tidak dapat dipercaya lengkap. coba lagi setelah pencadangan berikutnya berjalan.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = sebagian catatan tentang isi cadangan Anda tidak dapat dibaca, jadi hasil pemulihan tidak dapat dipastikan lengkap. coba lagi setelah pencadangan berikutnya berjalan.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dibaca, jadi tidak dipulihkan.
 
-journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat diperiksa terhadap cadangan Anda, jadi tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dicocokkan dengan cadangan Anda, jadi tidak dipulihkan.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak cocok dengan catatannya, jadi tidak dipulihkan.
 
@@ -2200,13 +2200,13 @@ journal.window.backup.copy.offload.restore.reason.labels.locked = pemulihan medi
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = pemulihan media selesai, tetapi sebuah file masih hilang.
 
-journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = tidak ada yang dipulihkan untuk hari itu.
+journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = tidak ada yang perlu dipulihkan untuk hari itu.
 
 journal.window.backup.copy.offload.restore.reason.labels.repo.missing = cadangan terenkripsi tidak dapat menemukan repositori.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = file berbeda sudah berada di tempat sebagian media ini seharusnya berada, jadi file yang sudah ada tetap disimpan dan salinan cadangan tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = file berbeda sudah berada di tempat sebagian media ini seharusnya berada, jadi file yang sudah ada dipertahankan dan salinan cadangan tidak dipulihkan.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = memulihkan file yang dipindahkan sementara tidak tersedia.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = pemulihan file yang sudah dipindahkan untuk sementara tidak tersedia.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = sebagian media tidak dapat dikembalikan ke jurnal Anda kali ini dan tidak ada yang ditempatkan di posisinya, jadi coba lagi nanti.
 
@@ -2218,7 +2218,7 @@ journal.window.backup.copy.offload.restore.reason.labels.verification.failed = m
 
 journal.window.backup.copy.offload.restore.report.dispositions.already.present = sudah ada di komputer ini
 
-journal.window.backup.copy.offload.restore.report.dispositions.conflict = file yang ada tetap disimpan
+journal.window.backup.copy.offload.restore.report.dispositions.conflict = file yang ada dipertahankan
 
 journal.window.backup.copy.offload.restore.report.dispositions.published = dipulihkan
 
@@ -2242,13 +2242,13 @@ journal.window.backup.copy.offload.result.labels.stalled = tidak dapat selesai
 
 journal.window.backup.copy.offload.result.labels.unknown = hasil tidak tersedia
 
-journal.window.backup.copy.offload.stakes = setelah ini, cadangan Anda menyimpan satu-satunya salinan dari hari-hari lama Anda. jika Anda kehilangan kunci pemulihan, tidak ada yang dapat memulihkannya. bahkan { $slot1 } tidak dapat melakukannya.
+journal.window.backup.copy.offload.stakes = setelah ini, cadangan Anda menyimpan satu-satunya salinan hari-hari Anda sebelumnya. jika Anda kehilangan kunci pemulihan, tidak ada yang dapat memulihkannya. bahkan { $slot1 } tidak dapat melakukannya.
 
 journal.window.backup.copy.offload.stakes.v2 = pemindahan media memverifikasi cadangan Anda, lalu mencantumkan file asli lama di tampilan file asli. tidak ada yang dihapus dari komputer jurnal Anda sampai Anda menyetujuinya di sana. setelah itu, cadangan terenkripsi Anda menyimpan satu-satunya salinan, dan hanya kunci pemulihan Anda yang dapat membukanya.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = pemindahan media tidak dapat menambahkan media lama ke cadangan terenkripsi.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = cadangan terenkripsi perlu salinan berhasil terbaru sebelum pemindahan media dapat berjalan.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = cadangan terenkripsi perlu salinan terbaru yang berhasil sebelum pemindahan media dapat berjalan.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = cadangan terenkripsi perlu menyelesaikan penyiapan sebelum pemindahan media dapat berjalan.
 
@@ -2278,21 +2278,21 @@ journal.window.backup.copy.offload.verification.integrity.failed = salinan cadan
 
 journal.window.backup.copy.operation.reason.labels.auth.failed = kunci pemulihan itu tidak membuka cadangan. periksa kuncinya dulu, lalu detail tujuan.
 
-journal.window.backup.copy.operation.reason.labels.backup.busy = tugas cadangan lain sedang berjalan. coba lagi sebentar lagi.
+journal.window.backup.copy.operation.reason.labels.backup.busy = tugas pencadangan lain sedang berjalan. coba lagi sebentar lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = konfirmasi kunci pemulihan Anda sebelum mengaktifkan cadangan.
+journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = konfirmasi kunci pemulihan Anda sebelum mengaktifkan pencadangan.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = cadangan Anda menyimpan satu-satunya salinan sebagian media Anda, jadi tidak ada perubahan cadangan yang dilakukan. pulihkan semuanya dulu, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = cadangan Anda menyimpan satu-satunya salinan sebagian media lama yang tidak dapat dicocokkan dengan rekaman di komputer ini, jadi tidak dapat dipulihkan dan tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan hari yang hilang, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = tindakan cadangan itu tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = tindakan pencadangan itu tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.paused = cadangan dijeda. lanjutkan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.paused = pencadangan dijeda. lanjutkan pencadangan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.running = tugas cadangan sedang berjalan, jadi tidak ada yang dinonaktifkan atau dihapus. tunggu sampai selesai, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.running = tugas pencadangan sedang berjalan, jadi tidak ada yang dinonaktifkan atau dihapus. tunggu sampai selesai, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.unavailable = layanan cadangan tidak dapat dijangkau. mulai layanan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = layanan pencadangan tidak dapat dijangkau. jalankan layanan itu, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = jurnal Anda dipulihkan, tetapi riwayat data tubuh Anda tidak dapat disusun ulang darinya. pemulihan tidak difinalisasi.
 
@@ -2300,23 +2300,23 @@ journal.window.backup.copy.operation.reason.labels.broker.error = cadangan teren
 
 journal.window.backup.copy.operation.reason.labels.broker.unreachable = cadangan terenkripsi tidak dapat dijangkau. periksa koneksi Anda, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.cleanup.pending = tidak dapat mengonfirmasi bahwa tugas cadangan telah berhenti. tindakan cadangan lainnya sedang menunggu.
+journal.window.backup.copy.operation.reason.labels.cleanup.pending = tidak dapat mengonfirmasi bahwa tugas pencadangan telah berhenti. tindakan pencadangan lainnya sedang menunggu.
 
 journal.window.backup.copy.operation.reason.labels.destination.unsupported = pengaturan cadangan Anda belum lengkap, jadi jurnal Anda tidak dapat menjangkaunya, dan tidak ada perubahan cadangan yang dilakukan.
 
 journal.window.backup.copy.operation.reason.labels.expired = persetujuan terlalu lama. coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.failed = tindakan cadangan tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.failed = tindakan pencadangan tidak dapat diselesaikan. periksa kunci pemulihan dan tujuan, lalu coba lagi.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = aktifkan cadangan terenkripsi di portal layanan, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.incomplete = tindakan cadangan tidak selesai. Anda dapat mencoba lagi.
+journal.window.backup.copy.operation.reason.labels.incomplete = tindakan pencadangan tidak selesai. Anda dapat mencoba lagi.
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = jurnal Anda dipulihkan ke komputer ini, tetapi salinan cadangan gagal dalam pemeriksaan integritas dan mungkin rusak.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = jurnal Anda dipulihkan ke komputer ini, tetapi pemeriksaan setelahnya tidak dapat mengonfirmasi cadangan utuh.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = jurnal Anda dipulihkan ke komputer ini, tetapi pemeriksaan setelahnya tidak dapat mengonfirmasi bahwa cadangan utuh.
 
-journal.window.backup.copy.operation.reason.labels.invalid.config.value = gunakan bilangan bulat non-negatif, lalu simpan lagi.
+journal.window.backup.copy.operation.reason.labels.invalid.config.value = gunakan bilangan bulat nonnegatif, lalu simpan lagi.
 
 journal.window.backup.copy.operation.reason.labels.invalid.key = kunci pemulihan itu tidak membuka cadangan. masukkan ulang kunci dari salinan tersimpan Anda.
 
@@ -2332,9 +2332,9 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = isi 
 
 journal.window.backup.copy.operation.reason.labels.network.error = portal layanan tidak dapat dijangkau. periksa koneksi Anda, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = catatan tentang media yang dipindahkan ke cadangan Anda hilang atau tidak dapat dibaca, jadi tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan folder kesehatannya, lalu coba lagi.
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = catatan tentang media yang dipindahkan ke cadangan Anda hilang atau tidak dapat dibaca, jadi tidak ada perubahan cadangan yang dilakukan. jika jurnal Anda dipindahkan atau disalin, kembalikan folder health-nya, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = tidak cocok dengan kunci pemulihan Anda. masukkan ulang kunci dari salinan tersimpan Anda.
+journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = yang Anda masukkan tidak cocok dengan kunci pemulihan Anda. masukkan ulang kunci dari salinan tersimpan Anda.
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = tidak ada repositori cadangan di tujuan itu.
 
@@ -2346,19 +2346,19 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = da
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = lebih dari satu cadangan cocok, jadi tidak ada yang dipulihkan. coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = menonaktifkan dan menghapus cadangan Anda berhenti, dan upaya ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = penonaktifan dan penghapusan cadangan Anda berhenti, dan upaya ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = menonaktifkan dan menghapus cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = penonaktifan dan penghapusan cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = menonaktifkan dan menghapus cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikan.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = penonaktifan dan penghapusan cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikan.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = program cadangan yang menyertai jurnal Anda tidak ada, jadi tidak ada perubahan cadangan yang dilakukan.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = program pencadangan yang disertakan bersama jurnal Anda tidak ada, jadi tidak ada perubahan cadangan yang dilakukan.
 
 journal.window.backup.copy.operation.reason.labels.timeout = tujuan terlalu lama merespons. coba lagi sebentar lagi.
 
 journal.window.backup.copy.phase.labels.cleanup.pending = cadangan perlu perhatian
 
-journal.window.backup.copy.phase.labels.degraded = dipulihkan, tetapi belum diverifikasi
+journal.window.backup.copy.phase.labels.degraded = dipulihkan, tetapi tidak terverifikasi
 
 journal.window.backup.copy.phase.labels.done = selesai
 
@@ -2382,7 +2382,7 @@ journal.window.backup.copy.restore.expectation = pemulihan besar dapat memerluka
 
 journal.window.backup.copy.restore.hosted.byo.desc = penyimpanan yang Anda bawa sendiri, diakses dengan kredensial yang Anda berikan.
 
-journal.window.backup.copy.restore.hosted.choose.lane = di mana salinan terenkripsi tempat Anda memulihkan?
+journal.window.backup.copy.restore.hosted.choose.lane = di mana salinan terenkripsi yang Anda pakai untuk memulihkan?
 
 journal.window.backup.copy.restore.hosted.errors.auth.failed = kunci pemulihan itu tidak membuka cadangan. periksa kuncinya, lalu coba masuk lagi.
 
@@ -2400,7 +2400,7 @@ journal.window.backup.copy.restore.hosted.primary = masuk untuk memulihkan →
 
 journal.window.backup.copy.restore.hosted.state.b = menunggu Anda menyetujui pemulihan di portal layanan…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } menghapus salinan itu setelah 30 hari berlalu sejak cadangan terenkripsi dihentikan.
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } menghapus salinan itu setelah 30 hari berlalu sejak cadangan terenkripsi berhenti.
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } tidak menyimpan salinan terenkripsi untuk akses masuk yang Anda gunakan.
 
@@ -2408,7 +2408,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = terjadi kesalahan. 
 
 journal.window.backup.copy.service.name = cadangan terenkripsi
 
-journal.window.backup.copy.status.last.backup.never.run = tidak ada cadangan selesai yang tercatat di komputer ini
+journal.window.backup.copy.status.last.backup.never.run = tidak ada pencadangan selesai yang tercatat di komputer ini
 
 journal.window.backup.detail.bin.directory = file executable saat ini tidak berada di direktori { $bin_directory }
 
@@ -2444,7 +2444,7 @@ journal.window.backup.notice.failure.hosted.entitlement.inactive = cadangan tere
 
 journal.window.backup.notice.failure.locked = tujuan cadangan Anda sedang sibuk dengan pemeliharaan cadangan. buka cadangan untuk detail.
 
-journal.window.backup.notice.failure.rclone.unavailable = cadangan terenkripsi kehilangan bagian yang dibutuhkannya di tempat jurnal Anda berjalan. buka cadangan untuk detail.
+journal.window.backup.notice.failure.rclone.unavailable = cadangan terenkripsi tidak memiliki bagian yang dibutuhkannya di tempat jurnal Anda berjalan. buka cadangan untuk detail.
 
 journal.window.backup.notice.failure.repo.missing = tidak ada cadangan yang ditemukan di tujuan cadangan Anda. buka cadangan untuk memeriksanya.
 
@@ -2456,13 +2456,13 @@ journal.window.backup.notice.failure.timeout = upaya terbaru melewati batas wakt
 
 journal.window.backup.notice.failure.unknown = upaya terbaru berhenti karena kesalahan. buka cadangan untuk detail.
 
-journal.window.backup.notice.recovery.complete = upaya cadangan terbaru selesai. buka cadangan untuk detail.
+journal.window.backup.notice.recovery.complete = upaya pencadangan terbaru selesai. buka cadangan untuk detail.
 
-journal.window.backup.notice.recovery.incomplete = upaya cadangan terbaru selesai, tetapi sebagian jurnal Anda tidak dapat dibaca. buka cadangan untuk detail.
+journal.window.backup.notice.recovery.incomplete = upaya pencadangan terbaru selesai, tetapi sebagian jurnal Anda tidak dapat dibaca. buka cadangan untuk detail.
 
-journal.window.backup.notice.title.cleared = cadangan berfungsi lagi
+journal.window.backup.notice.title.cleared = pencadangan berfungsi lagi
 
-journal.window.backup.notice.title.raised = cadangan terus gagal
+journal.window.backup.notice.title.raised = pencadangan terus gagal
 
 journal.window.backup.offload.capacity.suggested = disarankan: { $suggested_size }
 
@@ -2478,21 +2478,21 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] file dipulihkan: { $files } · ditambahkan ke komputer ini: { $size }
     }
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = cadangan tidak dapat dimulai karena layanan latar belakang jurnal Anda tidak berjalan. mulai layanan, lalu coba lagi.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = pencadangan tidak dapat dimulai karena layanan latar belakang jurnal Anda tidak berjalan. mulai layanan, lalu coba lagi.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = cadangan tidak dapat disiapkan di sana. tidak ada yang disimpan.
 
 journal.window.backup.response.backup.refusal.a.required.field.is.missing = ada kolom wajib yang belum diisi.
 
-journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = cadangan tidak dapat diaktifkan sampai Anda mengonfirmasi kunci pemulihan Anda.
+journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = pencadangan tidak dapat diaktifkan sampai Anda mengonfirmasi kunci pemulihan Anda.
 
-journal.window.backup.response.backup.refusal.detail.backup.is.disabled = cadangan dinonaktifkan
+journal.window.backup.response.backup.refusal.detail.backup.is.disabled = pencadangan dinonaktifkan
 
-journal.window.backup.response.backup.refusal.detail.backup.is.off = cadangan nonaktif
+journal.window.backup.response.backup.refusal.detail.backup.is.off = pencadangan nonaktif
 
-journal.window.backup.response.backup.refusal.detail.backup.is.paused = cadangan dijeda
+journal.window.backup.response.backup.refusal.detail.backup.is.paused = pencadangan dijeda
 
-journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = kunci cadangan tidak ada
+journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = kunci pencadangan tidak ada
 
 journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = atur tujuan terlebih dahulu
 
@@ -2506,7 +2506,7 @@ journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = belum
 
 journal.window.backup.response.backup.refusal.detail.nothing.was.saved = tidak ada yang disimpan
 
-journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = cadangan penyimpanan sendiri tidak aktif
+journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = pencadangan ke penyimpanan sendiri tidak aktif
 
 journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = repositori harus diawali dengan nama jenis penyimpanan
 
@@ -2520,7 +2520,7 @@ journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = t
 
 journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = hari itu tidak dapat dipakai.
 
-journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = tidak cocok dengan kunci pemulihan Anda.
+journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = yang Anda masukkan tidak cocok dengan kunci pemulihan Anda.
 
 journal.window.backup.response.backup.refusal.that.request.didn.t.finish = permintaan itu tidak selesai.
 
@@ -2538,7 +2538,7 @@ journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted 
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = tujuan cadangan Anda berubah sejak Anda ditanya, jadi tidak ada yang diaktifkan atau disimpan.
 
-journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = cadangan di sana tidak terbuka dengan kunci jurnal ini
+journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = cadangan di sana tidak dapat dibuka dengan kunci jurnal ini
 
 journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = tujuan cadangan dapat dijangkau dan perlu penyiapan
 
@@ -2550,7 +2550,7 @@ journal.window.backup.response.destination.result.message.repository.is.locked.t
 
 journal.window.backup.response.destination.result.message.repository.password.was.rejected = kata sandi repositori ditolak
 
-journal.window.backup.response.destination.result.message.saved.without.being.checked = tersimpan, tetapi tidak diperiksa: program cadangan tidak dimulai
+journal.window.backup.response.destination.result.message.saved.without.being.checked = tersimpan, tetapi tidak diperiksa: program pencadangan tidak dimulai
 
 journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = tujuan menolak kredensial
 
@@ -2558,11 +2558,11 @@ journal.window.backup.response.destination.result.message.these.credentials.can.
 
 journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = jurnal Anda sudah memiliki cadangan di sana
 
-journal.window.backup.response.detail.missing.field = belum ada{ $slot1 }{ $name }
+journal.window.backup.response.detail.missing.field = tidak ada{ $slot1 }{ $name }
 
 journal.window.backup.response.detail.missing.request.body = isi permintaan tidak ada
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Transfer pemulihan yang di-host sedang disiapkan.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Transfer pemulihan yang di-host sudah dalam penyiapan.
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = Kemampuan transfer pemulihan yang di-host itu sudah kedaluwarsa.
 
@@ -2570,13 +2570,13 @@ journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = Transfer pemulihan yang di-host itu belum siap untuk langkah ini.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = Transfer pemulihan yang di-host sudah tidak terkini.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = Transfer pemulihan yang di-host sudah tidak berlaku.
 
 journal.window.backup.response.offload.change.partial = perubahan pemindahan media tidak dapat selesai; muat ulang sebelum mencoba lagi.
 
-journal.window.backup.response.pause.message = cadangan dijeda. lanjutkan terlebih dahulu.
+journal.window.backup.response.pause.message = pencadangan dijeda. lanjutkan pencadangan terlebih dahulu.
 
-journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = bucket B2 Anda hanya menyembunyikan file yang dihapus kecuali aturan siklus hidup untuk seluruh bucket menghapusnya, jadi salinan cadangan ini tetap berada di sana sampai Anda menambahkannya atau menghapusnya sendiri.
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = bucket B2 Anda hanya menyembunyikan file yang dihapus kecuali aturan siklus hidup untuk seluruh bucket menghapusnya, jadi salinan cadangan ini tetap berada di sana sampai Anda menambahkan aturan seperti itu atau menghapus salinan itu sendiri.
 
 journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = bucket Anda dapat mengunci file agar tidak terhapus, jadi salinan cadangan ini tetap berada di sana sampai penguncian berakhir dan Anda menghapus versi tersebut atau aturan penyedia Anda sendiri menghapusnya.
 
@@ -2590,7 +2590,7 @@ journal.window.backup.response.tool.manifest.missing = sebagian instalasi jurnal
 
 journal.window.backup.response.tool.member.unreadable = sebagian instalasi jurnal Anda tidak dapat dibaca; jika terus terjadi, instal ulang jurnal Anda.
 
-journal.window.backup.response.tool.package.mismatch = instalasi jurnal Anda tidak cocok; jika baru saja diperbarui, mulai ulang jurnal Anda, atau instal ulang.
+journal.window.backup.response.tool.package.mismatch = instalasi jurnal Anda tidak cocok; jika baru saja diperbarui, mulai ulang jurnal Anda; jika tidak, instal ulang.
 
 journal.window.backup.response.tool.restart.update = mulai ulang jurnal Anda untuk menyelesaikan pembaruan.
 
@@ -2605,163 +2605,163 @@ journal.window.backup.response.tool.wrong.product = yang terinstal di sini bukan
 journal.window.backup.response.tool.wrong.target = jurnal Anda dibuat untuk jenis komputer yang berbeda; instal ulang versi untuk komputer ini.
 
 journal.window.backup.status.activity.active.label = { $operation_kind ->
-        [setup] penyiapan cadangan: sedang berlangsung
-        [rotate] penggantian kunci pemulihan: sedang berlangsung
-        [stop] penonaktifan cadangan: sedang berlangsung
-        [restore] pemulihan: sedang berlangsung
-        [prepare] penyiapan salinan: sedang berlangsung
+       [setup] penyiapan cadangan: sedang berlangsung
+       [rotate] penggantian kunci pemulihan: sedang berlangsung
+       [stop] penonaktifan pencadangan: sedang berlangsung
+       [restore] pemulihan: sedang berlangsung
+       [prepare] penyiapan salinan: sedang berlangsung
        *[approve] persetujuan pengarsipan: sedang berlangsung
     }
 
 journal.window.backup.status.activity.active.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: sedang berlangsung.
-        [rotate] penggantian kunci pemulihan: sedang berlangsung.
-        [stop] penonaktifan cadangan: sedang berlangsung.
-        [restore] pemulihan: sedang berlangsung.
-        [prepare] penyiapan salinan: sedang berlangsung.
+       [setup] penyiapan cadangan: sedang berlangsung.
+       [rotate] penggantian kunci pemulihan: sedang berlangsung.
+       [stop] penonaktifan pencadangan: sedang berlangsung.
+       [restore] pemulihan: sedang berlangsung.
+       [prepare] penyiapan salinan: sedang berlangsung.
        *[approve] persetujuan pengarsipan: sedang berlangsung.
     }
 
 journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
-        [setup] penyiapan cadangan: dibatalkan
-        [rotate] penggantian kunci pemulihan: dibatalkan
-        [stop] penonaktifan cadangan: dibatalkan
-        [restore] pemulihan: dibatalkan
-        [prepare] penyiapan salinan: dibatalkan
+       [setup] penyiapan cadangan: dibatalkan
+       [rotate] penggantian kunci pemulihan: dibatalkan
+       [stop] penonaktifan pencadangan: dibatalkan
+       [restore] pemulihan: dibatalkan
+       [prepare] penyiapan salinan: dibatalkan
        *[approve] persetujuan pengarsipan: dibatalkan
     }
 
 journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: dibatalkan.
-        [rotate] penggantian kunci pemulihan: dibatalkan.
-        [stop] penonaktifan cadangan: dibatalkan.
-        [restore] pemulihan: dibatalkan.
-        [prepare] penyiapan salinan: dibatalkan.
+       [setup] penyiapan cadangan: dibatalkan.
+       [rotate] penggantian kunci pemulihan: dibatalkan.
+       [stop] penonaktifan pencadangan: dibatalkan.
+       [restore] pemulihan: dibatalkan.
+       [prepare] penyiapan salinan: dibatalkan.
        *[approve] persetujuan pengarsipan: dibatalkan.
     }
 
 journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
-        [setup] penyiapan cadangan: membatalkan
-        [rotate] penggantian kunci pemulihan: membatalkan
-        [stop] penonaktifan cadangan: membatalkan
-        [restore] pemulihan: membatalkan
-        [prepare] penyiapan salinan: membatalkan
-       *[approve] persetujuan pengarsipan: membatalkan
+       [setup] penyiapan cadangan: sedang dibatalkan
+       [rotate] penggantian kunci pemulihan: sedang dibatalkan
+       [stop] penonaktifan pencadangan: sedang dibatalkan
+       [restore] pemulihan: sedang dibatalkan
+       [prepare] penyiapan salinan: sedang dibatalkan
+       *[approve] persetujuan pengarsipan: sedang dibatalkan
     }
 
 journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: membatalkan.
-        [rotate] penggantian kunci pemulihan: membatalkan.
-        [stop] penonaktifan cadangan: membatalkan.
-        [restore] pemulihan: membatalkan.
-        [prepare] penyiapan salinan: membatalkan.
-       *[approve] persetujuan pengarsipan: membatalkan.
+       [setup] penyiapan cadangan: sedang dibatalkan.
+       [rotate] penggantian kunci pemulihan: sedang dibatalkan.
+       [stop] penonaktifan pencadangan: sedang dibatalkan.
+       [restore] pemulihan: sedang dibatalkan.
+       [prepare] penyiapan salinan: sedang dibatalkan.
+       *[approve] persetujuan pengarsipan: sedang dibatalkan.
     }
 
 journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu pembersihan
-        [rotate] penggantian kunci pemulihan: menunggu pembersihan
-        [stop] penonaktifan cadangan: menunggu pembersihan
-        [restore] pemulihan: menunggu pembersihan
-        [prepare] penyiapan salinan: menunggu pembersihan
+       [setup] penyiapan cadangan: menunggu pembersihan
+       [rotate] penggantian kunci pemulihan: menunggu pembersihan
+       [stop] penonaktifan pencadangan: menunggu pembersihan
+       [restore] pemulihan: menunggu pembersihan
+       [prepare] penyiapan salinan: menunggu pembersihan
        *[approve] persetujuan pengarsipan: menunggu pembersihan
     }
 
 journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu pembersihan.
-        [rotate] penggantian kunci pemulihan: menunggu pembersihan.
-        [stop] penonaktifan cadangan: menunggu pembersihan.
-        [restore] pemulihan: menunggu pembersihan.
-        [prepare] penyiapan salinan: menunggu pembersihan.
+       [setup] penyiapan cadangan: menunggu pembersihan.
+       [rotate] penggantian kunci pemulihan: menunggu pembersihan.
+       [stop] penonaktifan pencadangan: menunggu pembersihan.
+       [restore] pemulihan: menunggu pembersihan.
+       [prepare] penyiapan salinan: menunggu pembersihan.
        *[approve] persetujuan pengarsipan: menunggu pembersihan.
     }
 
 journal.window.backup.status.activity.completed.label = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai
-        [rotate] penggantian kunci pemulihan: selesai
-        [stop] penonaktifan cadangan: selesai
-        [restore] pemulihan: selesai
-        [prepare] penyiapan salinan: selesai
+       [setup] penyiapan cadangan: selesai
+       [rotate] penggantian kunci pemulihan: selesai
+       [stop] penonaktifan pencadangan: selesai
+       [restore] pemulihan: selesai
+       [prepare] penyiapan salinan: selesai
        *[approve] persetujuan pengarsipan: selesai
     }
 
 journal.window.backup.status.activity.degraded.label = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai dengan masalah
-        [rotate] penggantian kunci pemulihan: selesai dengan masalah
-        [stop] penonaktifan cadangan: selesai dengan masalah
-        [restore] pemulihan: selesai dengan masalah
-        [prepare] penyiapan salinan: selesai dengan masalah
+       [setup] penyiapan cadangan: selesai dengan masalah
+       [rotate] penggantian kunci pemulihan: selesai dengan masalah
+       [stop] penonaktifan pencadangan: selesai dengan masalah
+       [restore] pemulihan: selesai dengan masalah
+       [prepare] penyiapan salinan: selesai dengan masalah
        *[approve] persetujuan pengarsipan: selesai dengan masalah
     }
 
 journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: selesai dengan masalah.
-        [rotate] penggantian kunci pemulihan: selesai dengan masalah.
-        [stop] penonaktifan cadangan: selesai dengan masalah.
-        [restore] pemulihan: selesai dengan masalah.
-        [prepare] penyiapan salinan: selesai dengan masalah.
+       [setup] penyiapan cadangan: selesai dengan masalah.
+       [rotate] penggantian kunci pemulihan: selesai dengan masalah.
+       [stop] penonaktifan pencadangan: selesai dengan masalah.
+       [restore] pemulihan: selesai dengan masalah.
+       [prepare] penyiapan salinan: selesai dengan masalah.
        *[approve] persetujuan pengarsipan: selesai dengan masalah.
     }
 
 journal.window.backup.status.activity.failed.label = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat selesai
-        [rotate] penggantian kunci pemulihan: tidak dapat selesai
-        [stop] penonaktifan cadangan: tidak dapat selesai
-        [restore] pemulihan: tidak dapat selesai
-        [prepare] penyiapan salinan: tidak dapat selesai
+       [setup] penyiapan cadangan: tidak dapat selesai
+       [rotate] penggantian kunci pemulihan: tidak dapat selesai
+       [stop] penonaktifan pencadangan: tidak dapat selesai
+       [restore] pemulihan: tidak dapat selesai
+       [prepare] penyiapan salinan: tidak dapat selesai
        *[approve] persetujuan pengarsipan: tidak dapat selesai
     }
 
 journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat selesai.
-        [rotate] penggantian kunci pemulihan: tidak dapat selesai.
-        [stop] penonaktifan cadangan: tidak dapat selesai.
-        [restore] pemulihan: tidak dapat selesai.
-        [prepare] penyiapan salinan: tidak dapat selesai.
+       [setup] penyiapan cadangan: tidak dapat selesai.
+       [rotate] penggantian kunci pemulihan: tidak dapat selesai.
+       [stop] penonaktifan pencadangan: tidak dapat selesai.
+       [restore] pemulihan: tidak dapat selesai.
+       [prepare] penyiapan salinan: tidak dapat selesai.
        *[approve] persetujuan pengarsipan: tidak dapat selesai.
     }
 
 journal.window.backup.status.activity.refused.label = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat dimulai
-        [rotate] penggantian kunci pemulihan: tidak dapat dimulai
-        [stop] penonaktifan cadangan: tidak dapat dimulai
-        [restore] pemulihan: tidak dapat dimulai
-        [prepare] penyiapan salinan: tidak dapat dimulai
+       [setup] penyiapan cadangan: tidak dapat dimulai
+       [rotate] penggantian kunci pemulihan: tidak dapat dimulai
+       [stop] penonaktifan pencadangan: tidak dapat dimulai
+       [restore] pemulihan: tidak dapat dimulai
+       [prepare] penyiapan salinan: tidak dapat dimulai
        *[approve] persetujuan pengarsipan: tidak dapat dimulai
     }
 
 journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: tidak dapat dimulai.
-        [rotate] penggantian kunci pemulihan: tidak dapat dimulai.
-        [stop] penonaktifan cadangan: tidak dapat dimulai.
-        [restore] pemulihan: tidak dapat dimulai.
-        [prepare] penyiapan salinan: tidak dapat dimulai.
+       [setup] penyiapan cadangan: tidak dapat dimulai.
+       [rotate] penggantian kunci pemulihan: tidak dapat dimulai.
+       [stop] penonaktifan pencadangan: tidak dapat dimulai.
+       [restore] pemulihan: tidak dapat dimulai.
+       [prepare] penyiapan salinan: tidak dapat dimulai.
        *[approve] persetujuan pengarsipan: tidak dapat dimulai.
     }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu selesai di portal layanan
-        [rotate] penggantian kunci pemulihan: menunggu selesai di portal layanan
-        [stop] penonaktifan cadangan: menunggu selesai di portal layanan
-        [restore] pemulihan: menunggu selesai di portal layanan
-        [prepare] penyiapan salinan: menunggu selesai di portal layanan
-       *[approve] persetujuan pengarsipan: menunggu selesai di portal layanan
+       [setup] penyiapan cadangan: menunggu diselesaikan di portal layanan
+       [rotate] penggantian kunci pemulihan: menunggu diselesaikan di portal layanan
+       [stop] penonaktifan pencadangan: menunggu diselesaikan di portal layanan
+       [restore] pemulihan: menunggu diselesaikan di portal layanan
+       [prepare] penyiapan salinan: menunggu diselesaikan di portal layanan
+       *[approve] persetujuan pengarsipan: menunggu diselesaikan di portal layanan
     }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
-        [setup] penyiapan cadangan: menunggu selesai di portal layanan.
-        [rotate] penggantian kunci pemulihan: menunggu selesai di portal layanan.
-        [stop] penonaktifan cadangan: menunggu selesai di portal layanan.
-        [restore] pemulihan: menunggu selesai di portal layanan.
-        [prepare] penyiapan salinan: menunggu selesai di portal layanan.
-       *[approve] persetujuan pengarsipan: menunggu selesai di portal layanan.
+       [setup] penyiapan cadangan: menunggu diselesaikan di portal layanan.
+       [rotate] penggantian kunci pemulihan: menunggu diselesaikan di portal layanan.
+       [stop] penonaktifan pencadangan: menunggu diselesaikan di portal layanan.
+       [restore] pemulihan: menunggu diselesaikan di portal layanan.
+       [prepare] penyiapan salinan: menunggu diselesaikan di portal layanan.
+       *[approve] persetujuan pengarsipan: menunggu diselesaikan di portal layanan.
     }
 
-journal.window.backup.status.attempt.earlier.setup = upaya tercatat terbaru menggunakan tujuan atau kredensial berbeda untuk menyimpan cadangan.
+journal.window.backup.status.attempt.earlier.setup = upaya terbaru yang tercatat menggunakan tujuan atau kredensial berbeda untuk menyimpan cadangan.
 
-journal.window.backup.status.backup.off = cadangan nonaktif.
+journal.window.backup.status.backup.off = pencadangan nonaktif.
 
-journal.window.backup.status.backup.off.superseded = cadangan nonaktif. salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
+journal.window.backup.status.backup.off.superseded = pencadangan nonaktif. salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
 journal.window.backup.status.check.result.date.known.label = { $outcome ->
         [completed] selesai, { $recorded_at }
@@ -2799,7 +2799,7 @@ journal.window.backup.status.copy.setup = { $state ->
 
 journal.window.backup.status.fact.last.check = pemeriksaan acak terakhir
 
-journal.window.backup.status.fact.last.success = salinan berhasil terakhir
+journal.window.backup.status.fact.last.success = salinan terakhir yang berhasil
 
 journal.window.backup.status.fact.latest.attempt = upaya terbaru
 
@@ -2811,13 +2811,13 @@ journal.window.backup.status.fact.on = aktif
 
 journal.window.backup.status.fact.operation = operasi
 
-journal.window.backup.status.last.attempt.completed.date = upaya cadangan terbaru selesai, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = upaya pencadangan terbaru selesai, { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = tidak diketahui
 
-journal.window.backup.status.paused.label.date = Anda jeda, { $paused_at }
+journal.window.backup.status.paused.label.date = dijeda oleh Anda, { $paused_at }
 
-journal.window.backup.status.paused.on.date = Anda menjeda cadangan pada { $paused_at }.
+journal.window.backup.status.paused.on.date = Anda menjeda pencadangan { $paused_at }.
 
 journal.window.backup.status.schedule.configuration = { $state ->
         [scheduled] pencadangan otomatis dijadwalkan.
@@ -2829,7 +2829,7 @@ journal.window.backup.status.visible.text.technical.details = detail teknis
 
 journal.window.backup.status.window.explanation.another.copy.of.your.journal.took = salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
-journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = cadangan aktif. upaya terbaru tidak diketahui.
+journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = pencadangan aktif. upaya terbaru tidak diketahui.
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = status cadangan tidak tersedia saat ini.
 
@@ -2845,27 +2845,27 @@ journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on
 
 journal.window.backup.status.window.explanation.it.ran.out.of.time = melewati batas waktu.
 
-journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = Anda jeda, tanggal tidak diketahui
+journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = dijeda oleh Anda, tanggal tidak diketahui
 
 journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = sebagian jurnal Anda tidak dapat dibaca, jadi salinan yang disimpan tidak lengkap.
 
-journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = kunci cadangan tidak dapat membuka tujuan.
+journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = kunci pencadangan tidak dapat membuka tujuan.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = kunci cadangan sudah dipegang proses lain.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = penguncian cadangan sudah dipegang proses lain.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = alat cadangan berhenti karena alasan yang tidak disebutkan.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = alat pencadangan berhenti karena alasan yang tidak disebutkan.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = alat cadangan berhenti karena kesalahan.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = alat pencadangan berhenti karena kesalahan.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = pemeriksaan acak cadangan terakhir yang tercatat gagal.
 
-journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = upaya cadangan terbaru yang tercatat gagal.
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = upaya pencadangan terbaru yang tercatat gagal.
 
 journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = salinan cadangan terbaru yang tercatat tidak lengkap.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = alasannya tidak tercatat.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = repositori di pengaturan cadangan Anda tidak diawali dengan { $slot1 } atau { $slot2 } sesuai jenis penyimpanannya, jadi cadangan berhenti. ubah tujuan ke repositori yang diawali dengan { $slot3 } atau { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = repositori di pengaturan cadangan Anda tidak diawali dengan { $slot1 } atau { $slot2 } sesuai jenis penyimpanannya, jadi pencadangan berhenti. ubah tujuan ke repositori yang diawali dengan { $slot3 } atau { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ini adalah hasil yang tercatat. hasil ini tidak mengonfirmasi apa yang ada di tujuan Anda saat ini atau apakah sudah diverifikasi.
 
@@ -2873,17 +2873,17 @@ journal.window.backup.status.window.explanation.this.computer.can.t.set.up = kom
 
 journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = tautan komputer ini ke cadangan terenkripsi ditolak.
 
-journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = Anda menjeda cadangan. tanggalnya tidak diketahui.
+journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = Anda menjeda pencadangan. tanggalnya tidak diketahui.
 
 journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = tujuan cadangan Anda tidak dapat ditemukan.
 
 journal.window.backup.storage.user.backend = penyimpanan Anda sendiri · { $storage_backend }
 
 journal.window.backup.verification.parts.checked = { $parts_quantity ->
-       *[other] memeriksa 1 dari { $parts } bagian cadangan Anda.
+       *[other] 1 dari { $parts } bagian cadangan Anda diperiksa.
     }
 
-journal.window.backup.verification.parts.checked.all = memeriksa seluruh cadangan Anda minggu ini.
+journal.window.backup.verification.parts.checked.all = seluruh cadangan Anda diperiksa minggu ini.
 
 journal.window.backup.verification.passed = tidak ditemukan masalah pada data yang diperiksa
 
@@ -2897,7 +2897,7 @@ journal.window.backup.visible.text.need.a.one.time.portable.zip = perlu ZIP port
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = file lama yang dipindahkan dari komputer jurnal Anda. cadangan penuh Anda juga mencakup file yang masih ada di sana.
 
-journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = cadangan menunggu sampai proses ini selesai. Anda dapat meninggalkan halaman ini.
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = pencadangan menunggu sampai proses ini selesai. Anda dapat meninggalkan halaman ini.
 
 journal.window.content.action.heading = ### { $action } oleh { $actor }
 
@@ -3001,7 +3001,7 @@ journal.window.content.chat.speaker.assistant = Asisten
 
 journal.window.content.chat.speaker.human = Manusia
 
-journal.window.content.chat.speaker.unknown = Tidak diketahui
+journal.window.content.chat.speaker.unknown = Tidak dikenal
 
 journal.window.content.chat.speaker.you = Anda
 
@@ -3057,7 +3057,7 @@ journal.window.content.document.party.unnamed = Pihak tanpa nama
 
 journal.window.content.document.section.assets = Aset dan Properti
 
-journal.window.content.document.section.conditions = Ketentuan dan Pemicu
+journal.window.content.document.section.conditions = Syarat dan Pemicu
 
 journal.window.content.document.section.dates = Tanggal Penting
 
@@ -3179,7 +3179,7 @@ journal.window.content.raw.screen.share.by = **Berbagi Layar oleh { $presenter }
 
 journal.window.content.raw.screen.unknown = tidak diketahui
 
-journal.window.content.raw.screen.unknown.title = Tidak diketahui
+journal.window.content.raw.screen.unknown.title = Tidak dikenal
 
 journal.window.content.screen.entities.heading = ## Entitas
 
@@ -3201,7 +3201,7 @@ journal.window.content.workout.elapsed = { $duration } berlalu
 
 journal.window.content.workout.elevation = kenaikan elevasi { $m } m
 
-journal.window.content.workout.flag.commute = perjalanan kerja
+journal.window.content.workout.flag.commute = komuting
 
 journal.window.content.workout.flag.manual = dimasukkan manual
 
@@ -3245,9 +3245,9 @@ journal.window.items.empty.action.sources = buka sumber
 
 journal.window.items.empty.filter = tidak ada yang cocok dengan filter itu di sini.
 
-journal.window.items.empty.folder.kind.off = { $kind } dinonaktifkan untuk { $folder }. aktifkan untuk folder ini di aplikasi solstone pada perangkat itu.
+journal.window.items.empty.folder.kind.off = { $kind } dinonaktifkan untuk { $folder }. aktifkan jenis itu untuk folder ini di aplikasi solstone pada perangkat tersebut.
 
-journal.window.items.empty.journal.body = dokumen, catatan, transkrip, foto, dan tangkapan layar dari folder, impor, dan perangkat Anda muncul di sini setelah masuk ke jurnal Anda.
+journal.window.items.empty.journal.body = dokumen, catatan, transkrip, foto, dan tangkapan layar dari folder, impor, dan perangkat Anda muncul di sini setelah ada di jurnal Anda.
 
 journal.window.items.empty.journal.heading = belum ada yang dapat dijelajahi berdasarkan jenis
 
@@ -3255,7 +3255,7 @@ journal.window.items.empty.kind = belum ada { $kind } di jurnal Anda.
 
 journal.window.items.empty.scope.kind = belum ada { $kind } dari { $scope }.
 
-journal.window.items.empty.sub = belum ada di bawah { $sub }.
+journal.window.items.empty.sub = belum ada apa pun di bawah { $sub }.
 
 journal.window.items.error.item = tidak dapat memuat item itu.
 
@@ -3382,19 +3382,19 @@ journal.window.items.tabs.sub.label = filter dalam jenis
 journal.window.items.title = item
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] sematkan tampilan tubuh
-        [map] sematkan peta
-        [speakers] sematkan pembicara
+       [body] sematkan tampilan data tubuh
+       [map] sematkan peta
+       [speakers] sematkan pembicara
        *[other] sematkan { $view_name }
     }
 
-journal.window.pin.offer.body.text = jurnal Anda sekarang memiliki entri di tampilan tubuh.
+journal.window.pin.offer.body.text = jurnal Anda sekarang memiliki entri di tampilan data tubuh.
 
 journal.window.pin.offer.experiences.text = jurnal Anda sekarang memiliki pengalaman.
 
-journal.window.pin.offer.import.apple.text = ekspor Apple Health Anda menambahkan entri ke tampilan tubuh.
+journal.window.pin.offer.import.apple.text = ekspor Apple Health Anda menambahkan entri ke tampilan data tubuh.
 
-journal.window.pin.offer.import.strava.text = ekspor Strava Anda menambahkan entri ke tampilan tubuh.
+journal.window.pin.offer.import.strava.text = ekspor Strava Anda menambahkan entri ke tampilan data tubuh.
 
 journal.window.pin.offer.items.text = jurnal Anda sekarang memiliki item untuk dijelajahi berdasarkan jenis.
 
@@ -3402,14 +3402,14 @@ journal.window.pin.offer.map.location.text = jurnal Anda sekarang memiliki lokas
 
 journal.window.pin.offer.map.text = jurnal Anda sekarang memiliki tempat di peta.
 
-journal.window.pin.offer.not.now = nanti saja
+journal.window.pin.offer.not.now = jangan sekarang
 
-journal.window.pin.offer.open.body = buka tampilan tubuh
+journal.window.pin.offer.open.body = buka tampilan data tubuh
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] tampilan tubuh disematkan.
-        [map] peta disematkan.
-        [speakers] pembicara disematkan.
+       [body] tampilan data tubuh disematkan.
+       [map] peta disematkan.
+       [speakers] pembicara disematkan.
        *[other] { $view_name } disematkan.
     }
 

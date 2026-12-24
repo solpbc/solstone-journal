@@ -201,7 +201,6 @@ impl Fixture {
             &keys.daily_key,
             &keys.recovery_key,
             &restic,
-            Some(Duration::from_secs(60)),
         )
         .expect("init");
         set_enabled(&journal, true).unwrap();

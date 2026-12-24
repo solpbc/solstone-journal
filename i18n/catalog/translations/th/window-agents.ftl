@@ -1627,30 +1627,6 @@ journal.window.network.delivery.connection.unavailable = เชื่อมต�
 
 journal.window.network.delivery.earlier = เพิ่มก่อนหน้านี้
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } วันที่แล้ว
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } ชั่วโมงที่แล้ว
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } นาทีที่แล้ว
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } เดือนที่แล้ว
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } วินาทีที่แล้ว
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-    *[other] เพิ่มเมื่อ { $count } สัปดาห์ที่แล้ว
-    }
-
 journal.window.network.delivery.failing = การอัปโหลดถูกปฏิเสธ
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = กำลังเพิ่มข้อมูลใน journal ของคุณ

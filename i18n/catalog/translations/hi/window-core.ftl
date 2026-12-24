@@ -4108,8 +4108,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = एक मिन
 
 journal.window.shared.status.pane.visible.text.unknown = मालूम नहीं
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = अपडेट की स्थिति मालूम नहीं
-
 journal.window.shared.status.pane.visible.text.view.device.health = डिवाइस के सिस्टम की स्थिति देखें →
 
 journal.window.shared.status.pane.visible.text.view.device.status = डिवाइस की स्थिति देखें →

@@ -500,9 +500,8 @@ fn run_full_sync_raw(
     now: Timestamp,
     tz: &TimeZone,
 ) -> sync::SyncReport {
-    let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
-        publish_email_batch(root, run_id, batch);
-    };
+    let publisher =
+        |run_id: &str, batch: &[CreatedEmailSegment]| publish_email_batch(root, run_id, batch);
     let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
     sync::run_sync_with_hooks(
         root,
@@ -616,6 +615,32 @@ fn whole_segment_mailbox_delete_purges_immediately_and_untrash_resyncs() {
 
     // Move message 1 to provider Trash and run sync.
     mb.move_to_trash(&k1);
+    let after_removal = |r: &Path, plan: &MailboxDeletionPlan| {
+        let applied = apply_mailbox_deletions(r, plan)?;
+        assert!(applied.deleted_sent_keys.contains(&k1));
+        Err(solstone_core_email::error::EmailError::Storage(
+            "stopped before ledger update".into(),
+        ))
+    };
+    assert!(
+        sync::run_sync_with_hooks(
+            root,
+            &mut mb,
+            now,
+            &tz,
+            SyncOptions::default(),
+            None,
+            Some(&after_removal)
+        )
+        .is_err()
+    );
+    assert!(!root.join("chronicle").join(&rec1.segment_rel).exists());
+    assert!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .any(|r| r.key == k1)
+    );
     let r2 = run_full_sync(root, &mut mb, now, &tz);
     assert_eq!(r2.deleted_in_mailbox, 1);
     assert_eq!(r2.stripped_parents_in_mailbox, 0);
@@ -1142,13 +1167,56 @@ fn relocated_attachment_leaving_a_surviving_segment_is_not_recorded_as_removed()
         None,
     );
     let host_seg = a_derived["item_segment"].as_str().unwrap().to_owned();
-    let (delete_key, host_rec) = if host_seg == rec_a.segment {
-        (k_a.clone(), rec_a)
+    let item_id = a_derived["item_ref"].as_str().unwrap().to_owned();
+    let (delete_key, host_rec, surviving) = if host_seg == rec_a.segment {
+        (k_a.clone(), rec_a, rec_c)
     } else {
-        (k_c.clone(), rec_c)
+        (k_c.clone(), rec_c, rec_a)
     };
 
     mb.move_to_trash(&delete_key);
+    let after_relocation = |_: &Path, plan: &MailboxDeletionPlan| {
+        assert!(
+            plan.edited_segments
+                .iter()
+                .any(|e| !e.vacated_item_ids.is_empty())
+        );
+        Err(solstone_core_email::error::EmailError::Storage(
+            "stopped after relocating attachment".into(),
+        ))
+    };
+    assert!(
+        sync::run_sync_with_hooks(
+            root,
+            &mut mb,
+            now,
+            &tz,
+            SyncOptions::default(),
+            None,
+            Some(&after_relocation)
+        )
+        .is_err()
+    );
+    let old = root.join("chronicle").join(&host_rec.segment_rel);
+    let new = root.join("chronicle").join(&surviving.segment_rel);
+    let doc = segment_items::published_item(&new, &item_id).unwrap();
+    let bytes = fs::read(&doc).unwrap();
+    fs::remove_file(&doc).unwrap();
+    let apply = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
+    assert!(
+        sync::run_sync_with_hooks(
+            root,
+            &mut mb,
+            now,
+            &tz,
+            SyncOptions::default(),
+            None,
+            Some(&apply)
+        )
+        .is_err()
+    );
+    assert!(segment_items::published_item(&old, &item_id).is_some());
+    fs::write(&doc, bytes).unwrap();
     let r2 = run_full_sync(root, &mut mb, now, &tz);
     assert_eq!(r2.deleted_in_mailbox, 1);
 
@@ -1156,9 +1224,28 @@ fn relocated_attachment_leaving_a_surviving_segment_is_not_recorded_as_removed()
         root.join("chronicle").join(&host_rec.segment_rel).is_dir(),
         "the host segment keeps its unrelated message"
     );
+    assert!(!old.join("items").join(&item_id).exists());
+    assert!(segment_items::find_all_raw_attachments(&old, &item_id).is_empty());
+    let transcript = fs::read_to_string(new.join("conversation_transcript.jsonl")).unwrap();
+    let reply = transcript
+        .lines()
+        .skip(1)
+        .map(|s| serde_json::from_str::<Value>(s).unwrap())
+        .find(|row| row["email"]["key"] == surviving.key)
+        .unwrap();
+    let resolved = segment_items::derive_attachment_state(
+        root,
+        &surviving.day,
+        &surviving.segment,
+        &reply["reply_to"]["attachments"][0],
+        None,
+    );
+    assert_eq!(resolved["state"], "ready");
+    assert_eq!(resolved["item_segment"], surviving.segment);
+    let hits = query_hits(root, "garnet_shared_pdf");
     assert!(
-        !query_hits(root, "garnet_shared_pdf").is_empty(),
-        "the lease moved to the surviving reply and stays searchable"
+        !hits.is_empty() && hits.iter().all(|h| h.contains(&surviving.segment_rel)),
+        "{hits:?}"
     );
     // One reply left. The lease only moved, so no attached file is recorded as gone.
     assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
@@ -1473,9 +1560,8 @@ fn run_full_sync_source(
     now: Timestamp,
     tz: &TimeZone,
 ) -> sync::SyncReport {
-    let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
-        publish_email_batch(root, run_id, batch);
-    };
+    let publisher =
+        |run_id: &str, batch: &[CreatedEmailSegment]| publish_email_batch(root, run_id, batch);
     let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
     let report = sync::run_sync_with_hooks(
         root,
@@ -1500,6 +1586,7 @@ struct FakeFolder {
 }
 
 struct MultiFolderFakeMailbox {
+    interrupt: Option<bool>,
     folders: Vec<FakeFolder>,
     trash: Vec<FakeMsg>,
     spam: Vec<FakeMsg>,
@@ -1508,6 +1595,7 @@ struct MultiFolderFakeMailbox {
 impl MultiFolderFakeMailbox {
     fn new() -> Self {
         Self {
+            interrupt: None,
             folders: Vec::new(),
             trash: Vec::new(),
             spam: Vec::new(),
@@ -1658,6 +1746,14 @@ impl ImapSource for MultiFolderFakeMailbox {
         uid_start: u32,
         uid_end: u32,
     ) -> EmailResult<Vec<Header>> {
+        if mailbox.name == "INBOX"
+            && let Some(crash) = self.interrupt.take()
+        {
+            assert!(!crash, "interrupted scan");
+            return Err(solstone_core_email::error::EmailError::Unreachable(
+                "next folder".into(),
+            ));
+        }
         let Some(f) = self.folders.iter().find(|f| f.name == mailbox.name) else {
             return Ok(Vec::new());
         };
@@ -2446,7 +2542,7 @@ fn partial_edit_deletes_unread_raw_attachment_with_one_unit_and_relocation_moves
         at("2026-11-24T09:01:00-07:00"),
         &["\\Sent"],
         None,
-        "My notes attached.",
+        "My cyprussolo notes attached.",
         &[(
             "2",
             "application/pdf",
@@ -2520,9 +2616,78 @@ fn partial_edit_deletes_unread_raw_attachment_with_one_unit_and_relocation_moves
 
     // Delete k_own (partial edit inside surviving segment) -> removes unread att_* + input.json
     // and records exactly 1 Email + 1 EmailAttachment unit.
+    scan_journal(root, true).unwrap();
+    assert!(!query_hits(root, "cyprussolo").is_empty());
     mb.move_to_trash(&k_own);
+    mb.move_to_trash(&k_r3);
+    // An entry left in the place of another raw copy cannot be unlinked as
+    // a file. Keep enough evidence to finish even after one copy was removed.
+    let raw = segment_items::find_raw_attachment(&seg_own, &solo_id).unwrap();
+    let blocked = raw.with_extension("txt");
+    fs::create_dir(&blocked).unwrap();
+    let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
+    let first = sync::run_sync_with_hooks(
+        root,
+        &mut mb,
+        now,
+        &tz,
+        SyncOptions::default(),
+        None,
+        Some(&reconciler),
+    );
+    assert!(first.is_err() || first.unwrap().deleted_in_mailbox == 0);
+    assert!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .any(|r| r.key == k_own)
+    );
+    let third = landed.iter().find(|r| r.key == k_r3).unwrap();
+    assert!(
+        root.join("chronicle")
+            .join(&third.segment_rel)
+            .join("conversation_transcript.jsonl")
+            .is_file()
+    );
+    mb.restore_from_trash(&k_r3);
+    fs::remove_dir(&blocked).unwrap();
+    fs::write(&blocked, b"second copy").unwrap();
+    // Fail the first invalidation after the atomic rewrite. No search
+    // refresh, derived cleanup or caller bookkeeping has run at this cut.
+    let stale = seg_own.join("talents/sense.json");
+    fs::create_dir_all(&stale).unwrap();
+    assert!(
+        sync::run_sync_with_hooks(
+            root,
+            &mut mb,
+            now,
+            &tz,
+            SyncOptions::default(),
+            None,
+            Some(&reconciler)
+        )
+        .is_err()
+    );
+    assert!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .any(|r| r.key == k_own)
+    );
+    assert!(!seg_own.join("items").join(&solo_id).exists());
+    assert!(segment_items::find_raw_attachment(&seg_own, &solo_id).is_none());
+    assert!(
+        !fs::read_to_string(seg_own.join("conversation_transcript.jsonl"))
+            .unwrap()
+            .contains("cyprussolo")
+    );
+    assert!(!query_hits(root, "cyprussolo").is_empty());
+    fs::remove_dir(&stale).unwrap();
+    fs::write(&stale, "{}").unwrap();
     let r_del_solo = run_full_sync_raw(root, &mut mb, now, &tz);
+    assert!(!stale.exists());
     assert_eq!(r_del_solo.deleted_in_mailbox, 1);
+    assert!(query_hits(root, "cyprussolo").is_empty());
     assert!(segment_items::find_raw_attachment(&seg_own, &solo_id).is_none());
     assert!(!seg_own.join("items").join(&solo_id).exists());
     assert_eq!(mailbox_units(root), (1, 1, Vec::new()));
@@ -2636,7 +2801,8 @@ fn publish_email_batch_excludes_raw_att_from_thinking_count_and_late_landing_ski
             attachment_files: vec![raw.clone()],
             transcript_created: true,
         }],
-    );
+    )
+    .unwrap();
     let events_path = root.join("state/events.jsonl");
     if events_path.is_file() {
         let text = fs::read_to_string(&events_path).unwrap();
@@ -2658,7 +2824,8 @@ fn publish_email_batch_excludes_raw_att_from_thinking_count_and_late_landing_ski
             attachment_files: vec![raw2],
             transcript_created: false,
         }],
-    );
+    )
+    .unwrap();
 }
 
 #[test]
@@ -2746,6 +2913,7 @@ fn microsoft_graph_deletions_recovery_folders_zero_trash_and_restored_backup_emp
                 if query.contains("$select=id,body") {
                     return Ok(json_ok(serde_json::json!({
                         "id": m.id,
+                        "parentFolderId": m.folder,
                         "body": { "contentType": "html", "content": format!("<p>{}</p>", m.body) }
                     })));
                 }
@@ -2849,8 +3017,17 @@ fn microsoft_graph_deletions_recovery_folders_zero_trash_and_restored_backup_emp
             Some(false),
         )
         .unwrap();
+        // A saved header can outlive its current mailbox membership. The
+        // immutable body endpoint still serves a message in Deleted Items.
+        fixture.msgs.lock().unwrap()[0].folder = "F-DELETED".into();
+        let absent = fixture.msgs.lock().unwrap().remove(1);
+        let initial = run_full_sync_source(root, &mut src, t0, &tz);
+        assert_eq!(initial.landed_messages, 1);
+        assert_eq!(store::read_landed(root).unwrap().len(), 1);
+        fixture.msgs.lock().unwrap()[0].folder = "F-SENT".into();
+        fixture.msgs.lock().unwrap().insert(1, absent);
         let r0 = run_full_sync_source(root, &mut src, t0, &tz);
-        assert_eq!(r0.landed_messages, 3);
+        assert_eq!(r0.landed_messages, 2);
     }
     scan_journal(root, true).unwrap();
     assert!(!query_hits(root, "ms_token_cypress").is_empty());
@@ -2907,4 +3084,176 @@ fn microsoft_graph_deletions_recovery_folders_zero_trash_and_restored_backup_emp
     }
     assert!(query_hits(root, "ms_token_redwood").is_empty());
     assert!(solstone_core_trash::list(root).unwrap().is_empty());
+}
+
+#[test]
+fn quiet_retry_after_page_commit_decides_new_mail_once() {
+    for crash in [false, true] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        init_journal(root);
+        let tz = TimeZone::UTC;
+        let now: Timestamp = "2026-12-10T09:00:00Z".parse().unwrap();
+        let at = |h| now + jiff::SignedDuration::from_hours(h);
+        let mut m = MultiFolderFakeMailbox::new();
+        let owner = "maya@example.test";
+        let peer = "sam@example.test";
+        m.add_folder("Sent", FolderRole::Sent, 20);
+        m.add_folder("INBOX", FolderRole::Inbox, 10);
+        m.push_msg(
+            "Sent",
+            "first",
+            owner,
+            peer,
+            "note",
+            at(-20).as_millisecond(),
+            "Initial note.",
+        );
+        setup_connected_imap(root, owner, &mut m, now, &tz);
+        assert_eq!(
+            run_full_sync_source(root, &mut m, now, &tz).landed_messages,
+            1
+        );
+        m.push_msg(
+            "Sent",
+            "later",
+            owner,
+            peer,
+            "new note",
+            at(-2).as_millisecond(),
+            "One more note.",
+        );
+        m.push_msg(
+            "INBOX",
+            "next",
+            peer,
+            owner,
+            "later",
+            at(-1).as_millisecond(),
+            "Next folder.",
+        );
+        m.interrupt = Some(crash);
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            sync::run_header_scan(root, &mut m, at(1), &tz, false)
+        }));
+        if crash {
+            assert!(result.is_err());
+        } else {
+            assert!(result.unwrap().is_err());
+        }
+        m.permanent_delete("oid:next");
+        assert_eq!(
+            run_full_sync_source(root, &mut m, at(2), &tz).landed_messages,
+            1
+        );
+        assert_eq!(
+            run_full_sync_source(root, &mut m, at(3), &tz).landed_messages,
+            0
+        );
+        assert_eq!(store::read_landed(root).unwrap().len(), 2);
+    }
+}
+
+#[test]
+fn retained_picture_retry_reads_once_without_another_download() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-11-25T12:00:00Z".parse().unwrap();
+    let mut mb = FakeMailbox::new();
+    let bytes = vec![83; 70000];
+    mb.push_msg(
+        "212",
+        "maya@example.test",
+        "lee@example.test",
+        "Hike",
+        now.as_millisecond() - 3600000,
+        &["\\Sent"],
+        None,
+        "Trail photo.",
+        &[("2", "image/jpeg", "trail.jpg", &bytes)],
+    );
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    sync::save_choice_with_files(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        now,
+        &tz,
+        Some(AttachmentScope::Both),
+        Some(true),
+    )
+    .unwrap();
+    run_full_sync_raw(root, &mut mb, now, &tz);
+    let rec = store::read_landed(root).unwrap().remove(0);
+    let seg = root.join("chronicle").join(&rec.segment_rel);
+    let raw = fs::read_dir(&seg)
+        .unwrap()
+        .flatten()
+        .find(|e| {
+            segment_items::parse_raw_attachment_name(e.file_name().to_str().unwrap()).is_some()
+        })
+        .unwrap()
+        .path();
+    let (id, _) =
+        segment_items::parse_raw_attachment_name(raw.file_name().unwrap().to_str().unwrap())
+            .unwrap();
+    let path = seg.join("items").join(id);
+    fs::write(
+        path.join("state.json"),
+        br#"{"state":"failed","settled":true,"vision_refusals":7,"keep_original":true}"#,
+    )
+    .unwrap();
+    assert!(segment_items::raw_attachment_is_complete(&raw));
+    mb.all_mail[0].part_bytes.clear();
+    let reads = std::cell::Cell::new(0usize);
+    let process = || {
+        process_raw_email_attachment_with(
+            root,
+            &raw,
+            now.as_second(),
+            &|_, _, data| {
+                assert_eq!(data, bytes.as_slice());
+                reads.set(reads.get() + 1);
+                Ok(PreparedAttachment {
+                    kind: "photos",
+                    text: "cedartrail".into(),
+                    preview_jpeg: None,
+                    partial: false,
+                    thoughts: 0,
+                })
+            },
+            &|_, _| Ok(()),
+        )
+        .unwrap()
+    };
+    assert!(process());
+    assert_eq!(reads.get(), 0);
+    assert!(!segment_items::has_input_file(&seg, id));
+    solstone_core_email::attachment_sync::queue_item(root, &rec.day, &rec.segment, id).unwrap();
+    assert!(
+        !segment_items::raw_attachment_is_complete(&raw),
+        "state after queue: {:?}",
+        segment_items::read_state(&seg, id)
+    );
+    run_full_sync_raw(root, &mut mb, now, &tz);
+    assert!(
+        !segment_items::raw_attachment_is_complete(&raw),
+        "state after sync: {:?}",
+        segment_items::read_state(&seg, id)
+    );
+    assert!(process());
+    run_full_sync_raw(root, &mut mb, now, &tz);
+    assert!(process());
+    assert_eq!(reads.get(), 1);
+    assert_eq!(segment_items::read_state(&seg, id).unwrap().state, "ready");
+    assert_eq!(fs::read(&raw).unwrap(), bytes);
+    assert!(
+        fs::read_to_string(path.join("image_transcript.md"))
+            .unwrap()
+            .contains("cedartrail")
+    );
+    scan_journal(root, true).unwrap();
+    assert!(!query_hits(root, "cedartrail").is_empty());
 }

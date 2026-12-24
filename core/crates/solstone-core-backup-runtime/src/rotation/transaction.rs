@@ -2292,7 +2292,6 @@ mod tests {
             &prior.daily_key,
             &prior.recovery_key,
             restic,
-            timeout,
         )
         .unwrap();
         let original_id =

@@ -676,6 +676,33 @@ module.exports = async function lunchMoneyCases(dir) {
     },
   });
 
+  await test('a lock while the page still reads what was there before a change: nothing is sent, what was typed stays, and it goes when pressed again', async () => {
+    const change = CHANGES['look up a budget'];
+    for (const over of [false, true]) {
+      const h = await change.open();
+      h.readTakes = 5000;
+      change.press(h);
+      await h.advance(1000);
+      h.lock();
+      if (over) h.unlock();
+      await h.advance(20000);
+      assert.strictEqual(h.sent.length, 0);
+      h.readTakes = 0;
+      if (!over) h.unlock();
+      await h.settle();
+      assert.strictEqual(h.sent.length, 0);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      assert.deepStrictEqual(h.notices, []);
+      change.kept(h);
+      change.press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.strictEqual(h.sent.length, 1);
+      assert.ok(change.done(h), h.root.textContent);
+      h.dispose();
+    }
+  });
+
   await test('a connect the journal calls expired goes back to the token, also when the budget was connected already', async () => {
     for (const budgets of [[], [{ ...BUDGET, accounts: { 'synced.7': 'Cedar' }, error: 'token' }]]) {
       const h = await budgetPage(dir, { budgets, setup: { ...ready, expected_id: budgets.length ? 123 : null } });
@@ -872,6 +899,33 @@ module.exports = async function lunchMoneyCases(dir) {
         }
         h.dispose();
       }
+    }
+  });
+
+  await test('a setup the owner cancelled is freed when it is there, also when the token pressed since is refused', async () => {
+    for (const both of [false, true]) {
+      const h = await budgetPage(dir, { budgets: [OTHER] });
+      h.mode = 'slow';
+      for (const typed of ['tok-1', 'bad']) {
+        if (typed === 'bad') press(CANCEL)(h);
+        await h.settle();
+        h.root.querySelector('[data-lm-add="true"]').click();
+        h.type('#lunchmoney-token', typed);
+        primary(h);
+        await h.settle();
+      }
+      if (both) press(CANCEL)(h);
+      await h.settle();
+      h.mode = 'ok';
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(actions(h), ['preview', 'setup_cancel', 'preview']);
+      assert.strictEqual(h.setup, null);
+      assert.strictEqual(h.alerts(), both ? '' : say(h, 'error.token'));
+      if (!both) press(CANCEL)(h);
+      await h.settle();
+      assert.ok(h.root.querySelector('[data-lm-check="456"]'), 'the list, and not the cancelled one');
+      h.dispose();
     }
   });
 

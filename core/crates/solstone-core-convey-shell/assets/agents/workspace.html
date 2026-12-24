@@ -162,13 +162,14 @@
     return read && shown(read) === true ? {state: 'saved'} : result;
   }
 
-  // Asks for a change. One to the same thing that nobody could confirm gives way to it, and stays in
-  // doubt where this one never went.
+  // Asks for a change. One to the same thing that nobody could confirm gives way to it, notice and all,
+  // and stays in doubt where this one never went or was refused.
   async function inPlaceOf(doubts, subject, settling) {
     const older = doubts?.get(subject);
     doubts?.delete(subject);
     const result = await settling();
-    if (result.state === 'not_sent' && older && !doubts.has(subject)) doubts.set(subject, older);
+    if (['saved', 'unconfirmed'].includes(result.state)) unsay(older?.notice);
+    else if (result.state !== 'dropped' && older && !doubts.has(subject)) doubts.set(subject, older);
     return result;
   }
 
@@ -1388,6 +1389,7 @@
       if (!connectWays().some(([id]) => id === door)) return;
       if (pairingCodeLive(door)) return;
       const seq = ++mintSeq;
+      const still = window.solContinuity.visit();
       mintingDoor = door;
       render();
       let seen;
@@ -1403,8 +1405,10 @@
       if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
       const open = seen.pairing;
       // While one may have been made that nobody could confirm, only the owner's press makes another.
-      if (doubts.has('pairing') || (open && !open.locked && open.door)) {
+      const waits = doubts.has('pairing') || (open && !open.locked && open.door);
+      if (waits || !still()) {
         mintingDoor = null;
+        if (!waits) notify(unaskedText());
         render();
         return;
       }
@@ -2002,6 +2006,9 @@
           render();
           return;
         }
+        // Told here, and not once more by the next list.
+        unsay(memoryDoubts.get(subject)?.notice);
+        memoryDoubts.delete(subject);
         let receipted = false;
         const receipt = () => {
           if (receipted) return;
@@ -2617,8 +2624,8 @@
       const asked = ++activityAsked;
       const from = routeKey();
       const result = await api(activityUrl(filters));
-      // The owner went somewhere else, or asked for other activity since.
-      if (asked !== activityAsked || routeKey() !== from) return;
+      // The owner went somewhere else, asked for other activity, or is being asked something since.
+      if (asked !== activityAsked || routeKey() !== from || asking()) return;
       activity = result;
       activityFilters = filters;
       route = {name: 'activity'};
@@ -2665,13 +2672,16 @@
     const connectionUrl = (kind, id) => `/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
     function agentIn(read, kind, id) { return (read.connections || []).find(item => item.kind === kind && item.id === id); }
     function goHome() { route = {name: 'home'}; writeRouteHistory(route, 'push'); }
-    // Where a save on an agent's page leads: home, but only for the answer to the press itself and with
-    // nothing picked since. Otherwise the picks stay, and what the journal lists now is said.
+    // A question counts an answer only at the address it was asked at.
+    const asking = () => document.querySelectorAll('.convey-question').length > 0;
+    // Where a save on an agent's page leads: home, but only for the answer to the press itself, with
+    // nothing picked since and no question open. Otherwise the page stays, and what the journal lists now is said.
     function afterSave(kind, id, untouched) {
+      const visit = savedBoxes; // another one once the owner has left, or saved again
       let stays = false;
       return {
         landed: (result, late) => {
-          stays = late || Boolean(result.earlier) || !untouched();
+          stays = late || Boolean(result.earlier) || savedBoxes !== visit || asking() || !untouched();
           if (!stays) goHome();
         },
         made: () => {
@@ -3021,6 +3031,7 @@
           const hostname = document.getElementById('byo-hostname').value.trim();
           if (!hostname) { notify(window.JournalI18n.render('journal.window.agents.status.text.enter.your.journal.s.address.first')); return; }
           if (state.byo?.hostname && state.byo.hostname !== hostname && !(await during(window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.changing.your.journal.s.address.disconnects'), action: window.JournalI18n.render('journal.window.agents.window.state.text.change.address'), signal: ctx.signal, opener: () => findKey(view, busy) })))) return; if (ctx.disposed) return;
+          const still = window.solContinuity.visit();
           const saved = await change({
             subject: 'byo',
             kind: 'byo',
@@ -3029,7 +3040,8 @@
             shown: at => at.byo?.hostname === hostname.toLowerCase() && at.byo.enabled === false,
             refused: BYO_REFUSALS,
           });
-          if (saved && !ctx.disposed) {
+          if (saved && !still()) notify(window.SolWrites.unsettledText('not_sent'));
+          else if (saved && !ctx.disposed) {
             // Registering takes its time, and must not hold the button that saves another address.
             markBusy(busy, target, false);
             busy = 'BUTTON|data-action|byo-register';
@@ -3108,11 +3120,12 @@
         else if (action === 'byo-replace') {
           const drawn = state.byo || {};
           if (!(await during(window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.replace.this.journal.s.certificate.registration'), action: window.JournalI18n.render('journal.window.agents.window.state.text.replace.registration'), signal: ctx.signal, opener: () => findKey(view, busy) })))) return; if (ctx.disposed) return;
+          const still = window.solContinuity.visit();
           // Each time makes another one, so it is asked for only while the journal still has the one
           // the owner was asked about.
           const now = (await window.SolWrites.page().read(STATE_URL).catch(() => null))?.byo;
           const same = now && now.hostname === drawn.hostname && now.account_uri === drawn.account_uri;
-          if (ctx.disposed || !same) {
+          if (ctx.disposed || !same || !still()) {
             say(window.SolWrites.unsettledText('not_sent'));
             if (!ctx.disposed) void reload(true, true);
             return;
@@ -3194,6 +3207,7 @@
         else if (action === 'new-code') {
           if (connectWay && connectWays().some(([id]) => id === connectWay)) {
             const seq = ++mintSeq;
+            const still = window.solContinuity.visit();
             const door = connectWay;
             mintingDoor = null;
             // The agents already paired and the code there is, read before another is made, so that
@@ -3205,7 +3219,7 @@
             const here = !ctx.disposed && dialog === 'connect';
             // Another way, or another press, has taken over.
             if (here && (seq !== mintSeq || connectWay !== door)) return;
-            if (!here || !seen) { say(unaskedText(failure)); return; }
+            if (!here || !seen || !still()) { say(unaskedText(failure)); return; }
             await mint(door, seq, pairedAt(seen.connections), seen.pairing?.generation ?? null);
           }
         }

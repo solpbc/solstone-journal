@@ -278,7 +278,8 @@ function journalOf(payload, cards) {
     if (state.totals?.[total] !== undefined) state.totals[total] -= state[list].length - left.length;
     state[list] = left;
   };
-  const facet = (key, status) => { kept.facets.find((row) => row.name_key === key).status = status; };
+  const facetRow = (key) => kept.facets.find((row) => row.name_key === key);
+  const facet = (key, status) => { facetRow(key).status = status; };
   const clarify = (ids, change) => {
     kept.ambiguities.filter((row) => ids.includes(row.ambiguity_id)).forEach((row) => Object.assign(row, change));
     state.ambiguity_groups.forEach((group) => {
@@ -365,6 +366,11 @@ function journalOf(payload, cards) {
         return jsonReply(200, journal.read(url));
       }
       const body = JSON.parse(init.body);
+      // As the journal does, a facet is made only of a suggestion that's open.
+      if (url.endsWith('/facet/accept') && facetRow(body.name_key).status === 'dismissed') {
+        journal.sent.push({ url, body });
+        return jsonReply(400, { status: 'error', kind: 'facet_candidate', key: body.name_key, error: 'candidate is dismissed' });
+      }
       if (url.endsWith('/preview') && journal.mode !== 'refuse') return jsonReply(200, journal.commit(url, body));
       journal.sent.push({ url, body });
       const mode = Array.isArray(journal.mode) ? journal.mode.shift() : journal.mode;
@@ -971,6 +977,40 @@ asyncTest('a row that stands for several suggestions answers each in turn, stops
   }
 });
 
+asyncTest('a row whose first suggestion turns out to be dismissed makes no facet and dismisses no more, but asks about the rest', async () => {
+  const root = await renderWorkspace(TWINS);
+  const item = itemOf(root, 'facet_candidate');
+  root.journal.mode = 'none';
+  await press(root, act(item, 'facet-dismiss'));
+  root.journal.commit(root.journal.sent[0].url, root.journal.sent[0].body);
+  Object.assign(root.journal, { mode: null, sent: [] });
+  await press(root, act(item, 'facet-accept'));
+  assert.deepStrictEqual([root.journal.sent.length, item.dataset.nameKey, act(item, 'facet-accept').getAttribute('aria-busy')], [0, 'Low_light_2', null]);
+  await press(root, act(item, 'facet-accept'));
+  assert.deepStrictEqual(root.journal.sent.map(({ url, body }) => [url.split('/').pop(), body.name_key]), [['accept', 'Low_light_2'], ['dismiss', 'low-light']]);
+});
+
+asyncTest('a row that stands for several suggestions stops at a lock, also when it is over before the next one goes', async () => {
+  for (const mode of ['late', 'commit-400']) {
+    const root = await renderWorkspace(TWINS);
+    const looks = [];
+    let hold = mode !== 'late';
+    root.journal.holds = (url) => (hold && url.endsWith('/facet/candidates')
+      ? new Promise((resolve) => { looks.push(() => resolve(jsonReply(200, root.journal.read(url)))); }) : null);
+    root.journal.mode = [mode];
+    await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+    await root.lock();
+    root.journal.late.forEach((answer) => answer());
+    await settle();
+    await root.unlock();
+    hold = false;
+    looks.forEach((answer) => answer());
+    await settle();
+    await settle();
+    assert.deepStrictEqual(root.journal.sent.map(({ body }) => body.name_key), ['low_light'], mode);
+  }
+});
+
 // ---- drawing again
 
 const ACCOUNT = {
@@ -1280,8 +1320,15 @@ for (const [first, next] of ABOUT_ONE.flatMap(([a, b]) => [[a, b], [b, a]])) {
     root.journal.commit(root.journal.sent[0].url, root.journal.sent[0].body);
     root.question.yes = true;
     await press(root, EVERY_CHOICE[next].button(root));
-    // Which way the voices went no read can say.
-    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [EVERY_CHOICE[first].untold ? 1 : 0, 2]);
+    // Which way the voices went no read can say. No facet can be made of a
+    // suggestion that is dismissed, so that is shown instead, with its undo.
+    const over = first === 'a facet dismissed';
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [EVERY_CHOICE[first].untold ? 1 : 0, over ? 1 : 2]);
+    if (!over) return;
+    assert.ok(EVERY_CHOICE[first].made(root) && notes(root).length === 0);
+    await press(root, act(root, 'facet-restore'));
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.ok(EVERY_CHOICE[next].made(root) && root.journal.kept.facets[0].status === 'accepted', 'undone, it can be made');
   });
 }
 

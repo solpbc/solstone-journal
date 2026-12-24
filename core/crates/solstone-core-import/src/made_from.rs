@@ -1042,6 +1042,16 @@ impl MadeFrom for MadeFromIt {
                 stream: target.stream.clone(),
                 segment: target.dir.clone(),
             };
+            let rel = solstone_core_retention::layout::segment_rel(
+                &target.day,
+                &target.stream,
+                &target.dir,
+            );
+            let held = solstone_core_trash::held_file(journal, &item.id, &rel)
+                .map_err(|e| e.to_string())?;
+            if !photo_receipts_possible(journal, &coord, Some(&held))? {
+                continue;
+            }
             if let Err(error) = receipt_store.mark_owner_suppressed(
                 &solstone_core_segment::photo_receipt::PhotoSuppressionTarget::Segment(coord),
             ) {
@@ -1158,6 +1168,9 @@ impl MadeFrom for MadeFromIt {
                             stream: target.stream.clone(),
                             segment: target.dir.clone(),
                         };
+                        if !photo_receipts_possible(journal, &coord, Some(&live_dir))? {
+                            continue;
+                        }
                         receipt_store
                             .clear_owner_suppressed_for_recovered_segment(&coord)
                             .map_err(|error| error.to_string())?;
@@ -1473,6 +1486,106 @@ impl MadeFrom for MadeFromIt {
     }
 }
 
+fn folder_photo_source(journal: &Path, stream: &str, dir: &Path) -> Result<bool, String> {
+    use solstone_core_format::folder::{FOLDER_ACTIVITY_FILE, is_folder_source_name};
+    Ok(is_folder_source_name(stream)
+        || stream
+            .split_once("_folder_")
+            .is_some_and(|(_, hash)| is_folder_source_name(&format!("folder_{hash}")))
+        || solstone_core_segment::is_folder_stream(journal, stream)
+        || dir
+            .join("talents")
+            .join(FOLDER_ACTIVITY_FILE)
+            .try_exists()
+            .map_err(|e| e.to_string())?)
+}
+
+fn photo_receipts_possible(
+    journal: &Path,
+    coord: &solstone_core_segment::photo_receipt::PhotoSegmentCoordinate,
+    dir: Option<&Path>,
+) -> Result<bool, String> {
+    use solstone_core_format::content::{IMAGE_META_FILENAME, PHOTO_OBSERVATION_FILENAME};
+    let Some(dir) = dir else { return Ok(true) };
+    if matches!(coord.stream.as_str(), "photos" | "import.image")
+        || folder_photo_source(journal, &coord.stream, dir)?
+    {
+        return Ok(true);
+    }
+    // Skip legacy discovery only for a known recording with no photo
+    // artifacts. A missing or incomplete folder still needs the full check.
+    let files = match std::fs::read_dir(dir) {
+        Ok(files) => files,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(true),
+        Err(e) => return Err(e.to_string()),
+    };
+    let mut audio = false;
+    for file in files {
+        let file = file.map_err(|e| e.to_string())?;
+        let name = file.file_name();
+        let Some(name) = name.to_str() else {
+            return Ok(true);
+        };
+        if matches!(name, IMAGE_META_FILENAME | PHOTO_OBSERVATION_FILENAME)
+            || name.starts_with("photo_")
+            || name.starts_with("original.")
+            || solstone_core_segment::photo_observation::is_retained_original_filename(name)
+            || name.starts_with("library_photo")
+        {
+            return Ok(true);
+        }
+        if name.ends_with(".flac") && file.file_type().map_err(|e| e.to_string())?.is_file() {
+            audio = true;
+        }
+    }
+    if !audio {
+        return Ok(true);
+    }
+    solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(journal)
+        .has_segment_index(coord)
+        .map_err(|error| error.to_string())
+}
+
+pub(crate) fn check_photo_claims(journal: &Path, item: &Item, erase: bool) -> Result<(), String> {
+    let mut others = None;
+    for rel in &item.paths {
+        let parts: Vec<_> = rel.split('/').collect();
+        if !matches!(parts.as_slice(), ["chronicle", _, "import.image", _]) {
+            continue;
+        }
+        if others.is_none() {
+            others = Some(
+                solstone_core_trash::claimed_paths(journal, &item.id).map_err(|e| e.to_string())?,
+            );
+        }
+        if others.as_ref().is_some_and(|paths| paths.contains(rel)) {
+            return Err("another item holds this photo".into());
+        }
+        let dir = journal.join(rel);
+        match std::fs::read(dir.join("tombstone.json")) {
+            Ok(bytes) => {
+                let marker: serde_json::Value =
+                    serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+                if marker["cid"].as_str() != Some(item.id.as_str()) {
+                    return Err("the photo removal record has changed".into());
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.to_string()),
+        }
+        // Recovery can overwrite a newer arrival. Erasing a held copy
+        // cannot scrub the links of that arrival.
+        if erase
+            && dir.try_exists().map_err(|e| e.to_string())?
+            && solstone_core_segment::owner_deletion_state(&dir).map_err(|e| e.to_string())?
+                != solstone_core_segment::OwnerDeletionState::Deleted
+        {
+            return Err("a newer photo occupies this recording's place".to_owned());
+        }
+    }
+    Ok(())
+}
+
 /// Mark durable photo receipts for `coord` as owner-suppressed, falling back
 /// to extracting legacy pre-upgrade aliases or verified original bytes from
 /// `held_dir` when no receipt was indexed yet.
@@ -1485,6 +1598,9 @@ pub(crate) fn suppress_segment_photo_receipts(
         JournalPhotoReceiptStore, PhotoReceiptStore, PhotoSuppressionTarget, ReceiptAliasKey,
     };
 
+    if !photo_receipts_possible(journal, coord, held_dir)? {
+        return Ok(());
+    }
     let store = JournalPhotoReceiptStore::new(journal);
     let updated = store
         .mark_owner_suppressed(&PhotoSuppressionTarget::Segment(coord.clone()))
@@ -1546,7 +1662,7 @@ pub(crate) fn suppress_segment_photo_receipts(
         aliases.push(ReceiptAliasKey::AppleCloud { cloud_id: cid });
     }
 
-    let verified_originals = legacy_verified_originals_in_dir(coord, dir, obs.as_ref())?;
+    let verified_originals = legacy_verified_originals_in_dir(journal, coord, dir, obs.as_ref())?;
     if aliases.is_empty() && verified_originals.is_empty() {
         return Ok(());
     }
@@ -1569,6 +1685,7 @@ pub(crate) fn suppress_segment_photo_receipts(
 }
 
 fn legacy_verified_originals_in_dir(
+    journal: &Path,
     coord: &solstone_core_segment::photo_receipt::PhotoSegmentCoordinate,
     dir: &Path,
     obs: Option<&solstone_core_segment::photo_observation::PhotoObservation>,
@@ -1606,7 +1723,7 @@ fn legacy_verified_originals_in_dir(
             }) {
                 candidate_names.push(name);
             }
-        } else if solstone_core_format::folder::is_folder_source_name(&coord.stream) {
+        } else if folder_photo_source(journal, &coord.stream, dir)? {
             let mut folder_photos: Vec<String> = Vec::new();
             for entry in std::fs::read_dir(dir).map_err(|error| error.to_string())? {
                 let entry = entry.map_err(|error| error.to_string())?;

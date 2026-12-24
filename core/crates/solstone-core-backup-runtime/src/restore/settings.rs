@@ -22,6 +22,10 @@ struct ReadSettings<'a> {
 impl ToolRunner for ReadSettings<'_> {
     fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
         let result = self.runner.run(request)?;
+        // Only `dump` answers with settings.
+        if request.argv.first().is_none_or(|command| command != "dump") {
+            return Ok(result);
+        }
         if result.returncode == 0 && result.stdout.len() <= MAX_BOUND_CONFIG_BYTES {
             self.settings
                 .replace(serde_json::from_slice(&result.stdout).ok());
@@ -61,6 +65,7 @@ impl InitRestore<'_> {
             self.env,
             false,
             RESTORE_LIST_TIMEOUT_SECONDS,
+            self.other_lock,
             "restore_settings_unavailable",
         )?;
         if out.returncode != 0 {

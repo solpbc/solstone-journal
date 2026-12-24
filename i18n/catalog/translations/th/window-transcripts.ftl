@@ -238,10 +238,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] ไม่ได้ใช้งาน: { $seconds } วินาที
     }
 
-journal.window.health.device.capture.offline.adding = { $device } กำลังเพิ่มข้อมูลใน journal ของคุณ ขณะนี้ไม่มีการรายงานรายละเอียดแบบเรียลไทม์
-
-journal.window.health.device.capture.offline.last.added = { $device } เพิ่มข้อมูลใน journal ของคุณ { $age } ขณะนี้ไม่มีการรายงานรายละเอียดแบบเรียลไทม์
-
 journal.window.health.device.delivery.last.known = สถานะล่าสุดที่ทราบ: { $status }
 
 journal.window.health.device.delivery.unavailable = ตรวจสอบสถานะการส่งไม่ได้
@@ -299,8 +295,6 @@ journal.window.health.device.upload.unknown.source = { $source }: มีกา�
 journal.window.health.device.upload.unknown.source.since = { $source }: มีการอัปโหลดที่ถูกปฏิเสธตั้งแต่ { $day }
 
 journal.window.health.disclosure.label.inspection.details = รายละเอียดการตรวจสอบ
-
-journal.window.health.disclosure.label.review.items.on.hold = ตรวจทานรายการที่พักไว้
 
 journal.window.health.errors.advice.import = นำเข้าไม่สำเร็จ ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
 
@@ -364,8 +358,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = ขณะนี้ไม่มีข้อมูลสถานะการส่งของอุปกรณ์ของคุณ
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = บริการที่ทำงานอยู่และการประมวลผลของ journal ทำงานปกติ
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = เชื่อมต่อกับบริการของ journal ไม่ได้ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = ตอนนี้ไม่มีข้อมูลสถานะงานในคิว
@@ -410,10 +402,6 @@ journal.window.health.history.cost.consent = การประมวลผล�
 
 
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
-
-journal.window.health.history.summary.current = { $metrics } ถึง { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
-
-journal.window.health.history.summary.stale = ตรวจสอบล่าสุด: { $metrics } ถึง { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
 
 journal.window.health.importer.open.import = เปิดรายการนำเข้า
 
@@ -4536,9 +4524,6 @@ journal.window.transcripts.social.filter.reactions = การโต้ตอบ
 journal.window.transcripts.social.trash.note = ไม่มีอะไรเปลี่ยนแปลงบน Bluesky หรือบัญชีของคุณ รายการที่นำออกแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป แม้จะลบถาวรไปแล้วก็ตาม
 journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ · ลองอีกครั้งได้ { $retryable } รายการ
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
    *[other] ตรวจสอบแล้ว { $checked } จาก { $total } วัน ({ $range }) { $unreadable_quantity ->

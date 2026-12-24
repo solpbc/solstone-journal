@@ -272,10 +272,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
    *[other] inactif depuis { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } ajoute des données à ton journal. le détail en direct n’est pas signalé pour l’instant.
-
-journal.window.health.device.capture.offline.last.added = { $device } a ajouté des données à ton journal { $age }. le détail en direct n’est pas signalé pour l’instant.
-
 journal.window.health.device.delivery.last.known = dernier état connu : { $status }
 
 journal.window.health.device.delivery.unavailable = impossible de vérifier l’état de l’acheminement.
@@ -360,8 +356,6 @@ journal.window.health.device.upload.unknown.source.since = { $source } : un env
 
 journal.window.health.disclosure.label.inspection.details = détails de l’inspection
 
-journal.window.health.disclosure.label.review.items.on.hold = vérifier les éléments suspendus
-
 journal.window.health.errors.advice.import = échec de l’importation. vérifie le fichier source et réessaie, ou { $log_link_start }consulte les logs de l’importateur de fichiers{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = échec de l’importation à l’étape { $stage }. vérifie le fichier source et réessaie, ou { $log_link_start }consulte les logs de l’importateur de fichiers{ $log_link_end }.
@@ -434,8 +428,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = l’état de l’acheminement de tes appareils est indisponible.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = les services actifs et le traitement du journal fonctionnent.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = les services du journal sont inaccessibles. vérifie que ton journal fonctionne.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = l’état des tâches en attente est indisponible pour l’instant.
@@ -484,10 +476,6 @@ journal.window.health.history.cost.consent = terminer le traitement de { $record
 
 
 journal.window.health.history.rate.hourly = environ { $rate } par heure
-
-journal.window.health.history.summary.current = { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
-
-journal.window.health.history.summary.stale = dernière vérification : { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
 
 journal.window.health.importer.open.import = ouvrir l’importation
 
@@ -5349,11 +5337,6 @@ journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } élément mis en attente dans tout ton journal.
     [many] { $total } d’éléments mis en attente dans tout ton journal.
    *[other] { $total } éléments mis en attente dans tout ton journal.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } élément mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-    [many] { $total } d’éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
-   *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } sur { $total } jour vérifié ({ $range }). { $unreadable_quantity ->

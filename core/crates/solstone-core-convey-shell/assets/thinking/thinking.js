@@ -1334,7 +1334,7 @@ window.SolViews.register('thinking', (() => {
     const validation = result?.key_validation?.[provider] || result?.validation || {};
     if (!stillHere()) {
       renderFn();
-      return {status: 'moved', failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
+      return {status: 'moved', validation, failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
     }
     if (validation.valid !== true) {
       resetDraft();
@@ -1666,6 +1666,18 @@ window.SolViews.register('thinking', (() => {
     return `${a >>> 0}.${b >>> 0}`;
   }
 
+  // The owner's last choice for each key, and for what thinks, by its mark. A
+  // press that asks a provider first goes only while that is still what it was.
+  const choices = new Map();
+  const thingOf = (subject) => (subject === 'confidential' ? 'chosen-provider' : subject);
+  const choose = (subject, choice) => choices.set(thingOf(subject), markOf(choice));
+  function chosen(subject, choice, ...also) {
+    choose(subject, choice);
+    const things = [subject, ...also].map(thingOf);
+    const then = things.map((one) => choices.get(one));
+    return () => things.every((one, i) => choices.get(one) === then[i]);
+  }
+
   // Changes the owner was told couldn't be confirmed, by subject. Any read of
   // the page's own that shows one settles it, and until then each is looked for.
   const doubts = new Map();
@@ -1698,9 +1710,9 @@ window.SolViews.register('thinking', (() => {
   const pathOf = (read) => (read === 'api/providers' ? providersPath() : read);
 
   // Whether the owner can still read there that nobody knows.
-  function unsure(id) {
+  function unsure(id, anywhere = false) {
     const el = $(id);
-    return Boolean(el) && !el.closest('[hidden]') && el.textContent.includes(window.SolWrites.unsettledText('unconfirmed'));
+    return Boolean(el) && (anywhere || !el.closest('[hidden]')) && el.textContent.includes(window.SolWrites.unsettledText('unconfirmed'));
   }
 
   function ownerIsWriting() {
@@ -1727,12 +1739,14 @@ window.SolViews.register('thinking', (() => {
   // `show` puts the line right, or `done` once it is made. `reread` reads what
   // the change is about, and follows it if it runs; it is told whether the change
   // was made. `intent` tells one change from the next where `body` has a secret.
-  // `within` is for a change whose reply is still wanted once the view has gone.
+  // `choice` is what the owner chose by it, for a press that asks a provider
+  // first. `within` is for a change whose reply is still wanted once the view has gone.
   async function change(path, {
     method = 'POST', body = '', intent = body, subject, read = '', shown = null, first = null, again = false, made = (now) => now,
     line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), done = () => show(''), finish = null, reread = rereadSettings,
-    refused = [], within = ctx, ...act
+    refused = [], within = ctx, choice = `${method} ${path} ${intent}`, still = window.solContinuity.visit(), left = () => unsure(line, true), ...act
   }) {
+    choose(subject, choice);
     const url = addressOf(path);
     const unsentText = window.SolWrites.unsettledText('not_sent');
     if (within.disposed) {
@@ -1741,15 +1755,12 @@ window.SolViews.register('thinking', (() => {
     }
     let now = null;
     let was = null;
-    let began = false;
     let went = false;
-    let over = false;
     let dropped = false;
-    // It goes only for a page that is there and in view, and never once the
-    // owner has been told how it ended.
-    const tooLate = () => over || within.disposed || window.solDashboardLock?.covered === true;
     const holds = (found) => (!first || was !== null) && shown(found, was) === true;
-    const settle = () => window.SolWrites.settle(within, {
+    // `still` is of the press: a change that comes after another request doesn't
+    // go once the PIN was needed.
+    const settle = () => (!still() ? {state: 'not_sent'} : window.SolWrites.settle(within, {
       ...act,
       subject,
       ...(shown ? {
@@ -1762,14 +1773,14 @@ window.SolViews.register('thinking', (() => {
       refused: [...refused, 'not_sent'],
       late,
       intent: `${method} ${url} ${intent}`,
-      send: async () => {
-        began = true;
-        if (first) {
-          // Answered also when the owner has left, who is then told.
+      ...(first ? {
+        first: async (end) => {
           was = await window.SolWrites.page().read(addressOf(read), {fresh: true, scope: 'shell', noAuthRedirect: true}).catch(() => null);
-          if (!was || tooLate()) throw new window.ApiError({status: 0, url, reasonCode: 'not_sent', serverMessage: unsentText});
-          first(was);
-        }
+          if (was) first(was);
+          else end({state: 'not_sent'});
+        },
+      } : {}),
+      send: async () => {
         went = true;
         known = null;
         doubts.delete(subject);
@@ -1789,20 +1800,18 @@ window.SolViews.register('thinking', (() => {
           return reply;
         });
       },
-    });
+    }));
     async function ending({state: ended, value, error, earlier}) {
       if (ended === 'dropped') return null;
-      const unsent = began && !went;
       // The browser can send a request twice, and the second copy finds that it
       // is done already.
       if (ended === 'refused' && went && shown && error?.reasonCode === 'invalid_operation_for_state') {
         const found = await api(pathOf(read)).catch(() => null);
         if (found && holds(found)) return made(found, false);
       }
-      if (!unsent && (ended === 'refused' || ended === 'denied')) throw requestError(error, error?.payload);
+      if (ended === 'refused' || ended === 'denied') throw requestError(error, error?.payload);
       if (ended !== 'saved') {
-        const unsettled = unsent ? 'not_sent' : ended;
-        throw Object.assign(new Error(window.SolWrites.unsettledText(unsettled)), {unsettled, answered: error?.reasonCode});
+        throw Object.assign(new Error(window.SolWrites.unsettledText(ended)), {unsettled: ended, answered: error?.reasonCode});
       }
       outdated(read);
       if (value?.unlogged) {
@@ -1854,11 +1863,11 @@ window.SolViews.register('thinking', (() => {
       }
       await reread(!failure);
       if (here && failure) show(failure.message);
-      else if (here) done();
+      // Also on a page the owner has left (`left`), which would go on saying it.
+      else if (!failure && (here || left())) done();
     }
     let result = await settle();
     if (again && result.earlier && !within.disposed) result = await settle();
-    over = true;
     dropped = result.state === 'dropped';
     if (result.state === 'unconfirmed' && went && shown) doubt();
     return ending(result);
@@ -1870,10 +1879,17 @@ window.SolViews.register('thinking', (() => {
 
   // The owner has gone to another provider or page since the press, so its own
   // line isn't there to say how it ended.
-  function tellElsewhere(what, text) {
+  function tellElsewhere(what, text, icon = 'triangle-alert') {
     window.AppServices?.notifications?.show({
-      icon: 'triangle-alert', title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
+      icon, title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
     });
+  }
+
+  // The owner chose something else while a provider was being asked. The line is
+  // about that by now, so this is told beside it.
+  function overtaken(provider) {
+    tellElsewhere(providerLabel(provider), window.SolWrites.unsettledText('not_sent'));
+    return null;
   }
 
   // Between a poll's reads. A page nobody sees, or one that has lost its link,
@@ -5929,7 +5945,11 @@ window.SolViews.register('thinking', (() => {
       }
       if (stillHere()) showView('main');
     };
-    await finish(switchLane(target, undefined, {line, finish}));
+    const done = () => {
+      if (target === 'local') clearLocalSetupError();
+      setMessage(line, '');
+    };
+    await finish(switchLane(target, undefined, {line, done, finish}));
   }
 
   function turnOnIsOpen() {
@@ -5945,9 +5965,12 @@ window.SolViews.register('thinking', (() => {
     await followTurnOn();
   }
 
+  // Whether the page may still ask for a check by itself once a turn-on is done.
+  // After the PIN was needed, that takes a press.
+  let turnOnStill = window.solContinuity.visit();
   async function followTurnOn() {
     const completed = await startConfidentialPoll();
-    if (completed && confidentialEnableNeedsRecheck(completed.active_lane)) {
+    if (completed && turnOnStill() && confidentialEnableNeedsRecheck(completed.active_lane)) {
       try {
         await refreshConfidentialReadiness();
       } catch (err) {
@@ -5957,6 +5980,7 @@ window.SolViews.register('thinking', (() => {
   }
 
   async function enableConfidential() {
+    turnOnStill = window.solContinuity.visit();
     // Whether there is a turn-on to follow.
     const begun = async (end, opens) => {
       let start;
@@ -6347,7 +6371,8 @@ window.SolViews.register('thinking', (() => {
     if (turnOnIsOpen()) followTurnOn();
   }
 
-  function refreshActiveBrainFromByo(provider, model) {
+  function refreshActiveBrainFromByo(provider, model, still) {
+    if (!still()) return;
     requestBrainCheck().catch((err) => {
       if (!state.byoModelStatus[provider]) {
         state.byoModelStatus[provider] = {model, kind: 'error', message: err?.message || ''};
@@ -6362,7 +6387,7 @@ window.SolViews.register('thinking', (() => {
       && String(state.providers?.active?.model || '').trim() === model;
   }
 
-  function applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch}) {
+  function applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch, still}) {
     delete state.byoModelVerified[provider];
     const reasonCode = probe?.reason_code || '';
     if (reasonCode === 'provider_key_invalid' || reasonCode === 'key_missing') {
@@ -6387,7 +6412,7 @@ window.SolViews.register('thinking', (() => {
       renderByo();
     }
     if (reasonCode === 'provider_quota_exceeded' && matchesActiveByoModel(provider, model)) {
-      refreshActiveBrainFromByo(provider, model);
+      refreshActiveBrainFromByo(provider, model, still);
     }
     return 'model_failed';
   }
@@ -6402,15 +6427,19 @@ window.SolViews.register('thinking', (() => {
     const provider = laneProvider('byo');
     let value = $('byoKeyInput')?.value || '';
     const mark = markOf(value);
+    const goes = chosen(`key:${provider}`, mark);
+    const still = window.solContinuity.visit();
     const body = () => {
       const all = JSON.stringify({env_var: providerEnv[provider], value});
       value = '';
       return all;
     };
-    return saveKeyOf(provider, value, api, () => change('api/keys', {
+    return saveKeyOf(provider, value, api, () => (!goes() ? overtaken(provider) : change('api/keys', {
       method: 'PUT',
       body: body(),
       intent: mark,
+      choice: mark,
+      still,
       subject: `key:${provider}`,
       repeatable: true,
       refused: settingRefusals,
@@ -6425,9 +6454,13 @@ window.SolViews.register('thinking', (() => {
       again: true,
       line: 'byoKeyStatus',
       show: showKeyFailure,
+      done: () => {
+        state.byoKeyFailure = null;
+        renderByo();
+      },
       // The key was checked before it went.
       finish: (end) => saveKeyOf(provider, mark, async () => ({valid: true}), () => end, mark).catch((err) => showKeyFailure(err.message)),
-    }));
+    })));
   }
 
   async function saveKeyOf(provider, value, checkFn, saveFn, mark = markOf(value)) {
@@ -6482,8 +6515,10 @@ window.SolViews.register('thinking', (() => {
       return;
     }
     if (result.status === 'moved') {
-      if (itsStep()) setMessage('byoKeyStatus', '');
+      // On its step the line says what is saved by now.
+      if (itsStep()) renderByo();
       if (result.failure) tellElsewhere(providerLabel(provider), result.failure);
+      else if (!itsStep()) tellElsewhere(providerLabel(provider), byoKeyCheckResult(providerLabel(provider), result.validation.timestamp), 'circle-check');
       return;
     }
     if (result.status === 'invalid' && state.byoKeyOverride?.[provider]) {
@@ -6547,6 +6582,7 @@ window.SolViews.register('thinking', (() => {
   async function recheckByoKey() {
     const provider = laneProvider('byo');
     const providerName = providerLabel(provider);
+    const still = window.solContinuity.visit();
     let probedModel = '';
     const stillViewingModel = () => selectedByoProvider() === provider && state.byoMode === 'model';
     state.byoModelStatus[provider] = {
@@ -6577,7 +6613,7 @@ window.SolViews.register('thinking', (() => {
         delete state.byoModelStatus[provider];
         if (stillViewingModel()) renderByo();
         if (matchesActiveByoModel(provider, model)) {
-          refreshActiveBrainFromByo(provider, model);
+          refreshActiveBrainFromByo(provider, model, still);
         }
         return;
       }
@@ -6589,12 +6625,13 @@ window.SolViews.register('thinking', (() => {
           message: window.JournalI18n.render('journal.window.thinking.keys.model.checking', [['model_name', model]]),
         };
         if (stillViewingModel()) renderByo();
+        if (!still()) throw new Error(window.SolWrites.unsettledText('not_sent'));
         const probe = await api('api/validate-model', {
           method: 'POST',
           body: JSON.stringify({provider, model}),
         });
         if (probe?.valid !== true) {
-          applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel()});
+          applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel(), still});
           return;
         }
         delete state.byoModelStatus[provider];
@@ -6606,7 +6643,7 @@ window.SolViews.register('thinking', (() => {
         };
         if (stillViewingModel()) renderByo();
         if (matchesActiveByoModel(provider, model) && state.providers?.brain?.state !== 'ready') {
-          refreshActiveBrainFromByo(provider, model);
+          refreshActiveBrainFromByo(provider, model, still);
         }
         return;
       }
@@ -6625,22 +6662,39 @@ window.SolViews.register('thinking', (() => {
     const targets = state.byoModelResolutionTargets.slice();
     // With confidential processing on, the model is only kept for afterwards.
     const kept = targets.includes('confidential_prior');
-    await saveModelOf(provider, model, targets, api, (body) => chooseProvider(body, (now) => now.byo_models?.[provider] === model
+    const choice = JSON.stringify([provider, model]);
+    const goes = chosen('chosen-provider', choice, `key:${provider}`);
+    const still = window.solContinuity.visit();
+    await saveModelOf(provider, model, targets, still, api, (body) => (!goes() ? overtaken(provider) : chooseProvider(body, (now) => now.byo_models?.[provider] === model
       && (kept
         ? !(now.configuration_guidance?.[googleModelResolutionTargetsField] || []).includes('confidential_prior')
         : now.active?.provider === provider && now.active?.model === model), {
+      choice,
+      still,
       line: 'byoModelStatus',
       show: (text) => {
         if (text) state.byoModelStatus[provider] = {model, kind: 'error', message: text};
         else delete state.byoModelStatus[provider];
         renderByo();
       },
+      // Kept for each provider, whichever one shows.
+      left: () => state.byoModelStatus[provider]?.message === window.SolWrites.unsettledText('unconfirmed'),
+      done: () => {
+        delete state.byoModelStatus[provider];
+        renderByo();
+        tellModelSaved(model);
+      },
       // The model was tried before it went.
-      finish: (end) => saveModelOf(provider, model, targets, async () => ({valid: true}), () => end),
-    }));
+      finish: (end) => saveModelOf(provider, model, targets, still, async () => ({valid: true}), () => end),
+    })));
   }
 
-  async function saveModelOf(provider, model, googleModelResolutionTargets, probeFn, saveFn) {
+  // For an owner who isn't taken to the lanes, which show it.
+  function tellModelSaved(model) {
+    tellElsewhere(model, copy.byo_setup?.tuning?.saved || '', 'circle-check');
+  }
+
+  async function saveModelOf(provider, model, googleModelResolutionTargets, still, probeFn, saveFn) {
     const stillViewingModel = () => selectedByoProvider() === provider && state.byoMode === 'model';
     const stillHere = pageOfPress();
     let result;
@@ -6662,7 +6716,7 @@ window.SolViews.register('thinking', (() => {
           state.byoModelStatus[provider] = {model, kind: 'checking', message};
           if (stillViewingModel()) renderByo();
         },
-        onProbeFailed: (probe) => applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel()}),
+        onProbeFailed: (probe) => applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel(), still}),
         onRestored: (message) => {
           state.byoModelStatus[provider] = {model, kind: 'ok', message};
           if (stillViewingModel()) renderByo();
@@ -6684,10 +6738,15 @@ window.SolViews.register('thinking', (() => {
     if (result.status === 'saved') {
       clearByoModelResolutionTargets();
       if (stillHere() && stillViewingModel() && ['', model].includes(state.byoSelectedModel)) showView('main');
+      else tellModelSaved(model);
       renderAll();
       followBrainCheck();
     } else if (result.status === 'restored') {
       clearByoModelResolutionTargets();
+    } else if (result.status === 'dropped' && !ctx.disposed && state.byoModelStatus[provider]?.model === model) {
+      // Something else was chosen, and nothing is being tried here any more.
+      delete state.byoModelStatus[provider];
+      renderByo();
     }
   }
 
@@ -6715,6 +6774,13 @@ window.SolViews.register('thinking', (() => {
     const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
       && (!withCredential || kept.credential_configured === true);
     const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
+    const intent = JSON.stringify({...payload, credential: withCredential && mark});
+    const goes = chosen('chosen-provider', intent);
+    const still = window.solContinuity.visit();
+    // Whether it is still there, as far as this page knows: once it has been
+    // cleared, the line is about that.
+    const kept = chosen('own-endpoint', intent);
+    const there = () => kept() && state.providers.local_override?.enabled !== false;
     const inUse = () => activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local';
     const stillHere = () => selectedByoProvider() === 'local' && state.byoMode === 'endpoint'
       && ['', url].includes(keptEndpointUrl($('localEndpointUrl')?.value || ''))
@@ -6732,14 +6798,20 @@ window.SolViews.register('thinking', (() => {
         unlogged = err.message;
         result = {local_endpoint: state.providers.local_override};
       }
+      if (!kept()) return;
       state.providers.local_override = result.local_endpoint || {};
       if ($('localEndpointCredential') && markOf($('localEndpointCredential').value) === mark) $('localEndpointCredential').value = '';
       if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
         setSelectedByoProvider('local');
         state.byoMode = 'endpoint';
       }
+      if (!goes()) {
+        tellElsewhere(endpointSaved, window.SolWrites.unsettledText('not_sent'));
+        await refreshProviders().catch(() => {});
+        return;
+      }
       // The endpoint is saved, whatever became of thinking with it.
-      const both = (err) => new Error([unlogged || endpointSaved, err.message].join('\n'));
+      const both = (err) => new Error([there() && (unlogged || endpointSaved), err.message].filter(Boolean).join('\n'));
       let used;
       try {
         // Only a press sends something.
@@ -6747,10 +6819,11 @@ window.SolViews.register('thinking', (() => {
           throw new Error(window.SolWrites.unsettledText('not_sent'));
         }
         used = late || await switchLane('byo', 'local', {
+          still,
           line: 'localEndpointStatus',
           finish: async (using) => {
             try {
-              if (await using) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
+              if (await using && there()) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
             } catch (err) {
               setMessage('localEndpointStatus', both(err).message, 'error');
             }
@@ -6759,11 +6832,12 @@ window.SolViews.register('thinking', (() => {
       } catch (err) {
         throw both(err);
       }
-      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere);
+      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere, there, still);
     };
     await useIt(change('api/local/endpoint', {
       body: JSON.stringify(payload),
-      intent: JSON.stringify({...payload, credential: withCredential && mark}),
+      intent,
+      choice: intent,
       subject: 'own-endpoint',
       kind: 'endpoint',
       repeatable: true,
@@ -6783,9 +6857,11 @@ window.SolViews.register('thinking', (() => {
     }));
   }
 
-  // The endpoint is saved and in use: what its model can do.
-  async function checkLocalEndpoint(model, unlogged, stillHere) {
+  // The endpoint is saved and in use: what its model can do. Its model isn't
+  // asked once the PIN was needed after the press.
+  async function checkLocalEndpoint(model, unlogged, stillHere, there, still) {
     await Promise.all([refreshProviders(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+    if (!there()) return;
 
     // The save is busy as the press; the two clears can't be used while its
     // check is out, and stay where they are (`disabled` would drop focus).
@@ -6795,13 +6871,12 @@ window.SolViews.register('thinking', (() => {
     setMessage('localEndpointStatus', checkingMessage);
 
     try {
-      let checkResult;
+      let checkResult = {image_check: {status: 'unchecked', reason: 'unavailable'}};
       try {
-        checkResult = await api('api/local/endpoint/check', {method: 'POST'});
-      } catch {
-        checkResult = {image_check: {status: 'unchecked', reason: 'unavailable'}};
-      }
+        if (still()) checkResult = await api('api/local/endpoint/check', {method: 'POST'});
+      } catch { /* It couldn't be asked. */ }
 
+      if (!there()) return;
       if (viewFromHash() !== 'byo-setup') {
         if ($('localEndpointStatus')?.textContent === checkingMessage) {
           setMessage('localEndpointStatus', '');
@@ -7270,7 +7345,7 @@ window.SolViews.register('thinking', (() => {
   // computer and hands it back, so a journal reached over the relay still signs in with one
   // click. Resolves true once the app holds the sign-in (or the launch was dropped), false when
   // the app can't catch a ChatGPT return, and rejects when the journal refuses to begin.
-  function startBrokeredChatGptSignIn(launch) {
+  function startBrokeredChatGptSignIn(launch, still) {
     const broker = chatGptBroker();
     if (!broker) return Promise.resolve(false);
     return new Promise((resolve, reject) => {
@@ -7291,7 +7366,7 @@ window.SolViews.register('thinking', (() => {
           }
           let response;
           try {
-            response = await beginChatGptAttempt({ redirect_uri: redirectUri });
+            response = await beginChatGptAttempt({ redirect_uri: redirectUri }, still);
           } catch (err) {
             if (err?.reasonCode === 'redirect_invalid') return { available: false };
             throw err;
@@ -7321,7 +7396,7 @@ window.SolViews.register('thinking', (() => {
         },
         finish: async ({ attemptId, callbackUrl }) => {
           if (!attemptId || state.chatgpt.attempt?.id !== attemptId) return null;
-          return submitChatGptCallback(callbackUrl);
+          return submitChatGptCallback(callbackUrl, null, still);
         },
       }).then(
         (result) => settle(resolve, !(result && result.ok === false && result.strategy === null)),
@@ -7335,7 +7410,7 @@ window.SolViews.register('thinking', (() => {
   // start, and it leaves no question for the next press. For the same reason a
   // new start doesn't wait for one the owner has cancelled.
   let chatGptStarts = 0;
-  async function beginChatGptAttempt(body) {
+  async function beginChatGptAttempt(body, still) {
     chatGptStarts += 1;
     const subject = `chatgpt-sign-in:${chatGptStarts}`;
     // The window waiting for that address stays open when the owner leaves.
@@ -7344,6 +7419,7 @@ window.SolViews.register('thinking', (() => {
       return await change('api/chatgpt/sign-in', {
         body: JSON.stringify(body),
         within,
+        still,
         subject,
         kind: 'sign-in',
         repeatable: true,
@@ -7386,6 +7462,7 @@ window.SolViews.register('thinking', (() => {
     clearChatGptNotice(true);
     state.chatgpt.pendingNotice = null;
 
+    const still = window.solContinuity.visit();
     const launch = {
       popup: null,
       cancelled: false,
@@ -7452,13 +7529,13 @@ window.SolViews.register('thinking', (() => {
         }
       }
 
-      if (await startBrokeredChatGptSignIn(launch)) {
+      if (await startBrokeredChatGptSignIn(launch, still)) {
         closeChatGptPopup(launch);
         return;
       }
       if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
 
-      const response = await beginChatGptAttempt({});
+      const response = await beginChatGptAttempt({}, still);
       if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
 
       const rawUrl = response?.authorize_url;
@@ -7565,20 +7642,20 @@ window.SolViews.register('thinking', (() => {
 
   async function finishChatGptSignIn() {
     const input = $('chatgptRedirectUrl');
-    const redirectUrl = String(input?.value || '');
+    const redirectUrl = String(input?.value || state.chatgpt.attempt?.callbackUrl || '');
     if (!redirectUrl) return;
     await submitChatGptCallback(redirectUrl, input);
   }
 
   // Hand the journal the address the browser came back to, pasted by the owner or caught by
   // the solstone app.
-  async function submitChatGptCallback(redirectUrl, input = null) {
+  async function submitChatGptCallback(redirectUrl, input = null, still = window.solContinuity.visit()) {
     const attemptId = state.chatgpt.attempt?.id;
     const url = attemptId
       ? `api/chatgpt/sign-in/${encodeURIComponent(attemptId)}/finish`
       : 'api/chatgpt/sign-in/finish';
     const attempt = state.chatgpt.attempt;
-    if (attempt) attempt.unsettled = '';
+    if (attempt) Object.assign(attempt, {unsettled: '', callbackUrl: ''});
     // The poll, a cancel or a new sign-in can end this one before its answer.
     const stillThis = () => state.chatgpt.attempt?.id === attemptId;
     const finish = async (end) => {
@@ -7634,10 +7711,14 @@ window.SolViews.register('thinking', (() => {
         if (!attempt || !stillThis()) return;
         // Nobody has turned the address down. It stays, and the poll goes on.
         attempt.unsettled = err.message;
+        // One the app caught waits for the owner's press. It works like a
+        // password, so it is only held here, and goes with this sign-in.
+        if (err.unsettled === 'not_sent' && input?.value !== redirectUrl) attempt.callbackUrl = redirectUrl;
         renderAll();
       }
     };
     await finish(change(url, {
+      still,
       body: JSON.stringify({ redirect_url: redirectUrl }),
       intent: markOf(redirectUrl),
       subject: `chatgpt-finish:${attemptId || ''}`,

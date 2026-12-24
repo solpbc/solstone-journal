@@ -50,9 +50,9 @@ journal.window.calendar.note.notes = Catatan: { $notes }
 
 journal.window.calendar.note.recorded = Tercatat: { $date }, { $time } ({ $offset })
 
-journal.window.calendar.note.removed = Acara kalender dikeluarkan
+journal.window.calendar.note.removed = Acara dihapus dari kalender
 
-journal.window.calendar.note.removed.titled = Acara kalender dikeluarkan: { $title }
+journal.window.calendar.note.removed.titled = Acara dihapus dari kalender: { $title }
 
 journal.window.calendar.note.repeats = Berulang: { $repeats }
 
@@ -76,7 +76,7 @@ journal.window.calendar.note.where = Lokasi: { $location }
 
 journal.window.export.action.prepare.full = siapkan salinan lengkap
 
-journal.window.export.action.prepare.light = siapkan salinan tanpa media yang diproses
+journal.window.export.action.prepare.light = siapkan salinan tanpa media yang sudah diproses
 
 journal.window.export.breakdown.always.excluded = log pemrosesan, indeks pencarian yang dapat dibangun ulang, cache, file lock, dan file sementara tidak disertakan.
 
@@ -88,23 +88,23 @@ journal.window.export.breakdown.col.status = dalam salinan ini
 
 journal.window.export.breakdown.counting = menghitung…
 
-journal.window.export.breakdown.external.note = sumber tempat Anda memilih tidak menyimpan file asli berisi apa yang diekstrak jurnal Anda beserta referensinya.
+journal.window.export.breakdown.external.note = sumber yang file aslinya Anda pilih untuk tidak disimpan berisi apa yang diekstrak jurnal Anda beserta referensinya.
 
-journal.window.export.breakdown.intro = rincian ini memakai pemeriksaan pemrosesan yang sama dengan pengosongan ruang media. tidak ada item yang masih diproses, gagal, atau tanpa hasil pemrosesan terkonfirmasi (transkrip, deskripsi, atau rekaman kosong terkonfirmasi) yang tidak disertakan.
+journal.window.export.breakdown.intro = rincian ini memakai pemeriksaan pemrosesan yang sama dengan pengosongan ruang media. item yang masih diproses, gagal, atau tanpa hasil pemrosesan terkonfirmasi (transkrip, deskripsi, atau rekaman kosong terkonfirmasi) tidak ada yang dikecualikan.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
 journal.window.export.breakdown.offloaded.note = tidak disimpan di jurnal ini; catatan pemindahan dan pengaturan cadangan tetap ada di dalam ZIP
 
-journal.window.export.breakdown.offloaded.title = sudah hanya di cadangan
+journal.window.export.breakdown.offloaded.title = sudah hanya ada di cadangan
 
 journal.window.export.breakdown.processed.note = { $files } · transkrip dan deskripsi selalu disimpan
 
-journal.window.export.breakdown.processed.title = audio dan video yang diproses (termasuk audio impor)
+journal.window.export.breakdown.processed.title = audio dan video yang sudah diproses (termasuk audio impor)
 
 journal.window.export.breakdown.rest.note = { $files } · tidak pernah dikecualikan
 
-journal.window.export.breakdown.rest.title = lainnya: transkrip, ringkasan, foto, file asli impor yang disimpan, pengaturan, dan kredensial
+journal.window.export.breakdown.rest.title = semua yang lain: transkrip, ringkasan, foto, file asli impor yang disimpan, pengaturan, dan kredensial
 
 journal.window.export.breakdown.status.backup = hanya di cadangan
 
@@ -132,7 +132,7 @@ journal.window.export.browser.started.title = unduhan dimulai
 
 journal.window.export.busy.other = perangkat lain sedang menyiapkan atau mengunduh salinan jurnal Anda. coba lagi setelah proses itu selesai.
 
-journal.window.export.cancelled.body = salinan sebagian dikeluarkan dan ruang di { $drive } dikosongkan.
+journal.window.export.cancelled.body = salinan yang tidak lengkap dihapus dan ruang di { $drive } dikosongkan.
 
 journal.window.export.cancelled.title = penyiapan dibatalkan
 
@@ -146,13 +146,13 @@ journal.window.export.days.formatted = { $quantity ->
    *[other] { $count } hari
 }
 
-journal.window.export.disambig.backup = cadangan: salinan terenkripsi berkelanjutan sesuai jadwal. atur atau pulihkan di halaman cadangan.
+journal.window.export.disambig.backup = cadangan: salinan terenkripsi berkelanjutan sesuai jadwal. siapkan atau pulihkan di halaman cadangan.
 
-journal.window.export.disambig.export = ekspor: ZIP portabel sekali buat dari jurnal ini, termasuk pengaturan dan kredensial Anda.
+journal.window.export.disambig.export = ekspor: ZIP portabel jurnal ini yang dibuat satu kali, termasuk pengaturan dan kredensial Anda.
 
-journal.window.export.disambig.merge = gabungkan: satukan hari, entitas, faset, dan impor dari jurnal lain ke jurnal ini tanpa mengubah pengaturan dan koneksi jurnal ini. mulai dari tampilan impor.
+journal.window.export.disambig.merge = penggabungan: satukan hari, entitas, faset, dan impor dari jurnal lain ke jurnal ini tanpa mengubah pengaturan dan koneksi jurnal ini. mulai dari tampilan impor.
 
-journal.window.export.disambig.summary = ekspor, cadangan, atau gabungkan?
+journal.window.export.disambig.summary = ekspor, cadangan, atau penggabungan?
 
 journal.window.export.drive.journal = drive jurnal Anda
 
@@ -170,9 +170,9 @@ journal.window.export.err.checksum.title = file yang disimpan tidak cocok dengan
 
 journal.window.export.err.copy.unconfirmed.action = periksa salinan saat ini
 
-journal.window.export.err.copy.unconfirmed.body = tidak dapat memastikan ini masih salinan yang sama yang disiapkan, sehingga penyimpanan yang belum selesai dibersihkan dan file yang sudah ada di lokasi itu dibiarkan utuh. periksa salinan saat ini sebelum menyimpan lagi.
+journal.window.export.err.copy.unconfirmed.body = tidak dapat memastikan salinan yang disiapkan ini masih sama, sehingga proses penyimpanan yang belum selesai dibersihkan dan file yang sudah ada di lokasi itu dibiarkan utuh. periksa salinan saat ini sebelum menyimpan lagi.
 
-journal.window.export.err.copy.unconfirmed.title = tidak dapat memastikan salinan yang disiapkan ini
+journal.window.export.err.copy.unconfirmed.title = tidak dapat mengonfirmasi salinan yang disiapkan ini
 
 journal.window.export.err.dest.write.body = drive terputus atau menolak penulisan. progres Anda tidak dapat disimpan di sana. hubungkan kembali drive atau pilih lokasi lain.
 
@@ -188,17 +188,17 @@ journal.window.export.err.expired.body = salinan ini tidak dipakai selama 24 jam
 
 journal.window.export.err.expired.title = salinan yang disiapkan kedaluwarsa
 
-journal.window.export.err.generic.body = sesuatu mengganggu penyiapan, sehingga tidak ada ZIP sebagian yang disimpan. coba siapkan lagi.
+journal.window.export.err.generic.body = sesuatu mengganggu penyiapan, sehingga tidak ada ZIP tidak lengkap yang disimpan. coba siapkan lagi.
 
 journal.window.export.err.generic.title = tidak dapat menyiapkan salinan ini
 
-journal.window.export.err.no.space.action = pilih tanpa media yang diproses
+journal.window.export.err.no.space.action = pilih tanpa media yang sudah diproses
 
-journal.window.export.err.no.space.macos = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang diproses, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.err.no.space.macos = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang sudah diproses, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
 
 journal.window.export.err.no.space.macos.light = salinan yang tidak lengkap dihapus dan ruang dikosongkan. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
 
-journal.window.export.err.no.space.other = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang diproses, atau ekspor langsung ke drive eksternal dari terminal di komputer jurnal Anda.
+journal.window.export.err.no.space.other = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang sudah diproses, atau ekspor langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
 journal.window.export.err.no.space.other.light = salinan yang tidak lengkap dihapus dan ruang dikosongkan. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
@@ -210,7 +210,7 @@ journal.window.export.err.revoked.title = perangkat ini tidak dapat terhubung ke
 
 journal.window.export.err.source.changed.action = siapkan lagi
 
-journal.window.export.err.source.changed.body = sesuatu di jurnal Anda berubah sebelum pengemasan selesai, sehingga tidak ada ZIP sebagian yang disimpan. coba siapkan lagi.
+journal.window.export.err.source.changed.body = sesuatu di jurnal Anda berubah sebelum pengemasan selesai, sehingga tidak ada ZIP tidak lengkap yang disimpan. coba siapkan lagi.
 
 journal.window.export.err.source.changed.title = jurnal Anda berubah saat pengemasan
 
@@ -232,7 +232,7 @@ journal.window.export.mode.full.summary = semua yang saat ini ada di jurnal ini:
 
 journal.window.export.mode.group.label = mode salinan
 
-journal.window.export.mode.light.label = tanpa media yang diproses
+journal.window.export.mode.light.label = tanpa media yang sudah diproses
 
 journal.window.export.mode.light.restore = Anda tidak dapat memutar atau memproses ulang audio dan video yang tidak disertakan kecuali Anda juga menyimpannya di cadangan.
 
@@ -240,7 +240,7 @@ journal.window.export.mode.light.summary = menyimpan setiap transkrip, ringkasan
 
 journal.window.export.mode.needs.space = perlu ruang lebih
 
-journal.window.export.mode.savings = mengecualikan { $size } audio dan video yang diproses
+journal.window.export.mode.savings = mengecualikan { $size } audio dan video yang sudah diproses
 
 journal.window.export.move.step1 = simpan atau unduh salinan ini dan pastikan sudah selesai (aplikasi solstone yang diperbarui memverifikasinya saat Anda memakai simpan salinan; jika tidak, periksa checksum SHA-256).
 
@@ -280,7 +280,7 @@ journal.window.export.preparing.cancelling = membatalkan dan mengosongkan ruang�
 
 journal.window.export.preparing.full = menyiapkan salinan lengkap Anda
 
-journal.window.export.preparing.light = menyiapkan salinan Anda tanpa media yang diproses
+journal.window.export.preparing.light = menyiapkan salinan Anda tanpa media yang sudah diproses
 
 journal.window.export.preparing.progress = { $done } dari { $total } dikemas · { $files_done } dari { $files_total }
 
@@ -298,7 +298,7 @@ journal.window.export.ready.checksum.copy = salin checksum
 
 journal.window.export.ready.contents.full = disertakan: { $days }, { $files }, audio dan video asli di jurnal ini, foto, impor yang disimpan, pengaturan, dan kredensial.
 
-journal.window.export.ready.contents.light = disertakan: { $days }, { $files }, transkrip, ringkasan, foto, impor yang disimpan, media belum diproses, pengaturan, dan kredensial. tidak disertakan: { $omitted_size } audio dan video yang diproses ({ $omitted_files }).
+journal.window.export.ready.contents.light = disertakan: { $days }, { $files }, transkrip, ringkasan, foto, impor yang disimpan, media belum diproses, pengaturan, dan kredensial. tidak disertakan: { $omitted_size } audio dan video yang sudah diproses ({ $omitted_files }).
 
 journal.window.export.ready.contents.summary = periksa isi salinan ini
 
@@ -318,7 +318,7 @@ journal.window.export.ready.discarded.title = salinan yang disiapkan dibuang
 
 journal.window.export.ready.download = unduh salinan
 
-journal.window.export.ready.meta = { $mode } · { $size } · disiapkan { $when }
+journal.window.export.ready.meta = { $mode } · { $size } · disiapkan pukul { $when }
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · disiapkan { $day } pukul { $time }
 
@@ -334,31 +334,31 @@ journal.window.export.space.both.title = ruang kosong di { $drive } tidak cukup
 
 journal.window.export.space.choose.another = pilih lokasi lain
 
-journal.window.export.space.cli.macos = di menu jurnal pada aplikasi jurnal di Mac tempat jurnal Anda berjalan, pilih buka terminal admin, dan jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
+journal.window.export.space.cli.macos = di menu journal pada aplikasi jurnal di Mac tempat jurnal Anda berjalan, pilih buka terminal admin, dan jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
 
 journal.window.export.space.cli.other = dari terminal di komputer tempat jurnal Anda berjalan, jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
 
 journal.window.export.space.cli.summary = ekspor langsung ke drive eksternal
 
-journal.window.export.space.device.desktop.body = salinan ini { $needed }, dan drive itu memiliki { $free } ruang kosong. pilih drive lain, atau siapkan salinan tanpa media yang diproses ({ $light }).
+journal.window.export.space.device.desktop.body = salinan ini berukuran { $needed }, dan drive itu memiliki { $free } ruang kosong. pilih drive lain, atau siapkan salinan tanpa media yang sudah diproses ({ $light }).
 
-journal.window.export.space.device.desktop.body.light = salinan ini { $needed }, dan drive itu memiliki { $free } ruang kosong. pilih drive lain dengan ruang kosong lebih besar.
+journal.window.export.space.device.desktop.body.light = salinan ini berukuran { $needed }, dan drive itu memiliki { $free } ruang kosong. pilih drive lain dengan ruang kosong lebih besar.
 
 journal.window.export.space.device.desktop.title = ruang kosong di drive yang dipilih tidak cukup
 
-journal.window.export.space.device.mobile.body = salinan ini { $needed }, dan perangkat ini memiliki { $free } ruang kosong. pilih salinan tanpa media yang diproses ({ $light }), simpan ke drive eksternal, atau unduh dari komputer.
+journal.window.export.space.device.mobile.body = salinan ini berukuran { $needed }, dan perangkat ini memiliki { $free } ruang kosong. pilih salinan tanpa media yang sudah diproses ({ $light }), simpan ke drive eksternal, atau unduh dari komputer.
 
-journal.window.export.space.device.mobile.body.light = salinan ini { $needed }, dan perangkat ini memiliki { $free } ruang kosong. kosongkan ruang, simpan ke drive eksternal, atau unduh dari komputer.
+journal.window.export.space.device.mobile.body.light = salinan ini berukuran { $needed }, dan perangkat ini memiliki { $free } ruang kosong. kosongkan ruang, simpan ke drive eksternal, atau unduh dari komputer.
 
 journal.window.export.space.device.mobile.title = ruang kosong di perangkat ini tidak cukup
 
 journal.window.export.space.ok = { $drive }: { $free } ruang kosong · perlu sekitar { $needed } untuk menyiapkan salinan ini
 
-journal.window.export.space.switch.light = beralih ke tanpa media yang diproses
+journal.window.export.space.switch.light = beralih ke mode tanpa media yang sudah diproses
 
-journal.window.export.space.tight.macos = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.space.tight.macos = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang sudah diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
 
-journal.window.export.space.tight.other = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal di komputer jurnal Anda.
+journal.window.export.space.tight.other = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang sudah diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
 journal.window.export.space.tight.title = ruang kosong di { $drive } tidak cukup untuk salinan lengkap
 
@@ -366,7 +366,7 @@ journal.window.export.subtitle = siapkan ZIP portabel jurnal Anda untuk disimpan
 
 journal.window.export.title = ekspor
 
-journal.window.export.transfer.awake = menjaga komputer ini tetap terjaga selama menyimpan.
+journal.window.export.transfer.awake = mencegah komputer ini tidur selama menyimpan.
 
 journal.window.export.transfer.cancel = batalkan penyimpanan
 
@@ -392,7 +392,7 @@ journal.window.export.transfer.mobile.keep.open = biarkan aplikasi solstone teta
 
 journal.window.export.transfer.pause = jeda
 
-journal.window.export.transfer.paused.body = { $done } dari { $total } sudah disimpan sejauh ini. progres Anda disimpan di perangkat ini dan akan dilanjutkan dari tempat terakhir.
+journal.window.export.transfer.paused.body = { $done } dari { $total } sudah disimpan sejauh ini. progres Anda disimpan di perangkat ini dan akan dilanjutkan dari titik terakhir.
 
 journal.window.export.transfer.paused.disconnected = koneksi ke jurnal Anda terputus. akan dilanjutkan begitu terhubung kembali.
 
@@ -410,7 +410,7 @@ journal.window.export.transfer.resume = lanjutkan transfer
 
 journal.window.export.transfer.reveal.explorer = tampilkan di File Explorer
 
-journal.window.export.transfer.reveal.files = tampilkan di File
+journal.window.export.transfer.reveal.files = tampilkan di Berkas
 
 journal.window.export.transfer.reveal.finder = tampilkan di Finder
 
@@ -476,7 +476,7 @@ journal.window.health.action.missing.import.id = Tidak ada { $slot1 }
 
 journal.window.health.action.missing.unit = Tidak ada { $slot1 }
 
-journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = belum ada model yang dipilih. pilih satu di pemikiran, lalu coba lagi.
+journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = belum ada model yang dipilih. pilih satu di halaman pemikiran, lalu coba lagi.
 
 journal.window.health.action.one.of.those.values.couldn.t.be.used = salah satu nilai itu tidak dapat dipakai.
 
@@ -502,11 +502,11 @@ journal.window.health.action.the.retry.could.not.be.checked = percobaan ulang ti
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = penangguhan demi keamanan masih berlaku. memeriksa status jurnal lagi.
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = sumber masih tidak dapat dibaca sebagai media yang dapat dipakai. ganti sebelum mencoba lagi
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = sumber masih tidak dapat dibaca sebagai media yang dapat dipakai. ganti sumber itu sebelum mencoba lagi
 
-journal.window.health.action.this.work.is.still.held.after.checking.its.source = pekerjaan ini masih ditahan setelah memeriksa sumbernya
+journal.window.health.action.this.work.is.still.held.after.checking.its.source = pekerjaan ini masih ditahan setelah sumbernya diperiksa
 
-journal.window.health.action.unknown.reprocess.flavor = Jenis pemrosesan ulang tidak diketahui
+journal.window.health.action.unknown.reprocess.flavor = Jenis pemrosesan ulang tidak dikenal
 
 journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = Anda hanya dapat memproses ulang hari yang sudah lewat. hari ini dan hari mendatang belum siap.
 
@@ -522,13 +522,13 @@ journal.window.health.backlog.action.process.now = prioritaskan hari
 
 journal.window.health.backlog.action.redo.scratch = buat ulang tulisan
 
-journal.window.health.backlog.bucket.description = beberapa hari mencoba lagi secara otomatis; yang lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
+journal.window.health.backlog.bucket.description = sebagian hari dicoba lagi secara otomatis; sebagian lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
 
 journal.window.health.backlog.bucket.heading = hari yang perlu bantuan
 
 journal.window.health.backlog.catching.up.day = { $day } masih mengejar ketertinggalan →
 
-journal.window.health.backlog.confirm.redo.scratch = buat ulang seluruh hari ini dari awal? ini mengulang bagian yang sudah selesai, jadi akan memakan waktu lebih lama.
+journal.window.health.backlog.confirm.redo.scratch = ulangi semua untuk tanggal ini dari awal? ini mengulang bagian yang sudah selesai, jadi akan memakan waktu lebih lama.
 
 journal.window.health.backlog.day.badge = macet
 
@@ -540,7 +540,7 @@ journal.window.health.backlog.media.segments = { $quantity ->
 
 journal.window.health.backlog.queued.feedback = permintaan disimpan; pekerjaan hari ini didahulukan
 
-journal.window.health.backlog.scope = hari terbaru
+journal.window.health.backlog.scope = hari-hari terakhir
 
 journal.window.health.backlog.search.edges.failed = pembaruan keterkaitan untuk pencarian tidak dapat selesai setelah dicoba berulang kali.
 
@@ -564,7 +564,7 @@ journal.window.health.brain.thinking.status.unavailable = status pemikiran tidak
 
 journal.window.health.brain.unknown = tidak diketahui
 
-journal.window.health.button.label.allow.older.work = izinkan pekerjaan yang lebih lama
+journal.window.health.button.label.allow.older.work = izinkan pekerjaan lama
 
 journal.window.health.button.label.back.to.dashboard = ← kembali ke dasbor
 
@@ -602,9 +602,9 @@ journal.window.health.capture.terminal.snapshots = { $quantity ->
     }
 }
 
-journal.window.health.device.activity.last.added = terakhir ditambahkan { $age }
+journal.window.health.device.activity.last.added = tambahan terakhir { $age }
 
-journal.window.health.device.activity.last.reported = terakhir dilaporkan { $age }
+journal.window.health.device.activity.last.reported = laporan terakhir { $age }
 
 journal.window.health.device.activity.paired = dipasangkan { $age }
 
@@ -612,9 +612,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
    *[other] tidak ada aktivitas: { $seconds } dtk
 }
 
-journal.window.health.device.capture.offline.adding = { $device } sedang menambahkan ke jurnal Anda. detail langsung tidak dilaporkan saat ini.
+journal.window.health.device.capture.offline.adding = { $device } sedang menambahkan data ke jurnal Anda. detail langsung tidak dilaporkan saat ini.
 
-journal.window.health.device.capture.offline.last.added = { $device } menambahkan ke jurnal Anda { $age }. detail langsung tidak dilaporkan saat ini.
+journal.window.health.device.capture.offline.last.added = { $device } menambahkan data ke jurnal Anda { $age }. detail langsung tidak dilaporkan saat ini.
 
 journal.window.health.device.delivery.last.known = terakhir diketahui: { $status }
 
@@ -664,13 +664,13 @@ journal.window.health.device.upload.count.source.since = { $quantity ->
 
 journal.window.health.device.upload.reason.code = kode alasan: { $code }
 
-journal.window.health.device.upload.unknown = sebuah unggahan ditolak
+journal.window.health.device.upload.unknown = ada unggahan yang ditolak
 
-journal.window.health.device.upload.unknown.since = sebuah unggahan ditolak sejak { $day }
+journal.window.health.device.upload.unknown.since = ada unggahan yang ditolak sejak { $day }
 
-journal.window.health.device.upload.unknown.source = { $source }: sebuah unggahan ditolak
+journal.window.health.device.upload.unknown.source = { $source }: ada unggahan yang ditolak
 
-journal.window.health.device.upload.unknown.source.since = { $source }: sebuah unggahan ditolak sejak { $day }
+journal.window.health.device.upload.unknown.source.since = { $source }: ada unggahan yang ditolak sejak { $day }
 
 journal.window.health.devices.recently.quiet = baru-baru ini sepi
 
@@ -708,12 +708,12 @@ journal.window.health.glance.device.failing = jurnal Anda tidak dapat menerima u
 
 journal.window.health.glance.device.security = aplikasi solstone di { $device } perlu pembaruan keamanan.
 
-journal.window.health.glance.device.silent = { $device } belum menambahkan ke jurnal Anda selama { $age }.
+journal.window.health.glance.device.silent = { $device } belum menambahkan apa pun ke jurnal Anda selama { $age }.
 
-journal.window.health.glance.device.silent.no.age = { $device } belum menambahkan ke jurnal Anda baru-baru ini.
+journal.window.health.glance.device.silent.no.age = { $device } belum menambahkan apa pun ke jurnal Anda baru-baru ini.
 
 journal.window.health.glance.devices.count.many = { $quantity ->
-   *[other] { $count } perangkat sedang menambahkan ke jurnal Anda.
+   *[other] { $count } perangkat sedang menambahkan data ke jurnal Anda.
 }
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = belum ada perangkat yang dipasangkan.
@@ -737,7 +737,7 @@ journal.window.health.glance.devices.security = { $quantity ->
 journal.window.health.glance.devices.see.see.your.devices.in.network = lihat perangkat Anda di jaringan →
 
 journal.window.health.glance.devices.silent = { $quantity ->
-   *[other] { $count } perangkat belum menambahkan ke jurnal Anda baru-baru ini: { $devices }.
+   *[other] { $count } perangkat belum menambahkan apa pun ke jurnal Anda baru-baru ini: { $devices }.
 }
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = memeriksa kondisi jurnal Anda…
@@ -747,8 +747,6 @@ journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = salah sa
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = pengiriman dari sebagian perangkat Anda tidak diketahui saat ini.
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = status pengiriman perangkat Anda tidak tersedia saat ini.
-
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = layanan langsung dan pemrosesan jurnal berjalan.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = layanan jurnal tidak dapat dijangkau. pastikan jurnal Anda sedang berjalan.
 
@@ -792,7 +790,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = belum ada perangka
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = status tidak dapat dimuat
 
-journal.window.health.history.caught.up.since = riwayat sudah terkini sejak { $day }
+journal.window.health.history.caught.up.since = riwayat sudah terkini, mundur hingga { $day }
 
 journal.window.health.history.cost.consent = menyelesaikan { $recordings } segmen lama, { $day_outputs } output harian, dan { $activities } aktivitas menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
 
@@ -836,7 +834,7 @@ journal.window.health.integrity.badge.unavailable = tidak tersedia
 
 journal.window.health.integrity.check.failed = tidak dapat menjalankan pemeriksaan integritas saat ini. coba lagi.
 
-journal.window.health.integrity.coverage.body = memeriksa pengaturan, catatan entitas dan faset yang sudah nonaktif, definisi faset, file transkrip dan log tersimpan baris demi baris, status indeks pencarian, file masuk yang disisihkan, ruang disk, dan apakah file asli yang diharapkan ada dan tidak kosong. jalankan "verifikasi file asli" untuk memeriksa checksum yang tersimpan di disk.
+journal.window.health.integrity.coverage.body = pemeriksaan ini mencakup pengaturan, catatan entitas dan faset yang sudah nonaktif, definisi faset, file transkrip dan log tersimpan baris demi baris, status indeks pencarian, file masuk yang disisihkan, ruang disk, dan apakah file asli yang diharapkan ada dan tidak kosong. jalankan "verifikasi file asli" untuk memeriksa checksum yang tersimpan di disk.
 
 journal.window.health.integrity.coverage.trigger = yang dicakup pemeriksaan ini
 
@@ -872,7 +870,7 @@ journal.window.health.integrity.finding.damaged.core.body.facet = file definisi 
 
 journal.window.health.integrity.finding.damaged.core.body.facets.retired = catatan faset yang digabung dan diganti namanya tidak dapat dibaca dengan benar. pulihkan dari cadangan jika Anda punya.
 
-journal.window.health.integrity.finding.damaged.core.body.other = sebuah catatan jurnal tidak dapat dibaca dengan benar. pulihkan dari cadangan jika Anda punya.
+journal.window.health.integrity.finding.damaged.core.body.other = ada catatan jurnal yang tidak dapat dibaca dengan benar. pulihkan dari cadangan jika Anda punya.
 
 journal.window.health.integrity.finding.damaged.core.title = file catatan jurnal tidak dapat dibaca
 
@@ -910,9 +908,9 @@ journal.window.health.integrity.finding.damaged.transcript.title = { $quantity -
    *[other] { $count } baris rusak dalam file transkrip atau log tersimpan
 }
 
-journal.window.health.integrity.finding.heal.recurrence.body = perbaikan berulang dapat berarti drive tempat jurnal Anda berada mulai bermasalah atau program lain sedang menyinkronkan folder yang sama. periksa drive untuk kesalahan dan pastikan folder jurnal Anda tidak berada di dalam folder sinkronisasi cloud.
+journal.window.health.integrity.finding.heal.recurrence.body = perbaikan berulang dapat berarti drive tempat jurnal Anda berada mulai bermasalah atau program lain sedang menyinkronkan folder yang sama. periksa apakah ada kesalahan pada drive dan pastikan folder jurnal Anda tidak berada di dalam folder sinkronisasi cloud.
 
-journal.window.health.integrity.finding.heal.recurrence.title = jurnal Anda harus memperbaiki dirinya sendiri lebih dari sekali minggu ini
+journal.window.health.integrity.finding.heal.recurrence.title = jurnal Anda sudah harus memperbaiki dirinya sendiri lebih dari sekali minggu ini
 
 journal.window.health.integrity.finding.low.disk.body = { $free } ruang kosong ({ $used }% terpakai). rekaman baru dan pembaruan pencarian dapat macet jika drive penuh.
 
@@ -920,17 +918,17 @@ journal.window.health.integrity.finding.low.disk.body.short = rekaman baru dan p
 
 journal.window.health.integrity.finding.low.disk.title = ruang mulai menipis di tempat jurnal Anda berada
 
-journal.window.health.integrity.finding.missing.original.action = catat tidak ada
+journal.window.health.integrity.finding.missing.original.action = catat sebagai hilang
 
-journal.window.health.integrity.finding.missing.original.body = file asli ini tidak ada di disk dan tidak ada pengeluaran yang tercatat. transkrip atau teks yang tersimpan tetap utuh.
+journal.window.health.integrity.finding.missing.original.body = file asli ini tidak ada di disk dan tidak ada catatan bahwa file ini dikeluarkan. transkrip atau teks yang tersimpan tetap utuh.
 
-journal.window.health.integrity.finding.missing.original.confirm.action = catat tidak ada
+journal.window.health.integrity.finding.missing.original.confirm.action = catat sebagai hilang
 
-journal.window.health.integrity.finding.missing.original.confirm.body = ini membersihkan peringatan untuk entri ini dan mencatat bahwa file asli tidak ada di disk. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya tidak ada tanpa catatan penghapusan.
+journal.window.health.integrity.finding.missing.original.confirm.body = ini membersihkan peringatan untuk entri ini dan mencatat bahwa file asli tidak ada di disk. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya sebagai hilang tanpa catatan penghapusan.
 
-journal.window.health.integrity.finding.missing.original.confirm.title = catat file asli ini tidak ada?
+journal.window.health.integrity.finding.missing.original.confirm.title = catat file asli ini sebagai hilang?
 
-journal.window.health.integrity.finding.missing.original.done = file asli dicatat tidak ada.
+journal.window.health.integrity.finding.missing.original.done = file asli dicatat sebagai hilang.
 
 journal.window.health.integrity.finding.missing.original.title = file asli hilang tanpa catatan penghapusan
 
@@ -954,17 +952,17 @@ journal.window.health.integrity.finding.search.action.rebuild = bangun ulang pen
 
 journal.window.health.integrity.finding.search.action.update = perbarui pencarian sekarang
 
-journal.window.health.integrity.finding.search.body.check.overdue = jalankan pembaruan pencarian agar perubahan dan pengeluaran terbaru tetap terkini.
+journal.window.health.integrity.finding.search.body.check.overdue = jalankan pembaruan pencarian agar perubahan terbaru dan item yang baru dikeluarkan tetap terkini.
 
 journal.window.health.integrity.finding.search.body.edges.failed = pencarian teks lengkap masih berfungsi, tetapi pembaruan keterkaitan gagal berulang kali.
 
 journal.window.health.integrity.finding.search.body.newer.generation = perbarui jurnal Anda agar pencarian dapat terus memperbarui indeks ini.
 
-journal.window.health.integrity.finding.search.body.prune.guarded = banyak hari menghilang sekaligus, sehingga pencarian mempertahankan entrinya kalau-kalau drive belum terhubung. bersihkan setelah Anda yakin hari-hari itu memang dikeluarkan dengan sengaja.
+journal.window.health.integrity.finding.search.body.prune.guarded = banyak hari menghilang sekaligus, sehingga pencarian mempertahankan entrinya kalau-kalau drive belum terhubung. bersihkan entri itu setelah Anda yakin hari-hari itu memang dikeluarkan dengan sengaja.
 
-journal.window.health.integrity.finding.search.body.rebuild = membangun ulang pencarian dari jurnal Anda di latar belakang. pencarian tidak lengkap sampai proses ini selesai, dan tidak ada yang berubah di jurnal Anda.
+journal.window.health.integrity.finding.search.body.rebuild = tindakan ini membangun ulang pencarian dari jurnal Anda di latar belakang. pencarian tidak lengkap sampai proses ini selesai, dan tidak ada yang berubah di jurnal Anda.
 
-journal.window.health.integrity.finding.search.body.repeated.rebuild = pembangunan ulang berulang dapat berarti drive tempat jurnal Anda berada mulai bermasalah atau program lain sedang menyinkronkan folder yang sama. periksa drive untuk kesalahan dan pastikan folder jurnal Anda tidak berada di dalam folder sinkronisasi cloud.
+journal.window.health.integrity.finding.search.body.repeated.rebuild = pembangunan ulang berulang dapat berarti drive tempat jurnal Anda berada mulai bermasalah atau program lain sedang menyinkronkan folder yang sama. periksa apakah ada kesalahan pada drive dan pastikan folder jurnal Anda tidak berada di dalam folder sinkronisasi cloud.
 
 journal.window.health.integrity.finding.search.queued = pembaruan pencarian dalam antrean di latar belakang. Anda dapat meninggalkan tampilan ini.
 
@@ -980,7 +978,7 @@ journal.window.health.integrity.finding.search.title.prune.guarded = pencarian m
 
 journal.window.health.integrity.finding.search.title.rebuild = pencarian tidak dapat menyelesaikan pembaruan
 
-journal.window.health.integrity.finding.search.title.repeated.rebuild = pencarian harus membangun ulang dirinya sendiri lebih dari sekali minggu ini
+journal.window.health.integrity.finding.search.title.repeated.rebuild = pencarian sudah harus membangun ulang dirinya sendiri lebih dari sekali minggu ini
 
 journal.window.health.integrity.finding.trash.original.action = pindahkan file asli ke tong sampah
 
@@ -1061,7 +1059,7 @@ journal.window.health.integrity.maintenance.show.more = { $quantity ->
 }
 
 journal.window.health.integrity.meta.checked.days = { $quantity ->
-   *[other] memeriksa { $checked } dari { $total } hari · { $when }.
+   *[other] { $checked } dari { $total } hari diperiksa · { $when }.
 }
 
 journal.window.health.integrity.meta.checked.none = belum ada hari untuk diperiksa · { $when }.
@@ -1069,37 +1067,37 @@ journal.window.health.integrity.meta.checked.none = belum ada hari untuk diperik
 journal.window.health.integrity.meta.disk.live = pemeriksaan disk langsung melaporkan ruang hampir habis; hasil pemeriksaan integritas belum tersedia.
 
 journal.window.health.integrity.meta.incomplete.both = { $total_quantity ->
-   *[other] memeriksa { $checked } dari { $total } hari sebelum berhenti, dan { $quantity ->
+   *[other] { $checked } dari { $total } hari diperiksa sebelum berhenti, dan { $quantity ->
        *[other] { $unreadable } hari tidak dapat dibaca karena kesalahan disk atau izin.
     }
 }
 
 journal.window.health.integrity.meta.incomplete.budget = { $total_quantity ->
-   *[other] memeriksa { $checked } dari { $total } hari sebelum mencapai batas waktu. { $quantity ->
+   *[other] { $checked } dari { $total } hari diperiksa sebelum mencapai batas waktu. { $quantity ->
        *[other] { $remaining } hari belum diperiksa.
     }
 }
 
 journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity ->
-   *[other] memeriksa { $checked } dari { $total } hari. { $quantity ->
+   *[other] { $checked } dari { $total } hari diperiksa. { $quantity ->
        *[other] { $unreadable } hari tidak dapat dibaca karena kesalahan disk atau izin.
     }
 }
 
-journal.window.health.integrity.older.missing.bulk.action = catat semua tidak ada
+journal.window.health.integrity.older.missing.bulk.action = catat semua sebagai hilang
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = ini mencatat file asli lama yang hilang ini agar tidak lagi muncul di daftar ini. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya tidak ada tanpa catatan penghapusan.
+journal.window.health.integrity.older.missing.bulk.confirm.body = ini mencatat file asli lama yang hilang ini agar tidak lagi muncul di daftar ini. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya sebagai hilang tanpa catatan penghapusan.
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
-   *[other] catat semua { $count } file asli lama tidak ada?
+   *[other] catat semuanya ({ $count }) sebagai hilang?
 }
 
 journal.window.health.integrity.older.missing.bulk.done = file asli lama yang hilang dicatat.
 
-journal.window.health.integrity.older.missing.one.confirm.body = ini mencatat file asli lama yang hilang ini agar tidak lagi muncul di daftar ini. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya tidak ada tanpa catatan penghapusan.
+journal.window.health.integrity.older.missing.one.confirm.body = ini mencatat file asli lama yang hilang ini agar tidak lagi muncul di daftar ini. transkrip atau teks yang tersimpan tetap utuh, dan penyimpanan tetap menghitungnya sebagai hilang tanpa catatan penghapusan.
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-   *[other] file asli untuk { $count } entri lama hilang dari sebelum catatan penghapusan disimpan.
+   *[other] { $count } entri lama dari masa sebelum catatan penghapusan disimpan kehilangan file aslinya.
 }
 
 journal.window.health.integrity.older.missing.trigger = tinjau daftar lama
@@ -1109,7 +1107,7 @@ journal.window.health.integrity.scope.checksums.full = { $quantity ->
 }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-   *[other] memverifikasi { $verified } dari { $total } file asli tersimpan yang sempat dijangkau sebelum berhenti · { $when }. tidak dapat menyelesaikan pemeriksaan semua file asli yang dipertahankan dalam satu putaran.
+   *[other] { $verified } dari { $total } file asli tersimpan yang dijangkau sebelum berhenti telah diverifikasi · { $when }. tidak dapat menyelesaikan pemeriksaan semua file asli yang dipertahankan dalam satu putaran.
 }
 
 journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
@@ -1119,7 +1117,7 @@ journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity -
 journal.window.health.integrity.scope.checksums.none = tidak ada file asli yang dipertahankan untuk diverifikasi · { $when }.
 
 journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
-   *[other] memverifikasi { $verified } dari { $total } file asli yang dipertahankan · { $when }. { $quantity ->
+   *[other] { $verified } dari { $total } file asli yang dipertahankan telah diverifikasi · { $when }. { $quantity ->
        *[other] { $older } file lama tidak memiliki checksum tersimpan dan tidak diverifikasi.
     }
 }
@@ -1218,7 +1216,7 @@ journal.window.health.ocr.packs.explanation.offline.zero.saved = komputer jurnal
 
 journal.window.health.ocr.packs.explanation.unknown = status lokal untuk { $language } tidak dapat dibaca saat ini.
 
-journal.window.health.ocr.packs.explanation.waiting.metered = unduhan otomatis dijeda saat komputer jurnal Anda berada di koneksi terukur. hubungkan ke jaringan tidak terukur dan mulai unduhan di pengaturan profil, atau pilih tetap unduh di sana.
+journal.window.health.ocr.packs.explanation.waiting.metered = unduhan otomatis dijeda saat komputer jurnal Anda berada di koneksi terukur. hubungkan komputer itu ke jaringan tidak terukur dan mulai unduhan di pengaturan profil, atau pilih tetap unduh di sana.
 
 journal.window.health.ocr.packs.open.settings = buka pengaturan profil
 
@@ -1280,11 +1278,11 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = pembersihan log
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = pengejaran penghapusan audio
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = penghapusan audio yang tertinggal
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = pengejaran penamaan pembicara
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = penamaan pembicara yang tertinggal
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = pengejaran daftar suara
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = pengisian daftar suara yang tertinggal
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = saran pembicara
 
@@ -1321,7 +1319,7 @@ journal.window.health.search.queued = { $quantity ->
 }
 
 journal.window.health.search.removals = { $quantity ->
-   *[other] { $count } pengeluaran masih menunggu
+   *[other] { $count } item masih menunggu dikeluarkan
 }
 
 journal.window.health.search.summary.details = { $status } { $details }.
@@ -1368,7 +1366,7 @@ journal.window.health.service.names.think.background.analysis = analisis di lata
 
 journal.window.health.speech.packs.explanation.failed = buka pengaturan transkripsi untuk mencoba lagi.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk mencoba uji coba lokal { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal { $language }.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar.
 
@@ -1474,7 +1472,7 @@ journal.window.health.status.active = aktif
 
 journal.window.health.status.activity.processing = pemrosesan aktivitas
 
-journal.window.health.status.adding = menambahkan
+journal.window.health.status.adding = menambahkan data
 
 journal.window.health.status.all.queued.work = semua pekerjaan dalam antrean
 
@@ -1496,7 +1494,7 @@ journal.window.health.status.delivery.unknown = pengiriman tidak diketahui
 
 journal.window.health.status.didn.t.finish = tidak selesai
 
-journal.window.health.status.didn.t.finish.importing = tidak selesai mengimpor
+journal.window.health.status.didn.t.finish.importing = tidak selesai diimpor
 
 journal.window.health.status.due.now = jatuh tempo sekarang
 
@@ -1504,7 +1502,7 @@ journal.window.health.status.facet = faset
 
 journal.window.health.status.finishing.activities = menyelesaikan aktivitas
 
-journal.window.health.status.finishing.older.days = menyelesaikan hari lama
+journal.window.health.status.finishing.older.days = menyelesaikan hari-hari sebelumnya
 
 journal.window.health.status.idle = tidak ada aktivitas
 
@@ -1526,7 +1524,7 @@ journal.window.health.status.no.devices = tidak ada perangkat
 
 journal.window.health.status.no.recorded.days = belum ada hari
 
-journal.window.health.status.not.adding = tidak menambahkan
+journal.window.health.status.not.adding = tidak menambahkan data
 
 journal.window.health.status.ok = ok
 
@@ -1540,7 +1538,7 @@ journal.window.health.status.queued.processing = pemrosesan dalam antrean
 
 journal.window.health.status.quiet = sepi
 
-journal.window.health.status.recent.days = hari terbaru
+journal.window.health.status.recent.days = hari-hari terakhir
 
 journal.window.health.status.retrying = mencoba lagi
 
@@ -1570,7 +1568,7 @@ journal.window.health.status.unknown = tidak diketahui
 
 journal.window.health.status.unnamed = tanpa nama
 
-journal.window.health.status.updating.older.days = memperbarui hari lama
+journal.window.health.status.updating.older.days = memperbarui hari-hari sebelumnya
 
 journal.window.health.status.uploads.rejected = unggahan ditolak
 
@@ -1668,7 +1666,7 @@ journal.window.health.visible.text.errors.today = kesalahan hari ini
 
 journal.window.health.visible.text.everything.is.idle = semuanya tanpa aktivitas
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = menyelesaikan segmen lama dan pembaruan hari menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = penyelesaian segmen lama dan pembaruan hari menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
 
 journal.window.health.visible.text.health = kesehatan sistem
 
@@ -1724,7 +1722,7 @@ journal.window.health.visible.text.running = berjalan
 
 journal.window.health.visible.text.saving.your.choice = menyimpan pilihan Anda…
 
-journal.window.health.visible.text.scene.analysis = analisis latar
+journal.window.health.visible.text.scene.analysis = analisis adegan
 
 journal.window.health.visible.text.schedules = jadwal
 
@@ -1744,7 +1742,7 @@ journal.window.health.visible.text.show = ▶ tampilkan
 
 journal.window.health.visible.text.some.services.slow.to.respond = beberapa layanan lambat merespons
 
-journal.window.health.visible.text.sources.adding.to.your.journal = sumber yang menambahkan ke jurnal Anda
+journal.window.health.visible.text.sources.adding.to.your.journal = sumber yang menambahkan data ke jurnal Anda
 
 journal.window.health.visible.text.stale = usang
 
@@ -1800,7 +1798,7 @@ journal.window.health.visible.text.your.devices = perangkat Anda
 
 journal.window.health.visible.text.your.request.is.saved = permintaan Anda disimpan.
 
-journal.window.health.vitals.connection.quiet.since = tidak ada pembaruan dalam { $duration }
+journal.window.health.vitals.connection.quiet.since = tidak ada pembaruan selama { $duration }
 
 journal.window.health.vitals.connection.updated = diperbarui { $age }
 
@@ -1860,13 +1858,13 @@ journal.window.health.vitals.thinking.running = { $quantity ->
 
 journal.window.health.window.explanation.analysis.has.failed.repeatedly = analisis gagal berulang kali.
 
-journal.window.health.window.explanation.choose.a.model.in.thinking.before = pilih model di pemikiran sebelum pekerjaan ini dapat dijalankan.
+journal.window.health.window.explanation.choose.a.model.in.thinking.before = pilih model di halaman pemikiran sebelum pekerjaan ini dapat dijalankan.
 
 journal.window.health.window.explanation.error.services.need.attention = kesalahan, layanan perlu perhatian
 
 journal.window.health.window.explanation.in.under.a.minute = dalam kurang dari satu menit
 
-journal.window.health.window.explanation.last.added.from.future = terakhir ditambahkan dari masa depan
+journal.window.health.window.explanation.last.added.from.future = tambahan terakhir dari masa depan
 
 journal.window.health.window.explanation.last.seen.from.future = terakhir terlihat dari masa depan
 
@@ -1898,17 +1896,17 @@ journal.window.health.window.explanation.waiting.before.another.attempt = menung
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = menunggu izin untuk memproses pekerjaan lama.
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = menunggu segmen untuk hari ini.
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = menunggu segmen untuk tanggal ini.
 
 journal.window.health.window.explanation.your.requests.and.yesterday = permintaan Anda dan kemarin
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
-   *[other] memproses { $recordings } segmen lama dan { $output_quantity ->
+   *[other] tindakan ini memproses { $recordings } segmen lama dan { $output_quantity ->
        *[other] { $day_outputs } tulisan harian menggunakan model pilihan Anda, yang dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan. Anda tidak akan ditanya lagi.
     }
 }
 
-journal.window.health.work.allow.confirm.body.generic = memproses segmen lama dan tulisan harian menggunakan model pilihan Anda, yang dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan. Anda tidak akan ditanya lagi.
+journal.window.health.work.allow.confirm.body.generic = tindakan ini memproses segmen lama dan tulisan harian menggunakan model pilihan Anda, yang dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan. Anda tidak akan ditanya lagi.
 
 journal.window.health.work.allow.confirm.cancel = tetap menunggu
 
@@ -1919,13 +1917,13 @@ journal.window.health.work.backfill.heading = impor dan riwayat lama
 journal.window.health.work.backfill.pause = jeda
 
 journal.window.health.work.backfill.paused = { $quantity ->
-   *[other] dijeda pada { $done } dari { $total } item. hari terbaru tetap berjalan.
+   *[other] dijeda pada { $done } dari { $total } item. hari-hari terakhir tetap diproses.
 }
 
-journal.window.health.work.backfill.paused.empty = dijeda. hari terbaru tetap berjalan.
+journal.window.health.work.backfill.paused.empty = dijeda. hari-hari terakhir tetap diproses.
 
 journal.window.health.work.backfill.progress = { $quantity ->
-   *[other] { $done } dari { $total } item selesai. hari terbaru didahulukan.
+   *[other] { $done } dari { $total } item selesai. hari-hari terakhir didahulukan.
 }
 
 journal.window.health.work.backfill.resume = lanjutkan
@@ -1938,7 +1936,7 @@ journal.window.health.work.backfill.wait.email = jurnal Anda memeriksa file dala
 
 journal.window.health.work.backfill.wait.emailaction = buka sumber email untuk melihat yang perlu perhatian Anda.
 
-journal.window.health.work.backfill.wait.model = pilih model di pemikiran untuk melanjutkan pemrosesan.
+journal.window.health.work.backfill.wait.model = pilih model di halaman pemikiran untuk melanjutkan pemrosesan.
 
 journal.window.health.work.backfill.wait.offhours = item lama menunggu pemrosesan di luar jam aktif.
 
@@ -1990,9 +1988,9 @@ journal.window.health.work.band.recordings = { $quantity ->
    *[other] { $count } menunggu segmen
 }
 
-journal.window.health.work.done = jurnal Anda sudah terkini, sejak { $day }.
+journal.window.health.work.done = jurnal Anda sudah terkini, mundur hingga { $day }.
 
-journal.window.health.work.done.aside = jurnal Anda sudah terkini, sejak { $day }, kecuali item yang disisihkan di bawah.
+journal.window.health.work.done.aside = jurnal Anda sudah terkini, mundur hingga { $day }, kecuali item yang disisihkan di bawah.
 
 journal.window.health.work.hold.allow.older.work = izinkan pekerjaan lama →
 
@@ -2029,11 +2027,11 @@ journal.window.health.work.hold.retry.all.cancel = biarkan tetap disisihkan
 journal.window.health.work.hold.retry.all.charge = penyedia Anda mungkin mengenakan biaya untuk setiap item yang dijalankan.
 
 journal.window.health.work.hold.retry.all.confirm = { $quantity ->
-   *[other] coba { $count } lagi
+   *[other] coba lagi { $count } item
 }
 
 journal.window.health.work.hold.retry.all.open = { $quantity ->
-   *[other] coba semua { $count } lagi
+   *[other] coba lagi semuanya ({ $count })
 }
 
 journal.window.health.work.hold.retry.all.progress = { $quantity ->
@@ -2130,7 +2128,7 @@ journal.window.home.action.check.status = periksa status
 
 journal.window.home.action.copy = salin
 
-journal.window.home.action.how.this.was.written = cara ini ditulis →
+journal.window.home.action.how.this.was.written = bagaimana ini ditulis →
 
 journal.window.home.action.open.experiences = buka pengalaman
 
@@ -2215,18 +2213,18 @@ journal.window.home.body.activity.line = { $arrangement ->
     [untimed-distance-logged-part-removed] { $activity }, { $distance }, yang Anda catat, sebagian telah dikeluarkan.
     [untimed-distance-recorded-intact] { $activity }, { $distance }, dari { $source_names }.
     [untimed-distance-recorded-part-removed] { $activity }, { $distance }, dari { $source_names }, sebagian telah dikeluarkan.
-    [start-no-distance-no-source-intact] { $activity }, dari { $started_at }.
-    [start-no-distance-no-source-part-removed] { $activity }, dari { $started_at }, sebagian telah dikeluarkan.
-    [start-no-distance-logged-intact] { $activity }, dari { $started_at }, yang Anda catat.
-    [start-no-distance-logged-part-removed] { $activity }, dari { $started_at }, yang Anda catat, sebagian telah dikeluarkan.
-    [start-no-distance-recorded-intact] { $activity }, dari { $started_at }, dari { $source_names }.
-    [start-no-distance-recorded-part-removed] { $activity }, dari { $started_at }, dari { $source_names }, sebagian telah dikeluarkan.
-    [start-distance-no-source-intact] { $activity }, dari { $started_at }, { $distance }.
-    [start-distance-no-source-part-removed] { $activity }, dari { $started_at }, { $distance }, sebagian telah dikeluarkan.
-    [start-distance-logged-intact] { $activity }, dari { $started_at }, { $distance }, yang Anda catat.
-    [start-distance-logged-part-removed] { $activity }, dari { $started_at }, { $distance }, yang Anda catat, sebagian telah dikeluarkan.
-    [start-distance-recorded-intact] { $activity }, dari { $started_at }, { $distance }, dari { $source_names }.
-    [start-distance-recorded-part-removed] { $activity }, dari { $started_at }, { $distance }, dari { $source_names }, sebagian telah dikeluarkan.
+    [start-no-distance-no-source-intact] { $activity }, mulai { $started_at }.
+    [start-no-distance-no-source-part-removed] { $activity }, mulai { $started_at }, sebagian telah dikeluarkan.
+    [start-no-distance-logged-intact] { $activity }, mulai { $started_at }, yang Anda catat.
+    [start-no-distance-logged-part-removed] { $activity }, mulai { $started_at }, yang Anda catat, sebagian telah dikeluarkan.
+    [start-no-distance-recorded-intact] { $activity }, mulai { $started_at }, dari { $source_names }.
+    [start-no-distance-recorded-part-removed] { $activity }, mulai { $started_at }, dari { $source_names }, sebagian telah dikeluarkan.
+    [start-distance-no-source-intact] { $activity }, mulai { $started_at }, { $distance }.
+    [start-distance-no-source-part-removed] { $activity }, mulai { $started_at }, { $distance }, sebagian telah dikeluarkan.
+    [start-distance-logged-intact] { $activity }, mulai { $started_at }, { $distance }, yang Anda catat.
+    [start-distance-logged-part-removed] { $activity }, mulai { $started_at }, { $distance }, yang Anda catat, sebagian telah dikeluarkan.
+    [start-distance-recorded-intact] { $activity }, mulai { $started_at }, { $distance }, dari { $source_names }.
+    [start-distance-recorded-part-removed] { $activity }, mulai { $started_at }, { $distance }, dari { $source_names }, sebagian telah dikeluarkan.
     [range-no-distance-no-source-intact] { $activity }, { $started_at } sampai { $ended_at }.
     [range-no-distance-no-source-part-removed] { $activity }, { $started_at } sampai { $ended_at }, sebagian telah dikeluarkan.
     [range-no-distance-logged-intact] { $activity }, { $started_at } sampai { $ended_at }, yang Anda catat.
@@ -2263,7 +2261,7 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = ditranskripsi sebagai "{ $label }"
 
-journal.window.home.connections.horizon.day = keterkaitan dari waktu di tempat yang sama hanya sampai { $day }.
+journal.window.home.connections.horizon.day = keterkaitan dari waktu di tempat yang sama hanya mundur sampai { $day }.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
    *[other] { $earlier_days } hari sebelumnya masih ada di jurnal Anda; keterkaitan tersebut belum dibuat.
@@ -2282,27 +2280,27 @@ journal.window.home.connections.moments.recent.count = { $quantity ->
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } hari yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } hari yang lalu.
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } jam yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } jam yang lalu.
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } menit yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } menit yang lalu.
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } bulan yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } bulan yang lalu.
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } detik yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } detik yang lalu.
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
-   *[other] aplikasi solstone di { $name } terakhir menambahkan ke jurnal Anda { $count } minggu yang lalu.
+   *[other] aplikasi solstone di { $name } terakhir menambahkan data ke jurnal Anda { $count } minggu yang lalu.
 }
 
 journal.window.home.device.paired = aplikasi solstone di{ $slot1 }{ $name }{ $slot2 }sudah dipasangkan.
@@ -2341,41 +2339,41 @@ journal.window.home.health.devices.view = lihat perangkat →
 
 journal.window.home.health.empty.registry.headline = belum ada perangkat yang menjalankan aplikasi solstone. siapkan satu untuk memulai jurnal Anda.
 
-journal.window.home.health.no.eligible.headline = belum ada perangkat Anda yang menyiapkan aplikasi solstone untuk menambahkan ke jurnal Anda saat ini.
+journal.window.home.health.no.eligible.headline = saat ini tidak ada perangkat Anda dengan aplikasi solstone yang disiapkan untuk menambahkan data ke jurnal Anda.
 
-journal.window.home.health.not.yet.active.headline = aplikasi solstone sedang menambahkan ke jurnal Anda.
+journal.window.home.health.not.yet.active.headline = aplikasi solstone sedang menambahkan data ke jurnal Anda.
 
 journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] { $count } perangkat belum menambahkan ke jurnal Anda baru-baru ini: { $devices }.
+   *[other] { $count } perangkat belum menambahkan apa pun ke jurnal Anda baru-baru ini: { $devices }.
 }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } hari.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } hari.
 }
 
 journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } jam.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } jam.
 }
 
-journal.window.home.health.quiet.elapsed.just.now = { $device } terakhir menambahkan ke jurnal Anda baru saja.
+journal.window.home.health.quiet.elapsed.just.now = { $device } terakhir menambahkan data ke jurnal Anda baru saja.
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } menit.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } menit.
 }
 
 journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } bulan.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } bulan.
 }
 
 journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } detik.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } detik.
 }
 
 journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } belum menambahkan ke jurnal Anda selama { $count } minggu.
+   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } minggu.
 }
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }belum menambahkan ke jurnal Anda baru-baru ini.
+journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }belum menambahkan apa pun ke jurnal Anda baru-baru ini.
 
 journal.window.home.health.ready = semuanya berfungsi baik
 
@@ -2425,7 +2423,7 @@ journal.window.home.integrity.issue.damaged.transcript = { $quantity ->
    *[other] { $count } file transkrip atau log tersimpan memiliki baris rusak.
 }
 
-journal.window.home.integrity.issue.heal.recurrence = jurnal Anda harus memperbaiki dirinya sendiri lebih dari sekali minggu ini.
+journal.window.home.integrity.issue.heal.recurrence = jurnal Anda sudah harus memperbaiki dirinya sendiri lebih dari sekali minggu ini.
 
 journal.window.home.integrity.issue.low.disk = ruang mulai menipis di tempat jurnal Anda berada.
 
@@ -2443,11 +2441,11 @@ journal.window.home.integrity.issue.search.check.overdue = pemeriksaan pencarian
 
 journal.window.home.integrity.issue.search.edges.failed = pembaruan keterkaitan untuk pencarian tidak dapat selesai.
 
-journal.window.home.integrity.issue.search.newer.generation = pencarian perlu versi jurnal yang lebih baru untuk memperbarui.
+journal.window.home.integrity.issue.search.newer.generation = pencarian perlu versi jurnal yang lebih baru agar dapat diperbarui.
 
 journal.window.home.integrity.issue.search.prune.guarded = pencarian masih menyimpan entri untuk hari yang dikeluarkan.
 
-journal.window.home.integrity.issue.search.repeated.rebuild = pencarian harus membangun ulang dirinya sendiri lebih dari sekali minggu ini.
+journal.window.home.integrity.issue.search.repeated.rebuild = pencarian sudah harus membangun ulang dirinya sendiri lebih dari sekali minggu ini.
 
 journal.window.home.integrity.issue.zero.byte = { $quantity ->
    *[other] { $count } file asli kosong di disk.
@@ -2459,7 +2457,7 @@ journal.window.home.integrity.unavailable = tidak dapat membaca pemeriksaan inte
 
 journal.window.home.languages.pilot.hosted.unavailable.action = buka pemikiran
 
-journal.window.home.languages.pilot.hosted.unavailable.body = uji coba lokal { $language } tersedia di komputer jurnal Anda. audio yang disetel ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk mencoba uji coba lokal.
+journal.window.home.languages.pilot.hosted.unavailable.body = uji coba lokal { $language } tersedia di komputer jurnal Anda. audio yang disetel ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal.
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = ucapan { $language } tidak tersedia di pemrosesan rahasia
 
@@ -2495,7 +2493,7 @@ journal.window.home.link.label.check.system.health = periksa kesehatan sistem �
 
 journal.window.home.link.label.health = kesehatan sistem →
 
-journal.window.home.link.label.name.voices.in.speakers = beri nama suara di pembicara →
+journal.window.home.link.label.name.voices.in.speakers = beri nama suara di halaman pembicara →
 
 journal.window.home.link.label.other.agents.and.pairing.codes = agen lain dan kode pemasangan →
 
@@ -2543,17 +2541,17 @@ journal.window.home.needs.sources.failing = aplikasi solstone di salah satu pera
 
 journal.window.home.needs.voice.candidate.ready = jurnal Anda mungkin sudah menemukan suara Anda. putar beberapa sampel dan beri tahu apakah itu Anda.
 
-journal.window.home.needs.voice.damaged = suara Anda yang tersimpan tidak dapat dibaca. keluarkan di halaman pembicara, lalu ajarkan lagi.
+journal.window.home.needs.voice.damaged = suara Anda yang tersimpan tidak dapat dibaca. keluarkan suara itu di halaman pembicara, lalu ajarkan lagi.
 
-journal.window.home.needs.voice.declined.template = suara Anda belum diatur. jurnal Anda akan mencari lagi setelah{ $slot1 }{ $date }, atau Anda dapat mengajarkannya sekarang.
+journal.window.home.needs.voice.declined.template = suara Anda belum disiapkan. jurnal Anda akan mencari lagi setelah{ $slot1 }{ $date }, atau Anda dapat mengajarkannya sekarang.
 
-journal.window.home.needs.voice.needs.more.audio = suara Anda belum diatur. jurnal Anda mencarinya setiap hari, atau Anda dapat mengajarkannya sekarang.
+journal.window.home.needs.voice.needs.more.audio = suara Anda belum disiapkan. jurnal Anda mencarinya setiap hari, atau Anda dapat mengajarkannya sekarang.
 
 journal.window.home.needs.voice.next.look.date = { $weekday }{ $slot1 }{ $day }{ $slot2 }{ $month }
 
-journal.window.home.needs.voice.too.short.or.mixed = suara Anda belum diatur. sejauh ini ucapan Anda sebagian besar pendek atau tercampur dengan suara lain, jadi mengajarkannya paling membantu.
+journal.window.home.needs.voice.too.short.or.mixed = suara Anda belum disiapkan. sejauh ini ucapan Anda sebagian besar pendek atau tercampur dengan suara lain, jadi mengajarkannya paling membantu.
 
-journal.window.home.needs.voice.unusable = suara Anda tidak dapat diatur dari yang ada. ajarkan di halaman pembicara.
+journal.window.home.needs.voice.unusable = suara Anda tidak dapat disiapkan dari yang ada. ajarkan di halaman pembicara.
 
 journal.window.home.night.briefing.not.written = kemarin tidak ditulis.
 
@@ -2617,7 +2615,7 @@ journal.window.home.originals.confirm.bulk.delete.first = ini menghapus { $origi
 
 journal.window.home.originals.confirm.bulk.delete.third = tidak ada hal lain yang ikut.
 
-journal.window.home.originals.confirm.bulk.trash.third = file tersebut menunggu di tong sampah, lalu tong sampah menghapus permanen dan ruangnya kembali.
+journal.window.home.originals.confirm.bulk.trash.third = file tersebut menunggu di tong sampah, lalu tong sampah menghapus permanennya dan ruangnya kembali.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = ini memindahkan { $original_count } file asli ke tong sampah.
 
@@ -2652,7 +2650,7 @@ journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
-   *[other] file yang dihapus disalin ke luar perangkat Anda oleh cadangan Anda.
+   *[other] file yang dihapus sudah disalin ke luar perangkat Anda oleh cadangan Anda.
 }
 
 journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
@@ -2769,7 +2767,7 @@ journal.window.home.originals.copy.operation.stop = hentikan penghapusan
 
 journal.window.home.originals.copy.operation.stop.pending = meminta berhenti.
 
-journal.window.home.originals.copy.operation.stopping = berhenti diminta. menunggu proses selesai.
+journal.window.home.originals.copy.operation.stopping = penghentian diminta. menunggu proses selesai.
 
 journal.window.home.originals.copy.operation.submitting = mengirim permintaan penghapusan Anda.
 
@@ -2861,7 +2859,7 @@ journal.window.home.originals.group.stopped.unknown = berhenti karena tidak jela
 
 journal.window.home.originals.group.stopped.unread = berhenti karena file berikutnya tidak dapat dibaca.
 
-journal.window.home.originals.group.stopping = menghentikan. menunggu penyelesaian file yang sedang diproses.
+journal.window.home.originals.group.stopping = menghentikan proses. menunggu penyelesaian file yang sedang diproses.
 
 journal.window.home.originals.group.unfinished = { $quantity ->
    *[other] penghapusan { $recording_count } rekaman tidak selesai. Anda dapat menyelesaikannya dari daftar di bawah.
@@ -2912,7 +2910,7 @@ journal.window.home.originals.receipt.refused.named = { $original_name }: { $rea
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-   *[other] dihapus permanen { $erase_day }, dan ruangnya kembali saat itu. Anda dapat menghapus permanen lebih awal dari tong sampah.
+   *[other] dihapus permanen { $erase_day }, dan ruangnya kembali saat itu. Anda dapat menghapus permanennya dari tong sampah lebih awal.
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
@@ -2924,7 +2922,7 @@ journal.window.home.originals.row.contents.count = { $quantity ->
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-   *[other] { $original_count } file asli disalin ke luar perangkat Anda oleh cadangan Anda.
+   *[other] { $original_count } file asli sudah disalin ke luar perangkat Anda oleh cadangan Anda.
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
@@ -3049,7 +3047,7 @@ journal.window.home.status.import.more.count = { $quantity ->
 
 journal.window.home.status.import.ready = { $source } · siap ditinjau
 
-journal.window.home.status.import.swept.note = jurnal Anda menghapus salinan yang menunggu satu jam setelah tiba.
+journal.window.home.status.import.swept.note = satu jam setelah tiba, jurnal Anda menghapus salinan yang menunggu.
 
 journal.window.home.status.import.waiting.note = siap ditinjau sebelum memulai.
 
@@ -3167,11 +3165,11 @@ journal.window.home.visible.text.no.recent.activity.yet.today = belum ada aktivi
 
 journal.window.home.visible.text.no.speech.was.found.in.the = tidak ada ucapan terdeteksi dalam segmen dari
 
-journal.window.home.visible.text.nothing.from.yesterday.to.write.up = tidak ada dari kemarin untuk ditulis.
+journal.window.home.visible.text.nothing.from.yesterday.to.write.up = tidak ada apa pun dari kemarin untuk ditulis.
 
-journal.window.home.visible.text.nothing.from.yesterday.was.written.up = tidak ada dari kemarin yang ditulis.
+journal.window.home.visible.text.nothing.from.yesterday.was.written.up = tidak ada apa pun dari kemarin yang ditulis.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = belum ada yang bersuara masuk ke jurnal Anda. aktifkan mikrofon di aplikasi solstone untuk mencobanya.
+journal.window.home.visible.text.nothing.with.sound.has.reached.your = belum ada apa pun yang berisi suara masuk ke jurnal Anda. aktifkan mikrofon di aplikasi solstone untuk mencobanya.
 
 journal.window.home.visible.text.often.around.events.only = sering ada, hanya acara
 
@@ -3181,7 +3179,7 @@ journal.window.home.visible.text.on.your.journal.s.computer.run = di komputer ju
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = hanya minggu ini yang berubah. kenangan tetap di jurnal Anda.
 
-journal.window.home.visible.text.opens.where.it.came.from.so = membuka tempat asalnya, agar Anda dapat memeriksanya.
+journal.window.home.visible.text.opens.where.it.came.from.so = pilihan ini membuka tempat asalnya, agar Anda dapat memeriksanya.
 
 journal.window.home.visible.text.previous = sebelumnya
 
@@ -3193,11 +3191,11 @@ journal.window.home.visible.text.some.source.material.was.unavailable = sebagian
 
 journal.window.home.visible.text.speech.from = ucapan dari
 
-journal.window.home.visible.text.the.local.model.didn.t.finish = model lokal tidak selesai mengunduh.
+journal.window.home.visible.text.the.local.model.didn.t.finish = model lokal tidak selesai diunduh.
 
 journal.window.home.visible.text.the.segment.from = segmen dari
 
-journal.window.home.visible.text.the.speech.model.didn.t.finish = model ucapan tidak selesai mengunduh.
+journal.window.home.visible.text.the.speech.model.didn.t.finish = model ucapan tidak selesai diunduh.
 
 journal.window.home.visible.text.then.type = lalu ketik
 
@@ -3221,7 +3219,7 @@ journal.window.home.vitals.last.known = terakhir diketahui:{ $slot1 }{ $issue }
 
 journal.window.home.vitals.last.reached.timestamp = terakhir terhubung ke jurnal Anda { $last_reached_at }
 
-journal.window.home.week.card.empty = tidak ada dari minggu ini yang ditampilkan.
+journal.window.home.week.card.empty = tidak ada apa pun dari minggu ini yang ditampilkan.
 
 journal.window.home.week.card.first.choose = minggu pertama Anda muncul setelah Anda memilih tempat pemikiran berlangsung.
 
@@ -3259,7 +3257,7 @@ journal.window.home.week.card.unchecked = minggu Anda tidak dapat diperiksa.
 
 journal.window.home.week.cell.accessible.left.out = { $weekday } { $day }, di jurnal Anda, tidak ada kenangan di halaman ini
 
-journal.window.home.week.cell.accessible.memory = { $weekday } { $day }, kenangan dari hari ini
+journal.window.home.week.cell.accessible.memory = { $weekday } { $day }, kenangan dari tanggal ini
 
 journal.window.home.week.cell.accessible.not.ready = { $weekday } { $day }, tidak siap tepat waktu
 
@@ -3270,7 +3268,7 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, tidak dapat dibaca
 
 journal.window.home.week.day.activities.summary = { $quantity ->
-   *[other] aktivitas pada hari ini ({ $count })
+   *[other] aktivitas pada tanggal ini ({ $count })
 }
 
 journal.window.home.week.day.long.friday = Jumat
@@ -3321,10 +3319,10 @@ journal.window.home.week.days.unready = { $quantity ->
 
 journal.window.home.week.end = itulah minggu ini.
 
-journal.window.home.week.intro.empty = tidak ada dari minggu ini di halaman ini.
+journal.window.home.week.intro.empty = tidak ada apa pun dari minggu ini di halaman ini.
 
 journal.window.home.week.intro.memories = { $quantity ->
-   *[other] minggu Anda, kenangan dari masing-masing { $count } hari.
+   *[other] minggu Anda, kenangan dari { $count } hari.
 }
 
 journal.window.home.week.leave.out.apply.failed = tidak dapat mengecualikan ini. tidak ada yang berubah.
@@ -3383,13 +3381,13 @@ journal.window.home.week.said.unreadable = daftar "ucapan Anda" tidak dapat diba
 
 journal.window.home.week.source.link = sumber
 
-journal.window.home.week.title.current = minggu{ $slot1 }{ $day }{ $slot2 }{ $month }
+journal.window.home.week.title.current = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }
 
-journal.window.home.week.title.with.year = minggu{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }
+journal.window.home.week.title.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }
 
-journal.window.home.week.unreadable.current = minggu{ $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }tidak dapat dibaca.
+journal.window.home.week.unreadable.current = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }tidak dapat dibaca.
 
-journal.window.home.week.unreadable.with.year = minggu{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }, tidak dapat dibaca.
+journal.window.home.week.unreadable.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }, tidak dapat dibaca.
 
 journal.window.home.welcome.first.week.framing = sebagian besar yang disimpan jurnal Anda menjadi berguna setelah sekitar seminggu, setelah jurnal Anda cukup memuat hari-hari Anda untuk menunjukkan pola. untuk saat ini, inilah yang sudah berjalan:
 
@@ -3453,15 +3451,15 @@ journal.window.sol.link.fit.blocked.mac.memory = Mac ini memiliki memori { $gb }
 
 journal.window.sol.link.fit.blocked.platform = pemikiran lokal tidak tersedia di komputer ini, jadi model Anda sendiri dipilih lebih dulu di sini.
 
-journal.window.sol.link.fit.tight.cpu.transcription = pemikiran lokal berjalan di sini, meski transkripsi ucapan akan berjalan di CPU Anda bersamaan dengannya. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan menjadwalkan pemrosesan di luar jam aktif di pemikiran.
+journal.window.sol.link.fit.tight.cpu.transcription = pemikiran lokal berjalan di sini, meski transkripsi ucapan akan berjalan di CPU Anda bersamaan dengannya. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.gpu.vram = komputer ini memiliki { $gb } GB memori GPU. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan menjadwalkan pemrosesan di luar jam aktif di pemikiran.
+journal.window.sol.link.fit.tight.gpu.vram = komputer ini memiliki { $gb } GB memori GPU. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.low.ram = komputer ini memiliki memori { $gb } GB. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan menjadwalkan pemrosesan di luar jam aktif di pemikiran.
+journal.window.sol.link.fit.tight.low.ram = komputer ini memiliki memori { $gb } GB. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.mac.available = Mac ini memiliki memori kosong { $gb } GB saat ini. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan menjadwalkan pemrosesan di luar jam aktif di pemikiran.
+journal.window.sol.link.fit.tight.mac.available = Mac ini memiliki memori kosong { $gb } GB saat ini. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.mac.gb = Mac ini memiliki memori { $gb } GB. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan menjadwalkan pemrosesan di luar jam aktif di pemikiran.
+journal.window.sol.link.fit.tight.mac.gb = Mac ini memiliki memori { $gb } GB. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
 journal.window.support.report.automatic.disclosure = jurnal tidak mengirim laporan atau mendaftarkan Anda ke dukungan dengan sendirinya.
 
@@ -3487,7 +3485,7 @@ journal.window.view.activities.label = aktivitas
 
 journal.window.view.activities.source = ditulis oleh jurnal Anda dari apa yang Anda bagikan
 
-journal.window.view.agents.description = hubungkan agen untuk membaca dan mencari di jurnal Anda, sesuai yang Anda pilih
+journal.window.view.agents.description = hubungkan agen untuk membaca dan mencari di jurnal Anda, dalam batas yang Anda pilih
 
 journal.window.view.agents.label = agen
 
@@ -3537,7 +3535,7 @@ journal.window.view.experiences.date.count = { $quantity ->
    *[other] { $count } pengalaman
 }
 
-journal.window.view.experiences.description = momen berkesan dan momen yang dikelompokkan dari aktivitas Anda
+journal.window.view.experiences.description = episode dan momen berkesan yang dikelompokkan dari aktivitas Anda
 
 journal.window.view.experiences.label = pengalaman
 
@@ -3685,4 +3683,4 @@ journal.window.view.year.description = setahun penuh sekaligus: setiap hari, ser
 
 journal.window.view.year.label = tahun
 
-journal.window.view.year.source = diperhitungkan dari yang disimpan jurnal Anda
+journal.window.view.year.source = dihitung dari yang disimpan jurnal Anda

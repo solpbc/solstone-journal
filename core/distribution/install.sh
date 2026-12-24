@@ -4628,17 +4628,18 @@ check_journal_to_cli_transition() {
 verify_candidate_launchers() {
 	_dest=$1
 	_ver=$2
+	# Compare stdout only: a shell or loader may warn on stderr (bash does for an LC_ALL locale the machine lacks).
 	[ -x "$_dest/bin/solstone" ] || refuse candidate-invalid "missing or non-executable bin/solstone"
 	if pq_is_root; then
-		_j_out=$(PATH="$TRUSTED_ROOT_PATH" run_journal_at "$_dest" "$_ver" --version 2>&1) || refuse candidate-invalid "journal version command failed"
+		_j_out=$(PATH="$TRUSTED_ROOT_PATH" run_journal_at "$_dest" "$_ver" --version) || refuse candidate-invalid "journal version command failed"
 	else
-		_j_out=$(run_journal_at "$_dest" "$_ver" --version 2>&1) || refuse candidate-invalid "journal version command failed"
+		_j_out=$(run_journal_at "$_dest" "$_ver" --version) || refuse candidate-invalid "journal version command failed"
 	fi
 	[ "$_j_out" = "journal (solstone) ${_ver}" ] || refuse candidate-invalid "journal version mismatch: expected 'journal (solstone) ${_ver}', got '${_j_out}'"
 	if pq_is_root; then
-		_s_out=$(PATH="$TRUSTED_ROOT_PATH" "$_dest/bin/solstone" --version 2>&1) || refuse candidate-invalid "bin/solstone --version failed"
+		_s_out=$(PATH="$TRUSTED_ROOT_PATH" "$_dest/bin/solstone" --version) || refuse candidate-invalid "bin/solstone --version failed"
 	else
-		_s_out=$("$_dest/bin/solstone" --version 2>&1) || refuse candidate-invalid "bin/solstone --version failed"
+		_s_out=$("$_dest/bin/solstone" --version) || refuse candidate-invalid "bin/solstone --version failed"
 	fi
 	[ "$_s_out" = "solstone ${_ver}" ] || refuse candidate-invalid "bin/solstone version mismatch: expected 'solstone ${_ver}', got '${_s_out}'"
 }

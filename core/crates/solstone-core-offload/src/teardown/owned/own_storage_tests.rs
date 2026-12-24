@@ -601,6 +601,182 @@ fn a_recording_left_only_in_the_backup_stops_the_batches_that_follow() {
     );
 }
 
+const RECORDING: &[u8] = b"synthetic recording";
+
+/// A record line as its writer lays it out.
+fn record_line(line: serde_json::Value) -> Vec<u8> {
+    let event: solstone_core_retention::archive_catalog::codec::Event =
+        serde_json::from_value(line).unwrap();
+    let mut bytes = serde_json::to_vec(&event).unwrap();
+    bytes.push(b'\n');
+    bytes
+}
+
+/// A record line saying offload put `segment`'s recording in the backup.
+fn archived(journal: &OwnStorage, segment: &str) -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+    let folder = journal.path().join("chronicle/20260101").join(segment);
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join("audio.flac"), RECORDING).unwrap();
+    let root = JournalRoot::open(journal.path()).unwrap();
+    record_line(json!({
+        "event_kind":"offload_archive_v2", "schema_version":2, "time":1, "day":"20260101",
+        "stream":"_default", "segment":segment, "segment_dir":segment, "layout":"direct",
+        "journal_id":root.identity().observation_id(), "manifest_id":format!("manifest-{segment}"),
+        "repository_id":"a".repeat(64), "snapshot_id":"b".repeat(64),
+        "files":[{
+            "witness_id":format!("witness-{segment}"), "name":"audio.flac",
+            "bytes":RECORDING.len(), "sha256":format!("{:x}", Sha256::digest(RECORDING)),
+            "archive_path":"/synthetic/audio.flac",
+            "processing":{"record":null, "has_analysis_row":true},
+        }],
+    }))
+}
+
+/// A record line saying `segment`'s recording was brought back.
+fn brought_back(segment: &str) -> Vec<u8> {
+    record_line(json!({
+        "event_kind":"offload_restore_v2", "schema_version":2, "time":2, "day":"20260101",
+        "stream":"_default", "segment":segment, "operation_id":format!("restore-{segment}"),
+        "files":[{
+            "witness_id":format!("witness-{segment}"), "name":"audio.flac",
+            "disposition":"published",
+        }],
+    }))
+}
+
+const FIRST: &str = "010000_001";
+const SECOND: &str = "020000_001";
+const CUTS: [&str; 4] = ["first byte", "middle", "size", "newline"];
+
+/// `line` up to its first byte, its middle, the end of the size it gives, or
+/// its newline.
+fn cut_at<'l>(line: &'l [u8], cut: &str) -> &'l [u8] {
+    let size = format!("\"bytes\":{},", RECORDING.len()).into_bytes();
+    let end = match cut {
+        "first byte" => 1,
+        "middle" => line.len() / 2,
+        "size" => line
+            .windows(size.len())
+            .position(|at| at == size)
+            .map_or(line.len() / 2, |at| at + size.len()),
+        _ => line.len() - 1,
+    };
+    &line[..end]
+}
+
+/// Own storage with offload on, and a record that ends in `lines`.
+fn offloading(lines: impl FnOnce(&OwnStorage) -> Vec<u8>) -> OwnStorage {
+    let journal = OwnStorage::new(Storage::holding(2));
+    let on = json!({"enabled":true, "budget_bytes":1, "floor_bytes":null});
+    solstone_core_backup::set_offload(journal.path(), on.as_object().unwrap()).unwrap();
+    let lines = lines(&journal);
+    let ledger = crate::ledger::ledger_path_for_day(journal.path(), "20260101").unwrap();
+    fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+    fs::write(&ledger, lines).unwrap();
+    // The second of the two snapshots is an upload of offload's.
+    let mut catalog = json!([]);
+    for id in journal.storage.snapshots.lock().unwrap().iter() {
+        let backup = json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
+        catalog.as_array_mut().unwrap().push(backup);
+    }
+    catalog[1]["tags"] = json!(["solstone-archive"]);
+    *journal.storage.catalog.lock().unwrap() = catalog;
+    journal
+}
+
+/// Take `segment`'s recording off this disk, as an approved offload does.
+fn removed_by_offload(journal: &OwnStorage, segment: &str) {
+    let folder = journal.path().join("chronicle/20260101").join(segment);
+    fs::remove_file(folder.join("audio.flac")).unwrap();
+    let note = json!({
+        "tract":"retention", "event":"original_deleted", "ts":1, "name":"audio.flac",
+        "class":"offload_raw_release",
+    });
+    fs::write(folder.join("events.jsonl"), format!("{note}\n")).unwrap();
+}
+
+/// Turning it off is refused as it is for a record that can't be read, and the
+/// storage was only asked what it holds.
+fn assert_stays_on(journal: &OwnStorage, case: &str) {
+    let reason = "offload_record_unavailable";
+    let settings = journal.settings();
+    let outcome = journal.turn_off();
+    assert_eq!(held_reason(&outcome), Some(reason), "{case}");
+    journal.assert_kept(&outcome, reason, &settings);
+    assert!(outcome.refused_before_effects(), "{case}");
+    assert_eq!(journal.storage.snapshots.lock().unwrap().len(), 2, "{case}");
+    assert!(*journal.storage.data.lock().unwrap(), "{case}");
+    let asked = journal.storage.asked();
+    assert!(
+        asked
+            .iter()
+            .all(|asked| asked == "list" || asked == "snapshots"),
+        "{case}: {asked:?}"
+    );
+    drop(outcome);
+    journal.assert_free();
+}
+
+/// An append that stopped and a file that lost its end later look the same, so
+/// it makes no difference what the line says or what is on disk.
+#[test]
+fn a_cut_line_keeps_a_backup_on_with_every_recording_on_disk_or_not() {
+    for cut in CUTS {
+        for (what, only_line, removed) in [
+            ("a second recording", false, false),
+            ("the only recording", true, false),
+            ("a second recording, gone from disk", false, true),
+            ("the only recording, gone from disk", true, true),
+        ] {
+            let case = format!("{what}, cut at its {cut}");
+            let journal = offloading(|journal| {
+                let earlier = archived(journal, FIRST);
+                let line = archived(journal, SECOND);
+                let earlier = if only_line { &[][..] } else { &earlier };
+                [earlier, cut_at(&line, cut)].concat()
+            });
+            if removed {
+                removed_by_offload(&journal, SECOND);
+            }
+            assert_stays_on(&journal, &case);
+            assert_stays_on(&journal, &format!("{case}, asked again"));
+        }
+        let brought_back = offloading(|journal| {
+            let earlier = archived(journal, FIRST);
+            [&earlier[..], cut_at(&brought_back(FIRST), cut)].concat()
+        });
+        assert_stays_on(&brought_back, &format!("a restore, cut at its {cut}"));
+    }
+}
+
+/// A backup that holds nothing of offload's holds no recording's only copy.
+#[test]
+fn a_cut_line_keeps_no_backup_on_that_holds_nothing_offload_put_there() {
+    for cut in CUTS {
+        let journal = offloading(|journal| cut_at(&archived(journal, FIRST), cut).to_vec());
+        let mut catalog = journal.storage.catalog.lock().unwrap();
+        catalog[1].as_object_mut().unwrap().remove("tags");
+        drop(catalog);
+        journal.assert_off(journal.turn_off());
+    }
+}
+
+#[test]
+fn a_damaged_line_in_the_record_keeps_a_backup_on() {
+    let journal = OwnStorage::new(Storage::holding(2));
+    let line = archived(&journal, "010000_001");
+    let ledger = crate::ledger::ledger_path_for_day(journal.path(), "20260101").unwrap();
+    fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+    let damaged = [&line[..40], b"\n", &line[..40]].concat();
+    fs::write(&ledger, &damaged).unwrap();
+    let settings = journal.settings();
+    let outcome = journal.turn_off();
+    journal.assert_kept(&outcome, "offload_record_unavailable", &settings);
+    assert!(journal.storage.asked().is_empty());
+    assert_eq!(fs::read(&ledger).unwrap(), damaged);
+}
+
 #[test]
 fn storage_another_computer_is_using_is_left_alone() {
     for (snapshots, command) in [(2, "forget"), (0, "prune")] {

@@ -35,11 +35,6 @@ pub use historical::{HistoricalArchiveFile, HistoricalSnapshotFiles};
 /// removed such a snapshot can be the only copy, so backup rotation keeps it.
 pub const OFFLOAD_ARCHIVE_TAG: &str = "spb-offload-archive";
 
-/// How long a repository command waits for another run's exclusive lock,
-/// such as a scheduled backup cleanup, before it gives up.
-#[cfg(any(all(unix, not(target_os = "ios")), windows, test))]
-pub(crate) const REPOSITORY_RETRY_LOCK: &str = "30m";
-
 /// restic refuses a repository command outright while another run holds the
 /// repository exclusively. A scheduled backup cleanup does, and it starts on
 /// the same daily tick as media offload, so every command here waits for it,
@@ -47,22 +42,22 @@ pub(crate) const REPOSITORY_RETRY_LOCK: &str = "30m";
 /// prints a notice on stdout, ahead of the JSON or file bytes these commands
 /// parse, unless it runs quietly.
 #[cfg(any(all(unix, not(target_os = "ios")), windows, test))]
-fn waiting_for_repository(mut argv: Vec<std::ffi::OsString>) -> Vec<std::ffi::OsString> {
-    argv.extend([
-        "--retry-lock".into(),
-        REPOSITORY_RETRY_LOCK.into(),
-        "--quiet".into(),
-    ]);
+fn waiting_for_repository(
+    mut argv: Vec<std::ffi::OsString>,
+    timeout: std::time::Duration,
+) -> Vec<std::ffi::OsString> {
+    argv.extend(crate::lock_wait::retry_lock(timeout).map(Into::into));
+    argv.push("--quiet".into());
     argv
 }
 
 /// `version` reads no repository, so it neither waits nor needs quieting.
 #[cfg(any(all(unix, not(target_os = "ios")), windows))]
-fn query_argv(argv: Vec<std::ffi::OsString>) -> Vec<std::ffi::OsString> {
+fn query_argv(argv: Vec<std::ffi::OsString>, timeout: Duration) -> Vec<std::ffi::OsString> {
     if argv.first().is_some_and(|command| command == "version") {
         argv
     } else {
-        waiting_for_repository(argv)
+        waiting_for_repository(argv, timeout)
     }
 }
 
@@ -1781,7 +1776,7 @@ impl ReadOperation {
                 .run_child(
                     &Request {
                         program: self.tool.program()?.as_os_str().to_owned(),
-                        argv: query_argv(argv),
+                        argv: query_argv(argv, timeout),
                         env: self.env.clone(),
                         timeout: Some(timeout),
                         pass_fds: vec![],
@@ -1816,7 +1811,7 @@ impl ReadOperation {
             .budget()
             .remaining(self.operation.clock())?
             .min(Duration::from_secs(ARCHIVE_LS_TIMEOUT_SECONDS));
-        let argv = query_argv(argv);
+        let argv = query_argv(argv, timeout);
         self.execution.borrow_mut().attempt();
         let cancel = self.operation.budget().cancellation();
         let output = self.executor.run_cancellable(
@@ -2143,12 +2138,15 @@ impl ReadOperation {
                 let stage_file = target
                     .issue_stage_file()
                     .map_err(|_| ReadbackError::NativeFailure)?;
-                let argv = waiting_for_repository(vec![
-                    "dump".into(),
-                    file.snapshot_id.as_str().into(),
-                    file.archive_path.as_str().into(),
-                    "--no-cache".into(),
-                ]);
+                let argv = waiting_for_repository(
+                    vec![
+                        "dump".into(),
+                        file.snapshot_id.as_str().into(),
+                        file.archive_path.as_str().into(),
+                        "--no-cache".into(),
+                    ],
+                    timeout,
+                );
                 writer = WriterState::Unknown;
                 self.execution.borrow_mut().attempt();
                 let cancel = self.operation.budget().cancellation();
@@ -2330,14 +2328,17 @@ impl ReadOperation {
                 {
                     let request = Request {
                         program: self.tool.program()?.as_os_str().to_owned(),
-                        argv: waiting_for_repository(vec![
-                            "dump".into(),
-                            "--target".into(),
-                            transport.target.into_os_string(),
-                            file.snapshot_id.as_str().into(),
-                            file.archive_path.as_str().into(),
-                            "--no-cache".into(),
-                        ]),
+                        argv: waiting_for_repository(
+                            vec![
+                                "dump".into(),
+                                "--target".into(),
+                                transport.target.into_os_string(),
+                                file.snapshot_id.as_str().into(),
+                                file.archive_path.as_str().into(),
+                                "--no-cache".into(),
+                            ],
+                            timeout,
+                        ),
                         env: self.env.clone(),
                         timeout: Some(timeout),
                         pass_fds: vec![transport.descriptor],
@@ -2613,13 +2614,15 @@ mod tests {
             vec!["ls", "--json", "snapshot", "/archive/path", "--no-cache"],
             vec!["dump", "snapshot", "/archive/path", "--no-cache"],
         ] {
-            let argv =
-                super::waiting_for_repository(read.iter().map(std::ffi::OsString::from).collect());
+            let argv = super::waiting_for_repository(
+                read.iter().map(std::ffi::OsString::from).collect(),
+                std::time::Duration::from_secs(super::ARCHIVE_LS_TIMEOUT_SECONDS),
+            );
             let flag = argv
                 .iter()
                 .position(|argument| argument == "--retry-lock")
                 .unwrap_or_else(|| panic!("{read:?} refuses under another run's lock"));
-            assert_eq!(argv[flag + 1], super::REPOSITORY_RETRY_LOCK, "{read:?}");
+            assert_eq!(argv[flag + 1], "25m", "{read:?}");
             // The wait notice would otherwise lead the output parsed here.
             assert!(
                 argv.iter().any(|argument| argument == "--quiet"),

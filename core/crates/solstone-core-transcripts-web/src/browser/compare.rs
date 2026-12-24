@@ -464,6 +464,7 @@ fn build_compare_day(
             location_only: false,
             holds_location: false,
             location_readings: None,
+            place: None,
             visual,
             private_photo_suppressed: suppressed_photo,
         });
@@ -509,6 +510,7 @@ fn build_compare_day(
                 location_only: true,
                 holds_location: true,
                 location_readings: None,
+                place: None,
                 visual: None,
                 private_photo_suppressed: false,
             });

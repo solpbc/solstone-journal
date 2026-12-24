@@ -21,6 +21,10 @@ use std::path::{Path, PathBuf};
 use jiff::Timestamp;
 use serde_json::Value;
 
+mod rewrite;
+pub(crate) const REWRITE_PATH: &str = "config/email/rewrites.json";
+pub use rewrite::{confirm_whole, prepare_rewrite};
+
 use crate::attachment_sync;
 use crate::cache::HeaderCache;
 use crate::error::Result;
@@ -86,12 +90,16 @@ pub struct SharedSegmentEdit {
     /// Old host copies of `items/<id>/` already relocated to a surviving
     /// segment: removing them takes nothing out of the journal.
     pub vacated_item_ids: Vec<String>,
+    /// Replay invalidation only if the committed transcript still matches.
+    pub refresh_digest: Option<String>,
 }
 
 /// Deterministic local mutations computed from authoritative remote deletions.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MailboxDeletionPlan {
     pub whole_segments: Vec<WholeSegmentDeletion>,
+    /// Already removed before interruption. Refresh derived data only.
+    pub removed_before_restart: Vec<(String, String)>,
     pub edited_segments: Vec<SharedSegmentEdit>,
     /// Relocated shared attachment files & updated surviving transcripts that
     /// must be indexed so surviving replies keep working seamlessly.
@@ -105,6 +113,7 @@ impl MailboxDeletionPlan {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.whole_segments.is_empty()
+            && self.removed_before_restart.is_empty()
             && self.edited_segments.is_empty()
             && self.reindex_paths.is_empty()
             && self.pending_raw_files.is_empty()
@@ -206,6 +215,9 @@ pub(crate) fn reconcile_mailbox_deletions(
     landed: &mut Vec<LandedRecord>,
     on_delete: DeletionReconcileHook<'_>,
 ) -> Result<ReconcileOutcome> {
+    if let Some(outcome) = rewrite::resume(root, identity, landed, decisions, on_delete)? {
+        return Ok(outcome);
+    }
     if folder_cap_active || landed.is_empty() || mailboxes.is_empty() {
         return Ok(ReconcileOutcome::default());
     }
@@ -494,7 +506,10 @@ pub(crate) fn reconcile_mailbox_deletions(
                 continue;
             }
             for link in &parent_links {
-                if link.sent_key == rec.key && deleting_parent_keys.contains(&link.parent_key) {
+                if link.segment_rel == rec.segment_rel
+                    && link.sent_key == rec.key
+                    && deleting_parent_keys.contains(&link.parent_key)
+                {
                     let entry = StripReplyTo {
                         sent_key: rec.key.clone(),
                         parent_key: link.parent_key.clone(),
@@ -541,6 +556,7 @@ pub(crate) fn reconcile_mailbox_deletions(
                 strip_reply_to,
                 remove_item_ids: local_remove_items,
                 vacated_item_ids: Vec::new(),
+                refresh_digest: None,
             },
         );
     }
@@ -586,6 +602,7 @@ pub(crate) fn reconcile_mailbox_deletions(
 
     let plan = MailboxDeletionPlan {
         whole_segments,
+        removed_before_restart: Vec::new(),
         edited_segments: edits_by_seg.into_values().collect(),
         reindex_paths,
         pending_raw_files,
@@ -596,6 +613,22 @@ pub(crate) fn reconcile_mailbox_deletions(
 
     // Step 2: Execute immediate local deletion via caller hook.
     let applied = on_delete(root, &plan)?;
+    if !relocated_item_ids.is_empty() {
+        attachment_sync::acknowledge_relocation(
+            root,
+            &applied.deleted_item_ids,
+            &applied.deleted_segments,
+        )?;
+    }
+    let removed = |key: &str, rel: &str| {
+        plan.whole_segments
+            .iter()
+            .any(|w| w.segment_rel == rel && w.sent_keys.iter().any(|k| k == key))
+            || plan
+                .edited_segments
+                .iter()
+                .any(|e| e.segment_rel == rel && e.remove_sent_keys.iter().any(|k| k == key))
+    };
 
     // Step 3: Update durable email bookkeeping ONLY for confirmed applied deletions
     // so any skipped/locked segment retries safely on the next sync.
@@ -621,8 +654,8 @@ pub(crate) fn reconcile_mailbox_deletions(
         .collect();
 
     if !applied_sent.is_empty() {
-        landed.retain(|r| !applied_sent.contains(r.key.as_str()));
-        store::write_landed(root, landed)?;
+        landed
+            .retain(|r| !applied_sent.contains(r.key.as_str()) || !removed(&r.key, &r.segment_rel));
 
         decisions.retain(|d| !applied_sent.contains(d.key.as_str()));
         let mut runs = store::read_runs(root)?;
@@ -648,8 +681,14 @@ pub(crate) fn reconcile_mailbox_deletions(
         store::write_decisions(root, decisions)?;
 
         parent_links.retain(|l| {
-            !applied_sent.contains(l.sent_key.as_str())
-                && !applied_parent_pairs.contains(&(l.parent_key.as_str(), l.sent_key.as_str()))
+            !(applied_sent.contains(l.sent_key.as_str()) && removed(&l.sent_key, &l.segment_rel)
+                || applied_parent_pairs.contains(&(l.parent_key.as_str(), l.sent_key.as_str()))
+                    && plan.edited_segments.iter().any(|e| {
+                        e.segment_rel == l.segment_rel
+                            && e.strip_reply_to
+                                .iter()
+                                .any(|p| p.sent_key == l.sent_key && p.parent_key == l.parent_key)
+                    }))
         });
         store::write_parent_links(root, &parent_links)?;
 
@@ -725,6 +764,12 @@ pub(crate) fn reconcile_mailbox_deletions(
         save_guard_if_changed(root, &guard, &mut persisted_guard)?;
     }
 
+    if !applied_sent.is_empty() {
+        store::write_landed(root, landed)?;
+    }
+    if !plan.edited_segments.is_empty() || !applied.deleted_segments.is_empty() {
+        rewrite::clear(root)?;
+    }
     Ok(ReconcileOutcome {
         deleted_sent_messages: applied.deleted_sent_keys.len(),
         stripped_parents: applied.stripped_parent_links.len(),
@@ -1005,9 +1050,8 @@ fn collect_removed_item_ids(
         .join("chronicle")
         .join(seg_rel)
         .join("conversation_transcript.jsonl");
-    let Ok(raw) = fs::read_to_string(&transcript) else {
-        return Ok((Vec::new(), Vec::new()));
-    };
+    let raw = fs::read_to_string(&transcript)
+        .map_err(|e| crate::error::EmailError::Storage(e.to_string()))?;
     let remove_set: HashSet<&str> = remove_sent.iter().map(String::as_str).collect();
     let strip_set: HashSet<&str> = strip_sent.iter().map(String::as_str).collect();
 
@@ -1019,12 +1063,15 @@ fn collect_removed_item_ids(
     let phase1_index = solstone_core_format::content::segment_items::read_phase1_index(&seg_dir);
 
     for line in raw.lines().skip(1) {
-        let Ok(row) = serde_json::from_str::<Value>(line) else {
+        if line.trim().is_empty() {
             continue;
-        };
-        let Some(sent_key) = row.pointer("/email/key").and_then(Value::as_str) else {
-            continue;
-        };
+        }
+        let row = serde_json::from_str::<Value>(line)
+            .map_err(|e| crate::error::EmailError::Storage(e.to_string()))?;
+        let sent_key = row
+            .pointer("/email/key")
+            .and_then(Value::as_str)
+            .ok_or_else(|| crate::error::EmailError::Storage("missing email key".into()))?;
         let resolve_ids = |is_reply_to: bool, arr: Option<&Value>| -> Vec<String> {
             arr.and_then(Value::as_array)
                 .into_iter()

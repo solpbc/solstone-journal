@@ -54,7 +54,7 @@
   };
 
   function idleSignin(handle) {
-    return { phase: 'idle', handle: handle || '', paste: '', pasteOpen: false, error: null, attemptId: null, authorizeUrl: null, pasteResolver: null, controller: null };
+    return { phase: 'idle', handle: handle || '', paste: '', pasteOpen: false, error: null, attemptId: null, authorizeUrl: null, callbackUrl: '', pasteResolver: null, controller: null };
   }
   S.signin = idleSignin();
 
@@ -145,8 +145,9 @@
   // a sentence, before it has changed anything. Without an answer, `from` is
   // read, and `pick` takes from it what the answer would have brought, or null;
   // `proves` says whether that can only have come from this change. `late` is
-  // given the answer when it comes after all.
-  async function change(method, path, body, { subject, kind, repeatable = false, refused = [], from, pick, proves = () => true, late }) {
+  // given the answer when it comes after all. `intent` stands for a body that
+  // mustn't be kept.
+  async function change(method, path, body, { subject, kind, intent = JSON.stringify(body), repeatable = false, refused = [], from, pick, proves = () => true, late }) {
     let read = null; // what was read last to tell, and after how many answers
     const shape = ({ state, value, error }) => {
       const seen = read && read.at === answers ? read.data : null;
@@ -167,7 +168,7 @@
       subject,
       kind,
       repeatable,
-      intent: `${method} ${path} ${JSON.stringify(body)}`,
+      intent: `${method} ${path} ${intent}`,
       refused: (error) => refused.includes(error.status) && Boolean(serverSentence({ data: error.payload })) && !error.reasonCode,
       send: () => send(ctx, method, path, body),
       check: from && look,
@@ -1771,11 +1772,18 @@
   }
 
   // Hands the sign-in page's answer to the journal, which takes it only once.
-  function finishSignin(attemptId, callbackUrl) {
+  // It works like a password, so what is remembered of the change tells one
+  // address from the next by a count.
+  function finishSignin(signin, attemptId, callbackUrl) {
+    if (signin.given !== callbackUrl) {
+      signin.given = callbackUrl;
+      signin.givenCount = (signin.givenCount || 0) + 1;
+    }
     const was = S.status && S.status.data;
     return change('POST', '/signin/finish', { attempt_id: attemptId, callback_url: callbackUrl }, {
       subject: 'sign-in',
       kind: 'sign-in',
+      intent: `${attemptId} ${signin.givenCount}`,
       // Once taken, a second one is told so with a 409: the read says.
       refused: [400, 410],
       from: '/status',
@@ -1810,16 +1818,18 @@
     const prev = S.signin;
     if (prev.phase !== 'idle') return;
     const controller = new AbortController();
-    const si = Object.assign(idleSignin(prev.handle), { phase: 'starting', controller });
+    const si = Object.assign(idleSignin(prev.handle), { phase: 'starting', controller, still: window.solContinuity.visit() });
     S.signin = si;
     repaintSignin();
     const handle = si.handle.trim();
     const live = () => S.signin === si && !controller.signal.aborted;
+    // Once the PIN was needed after the owner's press, nothing more goes.
+    const NOT_SENT = { ok: false, status: 0, state: 'not_sent' };
     const start = async ({ redirectUri } = {}) => {
       const body = {};
       if (handle) body.handle = handle;
       if (redirectUri) body.broker_redirect_uri = redirectUri;
-      const r = await call('POST', '/signin', body);
+      const r = si.still() ? await call('POST', '/signin', body) : NOT_SENT;
       if (!r.ok || !r.data || !r.data.attempt_id || !r.data.authorize_url) {
         si.error = failText(r, t('signin.failed'));
         return { available: false, reason: 'start_failed' };
@@ -1841,7 +1851,8 @@
         si.error = null;
         repaintSignin();
       }
-      const r = await finishSignin(attemptId || si.attemptId, callbackUrl);
+      const r = si.still() ? await finishSignin(si, attemptId || si.attemptId, callbackUrl) : NOT_SENT;
+      if (r.state === 'not_sent') si.callbackUrl = callbackUrl;
       return r.ok ? { ok: true, status: r.data && r.data.status } : { ok: false, error: failText(r, t('signin.failed')) };
     };
     let result = null;
@@ -1895,14 +1906,25 @@
       repaintSignin();
       return;
     }
+    // Signed in, and the journal hasn't been sent the address: the owner's next
+    // press of "finish" sends it. It works like a password, so it is held here
+    // only, never shown, and goes with this sign-in.
+    if (si.callbackUrl) {
+      si.phase = 'paste';
+      si.error = result.error;
+      repaintSignin();
+      return;
+    }
     S.signin = Object.assign(idleSignin(si.handle), { error: (result && result.error) || si.error || t('signin.failed') });
     repaintSignin();
   }
 
   async function submitSigninPaste() {
     const si = S.signin;
-    const url = String(si.paste || '').trim();
-    if (!url || !si.attemptId || si.phase === 'finishing') return;
+    const { callbackUrl: held, phase } = si;
+    const url = String(si.paste || '').trim() || held;
+    if (!url || !si.attemptId || phase === 'finishing') return;
+    si.still = window.solContinuity.visit();
     if (typeof si.pasteResolver === 'function') {
       const resolve = si.pasteResolver;
       si.pasteResolver = null;
@@ -1913,7 +1935,7 @@
     si.phase = 'finishing';
     si.error = null;
     repaintSignin();
-    const r = await finishSignin(si.attemptId, url);
+    const r = await finishSignin(si, si.attemptId, url);
     if (S.signin !== si) return;
     if (r.ok) {
       const controller = si.controller;
@@ -1922,8 +1944,10 @@
       await signedIn(r.data && r.data.status);
       return;
     }
-    si.phase = 'waiting';
-    si.error = failText(r, t('signin.failed'));
+    const error = failText(r, t('signin.failed'));
+    // Nothing waits for the journal any more once the address has been held.
+    if (held && r.state !== 'not_sent') S.signin = Object.assign(idleSignin(si.handle), { error });
+    else Object.assign(si, { phase, error });
     repaintSignin();
   }
 

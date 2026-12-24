@@ -16,6 +16,8 @@ use std::time::Duration;
 use jiff::Timestamp;
 use serde_json::Value;
 
+use solstone_core_backup::lock_wait::retry_lock;
+
 use crate::engine::{BackupServices, Runtime, restic, run_program, runtime};
 use crate::teardown::owned::StorageRetention;
 
@@ -28,7 +30,6 @@ pub const HELPER: &str = "restic-erase";
 /// The whole removal holds the exclusive lock; after waiting up to 30 minutes
 /// for it, it gets this long to find, rewrite, clean up and scan.
 pub const ERASE_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
-const RETRY_LOCK: &str = "30m";
 const READ_TIMEOUT_SECONDS: u64 = 10 * 60;
 /// A search walks every backup.
 const FIND_TIMEOUT_SECONDS: u64 = 60 * 60;
@@ -241,9 +242,10 @@ impl Destination {
         request: &Path,
         state: &Path,
     ) -> Result<Erased, String> {
+        let [flag, wait] = retry_lock(Duration::from_secs(ERASE_TIMEOUT_SECONDS));
         let args = vec![
-            "--retry-lock".into(),
-            RETRY_LOCK.into(),
+            flag,
+            wait,
             "erase-paths".into(),
             "--request".into(),
             crate::restic_filesystem_path(request),

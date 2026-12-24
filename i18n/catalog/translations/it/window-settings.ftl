@@ -198,42 +198,6 @@ journal.window.network.delivery.connection.unavailable = connessione non disponi
 
 journal.window.network.delivery.earlier = aggiunto in precedenza
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-    [one] aggiunto { $count } giorno fa
-    [many] aggiunto { $count } di giorni fa
-   *[other] aggiunto { $count } giorni fa
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-    [one] aggiunto { $count } ora fa
-    [many] aggiunto { $count } di ore fa
-   *[other] aggiunto { $count } ore fa
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-    [one] aggiunto { $count } minuto fa
-    [many] aggiunto { $count } di minuti fa
-   *[other] aggiunto { $count } minuti fa
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-    [one] aggiunto { $count } mese fa
-    [many] aggiunto { $count } di mesi fa
-   *[other] aggiunto { $count } mesi fa
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-    [one] aggiunto { $count } secondo fa
-    [many] aggiunto { $count } di secondi fa
-   *[other] aggiunto { $count } secondi fa
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-    [one] aggiunto { $count } settimana fa
-    [many] aggiunto { $count } di settimane fa
-   *[other] aggiunto { $count } settimane fa
-    }
-
 journal.window.network.delivery.failing = caricamenti respinti
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = aggiunta al tuo diario in corso

@@ -9,8 +9,8 @@
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::{
     Router,
@@ -22,6 +22,7 @@ use solstone_core_backup::{
     Destination, HostedBinding, delete_hosted_binding_if, get_destination, get_keys,
     load_hosted_binding, save_hosted_binding, set_enabled, set_mode,
 };
+use solstone_core_backup_runtime::engine::KEY_LABEL_TIMEOUT_SECONDS;
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
 use solstone_core_backup_runtime::repo::RepoError;
 use solstone_core_backup_runtime::restore::{
@@ -29,8 +30,8 @@ use solstone_core_backup_runtime::restore::{
 };
 use solstone_core_backup_runtime::{
     BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
-    HttpTransport, JournalMaintenance, NativeJournalMaintenance, NativeRestoreRecorder, OwnKeys,
-    ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
+    HttpTransport, JournalMaintenance, LOOK_LIMIT, NativeJournalMaintenance, NativeRestoreRecorder,
+    OwnKeys, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
     UreqHttpTransport, destination_usable, init_own_repository, init_repository,
     log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
     reason_for_returncode, resolve_operational_tools, rotate_recovery_key, validate_destination,
@@ -117,6 +118,9 @@ pub struct BackupWebDeps {
     pub offload_dispatch_probe: Option<OffloadDispatchProbe>,
     pub(crate) restore_prepare: SharedRestorePrepare,
     pub(crate) init_hosted_choice: init_restore::SharedHostedChoice,
+    /// Whether setup's search removed another job's lock from the backup it
+    /// found. The next restore takes it.
+    pub(crate) init_lock_cleared: Arc<AtomicBool>,
 }
 
 /// Host-owned admission for the single `backup:verify` routine.
@@ -242,6 +246,7 @@ impl BackupWebDeps {
             offload_dispatch_probe: None,
             restore_prepare: restore_prepare::new_shared(),
             init_hosted_choice: Default::default(),
+            init_lock_cleared: Default::default(),
         }
     }
 
@@ -822,17 +827,12 @@ fn init_and_enable(
     recovery_key: &str,
     restic_path: solstone_core_backup_runtime::ResticInvocation<'_>,
 ) -> Result<(), String> {
-    init_repository(
-        runner,
-        destination,
-        daily_key,
-        recovery_key,
-        restic_path,
-        None,
-    )
-    .map_err(|error| match error {
-        RepoError::Key(key) => reason_for_returncode(key.returncode).to_owned(),
-        _ => "failed".to_owned(),
+    init_repository(runner, destination, daily_key, recovery_key, restic_path).map_err(|error| {
+        match error {
+            RepoError::Key(key) => reason_for_returncode(key.returncode).to_owned(),
+            RepoError::Unusable(found) if found.reason_code == "timeout" => "timeout".to_owned(),
+            _ => "failed".to_owned(),
+        }
     })
 }
 
@@ -1531,6 +1531,7 @@ pub(crate) fn run_recorded(
         Ok(())
     };
     let services = services(deps, &runner, &tools);
+    let search_cleared_lock = deps.init_lock_cleared.swap(false, Ordering::AcqRel);
     let outcome = match grant {
         Some(grant) => solstone_core_backup_runtime::restore::restore_hosted_with_confirmation(
             Arc::clone(&root),
@@ -1552,6 +1553,7 @@ pub(crate) fn run_recorded(
             &recovery_key,
             identity,
             selection,
+            search_cleared_lock,
             &mut pause,
         ),
     };
@@ -2215,7 +2217,7 @@ pub(crate) fn consume_hosted(
             Ok(Some(keys)) => keys,
             _ => return Terminal::error("invalid_operation_for_state"),
         };
-        let runner = lifetime_runner(deps);
+        let runner = lifetime_runner(deps).answering_at_the_limit();
         if credentials.reconnected_repository {
             // A recovered snapshot can hold an old paper key. Check the existing
             // repository without initializing it or adding that key back.
@@ -2225,7 +2227,7 @@ pub(crate) fn consume_hosted(
                     &destination,
                     key,
                     tools.restic.invocation(),
-                    None,
+                    Some(LOOK_LIMIT),
                 ) {
                     Ok(status) if status.reason_code == "repo_exists" => {}
                     Ok(status) => return Terminal::error(status.reason_code),
@@ -2250,7 +2252,7 @@ pub(crate) fn consume_hosted(
                 &keys.daily_key,
                 &keys.recovery_key,
                 tools.restic.invocation(),
-                None,
+                Some(Duration::from_secs(KEY_LABEL_TIMEOUT_SECONDS)),
             ));
         }
         if credentials.supports_recovery_verifier {
@@ -2282,7 +2284,8 @@ pub(crate) fn consume_hosted(
     if solstone_core_backup_runtime::restore_sweep::is_init_restore(&deps.journal_root)
         || hosted_transfer::recorded_source(&deps.journal_root).is_some()
     {
-        return match solstone_core_backup_runtime::restore::list_journal_backups_with_access(
+        return match init_restore::search(
+            deps,
             &services(deps, &runner, &tools),
             &destination,
             &recovery_key,

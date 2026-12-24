@@ -10,6 +10,7 @@
     reason = "export service creates and removes its own private staged archives strictly outside the journal root"
 )]
 
+mod measured_size;
 mod range;
 mod staging;
 #[cfg(test)]
@@ -37,7 +38,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_archive::{
     ArchiveError, ArchiveSource, EncodeArchiveError, EncodeArchiveRequest, EncodeOptions,
-    EncodeProgress, EstimateProgress, ExportBreakdown, ExportMode, encode_archive_with_options,
+    EncodeProgress, EstimateProgress, ExportMode, encode_archive_with_options,
     estimate_live_export, evaluate_lighter_export,
 };
 use solstone_core_journal_config::owner_zone;
@@ -56,6 +57,7 @@ fn permanent_erasure_invalidated(journal: &Path, expected_epoch: &ErasureEpoch) 
     !read_erasure_epoch(journal).is_ok_and(|epoch| !epoch.erasing && epoch == *expected_epoch)
 }
 
+use self::measured_size::MeasuredSize;
 use self::range::{
     ACTIVITY_TOUCH_INTERVAL_SECS, ActiveDownloadGuard, ActiveTransferHooks, RangeDecision,
     TrackedRangeStream, TransferAbortReason, evaluate_range,
@@ -131,6 +133,9 @@ struct ExportServiceInner {
 #[derive(Default)]
 struct CoordinatorState {
     estimate: EstimateSlot,
+    /// The last size an earlier run of the journal saved. It is sent to be
+    /// shown with its date and never decides whether an export may start.
+    saved_size: Option<MeasuredSize>,
     job: Option<ActiveJob>,
     last_terminal: Option<TerminalOutcome>,
     ready: Option<ReadyEntry>,
@@ -139,9 +144,8 @@ struct CoordinatorState {
 #[derive(Clone, Debug, Default)]
 struct EstimateSlot {
     status: EstimateStatus,
-    measured_at_epoch_secs: Option<i64>,
     progress: EstimateProgress,
-    breakdown: Option<ExportBreakdown>,
+    measured: Option<MeasuredSize>,
     running: bool,
 }
 
@@ -234,8 +238,11 @@ impl ExportService {
         clock: Arc<dyn ExportClock>,
         disk_probe: Arc<dyn DiskSpaceProbe>,
     ) -> Self {
-        let mut initial_state = CoordinatorState::default();
         let now = clock.now_epoch_secs();
+        let mut initial_state = CoordinatorState {
+            saved_size: MeasuredSize::load(&journal_root, now),
+            ..CoordinatorState::default()
+        };
         let is_dynamic = fixed_staging.is_none();
         let existing_areas = match &fixed_staging {
             None => StagingArea::discover_existing(&journal_root),
@@ -414,10 +421,9 @@ impl ExportService {
             } else {
                 let stale = force
                     || state.estimate.status == EstimateStatus::Idle
-                    || state
-                        .estimate
-                        .measured_at_epoch_secs
-                        .is_none_or(|t| now.saturating_sub(t) >= max_age_secs);
+                    || state.estimate.measured.is_none_or(|size| {
+                        now.saturating_sub(size.measured_at_epoch_secs) >= max_age_secs
+                    });
                 if stale {
                     state.estimate.running = true;
                     state.estimate.status = EstimateStatus::Measuring;
@@ -431,25 +437,32 @@ impl ExportService {
         if !should_spawn {
             return;
         }
-        let inner = Arc::clone(&self.inner);
-        tokio::task::spawn_blocking(move || {
-            let breakdown = estimate_live_export(&inner.journal_root, |progress| {
-                let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
-                state.estimate.progress = progress;
-            });
+        let service = self.clone();
+        tokio::task::spawn_blocking(move || service.run_estimate());
+    }
+
+    /// Count the journal to the end and keep what was found.
+    fn run_estimate(&self) {
+        let inner = &self.inner;
+        let breakdown = estimate_live_export(&inner.journal_root, |progress| {
             let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
-            state.estimate.running = false;
-            state.estimate.status = EstimateStatus::Ready;
-            state.estimate.breakdown = Some(breakdown);
-            state.estimate.measured_at_epoch_secs = Some(inner.clock.now_epoch_secs());
+            state.estimate.progress = progress;
         });
+        let measured =
+            MeasuredSize::new(&inner.journal_root, inner.clock.now_epoch_secs(), breakdown);
+        measured.save(&inner.journal_root);
+        let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.estimate.running = false;
+        state.estimate.status = EstimateStatus::Ready;
+        state.estimate.measured = Some(measured);
     }
 
     fn estimate_payload(&self) -> Value {
-        let (slot, ready_staging) = {
+        let (slot, saved_size, ready_staging) = {
             let state = self.inner.state.lock().unwrap_or_else(|e| e.into_inner());
             (
                 state.estimate.clone(),
+                state.saved_size,
                 state.ready.as_ref().map(|ready| ready.staging.clone()),
             )
         };
@@ -478,7 +491,8 @@ impl ExportService {
             EstimateStatus::Idle | EstimateStatus::Measuring => "measuring",
             EstimateStatus::Ready => "ready",
         };
-        let (full_req, light_req, full_fits, light_fits) = match slot.breakdown {
+        let breakdown = slot.measured.map(|size| size.breakdown);
+        let (full_req, light_req, full_fits, light_fits) = match breakdown {
             Some(ref b) => {
                 let total = total_bytes.unwrap_or(0);
                 let fr = required_staging_bytes(b.full_bytes, total);
@@ -497,15 +511,28 @@ impl ExportService {
             None => (None, None, None, None),
         };
 
-        let days_counted = ChangeFingerprint::capture(&self.inner.journal_root).chronicle_days;
+        // A finished count keeps the days it was made with. Until this run of the
+        // journal has one, the last saved size goes beside it, apart.
+        let days_counted = slot.measured.map_or_else(
+            || ChangeFingerprint::capture(&self.inner.journal_root).chronicle_days as u64,
+            |size| size.days_counted,
+        );
+        let saved_size = saved_size.filter(|_| slot.measured.is_none()).map(|size| {
+            json!({
+                "measured_at": format_epoch_utc(size.measured_at_epoch_secs),
+                "days_counted": size.days_counted,
+                "breakdown": size.breakdown,
+            })
+        });
         json!({
             "status": status,
             "is_estimate": true,
             "staging_available": staging_available,
-            "measured_at": slot.measured_at_epoch_secs.and_then(format_epoch_utc),
+            "measured_at": slot.measured.and_then(|size| format_epoch_utc(size.measured_at_epoch_secs)),
             "days_counted": days_counted,
             "progress": slot.progress,
-            "breakdown": slot.breakdown,
+            "breakdown": breakdown,
+            "saved_size": saved_size,
             "journal_disk_free_bytes": free_bytes,
             "journal_disk_total_bytes": total_bytes,
             "staging_volume_same_as_journal": staging_same_vol,
@@ -734,7 +761,9 @@ impl ExportService {
             }
 
             // Preflight staging disk space against cached breakdown if available.
-            if let (Some(space), Some(breakdown)) = (disk, state.estimate.breakdown) {
+            if let (Some(space), Some(MeasuredSize { breakdown, .. })) =
+                (disk, state.estimate.measured)
+            {
                 let est = match mode {
                     ExportMode::Full => breakdown.full_bytes,
                     ExportMode::WithoutProcessedMedia => breakdown.light_bytes,
@@ -1272,11 +1301,16 @@ fn run_prepare_worker(
     };
 
     // Update cached estimate breakdown opportunistically with exact walk counts.
+    let measured = MeasuredSize::new(
+        &inner.journal_root,
+        inner.clock.now_epoch_secs(),
+        plan.breakdown,
+    );
+    measured.save(&inner.journal_root);
     {
         let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
-        state.estimate.breakdown = Some(plan.breakdown);
+        state.estimate.measured = Some(measured);
         state.estimate.status = EstimateStatus::Ready;
-        state.estimate.measured_at_epoch_secs = Some(inner.clock.now_epoch_secs());
     }
 
     // 4. Re-check actual staging volume disk space against the journal's

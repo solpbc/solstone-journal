@@ -279,7 +279,9 @@
   // request itself (for example a stale capability). That is never a sign-in
   // failure, and the journal never sends it. The page reloads its current URL
   // once, so the host app can re-establish access; a second refusal inside the
-  // window is left to the caller's error state instead of reloading again.
+  // window is left to the caller's error state instead of reloading again. An app
+  // that can restore access without a load is asked for that instead, and then a
+  // refusal is a lost link (`isGatewayFailure`) and never reloads.
   const LOOPBACK_REFUSED_HEADER = 'X-SPL-Loopback-Refused';
   // Every change this page sends has its own name. A browser that finds its
   // connection cut may send the request again by itself, name and all, and the
@@ -412,8 +414,10 @@
   const RETRY_DELAYS_MS = [1000, 3000];
   const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
+  // A phone app that can restore access and couldn't has no link either.
   function isGatewayFailure(response) {
-    return GATEWAY_STATUSES.has(response?.status) && !isLoopbackRefusal(response);
+    if (isLoopbackRefusal(response)) return Boolean(window.solDashboardHost?.restoresAccess);
+    return GATEWAY_STATUSES.has(response?.status);
   }
 
   // Says when part of a read's answer arrives, for the question in websocket.js
@@ -731,7 +735,7 @@
     const lost = window.appEvents?.linkLost();
     if (!lost && !window.solDashboardLock?.pinNeeded) return null;
     const target = new URL(url, window.location.href);
-    if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
+    if (target.origin !== window.location.origin || target.pathname === '/api/dashboard-lock/verify') return null;
     if (lost) window.solMoves.changeStopped();
     const error = new ApiError({
       status: 0,
@@ -774,15 +778,15 @@
         }
         throw error;
       }
-      if (retriable && attempt < RETRY_DELAYS_MS.length && isGatewayFailure(result.response)) {
-        result.discard();
-        await waitFor(jittered(RETRY_DELAYS_MS[attempt]), signals);
-        continue;
-      }
       if (method === 'GET' && !reasked && isLoopbackRefusal(result.response)
           && await window.solDashboardHost?.restoreAccess(sent)) {
         reasked = true;
         result.discard();
+        continue;
+      }
+      if (retriable && attempt < RETRY_DELAYS_MS.length && isGatewayFailure(result.response)) {
+        result.discard();
+        await waitFor(jittered(RETRY_DELAYS_MS[attempt]), signals);
         continue;
       }
       if (method !== 'GET' || parked) return result;
@@ -1203,6 +1207,7 @@
       // A change that was refused never left the phone. The owner can send it
       // again, so what they typed is worth more than a new page.
       if (method !== 'GET') window.solDashboardHost?.restoreAccess(sent);
+      else if (isGatewayFailure(response)) throw noted(apiError, 'transient');
       else if (!noAuthRedirect) recoverFromLoopbackRefusal();
       throw noted(apiError, 'denied');
     }
@@ -1388,6 +1393,7 @@
   window.readOutcome = readOutcome;
   window.writeOutcome = writeOutcome;
   window.isLoopbackRefusal = isLoopbackRefusal;
+  window.isGatewayFailure = isGatewayFailure;
   window.accessEnded = accessEnded;
   window.recoverFromLoopbackRefusal = recoverFromLoopbackRefusal;
   window.recoverFromStaleAsset = recoverFromStaleAsset;

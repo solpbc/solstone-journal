@@ -537,15 +537,6 @@ mod tests {
     /// A hosted journal whose catalog records media that exists only in the backup.
     fn fixture() -> (tempfile::TempDir, BackupWebDeps, Arc<NoIo>) {
         let root = crate::test_support::hosted_bound_root();
-        solstone_core_backup::save_hosted_binding(
-            root.path(),
-            &solstone_core_backup::HostedBinding {
-                // Never reached: coverage refuses first. A closed local port keeps it so.
-                broker_endpoint: "http://127.0.0.1:9".into(),
-                ..crate::test_support::hosted_binding()
-            },
-        )
-        .unwrap();
         fs::create_dir_all(root.path().join("chronicle/20260101/010000_001")).unwrap();
         solstone_core_offload::ledger::v1_sample::append_v1_archive(
             root.path(),

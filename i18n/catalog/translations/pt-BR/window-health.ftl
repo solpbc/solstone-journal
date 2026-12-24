@@ -666,10 +666,6 @@ journal.window.health.device.capture.idle =
        *[other] inativo: { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } está adicionando ao seu diário. o detalhe ao vivo não está sendo informado agora.
-
-journal.window.health.device.capture.offline.last.added = { $device } adicionou ao seu diário { $age }. o detalhe ao vivo não está sendo informado agora.
-
 journal.window.health.device.delivery.last.known = último estado conhecido: { $status }
 
 journal.window.health.device.delivery.unavailable = não foi possível verificar o estado da entrega.
@@ -764,8 +760,6 @@ journal.window.health.devices.recently.quiet = sem atividade recente
 
 journal.window.health.disclosure.label.inspection.details = detalhes do exame
 
-journal.window.health.disclosure.label.review.items.on.hold = revisar itens em espera
-
 journal.window.health.errors.advice.import = a importação falhou. verifique o arquivo de origem e tente novamente ou { $log_link_start }veja os registros do importador de arquivos{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = a importação falhou na etapa { $stage }. verifique o arquivo de origem e tente novamente ou { $log_link_start }veja os registros do importador de arquivos{ $log_link_end }.
@@ -854,8 +848,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = o estado da entrega dos seus dispositivos está indisponível agora.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = os serviços ao vivo e o processamento do diário estão funcionando.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = não foi possível conectar aos serviços do diário. verifique se seu diário está em execução.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = o estado do trabalho na fila está indisponível agora.
@@ -912,10 +904,6 @@ journal.window.health.history.caught.up.since = histórico processado a partir d
 journal.window.health.history.cost.consent = concluir { $recordings } segmentos mais antigos, { $day_outputs } resultados diários e { $activities } atividades usa o modelo que você escolheu e pode gerar cobranças do seu provedor. o trabalho de hoje vem primeiro.
 
 journal.window.health.history.rate.hourly = cerca de { $rate } por hora
-
-journal.window.health.history.summary.current = { $metrics }. até { $through_day }; hoje e ontem ficam à parte.
-
-journal.window.health.history.summary.stale = última verificação: { $metrics }. até { $through_day }; hoje e ontem ficam à parte.
 
 journal.window.health.importer.open.import = abrir importação
 
@@ -2523,13 +2511,6 @@ journal.window.health.work.hold.summary.all =
         [one] { $total } item em espera em todo o seu diário.
         [many] { $total } de itens em espera em todo o seu diário.
        *[other] { $total } itens em espera em todo o seu diário.
-    }
-
-journal.window.health.work.hold.summary.retryable =
-    { $total_quantity ->
-        [one] { $total } item em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
-        [many] { $total } de itens em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
-       *[other] { $total } itens em espera em todo o seu diário · dá para tentar novamente: { $retryable }.
     }
 
 journal.window.health.work.hold.tasks.current =

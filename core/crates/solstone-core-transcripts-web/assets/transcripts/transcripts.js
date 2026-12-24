@@ -11786,6 +11786,7 @@
         moved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.when', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
         erased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]) },
+        partErased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
         recovered: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.recover.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal') },
         recoverBlocked: { title: window.JournalI18n.render('journal.window.transcripts.stretch.copy.title.couldn.t.recover.that'), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an') },
         recoverFinishing: { title: window.JournalI18n.render('journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet'), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the') },
@@ -12149,15 +12150,22 @@
       }
       const bounds = stretchBounds(data.stretch.from, data.stretch.to);
       reloadAfterStretch(segDay);
+      // `erased` is only about what could be moved, also when that is nothing.
+      const refused = Array.isArray(data.refused) ? data.refused.length : 0;
+      if (refused && data.moved === 0) {
+        if (erase) stretchReceipt('empty', { message: TRASH_COPY.receipt.eraseRefused.message });
+        else trashReceipt('moveRefused');
+        return;
+      }
       if (erase && data.erased === true) {
-        stretchReceipt('erased', { bounds, message: clause });
+        if (refused) stretchReceipt('partErased', { bounds });
+        else stretchReceipt('erased', { bounds, message: clause });
         return;
       }
       if (erase) {
         trashReceipt('eraseFailed', {}, [openTrashButton()]);
         return;
       }
-      const refused = Array.isArray(data.refused) && data.refused.length > 0;
       stretchReceipt(refused ? 'partMoved' : 'moved', { bounds, date: trashEraseDate(data.erase_at) }, [
         { label: TRASH_COPY.buttons.recover, onClick: stretchRecoverClick(data.stretch, bounds, segDay) },
         openTrashButton(),

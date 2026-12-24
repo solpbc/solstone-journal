@@ -1434,7 +1434,23 @@ struct AudioConfig {
     worker: Arc<crate::audio::AudioWorker>,
 }
 
+fn attachment_due(
+    journal: &Path,
+    item: &solstone_core_sense::registry::PendingRawAttachment,
+    now: i64,
+) -> bool {
+    use solstone_core_sense::{config, registry};
+    !registry::email_attachment_held(journal, &item.path)
+        && (item.retry_after.is_none_or(|at| at <= now)
+            || registry::attachment_wakes(
+                item,
+                || !config::no_thinking_engine(&config::read_config(journal)),
+                || false, // No bounded reader for mail PDFs on this host.
+            ))
+}
+
 struct HostSenseExecutor {
+    owner_repair: bool,
     journal: PathBuf,
     payload: PathBuf,
     generator: HostGenerator,
@@ -1445,6 +1461,10 @@ struct HostSenseExecutor {
     audio_state: Arc<Mutex<Option<AudioConfig>>>,
 }
 impl SenseExecutor for HostSenseExecutor {
+    fn admit_attachment(&self, item: &solstone_core_sense::registry::PendingRawAttachment) -> bool {
+        self.owner_repair || attachment_due(&self.journal, item, Timestamp::now().as_second())
+    }
+
     fn worker_scope(
         &self,
         handler: &str,
@@ -2577,6 +2597,7 @@ impl ForegroundProcessingHost {
             running: hosted.running.clone(),
         });
         let executor = Arc::new(HostSenseExecutor {
+            owner_repair: control.reference.starts_with("owner-think-"),
             journal: hosted.journal.clone(),
             payload: hosted.payload.clone(),
             generator: hosted.generator.clone(),
@@ -2636,10 +2657,14 @@ impl ForegroundProcessingHost {
     }
     #[cfg(test)]
     pub fn execute_worker_command(&self, args: &[String]) -> i32 {
+        self.execute_test_worker(args, "manual-test-callable")
+    }
+    #[cfg(test)]
+    fn execute_test_worker(&self, args: &[String], reference: &str) -> i32 {
         (self.worker)(
             args,
             CallableTaskContext {
-                reference: "manual-test-callable".into(),
+                reference: reference.into(),
                 cancelled: Arc::clone(&self.stop),
                 priority: solstone_core_system::priority::classify(
                     args,
@@ -2708,6 +2733,7 @@ impl ForegroundProcessingHost {
     }
     fn executor(&self) -> Arc<HostSenseExecutor> {
         Arc::new(HostSenseExecutor {
+            owner_repair: false,
             journal: self.journal.clone(),
             payload: self.payload.clone(),
             generator: self.generator.clone(),
@@ -3802,6 +3828,160 @@ mod tests {
             audio_rows.is_empty(),
             "phrase that exists only in audio.jsonl must be absent from depict index"
         );
+    }
+
+    #[test]
+    fn automatic_refusals_wait_for_each_deadline() {
+        use solstone_core_format::content::segment_items as items;
+        use solstone_core_import_sources::{attachment::SenseAttachmentFailure, email_attachment};
+        let (root, _) = setup_test_journal();
+        let journal = root.path();
+        let dir = journal.join("chronicle/20261012/import.email/120000_1");
+        let id = "a".repeat(64);
+        let item = dir.join("items").join(&id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(dir.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+        fs::write(
+            item.join(items::INPUT_FILE),
+            r#"{"name":"a.jpg","mime":"image/jpeg","keep_original":false}"#,
+        )
+        .unwrap();
+        let path = dir.join(format!("att_{id}.jpg"));
+        fs::write(&path, b"synthetic").unwrap();
+        let calls = std::cell::Cell::new(0);
+        let pass = |now| {
+            let pending = items::pending_raw_attachments(&dir);
+            for file in pending.unread.iter().chain(&pending.waiting) {
+                if attachment_due(journal, file, now) {
+                    email_attachment::process_raw_email_attachment_with(
+                        journal,
+                        &file.path,
+                        now,
+                        &|_, _, _| {
+                            calls.set(calls.get() + 1);
+                            Err(SenseAttachmentFailure::VisionRefused)
+                        },
+                        &|_, _| panic!("unexpected publication"),
+                    )
+                    .unwrap();
+                }
+            }
+        };
+        for (index, minute) in [0, 1, 3, 7, 15, 31, 63].into_iter().enumerate() {
+            if index != 0 {
+                pass(60 * minute - 1);
+                assert_eq!(calls.get(), index);
+                assert!(path.is_file());
+            }
+            pass(60 * minute);
+            for _ in 0..7 {
+                pass(60 * minute + 1);
+            }
+            assert_eq!(calls.get(), index + 1);
+        }
+        assert!(!path.exists());
+        assert_eq!(
+            items::read_state(&dir, &id).unwrap().reason.as_deref(),
+            Some("vision_refused")
+        );
+    }
+
+    #[test]
+    fn foreground_honors_attachment_waits_and_finishes_cleanup() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let (temp, payload) = setup_test_journal();
+        let root = temp.path();
+        let dir = root.join("chronicle/20261012/import.email/120000_1");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+        let stage = |digit: &str, state: serde_json::Value| {
+            let id = digit.repeat(64);
+            let item = dir.join("items").join(&id);
+            fs::create_dir_all(&item).unwrap();
+            fs::write(item.join("state.json"), state.to_string()).unwrap();
+            let raw = dir.join(format!("att_{id}.txt"));
+            fs::write(&raw, b"synthetic attachment").unwrap();
+            raw
+        };
+        let wait = |count| {
+            serde_json::json!({"state":"pending","settled":false,
+            "wait":"transient","vision_refusals":count,"retry_after":4102444800_i64})
+        };
+        let first = stage("a", wait(1));
+        let last = stage("b", wait(6));
+        let clean = stage(
+            "c",
+            serde_json::json!({"state":"failed","settled":true,"keep_original":false}),
+        );
+        let pdf = stage(
+            "d",
+            serde_json::json!({"state":"pending","settled":false,
+            "wait":"reader","pdf_worker_missing":true,"retry_after":4102444800_i64}),
+        );
+        let actual_pdf = pdf.with_extension("pdf");
+        fs::rename(pdf, &actual_pdf).unwrap();
+        let pdf = actual_pdf;
+        let wake = stage(
+            "e",
+            serde_json::json!({"state":"pending","settled":false,
+            "wait":"blocked","thinking_off":true,"retry_after":4102444800_i64}),
+        );
+        let host = open_stub(root, &payload);
+        for _ in 0..7 {
+            host.run_sense_pass().unwrap();
+        }
+        for path in [&first, &last, &pdf] {
+            let id = &path.file_name().unwrap().to_str().unwrap()[4..68];
+            assert_eq!(
+                solstone_core_format::content::segment_items::read_state(&dir, id)
+                    .unwrap()
+                    .retry_after,
+                Some(4102444800)
+            );
+            assert!(path.is_file());
+        }
+        assert!(!clean.exists());
+        assert!(solstone_core_format::content::segment_items::raw_attachment_is_complete(&wake));
+        assert_eq!(
+            solstone_core_sense::batch::scan_unprocessed(
+                root,
+                dir.parent().unwrap().parent().unwrap(),
+                None,
+                None,
+                None
+            )
+            .unwrap()
+            .len(),
+            3
+        );
+        let command = ["think", "--sense-batch", "--day", "20261012"].map(str::to_owned);
+        assert_eq!(host.execute_test_worker(&command, "automatic-test"), 0);
+        assert!(last.is_file());
+        let _ = host.execute_test_worker(&command, "owner-think-test");
+        assert!(solstone_core_format::content::segment_items::raw_attachment_is_complete(&last));
+
+        for (stream, parent) in [
+            ("import.facebook".into(), "social_transcript.md"),
+            (
+                "import.facebook_messenger.0123456789ab".into(),
+                "conversation_transcript.jsonl",
+            ),
+            (format!("import.bluesky.{}", "a".repeat(64)), "social.json"),
+        ] {
+            let seg = root
+                .join("chronicle/20261012")
+                .join(stream)
+                .join("120000_1");
+            let id = "9".repeat(64);
+            let item = seg.join("items").join(&id);
+            fs::create_dir_all(&item).unwrap();
+            fs::write(seg.join(parent), "{}").unwrap();
+            fs::write(item.join("state.json"),r#"{"state":"pending","settled":false,"wait":"blocked","thinking_off":true,"retry_after":4102444800}"#).unwrap();
+            let raw = seg.join(format!("att_{id}.txt"));
+            fs::write(&raw, b"synthetic").unwrap();
+            host.run_sense_pass().unwrap();
+            assert!(solstone_core_format::content::segment_items::raw_attachment_is_complete(&raw));
+        }
     }
 
     #[test]

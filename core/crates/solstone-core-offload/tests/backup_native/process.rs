@@ -123,7 +123,7 @@ pub(super) fn refused_restore_roots(
         &link.join("missing/restore"),
         Path::new(r"\\127.0.0.1\C$\native-backup-refusal"),
     ] {
-        let outcome = restore_journal(
+        let outcome = restore_during_setup(
             root,
             &refused_services,
             &NativeRestoreRecorder,
@@ -142,72 +142,61 @@ pub(super) fn refused_restore_roots(
     fs::remove_dir(&link).unwrap();
     println!("NATIVE_BACKUP_UNSUPPORTED_ROOT_NO_WRITES_OK");
 
-    struct ReplaceAfterListing<'a> {
+    // A restore keeps a lock open inside its folder, so Windows won't let that
+    // folder be moved aside for a junction to take its place.
+    struct MoveWhileListing<'a> {
         target: &'a Path,
         displaced: &'a Path,
-        outside: &'a Path,
-        ran: std::cell::Cell<bool>,
+        refused: std::cell::Cell<Option<std::io::ErrorKind>>,
     }
-    impl ToolRunner for ReplaceAfterListing<'_> {
+    impl ToolRunner for MoveWhileListing<'_> {
         fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
             assert!(
                 request.argv.iter().any(|arg| arg == "snapshots"),
-                "changed destination reached writer"
+                "a failed listing reached writer"
             );
-            assert!(!self.ran.replace(true), "unexpected second external launch");
-            let output = SystemToolRunner.run(request)?;
-            assert_eq!(output.returncode, 0);
-            fs::rename(self.target, self.displaced).unwrap();
+            let refused = fs::rename(self.target, self.displaced)
+                .expect_err("the folder of a running restore was moved");
             assert!(
-                Command::new(required_path("SystemRoot").join("System32").join("cmd.exe"))
-                    .args(["/d", "/c", "mklink", "/J"])
-                    .arg(self.target)
-                    .arg(self.outside)
-                    .status()
-                    .unwrap()
-                    .success()
+                self.refused.replace(Some(refused.kind())).is_none(),
+                "unexpected second external launch"
             );
-            Ok(output)
+            Err(std::io::Error::other("the listing ends here"))
         }
     }
     let target = workspace.join("binding replacement target");
     let displaced = workspace.join("retained original target");
     fs::create_dir(&target).unwrap();
-    let replacer = ReplaceAfterListing {
+    let mover = MoveWhileListing {
         target: &target,
         displaced: &displaced,
-        outside: &outside,
-        ran: std::cell::Cell::new(false),
+        refused: std::cell::Cell::new(None),
     };
-    let changed_services = BackupServices {
-        runner: &replacer,
+    let moving_services = BackupServices {
+        runner: &mover,
         ..refused_services
     };
-    let outcome = restore_journal(
+    let outcome = restore_during_setup(
         &target,
-        &changed_services,
+        &moving_services,
         &NativeRestoreRecorder,
         destination.clone(),
         recovery,
     );
-    assert!(
-        replacer.ran.get(),
-        "binding replacement control did not run"
+    assert_eq!(
+        mover.refused.get(),
+        Some(std::io::ErrorKind::PermissionDenied)
     );
-    assert_eq!(outcome.status, "error", "{outcome:?}");
     assert_eq!(
         outcome.reason_code.as_deref(),
-        Some("destination_admission_failed")
+        Some("snapshot_list_io_failed"),
+        "{outcome:?}"
     );
-    assert_eq!(fs::read_dir(&outside).unwrap().count(), 1);
-    assert_eq!(fs::read(outside.join("sentinel")).unwrap(), b"untouched");
-    assert_eq!(
-        fs::read_dir(&displaced).unwrap().count(),
-        0,
-        "refusal wrote an attempt record"
-    );
-    fs::remove_dir(&target).unwrap();
-    println!("NATIVE_BACKUP_REPLACED_ROOT_NO_WRITES_OK");
+    assert!(!displaced.exists());
+    assert!(target.join("health/init-restore.json").is_file());
+    assert!(!target.join("health/whole-journal-restore.json").exists());
+    fs::remove_dir_all(&target).unwrap();
+    println!("NATIVE_BACKUP_RUNNING_RESTORE_KEEPS_ITS_ROOT_OK");
 }
 
 pub(super) fn refused_selective_root(

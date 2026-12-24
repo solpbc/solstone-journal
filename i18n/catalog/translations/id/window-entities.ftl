@@ -2269,30 +2269,6 @@ journal.window.network.delivery.connection.unavailable = koneksi tidak tersedia
 
 journal.window.network.delivery.earlier = ditambahkan sebelumnya
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-       *[other] ditambahkan { $count } hari yang lalu
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-       *[other] ditambahkan { $count } jam yang lalu
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-       *[other] ditambahkan { $count } menit yang lalu
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-       *[other] ditambahkan { $count } bulan yang lalu
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-       *[other] ditambahkan { $count } detik yang lalu
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-       *[other] ditambahkan { $count } minggu yang lalu
-    }
-
 journal.window.network.delivery.failing = unggahan ditolak
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = sedang menambahkan ke jurnal Anda

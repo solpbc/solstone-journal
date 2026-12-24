@@ -203,12 +203,21 @@ fn abandon_with(journal: &Path, before_remove: impl FnOnce()) -> io::Result<()> 
     if !allowed || !server_absent(journal) || cfg.contains_key("pending_key_revocation") {
         return Err(io::Error::other("journal_already_set_up"));
     }
-    before_remove();
-    remove_journal_files(journal, journal)?;
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, clear_whole_journal_restore, read_whole_journal_restore,
     };
-    if let WholeJournalRestoreReadiness::Pending(record) = read_whole_journal_restore(journal) {
+    // Left behind, the record would keep the emptied journal from setting up.
+    let record = match read_whole_journal_restore(journal) {
+        WholeJournalRestoreReadiness::Pending(record) => Some(record),
+        WholeJournalRestoreReadiness::Absent => None,
+        WholeJournalRestoreReadiness::Unavailable => {
+            return Err(io::Error::other("the restore's record can't be read"));
+        }
+    };
+    before_remove();
+    remove_journal_files(journal, journal)?;
+    // An error here keeps the marker, so the owner can ask again.
+    if let Some(record) = record {
         clear_whole_journal_restore(journal, &record)
             .map_err(|_| io::Error::other("not cleared"))?;
     }
@@ -609,6 +618,102 @@ mod tests {
         .unwrap();
         assert!(root.join("config/journal.json.lock").is_file());
         solstone_core_backup::generate_and_store_keys(root).unwrap();
+    }
+
+    /// A restore during setup that stopped partway, with what it had copied.
+    #[cfg(unix)]
+    fn stopped_restore(
+        root: &Path,
+    ) -> solstone_core_journal_io::whole_journal_restore::WholeJournalRestore {
+        use solstone_core_journal_io::whole_journal_restore as restore;
+        mark_init_restore(root).unwrap();
+        fs::create_dir_all(root.join("chronicle/20261009")).unwrap();
+        fs::write(root.join("chronicle/20261009/a"), b"hours of copying").unwrap();
+        restore::publish_whole_journal_restore(
+            root,
+            &restore::WholeJournalRestoreSource::Byo {
+                repository: "s3:made-up".into(),
+                backend: "s3".into(),
+            },
+            &"0123456789abcdef".repeat(4),
+            "/journal",
+        )
+        .unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn starting_over_works_after_a_restart() {
+        use solstone_core_journal_io::{
+            JournalRoot, saved_place, whole_journal_restore as restore,
+        };
+        for with_key in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            stopped_restore(root);
+            let path = root.join(restore::WHOLE_JOURNAL_RESTORE_FILE);
+            let saved = fs::read_to_string(&path).unwrap();
+            let before =
+                saved_place::saved_before_a_restart(&JournalRoot::open(root).unwrap(), &saved);
+            fs::write(&path, &before).unwrap();
+            if with_key {
+                // The marker is a hash of the record as the restore saved it.
+                let record = serde_json::from_str(&before).unwrap();
+                let key = solstone_core_backup::generate_and_store_keys(root).unwrap();
+                record_keyless_copy(root, &record, &key.recovery_key).unwrap();
+                restore::adopt_whole_journal_restore(root, &record).unwrap();
+            }
+            abandon_init_restore(root).unwrap();
+            assert!(!root.join("chronicle").exists());
+            assert!(!root.join("config/journal.json").exists());
+            assert!(!restore::whole_journal_restore_blocks(root));
+            assert!(!is_init_restore(root));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn starting_over_changes_nothing_when_the_record_cannot_be_read() {
+        use solstone_core_journal_io::whole_journal_restore as restore;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        stopped_restore(root);
+        let path = root.join(restore::WHOLE_JOURNAL_RESTORE_FILE);
+        let record = fs::read_to_string(&path).unwrap();
+        for unreadable in [
+            record.replace(root.canonicalize().unwrap().to_str().unwrap(), "/another"),
+            record[..record.len() / 2].to_owned(),
+        ] {
+            fs::write(&path, &unreadable).unwrap();
+            assert!(abandon_init_restore(root).is_err());
+            assert_eq!(fs::read_to_string(&path).unwrap(), unreadable);
+            assert_eq!(
+                fs::read(root.join("chronicle/20261009/a")).unwrap(),
+                b"hours of copying"
+            );
+            assert!(is_init_restore(root), "the owner can still ask again");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn starting_over_is_not_done_while_the_record_is_still_there() {
+        use solstone_core_journal_io::whole_journal_restore as restore;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        stopped_restore(root);
+        let path = root.join(restore::WHOLE_JOURNAL_RESTORE_FILE);
+        let record = fs::read(&path).unwrap();
+        // It could be read before the copy went, and can't be after.
+        let stopped = abandon_with(root, || fs::write(&path, b"{").unwrap());
+        assert!(stopped.is_err());
+        assert!(
+            path.exists() && is_init_restore(root),
+            "it can be tried again"
+        );
+        fs::write(&path, record).unwrap();
+        abandon_init_restore(root).unwrap();
+        assert!(!path.exists() && !is_init_restore(root));
     }
 
     #[test]

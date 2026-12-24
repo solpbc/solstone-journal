@@ -172,6 +172,8 @@ class Element {
     this._innerHTML = '';
   }
 
+  get childNodes() { return this.children; }
+
   get id() {
     return this.getAttribute('id') || '';
   }
@@ -375,6 +377,7 @@ class Document {
     this.activeElement = this.body;
   }
 
+  createElementNS(_, tag) { return this.createElement(tag); }
   createElement(tagName) {
     const element = new Element(tagName, this);
     if (element.tagName === 'TEMPLATE') element.content = element;
@@ -542,6 +545,7 @@ function createHarness(options = {}) {
     reload() { this.reloads += 1; },
   };
   const window = {
+    isGatewayFailure: (response) => [502, 503, 504].includes(response?.status),
     document,
     Element,
     MutationObserver: MutationObserverShim,
@@ -3717,22 +3721,30 @@ function coldPage(answers, options = {}) {
   const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
   const script = page.match(/<script>(\s*\/\/ The page's own files[\s\S]*?)<\/script>/)[1];
   const document = new Document();
-  document.readyState = 'complete';
+  document.readyState = options.readyState || 'complete';
+  document.hidden = !!options.hidden;
   if (options.covered) document.documentElement.setAttribute('data-dashboard-covered', '');
   parseHtml(page.match(/<dialog id="dashboard-lock-screen"[\s\S]*?<\/dialog>/)[0], addStaticElement(document, 'section'));
   const main = addStaticElement(document, 'main', {
     id: 'main-content', 'data-boot-error-heading': 'no luck', 'data-boot-error-desc': 'load it again', 'data-boot-error-retry': 'try again',
   });
   main.innerHTML = '<div class="surface-state surface-state--loading"><span id="shell-first-paint-loading"></span></div>';
+  if (options.styled !== undefined) {
+    const style = addStaticElement(document, 'link', { rel: 'stylesheet' });
+    style.sheet = options.styled ? {} : null;
+  }
   const listeners = {};
   const asked = [];
+  const timers = new Set();
   let reloads = 0;
   const window = {
     location: { href: 'http://journal.test/app/home/', reload() { reloads += 1; } },
     addEventListener(type, listener, capture) { if (capture) (listeners[type] ||= []).push(listener); },
   };
   const context = vm.createContext({
-    window, document, AbortController, setTimeout, clearTimeout,
+    window, document, AbortController,
+    setTimeout(fn, ms) { const timer = { fn, ms }; timers.add(timer); return timer; },
+    clearTimeout: (timer) => timers.delete(timer),
     performance: { getEntriesByType: () => [{ type: options.navigation || 'navigate' }] },
     fetch: async (url, request) => {
       asked.push([request.method, request.cache, url]);
@@ -3756,8 +3768,15 @@ function coldPage(answers, options = {}) {
     listener({ currentTarget: button });
     await settle();
   };
+  // Ten seconds after the page began.
+  const wait = async () => {
+    const [timer] = [...timers].filter(({ ms }) => ms === 10000);
+    timers.delete(timer);
+    timer.fn();
+    await settle();
+  };
   const touch = (type) => listeners[type].forEach((listener) => listener({ type }));
-  return { document, main, asked, fail, press, touch, reloads: () => reloads, retry: () => main.querySelector('.surface-state-retry') };
+  return { document, window, main, asked, fail, press, touch, wait, reloads: () => reloads, retry: () => main.querySelector('.surface-state-retry') };
 }
 const SHELL_SCRIPT = 'http://journal.test/static/0123456789abcdef/shell.js';
 const STALE_STAMP = 'solstone.staleAssetReloadAt';
@@ -3774,7 +3793,7 @@ asyncCase('a page whose own script is gone loads again once, then offers to try 
   const second = coldPage([404, 200], { storage });
   await second.fail(SHELL_SCRIPT);
   assert.strictEqual(second.reloads(), 0);
-  assert.deepStrictEqual(second.main.children[0].children.map((el) => el.textContent), ['no luck', 'load it again', 'try again']);
+  assert.deepStrictEqual(['heading', 'desc', 'retry'].map((part) => second.main.children[0].querySelector(`.surface-state-${part}`).textContent), ['no luck', 'load it again', 'try again']);
   assert.strictEqual(second.main.querySelector('.surface-state--loading'), null);
   await second.press(second.retry());
   assert.strictEqual(second.reloads(), 1, 'a press loads the page once the journal answers');
@@ -3787,8 +3806,147 @@ asyncCase('a page whose own script is gone loads again once, then offers to try 
   assert.ok(later.retry());
 });
 
-asyncCase('only a file the journal says is gone reloads the page by itself', async () => {
-  for (const status of [0, 200, 401, 403, 500, 503]) {
+asyncCase('a file that failed and is there after all loads the page again, once', async () => {
+  const storage = mapStorage();
+  const h = coldPage([200], { storage });
+  await h.fail(SHELL_SCRIPT);
+  assert.deepStrictEqual([h.reloads(), !!h.retry()], [1, false]);
+  const again = coldPage([200], { storage, navigation: 'reload' });
+  await again.fail(SHELL_SCRIPT);
+  assert.strictEqual(again.reloads(), 0);
+  assert.ok(again.retry());
+});
+
+asyncCase('a page whose code never comes, and never fails, offers to try again beside what it says', async () => {
+  const h = coldPage([0, 200], { storage: mapStorage(), readyState: 'interactive', styled: true });
+  const loading = h.main.children[0];
+  assert.strictEqual(h.retry(), null);
+  await h.wait();
+  assert.deepStrictEqual([h.main.children[0] === loading, h.reloads(), h.asked], [true, 0, []], 'nothing is taken away, loaded or asked');
+  assert.strictEqual(h.retry().textContent, 'try again');
+  assert.strictEqual(h.retry().parentElement.parentElement, loading);
+  await h.press(h.retry());
+  assert.strictEqual(h.reloads(), 0, 'the journal is away');
+  await h.press(h.retry());
+  assert.strictEqual(h.reloads(), 1);
+
+  const covered = coldPage([200], { storage: mapStorage(), covered: true, readyState: 'interactive', styled: true });
+  await covered.wait();
+  assert.ok(covered.document.documentElement.hasAttribute('data-dashboard-covered'));
+  assert.deepStrictEqual([!!covered.retry(), covered.reloads()], [false, 0]);
+  assert.strictEqual(covered.document.getElementById('dashboard-lock-offline').hidden, false);
+
+  // After a PIN the lock has it watch for the files it loads itself. The PIN may
+  // be needed again by then: the lock's own words stay, and the offer waits below.
+  for (const again of [false, true]) {
+    const unlocked = coldPage([200], { storage: mapStorage(), covered: again, styled: true });
+    unlocked.window.solDashboardLock = {};
+    await unlocked.wait();
+    assert.strictEqual(unlocked.retry(), null);
+    let came = false;
+    unlocked.window.solWatchCode(() => came);
+    await unlocked.wait();
+    assert.strictEqual(unlocked.retry().textContent, 'try again');
+    assert.strictEqual(unlocked.document.getElementById('dashboard-lock-offline').hidden, true);
+    unlocked.retry().remove();
+    unlocked.window.solWatchCode(() => came);
+    came = true;
+    await unlocked.wait();
+    assert.strictEqual(unlocked.retry(), null);
+  }
+
+  // The code came, so the page is its own from then on.
+  const started = coldPage([], { storage: mapStorage(), styled: true });
+  started.window.solDashboardLock = {};
+  await started.wait();
+  assert.deepStrictEqual([!!started.retry(), started.reloads(), started.asked], [false, 0, []]);
+});
+
+asyncCase('a page whose stylesheet never comes shows nothing, so it loads again by itself, once', async () => {
+  const storage = mapStorage();
+  const h = coldPage([200], { storage, styled: false });
+  // The browser goes no further in the page without it.
+  h.main.replaceChildren();
+  await h.wait();
+  assert.strictEqual(h.reloads(), 1);
+  for (const [name, answers, options] of [
+    ['a second time', [200], { storage, navigation: 'reload' }],
+    ['with no journal', [0], { storage: mapStorage() }],
+  ]) {
+    const page = coldPage(answers, { ...options, styled: false });
+    await page.wait();
+    assert.strictEqual(page.reloads(), 0, name);
+    assert.ok(page.retry(), name);
+  }
+
+  // Nobody waits for a page that is out of sight. It has its ten seconds once it is seen.
+  const away = coldPage([200], { storage: mapStorage(), styled: false, hidden: true });
+  await away.wait();
+  assert.deepStrictEqual([away.reloads(), !!away.retry(), away.asked], [0, false, []]);
+  away.document.hidden = false;
+  away.document.dispatchEvent(event('visibilitychange'));
+  assert.strictEqual(away.reloads(), 0);
+  await away.wait();
+  assert.strictEqual(away.reloads(), 1);
+});
+
+asyncCase('an answer that comes after the code did never loads the page again', async () => {
+  const held = () => { let give; const answer = new Promise((resolve) => { give = resolve; }); return [answer, give]; };
+  const starts = (h) => { h.window.solDashboardLock = {}; h.touch('input'); };
+  for (const [name, options, ask, start] of [
+    ['the offered button', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); },
+      (h) => { starts(h); h.main.replaceChildren(); }],
+    ['the offered button, still there', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); }, starts],
+    ['the offered button, gone without the code', { styled: true }, async (h) => { await h.wait(); await h.press(h.retry()); },
+      (h) => h.main.replaceChildren()],
+    ['the PIN\'s button', { styled: true, covered: true },
+      async (h) => { await h.wait(); await h.press(h.document.getElementById('dashboard-lock-retry')); }, starts],
+    ['a missing stylesheet', { styled: false }, (h) => h.wait(), starts],
+    ['a file that failed', {}, (h) => h.fail(SHELL_SCRIPT), starts],
+  ]) {
+    for (const status of [200, 404, 0]) {
+      const [answer, give] = held();
+      const h = coldPage([answer], { storage: mapStorage(), readyState: 'interactive', ...options });
+      await ask(h);
+      assert.strictEqual(h.asked.length, 1, name);
+      start(h);
+      const drawn = h.main.children.length;
+      give(status);
+      await settle();
+      assert.deepStrictEqual([h.reloads(), h.main.children.length], [0, drawn], `${name}, ${status}`);
+      const pin = h.document.getElementById('dashboard-lock-retry');
+      assert.strictEqual(pin.disabled, false, `${name}: the lock's own button works on`);
+      if (name === 'the PIN\'s button') {
+        // It's the lock's from now on. What was offered before does nothing more.
+        for (const listener of pin.listeners.click?.splice(0) || []) listener({ currentTarget: pin });
+        await settle();
+        assert.deepStrictEqual([h.reloads(), h.asked.length], [0, 1], name);
+      }
+    }
+  }
+});
+
+asyncCase('an offer left on the lock\'s own button does nothing once the code has come', async () => {
+  const h = coldPage([200], { storage: mapStorage(), covered: true, readyState: 'interactive', styled: true });
+  await h.wait();
+  h.window.solDashboardLock = {};
+  const pin = h.document.getElementById('dashboard-lock-retry');
+  await h.press(pin);
+  assert.deepStrictEqual([h.asked, h.reloads(), pin.disabled], [[], 0, false]);
+});
+
+asyncCase('an offer doesn\'t wait for a file that hangs', async () => {
+  const h = coldPage([500], { storage: mapStorage(), readyState: 'loading' });
+  await h.fail(SHELL_SCRIPT);
+  assert.strictEqual(h.retry(), null, 'the page isn\'t parsed yet');
+  assert.strictEqual(h.document.listeners.DOMContentLoaded, undefined);
+  h.document.readyState = 'interactive';
+  h.document.listeners.readystatechange.forEach((listener) => listener({ type: 'readystatechange' }));
+  assert.ok(h.retry());
+});
+
+asyncCase('only a file the journal answers for reloads the page by itself', async () => {
+  for (const status of [0, 401, 403, 500, 503]) {
     const h = coldPage([status], { storage: mapStorage() });
     await h.fail(SHELL_SCRIPT);
     assert.strictEqual(h.reloads(), 0, `${status}`);
@@ -3915,6 +4073,8 @@ function dashboardLockHarness(cold = false, options = {}) {
   Object.assign(policy, options.policy);
   window.solstoneJournalHost = options.host;
   window.solPageAnswers = options.pageAnswers || (async () => true);
+  const watched = [];
+  window.solWatchCode = (came) => watched.push(came);
   document.hidden = !!options.hidden;
   let clock = Date.now();
   context.Date = class extends Date { static now() { return clock; } };
@@ -3939,7 +4099,7 @@ function dashboardLockHarness(cold = false, options = {}) {
     addStaticElement(document, 'script', { 'data-dashboard-boot': '/static/test-boot.js' });
   }
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/dashboard-lock.js'), 'utf8'), context);
-  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted, reloads: () => reloads, advance: ms => { clock += ms; } };
+  return { document, window, watched, policy, timers, pin, form, verified, requests, booted: () => booted, reloads: () => reloads, advance: ms => { clock += ms; } };
 }
 
 function deviceHarness(pinEnabled, storage, hidden = false) {
@@ -3970,6 +4130,36 @@ asyncCase('the lock card draws the journal mark inline, never as a data: image t
   assert.strictEqual(holder.children[0].children[0].tagName, 'PATH');
   assert.strictEqual(holder.children[1].style.transform, 'rotate(45deg)');
   assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'amber·river');
+});
+
+asyncCase('a device\'s own lock counts as a lock, also one that is soon opened, and a page merely hidden doesn\'t', async () => {
+  const h = deviceHarness(false);
+  await h.gate.refresh();
+  const said = [];
+  for (const type of ['sol-dashboard-pin-needed', 'sol-dashboard-unlocked']) h.window.addEventListener(type, () => said.push(type.slice(14)));
+  h.state(true, true);
+  assert.deepStrictEqual([h.gate.covered, h.gate.pinNeeded, said], [false, false, []]);
+  for (const lock of [() => h.state(true, false), () => h.gate.deviceScreenLocked()]) {
+    said.length = 0;
+    lock();
+    lock();
+    assert.deepStrictEqual([h.gate.covered, h.gate.pinNeeded, said], [true, true, ['pin-needed']]);
+    h.state(true, true);
+    assert.deepStrictEqual([h.gate.covered, h.gate.pinNeeded, said], [false, false, ['pin-needed', 'unlocked']]);
+  }
+  said.length = 0;
+  h.document.hidden = true;
+  h.state(true, true);
+  assert.strictEqual(h.gate.pinNeeded, false);
+  h.document.hidden = false;
+  h.state(true, true);
+  assert.deepStrictEqual([h.gate.covered, h.gate.pinNeeded, said.includes('pin-needed')], [false, false, false]);
+  // Without a device lock there is nothing of its own to open.
+  const none = deviceHarness(false);
+  await none.gate.refresh();
+  none.state(false, false);
+  none.gate.deviceScreenLocked();
+  assert.deepStrictEqual([none.gate.covered, none.gate.pinNeeded], [false, false]);
 });
 
 asyncCase('a native tile window\'s input keeps an open device-mode dashboard from locking at its deadline', async () => {
@@ -4494,6 +4684,12 @@ asyncCase('protected reveal preloads shell.js and waits for all data-dashboard-b
   await h.form.listeners.submit[0](event('submit'));
   assert.strictEqual(h.window.solDashboardLock.covered, false);
   assert.ok(h.booted());
+  // Those files can hang too, so the page watches until the code is there.
+  delete h.window.apiJson;
+  assert.deepStrictEqual(h.watched.map((came) => came()), [false]);
+  h.window.apiJson = () => {};
+  assert.strictEqual(h.watched[0](), true);
+  delete h.window.apiJson;
 
   // Preload link is appended BEFORE any before-script fires onload.
   const links = h.document.head.children.filter(el => el.tagName === 'LINK');

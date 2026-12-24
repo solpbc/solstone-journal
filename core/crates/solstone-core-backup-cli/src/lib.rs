@@ -1267,6 +1267,21 @@ fn restore_options(args: &[String]) -> Option<bool> {
     }
 }
 
+#[cfg(target_os = "ios")]
+fn restore_command(
+    args: &[String],
+    _: &Path,
+    _: &BackupServices<'_>,
+    _: &dyn RestoreRecorder,
+) -> CliRun {
+    if restore_options(args).is_none() {
+        return usage_error(&format!("restore {}", args.join(" ")));
+    }
+    // An iPhone restores during its in-app setup, never from here.
+    runtime_error(copy::text("journal.cli.backup.restore.already.set.up"))
+}
+
+#[cfg(not(target_os = "ios"))]
 fn restore_command(
     args: &[String],
     journal: &Path,
@@ -1283,17 +1298,19 @@ fn restore_command(
     restore_from_payload(
         &payload,
         |destination, recovery_key| {
-            #[cfg(not(target_os = "ios"))]
-            let restore = solstone_core_backup_runtime::restore::restore_during_setup;
-            // iOS restores during its in-app setup, never from here.
-            #[cfg(target_os = "ios")]
-            let restore = solstone_core_backup_runtime::restore::restore_journal;
-            restore(journal, services, recorder, destination, recovery_key)
+            solstone_core_backup_runtime::restore::restore_during_setup(
+                journal,
+                services,
+                recorder,
+                destination,
+                recovery_key,
+            )
         },
         json_output,
     )
 }
 
+#[cfg(not(target_os = "ios"))]
 fn restore_from_payload(
     payload: &Map<String, Value>,
     restore: impl FnOnce(Destination, &str) -> RestoreOutcome,
@@ -3870,7 +3887,7 @@ mod tests {
     #[test]
     fn restore_json_uses_the_shared_argv_fixture_and_records_one_attempt() {
         let journal = tempfile::tempdir().expect("journal");
-        let keys = generate_and_store_keys(journal.path()).expect("keys");
+        let key = solstone_core_backup::generate_recovery_key().expect("key");
         let runner = solstone_core_backup_runtime::test_support::ArgvResticFixture::new(
             "[{\"id\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"time\":\"2026-01-01T00:00:00.000000000+00:00\",\"paths\":[\"/journal\"],\"summary\":{\"total_files_processed\":4}}]",
             ToolOutput {
@@ -3898,12 +3915,12 @@ mod tests {
         };
         let recorder = solstone_core_backup_runtime::test_support::RestoreRecorderSpy::new();
         let mut input = s3_payload();
-        input.insert("recovery_key".into(), Value::String(keys.recovery_key));
+        input.insert("recovery_key".into(), Value::String(key));
 
         let output = restore_from_payload(
             &input,
             |destination, recovery_key| {
-                solstone_core_backup_runtime::restore_journal(
+                solstone_core_backup_runtime::restore::restore_during_setup(
                     journal.path(),
                     &services,
                     &recorder,
@@ -3933,7 +3950,13 @@ mod tests {
             "restore".into(),
             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef:/journal".into(),
             "--target".into(),
-            journal.path().display().to_string(),
+            if cfg!(windows) {
+                journal.path().to_owned()
+            } else {
+                journal.path().canonicalize().unwrap()
+            }
+            .display()
+            .to_string(),
             "--exclude".into(),
             "/health/supervisor.process_instance".into(),
             "--exclude".into(),

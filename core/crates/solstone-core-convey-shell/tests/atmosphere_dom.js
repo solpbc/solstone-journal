@@ -1013,6 +1013,69 @@ module.exports = async function atmosphereCases(crateDir) {
     });
   }
 
+  // The journal can be busy with the very change nobody could confirm.
+  for (const locked of [false, true]) {
+    for (const how of ['the journal is busy', 'what is there can\'t be read']) {
+      await test(`a restore still at work while ${how} on the next press${locked ? ', after a lock' : ''}, shows once it is done`, async () => {
+        const t = await open(none(), { change: 'restore', mode: locked ? 'held' : 'late' });
+        await toRestore(t);
+        await timed(t, async () => {
+          await t.press('backup.restore.cta');
+          const land = locked ? t.answer : t.land;
+          if (locked) {
+            t.p.lock();
+            await run(t.p, 3000);
+            t.p.unlock();
+            await run(t.p, 3000);
+          }
+          assert.ok(t.alert().startsWith(t.unsure()), `unconfirmed first (${t.alert()})`);
+          Object.assign(t, { mode: 'refused', yes: true });
+          const cut = (call) => {
+            if (call.url !== STATE) return false;
+            Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+            return true;
+          };
+          if (how !== 'the journal is busy') t.p.holds.unshift(cut);
+          await t.press('backup.restore.cta', {}, 12000);
+          assert.ok(t.alert() !== '' && t.free(), 'the press has ended');
+          if (how === 'the journal is busy') assert.ok(t.sent === 2 && t.alert().startsWith(t.say('wait')), `busy (${t.sent}, ${t.alert()})`);
+          else t.p.holds.splice(t.p.holds.indexOf(cut), 1);
+          t.p.doc.activeElement.blur();
+          land();
+          await run(t.p, 35000, 1000);
+          assert.ok(t.commits === 1 && changes['restore a backup'].done(t) && t.alert() === '', `the server, and nothing over it (${t.alert()})`);
+        });
+      });
+    }
+  }
+
+  for (const name of ['start the server', 'move an account in']) {
+    const one = changes[name];
+    await test(`${name}: "this takes a little longer" isn't said any more once the server runs`, async () => {
+      const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: 'start_pending' } });
+      await one.to?.(t);
+      t.partway = () => {
+        if (name === 'start the server') t.j.state.paused = false;
+        else t.j.state = live({ identity: null, running: false, plan: { host: HOST, ingress: '', purpose: 'move', kind: 'default', handle: HOST } });
+      };
+      await t.press(...one.press);
+      assert.ok(t.alert().includes(t.say('wait')), `it is said first (${t.alert()})`);
+      t.j.state.running = true;
+      t.p.doc.activeElement.blur();
+      await run(t.p, 32000, 1000);
+      assert.ok(t.commits === 0 && t.sent === 1 && one.done(t) && t.alert() === '', `it runs, and that is all (${t.alert()})`);
+    });
+  }
+
+  await test('an account that is there, on a server that takes longer to start, says so', async () => {
+    const one = changes['create an account'];
+    const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: 'start_pending' } });
+    await one.to(t);
+    t.partway = () => { t.j.state = live({ running: false }); };
+    await t.press(...one.press);
+    assert.ok(one.done(t) && t.alert().startsWith(t.say('wait')), t.alert());
+  });
+
   // ---- the reply that comes after all
 
   await test('a refusal that comes while the owner is doing something else is told afterwards', async () => {
@@ -1351,7 +1414,62 @@ module.exports = async function atmosphereCases(crateDir) {
         if (when === 'after the unlock') answer();
         await run(t.p, 3000, 500);
         assert.ok(t.sent === 0 && t.free(), `nothing goes (${t.sent})`);
-        assert.ok(t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')), `and it says so (${t.alert()})`);
+        assert.ok(t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')) && t.p.notices.length === 0, `and it says so, once (${t.alert()}, ${t.p.notices.length})`);
+      });
+    }
+  }
+
+  // Steps that lead to another request by themselves. `out` is the one that is
+  // out when the page is locked, and `next` counts what its answer would lead to.
+  const step = (action) => (call) => (call.body || '').includes(`"action":"${action}"`);
+  const steps = {
+    'an address nobody may have yet, then the approval': {
+      state: none, more: { change: 'enable', address: { reason_code: 'invalid_token' } }, to: (t) => t.press('entry.new.cta'), press: ['reach.sme.cta'],
+      out: step('address'), answer: (call) => call.answer({ reason_code: 'invalid_token' }, 409), next: (call) => call.url === ENABLE && call.method === 'POST',
+      kept: (t) => t.titled('reach.title'), says: true, again: (t) => t.press('reach.sme.cta'),
+    },
+    'an approval that is given, then the address': {
+      state: none, more: { change: 'enable', address: { reason_code: 'invalid_token' } }, to: (t) => t.press('entry.new.cta'), press: ['reach.sme.cta'],
+      then: async (t) => { t.j.operation = { phase: 'enabled' }; t.j.address = { host: HOST }; await run(t.p, 3000); },
+      out: (call) => call.url.startsWith(ENABLE) && call.method === 'GET', answer: (call) => call.answer({ operation: { phase: 'enabled' } }), next: step('address'),
+      kept: (t) => t.titled('reach.title'), again: async (t) => { await t.press(t.has('reach.sme.cta') ? 'reach.sme.cta' : 'reach.sme_ready.cta'); assert.ok(t.titled('handle.title'), 'the next step'); },
+    },
+    'a look at the recovery key, then the plan': {
+      state: () => Object.assign(none(), { confirmed: false }), more: {}, press: ['refresh'],
+      to: async (t) => { await t.press('entry.existing.cta'); await t.press('existing.move.cta'); await t.press('reach.sme.cta'); await t.press('existing.move.cta'); assert.ok(t.titled('reckey.step.title'), 'the key comes first'); t.j.state.confirmed = true; },
+      out: (call) => call.url.startsWith(STATE), answer: (call, t) => call.answer(clone(t.j.state)), next: step('preview'),
+      kept: (t) => t.titled('reckey.step.title'), says: true,
+      // The one beside the reason only reads the state.
+      again: async (t) => { await t.press('refresh'); assert.strictEqual(t.alert(), ''); await t.press('refresh'); },
+    },
+  };
+  for (const [name, one] of Object.entries(steps)) {
+    for (const when of ['no lock', 'behind the lock', 'after the unlock']) {
+      await test(`${name}: ${when === 'no lock' ? 'both go with one press' : `with the first answered ${when}, the second takes another press`}`, async () => {
+        const t = await open(one.state(), clone(one.more));
+        await one.to(t);
+        const went = () => t.p.calls.filter(one.next).length;
+        if (one.then) await t.press(...one.press);
+        const before = went();
+        const held = [];
+        t.p.holds.unshift((call) => {
+          const first = held.length === 0 && one.out(call);
+          if (first) held.push(call);
+          return first;
+        });
+        await (one.then ? one.then(t) : t.press(...one.press));
+        assert.ok(held.length === 1 && went() === before, `the first is out (${held.length}, ${went()})`);
+        if (when !== 'no lock') t.p.lock();
+        if (when !== 'after the unlock') one.answer(held[0], t);
+        await run(t.p, 1000, 50);
+        if (when !== 'no lock') await unlock(t);
+        if (when === 'after the unlock') one.answer(held[0], t);
+        await run(t.p, 6000, 500);
+        if (when === 'no lock') { assert.strictEqual(went(), before + 1); return; }
+        assert.ok(went() === before && t.free() && one.kept(t), `nothing more goes (${went()}, ${t.view().textContent.slice(0, 200)})`);
+        assert.ok(one.says ? t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')) : t.alert() === '', t.alert());
+        await one.again(t);
+        assert.strictEqual(went(), before + 1);
       });
     }
   }

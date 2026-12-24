@@ -1627,30 +1627,6 @@ journal.window.network.delivery.connection.unavailable = 连接不可用
 
 journal.window.network.delivery.earlier = 较早添加
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-    *[other] { $count } 天前添加
-}
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-    *[other] { $count } 小时前添加
-}
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-    *[other] { $count } 分钟前添加
-}
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-    *[other] { $count } 个月前添加
-}
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-    *[other] { $count } 秒前添加
-}
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-    *[other] { $count } 周前添加
-}
-
 journal.window.network.delivery.failing = 已拒收上传
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = 正在添加到你的 journal

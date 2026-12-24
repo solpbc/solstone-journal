@@ -26,8 +26,10 @@ const WRONG_CONTENT: [&str; 7] = [
 /// unless it loaded every index.
 const NOT_INDEXED: [&str; 2] = [" not found in repository", " not found in index"];
 
-/// `locked` is false for a check without a repository lock. Another computer
-/// may then be cleaning up under it, so data that is gone proves nothing.
+/// `locked` is false for a check that can't count on having the repository to
+/// itself: it took no lock, or the same restore removed one, which can be the
+/// lock of a computer with this one's name that is still working. Another
+/// computer may then be cleaning up under it, so data that is gone proves nothing.
 pub(crate) fn proves_damage(stderr: &str, locked: bool) -> bool {
     let mut read_failed = false;
     for line in stderr.lines().map(str::trim) {
