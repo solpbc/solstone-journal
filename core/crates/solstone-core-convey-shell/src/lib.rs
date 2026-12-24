@@ -203,6 +203,7 @@ pub mod session;
 pub mod session_gate;
 mod setup_host;
 mod year;
+mod year_threads;
 pub use setup_host::PackagedSpeechSetup;
 #[cfg(feature = "host")]
 #[cfg(all(test, feature = "full-tests"))]

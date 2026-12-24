@@ -176,7 +176,10 @@ pub use store::{
     set_experience_hidden, update_experience_direct, upsert_detected_experience,
     upsert_detected_experience_outcome, write_experience_file,
 };
-pub use store::{DetectedNameDays, detected_name_days, detected_name_years};
+pub use store::{
+    DetectedNameDays, NameDaysBasis, detected_name_days, detected_name_days_with_basis,
+    detected_name_years,
+};
 pub use store::{
     FaceReconcileError, PendingPhotoFacetSync, append_activity_record_checked_deferring_photo_sync,
     reconcile_faceprints, reconcile_faceprints_classified, reconcile_faceprints_for_activity,

@@ -51,7 +51,9 @@ pub use derived::{
     entity_last_active_day, entity_last_active_ts, entity_matches_identity_name,
     is_valid_entity_type, journal_day_start_ms, last_active_day_for_ts,
 };
-pub use entity_paths::{entity_identity_path, entity_memory_path, entity_path};
+pub use entity_paths::{
+    entity_identity_files, entity_identity_path, entity_memory_path, entity_path,
+};
 pub use error::EntityStoreError;
 pub use folder_contents::unrecognized_entity_files;
 pub use history::{

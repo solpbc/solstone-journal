@@ -34,6 +34,8 @@ use solstone_core_format::stored_markdown::{
     Document, Message,
     location_day::{Area, Copy as DayCopy, Landmarks, Location, Moment, OwnerName},
 };
+use solstone_core_journal_io::file_stamp::FileStamp;
+use solstone_core_journal_io::side_by_side::side_by_side;
 use solstone_core_journal_io::{
     HealthMarkerKind, HealthMarkerState, day_dirs, is_not_there, read_health_marker,
 };
@@ -381,7 +383,7 @@ pub fn read_build_record(journal: &Path, day: &str) -> Option<BuildRecord> {
 }
 
 /// [`read_build_record`], telling a record that can't be read from none.
-fn saved_record(journal: &Path, day: &str) -> std::io::Result<Option<BuildRecord>> {
+pub(crate) fn saved_record(journal: &Path, day: &str) -> std::io::Result<Option<BuildRecord>> {
     let bytes = match fs::read(record_path(journal, day)) {
         Ok(bytes) => bytes,
         Err(error) if is_not_there(&error) => return Ok(None),
@@ -1223,10 +1225,17 @@ pub fn all_stays(journal: &Path) -> Vec<StayRecord> {
 /// What it returns can lie outside the range: count it by
 /// [`crate::places::stay_dates`], cut to the range.
 pub fn stays_through(journal: &Path, from: &str, to: &str) -> Vec<StayRecord> {
-    let days = recorded_days(journal);
+    stays_on(journal, &days_through(journal, from, to))
+}
+
+/// The days [`stays_through`] opens the build record of.
+pub(crate) fn days_through(journal: &Path, from: &str, to: &str) -> Vec<String> {
+    let mut days = recorded_days(journal);
     let (from, to) = across::reach(from, to);
     let (first, past) = day_range(&days, &from, &to);
-    stays_on(journal, days.get(first..past).unwrap_or_default())
+    days.truncate(past);
+    days.drain(..first.min(days.len()));
+    days
 }
 
 /// Where the days from `from` to `to` start and stop in `days`, which are
@@ -1255,6 +1264,29 @@ fn stays_on(journal: &Path, days: &[String]) -> Vec<StayRecord> {
         }
     }
     stays
+}
+
+/// One day's stays as its build record had them, and the record's
+/// [`record_stamp`] from just before it was read.
+pub(crate) struct StampedStays {
+    pub(crate) day: String,
+    pub(crate) stamp: Option<Option<FileStamp>>,
+    pub(crate) stays: Vec<StayRecord>,
+}
+
+/// The stays of each of `days`, in order.
+pub(crate) fn stamped_stays(journal: &Path, days: &[String]) -> Vec<StampedStays> {
+    side_by_side(days, |day| StampedStays {
+        day: day.clone(),
+        stamp: record_stamp(journal, day),
+        stays: read_build_record(journal, day).map_or_else(Vec::new, |record| record.stays),
+    })
+}
+
+/// The stamp of a day's build record, itself `None` when the day has no record,
+/// and nothing when that can't be told.
+pub(crate) fn record_stamp(journal: &Path, day: &str) -> Option<Option<FileStamp>> {
+    FileStamp::at(&record_path(journal, day)).ok()
 }
 
 /// Work out the places again from the recorded stays of `days`. Returns the

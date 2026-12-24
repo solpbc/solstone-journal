@@ -7,21 +7,24 @@
 //! facets, so a name the owner hid in one must not come back through another.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use solstone_core_entity::hidden_names::facet_hidden_keys_given;
+use solstone_core_entity::hidden_names::{facet_hidden_keys_given, facet_hide_files};
 use solstone_core_entity::{
-    IdentityObservation, IdentitySnapshot, JournalEntity, observe_contained_entity_identity,
+    IdentityObservation, IdentitySnapshot, JournalEntity, entity_identity_files,
+    observe_contained_entity_identity,
 };
 use solstone_core_entity_matching::{EntityNameCandidate, ExclusionKeys, NameProbe};
+use solstone_core_journal_io::file_stamp::{FileStamp, FileStamps, Standing};
 use solstone_core_journal_io::side_by_side::side_by_side;
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
 
 use super::declaration::observe_facet_declaration;
-use super::detected_entities::read_detected_name_rows;
+use super::detected_entities::{detected_path, read_detected_name_rows};
 use super::detected_entity_activity::detected_days;
 use super::error::{FacetEntityWriteError, FacetStoreError};
 use super::map::{list_declared_facet_names, list_facet_directories};
+use super::paths::declaration_path;
 
 /// One detected name and the days it was found on, oldest first.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,79 +76,44 @@ pub fn detected_name_days(
     to_day: &str,
     also_left_out: &[String],
 ) -> Result<Vec<DetectedNameDays>, FacetEntityWriteError> {
-    // Single pass over `entities/`: verify every present identity is readable
-    // (failing closed on malformed/unreadable records) and collect exclusion
-    // and promoted keys without scanning `entities/` twice.
-    let entities = read_entities(journal_root)?;
-    let mut left_out = ExclusionKeys::default();
-    let mut promoted = ExclusionKeys::default();
-    for identity in entities.values() {
-        let entity = JournalEntity {
-            id: identity.entity_id().to_owned(),
-            value: identity.value().clone(),
-        };
-        let names = entity.resolution_entity();
-        let candidate = EntityNameCandidate {
-            id: names.id,
-            name: names.name,
-            aka: names.aka,
-            emails: names.emails,
-        };
-        if entity.is_blocked() || entity.is_principal() {
-            left_out.add_candidate(&candidate);
-        } else {
-            promoted.add_candidate(&candidate);
-        }
-    }
-    // Hides are read from every facet folder, muted or undeclared included,
-    // and one hide anywhere is enough: all of them go in one set, so a name is
-    // weighed once and not once for each facet.
-    for hides in side_by_side(&list_facet_directories(journal_root)?, |facet| {
-        facet_hidden_keys_given(journal_root, facet, &entities)
-    }) {
-        hides?.add_to(&mut left_out);
-    }
-    for name in also_left_out {
-        left_out.add_candidate(&EntityNameCandidate {
-            id: None,
-            name: name.clone(),
-            aka: Vec::new(),
-            emails: Vec::new(),
-        });
-    }
+    detected_name_days_with_basis(journal_root, from_day, to_day, also_left_out)
+        .map(|(names, _)| names)
+}
 
-    // Every `(facet, day)` file to read, in the order that decides which
-    // spelling of a name is seen first.
-    let mut facet_day_pairs: Vec<(String, String)> = Vec::new();
-    for facet in list_declared_facet_names(journal_root)? {
-        let muted = observe_facet_declaration(journal_root, &facet)?
-            .is_some_and(|declaration| declaration.muted == Some(true));
-        if muted {
-            continue;
-        }
-        for day in detected_days(journal_root, &facet)? {
-            if day.as_str() < from_day || day.as_str() > to_day {
-                continue;
-            }
-            facet_day_pairs.push((facet.clone(), day));
-        }
-    }
-    let read = side_by_side(&facet_day_pairs, |(facet, day)| {
-        read_detected_name_rows(journal_root, facet, day)
+/// [`detected_name_days`], and what tells later whether the list may still be
+/// shown.
+pub fn detected_name_days_with_basis(
+    journal_root: &Path,
+    from_day: &str,
+    to_day: &str,
+    also_left_out: &[String],
+) -> Result<(Vec<DetectedNameDays>, NameDaysBasis), FacetEntityWriteError> {
+    // Each stamp is taken before what it stamps is read: a change in between
+    // is then seen later, and never missed.
+    let rule_stamps = rule_stamps(journal_root);
+    let rules = NameRules::read(journal_root, also_left_out)?;
+    let files = detection_files(journal_root, &rules.facets, from_day, to_day)?;
+    let read = side_by_side(&files, |(facet, day)| {
+        (
+            detection_stamp(journal_root, facet, day),
+            read_detected_name_rows(journal_root, facet, day),
+        )
     });
 
     // Whether a name is left out, and its key when it isn't, rest on the name
     // alone: each distinct spelling is weighed once, however often it is found.
     let mut verdicts: HashMap<String, Option<String>> = HashMap::new();
     let mut found: BTreeMap<(String, String), (String, String, BTreeSet<&str>)> = BTreeMap::new();
-    for ((_, day), rows) in facet_day_pairs.iter().zip(read) {
+    let mut stamps = Vec::with_capacity(files.len());
+    for ((_, day), (stamp, rows)) in files.iter().zip(read) {
+        stamps.push(stamp);
         for (entity_type, name) in rows? {
             let key = match verdicts.get(&name) {
                 Some(key) => key.clone(),
                 None => {
                     let probe = NameProbe::new(&name);
-                    let key =
-                        (!left_out.contains_probe(&probe)).then(|| probe.normalized().to_owned());
+                    let key = (!rules.left_out.contains_probe(&probe))
+                        .then(|| probe.normalized().to_owned());
                     verdicts.insert(name.clone(), key.clone());
                     key
                 }
@@ -170,7 +138,7 @@ pub fn detected_name_days(
         } else {
             2
         };
-        days >= enough || promoted.contains(name)
+        days >= enough || rules.promoted.contains(name)
     };
     let in_question: BTreeSet<&str> = found
         .values()
@@ -186,19 +154,259 @@ pub fn detected_name_days(
         }))
         .filter_map(|(day, only_backfill)| (!only_backfill).then_some(*day))
         .collect();
+    found.retain(|_, (entity_type, name, days)| {
+        listed_anyway(entity_type, name, days.len())
+            || days.iter().any(|day| captured.contains(day))
+    });
 
-    Ok(found
+    let mut shown = Shown::default();
+    for ((_, key), (_, _, days)) in &found {
+        shown.add(key, days.iter().copied());
+    }
+    let names = found
         .into_values()
-        .filter(|(entity_type, name, days)| {
-            listed_anyway(entity_type, name, days.len())
-                || days.iter().any(|day| captured.contains(day))
-        })
         .map(|(entity_type, name, days)| DetectedNameDays {
             entity_type,
             name,
             days: days.into_iter().map(str::to_owned).collect(),
         })
-        .collect())
+        .collect();
+    let basis = NameDaysBasis {
+        from_day: from_day.to_owned(),
+        to_day: to_day.to_owned(),
+        rules,
+        rule_stamps,
+        files: files.into_iter().zip(stamps).collect(),
+        shown,
+    };
+    Ok((names, basis))
+}
+
+/// Which names may be listed, and from which facets.
+#[derive(Debug, Default)]
+struct NameRules {
+    /// The declared facets that aren't muted, in name order.
+    facets: Vec<String>,
+    left_out: ExclusionKeys,
+    /// The names of the entities the owner keeps.
+    promoted: ExclusionKeys,
+}
+
+impl NameRules {
+    fn read(journal_root: &Path, also_left_out: &[String]) -> Result<Self, FacetEntityWriteError> {
+        // Single pass over `entities/`: verify every present identity is
+        // readable (failing closed on malformed/unreadable records) and
+        // collect exclusion and promoted keys without scanning `entities/`
+        // twice.
+        let entities = read_entities(journal_root)?;
+        let mut rules = Self::default();
+        for identity in entities.values() {
+            let entity = JournalEntity {
+                id: identity.entity_id().to_owned(),
+                value: identity.value().clone(),
+            };
+            let names = entity.resolution_entity();
+            let candidate = EntityNameCandidate {
+                id: names.id,
+                name: names.name,
+                aka: names.aka,
+                emails: names.emails,
+            };
+            if entity.is_blocked() || entity.is_principal() {
+                rules.left_out.add_candidate(&candidate);
+            } else {
+                rules.promoted.add_candidate(&candidate);
+            }
+        }
+        // Hides are read from every facet folder, muted or undeclared
+        // included, and one hide anywhere is enough: all of them go in one
+        // set, so a name is weighed once and not once for each facet.
+        for hides in side_by_side(&list_facet_directories(journal_root)?, |facet| {
+            facet_hidden_keys_given(journal_root, facet, &entities)
+        }) {
+            hides?.add_to(&mut rules.left_out);
+        }
+        for name in also_left_out {
+            rules.left_out.add_candidate(&EntityNameCandidate {
+                id: None,
+                name: name.clone(),
+                aka: Vec::new(),
+                emails: Vec::new(),
+            });
+        }
+        for facet in list_declared_facet_names(journal_root)? {
+            let muted = observe_facet_declaration(journal_root, &facet)?
+                .is_some_and(|declaration| declaration.muted == Some(true));
+            if !muted {
+                rules.facets.push(facet);
+            }
+        }
+        Ok(rules)
+    }
+
+    /// Whether every name listed under `earlier` is one these rules list too.
+    fn allow_all_of(&self, earlier: &Self) -> bool {
+        earlier
+            .facets
+            .iter()
+            .all(|facet| self.facets.contains(facet))
+            && earlier.left_out.holds_every_key_of(&self.left_out)
+            && self.promoted.holds_every_key_of(&earlier.promoted)
+    }
+}
+
+/// The stamps of every file [`NameRules`] are read from.
+fn rule_stamps(journal_root: &Path) -> FileStamps {
+    let files = || -> Result<Vec<PathBuf>, FacetEntityWriteError> {
+        let mut files = entity_identity_files(journal_root)?;
+        for facet in list_facet_directories(journal_root)? {
+            files.push(declaration_path(journal_root, &facet)?);
+            files.extend(facet_hide_files(journal_root, &facet).map_err(FacetStoreError::from)?);
+        }
+        Ok(files)
+    };
+    files().map_or_else(|_| FileStamps::unknown(), |files| FileStamps::at(&files))
+}
+
+/// Every `(facet, day)` file to read, in the order that decides which spelling
+/// of a name is seen first.
+fn detection_files(
+    journal_root: &Path,
+    facets: &[String],
+    from_day: &str,
+    to_day: &str,
+) -> Result<Vec<(String, String)>, FacetEntityWriteError> {
+    let mut files = Vec::new();
+    for facet in facets {
+        for day in detected_days(journal_root, facet)? {
+            if day.as_str() >= from_day && day.as_str() <= to_day {
+                files.push((facet.clone(), day));
+            }
+        }
+    }
+    Ok(files)
+}
+
+/// The stamp of one day's detections in a facet, `None` when it can't be told.
+fn detection_stamp(journal_root: &Path, facet: &str, day: &str) -> Option<FileStamp> {
+    FileStamp::at(&detected_path(journal_root, facet, day).ok()?)
+        .ok()
+        .flatten()
+}
+
+/// The key of every name listed, by the days it is listed on.
+#[derive(Debug, Default)]
+struct Shown {
+    keys: Vec<String>,
+    by_day: BTreeMap<String, Vec<usize>>,
+}
+
+impl Shown {
+    fn add<'a>(&mut self, key: &str, days: impl Iterator<Item = &'a str>) {
+        for day in days {
+            self.by_day
+                .entry(day.to_owned())
+                .or_default()
+                .push(self.keys.len());
+        }
+        self.keys.push(key.to_owned());
+    }
+
+    fn on(&self, day: &str) -> impl Iterator<Item = &str> {
+        self.by_day
+            .get(day)
+            .into_iter()
+            .flatten()
+            .map(|at| self.keys[*at].as_str())
+    }
+}
+
+/// What a list of detected names rests on: see [`NameDaysBasis::standing`].
+#[derive(Debug)]
+pub struct NameDaysBasis {
+    from_day: String,
+    to_day: String,
+    rules: NameRules,
+    rule_stamps: FileStamps,
+    files: BTreeMap<(String, String), Option<FileStamp>>,
+    shown: Shown,
+}
+
+impl NameDaysBasis {
+    /// Whether the list may still be shown, whoever changed the journal since.
+    /// [`Standing::Withdrawn`] once
+    ///
+    /// - a name was hidden, or an entity was blocked or hidden, made the
+    ///   owner's own, deleted, merged or renamed;
+    /// - a facet it was read from was muted, deleted or renamed;
+    /// - `also_left_out` names one more;
+    /// - a name is no longer found on a day it is listed on;
+    /// - or any of that can't be read.
+    ///
+    /// When no file changed, none is opened. Not looked at: whether a day has
+    /// become one that only an import holds, which lists fewer names but takes
+    /// none away.
+    #[must_use]
+    pub fn standing(&self, journal_root: &Path, also_left_out: &[String]) -> Standing {
+        self.stands(journal_root, also_left_out)
+            .unwrap_or(Standing::Withdrawn)
+    }
+
+    fn stands(
+        &self,
+        journal_root: &Path,
+        also_left_out: &[String],
+    ) -> Result<Standing, FacetEntityWriteError> {
+        let mut standing = Standing::Same;
+        let rules;
+        let mut facets = &self.rules.facets;
+        // An empty name leaves nothing out, so there is nothing to look for.
+        let left_out = also_left_out
+            .iter()
+            .all(|name| name.is_empty() || self.rules.left_out.contains(name));
+        if !left_out {
+            return Ok(Standing::Withdrawn);
+        }
+        if !rule_stamps(journal_root).same_as(&self.rule_stamps) {
+            standing = Standing::Changed;
+            rules = NameRules::read(journal_root, also_left_out)?;
+            if !rules.allow_all_of(&self.rules) {
+                return Ok(Standing::Withdrawn);
+            }
+            facets = &rules.facets;
+        }
+        let files = detection_files(journal_root, facets, &self.from_day, &self.to_day)?;
+        let stamps = side_by_side(&files, |(facet, day)| {
+            detection_stamp(journal_root, facet, day)
+        });
+        let now: BTreeMap<(String, String), Option<FileStamp>> =
+            files.into_iter().zip(stamps).collect();
+        let differs = |one: &BTreeMap<_, _>, other: &BTreeMap<_, _>| -> BTreeSet<String> {
+            one.iter()
+                .filter(|(file, stamp): &(&(String, String), &Option<FileStamp>)| {
+                    stamp.is_none() || other.get(*file) != Some(*stamp)
+                })
+                .map(|((_, day), _)| day.clone())
+                .collect()
+        };
+        let mut changed = differs(&self.files, &now);
+        changed.extend(differs(&now, &self.files));
+        if changed.is_empty() {
+            return Ok(standing);
+        }
+        for day in &changed {
+            let mut missing: BTreeSet<&str> = self.shown.on(day).collect();
+            for (facet, _) in now.keys().filter(|(_, listed)| listed == day) {
+                for (_, name) in read_detected_name_rows(journal_root, facet, day)? {
+                    missing.remove(NameProbe::new(&name).normalized());
+                }
+            }
+            if !missing.is_empty() {
+                return Ok(Standing::Withdrawn);
+            }
+        }
+        Ok(Standing::Changed)
+    }
 }
 
 /// Every entity's identity by its folder's name, each file read once. A
@@ -243,7 +451,7 @@ mod tests {
     use std::fs;
     use std::path::Path;
 
-    use super::detected_name_days;
+    use super::{Standing, detected_name_days, detected_name_days_with_basis};
     use crate::{create_facet, hide_detected_name, set_facet_muted};
 
     fn facet(root: &Path, name: &str) {
@@ -269,6 +477,12 @@ mod tests {
         let folder = root.join("entities").join(id);
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("entity.json"), identity.to_string()).unwrap();
+    }
+
+    fn link(root: &Path, facet: &str, id: &str, link: serde_json::Value) {
+        let folder = root.join("facets").join(facet).join("entities").join(id);
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("entity.json"), link.to_string()).unwrap();
     }
 
     fn names(root: &Path) -> Vec<(String, Vec<String>)> {
@@ -523,6 +737,183 @@ mod tests {
                     vec!["20250401".to_owned(), "20250402".to_owned()]
                 ),
             ]
+        );
+    }
+
+    /// Two facets, a name in each, a third that repeats one, one entity the
+    /// owner keeps in one of them and two hidden places, one without a name,
+    /// listed; then whatever `change` does; then how the list stands.
+    fn standing_after(change: impl FnOnce(&Path)) -> Standing {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        facet(root, "work");
+        facet(root, "home");
+        detect(
+            root,
+            "work",
+            "20250310",
+            &[("Person", "Ada Wong"), ("Company", "Kept Co")],
+        );
+        detect(root, "work", "20250311", &[("Person", "Ada Wong")]);
+        detect(root, "home", "20250311", &[("Person", "Ben Okri")]);
+        facet(root, "club");
+        detect(root, "club", "20250310", &[("Person", "ADA WONG")]);
+        entity(
+            root,
+            "kept_co",
+            serde_json::json!({"id":"kept_co","name":"Kept Co","type":"Company"}),
+        );
+        link(
+            root,
+            "work",
+            "kept_co",
+            serde_json::json!({"entity_id":"kept_co"}),
+        );
+        hide_detected_name(root, "home", "Eve Hart").unwrap();
+        let hidden = ["Blue Door".to_owned(), String::new()];
+        let (names, basis) =
+            detected_name_days_with_basis(root, "20250101", "20251231", &hidden).unwrap();
+        assert_eq!(names.len(), 3);
+        assert_eq!(basis.standing(root, &hidden), Standing::Same);
+        change(root);
+        basis.standing(root, &hidden)
+    }
+
+    #[test]
+    fn a_list_no_longer_stands_once_the_owner_takes_a_name_away() {
+        type Change = fn(&Path);
+        let changes: [(&str, Change); 15] = [
+            ("a name is hidden", |root| {
+                hide_detected_name(root, "home", "Ada Wong").unwrap();
+            }),
+            ("an entity is blocked", |root| {
+                entity(
+                    root,
+                    "ada",
+                    serde_json::json!({"id":"ada","name":"Ada Wong","type":"Person","blocked":true}),
+                );
+            }),
+            ("an entity it had already is blocked", |root| {
+                entity(
+                    root,
+                    "kept_co",
+                    serde_json::json!({"id":"kept_co","name":"Kept Co","type":"Company","blocked":true}),
+                );
+            }),
+            ("an entity is the owner", |root| {
+                entity(
+                    root,
+                    "ada",
+                    serde_json::json!({"id":"ada","name":"Ada Wong","type":"Person","is_principal":true}),
+                );
+            }),
+            ("a facet is muted", |root| {
+                set_facet_muted(root, "home", true).unwrap();
+            }),
+            ("a facet is muted that spells a name its own way", |root| {
+                set_facet_muted(root, "club", true).unwrap();
+            }),
+            ("a facet is deleted", |root| {
+                fs::remove_dir_all(root.join("facets/home")).unwrap();
+            }),
+            ("a facet is renamed", |root| {
+                fs::rename(root.join("facets/home"), root.join("facets/house")).unwrap();
+            }),
+            (
+                "an entity is hidden in one facet, on its link alone",
+                |root| {
+                    link(
+                        root,
+                        "work",
+                        "kept_co",
+                        serde_json::json!({"entity_id":"kept_co","detached":true,"detached_by":"hide"}),
+                    );
+                },
+            ),
+            ("an entity is renamed", |root| {
+                entity(
+                    root,
+                    "kept_co",
+                    serde_json::json!({"id":"kept_co","name":"Other Co","type":"Company"}),
+                );
+            }),
+            ("an entity is merged into another", |root| {
+                fs::remove_dir_all(root.join("entities/kept_co")).unwrap();
+                entity(
+                    root,
+                    "other_co",
+                    serde_json::json!({"id":"other_co","name":"Other Co","aka":["Kept Co"],"type":"Company"}),
+                );
+            }),
+            ("an entity is deleted", |root| {
+                fs::remove_dir_all(root.join("entities/kept_co")).unwrap();
+            }),
+            ("a name is taken from a day", |root| {
+                detect(root, "work", "20250311", &[("Person", "Someone Else")]);
+            }),
+            ("a day's names are deleted", |root| {
+                fs::remove_file(root.join("facets/work/entities/20250310.jsonl")).unwrap();
+            }),
+            ("the hides can't be read", |root| {
+                fs::write(root.join("facets/home/hidden-names.json"), "{").unwrap();
+            }),
+        ];
+        for (what, change) in changes {
+            assert_eq!(standing_after(change), Standing::Withdrawn, "{what}");
+        }
+    }
+
+    #[test]
+    fn a_list_still_stands_when_nothing_it_shows_was_taken_away() {
+        type Change = fn(&Path);
+        let changes: [(&str, Change); 5] = [
+            ("another name is found", |root| {
+                detect(
+                    root,
+                    "work",
+                    "20250311",
+                    &[("Person", "ada  wong"), ("Person", "Cy Young")],
+                );
+            }),
+            ("another day is read", |root| {
+                detect(root, "home", "20250312", &[("Person", "Cy Young")]);
+            }),
+            ("a name is found in the other facet instead", |root| {
+                detect(
+                    root,
+                    "home",
+                    "20250310",
+                    &[("Person", "Ada Wong"), ("Company", "Kept Co")],
+                );
+                fs::remove_file(root.join("facets/work/entities/20250310.jsonl")).unwrap();
+            }),
+            ("an entity is added", |root| {
+                entity(
+                    root,
+                    "cy",
+                    serde_json::json!({"id":"cy","name":"Cy Young","type":"Person"}),
+                );
+            }),
+            ("a hidden name is shown again", |root| {
+                fs::remove_file(root.join("facets/home/hidden-names.json")).unwrap();
+            }),
+        ];
+        for (what, change) in changes {
+            assert_eq!(standing_after(change), Standing::Changed, "{what}");
+        }
+    }
+
+    #[test]
+    fn a_list_no_longer_stands_when_the_caller_leaves_one_more_name_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        facet(root, "work");
+        detect(root, "work", "20250310", &[("Place", "Blue Door")]);
+        let (_, basis) = detected_name_days_with_basis(root, "20250101", "20251231", &[]).unwrap();
+        assert_eq!(basis.standing(root, &[]), Standing::Same);
+        assert_eq!(
+            basis.standing(root, &["blue door".to_owned()]),
+            Standing::Withdrawn
         );
     }
 }

@@ -386,7 +386,7 @@
     if (payload.places_unavailable) section.appendChild(el(doc, 'p', 'year-notice', COPY.placesUnavailable));
     if (payload.names_unavailable) section.appendChild(el(doc, 'p', 'year-notice', COPY.namesUnavailable));
 
-    const groups = sections(payload);
+    let groups = sections(payload);
     if (!groups.length) {
       const none = payload.places_unavailable || payload.names_unavailable ? 'journal.window.year.thread.list.empty' : 'journal.window.year.thread.empty';
       section.appendChild(el(doc, 'p', 'year-none', global.JournalI18n.render(none, [['year', String(payload.year)]])));
@@ -482,8 +482,8 @@
     }
 
     // Rows in pages: a journal can hold thousands, so a page is drawn at a time.
-    function rowList(rows) {
-      const list = { rows, matched: rows, limit: THREAD_PAGE_SIZE };
+    function rowList() {
+      const list = { rows: [], matched: [], limit: THREAD_PAGE_SIZE };
       list.host = el(doc, 'div', 'year-th-rows');
       list.moreWrap = el(doc, 'div', 'year-th-more-wrap');
       list.moreBtn = el(doc, 'button', 'year-th-more');
@@ -524,9 +524,9 @@
 
     // The rows a search finds are all shown, so one that finds a row in a
     // closed fold opens it until the search is cleared.
-    function drawGroup(group, query) {
+    function drawGroup(group, query, keepPages) {
       [group.rest, group.once].forEach((list) => {
-        list.limit = THREAD_PAGE_SIZE;
+        if (!keepPages) list.limit = THREAD_PAGE_SIZE;
         list.matched = query ? list.rows.filter((row) => row.label.toLowerCase().includes(query)) : list.rows;
       });
       if (query && !group.searched) group.foldBefore = group.foldOpen;
@@ -540,16 +540,17 @@
       return found;
     }
 
-    groups.forEach((group) => {
-      const heading = el(doc, 'h2', 'year-th-section', `${group.title} `);
-      heading.appendChild(el(doc, 'small', null, `· ${formatCount(group.rows.length)}`));
-      group.heading = heading;
-      group.rest = rowList(group.rows.filter((row) => row.days.length > 1));
-      group.once = rowList(group.rows.filter((row) => row.days.length === 1));
+    function makeGroup(group) {
+      group.heading = el(doc, 'h2', 'year-th-section', `${group.title} `);
+      group.count = el(doc, 'small');
+      group.heading.appendChild(group.count);
+      group.rest = rowList();
+      group.once = rowList();
       group.fold = el(doc, 'h3', 'year-th-fold');
       group.foldButton = el(doc, 'button', 'year-th-fold-button', `${COPY.seenOnce} `);
       group.foldButton.setAttribute('type', 'button');
-      group.foldButton.appendChild(el(doc, 'small', null, `· ${formatCount(group.once.rows.length)}`));
+      group.onceCount = el(doc, 'small');
+      group.foldButton.appendChild(group.onceCount);
       group.foldOpen = false;
       group.foldButton.addEventListener('click', () => {
         group.foldOpen = !group.foldOpen;
@@ -557,22 +558,107 @@
         drawFold(group);
       });
       group.fold.appendChild(group.foldButton);
-      [heading, group.rest.host, group.rest.moreWrap, group.fold, group.once.host, group.once.moreWrap]
-        .forEach((node) => table.appendChild(node));
-      drawGroup(group, '');
-    });
+      return group;
+    }
+
+    function fillGroup(group, rows) {
+      group.rows = rows;
+      group.rest.rows = rows.filter((row) => row.days.length > 1);
+      group.once.rows = rows.filter((row) => row.days.length === 1);
+      group.count.textContent = `· ${formatCount(rows.length)}`;
+      group.onceCount.textContent = `· ${formatCount(group.once.rows.length)}`;
+    }
 
     const none = el(doc, 'p', 'year-none', global.JournalI18n.render('journal.window.year.thread.find.empty', [['year', String(payload.year)]]));
-    setHidden(none, true);
-    table.appendChild(none);
-    find.addEventListener('input', () => {
+
+    function placeGroups() {
+      table.textContent = '';
+      table.appendChild(months);
+      groups.forEach((group) => {
+        [group.heading, group.rest.host, group.rest.moreWrap, group.fold, group.once.host, group.once.moreWrap]
+          .forEach((node) => table.appendChild(node));
+      });
+      table.appendChild(none);
+    }
+
+    function drawGroups(keepPages) {
       const query = String(find.value || '').trim().toLowerCase();
       let any = false;
       groups.forEach((group) => {
-        if (drawGroup(group, query) > 0) any = true;
+        if (drawGroup(group, query, keepPages) > 0) any = true;
       });
       setHidden(none, any);
-    });
+    }
+
+    // The rows on the page, in order.
+    function drawnRows() {
+      return groups.flatMap((group) => (group.foldOpen ? [group.rest, group.once] : [group.rest]))
+        .flatMap((list) => list.matched.slice(0, list.limit));
+    }
+
+    // Takes a newer answer for the same year in place. What the owner searched
+    // for, opened, paged to and chose stays, with the focus and the rows in
+    // view where they are. Says no to an answer that has to be drawn whole.
+    function take(next) {
+      const fresh = sections(next);
+      const same = next.year === payload.year
+        && ['places_unavailable', 'names_unavailable'].every((key) => Boolean(next[key]) === Boolean(payload[key]));
+      if (!same || !fresh.length) return false;
+
+      const scrolled = global.scrollY > 0;
+      const heights = scrolled
+        ? drawnRows().map((row) => [row.id, row.node.getBoundingClientRect().top]).filter(([, top]) => top >= 0)
+        : [];
+      const active = doc.activeElement;
+      const focused = active && table.contains(active) ? active : null;
+      const focusedRow = focused && drawnRows().find((row) => row.node.contains(focused));
+
+      const before = new Map(groups.flatMap((group) => group.rows).map((row) => [row.id, row]));
+      const after = new Map();
+      const made = new Map(groups.map((group) => [group.key, group]));
+      groups = fresh.map((group) => {
+        const drawn = made.get(group.key) || makeGroup(group);
+        fillGroup(drawn, group.rows.map((row) => {
+          // A row that says the same keeps its node, and the days open under it.
+          const old = before.get(row.id);
+          const kept = old && old.label === row.label && old.days.join() === row.days.join() ? old : row;
+          after.set(row.id, kept);
+          return kept;
+        }));
+        return drawn;
+      });
+      if (chosen) {
+        const { row, week } = chosen;
+        const now = after.get(row.id);
+        if (!now) {
+          chosen = null;
+        } else if (now !== row) {
+          ensureRowNode(now);
+          select(now, now.weeks[week] ? week : null);
+        }
+      }
+      placeGroups();
+      drawGroups(true);
+
+      if (focused) {
+        let again = focused;
+        const row = focusedRow && after.get(focusedRow.id);
+        if (row && row !== focusedRow && row.node) {
+          const name = ['data-week', 'data-step', 'data-day'].find((key) => focused.hasAttribute(key));
+          again = (name && row.node.querySelector(`[${name}="${focused.getAttribute(name)}"]`)) || row.labelNode;
+        }
+        if (table.contains(again)) again.focus({ preventScroll: true });
+      }
+      const anchor = heights.find(([id]) => after.has(id) && table.contains(after.get(id).node));
+      if (anchor) global.scrollBy(0, after.get(anchor[0]).node.getBoundingClientRect().top - anchor[1]);
+      return true;
+    }
+
+    groups.forEach((group) => fillGroup(makeGroup(group), group.rows));
+    placeGroups();
+    drawGroups(false);
+    find.addEventListener('input', () => drawGroups(false));
+    opts.take = take;
 
     section.appendChild(table);
     root.appendChild(section);
@@ -585,6 +671,7 @@
   // the other view without reload.
   function render(doc, root, read, state, opts) {
     root.textContent = '';
+    opts.take = null;
     if (!isGood(read)) {
       drawHead(doc, root, { year: state.year || COPY.title, years: [] }, state, opts);
       drawFailure(doc, root, opts, read);
@@ -614,9 +701,20 @@
     return 'content';
   }
 
+  // Working out the threads can take longer than one request may wait. The
+  // journal then says it is still at it, and the page asks after the same work
+  // again instead of giving up on it.
+  async function answered(read, url) {
+    let body;
+    do {
+      body = await read(url);
+    } while (body && body.working === true);
+    return body;
+  }
+
   async function load(opts, year, view) {
     try {
-      return { status: 200, body: await opts.read(readUrl(year, view)), error: '' };
+      return { status: 200, body: await answered(opts.read, readUrl(year, view)), error: '' };
     } catch (err) {
       return { status: (err && err.status) || 0, body: null, error: (err && err.message) ? String(err.message) : '' };
     }
@@ -626,6 +724,8 @@
     return (a.year || heldYear) === (b.year || heldYear) && a.view === b.view && a.layer === b.layer;
   }
 
+  // An answer that the work is still under way opens the view, which waits for
+  // it under its own heading.
   function needs(route, read) {
     const { year, view } = stateFromSearch(route.search);
     return read(readUrl(year, view));
@@ -659,10 +759,38 @@
       reload: first,
     };
 
-    // Whether the read this view has says all that a state shows.
+    // Whether the read this view has says all that a state shows. Threads that
+    // were kept from before are listed with that time's counts, so the days are
+    // read for themselves.
     function holds(state) {
       return isGood(read) && (readYear === state.year || heldYear() === state.year)
-        && (state.view !== 'threads' || read.body.threads !== false);
+        && (state.view === 'threads' ? read.body.threads !== false : read.body.kept !== true);
+    }
+
+    // Threads that were kept from before something changed are being worked out
+    // again. The page takes the new ones when they are ready, and keeps what it
+    // shows when there is nothing new or the work failed. It lets go of threads
+    // that show what the owner has since taken away, also when there are none
+    // to take their place; a press on threads then reads them again.
+    async function follow() {
+      const held = read;
+      if (!isGood(held) || held.body.refreshing !== true) return;
+      const url = `${readUrl(held.body.year, 'threads')}&after=${encodeURIComponent(held.body.version)}`;
+      let body = null;
+      try {
+        body = await answered(ctx.read, url);
+      } catch (_) {}
+      if (body && body.withdrawn === true) {
+        body = Object.assign({}, held.body, {
+          threads: false, places: [], names: [], places_unavailable: true, names_unavailable: true, refreshing: false,
+        });
+      }
+      const next = { status: 200, body };
+      if (ctx.disposed || read !== held || !isGood(next)) return;
+      read = next;
+      const state = stateFromSearch(global.location.search);
+      if (state.view === 'threads' && !(opts.take && opts.take(body))) draw(state);
+      follow();
     }
 
     // What is drawn stays until the next is read. A move that needs no read is
@@ -671,7 +799,7 @@
       const anotherYear = state.year && state.year !== heldYear();
       const label = anotherYear ? state.year : COPY[state.view];
       return ctx.move(href, { mode, label }, async (step) => {
-        const body = holds(state) ? null : await step.read(readUrl(state.year, state.view));
+        const body = holds(state) ? null : await answered(step.read, readUrl(state.year, state.view));
         const next = { status: 200, body };
         if (body && !isGood(next)) throw new Error('year answered without a year');
         if (!step.commit()) return;
@@ -681,6 +809,7 @@
           readYear = state.year;
         }
         draw(state);
+        if (body) follow();
       });
     }
 
@@ -737,6 +866,7 @@
       read = answer;
       readYear = state.year;
       draw(state);
+      follow();
     }
 
     ctx.on(global, 'popstate', () => {

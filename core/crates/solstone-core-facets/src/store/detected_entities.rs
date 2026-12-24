@@ -671,7 +671,7 @@ where
     Ok(path)
 }
 
-fn detected_path(
+pub(super) fn detected_path(
     journal_root: &Path,
     facet_dir: &str,
     day: &str,

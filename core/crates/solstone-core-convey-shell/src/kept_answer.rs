@@ -121,7 +121,6 @@ where
     }
 
     /// The kept answer to `question`, however old.
-    #[cfg(test)]
     pub(crate) fn kept(&self, question: &K, generation: u64) -> Option<Arc<Answer<V>>> {
         let mut slots = self.lock();
         slots.asks += 1;
@@ -196,7 +195,6 @@ where
     }
 
     /// The run under way for `question`, if there is one.
-    #[cfg(test)]
     pub(crate) fn running(&self, question: &K, generation: u64) -> Option<Run<V>> {
         let run = self.lock().by_question.get(question)?.run.clone()?;
         (run.generation == generation).then_some(run)

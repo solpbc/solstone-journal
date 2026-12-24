@@ -40,6 +40,7 @@ pub mod durability;
 pub mod entry;
 pub mod errors;
 mod exclusive_copy;
+pub mod file_stamp;
 #[cfg(unix)]
 pub mod flat_directory;
 pub mod health_marker;

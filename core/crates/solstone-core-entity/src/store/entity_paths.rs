@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use solstone_core_journal_io::ensure_directory;
+use solstone_core_journal_io::{DirEntryKind, contained_path, ensure_directory, list_dir_entries};
 
 use super::error::EntityStoreError;
 use super::lifecycle::{EntityLifecycleError, resolve_entity_dir};
@@ -17,6 +17,20 @@ pub fn entity_identity_path(
     entity_dir: &str,
 ) -> Result<PathBuf, EntityStoreError> {
     identity_path(journal_root, entity_dir)
+}
+
+/// Return the identity-record path of every entity folder, whether or not the
+/// record is there.
+pub fn entity_identity_files(journal_root: &Path) -> Result<Vec<PathBuf>, EntityStoreError> {
+    let entities = contained_path(journal_root, "entities")?;
+    if !entities.is_dir() {
+        return Ok(Vec::new());
+    }
+    Ok(list_dir_entries(&entities)?
+        .into_iter()
+        .filter(|entry| entry.kind == DirEntryKind::Directory)
+        .map(|entry| entry.path.join("entity.json"))
+        .collect())
 }
 
 /// Return the identity-record path for a resolved entity id.

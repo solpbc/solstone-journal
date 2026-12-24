@@ -8,7 +8,7 @@
 //! days first, which is a count too: nothing here judges what a memory is worth
 //! or picks the ones that matter.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -21,13 +21,16 @@ use axum::{Json, Router};
 use serde_json::{Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
+use solstone_core_location::places::PlaceStore;
 
 use crate::asset_response;
+use crate::year_threads::{ThreadsBasis, YearThreads};
 
 #[derive(Clone)]
 struct YearState {
     journal_root: PathBuf,
     fixed_now: Option<jiff::Timestamp>,
+    threads: Arc<YearThreads>,
 }
 
 /// The year app's pages and its one read.
@@ -43,10 +46,11 @@ pub fn router_with_clock(journal_root: PathBuf, fixed_now: Option<jiff::Timestam
         .route("/app/year/workspace", get(workspace))
         .route("/app/year/static/{*rest}", get(static_file))
         .route("/app/year/api/view", get(view_route))
-        .with_state(Arc::new(YearState {
+        .with_state(YearState {
+            threads: Arc::new(YearThreads::new(journal_root.clone())),
             journal_root,
             fixed_now,
-        }))
+        })
 }
 
 async fn shell() -> Response {
@@ -62,7 +66,7 @@ async fn static_file(axum::extract::Path(rest): axum::extract::Path<String>) -> 
 }
 
 async fn view_route(
-    State(state): State<Arc<YearState>>,
+    State(state): State<YearState>,
     Query(query): Query<BTreeMap<String, String>>,
     headers: HeaderMap,
 ) -> Response {
@@ -80,19 +84,24 @@ async fn view_route(
     // `part=days` is the days view's read: its counts and years, without the
     // places and names that only the threads view draws. Those read every
     // entity and every detection the journal holds, so the default view no
-    // longer waits on them.
-    let threads = query.get("part").map(String::as_str) != Some("days");
-    spawn_blocking_response(OwnerReadRole::YearView, move || {
-        let root = &state.journal_root;
+    // longer waits on them, and the threads view's answer is kept.
+    let root = state.journal_root;
+    let today = move |root: &Path| {
         let zone = solstone_core_journal_config::owner_zone(root);
         let now = state.fixed_now.unwrap_or_else(jiff::Timestamp::now);
-        let today = solstone_core_time::day_key(now.to_zoned_datetime(zone).date());
+        solstone_core_time::day_key(now.to_zoned_datetime(zone).date())
+    };
+    if query.get("part").map(String::as_str) != Some("days") {
+        let after = query.get("after").cloned();
+        return state.threads.answer(year, locale, after, today).await;
+    }
+    spawn_blocking_response(OwnerReadRole::YearView, move || {
         Json(year_view_part(
-            root,
-            &today,
+            &root,
+            &today(&root),
             year.as_deref(),
             locale,
-            threads,
+            false,
         ))
         .into_response()
     })
@@ -217,18 +226,41 @@ pub(crate) fn year_view_part(
     locale: &str,
     threads: bool,
 ) -> Value {
-    // Places: what the map shows, less anything the owner hid from it. A
-    // hidden place's own name stays out of the names too.
-    let store = solstone_core_location::places::PlaceStore::read(root);
-    let hidden_place_names: Vec<String> = store
+    if threads {
+        return year_view_with_threads(root, today, year, locale).0;
+    }
+    read_view(root, today, year, locale, None).0
+}
+
+/// The view with its threads, and what tells later whether those may still be
+/// shown.
+pub(crate) fn year_view_with_threads(
+    root: &Path,
+    today: &str,
+    year: Option<&str>,
+    locale: &str,
+) -> (Value, ThreadsBasis) {
+    let store = PlaceStore::read_strict(root).inspect_err(|error| {
+        log::warn!("year: places and names not listed: {error}");
+    });
+    read_view(root, today, year, locale, Some(store.ok().as_ref()))
+}
+
+/// The names of the places the owner hid from the map: they stay out of the
+/// names too.
+pub(crate) fn hidden_place_names(store: &PlaceStore) -> Vec<String> {
+    store
         .places
         .iter()
         .filter(|place| place.hidden)
         .filter_map(|place| place.name.clone())
-        .collect();
+        .collect()
+}
 
-    // The years with a day a layer counts or a name is found on. A place's
-    // days are days its stays hold location, so the location layer has them.
+/// The years up to `today` with a day a layer counts or, for the threads, a
+/// name is found on. A place's days are days its stays hold location, so the
+/// location layer has them.
+pub(crate) fn years_held(root: &Path, today: &str, threads: bool) -> BTreeSet<String> {
     let mut years = solstone_core_facets_web::activity_years(root, today);
     years.extend(solstone_core_facets_web::experience_years(root, today));
     years.extend(solstone_core_location::location_years(root, today));
@@ -238,11 +270,32 @@ pub(crate) fn year_view_part(
             Err(error) => log::warn!("year: name years not listed: {error}"),
         }
     }
+    years
+}
 
-    let year = year
-        .map(str::to_owned)
-        .or_else(|| years.last().cloned())
-        .unwrap_or_else(|| today.get(..4).unwrap_or_default().to_owned());
+/// The year shown when none was asked for: the latest held, else today's.
+pub(crate) fn opening_year(years: &BTreeSet<String>, today: &str) -> String {
+    years
+        .last()
+        .cloned()
+        .unwrap_or_else(|| today.get(..4).unwrap_or_default().to_owned())
+}
+
+/// The view. `places` is the place store when the threads are wanted, itself
+/// `None` when it couldn't be read: then no place is listed, and no name
+/// either, because one could be that of a place the owner hid.
+fn read_view(
+    root: &Path,
+    today: &str,
+    year: Option<&str>,
+    locale: &str,
+    places: Option<Option<&PlaceStore>>,
+) -> (Value, ThreadsBasis) {
+    let threads = places.is_some();
+    let store = places.flatten();
+    let hidden_place_names = store.map(hidden_place_names).unwrap_or_default();
+    let years = years_held(root, today, threads);
+    let year = year.map_or_else(|| opening_year(&years, today), str::to_owned);
     let in_year = |day: &String| day.starts_with(&year);
     // Every day key in the year, up to today.
     let from = format!("{year}0000");
@@ -255,41 +308,34 @@ pub(crate) fn year_view_part(
         let from_ref = from.as_str();
         let to_ref = to.as_str();
         let hidden_ref = &hidden_place_names;
-        let store_ref = &store;
 
-        let h_names = threads.then(|| {
+        let h_names = store.map(|_| {
             scope.spawn(move || {
-                match solstone_core_facets::detected_name_days(root, from_ref, to_ref, hidden_ref) {
-                    Ok(names) => (names, false),
-                    Err(error) => {
-                        log::warn!("year: names not listed: {error}");
-                        (Vec::new(), true)
-                    }
-                }
+                solstone_core_facets::detected_name_days_with_basis(
+                    root, from_ref, to_ref, hidden_ref,
+                )
+                .inspect_err(|error| log::warn!("year: names not listed: {error}"))
+                .ok()
             })
         });
-        let h_places = threads.then(|| {
+        // Places: what the map shows, less anything the owner hid from it.
+        let h_places = store.map(|store| {
             scope.spawn(move || {
-                match solstone_core_location::read_place_days_between_in(
-                    root, from_ref, to_ref, locale,
-                ) {
-                    Ok(places) => {
-                        let places = places
-                            .into_iter()
-                            .filter(|found| {
-                                !found.place.hidden
-                                    && !store_ref.hides(found.place.latitude, found.place.longitude)
-                            })
-                            .map(|found| (found.place.id, found.label, found.days))
-                            .filter(|(_, _, days)| !days.is_empty())
-                            .collect::<Vec<_>>();
-                        (places, false)
-                    }
-                    Err(error) => {
-                        log::warn!("year: places not listed: {error}");
-                        (Vec::new(), true)
-                    }
-                }
+                let (places, basis) = solstone_core_location::place_days_with_basis(
+                    root, store, from_ref, to_ref, locale,
+                )
+                .inspect_err(|error| log::warn!("year: places not listed: {error}"))
+                .ok()?;
+                let places = places
+                    .into_iter()
+                    .filter(|found| {
+                        !found.place.hidden
+                            && !store.hides(found.place.latitude, found.place.longitude)
+                    })
+                    .map(|found| (found.place.id, found.label, found.days))
+                    .filter(|(_, _, days)| !days.is_empty())
+                    .collect::<Vec<_>>();
+                Some((places, basis))
             })
         });
         let h_activities = scope.spawn(move || {
@@ -313,29 +359,29 @@ pub(crate) fn year_view_part(
         });
 
         (
-            h_names.map_or((Vec::new(), false), |h| {
-                h.join().expect("year names thread")
-            }),
+            h_names.and_then(|h| h.join().expect("year names thread")),
             h_activities.join().expect("year activities thread"),
             h_experiences.join().expect("year experiences thread"),
             h_location.join().expect("year location thread"),
-            h_places.map_or((Vec::new(), false), |h| {
-                h.join().expect("year places thread")
-            }),
+            h_places.and_then(|h| h.join().expect("year places thread")),
         )
     });
-    let (names, names_unavailable) = names_res;
-    let (places, places_unavailable) = places_res;
+    let names_unavailable = threads && names_res.is_none();
+    let places_unavailable = threads && places_res.is_none();
+    let (names, names_basis) = names_res.unzip();
+    let (places, places_basis) = places_res.unzip();
 
     let place_rows = merge_place_rows(
         places
             .into_iter()
+            .flatten()
             .map(|(id, label, days)| (id, label, days.into_iter().collect()))
             .collect(),
     );
     let name_rows = merge_name_rows(
         names
             .into_iter()
+            .flatten()
             .map(|name| {
                 let days = name.days.into_iter().filter(in_year).collect();
                 (name.entity_type, name.name, days)
@@ -344,7 +390,7 @@ pub(crate) fn year_view_part(
             .collect(),
     );
 
-    json!({
+    let view = json!({
         "year": year,
         "years": years,
         "today": today,
@@ -364,11 +410,16 @@ pub(crate) fn year_view_part(
         "places_unavailable": places_unavailable,
         "names_unavailable": names_unavailable,
         "threads": threads,
-    })
+    });
+    let basis = ThreadsBasis {
+        names: names_basis,
+        places: places_basis,
+    };
+    (view, basis)
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::collections::{BTreeMap, BTreeSet};
     use std::fs;
     use std::path::Path;
@@ -404,7 +455,7 @@ mod tests {
 
     /// A visit from the afternoon of `from` to that of `day`, where its report
     /// is kept.
-    fn visit(root: &Path, from: &str, day: &str, lat: f64) {
+    pub(crate) fn visit(root: &Path, from: &str, day: &str, lat: f64) {
         let iso = |day: &str| format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
         let (from, to) = (iso(from), iso(day));
         let dir = root
@@ -423,7 +474,7 @@ mod tests {
     }
 
     /// A visit on each day at one spot, so the journal holds one place.
-    fn visits(root: &Path, days: &[&str], lat: f64) {
+    pub(crate) fn visits(root: &Path, days: &[&str], lat: f64) {
         for day in days {
             visit(root, day, day, lat);
         }

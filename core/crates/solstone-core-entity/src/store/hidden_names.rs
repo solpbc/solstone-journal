@@ -27,6 +27,7 @@ use serde_json::{Value, json};
 use solstone_core_entity_matching::{
     EntityNameCandidate, ExclusionKeys, NameProbe, normalize_resolution_query,
 };
+use solstone_core_journal_io::PathError;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
 
 use super::facet_links::{LinkDirs, is_folder_name};
@@ -468,6 +469,20 @@ pub fn facet_hidden_keys_given(
 
 fn is_hidden_entity(identity: &IdentitySnapshot) -> bool {
     identity.value().get("blocked").is_some_and(value_is_truthy)
+}
+
+/// Every file [`facet_hidden_keys`] reads inside the facet, whether or not it
+/// is there: the hidden names and each folder's link. The entities' own files
+/// are not among them.
+pub fn facet_hide_files(journal: &Path, facet: &str) -> Result<Vec<PathBuf>, PathError> {
+    let dirs = LinkDirs::for_facet(journal, facet);
+    let mut files = vec![journal.join(hidden_names_rel(facet))];
+    files.extend(
+        (dirs.all_folders()?)
+            .iter()
+            .map(|folder| journal.join(dirs.link_rel(folder))),
+    );
+    Ok(files)
 }
 
 /// The identity in the folder `entity_id`: `given`, or read once and kept in

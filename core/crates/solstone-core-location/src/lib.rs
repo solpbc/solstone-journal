@@ -30,6 +30,7 @@ pub mod install;
 pub mod lately;
 pub mod old_imports;
 pub mod pack;
+mod place_days_basis;
 pub mod places;
 pub mod projection;
 mod reconcile_io;
@@ -54,6 +55,7 @@ pub use area::{AreaName, AreaTier, Boundary, Bounds, TownPoint};
 pub use asset::area_tier;
 pub use beside::{Beside, DayBeside, left_behind, location_beside, place_at, place_at_in};
 pub use day::{DayLocation, DeviceDirectory, Entry, SegmentContext, SourceRef};
+pub use place_days_basis::PlaceDaysBasis;
 pub use projection::{Reconciler, rebuild_day};
 
 /// Device names from the journal itself: each segment's upload record, and the
@@ -490,19 +492,37 @@ pub fn read_place_days_between_in(
     to: &str,
     locale: &str,
 ) -> Result<Vec<PlaceDays>, area::AreaTierError> {
+    let store = places::PlaceStore::read(journal);
+    place_days_with_basis(journal, &store, from, to, locale).map(|(places, _)| places)
+}
+
+/// [`read_place_days_between_in`] by the places in `store`, as they were just
+/// read, and what tells later whether they may still be shown.
+pub fn place_days_with_basis(
+    journal: &Path,
+    store: &places::PlaceStore,
+    from: &str,
+    to: &str,
+    locale: &str,
+) -> Result<(Vec<PlaceDays>, PlaceDaysBasis), area::AreaTierError> {
     let tier = area_tier()?;
     let packs = accuracy::installed_packs(journal);
-    let store = places::PlaceStore::read(journal);
-    let stays = if packs.is_some() {
-        projection::all_stays(journal)
+    let days = if packs.is_some() {
+        projection::recorded_days(journal)
     } else {
-        projection::stays_through(journal, from, to)
+        projection::days_through(journal, from, to)
     };
-    let stays = across::settled(stays, &store);
+    let records = projection::stamped_stays(journal, &days);
+    let mut basis = PlaceDaysBasis::new(store, &records);
+    let stays = records
+        .into_iter()
+        .flat_map(|record| record.stays)
+        .collect();
+    let stays = across::settled(stays, store);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let offset = owner_offset(&zone);
-    Ok(
-        in_spatial_order(members_by_place(&store, &stays), |place, members| {
+    let found: Vec<PlaceDays> =
+        in_spatial_order(members_by_place(store, &stays), |place, members| {
             let days: BTreeSet<String> = members
                 .iter()
                 .flat_map(|stay| places::stay_dates(stay, &offset))
@@ -520,8 +540,13 @@ pub fn read_place_days_between_in(
         })
         .into_iter()
         .flatten()
-        .collect(),
-    )
+        .collect();
+    basis.shows(
+        (found.iter().map(|found| &found.place))
+            .filter(|place| !store.hides(place.latitude, place.longitude))
+            .map(|place| place.id.as_str()),
+    );
+    Ok((found, basis))
 }
 
 /// Resolve only the display label for a place, skipping stay descriptions,

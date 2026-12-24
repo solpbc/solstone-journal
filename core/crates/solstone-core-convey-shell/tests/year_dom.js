@@ -47,10 +47,22 @@ function make(tag) {
     },
     set(value) {
       node.text = value == null ? '' : String(value);
+      // As in a page, what is taken out of it loses the focus.
+      if (focused && node.children.some((child) => child.contains(focused))) focused = null;
       node.children.forEach((child) => { child.parent = null; });
       node.children = [];
     },
   });
+  node.contains = (other) => {
+    for (let at = other; at; at = at.parent) if (at === node) return true;
+    return false;
+  };
+  // Every row is 40 high, and the page is scrolled past what is above them.
+  node.getBoundingClientRect = () => {
+    let top = node;
+    while (top.parent) top = top.parent;
+    return { top: 40 * top.querySelectorAll('.year-th-row').indexOf(node) - 40 };
+  };
   node.setAttribute = (key, value) => { node.attrs[key] = String(value); };
   node.removeAttribute = (key) => { delete node.attrs[key]; };
   node.getAttribute = (key) => (Object.prototype.hasOwnProperty.call(node.attrs, key) ? node.attrs[key] : null);
@@ -156,6 +168,7 @@ function mounted(search, answers) {
   focused = null;
   globalThis.document = {
     createElement: make,
+    createDocumentFragment: () => make('#fragment'),
     getElementById: (id) => (id === 'year-root' ? root : null),
     get activeElement() { return focused; },
   };
@@ -195,7 +208,8 @@ function mounted(search, answers) {
     await Promise.all(waits.slice());
     for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setImmediate(resolve));
   };
-  return { root, asked, entries, ready, grids, listeners, disposers, ctx, settle };
+  const answer = (next) => answers.push(next);
+  return { root, asked, entries, ready, grids, listeners, disposers, ctx, settle, answer };
 }
 
 test('week columns start on sunday and january 1 is in the first', () => {
@@ -708,6 +722,157 @@ test('threads opened directly has its heading and switcher before it is read', a
   } finally {
     delete globalThis.SurfaceState;
   }
+});
+
+const PEOPLE = Array.from({ length: 120 }, (_, i) => ({
+  type: 'Person', name: `Person ${String(i + 1).padStart(3, '0')}`, days: ['20250105', '20250112'],
+}));
+const KEPT = {
+  version: 'v1', kept: true, refreshing: true,
+  names: [
+    ...PEOPLE,
+    { type: 'Person', name: 'Ben Okri', days: ['20250105'] },
+    { type: 'Company', name: 'Acme', days: ['20250210', '20250211'] },
+  ],
+};
+
+test('newer threads take the place of kept ones without moving the owner', async () => {
+  let release;
+  const slow = new Promise((resolve) => { release = resolve; });
+  const newer = {
+    version: 'v2', kept: false, refreshing: false,
+    names: [
+      { type: 'Person', name: 'New Person', days: ['20250105', '20250112', '20250119'] },
+      // One row has a new day, one is gone, one was found again on another day.
+      ...PEOPLE.slice(1).map((row) => (row.name === 'Person 060' ? { ...row, days: [...row.days, '20250119'] } : row)),
+      { type: 'Person', name: 'Cy Young', days: ['20250301'] },
+      { type: 'Tool', name: 'Hammer', days: ['20250105', '20250106', '20250107'] },
+    ],
+  };
+  const page = mounted('?view=threads', [
+    ok(KEPT),
+    { status: 200, body: Object.assign({}, PAYLOAD, newer), after: slow },
+  ]);
+  for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view', '/app/year/api/view?year=2025&after=v1']);
+  const find = page.root.querySelector('.year-find');
+  const row = (id) => page.root.querySelector(`[data-thread="${id}"]`);
+  const button = (name) => page.root.querySelectorAll(name).filter(shown);
+  // The owner pages on, opens the fold and chooses a week of a row.
+  button('.year-th-more')[0].click();
+  button('.year-th-fold-button').find((node) => node.textContent.includes('1')).click();
+  assert.ok(row('name:person:Ben Okri'));
+  const cell = row('name:person:Person 060').querySelector('[data-week="2"]');
+  cell.focus();
+  cell.click();
+  const other = row('name:person:Person 070');
+  const moved = [];
+  globalThis.scrollY = 500;
+  globalThis.scrollBy = (x, y) => moved.push(y);
+  try {
+    release();
+    await page.settle();
+  } finally {
+    delete globalThis.scrollY;
+    delete globalThis.scrollBy;
+  }
+  assert.strictEqual(page.root.querySelector('.year-find'), find, 'the page is not drawn again');
+  assert.ok(row('name:person:New Person'));
+  assert.ok(row('name:tool:Hammer'));
+  assert.strictEqual(row('name:person:Person 001'), null);
+  assert.strictEqual(row('name:company:Acme'), null);
+  assert.strictEqual(row('name:person:Person 070'), other, 'a row that says the same stays as it is');
+  // The pages, the fold and the week chosen are as they were.
+  assert.ok(shown(row('name:person:Person 099')));
+  assert.ok(shown(row('name:person:Cy Young')), 'the fold is still open');
+  assert.strictEqual(row('name:person:Ben Okri'), null);
+  const chosen = row('name:person:Person 060');
+  assert.strictEqual(chosen.querySelectorAll('.year-th-cell').length, 3);
+  assert.ok(chosen.querySelector('.year-peek-when'));
+  assert.strictEqual(page.root.querySelectorAll('[data-selected]').length, 2);
+  assert.strictEqual(focused, chosen.querySelector('[data-week="2"]'));
+  // Two rows above the one that stays are gone and one is new, so the page
+  // moves by one row to keep it where it was.
+  assert.deepStrictEqual(moved, [-40]);
+  assert.deepStrictEqual(page.ready, ['content']);
+});
+
+test('newer threads are searched for what the owner is looking for', async () => {
+  let release;
+  const slow = new Promise((resolve) => { release = resolve; });
+  const page = mounted('?view=threads', [
+    ok(KEPT),
+    Object.assign(ok({ version: 'v2', names: [...PEOPLE, { type: 'Tool', name: 'Person counter', days: ['20250105'] }] }), { after: slow }),
+  ]);
+  for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+  const find = page.root.querySelector('.year-find');
+  find.focus();
+  find.value = 'counter';
+  find.fire('input');
+  assert.ok(shown(page.root.querySelectorAll('.year-none').pop()));
+  release();
+  await page.settle();
+  assert.strictEqual(focused, find);
+  assert.deepStrictEqual(
+    page.root.querySelectorAll('.year-th-row').filter(shown).map((row) => row.getAttribute('data-thread')),
+    ['name:tool:Person counter']
+  );
+  assert.ok(!shown(page.root.querySelectorAll('.year-none').pop()));
+});
+
+test('kept threads stay when there is nothing newer or the work failed', async () => {
+  for (const answer of [{ status: 200, body: { version: 'v1', unchanged: true } }, { status: 500 }]) {
+    const page = mounted('?view=threads', [ok(KEPT), answer]);
+    await page.settle();
+    assert.strictEqual(page.asked.length, 2);
+    assert.ok(page.root.querySelector('.year-threads'));
+    assert.strictEqual(page.root.querySelector('.year-error'), null);
+    assert.deepStrictEqual(page.ready, ['content']);
+  }
+});
+
+test('threads that were withdrawn are cleared, also when nothing takes their place', async () => {
+  const partial = ok({ version: 'v2', kept: false, refreshing: false, places: [], names: [], places_unavailable: true, names_unavailable: false });
+  for (const answer of [{ status: 200, body: { version: 'v1', withdrawn: true } }, partial]) {
+    const page = mounted('?view=threads', [ok(KEPT), answer]);
+    await page.settle();
+    assert.strictEqual(page.root.querySelectorAll('.year-th-row').length, 0);
+    assert.ok(!page.root.textContent.includes('Ben Okri'));
+    assert.ok(page.root.querySelector('.year-notice'), 'and it says that they could not be listed');
+    assert.strictEqual(page.asked.length, 2, 'it is not asked after again');
+  }
+  // A press on threads reads them again, also from the threads themselves.
+  const page = mounted('?view=threads', [ok(KEPT), { status: 200, body: { version: 'v1', withdrawn: true } }]);
+  await page.settle();
+  page.answer(ok({}));
+  page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
+  assert.strictEqual(page.asked.length, 3);
+  assert.ok(page.root.querySelector('.year-th-row'));
+});
+
+test('work still under way is asked after, not given up on', async () => {
+  const working = { status: 200, body: { working: true } };
+  const page = mounted('?view=threads', [working, working, ok({ kept: true })]);
+  await page.settle();
+  assert.deepStrictEqual(page.asked, Array(3).fill('/app/year/api/view'));
+  assert.ok(page.root.querySelector('.year-threads'));
+  assert.deepStrictEqual(page.ready, ['content']);
+  // The counts that came with kept threads may be old, so the days are read.
+  const days = { status: 200, body: Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] }) };
+  page.asked.length = 0;
+  page.answer(days);
+  page.root.querySelector('[data-view="days"]').click();
+  await page.settle();
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view?year=2025&part=days']);
+  assert.ok(page.root.querySelector('.year-days'));
+  // From the days, the threads take as long as they take.
+  page.answer(working);
+  page.answer(ok({}));
+  page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
+  assert.strictEqual(page.asked.length, 3);
+  assert.ok(page.root.querySelector('.year-threads'));
 });
 
 chain.then(() => {
