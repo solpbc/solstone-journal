@@ -205,6 +205,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on windows, if a check of your backup finds damage and then runs out of time, your journal now tells you about the damage, not only that the check couldn't finish.
 - on the backup view, if restoring offloaded recordings stopped partway, for example because the disk was full, your journal could keep saying it was restoring. it then refused to delete, restore or offload anything until you restarted it. now it says what stopped the restore and what to do next, and you can usually go on without a restart.
 - your journal could refuse to restore or offload recordings just because it was updating one of its own files at that moment. now it tries again before it refuses.
+- if your journal was cut off while restoring or deleting a recording, for example because the power went out, you could no longer turn off and delete your backup until another restore, delete or offload had run. now a journal on a computer first clears what was left behind.
 - on the originals view, if you chose "keep for now" for an original you had just deleted in another window, your journal said it stays and that nothing was deleted. now it says the original isn't on the list anymore.
 
 ## [2.0.119] - 2026-12-23

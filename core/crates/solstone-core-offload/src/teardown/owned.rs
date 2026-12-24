@@ -521,6 +521,29 @@ pub fn run_owned_teardown(
     }
 }
 
+/// Clear what a cut-off restore or delete left. A turn-off refuses over it, and
+/// only another job would clear it. The lock is the ordinary one, let go before
+/// the turn-off takes its own, which can't write recordings. If another job has
+/// it, the turn-off says so itself.
+///
+/// A half-finished download goes because the backup still has that recording.
+/// That holds after a turn-off that was cut off, too: none deletes anything
+/// while a download is left over, so this one was made since, from what the
+/// backup still had.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn clear_what_was_cut_off(root: &Arc<JournalRoot>) {
+    use solstone_core_journal_io::activity::ActivityLease;
+    use solstone_core_retention::leftovers::clear_leftovers;
+    if let Ok(activity) = ActivityLease::try_acquire(root.clone())
+        && let Err(error) = clear_leftovers(&activity, &|| true)
+    {
+        log::warn!("nothing cut off was cleared before turning backup off: {error}");
+    }
+}
+
+#[cfg(target_os = "android")]
+fn clear_what_was_cut_off(_: &Arc<JournalRoot>) {}
+
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",
@@ -567,6 +590,7 @@ fn execute(
         Ok(alone) => alone,
         Err(refusal) => return held(outside, None, TeardownRunPhase::Admission, refusal),
     };
+    clear_what_was_cut_off(&root);
     let admitted = match admit_teardown(root) {
         Ok(admitted) => admitted,
         Err(refusal) => {

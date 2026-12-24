@@ -187,7 +187,7 @@ pub fn cause(outcome: &OwnedTeardownOutcome) -> Option<Cause> {
         {
             Some(Cause {
                 code: refusal_code(refusal),
-                said: stopped_by(refusal),
+                said: stopped_by(refusal).or_else(|| unfinished(outcome)),
             })
         }
         _ => None,
@@ -234,6 +234,27 @@ fn stopped_by(refusal: &TeardownRunRefusal) -> Option<String> {
         TeardownRunRefusal::Admission(refusal) => format!("{refusal:?}"),
         #[cfg(any(unix, windows))]
         TeardownRunRefusal::Finish(refusal) => format!("{refusal:?}"),
+        _ => return None,
+    })
+}
+
+/// Whether something a job didn't finish kept it from starting.
+fn unfinished(outcome: &OwnedTeardownOutcome) -> Option<String> {
+    use solstone_core_backup_runtime::{TeardownAdmissionRefusal, TeardownCarrierRefusal};
+    let TeardownCarrierRefusal::Admission(TeardownAdmissionRefusal::Reader(reader)) =
+        outcome.preparation_failure()?.refusal()
+    else {
+        return None;
+    };
+    Some(match reader {
+        TeardownReaderRefusal::RecoveryHeld => {
+            "the journal still has something from a restore, an offload or a recording's delete that didn't finish"
+                .to_owned()
+        }
+        TeardownReaderRefusal::RecoveryUnavailable => {
+            "the journal couldn't be checked for a restore, an offload or a recording's delete that didn't finish"
+                .to_owned()
+        }
         _ => return None,
     })
 }

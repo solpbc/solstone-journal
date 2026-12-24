@@ -10,7 +10,7 @@ use super::super::super::{Amount, TeardownQuestion};
 use super::*;
 
 /// Up to 2.0.41 an upload had the first of these.
-const TAGS: [&str; 2] = ["solstone-archive", "spb-offload-archive"];
+pub(super) const TAGS: [&str; 2] = ["solstone-archive", "spb-offload-archive"];
 const OTHER: &[u8] = b"synthetic RECORDING";
 const LONGER: &[u8] = b"synthetic recording, and more of it";
 /// 2026-01-01T00:00:00Z, when every upload here was made.
@@ -28,7 +28,7 @@ fn file(recording: &[u8]) -> serde_json::Value {
 }
 
 /// A record line saying `upload` holds `segment`'s recording, from second `at`.
-fn uploaded(
+pub(super) fn uploaded(
     journal: &OwnStorage,
     segment: &str,
     upload: &str,
@@ -49,7 +49,7 @@ fn uploaded(
 }
 
 /// A record line saying that what `upload` holds was brought back.
-fn restored(segment: &str, upload: &str, at: u64) -> Vec<u8> {
+pub(super) fn restored(segment: &str, upload: &str, at: u64) -> Vec<u8> {
     record_line(json!({
         "event_kind":"offload_restore_v2", "schema_version":2, "time":at, "day":"20260101",
         "stream":"_default", "segment":segment, "operation_id":format!("restore-{upload}"),
@@ -62,21 +62,21 @@ fn restored(segment: &str, upload: &str, at: u64) -> Vec<u8> {
 
 impl OwnStorage {
     /// Offload has been on, and the backup holds one backup of the journal.
-    fn offloaded() -> Self {
+    pub(super) fn offloaded() -> Self {
         let journal = Self::new(Storage::holding(1));
         let on = json!({"enabled":true, "budget_bytes":1, "floor_bytes":null});
         solstone_core_backup::set_offload(journal.path(), on.as_object().unwrap()).unwrap();
         journal
     }
 
-    fn record(&self, lines: &[Vec<u8>]) {
+    pub(super) fn record(&self, lines: &[Vec<u8>]) {
         let ledger = crate::ledger::ledger_path_for_day(self.path(), "20260101").unwrap();
         fs::create_dir_all(ledger.parent().unwrap()).unwrap();
         fs::write(ledger, lines.concat()).unwrap();
     }
 
     /// Put an upload of `recording` in the backup.
-    fn holds(&self, upload: &str, tag: &str, recording: &[u8]) {
+    pub(super) fn holds(&self, upload: &str, tag: &str, recording: &[u8]) {
         let piece = format!("{:x}", Sha256::digest(recording));
         self.storage.snapshots.lock().unwrap().push(id(upload));
         let mut catalog = self.storage.catalog.lock().unwrap();
@@ -99,22 +99,22 @@ impl OwnStorage {
         change(rows.find(|row| row["id"] == json!(id(upload))).unwrap());
     }
 
-    fn folder(&self, segment: &str) -> std::path::PathBuf {
+    pub(super) fn folder(&self, segment: &str) -> std::path::PathBuf {
         let folder = self.path().join("chronicle/20260101").join(segment);
         fs::create_dir_all(&folder).unwrap();
         folder
     }
 
-    fn has(&self, segment: &str, recording: &[u8]) {
+    pub(super) fn has(&self, segment: &str, recording: &[u8]) {
         fs::write(self.folder(segment).join("audio.flac"), recording).unwrap();
     }
 
-    fn lost(&self, segment: &str) {
+    pub(super) fn lost(&self, segment: &str) {
         fs::remove_file(self.folder(segment).join("audio.flac")).unwrap();
     }
 
     /// The question a turn-off ends in, with everything as it was.
-    fn asks(&self, answer: Option<&str>) -> TeardownQuestion {
+    pub(super) fn asks(&self, answer: Option<&str>) -> TeardownQuestion {
         let (settings, held) = (
             self.settings(),
             self.storage.snapshots.lock().unwrap().clone(),
