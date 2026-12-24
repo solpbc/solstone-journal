@@ -378,7 +378,10 @@ pub fn earlier_offload(journal: &Path) -> Option<EarlierOffload> {
     }
     let time = fs::read_dir(journal.join("health/offload"))
         .ok()?
-        .filter_map(|entry| fs::read(entry.ok()?.path()).ok())
+        .filter_map(|entry| Some(entry.ok()?.path()))
+        // A restore can set a whole recording aside here.
+        .filter(|file| file.extension().is_some_and(|ext| ext == "jsonl"))
+        .filter_map(|file| fs::read(file).ok())
         .flat_map(|bytes| {
             bytes
                 .split(|byte| *byte == b'\n')
@@ -425,6 +428,24 @@ mod catalog_tests {
             "files":[{"witness_id":format!("w-{id}"), "name":name, "bytes":7, "sha256":"a".repeat(64), "archive_path":format!("/stage/{name}"),
                 "processing":{"record":null,"has_analysis_row":true}}]})
     }
+    #[test]
+    fn only_the_day_records_say_when_offload_last_ran() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let folder = journal.join("health/offload");
+        fs::create_dir_all(&folder).unwrap();
+        let line = |time: i64| {
+            let mut row = archive("snapshot", &["a.webm"]);
+            row["time"] = json!(time);
+            format!("{row}\n")
+        };
+        // Anything else there can be as big as a recording, so it isn't opened.
+        fs::write(folder.join("set-aside.webm"), line(9)).unwrap();
+        assert_eq!(earlier_offload(journal), None);
+        fs::write(folder.join("20260101.jsonl"), line(3)).unwrap();
+        assert_eq!(earlier_offload(journal).unwrap().time, 3);
+    }
+
     #[test]
     fn the_catalog_keeps_the_recorded_id_and_only_the_restic_call_translates_it() {
         let temp = tempfile::tempdir().unwrap();
