@@ -47,6 +47,7 @@ pub mod saved_start;
 pub mod segment_trash;
 pub mod size;
 pub mod snapshot;
+mod source_database;
 pub mod staging;
 pub mod strava_names;
 pub mod strava_refile;
