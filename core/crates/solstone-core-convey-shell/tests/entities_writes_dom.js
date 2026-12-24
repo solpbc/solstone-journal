@@ -2148,6 +2148,38 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       for (let i = 0; i < 2 && asking(q); i += 1) await answer(q);
       assert.deepStrictEqual(shownIn(q), []);
     });
+
+    // The yes was to another change of the note, and speaks for this one too.
+    for (const [what, act] of Object.entries({
+      'its words changed': async (q) => {
+        noteDo(q, 'edit');
+        noteRow(q).querySelector('textarea').value = 'runs the planning';
+        noteRow(q).querySelector('.btn-primary').click();
+      },
+      'the whole row hidden and put back': async (q) => noteDo(q, 'hide'),
+    })) {
+      await test(`keeping a note in ${first}, lost, a reload, ${what}, then in ${second}: nothing goes`, async () => {
+        const storage = new Map();
+        const p = await open('/app/entities/#p1', folded('home', 'work'), { storage });
+        await lostKeep(p, first);
+        const q = await open('/app/entities/#p1', undefined, { journal: p.j, storage });
+        await act(q);
+        await settle();
+        assert.ok(asking(q));
+        for (let i = 0; i < 4 && asking(q); i += 1) await answer(q);
+        if (!shownIn(q).length) await undoLast(q);
+        for (let i = 0; i < 4 && asking(q); i += 1) await answer(q);
+        assert.strictEqual(shownIn(q).length, 2);
+        const known = hides(q).length;
+        q.notices.length = 0;
+        keepIn(q, second);
+        await settle();
+        for (let i = 0; i < 2 && asking(q); i += 1) await answer(q);
+        p.j.late.pop()();
+        for (let i = 0; i < 3; i += 1) await pass(q, 1000);
+        assert.deepStrictEqual([shownIn(q), hides(q).length, saysKept(q)], [[first], known, false]);
+      });
+    }
   }
 
   await test('keeping a note in one of three facets, lost, then in another: what went is told with its undo, and one copy stays', async () => {
