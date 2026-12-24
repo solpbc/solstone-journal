@@ -3419,9 +3419,6 @@ async function handleHostDropPick(dropToken) {
   }
 }
 
-// A file dropped again after it ended without an answer goes on as the same
-// item, so that it is staged once.
-const dropItems = new Map();
 async function handleUniversalDropFiles(fileList) {
   const files = Array.from(fileList || []).filter(Boolean);
   if (!files.length) return;
@@ -3448,9 +3445,9 @@ async function handleUniversalDropFiles(fileList) {
     if (statusEl) {
       statusEl.textContent = window.JournalI18n.render('journal.window.import.drop.analyzing', [['filename', file.name]]);
     }
-    const dropped = JSON.stringify([file.name, file.size, file.lastModified]);
-    importDraft.dropClientItemId = dropItems.get(dropped) || crypto.randomUUID();
-    dropItems.delete(dropped);
+    // Always a new item: another file can have the same name, size and time. The
+    // journal compares contents, so the same file dropped again is staged once.
+    importDraft.dropClientItemId = crypto.randomUUID();
     try {
       let response;
       let data;
@@ -3518,7 +3515,6 @@ async function handleUniversalDropFiles(fileList) {
       renderDropResults();
     } catch (err) {
       if (err?.cancelled || revision !== previewRevisions.drop || ctx.disposed) return;
-      dropItems.set(dropped, importDraft.dropClientItemId);
       dropResults.push({
         kind: 'error',
         filename: file.name,
