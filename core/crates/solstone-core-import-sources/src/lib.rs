@@ -40,6 +40,7 @@ pub mod journal_photo_title;
 pub mod linkedin;
 pub mod mem;
 mod nofollow_open;
+pub mod note_transcript;
 pub mod old_blogs;
 pub mod oura;
 pub mod oura_run;

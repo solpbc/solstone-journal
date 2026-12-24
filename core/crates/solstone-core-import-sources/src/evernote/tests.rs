@@ -770,6 +770,10 @@ fn evernote_notes_emit_receipts_and_carry_them_forward_on_append() {
         .display_receipt
         .as_deref()
         .expect("appended note carries receipt");
+    assert!(
+        updated_file.contents.starts_with(&file.contents),
+        "the edit goes after what the recording already holds"
+    );
     fs::write(&transcript_path, &updated_file.contents).unwrap();
     fs::write(&receipt_path, updated_receipt).unwrap();
     let locale = solstone_core_window_catalog::packaged_locale(Some("en-XA"));

@@ -26,6 +26,7 @@ use solstone_core_import_sources::archive::{
     ArchiveMergeOptions, ArchiveMergeResult, FullReindexRequester, ReindexStatus, RetryDisposition,
     merge_journal_archive, validate_archive_preflight,
 };
+use solstone_core_import_sources::note_transcript::PlannedFile;
 use solstone_core_import_sources::{
     ImportSourcesError, MergeMutationState, apple_journal, apple_notes, day_one, document,
     evernote, image, save, strava,
@@ -1014,7 +1015,14 @@ fn run_apple_notes(
         Err(error) => return fail(source_failed_text(name, &error)),
     };
 
-    let rendered = apple_notes_rendered(&planned);
+    let rendered = notes_rendered(
+        source,
+        "Note",
+        planned.skipped,
+        &planned.files,
+        planned.entries,
+        &planned.summary,
+    );
     let written = save::write_rendered(journal, Some(&import_id), &rendered);
     if let Some(error) = written.error {
         return fail(source_failed_text(name, &error));
@@ -1192,12 +1200,20 @@ fn run_apple_notes(
     ))
 }
 
-fn apple_notes_rendered(plan: &apple_notes::Plan) -> save::RenderedImport {
+/// What the save writes for an import of notes, with one row on the Import page for each
+/// recording.
+fn notes_rendered(
+    source: RegistrySource,
+    title: &str,
+    skipped: usize,
+    files: &[PlannedFile],
+    entries: u64,
+    summary: &str,
+) -> save::RenderedImport {
     save::RenderedImport {
-        skipped: plan.skipped,
-        source: RegistrySource::AppleNotes,
-        files: plan
-            .files
+        skipped,
+        source,
+        files: files
             .iter()
             .map(|file| save::SegmentFile {
                 day: file.day.clone(),
@@ -1209,12 +1225,11 @@ fn apple_notes_rendered(plan: &apple_notes::Plan) -> save::RenderedImport {
                 display_receipt: file.display_receipt.clone(),
             })
             .collect(),
-        items: plan
-            .files
+        items: files
             .iter()
             .map(|file| {
                 serde_json::json!({
-                    "title": "Note",
+                    "title": title,
                     "date": file.day,
                     "type": "note",
                     "preview": file.contents.chars().take(200).collect::<String>(),
@@ -1223,8 +1238,8 @@ fn apple_notes_rendered(plan: &apple_notes::Plan) -> save::RenderedImport {
                 })
             })
             .collect(),
-        entries: plan.entries,
-        summary: plan.summary.clone(),
+        entries,
+        summary: summary.to_owned(),
         calendar_counts: Default::default(),
     }
 }
@@ -1599,7 +1614,14 @@ fn run_entry_journal(
         }
     }
     let had_audio = !audio_installs.is_empty();
-    let mut rendered = entry_journal_rendered(source, &planned);
+    let mut rendered = notes_rendered(
+        source,
+        "Journal Entry",
+        planned.skipped,
+        &planned.files,
+        planned.entries,
+        &planned.summary,
+    );
     if is_day_one {
         rendered.items = day_one_records
             .iter()
@@ -2175,46 +2197,6 @@ fn run_daylio(
     ))
 }
 
-fn entry_journal_rendered(
-    source: RegistrySource,
-    plan: &apple_journal::Plan,
-) -> save::RenderedImport {
-    save::RenderedImport {
-        skipped: plan.skipped,
-        source,
-        files: plan
-            .files
-            .iter()
-            .map(|file| save::SegmentFile {
-                day: file.day.clone(),
-                segment: file.segment.clone(),
-                name: solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE.to_owned(),
-                contents: file.contents.clone(),
-                units: file.units,
-                calendar: false,
-                display_receipt: file.display_receipt.clone(),
-            })
-            .collect(),
-        items: plan
-            .files
-            .iter()
-            .map(|file| {
-                serde_json::json!({
-                    "title": "Journal Entry",
-                    "date": file.day,
-                    "type": "note",
-                    "preview": file.contents.chars().take(200).collect::<String>(),
-                    "segments": [{"day": file.day, "key": file.segment}],
-                    "display": {"title_fallback": "note"},
-                })
-            })
-            .collect(),
-        entries: plan.entries,
-        summary: plan.summary.clone(),
-        calendar_counts: Default::default(),
-    }
-}
-
 enum JournalPhotoStorage {
     Standalone,
     Extract,
@@ -2453,7 +2435,14 @@ fn run_evernote(
         }
     };
 
-    let rendered = evernote_rendered(&planned);
+    let rendered = notes_rendered(
+        source,
+        "Note",
+        0,
+        &planned.files,
+        planned.entries,
+        &planned.summary,
+    );
     let written = save::write_rendered(journal, Some(&import_id), &rendered);
     if let Some(error) = written.error {
         return fail(source_failed_text(name, &error));
@@ -2629,43 +2618,6 @@ fn run_evernote(
             raw_retention: None,
         },
     ))
-}
-
-fn evernote_rendered(plan: &evernote::Plan) -> save::RenderedImport {
-    save::RenderedImport {
-        skipped: 0,
-        source: RegistrySource::Evernote,
-        files: plan
-            .files
-            .iter()
-            .map(|file| save::SegmentFile {
-                day: file.day.clone(),
-                segment: file.segment.clone(),
-                name: solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE.to_owned(),
-                contents: file.contents.clone(),
-                units: file.units,
-                calendar: false,
-                display_receipt: file.display_receipt.clone(),
-            })
-            .collect(),
-        items: plan
-            .files
-            .iter()
-            .map(|file| {
-                serde_json::json!({
-                    "title": "Note",
-                    "date": file.day,
-                    "type": "note",
-                    "preview": file.contents.chars().take(200).collect::<String>(),
-                    "segments": [{"day": file.day, "key": file.segment}],
-                    "display": {"title_fallback": "note"},
-                })
-            })
-            .collect(),
-        entries: plan.entries,
-        summary: plan.summary.clone(),
-        calendar_counts: Default::default(),
-    }
 }
 
 fn install_evernote_attachments(

@@ -19,14 +19,13 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use solstone_core_format::obsidian::{
-    NOTE_TRANSCRIPT_FILE, NoteEntry, render_edit_document, render_transcript_document,
-};
+use solstone_core_format::obsidian::{NoteEntry, render_edit_document};
 use solstone_core_format::stored_markdown::{Document, Message};
 use solstone_core_import::size::{ImportSize, Recording};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
 use crate::evernote::copy::{FinishCounts, FinishDisplay};
+use crate::note_transcript::{PlannedFile, Write, compose, segment_live};
 use crate::shared::{self, same_window};
 
 pub use parse::{
@@ -58,16 +57,6 @@ pub struct StoredNote {
     pub segment: String,
     #[serde(default)]
     pub image_hashes: Vec<String>,
-}
-
-/// A rendered `note_transcript.md` segment file for `import.apple_notes`.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct PlannedFile {
-    pub day: String,
-    pub segment: String,
-    pub contents: String,
-    pub units: u64,
-    pub display_receipt: Option<Vec<u8>>,
 }
 
 /// An inline image routed through the journal's image importer with the note's timestamp.
@@ -234,7 +223,7 @@ fn decide(
 ) -> Result<Plan, String> {
     let mut working = Vec::new();
     for note in stored {
-        if segment_live(journal, &note.day, &note.segment)? {
+        if segment_live(journal, &note.day, STREAM, &note.segment)? {
             working.push(note.clone());
         }
     }
@@ -468,7 +457,7 @@ fn decide(
         }
     }
 
-    let files = compose(journal, &writes)?;
+    let files = compose(journal, STREAM, &writes)?;
     let counts = FinishCounts {
         new_count,
         changed,
@@ -562,59 +551,6 @@ fn find_matching_note(
     None
 }
 
-struct Write {
-    day: String,
-    segment: String,
-    entry: NoteEntry<Document>,
-}
-
-fn compose(journal: &Path, writes: &[Write]) -> Result<Vec<PlannedFile>, String> {
-    let mut order = Vec::new();
-    let mut groups: HashMap<(String, String), Vec<NoteEntry<Document>>> = HashMap::new();
-    for write in writes {
-        let key = (write.day.clone(), write.segment.clone());
-        if !groups.contains_key(&key) {
-            order.push(key.clone());
-        }
-        groups.entry(key).or_default().push(write.entry.clone());
-    }
-    let mut files = Vec::new();
-    for key in order {
-        let entries = groups.remove(&key).unwrap_or_default();
-        let prior = if segment_live(journal, &key.0, &key.1)? {
-            transcript_text(journal, &key.0, &key.1)
-        } else {
-            None
-        };
-        let doc = match prior {
-            Some(body) if !body.is_empty() => {
-                let transcript_path =
-                    segment_dir(journal, &key.0, &key.1).join(NOTE_TRANSCRIPT_FILE);
-                let mut doc = Document::resume_existing(journal, &transcript_path, body);
-                for entry in &entries {
-                    if !doc.ends_with('\n') {
-                        doc.push_str("\n");
-                    }
-                    doc.push_str("\n");
-                    let rendered = render_transcript_document(std::slice::from_ref(entry));
-                    doc.push_document(&rendered);
-                }
-                doc
-            }
-            _ => render_transcript_document(&entries),
-        };
-        let display_receipt = doc.display_receipt_bytes().ok().flatten();
-        files.push(PlannedFile {
-            day: key.0,
-            segment: key.1,
-            contents: doc.into_text(),
-            units: u64::try_from(entries.len()).unwrap_or(0),
-            display_receipt,
-        });
-    }
-    Ok(files)
-}
-
 fn note_display_path(folder: &[String], title: &str) -> String {
     let mut parts: Vec<String> = folder
         .iter()
@@ -702,34 +638,6 @@ fn changed_notes(before: &[StoredNote], after: &[StoredNote]) -> Vec<StoredNote>
         })
         .cloned()
         .collect()
-}
-
-fn segment_live(journal: &Path, day: &str, segment: &str) -> Result<bool, String> {
-    if day.is_empty() || segment.is_empty() {
-        return Ok(true);
-    }
-    let dir = segment_dir(journal, day, segment);
-    if !dir.is_dir() {
-        return Ok(false);
-    }
-    match solstone_core_segment::owner_deletion_state(&dir) {
-        Ok(solstone_core_segment::OwnerDeletionState::Live) => Ok(true),
-        Ok(_) => Ok(false),
-        Err(error) => Err(error.to_string()),
-    }
-}
-
-fn segment_dir(journal: &Path, day: &str, segment: &str) -> PathBuf {
-    journal
-        .join("chronicle")
-        .join(day)
-        .join(STREAM)
-        .join(segment)
-}
-
-fn transcript_text(journal: &Path, day: &str, segment: &str) -> Option<String> {
-    let path = segment_dir(journal, day, segment).join(NOTE_TRANSCRIPT_FILE);
-    fs::read_to_string(path).ok()
 }
 
 fn stamp(time: &Timestamp) -> String {

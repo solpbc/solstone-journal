@@ -5,9 +5,9 @@
 mod archive;
 mod index;
 mod media;
-use crate::apple_journal::PlannedFile;
 use crate::evernote::copy::{FinishCounts, FinishDisplay};
 use crate::journal_photo_title::{format_iso_day, sanitize_single_line};
+use crate::note_transcript::PlannedFile;
 pub use archive::claims_path;
 use index::Result;
 use jiff::{Timestamp, civil::Date, tz::TimeZone};

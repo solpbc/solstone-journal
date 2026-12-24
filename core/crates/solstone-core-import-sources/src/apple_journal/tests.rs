@@ -308,6 +308,12 @@ fn edits_on_same_day_produce_note_edited_diff_and_png_is_preserved() {
             .contents
             .contains("Added evening reflection.")
     );
+    assert!(
+        second.files[0]
+            .contents
+            .starts_with(&first.files[0].contents),
+        "the edit goes after what the recording already holds"
+    );
 }
 
 #[test]

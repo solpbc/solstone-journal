@@ -8,6 +8,7 @@ use std::path::Path;
 use jiff::civil::date;
 use jiff::tz::TimeZone;
 use serde_json::json;
+use solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE;
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -269,6 +270,54 @@ fn plans_dedups_edits_images_and_cross_mac_reimports() {
     let p_same_sec = plan(journal.path(), &same_sec, &zone, today).unwrap();
     assert_eq!(p_same_sec.entries, 1);
     assert_eq!(p_same_sec.matched, 0);
+}
+
+#[test]
+fn an_edit_in_the_same_minutes_goes_after_what_the_recording_holds() {
+    let journal = TempDir::new().unwrap();
+    let tmp = TempDir::new().unwrap();
+    let archive = tmp.path().join("notes.zip");
+    let plan_note = |modified_at: &str, body: &str| {
+        let manifest = json!({
+            "schema": SCHEMA_V1,
+            "exported_at": "2026-12-01T10:00:00Z",
+            "notes": [{
+                "id": "x-coredata://MAC1/ICNote/p10",
+                "account": "iCloud",
+                "folder": ["Work"],
+                "title": "Kickoff",
+                "created_at": "2026-11-20T09:00:00Z",
+                "modified_at": modified_at,
+                "body_path": "notes/p10.md",
+                "images": []
+            }]
+        })
+        .to_string();
+        write_zip(
+            &archive,
+            &[
+                (MANIFEST_ENTRY, manifest.as_bytes()),
+                ("notes/p10.md", body.as_bytes()),
+            ],
+        );
+        plan(journal.path(), &archive, &TimeZone::UTC, date(2026, 12, 1)).unwrap()
+    };
+    let first = plan_note("2026-11-20T09:02:00Z", "Initial draft.\n");
+    write_segments(journal.path(), &first);
+    commit(journal.path(), &first.updates).unwrap();
+
+    let second = plan_note(
+        "2026-11-20T09:04:00Z",
+        "Initial draft.\n\nFollow-up line.\n",
+    );
+    assert_eq!(second.files.len(), 1);
+    assert_eq!(second.files[0].segment, first.files[0].segment);
+    assert!(
+        second.files[0]
+            .contents
+            .starts_with(&first.files[0].contents)
+    );
+    assert!(second.files[0].contents.contains("Follow-up line."));
 }
 
 #[test]
