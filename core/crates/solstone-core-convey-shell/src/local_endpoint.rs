@@ -4,6 +4,10 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
+#[cfg(not(windows))]
+use std::task::{Context, Poll};
+#[cfg(not(windows))]
+use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::{
@@ -17,6 +21,8 @@ use serde::Serialize;
 use solstone_core_local_endpoint::RuntimeRecord;
 #[cfg(not(windows))]
 use solstone_core_local_endpoint::SocketLease;
+#[cfg(not(windows))]
+use tokio::net::{UnixStream, unix::SocketAddr};
 
 #[derive(Clone, Default)]
 pub(crate) struct TcpPrograms(Arc<Mutex<BTreeMap<String, Program>>>);
@@ -207,6 +213,54 @@ pub(crate) fn start_pipe(
     Ok(OwnerSocket { task })
 }
 
+/// The wait after a first failed accept. It doubles from here.
+#[cfg(not(windows))]
+const ACCEPT_RETRY_MIN: Duration = Duration::from_millis(100);
+/// The longest wait before accepting is tried again.
+#[cfg(not(windows))]
+const ACCEPT_RETRY_MAX: Duration = Duration::from_secs(1);
+
+/// Serves the owner's connections for as long as the lease holds the socket.
+/// A failed accept waits and is tried again: commands go on finding this
+/// socket, so ending here would leave them one that nobody answers.
+#[cfg(not(windows))]
+async fn serve_socket<A>(mut accept: A, owner: u32, router: Router)
+where
+    A: FnMut(&mut Context<'_>) -> Poll<std::io::Result<(UnixStream, SocketAddr)>>,
+{
+    use solstone_core_convey_http::{
+        identity::AccessBasis,
+        serve::{serve_connection, tcp_builder},
+    };
+    let mut wait = ACCEPT_RETRY_MIN;
+    loop {
+        let stream = match std::future::poll_fn(&mut accept).await {
+            Ok((stream, _)) => stream,
+            Err(error) => {
+                // Said once for a run of failures, not once a try.
+                if wait == ACCEPT_RETRY_MIN {
+                    log::warn!("journal socket accept failed; trying again: {error}");
+                }
+                tokio::time::sleep(wait).await;
+                wait = (wait * 2).min(ACCEPT_RETRY_MAX);
+                continue;
+            }
+        };
+        wait = ACCEPT_RETRY_MIN;
+        if !stream.peer_cred().is_ok_and(|peer| peer.uid() == owner) {
+            continue;
+        }
+        let router = router.clone();
+        tokio::spawn(async move {
+            if let Err(error) =
+                serve_connection(stream, router, AccessBasis::Localhost, &tcp_builder()).await
+            {
+                log::debug!("journal socket connection failed: {error}");
+            }
+        });
+    }
+}
+
 #[cfg(not(windows))]
 pub(crate) fn start(journal: &Path, record: &RuntimeRecord, router: Router) -> Option<OwnerSocket> {
     let result = (|| -> std::io::Result<Option<OwnerSocket>> {
@@ -216,36 +270,11 @@ pub(crate) fn start(journal: &Path, record: &RuntimeRecord, router: Router) -> O
         let lease = SocketLease::bind(&path)?;
         let listener = tokio::net::UnixListener::from_std(lease.listener.try_clone()?)?;
         lease.publish(record)?;
-        let task = tokio::spawn(async move {
-            loop {
-                let (stream, _) = match listener.accept().await {
-                    Ok(pair) => pair,
-                    Err(error) => {
-                        log::warn!("journal socket accept failed: {error}");
-                        break;
-                    }
-                };
-                if !stream
-                    .peer_cred()
-                    .is_ok_and(|peer| peer.uid() == solstone_core_local_endpoint::owner_uid())
-                {
-                    continue;
-                }
-                let router = router.clone();
-                tokio::spawn(async move {
-                    use solstone_core_convey_http::{
-                        identity::AccessBasis,
-                        serve::{serve_connection, tcp_builder},
-                    };
-                    if let Err(error) =
-                        serve_connection(stream, router, AccessBasis::Localhost, &tcp_builder())
-                            .await
-                    {
-                        log::debug!("journal socket connection failed: {error}");
-                    }
-                });
-            }
-        });
+        let task = tokio::spawn(serve_socket(
+            move |cx| listener.poll_accept(cx),
+            solstone_core_local_endpoint::owner_uid(),
+            router,
+        ));
         Ok(Some(OwnerSocket { lease, task }))
     })();
     match result {
@@ -274,5 +303,157 @@ mod tests {
         assert_eq!(rows.len(), 1);
         assert_eq!(rows["a-client/1.2"].count, 2);
         assert_eq!(rows["a-client/1.2"].last_seen, 2);
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(not(windows))]
+mod socket_tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt as _;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use solstone_core_local_endpoint::{owner_uid, record_path};
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+
+    fn out_of_descriptors() -> std::io::Error {
+        std::io::Error::from_raw_os_error(nix::libc::EMFILE)
+    }
+
+    /// The owner's socket as `start` makes it, whose first `failures` accepts
+    /// fail, with the number of accepts tried.
+    fn socket(
+        place: &tempfile::TempDir,
+        failures: usize,
+        owner: u32,
+    ) -> (PathBuf, OwnerSocket, Arc<AtomicUsize>) {
+        std::fs::set_permissions(place.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        let path = place.path().join("s");
+        let lease = SocketLease::bind(&path).unwrap();
+        let listener =
+            tokio::net::UnixListener::from_std(lease.listener.try_clone().unwrap()).unwrap();
+        lease
+            .publish(&runtime_record(place.path(), 1, Some(&path)))
+            .unwrap();
+        let failed = Arc::new(AtomicUsize::new(0));
+        let count = failed.clone();
+        let task = tokio::spawn(serve_socket(
+            move |cx| {
+                if count.load(Ordering::SeqCst) < failures {
+                    count.fetch_add(1, Ordering::SeqCst);
+                    return Poll::Ready(Err(out_of_descriptors()));
+                }
+                listener.poll_accept(cx)
+            },
+            owner,
+            Router::new().route("/ping", get(|| async { "pong" })),
+        ));
+        (path, OwnerSocket { lease, task }, failed)
+    }
+
+    /// Everything the socket says to one command.
+    async fn command(path: &Path) -> String {
+        let mut stream = UnixStream::connect(path).await.unwrap();
+        // A refused peer can be closed before this is written.
+        let _ = stream
+            .write_all(b"GET /ping HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await;
+        let mut said = Vec::new();
+        let _ = stream.read_to_end(&mut said).await;
+        String::from_utf8(said).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_command_is_answered_after_accepting_has_failed() {
+        let place = tempfile::tempdir().unwrap();
+        let (path, socket, failed) = socket(&place, 3, owner_uid());
+        for _ in 0..2 {
+            let said = tokio::time::timeout(Duration::from_secs(30), command(&path))
+                .await
+                .expect("the socket answers");
+            assert!(said.starts_with("HTTP/1.1 200"), "{said}");
+            assert!(said.ends_with("pong"), "{said}");
+        }
+        assert_eq!(failed.load(Ordering::SeqCst), 3);
+        assert!(!socket.task.is_finished());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accepting_that_never_works_again_is_tried_once_a_second() {
+        let place = tempfile::tempdir().unwrap();
+        let (_, socket, failed) = socket(&place, usize::MAX, owner_uid());
+        // 0, 100, 300, 700 and 1500 ms, and then every second.
+        tokio::time::sleep(Duration::from_millis(1_550)).await;
+        assert_eq!(failed.load(Ordering::SeqCst), 5);
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        assert_eq!(failed.load(Ordering::SeqCst), 65);
+        assert!(!socket.task.is_finished());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_wait_starts_over_once_accepting_has_worked() {
+        let place = tempfile::tempdir().unwrap();
+        let path = place.path().join("s");
+        let listener = tokio::net::UnixListener::bind(&path).unwrap();
+        let _command = std::os::unix::net::UnixStream::connect(&path).unwrap();
+        // Fails three times, takes the connection, and fails from then on.
+        let failed = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen = failed.clone();
+        let mut taken = false;
+        let task = tokio::spawn(serve_socket(
+            move |cx| {
+                let mut seen = seen.lock().unwrap();
+                if seen.len() == 3 && !taken {
+                    let accepted = listener.poll_accept(cx);
+                    taken = accepted.is_ready();
+                    return accepted;
+                }
+                seen.push(tokio::time::Instant::now());
+                Poll::Ready(Err(out_of_descriptors()))
+            },
+            owner_uid(),
+            Router::new(),
+        ));
+        while failed.lock().unwrap().len() < 6 {
+            assert!(!task.is_finished(), "it goes on accepting");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+        task.abort();
+        let failed = failed.lock().unwrap();
+        let waits = [(0, 100), (1, 200), (3, 100), (4, 200)];
+        for (nth, wait) in waits {
+            let waited = failed[nth + 1] - failed[nth];
+            assert_eq!(waited, Duration::from_millis(wait), "after failure {nth}");
+        }
+    }
+
+    #[tokio::test]
+    async fn another_accounts_connection_is_still_closed_unanswered_after_a_failure() {
+        let place = tempfile::tempdir().unwrap();
+        let (path, socket, failed) = socket(&place, 1, owner_uid().wrapping_add(1));
+        for _ in 0..2 {
+            let said = tokio::time::timeout(Duration::from_secs(30), command(&path))
+                .await
+                .expect("the connection is closed");
+            assert_eq!(said, "");
+        }
+        assert_eq!(failed.load(Ordering::SeqCst), 1);
+        assert!(!socket.task.is_finished());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn shutdown_ends_a_socket_that_is_waiting_to_accept_again() {
+        let place = tempfile::tempdir().unwrap();
+        let (path, mut socket, failed) = socket(&place, usize::MAX, owner_uid());
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        assert!(path.exists() && record_path(&path).exists());
+        socket.shutdown();
+        let ended = (&mut socket.task).await;
+        assert!(ended.is_err_and(|error| error.is_cancelled()));
+        let tried = failed.load(Ordering::SeqCst);
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        assert_eq!(failed.load(Ordering::SeqCst), tried);
+        assert!(!path.exists() && !record_path(&path).exists());
     }
 }

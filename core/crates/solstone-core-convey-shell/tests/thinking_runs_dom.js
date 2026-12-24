@@ -321,11 +321,10 @@ async function main() {
     runModelLabel,
     runProviderLabel,
     CHATGPT_ATTEMPT_STORAGE_KEY,
-    get accessUnknownRereadMs() { return accessUnknownRereadMs; },
-    set accessUnknownRereadMs(v) { accessUnknownRereadMs = v; },
-    get accessUnknownRereadScheduled() { return accessUnknownRereadScheduled; },
-    set accessUnknownRereadScheduled(v) { accessUnknownRereadScheduled = v; },
-    scheduleAccessUnknownReread,
+    forgetAccess,
+    followAccess,
+    disableConfidential,
+    startConfidentialPoll,
     loadInitialState,
     saveLocalEndpoint,
     clearLocalEndpoint,
@@ -4031,31 +4030,178 @@ async function main() {
   assert.strictEqual(nodes.get('confidentialLaneOperation').textContent, sentinelCredentialUnknown, 'credential_unknown operation text');
   assert.strictEqual(nodes.get('confidentialLaneOperationLink').hidden, true, 'credential_unknown link hidden');
 
-  // 7. Unknown schedules one reread; a second unknown does not
-  thinking.accessUnknownRereadMs = 0;
-  thinking.accessUnknownRereadScheduled = false;
-  thinking.state.access = {
-    state: 'unknown',
-    subscribe_url: null,
-  };
-  const stateCallsBefore = requests.filter((r) => r === '/app/thinking/api/state').length;
-  stateResponses.push({
-    providers: {},
-    keys: {},
-    copy: {},
-    access: { state: 'unknown', subscribe_url: null },
-  });
-  thinking.scheduleAccessUnknownReread();
-  await advance(0);
-  await settle();
-  const stateCallsAfterFirst = requests.filter((r) => r === '/app/thinking/api/state').length;
-  assert.strictEqual(stateCallsAfterFirst, stateCallsBefore + 1, 'unknown schedules one reread');
+  // 7. A subscription's status is read again only while the journal is asking for it
+  {
+    const STATE = '/app/thinking/api/state';
+    const link = nodes.get('confidentialLaneOperationLink');
+    const line = nodes.get('confidentialLaneOperation');
+    const stateReads = () => requests.filter((url) => url === STATE).length;
+    const ended = (checking) => ({ state: 'ended', subscribe_url: 'https://services.solstone.app/ended-subscribe', checking });
+    const active = { state: 'active', subscribe_url: null, checking: false };
+    const unknown = (checking) => ({ state: 'unknown', subscribe_url: null, checking });
+    const says = (access) => ({ providers: {}, keys: {}, copy: {}, access });
+    const confidentialOn = {
+      active_lane: {
+        lane: 'confidential',
+        confidential_enabled: true,
+        confidential_provenance_configured: true,
+        confidential_operation: null,
+        confidential_attestation: { state: 'active' },
+      },
+      provider_status: { local: { generate_ready: false, issues: [] } },
+    };
+    const confidentialOff = {
+      active_lane: {
+        lane: 'none',
+        confidential_enabled: false,
+        confidential_provenance_configured: false,
+        confidential_operation: null,
+        confidential_attestation: { state: 'off' },
+      },
+      provider_status: { local: { generate_ready: false, issues: [] } },
+    };
+    const start = (access) => {
+      stateResponses.length = 0;
+      thinking.forgetAccess();
+      thinking.state.providers = structuredClone(confidentialOn);
+      thinking.state.access = access;
+      thinking.renderAll();
+    };
+    const pass = async (ms) => {
+      await advance(ms);
+      for (let i = 0; i < 4; i += 1) await settle();
+    };
 
-  thinking.scheduleAccessUnknownReread();
-  await advance(0);
-  await settle();
-  const stateCallsAfterSecond = requests.filter((r) => r === '/app/thinking/api/state').length;
-  assert.strictEqual(stateCallsAfterSecond, stateCallsAfterFirst, 'second unknown does not schedule another reread');
+    // Renewed: what was last heard shows at once, and gives way to the new answer.
+    start(ended(true));
+    assert.strictEqual(line.textContent, sentinelAccessEnded);
+    assert.strictEqual(link.hidden, false);
+    let before = stateReads();
+    stateResponses.push(says(ended(true)), says(active), says(ended(false)));
+    thinking.followAccess();
+    const newer = structuredClone(confidentialOn);
+    newer.marker = 'read since';
+    thinking.state.providers = newer;
+    const keysSince = { api_keys: { openai: true } };
+    thinking.state.keys = keysSince;
+    await pass(1000);
+    assert.strictEqual(stateReads(), before + 1);
+    assert.strictEqual(link.hidden, false, 'still ended while the journal asks');
+    await pass(2000);
+    assert.strictEqual(thinking.state.access.state, 'active');
+    assert.strictEqual(link.hidden, true, 'the purchase link goes');
+    assert.strictEqual(line.textContent, '');
+    assert.strictEqual(thinking.state.providers, newer, 'what the page has read since stays');
+    assert.strictEqual(thinking.state.keys, keysSince);
+    await pass(60000);
+    assert.strictEqual(stateReads(), before + 2, 'and it stops there');
+
+    // An answer that never comes is asked for a few times, over longer than a check takes.
+    start(unknown(true));
+    before = stateReads();
+    stateResponses.push(...Array.from({ length: 9 }, () => says(unknown(true))));
+    thinking.followAccess();
+    for (const [ms, reads] of [[1000, 1], [2000, 2], [4000, 3], [7999, 3], [1, 4], [600000, 4], [600000, 4]]) {
+      await pass(ms);
+      assert.strictEqual(stateReads(), before + reads);
+    }
+
+    // A read that fails is only one of them.
+    start(ended(true));
+    stateResponses.push(() => Promise.reject(new Error('no answer')), says(active));
+    thinking.followAccess();
+    await pass(1000);
+    assert.strictEqual(thinking.state.access.state, 'ended');
+    await pass(2000);
+    assert.strictEqual(thinking.state.access.state, 'active');
+
+    // Not known, and nobody is asking: that is the answer.
+    for (const access of [unknown(false), ended(false), active, null]) {
+      start(access);
+      before = stateReads();
+      thinking.followAccess();
+      await pass(600000);
+      assert.strictEqual(stateReads(), before);
+    }
+
+    // Off and on again on this page, with the first subscription's read still out.
+    const pageApiJson = window.apiJson;
+    // It is turned on here, or somewhere else and followed here.
+    for (const [late, turnOn] of [['while it is off', 'startConfidentialPoll'], ['after it is on again', 'enableConfidential']]) {
+      start(ended(true));
+      const first = deferred();
+      stateResponses.push(() => first.promise);
+      thinking.followAccess();
+      await pass(1000);
+      assert.strictEqual(stateResponses.length, 0, 'the read is out');
+      let on = true;
+      window.apiJson = (url, options) => {
+        if (url === '/app/thinking/api/confidential/disable') { on = false; return Promise.resolve({ ok: true }); }
+        if (url === '/app/thinking/api/confidential/enable') { on = true; return Promise.resolve({ operation: { phase: 'waiting' } }); }
+        if (url.startsWith('/app/thinking/api/providers')) return Promise.resolve(structuredClone(on ? confidentialOn : confidentialOff));
+        if (url.startsWith('/app/thinking/api/keys')) return Promise.resolve({ api_keys: {} });
+        if (url.startsWith('/app/thinking/api/local/availability')) return Promise.resolve({ available: true });
+        return pageApiJson(url, options);
+      };
+      await thinking.disableConfidential();
+      assert.strictEqual(thinking.state.access, null, 'nothing is kept of a subscription that was turned off');
+      if (late === 'while it is off') {
+        first.resolve(says(ended(false)));
+        await pass(0);
+        assert.strictEqual(thinking.state.access, null);
+      }
+      // The second has ended too, and is renewed somewhere else.
+      const second = { state: 'ended', subscribe_url: 'https://services.solstone.app/second-subscribe', checking: false };
+      stateResponses.push(says(unknown(true)), says(second));
+      on = turnOn === 'startConfidentialPoll';
+      await thinking[turnOn]();
+      await pass(0);
+      assert.strictEqual(thinking.state.access.state, 'unknown');
+      assert.strictEqual(link.hidden, true, 'the new subscription is not called ended');
+      if (late === 'after it is on again') {
+        first.resolve(says(ended(false)));
+        await pass(0);
+        assert.strictEqual(thinking.state.access.state, 'unknown');
+        assert.strictEqual(link.hidden, true);
+      }
+      await pass(1000);
+      assert.strictEqual(link.hidden, false);
+      assert.strictEqual(link.href, second.subscribe_url, 'what shows is the second subscription\'s own answer');
+      assert.strictEqual(stateResponses.length, 0);
+      window.apiJson = pageApiJson;
+    }
+
+    // Turned on again without having been off: the old answer goes at once.
+    start(ended(false));
+    window.apiJson = (url, options) => (url.startsWith('/app/thinking/api/providers')
+      ? Promise.resolve(structuredClone(confidentialOn)) : pageApiJson(url, options));
+    const again = deferred();
+    stateResponses.push(() => again.promise);
+    await thinking.startConfidentialPoll();
+    await pass(0);
+    assert.strictEqual(link.hidden, true);
+    again.resolve(says(ended(false)));
+    await pass(0);
+    assert.strictEqual(link.hidden, false);
+    window.apiJson = pageApiJson;
+
+    // Renewed while another choice was thinking, and switched back.
+    start(ended(false));
+    thinking.state.providers = structuredClone(confidentialOff);
+    window.apiJson = (url, options) => (url.startsWith('/app/thinking/api/providers')
+      ? Promise.resolve(structuredClone(confidentialOn)) : pageApiJson(url, options));
+    const switched = deferred();
+    stateResponses.push(() => switched.promise);
+    await thinking.switchLane('confidential');
+    await pass(0);
+    assert.strictEqual(link.hidden, true, 'what was heard before is not said of it now');
+    switched.resolve(says(active));
+    await pass(0);
+    assert.strictEqual(thinking.state.access.state, 'active');
+    assert.strictEqual(link.hidden, true);
+    window.apiJson = pageApiJson;
+    thinking.forgetAccess();
+  }
 
   // Restore state
   thinking.state.providers = savedProvidersBeforeGpt;

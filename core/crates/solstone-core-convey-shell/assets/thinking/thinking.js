@@ -1451,28 +1451,47 @@ window.SolViews.register('thinking', (() => {
     });
   }
 
-  let accessUnknownRereadMs = 1000;
-  let accessUnknownRereadScheduled = false;
+  // Whether confidential processing's subscription is active. The journal says
+  // what it last heard, and `checking` while it asks the service again. That
+  // takes up to ten seconds, so these waits outlast it.
+  const accessWaitsMs = [1000, 2000, 4000, 8000];
+  // Goes up when the subscription may be another one, or is asked about again.
+  // A read from before that is not drawn.
+  let accessRound = 0;
 
-  function scheduleAccessUnknownReread() {
-    if (accessUnknownRereadScheduled) return;
-    if (state.access?.state !== 'unknown') return;
-    accessUnknownRereadScheduled = true;
-    ctx.setTimeout(async () => {
-      try {
-        const payload = await ctx.read(STATE_URL);
-        state.keys = payload.keys || {};
-        applyProvidersState(payload.providers || {});
-        state.access = payload.access || null;
-        state.savedLane = payload.saved_lane ?? null;
-        state.localCapability = payload.local_capability || null;
-        state.hostCapabilities = payload.host_capabilities || null;
-        state.pressure = payload.pressure || null;
-        state.outputLanguage = payload.output_language || null;
-        applyCopy(payload.copy || {});
-        renderAll();
-      } catch (_err) {}
-    }, accessUnknownRereadMs);
+  function forgetAccess() {
+    accessRound += 1;
+    state.access = null;
+  }
+
+  // Only what says it: a draw of the whole page would take back a message that
+  // has nothing to do with it.
+  function renderAccess() {
+    drawn(() => {
+      renderConfidentialCard();
+      renderConfidentialSetup();
+    });
+  }
+
+  // Reads until no newer answer is coming. Only the access is taken from these
+  // reads: the rest of the page may have been read or changed since.
+  async function followAccess(waits = accessWaitsMs) {
+    const round = accessRound += 1;
+    for (const wait of waits) {
+      if (!state.access?.checking) return;
+      await sleep(wait);
+      if (round !== accessRound) return;
+      const payload = await readNow(STATE_URL).catch(() => null);
+      if (round !== accessRound) return;
+      if (!payload) continue;
+      state.access = payload.access || null;
+      renderAccess();
+    }
+  }
+
+  function readAccess() {
+    state.access = {...state.access, checking: true};
+    return followAccess([0, ...accessWaitsMs]);
   }
 
   async function loadInitialState() {
@@ -1488,7 +1507,7 @@ window.SolViews.register('thinking', (() => {
       state.pressure = payload.pressure || null;
       state.outputLanguage = payload.output_language || null;
       applyCopy(payload.copy || {});
-      scheduleAccessUnknownReread();
+      followAccess();
       revealThinkingApp();
       return true;
     } catch (err) {
@@ -3864,6 +3883,7 @@ window.SolViews.register('thinking', (() => {
   }
 
   async function refreshConfidentialReadiness() {
+    readAccess();
     await requestBrainCheck();
     await refreshProviders();
   }
@@ -4400,8 +4420,15 @@ window.SolViews.register('thinking', (() => {
   }
 
   function applyProvidersState(providers) {
+    const was = activeBrain().kind;
     state.providers = providers || {};
     syncKeyValidationFromProviders(state.providers);
+    // What was heard of a subscription goes when it stops thinking here, on
+    // this page or somewhere else, and is asked for once it starts.
+    const now = activeBrain().kind;
+    if (now === was) return;
+    forgetAccess();
+    if (now === 'confidential') readAccess();
   }
 
   function effectiveKeyValidation(provider) {
@@ -5683,6 +5710,12 @@ window.SolViews.register('thinking', (() => {
           return;
         }
         stopConfidentialPoll();
+        // It may have been on before too, with another subscription.
+        if (activeBrain().kind === 'confidential') {
+          forgetAccess();
+          renderAccess();
+          readAccess();
+        }
         return payload;
       })
       .catch((err) => {
@@ -6207,6 +6240,7 @@ window.SolViews.register('thinking', (() => {
   // active, however long `reads` take and whatever they answer, and until one
   // has said what thinks instead, that isn't known.
   async function confidentialIsOff(reads) {
+    forgetAccess();
     const active = activeLanePayload();
     if (!active.confidential_enabled && !active.confidential_provenance_configured) {
       await reads();
@@ -8807,6 +8841,8 @@ window.SolViews.register('thinking', (() => {
       ]),
     ];
     if (unfinished || !$('thinkingDevicesInvite')?.hidden) reads.push(refreshDevicesInvite());
+    // The owner may be back from renewing.
+    if (activeBrain().kind === 'confidential') readAccess();
     const route = parseThinkingHash();
     if (route && !state.runsInFlight.day) loadThinkingRuns(currentThinkingRunsRoute(route), true);
     // A run that has ended doesn't change.

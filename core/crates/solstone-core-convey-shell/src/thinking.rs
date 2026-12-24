@@ -16,6 +16,7 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
@@ -204,72 +205,91 @@ struct CachedAccess {
     fetched_at: Instant,
 }
 
+/// What the service last said of one subscription's access, and whether it is
+/// being asked again. Another subscription's answer is never kept or given.
 #[derive(Default)]
 pub struct AccessCache {
+    subscription: Option<[u8; 32]>,
+    /// Goes up with each subscription, so that a check that ends after its
+    /// subscription has gone is told from one for the same subscription since.
+    round: u64,
     cached: Option<CachedAccess>,
-    in_flight: bool,
+    checking: bool,
 }
 
+/// Tells one subscription from the next: its credential and when it was turned
+/// on. A digest, so that the credential isn't kept here.
+fn access_subscription(config: &Map<String, Value>, credential: &str) -> [u8; 32] {
+    let enabled_at = config
+        .get("services")
+        .and_then(|services| services.get("confidential"))
+        .and_then(|confidential| confidential.get("enabled_at"))
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    Sha256::new()
+        .chain_update(Sha256::digest(credential))
+        .chain_update(enabled_at)
+        .finalize()
+        .into()
+}
+
+/// What is known of the subscription's access, at once. It is asked again in
+/// the background once the answer is a minute old, and `checking` says that a
+/// newer one is coming.
 fn get_or_refresh_access(
     config: &Map<String, Value>,
     portal_base_url: &str,
     client: Arc<dyn ConfidentialAccess>,
     now: Arc<dyn Fn() -> Instant + Send + Sync>,
     cache: &Arc<std::sync::Mutex<AccessCache>>,
-) -> AccessSnapshot {
+) -> (AccessSnapshot, bool) {
     let credential = match solstone_core_local::resolve_local_endpoint(config) {
         solstone_core_local::LocalEndpointResolution::Byo(byo) => byo.credential,
         _ => None,
     };
 
     let Some(credential) = credential else {
-        return AccessSnapshot::unknown();
+        return (AccessSnapshot::unknown(), false);
     };
+    let subscription = access_subscription(config, &credential);
 
-    let mut cache_guard = cache.lock().expect("access cache lock is not poisoned");
-    let now_time = now();
-
-    let (result_snapshot, should_fetch) = match &cache_guard.cached {
-        Some(cached) => {
-            let age = now_time.saturating_duration_since(cached.fetched_at);
-            if age < Duration::from_secs(60) {
-                (cached.snapshot.clone(), false)
-            } else {
-                let should = !cache_guard.in_flight;
-                (cached.snapshot.clone(), should)
-            }
-        }
-        None => {
-            let should = !cache_guard.in_flight;
-            (AccessSnapshot::unknown(), should)
-        }
-    };
-
-    if should_fetch {
-        cache_guard.in_flight = true;
+    let mut guard = cache.lock().expect("access cache lock is not poisoned");
+    if guard.subscription != Some(subscription) {
+        *guard = AccessCache {
+            subscription: Some(subscription),
+            round: guard.round + 1,
+            ..AccessCache::default()
+        };
     }
-
-    if should_fetch {
-        let cache_clone = cache.clone();
+    let fresh = guard.cached.as_ref().is_some_and(|cached| {
+        now().saturating_duration_since(cached.fetched_at) < Duration::from_secs(60)
+    });
+    if !fresh && !guard.checking {
+        guard.checking = true;
+        let round = guard.round;
+        let cache = cache.clone();
         let portal_base = portal_base_url.to_owned();
-        let cred = credential.to_owned();
-        let now_fn = now.clone();
         tokio::task::spawn(async move {
-            let snapshot = tokio::task::spawn_blocking(move || client.fetch(&portal_base, &cred))
-                .await
-                .unwrap_or_else(|_| AccessSnapshot::unknown());
-            let mut guard = cache_clone
-                .lock()
-                .expect("access cache lock is not poisoned");
+            let snapshot =
+                tokio::task::spawn_blocking(move || client.fetch(&portal_base, &credential))
+                    .await
+                    .unwrap_or_else(|_| AccessSnapshot::unknown());
+            let mut guard = cache.lock().expect("access cache lock is not poisoned");
+            if guard.round != round {
+                return;
+            }
             guard.cached = Some(CachedAccess {
                 snapshot,
-                fetched_at: now_fn(),
+                fetched_at: now(),
             });
-            guard.in_flight = false;
+            guard.checking = false;
         });
     }
-
-    result_snapshot
+    let snapshot = guard
+        .cached
+        .as_ref()
+        .map_or_else(AccessSnapshot::unknown, |cached| cached.snapshot.clone());
+    (snapshot, guard.checking)
 }
 
 struct PortalPoll;
@@ -710,7 +730,7 @@ async fn state(
                     "output_language": solstone_core_journal_config::read_output_language(&journal.0),
                 });
                 if derive_active_brain_lane(&config).lane.as_deref() == Some("spp") {
-                    let access_snapshot = match override_runtime {
+                    let (access, checking) = match override_runtime {
                         Some(Extension(val)) => match val.access {
                             Some(client) => get_or_refresh_access(
                                 &config,
@@ -719,7 +739,7 @@ async fn state(
                                 val.now,
                                 &access_cache,
                             ),
-                            None => AccessSnapshot::unknown(),
+                            None => (AccessSnapshot::unknown(), false),
                         },
                         None => {
                             let client = match access_client {
@@ -735,15 +755,12 @@ async fn state(
                             )
                         }
                     };
-                    if let Some(obj) = state_json.as_object_mut() {
-                        obj.insert(
-                            "access".to_owned(),
-                            crate::window_catalog::with_portal_language(
-                                access_snapshot.to_json(),
-                                portal_language,
-                            ),
-                        );
-                    }
+                    let mut access = crate::window_catalog::with_portal_language(
+                        access.to_json(),
+                        portal_language,
+                    );
+                    access["checking"] = Value::Bool(checking);
+                    state_json["access"] = access;
                 }
                 json_response(state_json)
             }
@@ -4177,7 +4194,8 @@ mod tests {
             body["access"],
             json!({
                 "state": "unknown",
-                "subscribe_url": Value::Null
+                "subscribe_url": Value::Null,
+                "checking": true
             })
         );
 
@@ -4212,7 +4230,8 @@ mod tests {
             body["access"],
             json!({
                 "state": "ended",
-                "subscribe_url": "https://services.solstone.app/confidential-processing"
+                "subscribe_url": "https://services.solstone.app/confidential-processing",
+                "checking": false
             })
         );
         assert_eq!(call_count.load(std::sync::atomic::Ordering::SeqCst), 1);
@@ -4231,7 +4250,239 @@ mod tests {
         *clock.lock().unwrap() += std::time::Duration::from_secs(600);
         assert_eq!(call_count.load(std::sync::atomic::Ordering::SeqCst), 1);
 
+        // 6. The next read says what is known at once, and that a newer answer is coming
+        let read = || async {
+            let req = Request::builder()
+                .method("GET")
+                .uri("/app/thinking/api/state")
+                .body(Body::empty())
+                .unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+            let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+            let text = String::from_utf8(bytes.to_vec()).unwrap();
+            assert!(!text.contains("endpoint-credential"));
+            serde_json::from_str::<Value>(&text).unwrap()["access"].clone()
+        };
+        assert_eq!(
+            read().await,
+            json!({
+                "state": "ended",
+                "subscribe_url": "https://services.solstone.app/confidential-processing",
+                "checking": true
+            })
+        );
+
+        // 7. The owner has renewed
+        tx.send(super::AccessSnapshot::active()).unwrap();
+        let mut access = read().await;
+        for _ in 0..5000 {
+            if access["checking"] == false {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            access = read().await;
+        }
+        assert_eq!(
+            access,
+            json!({"state": "active", "subscribe_url": Value::Null, "checking": false})
+        );
+        assert_eq!(call_count.load(std::sync::atomic::Ordering::SeqCst), 2);
+
         let _ = fs::remove_dir_all(root);
+    }
+
+    /// Keeps each question until the test answers it.
+    #[derive(Default)]
+    struct AskedAccess(
+        std::sync::Mutex<Vec<(String, std::sync::mpsc::Sender<super::AccessSnapshot>)>>,
+    );
+
+    impl super::ConfidentialAccess for AskedAccess {
+        fn fetch(&self, _portal_base: &str, credential: &str) -> super::AccessSnapshot {
+            let (answer, answered) = std::sync::mpsc::channel();
+            self.0.lock().unwrap().push((credential.to_owned(), answer));
+            answered
+                .recv()
+                .unwrap_or_else(|_| super::AccessSnapshot::unknown())
+        }
+    }
+
+    /// One journal's access cache, its service and its clock.
+    struct AccessDesk {
+        service: Arc<AskedAccess>,
+        cache: Arc<std::sync::Mutex<super::AccessCache>>,
+        clock: Arc<std::sync::Mutex<std::time::Instant>>,
+    }
+
+    impl AccessDesk {
+        fn new() -> Self {
+            Self {
+                service: Arc::default(),
+                cache: Arc::default(),
+                clock: Arc::new(std::sync::Mutex::new(std::time::Instant::now())),
+            }
+        }
+
+        /// The state and whether a newer one is coming, for a subscription.
+        fn read(&self, credential: &str, enabled_at: &str) -> (String, bool) {
+            let config = json!({
+                "services": {"confidential": {"enabled_at": enabled_at}},
+                "providers": {"local": {
+                    "endpoint_url": "https://attested.example",
+                    "served_model_id": "served-model",
+                    "credential": credential,
+                }},
+            });
+            let clock = self.clock.clone();
+            let (snapshot, checking) = super::get_or_refresh_access(
+                config.as_object().unwrap(),
+                "https://services.solstone.app",
+                self.service.clone(),
+                Arc::new(move || *clock.lock().unwrap()),
+                &self.cache,
+            );
+            (snapshot.state, checking)
+        }
+
+        fn pass(&self, seconds: u64) {
+            *self.clock.lock().unwrap() += std::time::Duration::from_secs(seconds);
+        }
+
+        async fn until(&self, what: &str, done: impl Fn(&Self) -> bool) {
+            for _ in 0..12_000 {
+                if done(self) {
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+            panic!("never: {what}");
+        }
+
+        /// The credential of the nth question, once it is asked.
+        async fn asked(&self, nth: usize) -> String {
+            self.until("the question is asked", |desk| {
+                desk.service.0.lock().unwrap().len() > nth
+            })
+            .await;
+            self.service.0.lock().unwrap()[nth].0.clone()
+        }
+
+        fn questions(&self) -> usize {
+            self.service.0.lock().unwrap().len()
+        }
+
+        /// Answers the nth question and waits for its check to end. A check
+        /// holds the cache for as long as it runs.
+        async fn answer(&self, nth: usize, snapshot: super::AccessSnapshot) {
+            let running = Arc::strong_count(&self.cache);
+            self.service.0.lock().unwrap()[nth]
+                .1
+                .send(snapshot)
+                .unwrap();
+            self.until("the check ends", |desk| {
+                Arc::strong_count(&desk.cache) < running
+            })
+            .await;
+        }
+    }
+
+    /// A question still open when a test fails would keep it from ending.
+    impl Drop for AccessDesk {
+        fn drop(&mut self) {
+            if let Ok(mut questions) = self.service.0.lock() {
+                questions.clear();
+            }
+        }
+    }
+
+    fn ended() -> super::AccessSnapshot {
+        super::AccessSnapshot::ended(
+            "https://services.solstone.app/confidential-processing".to_owned(),
+        )
+    }
+
+    fn says(state: &str, checking: bool) -> (String, bool) {
+        (state.to_owned(), checking)
+    }
+
+    #[tokio::test]
+    async fn an_access_answer_is_given_only_for_its_own_subscription() {
+        for (credential, enabled_at) in [("second", "monday"), ("first", "tuesday")] {
+            let desk = AccessDesk::new();
+            assert_eq!(desk.read("first", "monday"), says("unknown", true));
+            assert_eq!(desk.asked(0).await, "first");
+            desk.answer(0, ended()).await;
+            assert_eq!(desk.read("first", "monday"), says("ended", false));
+
+            desk.pass(1);
+            assert_eq!(desk.read(credential, enabled_at), says("unknown", true));
+            assert_eq!(desk.asked(1).await, credential);
+            desk.answer(1, super::AccessSnapshot::active()).await;
+            assert_eq!(desk.read(credential, enabled_at), says("active", false));
+            assert_eq!(desk.questions(), 2);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_check_that_outlives_its_subscription_changes_nothing() {
+        let desk = AccessDesk::new();
+        assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        desk.asked(0).await;
+        assert_eq!(desk.read("second", "tuesday"), says("unknown", true));
+        desk.asked(1).await;
+        desk.answer(0, ended()).await;
+        // Neither the late answer nor its end counts for the second.
+        assert_eq!(desk.read("second", "tuesday"), says("unknown", true));
+        assert_eq!(desk.questions(), 2);
+
+        // Back to the first, while a check of the second is out.
+        assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        desk.asked(2).await;
+        desk.answer(2, super::AccessSnapshot::active()).await;
+        desk.answer(1, ended()).await;
+        assert_eq!(desk.read("first", "monday"), says("active", false));
+
+        // And a check of the first from before it was changed.
+        desk.pass(60);
+        assert_eq!(desk.read("first", "monday"), says("active", true));
+        desk.asked(3).await;
+        assert_eq!(desk.read("second", "tuesday"), says("unknown", true));
+        desk.asked(4).await;
+        assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        desk.asked(5).await;
+        desk.answer(3, ended()).await;
+        assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        desk.answer(5, super::AccessSnapshot::active()).await;
+        assert_eq!(desk.read("first", "monday"), says("active", false));
+        desk.answer(4, ended()).await;
+        assert_eq!(desk.questions(), 6);
+    }
+
+    #[tokio::test]
+    async fn access_is_asked_once_a_minute_and_a_failed_check_is_an_answer() {
+        let desk = AccessDesk::new();
+        for _ in 0..3 {
+            assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        }
+        desk.asked(0).await;
+        desk.answer(0, super::AccessSnapshot::unknown()).await;
+        desk.pass(59);
+        assert_eq!(desk.read("first", "monday"), says("unknown", false));
+        assert_eq!(desk.questions(), 1);
+
+        desk.pass(1);
+        for _ in 0..3 {
+            assert_eq!(desk.read("first", "monday"), says("unknown", true));
+        }
+        desk.asked(1).await;
+        desk.answer(1, ended()).await;
+        assert_eq!(desk.read("first", "monday"), says("ended", false));
+        assert_eq!(desk.questions(), 2);
+
+        // Nobody is asked about a subscription that isn't there.
+        assert_eq!(desk.read("", "monday"), says("unknown", false));
+        assert_eq!(desk.questions(), 2);
     }
 
     #[test]
