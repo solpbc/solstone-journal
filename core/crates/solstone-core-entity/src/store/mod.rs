@@ -151,7 +151,8 @@ pub use write::{
     publish_identity_change, reconcile_prepared_history, reconcile_prepared_history_reporting,
     record_ambiguity_choice, record_ambiguity_observation, record_ambiguity_observation_checked,
     record_ambiguity_observations, refresh_identity_map_cache, rewrite_identity_map_cache,
-    save_entity_identity, save_entity_identity_with_map, write_resolved_identity_map_cache,
+    save_entity_identity, save_entity_identity_in_folder, save_entity_identity_with_map,
+    write_resolved_identity_map_cache,
 };
 
 #[cfg(test)]

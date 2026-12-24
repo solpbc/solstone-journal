@@ -363,6 +363,33 @@ pub fn save_entity_identity(
     save_entity_identity_with_lock_options(journal_root, identity_id, identity, operation, None)
 }
 
+/// Save an edit of the identity that the folder `entity_dir` holds.
+///
+/// `read` is the identity the edit was made from. Nothing is written when the
+/// folder no longer holds it, or when its id resolves to another folder: an id
+/// two folders share names only one of them.
+pub fn save_entity_identity_in_folder(
+    journal_root: &Path,
+    entity_dir: &str,
+    read: &Value,
+    identity: &Value,
+) -> Result<EntitySaveResult, EntityWriteError> {
+    let refuse = |detail: &str| EntityWriteError::InvalidIdentity {
+        identity_id: entity_dir.to_owned(),
+        detail: detail.to_owned(),
+    };
+    let _trust = hold_entity_trust_lock(journal_root)?;
+    let identity_id = read_entity_identity(journal_root, entity_dir)?
+        .filter(|held| held.value() == read)
+        .map(|held| held.entity_id().to_owned())
+        .ok_or_else(|| refuse("the folder no longer holds the identity that was edited"))?;
+    let map = read_identity_map(journal_root)?;
+    if map.resolved.get(&identity_id).map(String::as_str) != Some(entity_dir) {
+        return Err(refuse("the folder's id resolves to another folder"));
+    }
+    save_entity_identity_with_held_map(journal_root, &identity_id, identity, None, map)
+}
+
 #[cfg(test)]
 pub(crate) fn save_entity_identity_with_timeout(
     journal_root: &Path,
@@ -399,7 +426,19 @@ fn save_entity_identity_with_lock_options(
         }
         None => hold_entity_trust_lock(journal_root)?,
     };
-    let mut map = read_identity_map(journal_root)?;
+    let map = read_identity_map(journal_root)?;
+    save_entity_identity_with_held_map(journal_root, identity_id, identity, operation, map)
+}
+
+/// Save one identity and the map cache. The caller holds the trust lock and
+/// read `map` under it.
+fn save_entity_identity_with_held_map(
+    journal_root: &Path,
+    identity_id: &str,
+    identity: &Value,
+    operation: Option<&EntityOperationContext>,
+    mut map: EntityIdentityMap,
+) -> Result<EntitySaveResult, EntityWriteError> {
     let result =
         save_entity_identity_with_map(journal_root, identity_id, identity, operation, &map, None)
             .map_err(|save_err| save_err.error)?;

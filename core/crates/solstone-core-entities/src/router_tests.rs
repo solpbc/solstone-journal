@@ -1852,6 +1852,146 @@ async fn update_journal_entity_refuses_unknown_entity() {
     assert_eq!(response["reason_code"], "entity_not_found");
 }
 
+fn seed_person_in(root: &Path, folder: &str, id: &str, name: &str) {
+    write(
+        root,
+        &format!("entities/{folder}/entity.json"),
+        json!({"id":id,"name":name,"type":"Person","aka":[format!("{name} alias")]}),
+    );
+}
+
+fn person_folders(root: &Path) -> Vec<String> {
+    let mut names = fs::read_dir(root.join("entities"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| !name.starts_with('.') && root.join("entities").join(name).is_dir())
+        .collect::<Vec<_>>();
+    names.sort();
+    names
+}
+
+fn person(root: &Path, folder: &str) -> Value {
+    serde_json::from_slice(&fs::read(root.join(format!("entities/{folder}/entity.json"))).unwrap())
+        .unwrap()
+}
+
+#[tokio::test]
+async fn update_journal_entity_edits_the_folder_it_names_and_no_other() {
+    let j = Journal::new();
+    // One folder's id is the name of another person's folder, and another's
+    // names no folder.
+    seed_person_in(j.path(), "a", "b", "One");
+    seed_person_in(j.path(), "c", "a", "Two");
+    seed_person_in(j.path(), "e", "f", "Three");
+    let bystander = fs::read(j.path().join("entities/c/entity.json")).unwrap();
+
+    for (folder, id) in [("a", "b"), ("e", "f")] {
+        let uri = format!("/app/entities/api/journal/entity/{folder}");
+        let (status, response) = put(
+            j.path(),
+            &uri,
+            json!({"name":"New","type":"Person","aka":[]}),
+        )
+        .await;
+        assert_eq!((status, &response["success"]), (200, &json!(true)));
+        let saved = person(j.path(), folder);
+        assert_eq!(
+            (&saved["id"], &saved["name"], &saved["aka"]),
+            (&json!(id), &json!("New"), &json!([]))
+        );
+        let (_, read) = call(j.path(), &uri).await;
+        assert_eq!(read["entity"]["name"], "New");
+        assert_eq!(
+            solstone_core_entity::read_visible_history(j.path(), folder)
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+    assert_eq!(
+        fs::read(j.path().join("entities/c/entity.json")).unwrap(),
+        bystander
+    );
+    assert!(
+        solstone_core_entity::read_visible_history(j.path(), "c")
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(person_folders(j.path()), ["a", "c", "e"]);
+}
+
+#[tokio::test]
+async fn update_journal_entity_refuses_the_folder_a_shared_id_doesnt_name() {
+    let j = Journal::new();
+    seed_person_in(j.path(), "a", "shared", "One");
+    seed_person_in(j.path(), "c", "shared", "Two");
+    let named = solstone_core_entity::read_identity_map(j.path())
+        .unwrap()
+        .resolved["shared"]
+        .clone();
+    let other = if named == "a" { "c" } else { "a" };
+    let before = [person(j.path(), "a"), person(j.path(), "c")];
+
+    let (status, response) = put(
+        j.path(),
+        &format!("/app/entities/api/journal/entity/{other}"),
+        json!({"name":"New"}),
+    )
+    .await;
+    assert_eq!(status, 500);
+    assert_eq!(response["reason_code"], "entity_operation_failed");
+    assert_eq!([person(j.path(), "a"), person(j.path(), "c")], before);
+
+    let (status, _) = put(
+        j.path(),
+        &format!("/app/entities/api/journal/entity/{named}"),
+        json!({"name":"New"}),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(person(j.path(), &named)["name"], "New");
+    assert_ne!(person(j.path(), other)["name"], "New");
+    assert_eq!(person_folders(j.path()), ["a", "c"]);
+}
+
+#[test]
+fn an_edit_is_refused_when_its_folder_changed_after_it_was_read() {
+    let j = Journal::new();
+    let read = |folder: &str| {
+        solstone_core_entity::read_entity_identity(j.path(), folder)
+            .unwrap()
+            .unwrap()
+            .value()
+            .clone()
+    };
+    let save = |folder: &str, before: &Value| {
+        let mut after = before.clone();
+        after["name"] = json!("New");
+        solstone_core_entity::save_entity_identity_in_folder(j.path(), folder, before, &after)
+    };
+    seed_person_in(j.path(), "a", "a", "Alice");
+    let before = read("a");
+
+    // Another change landed first.
+    seed_person_in(j.path(), "a", "a", "Alicia");
+    assert!(save("a", &before).is_err());
+    assert_eq!(person(j.path(), "a")["name"], "Alicia");
+
+    // Another person took the folder.
+    seed_person_in(j.path(), "a", "other", "Alice");
+    assert!(save("a", &before).is_err());
+    assert_eq!(person(j.path(), "a")["name"], "Alice");
+
+    // The folder is gone, and no edit brings it back.
+    fs::remove_dir_all(j.path().join("entities/a")).unwrap();
+    assert!(save("a", &before).is_err());
+    assert!(!j.path().join("entities/a").exists());
+
+    seed_person_in(j.path(), "a", "a", "Alice");
+    assert!(save("a", &before).unwrap().changed);
+    assert_eq!(person(j.path(), "a")["name"], "New");
+}
+
 #[tokio::test]
 async fn restore_journal_entity_version_restores_a_history_snapshot() {
     let j = Journal::new();

@@ -4552,7 +4552,7 @@ async fn update_journal_entity_route(
             ),
         );
     match solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_entity::save_entity_identity(&root, &entity_id, &updated, None)
+        solstone_core_entity::save_entity_identity_in_folder(&root, &entity_id, &existing, &updated)
             .map(|_| updated)
     })
     .await
