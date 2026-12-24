@@ -5390,7 +5390,7 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.deepStrictEqual([level.value, text.value], ['normal', 'read each new thread'], 'still drawn as it was');
       const leave = async () => { p.doc.dispatch(text, { type: 'blur', bubbles: false }); await settle(); };
       const before = kindSends(p).length;
-      return { p, saved, level, text, leave, sends: () => kindSends(p).slice(before) };
+      return { p, answers, others, saved, level, text, leave, sends: () => kindSends(p).slice(before) };
     };
     let it = await opened();
     await it.leave();
@@ -5423,6 +5423,33 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.deepStrictEqual(it.saved.categories.social, { extraction: wrote.extraction }, 'the last level counts, and the words stay the phone\'s');
     assert.deepStrictEqual([it.sends().length, it.text.value], [2, 'words from\nthe phone']);
+    it.p.leave();
+    // Sent, the box is the owner's: typed back to what it showed at first, before
+    // the answer is there, is an edit too.
+    it = await opened();
+    it.p.holds.push((c) => c.method === 'PUT');
+    it.text.value = 'A';
+    it.p.key(it.text, 'Enter');
+    await settle();
+    it.text.value = 'read each new thread';
+    await it.leave();
+    it.p.holds.length = 0;
+    it.p.held().filter((c) => c.method === 'PUT').forEach((c) => c.answer(it.answers('/app/settings/api/vision', { body: c.body })));
+    await settle();
+    await settle();
+    assert.deepStrictEqual(it.sends().map(({ social }) => social?.extraction ?? null), ['A', null], 'the default text is kept as no text');
+    assert.deepStrictEqual(it.saved.categories.social, { importance: 'low' });
+    it.p.leave();
+    // A level picked and saved is the journal's again.
+    it = await opened();
+    pick(it.p, it.level, 'high');
+    await settle();
+    it.saved.categories.social = { importance: 'low', extraction: 'words from the phone' };
+    pick(it.p, it.others, 'normal');
+    await settle();
+    it.text.value = 'typed here';
+    await it.leave();
+    assert.deepStrictEqual(it.saved.categories.social, { importance: 'low', extraction: 'typed here' });
     it.p.leave();
     // A return draws a row nobody touched as the journal has it, also with
     // other line ends.
@@ -5470,7 +5497,7 @@ module.exports = async function settingsContractCases(crateDir) {
     const ORDERS = {
       'typed on while it was out': async (it) => { it.held(); it.text.value = 'A'; await it.enter(); it.text.value = 'AB'; await it.answer(); it.text.value = it.was; },
       'typed back while it was out': async (it) => { it.held(); it.text.value = 'A'; await it.enter(); it.text.value = it.was; await it.answer(); },
-      'typed again while a reset was out': async (it) => { it.held(); it.p.press(it.reset); await settle(); it.text.focus(); it.text.value = it.was; await it.answer(); },
+      'put back with Escape while it was out': async (it) => { it.held(); it.text.value = 'A'; await it.enter(); it.p.key(it.text, 'Escape'); assert.strictEqual(it.text.value, it.was); await it.answer(); },
       'refused, then changed on another device': async (it) => {
         it.p.holds.push((c) => isPut(c) && (Promise.resolve().then(() => c.answer({ error: 'not that' }, 400)), true));
         it.text.value = 'A';
