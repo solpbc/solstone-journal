@@ -336,7 +336,7 @@ journal.window.atmosphere.names.empty = Anda tidak memiliki nama solstone.me khu
 
 journal.window.atmosphere.overview.endpoint.lapsed.cta = buka portal layanan
 
-journal.window.atmosphere.overview.endpoint.lapsed.detail = akses langsung dijeda selama solstone.me tidak aktif. alamat server Anda tetap direservasi, record DNS nama pengguna mana pun tetap di tempatnya (nama pengguna default menjeda pencarian selama akses dijeda), dan Anda dapat memindahkan identitas Anda ke host lain kapan saja. buka portal layanan untuk melanjutkan akses.
+journal.window.atmosphere.overview.endpoint.lapsed.detail = akses langsung dijeda selama solstone.me tidak aktif. alamat server Anda tetap direservasi, record DNS nama pengguna mana pun tetap di tempatnya (untuk nama pengguna default, pencarian ikut dijeda selama akses dijeda), dan Anda dapat memindahkan identitas Anda ke host lain kapan saja. buka portal layanan untuk melanjutkan akses.
 
 journal.window.atmosphere.overview.handle.domain.lost = record DNS tidak cocok
 
