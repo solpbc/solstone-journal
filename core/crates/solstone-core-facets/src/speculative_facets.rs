@@ -152,8 +152,8 @@ pub fn aggregate_speculative_facets(
 /// Historical proposals require multi-episode recurrence (`>= 5` segments across
 /// `>= 3` ISO weeks on `>= 21d` spans, or `>= 3` distinct days on shorter spans),
 /// filter already-declared facets and accepted/dismissed review candidates, and
-/// cap historical-only additions to [`BACKFILL_FACET_CANDIDATE_CAP`]. Those too
-/// old to be listed come after the rest, so they never take a listed one's place.
+/// cap historical-only additions to [`BACKFILL_FACET_CANDIDATE_CAP`]. Those that
+/// have left the list come after the rest, so they never take a listed one's place.
 pub fn aggregate_speculative_facets_with_backfill(
     journal_root: &Path,
     today: Date,
@@ -199,14 +199,18 @@ pub fn aggregate_speculative_facets_with_backfill_until(
             }
         }
     }
+    let mut first_surfaced = BTreeMap::<String, Date>::new();
     if let Ok(existing) = crate::load_candidates(journal_root) {
         for row in existing {
-            if matches!(
-                row.get("status").and_then(Value::as_str),
-                Some("accepted" | "dismissed")
-            ) && let Some(key) = row.get("name_key").and_then(Value::as_str)
-            {
+            let text = |field| row.get(field).and_then(Value::as_str);
+            let Some(key) = text("name_key") else {
+                continue;
+            };
+            if matches!(text("status"), Some("accepted" | "dismissed")) {
                 excluded_keys.insert(key.to_owned());
+            } else if let Some(day) = text("first_surfaced").and_then(solstone_core_time::parse_day)
+            {
+                first_surfaced.insert(key.to_owned(), day);
             }
         }
     }
@@ -322,7 +326,11 @@ pub fn aggregate_speculative_facets_with_backfill_until(
         .collect();
 
     let unlisted = |candidate: &SpeculativeFacetCandidate| {
-        crate::store::backing_ran_out(solstone_core_time::parse_day(&candidate.last_backed), today)
+        crate::store::left_the_list(
+            solstone_core_time::parse_day(&candidate.last_backed),
+            first_surfaced.get(&candidate.name_key).copied(),
+            today,
+        )
     };
     backfill_additions.sort_by(|(lw, lc), (rw, rc)| {
         unlisted(lc)

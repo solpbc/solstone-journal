@@ -3577,7 +3577,7 @@ mod tests {
             let sample =
                 |segment: &str| json!({"day": last_backed, "stream": "desk", "segment": segment});
             json!({"name": name, "name_key": name, "status": "open", "count": 4,
-                "last_surfaced": "20260330", "last_backed": last_backed,
+                "first_surfaced": last_backed, "last_surfaced": "20260330", "last_backed": last_backed,
                 "evidence": {"samples": [sample("100000_300"), sample("110000_300")]}})
             .to_string()
         };

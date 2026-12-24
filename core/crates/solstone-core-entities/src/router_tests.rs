@@ -6439,7 +6439,7 @@ async fn a_facet_suggestion_nothing_backs_any_more_is_not_listed_and_can_be_answ
     write(
         j.path(),
         "facets/review-candidates.jsonl",
-        json!({"name_key":"garden","name":"Garden","status":"open","count":4,"last_backed":"20200101"}),
+        json!({"name_key":"garden","name":"Garden","status":"open","count":4,"first_surfaced":"20200101","last_backed":"20200101"}),
     );
     for (answer, listed) in [
         (None, vec![]),

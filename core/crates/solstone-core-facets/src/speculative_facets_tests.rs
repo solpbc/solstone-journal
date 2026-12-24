@@ -409,10 +409,10 @@ fn backfill_aggregation_surfaces_multi_week_former_areas_outside_fourteen_day_wi
     );
 }
 
-// Falsified by ranking on the count alone: the five that are too old to be
-// listed, and so can't be answered, would keep the sixth out for good.
+// Falsified by ranking on the count alone: the five that have left the list,
+// and so can't be answered, would keep the sixth out for good.
 #[test]
-fn a_former_area_too_old_to_be_listed_takes_no_listed_ones_place() {
+fn a_former_area_that_has_left_the_list_takes_no_listed_ones_place() {
     let temporary = TempDir::new();
     let root = temporary.path();
     let propose = |day: &str, hour: usize, name: &str| {
@@ -437,15 +437,28 @@ fn a_former_area_too_old_to_be_listed_takes_no_listed_ones_place() {
     for day in ["20260701", "20260702", "20260708", "20260715", "20260716"] {
         propose(day, 20, "Lately");
     }
-    let candidates =
-        crate::aggregate_speculative_facets_with_backfill(root, day(2026, 8, 10), 3).unwrap();
-    assert_eq!(candidates.len(), crate::BACKFILL_FACET_CANDIDATE_CAP);
+    let picked = |month, date| {
+        let picks =
+            crate::aggregate_speculative_facets_with_backfill(root, day(2026, month, date), 3)
+                .unwrap();
+        assert_eq!(picks.len(), crate::BACKFILL_FACET_CANDIDATE_CAP);
+        picks
+    };
+    let names = |picks: &[crate::SpeculativeFacetCandidate]| {
+        picks
+            .iter()
+            .map(|pick| pick.name.clone())
+            .collect::<Vec<_>>()
+    };
+    // Seen for the first time, however old: the strongest five.
+    let first = picked(8, 10);
+    let areas = ["Area 0", "Area 1", "Area 2", "Area 3", "Area 4"];
+    assert_eq!(names(&first), areas);
+    crate::record_facet_candidates(root, "20260810", &first).unwrap();
+    assert_eq!(names(&picked(10, 8)), areas);
+    // Sixty days on, they have left the list.
     assert_eq!(
-        (
-            candidates[0].name.as_str(),
-            candidates[0].last_backed.as_str()
-        ),
-        ("Lately", "20260716")
+        names(&picked(10, 9)),
+        ["Lately", "Area 0", "Area 1", "Area 2", "Area 3"]
     );
-    assert_eq!(candidates[1].name, "Area 0");
 }

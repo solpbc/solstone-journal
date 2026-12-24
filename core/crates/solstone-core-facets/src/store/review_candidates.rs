@@ -75,14 +75,14 @@ pub fn load_candidates(journal_root: &Path) -> Result<Vec<Value>, FacetReviewCan
         .collect())
 }
 
-/// An open suggestion leaves the list when nothing new has backed it for this
-/// many days.
+/// How many days an open suggestion is listed after something last backed it,
+/// or after it first surfaced where that was later.
 const FACET_CANDIDATE_LISTED_DAYS: i64 = 60;
 
 /// Facet review candidates as they are listed and counted on `today`, the
 /// owner's own day. An open one that nothing new has backed lately is left out.
 /// Its row stays as it is, so an answer to it still holds, and it is listed
-/// again once something backs it.
+/// again once something new backs it.
 pub fn load_listed_candidates(
     journal_root: &Path,
     today: Date,
@@ -90,28 +90,32 @@ pub fn load_listed_candidates(
     let mut rows = load_candidates(journal_root)?;
     rows.retain(|row| {
         row.get("status").and_then(Value::as_str) != Some("open")
-            || !backing_ran_out(newest_backing(row), today)
+            || !left_the_list(newest_backing(row), day(row.get("first_surfaced")), today)
     });
     Ok(rows)
 }
 
-/// Whether the newest day behind a suggestion is too long ago on `today`. A day
-/// that isn't known never is.
-pub(crate) fn backing_ran_out(newest: Option<Date>, today: Date) -> bool {
-    newest.is_some_and(|newest| {
-        today.duration_since(newest).as_hours() / 24 >= FACET_CANDIDATE_LISTED_DAYS
+/// Whether an open suggestion has left the list by `today`, by the newest day
+/// behind it and the day it first surfaced: one drawn from an old import is
+/// new to the owner. A day that isn't known hides nothing.
+pub(crate) fn left_the_list(
+    newest: Option<Date>,
+    first_surfaced: Option<Date>,
+    today: Date,
+) -> bool {
+    newest.zip(first_surfaced).is_some_and(|(newest, first)| {
+        today.duration_since(newest.max(first)).as_hours() / 24 >= FACET_CANDIDATE_LISTED_DAYS
     })
+}
+
+fn day(value: Option<&Value>) -> Option<Date> {
+    solstone_core_time::parse_day(value?.as_str()?)
 }
 
 /// The newest day something backed a stored suggestion. A row the scan hasn't
 /// written since it records that day has its samples, when they are all there
 /// is, and otherwise the day it last surfaced.
 fn newest_backing(row: &Value) -> Option<Date> {
-    let day = |value: Option<&Value>| {
-        value
-            .and_then(Value::as_str)
-            .and_then(solstone_core_time::parse_day)
-    };
     let sampled = || {
         let samples = row.get("evidence")?.get("samples")?.as_array()?;
         let count = usize::try_from(row.get("count")?.as_u64()?).ok()?;
@@ -403,8 +407,25 @@ mod tests {
                 json!({"count": 9, "last_surfaced": "20260611",
                     "evidence": samples(&["20260101"])}),
             ),
+            // It first surfaced later than anything behind it.
+            (
+                false,
+                json!({"last_backed": "20210324", "first_surfaced": "20260611"}),
+            ),
+            (
+                true,
+                json!({"last_backed": "20210324", "first_surfaced": "20260612"}),
+            ),
             // A day that can't be read or isn't there hides nothing.
             (true, json!({})),
+            (
+                true,
+                json!({"last_backed": "20260101", "first_surfaced": "last spring"}),
+            ),
+            (
+                true,
+                json!({"last_backed": "20260101", "first_surfaced": null}),
+            ),
             (true, json!({"last_surfaced": "last spring"})),
             (
                 true,
@@ -428,7 +449,8 @@ mod tests {
             let journal = tempfile::tempdir().unwrap();
             let path = review_candidates_path(journal.path()).unwrap();
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            let mut stored = json!({"name": "Garden", "name_key": "garden", "status": "open"});
+            let mut stored = json!({"name": "Garden", "name_key": "garden", "status": "open",
+                "first_surfaced": "20260101"});
             stored
                 .as_object_mut()
                 .unwrap()
@@ -441,8 +463,30 @@ mod tests {
         }
     }
 
+    // Rows the scan wrote before it recorded the newest day behind each.
     #[test]
-    fn a_suggestion_that_left_the_list_can_be_answered_and_returns_when_it_comes_up_again() {
+    fn suggestions_that_have_waited_for_months_are_not_listed() {
+        let journal = tempfile::tempdir().unwrap();
+        let path = review_candidates_path(journal.path()).unwrap();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let rows = [("20260705", "20260712"), ("20260927", "20260927")].map(|(first, last)| {
+            let row = json!({"name": first, "name_key": first, "status": "open", "count": 9,
+                "first_surfaced": first, "last_surfaced": last,
+                "evidence": {"samples": [{"day": "20260622"}, {"day": "20260623"}, {"day": "20260625"}]}});
+            format!("{row}\n")
+        });
+        std::fs::write(&path, rows.concat()).unwrap();
+        let listed = |month, day| {
+            load_listed_candidates(journal.path(), jiff::civil::date(2026, month, day))
+                .unwrap()
+                .len()
+        };
+        assert_eq!(listed(12, 24), 0);
+        assert_eq!(listed(9, 27), 1);
+    }
+
+    #[test]
+    fn a_former_area_is_listed_for_sixty_days_and_returns_only_when_something_new_backs_it() {
         let journal = tempfile::tempdir().unwrap();
         let backed = |day: &str| SpeculativeFacetCandidate {
             name: "Garden".to_owned(),
@@ -452,27 +496,29 @@ mod tests {
             last_backed: day.to_owned(),
             samples: Vec::new(),
         };
-        let listed = |month, day| {
-            load_listed_candidates(journal.path(), jiff::civil::date(2026, month, day))
+        let listed = |year, month, day| {
+            load_listed_candidates(journal.path(), jiff::civil::date(year, month, day))
                 .unwrap()
                 .iter()
                 .map(|row| row["status"].as_str().unwrap().to_owned())
                 .collect::<Vec<_>>()
         };
-        record_facet_candidates(journal.path(), "20260510", &[backed("20260501")]).unwrap();
-        assert_eq!(listed(6, 29), ["open"]);
-        assert!(listed(6, 30).is_empty());
+        record_facet_candidates(journal.path(), "20261224", &[backed("20210324")]).unwrap();
+        assert_eq!(listed(2026, 12, 24), ["open"]);
+        assert_eq!(listed(2027, 2, 21), ["open"]);
+        assert!(listed(2027, 2, 22).is_empty());
         // The same old moments, found again by a later scan, are nothing new.
-        record_facet_candidates(journal.path(), "20260629", &[backed("20260501")]).unwrap();
-        assert!(listed(6, 30).is_empty());
+        record_facet_candidates(journal.path(), "20270221", &[backed("20210324")]).unwrap();
+        assert!(listed(2027, 2, 22).is_empty());
+        // It can still be answered.
         dismiss_candidate(journal.path(), "garden")
             .unwrap()
             .unwrap();
-        assert_eq!(listed(6, 30), ["dismissed"]);
+        assert_eq!(listed(2027, 2, 22), ["dismissed"]);
         reopen_candidate(journal.path(), "garden").unwrap().unwrap();
-        assert!(listed(6, 30).is_empty());
-        record_facet_candidates(journal.path(), "20260630", &[backed("20260628")]).unwrap();
-        assert_eq!(listed(6, 30), ["open"]);
+        assert!(listed(2027, 2, 22).is_empty());
+        record_facet_candidates(journal.path(), "20270222", &[backed("20270220")]).unwrap();
+        assert_eq!(listed(2027, 2, 22), ["open"]);
     }
 
     #[test]

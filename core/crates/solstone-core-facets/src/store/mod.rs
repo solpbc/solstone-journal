@@ -199,7 +199,7 @@ pub use retired::{
     read_retired_facets, record_retired_facet, restore_retired_files, retired_facet_entry,
     retired_facets_path, snapshot_retired_files,
 };
-pub(crate) use review_candidates::backing_ran_out;
+pub(crate) use review_candidates::left_the_list;
 pub use review_candidates::{
     FacetReviewCandidateError, accept_candidate, dismiss_candidate, facet_slug,
     humanize_facet_title, load_candidates, load_listed_candidates, record_facet_candidates,
