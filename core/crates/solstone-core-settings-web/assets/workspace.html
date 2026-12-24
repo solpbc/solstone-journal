@@ -6587,8 +6587,9 @@ function setupAutoSave() {
   document.querySelectorAll('[data-section][data-key]').forEach(el => {
     if (el.dataset.explicitSave === 'true') return;
     el.addEventListener('change', () => {
-      handleFieldChange(el);
-      if (el.tagName === 'SELECT') window.SolFocus.keepAfterPick(el, ctx);
+      const picked = el.tagName === 'SELECT';
+      handleFieldChange(el, picked);
+      if (picked) window.SolFocus.keepAfterPick(el, ctx);
     });
     el.addEventListener('blur', () => handleFieldChange(el));
   });
@@ -6596,7 +6597,7 @@ function setupAutoSave() {
   setupJournalLanguageSave();
 }
 
-function handleFieldChange(el) {
+function handleFieldChange(el, picked = false) {
   const section = el.dataset.section;
   const key = el.dataset.key;
   let value = el.type === 'checkbox' ? el.checked : el.value;
@@ -6626,8 +6627,9 @@ function handleFieldChange(el) {
       return;
     }
     // A field can still show what the journal had before another device changed
-    // it. Left as it was drawn, it's no edit. A save button's press always is.
-    if (shown === (el.__lastKnownValue ?? '') && el.dataset.explicitSave !== 'true') return;
+    // it. Left as it was drawn, it's no edit. A save button's press always is,
+    // and so is a pick: the blank entry looks like a value the list doesn't have.
+    if (!picked && shown === (el.__lastKnownValue ?? '') && el.dataset.explicitSave !== 'true') return;
   }
 
   // The same value already on its way (waiting its half second, or sent and

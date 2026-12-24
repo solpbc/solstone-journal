@@ -7699,13 +7699,19 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.deepStrictEqual([p.byId('field-pronouns').value, p.byId('field-bio').value], ['', 'first line\nsecond line'], how);
       await passed(p);
       assert.deepStrictEqual([sent(p), p.journal.kept.config.identity.pronouns, p.journal.kept.config.identity.bio], [[], THEIRS, BIO], how);
+      // The blank entry picked takes them out, though the field looks the same.
+      picked(p, p.byId('field-pronouns'), '');
+      await waited(p);
+      await settle();
+      await passed(p);
+      assert.deepStrictEqual([sent(p), p.journal.kept.config.identity.pronouns], [[{ pronouns: '' }], ''], `${how}: the blank entry`);
       picked(p, p.byId('field-pronouns'), 'they/them/their/themselves');
       await waited(p);
       await settle();
       typed(p, 'field-bio', 'first line\nanother');
       await waited(p);
       await settle();
-      assert.deepStrictEqual(sent(p), [{ pronouns: { subject: 'they', object: 'them', possessive: 'their', reflexive: 'themselves' } }, { bio: 'first line\nanother' }], how);
+      assert.deepStrictEqual(sent(p).slice(1), [{ pronouns: { subject: 'they', object: 'them', possessive: 'their', reflexive: 'themselves' } }, { bio: 'first line\nanother' }], how);
       p.leave();
     }
   });
