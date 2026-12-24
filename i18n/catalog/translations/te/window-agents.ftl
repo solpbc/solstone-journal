@@ -3996,3 +3996,59 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
     [one] { $year } · { $count } రోజు
    *[other] { $year } · { $count } రోజులు
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } తొలగించిన అసలు ప్రతి
+       *[other] { $number_start }{ $count }{ $number_end } తొలగించిన అసలు ప్రతులు
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } ఏదీ సరిపోలలేదు
+       *[other] { $number_start }{ $count }{ $number_end } ఏదీ సరిపోలలేదు
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } పూర్తి కాలేదు
+       *[other] { $number_start }{ $count }{ $number_end } పూర్తి కాలేదు
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } నిరాకరించినది
+       *[other] { $number_start }{ $count }{ $number_end } నిరాకరించినవి
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } ముందే నిల్వ అయింది
+       *[other] { $number_start }{ $count }{ $number_end } ముందే నిల్వ అయ్యాయి
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } అందించినది
+       *[other] { $number_start }{ $count }{ $number_end } అందించినవి
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } నిల్వ అయినది
+       *[other] { $number_start }{ $count }{ $number_end } నిల్వ అయినవి
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } ఫలితం తెలియనిది
+       *[other] { $number_start }{ $count }{ $number_end } ఫలితం తెలియనివి
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+        [local] కనెక్ట్ అయి ఉండటానికి వాడే టోకెన్ రెండుసార్లు వాడటంతో, మీ జర్నల్ కంప్యూటర్‌లోని { $agent_name } ఏజెంట్‌ను మీ జర్నల్ డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో మళ్ళీ కనెక్ట్ చేయండి.
+        [lan] కనెక్ట్ అయి ఉండటానికి వాడే టోకెన్ రెండుసార్లు వాడటంతో, మీ నెట్‌వర్క్‌లోని { $agent_name } ఏజెంట్‌ను మీ జర్నల్ డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో మళ్ళీ కనెక్ట్ చేయండి.
+        [relay] కనెక్ట్ అయి ఉండటానికి వాడే టోకెన్ రెండుసార్లు వాడటంతో, solstone.me లోని { $agent_name } ఏజెంట్‌ను మీ జర్నల్ డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో మళ్ళీ కనెక్ట్ చేయండి.
+        [byo] కనెక్ట్ అయి ఉండటానికి వాడే టోకెన్ రెండుసార్లు వాడటంతో, మీ సొంత డొమైన్‌లోని { $agent_name } ఏజెంట్‌ను మీ జర్నల్ డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో మళ్ళీ కనెక్ట్ చేయండి.
+       *[other] కనెక్ట్ అయి ఉండటానికి వాడే టోకెన్ రెండుసార్లు వాడటంతో, { $agent_name } ఏజెంట్‌ను మీ జర్నల్ డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో మళ్ళీ కనెక్ట్ చేయండి.
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = ప్రాసెసింగ్ మీ జర్నల్ కంప్యూటర్‌పైనే జరుగుతుంది. మీ endpoint సేవ్ అయి అలాగే ఉంటుంది. ఎప్పుడైనా తిరిగి మారవచ్చు.

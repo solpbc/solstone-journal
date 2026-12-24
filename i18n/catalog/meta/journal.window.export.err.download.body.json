@@ -1,0 +1,16 @@
+{
+  "description": "Card on the export view when the prepared ZIP is gone or can't be read. Its button prepares a new copy.",
+  "context": "Card on the export view when the prepared ZIP is gone or can't be read. Its button prepares a new copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ce1f6394cc1eda3f3baa877c6f911b9fcdcfa3df6c915454678631da338afed",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

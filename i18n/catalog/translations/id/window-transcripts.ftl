@@ -1727,6 +1727,8 @@ journal.window.transcripts.body.workout.count =
        *[other] { $workouts } sesi olahraga
     }
 
+journal.window.transcripts.browse.absent = tidak ada apa pun dari sumber ini pada tanggal ini
+
 journal.window.transcripts.browse.after = baris berikutnya
 
 journal.window.transcripts.browse.all = semua sumber
@@ -3272,6 +3274,8 @@ journal.window.transcripts.tab.screen.text = teks layar
 journal.window.transcripts.tab.signals = sinyal
 
 journal.window.transcripts.tab.transcript = transkrip
+
+journal.window.transcripts.terminal.empty = entri terminal ini tidak memiliki teks.
 
 journal.window.transcripts.text.loading.body.context = memuat data tubuh terkait…
 

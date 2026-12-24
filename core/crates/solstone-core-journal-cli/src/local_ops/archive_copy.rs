@@ -6,6 +6,22 @@ use solstone_core_journal_archive::{
 };
 use solstone_core_journal_io::cli_diagnostics::{io_message, root_io_message, root_reason};
 
+/// A full drive, or a place the export can't go: the error names what to fix.
+pub(super) fn says_what_to_fix(error: &ArchivePublicationError) -> bool {
+    let full = |error: &std::io::Error| error.kind() == std::io::ErrorKind::StorageFull;
+    match error {
+        ArchivePublicationError::Target(_) => true,
+        ArchivePublicationError::CreateTemp(error) | ArchivePublicationError::SyncTemp(error) => {
+            full(error)
+        }
+        ArchivePublicationError::Encode(
+            EncodeArchiveError::ArchiveWrite { source, .. }
+            | EncodeArchiveError::ArchiveFinish { source, .. },
+        ) => full(source),
+        _ => false,
+    }
+}
+
 fn io_detail(locale: &str, error: &std::io::Error) -> String {
     io_message(error).map_or_else(|| error.to_string(), |message| message.render(locale))
 }

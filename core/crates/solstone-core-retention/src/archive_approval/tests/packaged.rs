@@ -406,13 +406,12 @@ mod owned_finish_qualification {
 
     fn read_facts<'a>(reads: impl Iterator<Item = ArchiveReadState<'a>>) -> TestResult<Vec<Value>> {
         reads.map(|read| match read {
-            ArchiveReadState::Prepared { file, target_identity, media, cleanup } => {
+            ArchiveReadState::Prepared { file, target_identity, digest, cleanup } => {
                 assert_eq!(cleanup, Some(Cleanup::Complete));
-                assert_eq!(*target_identity, media.identity());
-                assert_eq!(file.bytes, media.digest().size);
-                assert_eq!(file.sha256, media.digest().sha256);
+                assert_eq!(file.bytes, digest.size);
+                assert_eq!(file.sha256, digest.sha256);
                 Ok(json!({"kind":"prepared","file":file_facts(file,target_identity),
-                    "owner_address":format!("{media:p}"),"digest":media.digest(),"cleanup":cleanup}))
+                    "owner_address":format!("{digest:p}"),"digest":digest,"cleanup":cleanup}))
             }
             ArchiveReadState::Readback { file, target_identity, failure, .. } => {
                 assert_eq!(failure.reason(), ReadbackError::NativeFailure);
@@ -805,7 +804,10 @@ mod owned_finish_qualification {
         let before_payloads = payloads(&input.journal)?;
         match run.finish() {
             OwnedReviewedArchiveFinish::Settled(settled) => {
-                assert_eq!(input.case, "owned_finish_complete");
+                assert!(input.case == "owned_finish_complete" || unproven);
+                if unproven {
+                    unchanged(&input, &fixture, &original)?;
+                }
                 let (settled_read, report) = settled.into_parts();
                 assert!(Arc::ptr_eq(settled_read.carrier(), outside.carrier()));
                 assert!(Arc::ptr_eq(settled_read.owned_clock(), &clock));
@@ -871,7 +873,7 @@ mod owned_finish_qualification {
                 )?;
             }
             OwnedReviewedArchiveFinish::Held(held) => {
-                assert_ne!(input.case, "owned_finish_complete");
+                assert!(late || failed);
                 if late {
                     let Some(ReviewedArchiveFinishRefusal::Obligations(entries)) =
                         held.finish_refusal()
@@ -920,7 +922,7 @@ mod owned_finish_qualification {
                     TeardownLease::try_acquire(root.clone()),
                     Err(ActivityAdmissionError::Busy)
                 ));
-                if failed || unproven {
+                if failed {
                     unchanged(&input, &fixture, &original)?;
                 } else {
                     assert!(fixture.raw.iter().all(|p| !p.exists()));
@@ -992,19 +994,27 @@ mod owned_offer_qualification {
     fn reads<'a>(
         states: impl Iterator<Item = ArchiveReadState<'a>>,
     ) -> TestResult<Vec<serde_json::Value>> {
-        states.map(|state| match state {
-            ArchiveReadState::Prepared { file, target_identity, media, cleanup } => {
-                assert_eq!(cleanup, Some(Cleanup::Complete));
-                assert_eq!(*target_identity, media.identity());
-                assert_eq!(file.bytes, media.digest().size);
-                assert_eq!(file.sha256, media.digest().sha256);
-                Ok(json!({"kind":"prepared","file":{"repository":file.repository_id,
+        states
+            .map(|state| match state {
+                ArchiveReadState::Prepared {
+                    file,
+                    target_identity,
+                    digest,
+                    cleanup,
+                } => {
+                    assert_eq!(cleanup, Some(Cleanup::Complete));
+                    assert_eq!(file.bytes, digest.size);
+                    assert_eq!(file.sha256, digest.sha256);
+                    Ok(
+                        json!({"kind":"prepared","file":{"repository":file.repository_id,
                     "snapshot":file.snapshot_id,"path":file.archive_path,"name":file.name,
                     "bytes":file.bytes,"sha256":file.sha256,"identity":target_identity},
-                    "owner_address":format!("{media:p}"),"digest":media.digest(),"cleanup":cleanup}))
-            }
-            _ => Err(invalid("actual prepared read required").into()),
-        }).collect()
+                    "owner_address":format!("{digest:p}"),"digest":digest,"cleanup":cleanup}),
+                    )
+                }
+                _ => Err(invalid("actual prepared read required").into()),
+            })
+            .collect()
     }
 
     #[test]

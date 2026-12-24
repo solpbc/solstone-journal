@@ -594,6 +594,8 @@ pub struct ResticResult {
     pub stderr: String,
     pub json: Option<Value>,
     pub argv: Vec<String>,
+    /// What it said went wrong, fit to keep. Only when it didn't exit 0.
+    pub error_text: Option<String>,
 }
 impl fmt::Debug for ResticResult {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -618,6 +620,20 @@ pub enum RunnerError {
     SecretInArgv,
     #[error("restic process could not start")]
     Process(#[source] io::Error),
+}
+
+impl RunnerError {
+    /// For the owner to open. The I/O error's own text can name an argument or
+    /// the environment, so only its kind is said.
+    pub(crate) fn kind_text(&self) -> Option<String> {
+        match self {
+            Self::Process(error) => Some(format!(
+                "the backup tool didn't run to its end: {}",
+                error.kind()
+            )),
+            _ => None,
+        }
+    }
 }
 
 pub fn select_summary(parsed: &Value) -> Option<&serde_json::Map<String, Value>> {
@@ -743,7 +759,11 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
     }
     .map_err(RunnerError::Process)?;
     let stdout = scrub(&String::from_utf8_lossy(&output.stdout), &secrets);
-    let stderr = scrub(&String::from_utf8_lossy(&output.stderr), &secrets);
+    let said = String::from_utf8_lossy(&output.stderr);
+    let error_text = (output.returncode != 0)
+        .then(|| solstone_core_backup::tool_message(&said, &secrets, repository))
+        .flatten();
+    let stderr = scrub(&said, &secrets);
     let parsed = if json && output.returncode != 124 {
         parse_json(&stdout)
     } else {
@@ -755,6 +775,7 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
         stderr,
         json: parsed,
         argv,
+        error_text,
     })
 }
 
@@ -813,19 +834,7 @@ pub fn child_env(
         for (key, value) in backend_env {
             if let Some(value) = value {
                 env.insert(key.into(), value.into());
-                // These exact hosted transport constants are public settings. Treating
-                // them as secrets rejects paths containing "s3" and corrupts JSON booleans.
-                // Unknown keys and unexpected values remain protected by default.
-                let public_setting = matches!(
-                    (key.as_str(), value.as_str()),
-                    ("RCLONE_CONFIG_SPB_TYPE", "s3")
-                        | ("RCLONE_CONFIG_SPB_PROVIDER", "Cloudflare")
-                        | ("RCLONE_CONFIG_SPB_ENV_AUTH", "false")
-                        | ("RCLONE_CONFIG_SPB_REGION", "auto")
-                        | ("RCLONE_CONFIG_SPB_NO_CHECK_BUCKET", "true")
-                        | ("TZ", "UTC")
-                );
-                if !value.is_empty() && !public_setting {
+                if !value.is_empty() && !solstone_core_backup::public_setting(key, value) {
                     secrets.push(value.clone());
                 }
             }
@@ -850,12 +859,12 @@ pub fn guard_argv(argv: &[String], secrets: &[String]) -> Result<(), RunnerError
 }
 
 fn scrub(value: &str, secrets: &[String]) -> String {
-    secrets
-        .iter()
-        .filter(|secret| !secret.is_empty())
-        .fold(value.to_owned(), |text, secret| {
-            text.replace(secret, "[redacted]")
-        })
+    // One can start with another, so the longest goes first.
+    let mut secrets: Vec<_> = secrets.iter().filter(|secret| !secret.is_empty()).collect();
+    secrets.sort_unstable_by_key(|secret| std::cmp::Reverse(secret.len()));
+    secrets.into_iter().fold(value.to_owned(), |text, secret| {
+        text.replace(secret, "[redacted]")
+    })
 }
 fn parse_json(text: &str) -> Option<Value> {
     if text.trim().is_empty() {
@@ -1116,6 +1125,7 @@ mod tests {
             stderr: "RESULT_STDERR_SECRET".into(),
             json: None,
             argv: vec!["snapshots".into()],
+            error_text: Some("RESULT_ERROR_TEXT_SECRET".into()),
         };
 
         let rendered = format!("{request:?}\n{output:?}\n{restic_result:?}");
@@ -1126,6 +1136,7 @@ mod tests {
             "ERROR_SECRET",
             "RESULT_STDOUT_SECRET",
             "RESULT_STDERR_SECRET",
+            "RESULT_ERROR_TEXT_SECRET",
         ] {
             assert!(!rendered.contains(secret));
         }

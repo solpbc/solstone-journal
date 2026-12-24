@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
     *[other] { $count } ပတ်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
 }
 
-journal.window.backup.age.check.failed.clock = နမူနာရွေးစစ်မှု မအောင်မြင်ပါ · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    *[other] { $count } ရက်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    *[other] { $count } နာရီက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    *[other] { $count } မိနစ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    *[other] { $count } လက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    *[other] { $count } စက္ကန့်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    *[other] { $count } ပတ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.skipped.clock = နမူနာရွေးမစစ်နိုင်ခဲ့ပါ · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    *[other] { $count } ရက်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    *[other] { $count } နာရီက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    *[other] { $count } မိနစ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    *[other] { $count } လက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    *[other] { $count } စက္ကန့်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    *[other] { $count } ပတ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -158,7 +106,7 @@ journal.window.backup.copy.action.labels.rotate.key = ပြန်ရယူက�
 
 journal.window.backup.copy.action.labels.save.destination = သိုလှောင်ရာ သိမ်း
 
-journal.window.backup.copy.action.labels.save.retention = သိမ်းထားမည့် အရေအတွက် သတ်မှတ်ချက် သိမ်း
+journal.window.backup.copy.action.labels.save.retention = ဤအရေအတွက်များ သိမ်း
 
 journal.window.backup.copy.action.labels.start = စတင်
 
@@ -318,7 +266,7 @@ journal.window.backup.copy.management.paused.hosted.note = ခေတ္တရပ
 
 journal.window.backup.copy.management.paused.title = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်
 
-journal.window.backup.copy.management.retention.hint = အချိန်ကာလအလိုက် သိမ်းထားမည့် နောက်ဆုံးမိတ္တူ အရေအတွက်။
+journal.window.backup.copy.management.retention.hint = သင့်ဂျာနယ်သည် နာရီ၊ ရက်၊ အပတ်နှင့် လ တစ်ခုစီမှ အသစ်ဆုံး မိတ္တူကို ဤအရေအတွက်အထိ သိမ်းထားသည်။ ရှင်းလင်းမှုက ကျန်ရှိသည်များကို ဖယ်ရှားနိုင်သည်။
 
 journal.window.backup.copy.management.retention.labels.daily = နေ့စဉ်
 
@@ -358,13 +306,13 @@ journal.window.backup.copy.management.status.labels.last.prune = နောက်
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = နောက်ဆုံး အောင်မြင်ခဲ့သည့် အရန်သိမ်းမှု
 
-journal.window.backup.copy.management.status.labels.last.verification = နောက်ဆုံး စစ်ဆေးမှု
+journal.window.backup.copy.management.status.labels.last.verification = နောက်ဆုံး နမူနာရွေးစစ်မှု
 
 journal.window.backup.copy.management.status.labels.not.available = မရနိုင်သေးပါ
 
 journal.window.backup.copy.management.status.labels.not.yet = မရှိသေးပါ
 
-journal.window.backup.copy.management.status.labels.retention = သိမ်းထားမည့် အရေအတွက်
+journal.window.backup.copy.management.status.labels.retention = သိမ်းထားမည့် မိတ္တူ အရေအတွက်
 
 journal.window.backup.copy.management.status.labels.setup = ပြန်ရယူကီး ပြင်ဆင်
 
@@ -374,11 +322,11 @@ journal.window.backup.copy.management.teardown.confirm.action = အရန်မ�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် delete ဟု ရိုက်ပါ။
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာကိုမျှ မဖျက်မီ ဂျာနယ်က ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ သိမ်းထားသည့် မူရင်းတစ်ခုခု ရှိလျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများသည် ဤအရန်မိတ္တူတွင်သာ ရှိမရှိ သင့်ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာကိုမျှ မဖျက်မီ ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ ရှိနေနိုင်သည့် မူရင်းတစ်ခုခု တွေ့လျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အရန်သိမ်းမှု အသစ်များကို ရပ်မည်။ သင့်ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် ဤအရန်မိတ္တူကို ဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် မည်သည့်အရာမျှ ပြောင်းလဲမည် မဟုတ်ပါ။
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာကိုမျှ မဖျက်မီ ဂျာနယ်က ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ သိမ်းထားသည့် မူရင်းတစ်ခုခု ရှိလျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများသည် ဤအရန်မိတ္တူတွင်သာ ရှိမရှိ သင့်ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာမျှ မဖျက်မီ ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ ရှိနိုင်သည့် မူရင်းတစ်ခုခု တွေ့လျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အရန်သိမ်းမှုအသစ်များ ရပ်မည်၊ သို့သော် ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် ထိုနေရာတွင် မရှင်းမချင်း သိုလှောင်မှု ဝန်ဆောင်မှုပေးသူထံတွင် ကျန်နေနိုင်သည်။ သင့်ဂျာနယ်ကို မထိပါ။
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
 
@@ -406,7 +354,7 @@ journal.window.backup.copy.offload.backup.only.label = အရန်မိတ္�
 
 journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနိုင်သည့် မူရင်းအဟောင်းများကို စာရင်းမပြတော့ပါ။ အရန်မိတ္တူတွင်သာ ရှိပြီးသား မူရင်းအဟောင်းများသည် ကုဒ်ဝှက်ထားလျက် ထိုနေရာတွင် ဆက်ရှိပြီး အချိန်မရွေး ပြန်ယူနိုင်သည်။
 
-journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
+journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူ နမူနာရွေးစစ်မှု အောင်မြင်ပြီးလျှင် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့ထုတ်နိုင်မည်ကို ရွေးပါ။
 
 journal.window.backup.copy.offload.help.budget.gb = အရန်သိမ်းထားသည့် မူရင်းအဟောင်းများကို ဖယ်ရှားရန် စာရင်းမတင်မီ မူရင်းမီဒီယာ (အသံ၊ ဗီဒီယိုနှင့် မျက်နှာပြင်ပုံကွက်များ) အတွက် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အများဆုံး နေရာပမာဏ။
 
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = နေရာလွတ်
 
 journal.window.backup.copy.offload.labels.device.total = စုစုပေါင်း နေရာ
 
-journal.window.backup.copy.offload.labels.eligible = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့နိုင်ပြီ
-
 journal.window.backup.copy.offload.labels.floor.gb = အနည်းဆုံး ချန်မည့်နေရာလွတ်
 
 journal.window.backup.copy.offload.labels.floor.short = အနည်းဆုံးပမာဏ
@@ -438,11 +384,7 @@ journal.window.backup.copy.offload.labels.last.offload = နောက်ဆု�
 
 journal.window.backup.copy.offload.labels.last.restore = နောက်ဆုံး ပြန်ယူမှု
 
-journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး စစ်ဆေးမှု
-
-journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်
-
-journal.window.backup.copy.offload.labels.proposed = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
+journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး နမူနာရွေးစစ်မှု
 
 journal.window.backup.copy.offload.labels.raw.media = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ မူရင်း မီဒီယာဖိုင်များ
 
@@ -544,7 +486,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ရလဒ် မရ�
 
 journal.window.backup.copy.offload.stakes = ထို့နောက် ရက်ဟောင်းများ၏ မိတ္တူကို အရန်မိတ္တူတွင်သာ သိမ်းထားမည်။ ပြန်ရယူကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ ပြန်မယူပေးနိုင်ပါ။
 
-journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများမြင်ကွင်းတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူတွင်သာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
+journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းမှုသည် မူရင်းအဟောင်းများကို မူရင်းများ မြင်ကွင်းတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အရာမျှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူတွင်သာ တစ်ခုတည်းသော မိတ္တူ ရှိပြီး သင့်ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = မီဒီယာအဟောင်းများကို ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူထဲ မထည့်နိုင်ခဲ့ပါ။
 
@@ -560,11 +502,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = မီဒီယ�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = မီဒီယာ ရွှေ့သိမ်းခြင်း ရုတ်တရက် ရပ်သွားသည်။ အရန်မိတ္တူ ထိန်းသိမ်းပြီးမှ ထပ်စမ်းပါ။
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = အရန်မိတ္တူ စစ်ဆေးမှု မအောင်မြင်ပါ။ စစ်ဆေးမှု အောင်မြင်မှ မီဒီယာ ရွှေ့သိမ်းမည်။
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = နောက်ဆုံး အရန်မိတ္တူ နမူနာရွေးစစ်မှု မအောင်မြင်ပါ။ အောင်မြင်မှ မီဒီယာ ရွှေ့သိမ်းမည်။
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = မီဒီယာ မရွှေ့သိမ်းမီ အရန်မိတ္တူကို စစ်ရန် လိုသည်။
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = မီဒီယာ ရွှေ့သိမ်းမှု မစတင်မီ အရန်မိတ္တူ နမူနာရွေးစစ်မှု အောင်မြင်ရန် လိုအပ်သည်။
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = အရန်မိတ္တူ စစ်ဆေးရမည့်အချိန် ကျော်သွားသည်။ ပြန်စစ်ပြီးမှ မီဒီယာ ရွှေ့သိမ်းမည်။
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = အရန်မိတ္တူ နမူနာရွေးစစ်မှု အချိန်ကျော်နေသည်။ မီဒီယာ ရွှေ့သိမ်းမှုသည် နမူနာရွေးစစ်မှု အသစ်ကို စောင့်မည်။
 
 journal.window.backup.copy.offload.stalled.lead = ရွှေ့သိမ်းမှု မပြီးနိုင်ခဲ့ပါ။
 
@@ -670,7 +612,7 @@ journal.window.backup.copy.phase.labels.rotating = ပြန်ရယူကီ�
 
 journal.window.backup.copy.phase.labels.setting.up = အရန်သိမ်းရန် ပြင်ဆင်နေသည်…
 
-journal.window.backup.copy.phase.labels.tearing.down = ပိတ်နေသည်…
+journal.window.backup.copy.phase.labels.tearing.down = ဦးစွာ စစ်ဆေးနေသည်၊ ထို့နောက် ပိတ်မည်…
 
 journal.window.backup.copy.restore.expectation = ပမာဏများလျှင် ပြန်ယူရန် အချိန်ကြာနိုင်သည်။ ပြန်ယူနေစဉ် ဤစာမျက်နှာကို ဖွင့်ထားနိုင်သည်။
 
@@ -1097,7 +1039,7 @@ journal.window.backup.status.fact.on = ဖွင့်ထားသည်
 
 journal.window.backup.status.fact.operation = လုပ်ဆောင်မှု
 
-journal.window.backup.status.last.attempt.completed.date = နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှု ပြီးစီးချိန် { $completed_at }။
+journal.window.backup.status.last.attempt.completed.date = နောက်ဆုံး အရန်သိမ်းမှုသည် { $completed_at } တွင် ပြီးစီးခဲ့သည်။
 
 journal.window.backup.status.outcome.unknown = မသိရသေးပါ
 
@@ -1125,7 +1067,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ချိတ်ဆက်မရပါ။
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ကုဒ်ဝှက် အရန်သိမ်းစနစ်က သုံးနိုင်သည့် ဆက်တင်များ မပြန်ပေးပါ။
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = အရန်သိမ်းရန် လိုအပ်သည့် ဆက်တင်များကို သင့်ဂျာနယ်က မရယူနိုင်ပါ။
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။
 
@@ -1137,7 +1079,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = အရန်သိမ်းကီးဖြင့် သိုလှောင်ရာကို ဖွင့်မရပါ။
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = အရန်မိတ္တူကို သော့ခတ်ထားပြီးဖြစ်သည်။
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = သင့်အရန်မိတ္တူကို အခြားအရန်သိမ်းအလုပ် တစ်ခု သို့မဟုတ် ကြားတွင် ရပ်သွားသည့် အလုပ်တစ်ခုက သော့ခတ်ထားသည်။
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = အရန်သိမ်းကိရိယာ ရပ်သွားသည်။ အကြောင်းရင်း မဖော်ပြပါ။
 
@@ -1153,7 +1095,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = အ
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = သိုလှောင်ရာသည် ၎င်း၏အမျိုးအစားအလိုက် { $slot1 } သို့မဟုတ် { $slot2 } ဖြင့် မစ၍ အရန်သိမ်းခြင်း ရပ်သွားသည်။ သိုလှောင်ရာကို { $slot3 } သို့မဟုတ် { $slot4 } ဖြင့် စသော နေရာသို့ ပြောင်းပါ
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ဤရလဒ်များသည် မှတ်ထားခဲ့သည့် ရလဒ်များ ဖြစ်သည်။ လက်ရှိ သိုလှောင်ရာတွင် မည်သည့်အရာ ရှိကြောင်းနှင့် စစ်ပြီးမပြီးကို အတည်မပြုနိုင်ပါ။
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ဤသည်မှာ သင့်ဂျာနယ် မှတ်ထားခဲ့သည့် အချက်ဖြစ်ပြီး အရန်မိတ္တူကို အသစ် စစ်ဆေးမှု မဟုတ်ပါ။
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ဤကွန်ပျူတာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ပြင်ဆင်ခြင်း၊ ပြန်ယူခြင်း မလုပ်နိုင်ပါ။
 
@@ -1172,8 +1114,6 @@ journal.window.backup.verification.parts.checked = { $parts_quantity ->
 journal.window.backup.verification.parts.checked.all = ယခုအပတ်တွင် အရန်မိတ္တူ တစ်ခုလုံးကို စစ်ပြီးပါပြီ။
 
 journal.window.backup.visible.text.checking.backup.status = အရန်သိမ်းမှု အခြေအနေကို စစ်နေသည်…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = အရန်သိမ်း ဆက်တင်များကို ဖွင့်မရပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.visible.text.loading.backup.settings = အရန်သိမ်း ဆက်တင်များ ဖွင့်နေသည်…
 
@@ -1259,7 +1199,7 @@ journal.window.export.disambig.backup = အရန်သိမ်းခြင်�
 
 journal.window.export.disambig.export = ထုတ်ယူခြင်း — ဤဂျာနယ်၏ တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင်။ ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။
 
-journal.window.export.disambig.merge = ပေါင်းစည်း : အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများကို မပြောင်းဘဲ ဤဂျာနယ်ထဲသို့ ပေါင်းထည့်သည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် စတင်ပါ။
+journal.window.export.disambig.merge = ပေါင်းစည်း: အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများကို မပြောင်းဘဲ ဤဂျာနယ်ထဲသို့ ပေါင်းထည့်သည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် စတင်ပါ။
 
 journal.window.export.disambig.summary = ထုတ်ယူမည်လား၊ အရန်သိမ်းမည်လား၊ ပေါင်းစည်းမည်လား။
 
@@ -1331,7 +1271,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] ဖိုင် { $count } ဖိုင်
     }
 
-journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
+journal.window.export.measuring.initial = သင့်ဂျာနယ်ကို ရေတွက်နေသည်။ ကြီးမားပါက အချိန်အတန်ကြာနိုင်သည်။
 
 journal.window.export.mode.full.label = မိတ္တူအပြည့်
 
@@ -1365,19 +1305,19 @@ journal.window.export.offload.degraded.body = အသံဖိုင်အဟေ�
 
 journal.window.export.offload.degraded.title = ရွှေ့သိမ်းမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်မရပါ
 
-journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
+journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
 
 journal.window.export.offload.healthy.link = အရန်မိတ္တူမှ ရက်များကို ဦးစွာ ပြန်ယူ
 
-journal.window.export.offload.healthy.title = အသံဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.healthy.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.paused.title = အသံဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.paused.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.unreachable.title = အသံဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.unreachable.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
 journal.window.export.open.backup = အရန်မိတ္တူ ဖွင့်
 
@@ -2005,7 +1945,7 @@ journal.window.import.daylio.selection = ထည့်သွင်းရန် �
 
 journal.window.import.daylio.skipped = {
     $count ->
-    *[other] မှတ်တမ်း { $count } ခု ချန်ထားခဲ့သည်။
+    *[other] မှတ်တမ်း { $count } ခု ချန်လှပ်ထားခဲ့သည်။
     }
 
 journal.window.import.daylio.stale = ဤအကြိုမြင်ကွင်းသည် ဂျာနယ်နှင့် မကိုက်ညီတော့ပါ။ ထည့်သွင်းမှုကို ထပ်မံ စစ်ဆေးပါ။
@@ -2095,7 +2035,7 @@ journal.window.import.detail.merge.errored = { $quantity ->
 }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
-    *[other] မှတ်သားထားသည့် အရာများ၏ ဆက်စပ်မှု { $count } ခု ချန်ထားခဲ့သည်
+    *[other] မှတ်သားထားသည့် အရာများ၏ ဆက်စပ်မှု { $count } ခု ချန်လှပ်ထားခဲ့သည်
 }
 
 journal.window.import.detail.merge.owner.collision = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို သာမန် မှတ်သားထားသည့် အရာအဖြစ် ထည့်ထားသည်။
@@ -2200,7 +2140,7 @@ journal.window.import.guide.apple.health.line1 = { $slot1 } မှ ဖိုင�
 
 journal.window.import.guide.apple.health.line11 = မထည့်သွင်းမီ
 
-journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိကပ် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး ကျော်သွားသည့် အခြားမှတ်တမ်းအမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲတွင် သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူတွင်လည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
+journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိကပ် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်လှပ်ထားပြီး ကျော်သွားသည့် အခြားမှတ်တမ်းအမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဖတ်ထားသည့် အချက်အလက်ကို ဂျာနယ်ဖိုင်တွဲတွင် သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူတွင်လည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
 
 journal.window.import.guide.apple.health.line15 = တူညီသည့် ထုတ်ယူဖိုင်ကို ထပ်ထည့်သွင်းပါက ဖျက်ထားသည်များကိုသာ ပြန်ပါလာမည်။ အသစ်ထွက်သည့် ထုတ်ယူဖိုင်သည် အသစ်များကိုပါ ထပ်ထည့်သည်။ ခန္ဓာကိုယ် စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ဆက်လက် ဖျောက်ထားမည်။
 
@@ -2228,7 +2168,7 @@ journal.window.import.guide.apple.journal.line5 = ဤနေရာတွင် �
 
 journal.window.import.guide.apple.journal.line7 = မထည့်သွင်းမီ
 
-journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်းမှုသည် သင့်ထည့်သွင်းချက်များ၊ တုံ့ပြန်ရန် တောင်းဆိုချက်များ၊ စိတ်ခံစားချက်များ၊ နေရာများ၊ ကိုယ်လက်လေ့ကျင့်ခန်း ကတ်များ၊ ဓာတ်ပုံများနှင့် အသံဖိုင်များကို ဖတ်သည်။ အသံဖိုင်များကို နောက်ကွယ်တွင် စာသားပြောင်းပေးသည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။ ထိုအက်ပ်က သင့်ဂျာနယ်ထဲသို့ မထည့်မီ JPEG သို့ ပြောင်းပေးသည်။ .zip ဖိုင်ကို တိုက်ရိုက် အပ်လုဒ်လုပ်ပါက HEIC ဓာတ်ပုံများကို ကျော်သွားပြီး မည်မျှ ချန်ထားခဲ့ကြောင်း ဖော်ပြမည်။
+journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်းမှုသည် သင့်ထည့်သွင်းချက်များ၊ တုံ့ပြန်ရန် တောင်းဆိုချက်များ၊ စိတ်ခံစားချက်များ၊ နေရာများ၊ ကိုယ်လက်လေ့ကျင့်ခန်း ကတ်များ၊ ဓာတ်ပုံများနှင့် အသံဖိုင်များကို ဖတ်သည်။ အသံဖိုင်များကို နောက်ကွယ်တွင် စာသားပြောင်းပေးသည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။ ထိုအက်ပ်က သင့်ဂျာနယ်ထဲသို့ မထည့်မီ JPEG သို့ ပြောင်းပေးသည်။ .zip ဖိုင်ကို တိုက်ရိုက် အပ်လုဒ်လုပ်ပါက HEIC ဓာတ်ပုံများကို ကျော်သွားပြီး မည်မျှ ချန်လှပ်ထားခဲ့ကြောင်း ဖော်ပြမည်။
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
@@ -2286,7 +2226,7 @@ journal.window.import.guide.facebook.encrypted = အစမှအဆုံး က
 
 journal.window.import.guide.facebook.format = ဖော်မတ်အဖြစ် { $slot1 } ကို ရွေးပြီး ရက်စွဲအပိုင်းအခြားအဖြစ် အချိန်အားလုံးကို ရွေးပါ။ အခြားအရာများ ရွေးထားပြီး ဖြစ်နေနိုင်သည်။
 
-journal.window.import.guide.facebook.left = သင့်ဂျာနယ်သည် ပို့စ်များရှိ ပုံများ၏ မိတ္တူအသေးများကို သိမ်းသည်၊ သင်ရွေးချယ်လျှင် ချတ်ပုံများ၏ မိတ္တူအသေးများကိုလည်း သိမ်းသည်။ ဗီဒီယို၊ { $slot1 } အသံမက်ဆေ့ချ်နှင့် မူရင်းအရွယ်အစား ပုံများ မပါဝင်ပါ။
+journal.window.import.guide.facebook.left = သင့်ဂျာနယ်သည် ပို့စ်များနှင့် အယ်လ်ဘမ်များရှိ ပုံများ၏ မိတ္တူအသေးများကို သိမ်းသည်၊ သင်ရွေးချယ်လျှင် ချတ်ပုံများ၏ မိတ္တူအသေးများကိုလည်း သိမ်းသည်။ ဗီဒီယို၊ { $slot1 } အသံမက်ဆေ့ချ်နှင့် မူရင်းအရွယ်အစား ပုံများ မပါဝင်ပါ။
 
 journal.window.import.guide.facebook.open = { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး အချက်အလက်များ ထုတ်ယူရန် ရွေးချယ်စရာကို ရှာပါ။ သင့်စက်သို့ ထုတ်ယူရန် ရွေးပါ။
 
@@ -2463,7 +2403,7 @@ journal.window.import.handoff.sending = { $name } ကို ပို့နေ�
 journal.window.import.handoff.waiting = { $name } ကို ပို့ရန် စောင့်နေသည်
 
 journal.window.import.history.archive.left.out = { $quantity ->
-    *[other] စုစည်းဖိုင်ထဲမှ { $count } ခု ချန်ထားခဲ့သည်
+    *[other] စုစည်းဖိုင်ထဲမှ { $count } ခု ချန်လှပ်ထားခဲ့သည်
 }
 
 journal.window.import.history.archive.processing = { $quantity ->
@@ -2796,7 +2736,7 @@ journal.window.import.preview.apple.daily.totals.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
-    *[other] ချန်ထားသည့် အခြားအမျိုးအစား { $count } မျိုးကို အနှစ်ချုပ်တွင် ပြထားသည်
+    *[other] ချန်လှပ်ထားသည့် အခြားအမျိုးအစား { $count } မျိုးကို အနှစ်ချုပ်တွင် ပြထားသည်
 }
 
 journal.window.import.preview.apple.logged = { $quantity ->
@@ -2849,7 +2789,7 @@ journal.window.import.preview.archive.days = { $quantity ->
 }
 
 journal.window.import.preview.archive.left.out = { $quantity ->
-    *[other] { $count } ခု ချန်ထားခဲ့သည်
+    *[other] { $count } ခု ချန်လှပ်ထားခဲ့သည်
 }
 
 journal.window.import.preview.archive.recording.bytes = { $quantity ->
@@ -2878,7 +2818,7 @@ journal.window.import.preview.workouts.move.listed = {
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
-    *[other] { $count } ခု ချန်ထားခဲ့သည်
+    *[other] { $count } ခု ချန်လှပ်ထားခဲ့သည်
 }
 
 journal.window.import.progress.archive.processed = { $quantity ->
@@ -3084,7 +3024,7 @@ journal.window.import.response.apple.insufficient.space = စနစ်အရ ဤ
 
 journal.window.import.response.apple.journal.heic.skipped = {
     $quantity ->
-    *[other] HEIC ဓာတ်ပုံ { $count } ပုံကို ချန်ထားခဲ့သည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။
+    *[other] HEIC ဓာတ်ပုံ { $count } ပုံကို ချန်လှပ်ထားခဲ့သည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။
 }
 
 journal.window.import.response.error.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
@@ -3198,7 +3138,7 @@ journal.window.import.response.evernote.finish.brought.in.changed = { $quantity 
 }
 
 journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
-    *[other] ယနေ့ထက် နောက်ကျသည့် ရက်စွဲပါ မှတ်စု { $count } ခု ချန်ထားခဲ့သည်။
+    *[other] ယနေ့ထက် နောက်ကျသည့် ရက်စွဲပါ မှတ်စု { $count } ခု ချန်လှပ်ထားခဲ့သည်။
 }
 
 journal.window.import.response.evernote.finish.ended.early = { $quantity ->
@@ -3206,7 +3146,7 @@ journal.window.import.response.evernote.finish.ended.early = { $quantity ->
 }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
-    *[other] ရက်စွဲမပါသည့် မှတ်စု { $count } ခု ချန်ထားခဲ့သည်။
+    *[other] ရက်စွဲမပါသည့် မှတ်စု { $count } ခု ချန်လှပ်ထားခဲ့သည်။
 }
 
 journal.window.import.response.evernote.notebook = အမည်တူ မှတ်စုများကို အတူထားမည်။
@@ -3214,7 +3154,7 @@ journal.window.import.response.evernote.notebook = အမည်တူ မှတ�
 journal.window.import.response.evernote.preview.dated = { $first } မှ { $last } အထိ၊ { $notes }။ { $attachments }။
 
 journal.window.import.response.evernote.preview.encrypted = { $quantity ->
-    *[other] မှတ်စု { $count } ခုတွင် ကုဒ်ဝှက်ထားသည့် အပိုင်းပါ၍ ထိုအပိုင်းများကို ချန်ထားမည်။
+    *[other] မှတ်စု { $count } ခုတွင် ကုဒ်ဝှက်ထားသည့် အပိုင်းပါ၍ ထိုအပိုင်းများကို ချန်လှပ်ထားမည်။
 }
 
 journal.window.import.response.evernote.preview.undated = { $notes }။ { $attachments }။
@@ -4482,19 +4422,19 @@ journal.window.import.takeoutphotos.idle.body = သင့်ကွန်ပျ�
 journal.window.import.takeoutphotos.idle.heading = ပြန်စစ်ရန် စောင့်နေသည့် Google Takeout ဓာတ်ပုံ မရှိပါ
 journal.window.import.takeoutphotos.leftout.ambiguous = ရက်စွဲ သို့မဟုတ် ကိုက်ညီချက် မရှင်းလင်း
 journal.window.import.takeoutphotos.leftout.busymoments = ဓာတ်ပုံအများအပြား ရိုက်ထားသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
-journal.window.import.takeoutphotos.leftout.footer = ချန်ထားသည့် မည်သည့်အရာအတွက်မျှ ဓာတ်ပုံအကြောင်းအရာကို မသိမ်းထားပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင် မပြောင်းလဲဘဲ ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.leftout.footer = ချန်လှပ်ထားသည့် မည်သည့်အရာအတွက်မျှ ဓာတ်ပုံအကြောင်းအရာကို မသိမ်းထားပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင် မပြောင်းလဲဘဲ ဆက်ရှိမည်။
 journal.window.import.takeoutphotos.leftout.localdups = ဤထုတ်ယူထားသည့်ဖိုင်အတွင်း ထပ်နေသည့် မိတ္တူများ
 journal.window.import.takeoutphotos.leftout.localdupsnote = ထုတ်ယူထားသည့်ဖိုင်အတွင်းရှိ အပိုမိတ္တူများကို စက်တွင်း၌ သီးခြားဓာတ်ပုံများအဖြစ် မသတ်မှတ်ထားပါ
 journal.window.import.takeoutphotos.leftout.neardups = ဆင်တူလွန်းသည့် ပုံများ
-journal.window.import.takeoutphotos.leftout.noise = ချန်ထားသည့် အခြားဓာတ်ပုံများ
-journal.window.import.takeoutphotos.leftout.other = ချန်ထားသည့် အခြားအရာများ
+journal.window.import.takeoutphotos.leftout.noise = ချန်လှပ်ထားသည့် အခြားဓာတ်ပုံများ
+journal.window.import.takeoutphotos.leftout.other = ချန်လှပ်ထားသည့် အခြားအရာများ
 journal.window.import.takeoutphotos.leftout.outsiderange = ရွေးထားသည့် ရက်အပိုင်းအခြား ပြင်ပ
 journal.window.import.takeoutphotos.leftout.rejected = အမှိုက်ပုံးထဲတွင် ရှိသည် သို့မဟုတ် ဖယ်ထုတ်ထားသည်
 journal.window.import.takeoutphotos.leftout.screenshots = မျက်နှာပြင်ပုံများ
 journal.window.import.takeoutphotos.leftout.shared = မျှဝေထားသည့် ဓာတ်ပုံများ
 journal.window.import.takeoutphotos.leftout.sharednote = မျှဝေထားသည့် ဓာတ်ပုံများ သို့မဟုတ် တွဲဖက်ထံမှ ဓာတ်ပုံများအနက် သင်က အကြိုက်ဆုံးအဖြစ် အမှတ်အသား မပြုထားသည့် ပုံများ
 journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
-   *[other] အရာ { $display } ခု ချန်ထားသည်
+   *[other] အရာ { $display } ခု ချန်လှပ်ထားသည်
 }
 journal.window.import.takeoutphotos.leftout.uncertain = မူလရင်းမြစ် သို့မဟုတ် အသေးစိတ် မသေချာ
 journal.window.import.takeoutphotos.leftout.undated = ရိုက်ကူးရက်စွဲ မပါ
@@ -4515,7 +4455,7 @@ journal.window.import.takeoutphotos.range.oneyear = ပြီးခဲ့သည�
 journal.window.import.takeoutphotos.range.sixmonths = ပြီးခဲ့သည့် 6 လ
 journal.window.import.takeoutphotos.range.thirtydays = ပြီးခဲ့သည့် ရက် 30
 journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
-   *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံကို သင့်ဂျာနယ်တွင် ယခင်က ချန်ထားခဲ့သဖြင့် ဆက်ချန်ထားသည်။
+   *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံကို သင့်ဂျာနယ်တွင် ယခင်က ချန်လှပ်ထားခဲ့သဖြင့် ဆက်ချန်လှပ်ထားသည်။
 }
 journal.window.import.takeoutphotos.recap.matched = { $quantity ->
    *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံသည် သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများနှင့် ကိုက်ညီသဖြင့် ဆက်စပ်ထားသည်။
@@ -4703,3 +4643,153 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base }၊ { $days } တွင်
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = ထိုနေရာရှိ ယခင် စီစဉ်သတ်မှတ်မှုသည် ကြားတွင် ရပ်သွားပြီး အပြီးမသတ်နိုင်သဖြင့် မည်သည့်အရာမျှ မသိမ်းခဲ့ပါ။ သင့်ဘတ်ကတ်ထဲမှ ဗလာ ဖိုင်တွဲတစ်ခုကို သုံးပါ။
+
+journal.window.backup.copy.destination.existing.action = ဤအရန်မိတ္တူကို သုံး
+
+journal.window.backup.copy.destination.existing.back = အခြား သိုလှောင်ရာ ထည့်
+
+journal.window.backup.copy.destination.existing.lead = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ ၎င်းကို သုံးလျှင် မိတ္တူအသစ်များကို ထိုထဲရှိ မိတ္တူများတွင် ထပ်ထည့်မည်။
+
+journal.window.backup.copy.destination.existing.saved = သိမ်းပြီး။ ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သဖြင့် အရန်သိမ်းမှုကို ဖွင့်ချိန်တွင် ယင်းအကြောင်း မေးမည်။
+
+journal.window.backup.copy.destination.existing.shared = အခြား ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ် မိတ္တူတစ်ခုကလည်း ထိုနေရာသို့ အရန်သိမ်းနေပါက ကွန်ပျူတာနှစ်လုံးသည် အရန်မိတ္တူ တစ်ခုတည်းကို မျှသုံးနေသည်: တစ်လုံးတွင် အရန်သိမ်းမှုကို ပိတ်ပြီး ဖျက်လိုက်လျှင် နှစ်လုံးလုံးအတွက် ဖျက်မည်။
+
+journal.window.backup.copy.destination.existing.title = ထိုနေရာတွင် ရှိပြီးသား အရန်မိတ္တူကို သုံးမည်လား။
+
+journal.window.backup.copy.destination.in.use.saved = အရန်သိမ်းမှုကို ဖွင့်လျှင် သိမ်းထားသည့် သိုလှောင်ရာကို သုံးမည်:
+
+journal.window.backup.copy.destination.in.use.unsaved = အရန်သိမ်းမှုကို မဖွင့်မီ ဤသိုလှောင်ရာကို သိမ်းပါ၊ သို့မဟုတ် သိမ်းထားသည့် သိုလှောင်ရာကို သုံးရန် ဤအကွက်များကို ရှင်းလင်းပါ:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = အရန်သိမ်းမှုကို မဖွင့်မီ ဤသိုလှောင်ရာကို သိမ်းပါ။
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = ထိုနေရာတွင် သင့်ပြန်ရယူကီးဖြင့် ဖွင့်မရသည့် အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ အခြား သိုလှောင်ရာတစ်ခု ရွေးပါ။
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = ထိုနေရာရှိ ယခင် စီစဉ်သတ်မှတ်မှုသည် ကြားတွင် ရပ်သွားပြီး အပြီးမသတ်နိုင်ပါ။ သင့်ဘတ်ကတ်ထဲမှ ဗလာ ဖိုင်တွဲတစ်ခုကို သုံးပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = လုပ်ဆောင်နေစဉ် သင့်အရန်မိတ္တူ သို့မဟုတ် သင့်ဂျာနယ်ထဲတွင် တစ်စုံတစ်ရာ ပြောင်းလဲသွားသဖြင့် ဤတစ်ကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = မီဒီယာ ရွှေ့သိမ်းမှုက သင့်အရန်မိတ္တူထဲသို့ မည်သည့်အရာများ ရွှေ့ထည့်ခဲ့သည်ကို သင့်ဂျာနယ်သည် ၎င်း၏ မှတ်ထားချက်မှ မသိနိုင်သကဲ့သို့ စစ်ရှာရန် သင့်အရန်မိတ္တူကိုလည်း မကြည့်နိုင်ခဲ့ပါ၊ ထို့ကြောင့် ဤတစ်ကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ရပ်နေပါက သင့်ချိတ်ဆက်မှုနှင့် အရန်မိတ္တူ သိုလှောင်မှုကို စစ်ဆေးပါ။
+
+journal.window.backup.copy.operation.reason.labels.portal.error = ဝန်ဆောင်မှုစာမျက်နှာက သင့်ဂျာနယ် သုံးနိုင်သည့် အဖြေတစ်ခု မပေးခဲ့ပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = သင့်ဂျာနယ်ကို ပြန်ယူပြီးဖြစ်သော်လည်း အရန်သိမ်း ဆက်တင်များကို အတည်မပြုနိုင်ပါ။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.backup.offload.restore.unreadable.file = သင့်အရန်မိတ္တူမှ ဖတ်မရပါ
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+    *[other] ဖိုင် { $files } ဖိုင်ကို သင့်အရန်မိတ္တူမှ ဖတ်မရခဲ့ပါ။
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = အားလုံးကို ပြန်မယူနိုင်ခဲ့ပါ
+
+journal.window.backup.offload.restore.unreadable.step = ထပ်စမ်းရန် "ဤရက်စာ ပြန်ယူ" ကို ရွေးပါ။ ထိုသို့ လုပ်သော်လည်း အားလုံး ပြန်မရပါက အကူအညီ ရယူပါ။ အားလုံး ပြန်မရမချင်း သင့်အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ပိတ်ခြင်း သို့မဟုတ် သိုလှောင်ရာ ပြောင်းခြင်း မပြုပါနှင့်။ ၎င်းတွင် ပြန်မရသေးသည့် အရာများ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်။
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = သင့်ကို မေးခဲ့ပြီးနောက် အရန်မိတ္တူ သိုလှောင်ရာ ပြောင်းလဲသွားသဖြင့် မည်သည့်အရာမျှ မဖွင့်ခဲ့၊ မသိမ်းခဲ့ပါ။
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = သိမ်းပြီးသော်လည်း မစစ်ဆေးခဲ့ပါ: အရန်သိမ်း ပရိုဂရမ် မစတင်ခဲ့ပါ
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်
+
+journal.window.backup.status.check.unfinished.date.known = အပြီးမသတ်နိုင်ခဲ့ပါ၊ { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = အပြီးမသတ်နိုင်ခဲ့ပါ၊ ရက်စွဲ မသိရသေးပါ
+
+journal.window.backup.status.check.unfinished.weekly.date.known = အပြီးမသတ်နိုင်ခဲ့ပါ၊ { $recorded_at }။ သင့်ဂျာနယ်သည် အပတ်စဉ် ပြန်စစ်သည်။
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = အပြီးမသတ်နိုင်ခဲ့ပါ၊ ရက်စွဲ မသိရသေးပါ။ သင့်ဂျာနယ်သည် အပတ်စဉ် ပြန်စစ်သည်။
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] နောက်ဆုံး အရန်သိမ်းမှုသည် { $completed_at } တွင် ပြီးစီးခဲ့သည်။ နောက်တစ်ကြိမ်သည် { $due_at } တွင် ပြုလုပ်ရန် ဖြစ်သော်လည်း မပြီးသေးပါ။
+   *[ahead] နောက်ဆုံး အရန်သိမ်းမှုသည် { $completed_at } တွင် ပြီးစီးခဲ့သည်။ နောက်တစ်ကြိမ်သည် { $due_at } တွင် ပြုလုပ်ရန် ဖြစ်သည်။
+    }
+
+journal.window.backup.status.no.message = ဤအရာနှင့်အတူ အမှားမက်ဆေ့ချ် မသိမ်းထားခဲ့ပါ။
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] နောက်အရန်သိမ်းမှုသည် { $due_at } တွင် ပြုလုပ်ရန် ဖြစ်သော်လည်း မပြီးသေးပါ။
+   *[ahead] နောက်အရန်သိမ်းမှုသည် { $due_at } တွင် ပြုလုပ်ရန် ဖြစ်သည်။
+    }
+
+journal.window.backup.status.step.check.cannot.finish = စစ်ဆေးမှုကို အပြီးမသတ်နိုင်သေးပါ။ ယင်းသည် သင့်အရန်မိတ္တူ ပျက်စီးနေသည်ဟု မဆိုလိုသော်လည်း ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.check.computer.online = သင့်ဂျာနယ်၏ ကွန်ပျူတာ အွန်လိုင်းတွင် ရှိမရှိ စစ်ဆေးပါ။ ရှိနေပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.check.not.explained = သင့်ဂျာနယ်၏ ဗားရှင်းအဟောင်းက ဤစစ်ဆေးမှု မအောင်မြင်သည့် အကြောင်းရင်းကို မသိမ်းခဲ့သဖြင့် သင့်အရန်မိတ္တူ ပျက်စီးနေခြင်း ရှိမရှိ မပြောနိုင်ပါ။ နောက်အပတ် စစ်ဆေးမှု အောင်မြင်ပါက ဤသတိပေးချက် ပျောက်သွားမည်။ ထို့နောက်လည်း ရှိနေသေးပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.check.storage = သင့်သိုလှောင်မှု သို့မဟုတ် ၎င်း၏ အထောက်အထားများ ပြောင်းလဲသွားပါက အရန်မိတ္တူတွင် "သိုလှောင်ရာ ပြောင်း" ကို ရွေးပါ။ အခြားမည်သည့်ကိစ္စမဆို အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.find.storage = သင့်ဘတ်ကတ်နှင့် ဖိုင်တွဲ ရှိနေသေးခြင်း ရှိမရှိ စစ်ဆေးပါ။ ရွှေ့သွားပါက အရန်မိတ္တူတွင် "သိုလှောင်ရာ ပြောင်း" ကို ရွေးပါ။ မရှိတော့ပါက အသစ်တစ်ခု မစီစဉ်သတ်မှတ်မီ အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.get.help = ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.key.is.kept = ဤကီးကို သင့်ဂျာနယ်ကိုယ်တိုင် သိမ်းထားသည်။ ၎င်းသည် သင့်ပြန်ရယူကီး မဟုတ်သဖြင့် သင် စစ်ဆေးရန် သို့မဟုတ် အစားထိုးရန် မလိုပါ။ ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.leave.damaged = စစ်ဆေးမှုက အရန်မိတ္တူတွင် ပျက်စီးမှု တွေ့ရှိခဲ့သည်။ ဤကိစ္စအတွက် အကူအညီ ရယူပြီး ထိုအချိန်အထိ အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ပိတ်ခြင်း သို့မဟုတ် သိုလှောင်ရာ ပြောင်းခြင်း မပြုပါနှင့်။ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည့် အရာများကို သီးခြားမိတ္တူ သိမ်းရန် ထုတ်ယူပါ။
+
+journal.window.backup.status.step.leave.replaced.storage = ဤစစ်ဆေးမှုသည် ယခင်က သင် သုံးခဲ့သည့် သိုလှောင်မှုကို စစ်ဆေးခြင်း ဖြစ်သည်။ မူရင်းအဟောင်းအချို့ ထိုနေရာတွင်သာ ရှိနေနိုင်သဖြင့် မူလအတိုင်း ထားပြီး ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.link.again = ပြန်ချိတ်ဆက်ရန် အရန်မိတ္တူတွင် "အရန်သိမ်းရန် ပြင်ဆင်" ကို ရွေးပါ။ sol pbc ထံတွင် သင့်မိတ္တူအဟောင်း မရှိတော့ပါက ဤသည်မှာ အသစ်တစ်ခု စတင်မည်။ ချိတ်ဆက်မှုကို ထပ်မံ ငြင်းပယ်ခံရပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.moved.computer = သင့်ဂျာနယ်ကို အခြား ကွန်ပျူတာသို့ ရွှေ့ထားပါက ဤနေရာတွင် လုပ်ဆောင်ရန် မလိုပါ။ ဤကွန်ပျူတာမှ အရန်သိမ်းလိုပါက သို့မဟုတ် အခြား မိတ္တူတစ်ခု ရှိသည်ကို မသိပါက အရန်သိမ်းမှုကို ထပ်မံ မစီစဉ်သတ်မှတ်မီ အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.reload = ထပ်စမ်းရန် ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ။ ဤအခြေအနေ ဆက်ရှိနေပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.restart.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာကို ပြန်စတင်ပါ။ ဤအခြေအနေ ဆက်ရှိနေပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.stay.online = အရန်သိမ်းမှု တစ်ကြိမ် ပြီးသည်အထိ သင့်ဂျာနယ်ကို အွန်လိုင်းတွင် ဆက်ထားပါ။ အချိန်ကုန်နေဆဲဖြစ်ပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.try.by.hand = ထပ်စမ်းရန် အရန်မိတ္တူတွင် "ယခု အရန်သိမ်း" ကို ရွေးပါ။ ဤသို့ ထပ်မံ ဖြစ်ပွားပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.status.step.turn.on.in.portal = ထိုနေရာတွင် ဖွင့်လိုက်ပါက အရန်သိမ်းမှုသည် အလိုအလျောက် ပြန်စတင်မည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ရပ်သွားပြီး ရက် 30 အကြာတွင် sol pbc သည် ၎င်းထံရှိ အရန်မိတ္တူကို ဖျက်သည်။
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = ထိုနေရာတွင် ဖွင့်ပြီးနောက် အရန်မိတ္တူတွင် "ယခု အရန်သိမ်း" ကို ရွေးပါ။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ရပ်သွားပြီး ရက် 30 အကြာတွင် sol pbc သည် ၎င်းထံရှိ အရန်မိတ္တူကို ဖျက်သည်။
+
+journal.window.backup.status.step.wait = သင့်ဂျာနယ်သည် အလိုအလျောက် ထပ်စမ်းမည်။ ဤအခြေအနေ ဆက်ရှိနေပါက အကူအညီ ရယူပါ။
+
+journal.window.backup.teardown.question.again = သင့်ဂျာနယ် တွေ့ရှိသည့်အရာသည် သင် အတည်ပြုခဲ့သည့်အရာနှင့် မကိုက်ညီသဖြင့် ဤအချက်ကို ပြန်စစ်ပါ။ သင့်အရန်မိတ္တူထဲရှိ အချို့အရာများသည် အခြားမည်သည့်နေရာတွင်မျှ မရှိခြင်း ဖြစ်နိုင်သည်။ ဤတစ်ကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+    *[other] မီဒီယာ ရွှေ့သိမ်းမှုက မူရင်းအဟောင်း { $files } ဖိုင် ({ $details }) ကို သင့်အရန်မိတ္တူသို့ ကူးယူခဲ့ပြီး သင့်ဂျာနယ်တွင် ဆက်ရှိနေသည့် အသံဖိုင်များနှင့် ကိုက်ညီမှု မတွေ့နိုင်ပါ။
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }၊ { $date } တွင် အပ်လုဒ်လုပ်ထားသည်
+
+journal.window.backup.teardown.question.details.range = { $size }၊ { $first } မှ { $last } အထိ အပ်လုဒ်လုပ်ထားသည်
+
+journal.window.backup.teardown.question.details.undated = { $size }၊ အပ်လုဒ်လုပ်သည့် ရက်စွဲ မသိရသေးပါ
+
+journal.window.backup.teardown.question.keep = သင့်အရန်မိတ္တူကို ဖျက်လိုက်လျှင် ဤအရာအားလုံးကိုပါ ဖျက်မည်။ သင့်ဂျာနယ်သည် ၎င်းကို အရန်မိတ္တူမှ ပြန်မယူနိုင်သဖြင့် အားလုံးကို ဦးစွာ ပြန်ယူခြင်းကလည်း ကယ်တင်နိုင်မည် မဟုတ်ပါ။ ဆက်သိမ်းထားရန် အရန်မိတ္တူကို ဆက်ထားပါ။ မည်သည့်အရာမျှ မဖျက်ဘဲ အရန်သိမ်းမှု အသစ်များကို ရပ်ရန် ယင်းအစား အရန်သိမ်းခြင်း ခေတ္တရပ်ပါ။
+
+journal.window.backup.teardown.question.lead = သင့်အရန်မိတ္တူထဲရှိ အချို့အရာများသည် အခြားမည်သည့်နေရာတွင်မျှ မရှိခြင်း ဖြစ်နိုင်သဖြင့် သင့်ကို မေးရန် သင့်ဂျာနယ်က ရပ်တန့်ထားသည်။ ဤတစ်ကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+    *[other] သင့်အရန်မိတ္တူ သိုလှောင်မှုတွင် သင့်ဂျာနယ် မသိသည့် အရန်မိတ္တူ { $backups } ခု ({ $details }) လည်း ရှိနေသည်။
+    }
+
+journal.window.backup.teardown.question.size.unknown = အရွယ်အစား မသိရသေးပါ
+
+journal.window.backup.teardown.question.unlooked = သင့်ဂျာနယ်သည် အရန်မိတ္တူ တစ်ခုလုံးကို မကြည့်ရှုနိုင်ခဲ့သဖြင့် ၎င်းမသိသည့် အရာများ ထိုနေရာတွင် ရှိနေနိုင်သည်။
+
+journal.window.export.offload.unconfirmed.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } သည် ဤဂျာနယ်တွင် မရှိဘဲ ဤ ZIP ဖိုင်တွင် ပါဝင်မည် မဟုတ်ပါ။ သင့်အရန်မိတ္တူက ယင်းတို့ကို ပြန်ယူနိုင်ကြောင်း သင့်ဂျာနယ်သည် အတည်မပြုနိုင်ပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို ဖွင့်ပြီး ယင်းတို့ကို ပြန်ယူစမ်းပါ။
+
+journal.window.export.offload.unconfirmed.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာကို ပြန်ယူနိုင်ကြောင်း အတည်မပြုနိုင်ပါ
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · { $day } { $time } တွင် ပြင်ဆင်ခဲ့သည်
+
+journal.window.export.sized.counting.again = { $measured_at } တွင် ရေတွက်ခဲ့သည် · { $days } · { $files }။ ယခု ထပ်မံ ရေတွက်နေသည်။
+
+journal.window.export.sized.on.date = { $measured_at } တွင် ရေတွက်ခဲ့သည် · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }

@@ -226,6 +226,13 @@ pub fn split_posts<'a>(text: &'a str, snapshot: &[u8]) -> Option<Vec<(&'a str, O
     })
 }
 
+/// Whether a segment holds pictures added to albums, which no post names.
+pub fn holds_album_pictures(segment: &Path) -> bool {
+    read_regular_bounded(&segment.join("social.json"), MAX_INDEX_BYTES)
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .is_some_and(|snapshot| snapshot["records"][0]["surface"] == "album")
+}
+
 /// The pictures a segment of posts lists, in the order its text has them.
 pub fn read_pictures(segment: &Path) -> Vec<SegmentPicture> {
     read_regular_bounded(&segment.join(PICTURES_FILE), MAX_INDEX_BYTES)

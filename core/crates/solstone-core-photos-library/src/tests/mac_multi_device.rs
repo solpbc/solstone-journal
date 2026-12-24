@@ -264,6 +264,7 @@ fn d2_d3_pending_sense_received_survives_canonical_id_swap_when_higher_fidelity_
     let cid_mac = "sha256:mac26";
     let cid_phone = "sha256:iphone27";
 
+    write_authorized_clients(journal, &[cid_mac, cid_phone]);
     // Mac 26 (RecentsMinusSaved) scans first and uploads a pending-Sense copy under `mac-local-1`.
     finish_device_scan(
         journal,
@@ -327,6 +328,17 @@ fn d2_d3_pending_sense_received_survives_canonical_id_swap_when_higher_fidelity_
     assert_eq!(decisions.len(), 1);
     assert_eq!(decisions[0].id, "ios-local-1");
 
+    update_device_status(
+        journal,
+        cid_mac,
+        Some("Mac 26"),
+        Some("mac"),
+        Some("denied"),
+        Some(0),
+        Some(false),
+        Some(true),
+    )
+    .unwrap();
     // Pending-Sense copy MUST NOT be cancelled as selection_changed and must land cleanly!
     assert!(seg_dir.join(LIBRARY_PHOTO_RAW).is_file());
     let detector = StubDetector {
@@ -345,6 +357,31 @@ fn d2_d3_pending_sense_received_survives_canonical_id_swap_when_higher_fidelity_
     );
     assert!(read_photo_observation(&seg_dir).is_some());
 
+    let proof_path = seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
+    fs::remove_file(&proof_path).unwrap();
+    process_raw_photo_with(
+        journal,
+        &seg_dir.join(LIBRARY_PHOTO_RAW),
+        &SeqWire::new(vec![]),
+        &detector,
+        &|| false,
+    )
+    .unwrap();
+    let proof: serde_json::Value = serde_json::from_slice(&fs::read(proof_path).unwrap()).unwrap();
+    assert_eq!(proof["ingest_cid"], cid_mac);
+    assert_ne!(proof["cloud_peer_supply"], true);
+    // Restore access before checking both queues.
+    update_device_status(
+        journal,
+        cid_mac,
+        Some("Mac 26"),
+        Some("mac"),
+        Some("authorized"),
+        Some(0),
+        Some(false),
+        Some(true),
+    )
+    .unwrap();
     // Neither device should be re-asked for CLOUD-SWAP-1 after landing.
     assert!(
         lease_wanted(journal, cid_phone, 10, None)
@@ -3692,4 +3729,464 @@ fn apple_membership_follows_the_selected_id_and_device_mode() {
     assert!(!mixed[1].in_cloud_shared);
     assert!(mixed[2].in_cbm);
     assert!(select(&[]).is_empty());
+}
+
+fn scan_phone(root: &Path, cid: &str, rows: Vec<ScanAssetRow>) {
+    finish_device_scan(
+        root,
+        cid,
+        "Phone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        rows,
+    );
+}
+fn apple_picture(local: &str, cloud: &str) -> ScanAssetRow {
+    row_with_cloud(
+        local,
+        Some(cloud),
+        "2026-12-05T12:00:00Z",
+        &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+    )
+}
+fn accepted_apple(root: &Path, cid: &str, id: &str, cloud: Option<&str>) -> std::path::PathBuf {
+    let CopyIngestOutcome::Received {
+        day,
+        stream,
+        segment,
+        ..
+    } = receive_photo_copy(root, cid, id, cloud, &distinct_jpeg(204), None).unwrap()
+    else {
+        panic!("receipt")
+    };
+    root.join("chronicle")
+        .join(day)
+        .join(stream)
+        .join(segment)
+        .join(LIBRARY_PHOTO_RAW)
+}
+fn empty_detector(root: &Path) -> StubDetector {
+    StubDetector {
+        encoder: seed_meeting_person(root, "person", "Person", 3),
+        faces: vec![],
+    }
+}
+
+#[test]
+fn apple_recovery_first_choice_retains_the_offline_floor() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let cid = "sha256:phone";
+    write_authorized_clients(root, &[cid]);
+    scan_phone(root, cid, vec![apple_picture("offline", "C")]);
+    let none = RangeSpec::Preset("none".into());
+    let all = RangeSpec::Preset("all".into());
+    choose_range(root, &none).unwrap();
+    set_paused(root, true).unwrap();
+    let mut state = crate::holding::load_holding_state(root).unwrap();
+    state.chosen_at = Some("2026-12-04T12:00:00Z".into());
+    state.range_start_at = state.chosen_at.clone();
+    fs::write(
+        holding_root(root).join("state.json"),
+        serde_json::to_vec(&state).unwrap(),
+    )
+    .unwrap();
+    choose_range(root, &none).unwrap();
+    let saved = crate::holding::load_holding_state(root).unwrap();
+    assert_eq!(saved.chosen_at, state.chosen_at);
+    assert_eq!(saved.range_start_at, state.range_start_at);
+    assert!(saved.paused);
+    assert!(choose_range(root, &all).is_err());
+    set_paused(root, false).unwrap();
+    assert_eq!(
+        lease_wanted(root, cid, 10, None).unwrap().wanted[0].asset_id,
+        "offline"
+    );
+    widen_range(root, &all).unwrap();
+    assert!(choose_range(root, &none).is_err());
+    turn_off(root).unwrap();
+    scan_phone(root, cid, vec![apple_picture("offline", "C")]);
+    choose_range(root, &all).unwrap();
+}
+
+#[test]
+fn apple_recovery_own_cloud_receipt_is_not_a_duplicate() {
+    for orphan in [false, true] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let (a, b) = ("sha256:a", "sha256:b");
+        write_authorized_clients(root, &[a, b]);
+        scan_phone(root, a, vec![apple_picture("x", "C")]);
+        choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+        let raw = accepted_apple(root, a, "x", Some("C"));
+        let detector = empty_detector(root);
+        let read =
+            || process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false);
+        crate::raw::STOP_BEFORE_RESULT.set(true);
+        assert_eq!(read().unwrap_err(), "interrupted before photo result");
+        assert!(
+            crate::received::lookup_cloud_only(root, "C")
+                .unwrap()
+                .is_some()
+        );
+        if orphan {
+            write_authorized_clients(root, &[b]);
+            remove_unpaired_holding_device(root, a).unwrap();
+            scan_phone(root, b, vec![apple_picture("y", "D")]);
+        } else {
+            scan_phone(root, a, vec![apple_picture("x", "C")]);
+        }
+        assert!(raw.is_file(), "orphan {orphan}");
+        assert!(read().unwrap());
+        assert!(!raw.exists());
+        assert!(
+            crate::received::lookup_cloud_only(root, "C")
+                .unwrap()
+                .is_some()
+        );
+    }
+}
+
+#[test]
+fn apple_recovery_authorized_peer_can_finish_after_access_loss() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let (a, b) = ("sha256:a", "sha256:b");
+    write_authorized_clients(root, &[a, b]);
+    scan_phone(root, a, vec![apple_picture("x", "C")]);
+    scan_phone(root, b, vec![apple_picture("y", "C")]);
+    choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+    let raw = accepted_apple(root, a, "x", Some("C"));
+    let detector = empty_detector(root);
+    let read = || process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false);
+    update_device_status(
+        root,
+        a,
+        Some("Phone"),
+        Some("iphone"),
+        Some("denied"),
+        Some(0),
+        Some(false),
+        Some(true),
+    )
+    .unwrap();
+    set_paused(root, true).unwrap();
+    assert!(!read().unwrap());
+    assert!(raw.is_file());
+    set_paused(root, false).unwrap();
+    assert!(read().unwrap());
+    assert!(!raw.exists());
+    assert!(lease_wanted(root, b, 10, None).unwrap().wanted.is_empty());
+}
+
+#[test]
+fn apple_recovery_unpaired_submitter_with_peer_and_unrelated_access_loss() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let (a, b, c) = ("sha256:a", "sha256:b", "sha256:c");
+    write_authorized_clients(root, &[a, b, c]);
+    scan_phone(root, a, vec![apple_picture("x", "C")]);
+    scan_phone(root, b, vec![apple_picture("y", "C")]);
+    scan_phone(
+        root,
+        c,
+        vec![row_with_cloud(
+            "z",
+            Some("D"),
+            "2026-12-06T08:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+    let raw = accepted_apple(root, a, "x", Some("C"));
+    let detector = empty_detector(root);
+    write_authorized_clients(root, &[b, c]);
+    remove_unpaired_holding_device(root, a).unwrap();
+    update_device_status(
+        root,
+        c,
+        Some("Phone"),
+        Some("iphone"),
+        Some("denied"),
+        Some(0),
+        Some(false),
+        Some(true),
+    )
+    .unwrap();
+    let ready = generated(
+        r#"{"description":"blue hills","visible_text":null,"belonging_class":"lived_moment"}"#,
+    );
+    assert!(
+        process_raw_photo_with(
+            root,
+            &raw,
+            &SeqWire::new(vec![Ok(ready)]),
+            &detector,
+            &|| false
+        )
+        .unwrap()
+    );
+    assert!(
+        solstone_core_segment::photo_observation::read_photo_observation(raw.parent().unwrap())
+            .is_some()
+    );
+}
+
+#[test]
+fn apple_recovery_favorite_reopens_a_face_rejection() {
+    for (delta, cut) in [(false, false), (true, false), (true, true)] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let cid = "sha256:phone";
+        write_authorized_clients(root, &[cid]);
+        let detector = empty_detector(root);
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(root.join("config/journal.json"),r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#).unwrap();
+        let own = apple_picture("owner", "C");
+        let mut other = make_row("saved", "2026-12-05T12:20:00Z", &[SMART_RECENTLY_SAVED]);
+        scan_phone(root, cid, vec![own.clone(), other.clone()]);
+        choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+        let raw = accepted_apple(root, cid, "saved", None);
+        crate::raw::STOP_AFTER_RESULT.set(cut);
+        let finish =
+            || process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false);
+        if cut {
+            assert!(finish().is_err());
+        } else {
+            assert!(finish().unwrap());
+        }
+        let wanted = || {
+            lease_wanted(root, cid, 10, None)
+                .unwrap()
+                .wanted
+                .iter()
+                .any(|w| w.asset_id == "saved")
+        };
+        assert!(!wanted());
+        other.favorite = true;
+        if delta {
+            scan_changes(
+                root,
+                cid,
+                vec![other],
+                vec![],
+                None,
+                Some("authorized"),
+                Some(0),
+            )
+            .unwrap();
+        } else {
+            scan_phone(root, cid, vec![own, other]);
+        }
+        assert!(
+            load_decisions(root)
+                .unwrap()
+                .iter()
+                .any(|d| d.id == "saved" && d.decision == DecisionKind::Keep)
+        );
+        if cut {
+            assert!(finish().unwrap());
+        }
+        assert!(wanted(), "delta {delta} cut {cut}");
+        assert!(accepted_apple(root, cid, "saved", None).is_file());
+    }
+}
+
+#[test]
+fn apple_recovery_donor_marks_are_used_in_selection() {
+    for (a, b) in [("sha256:a", "sha256:b"), ("sha256:b", "sha256:a")] {
+        for keyword in [false, true] {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            write_authorized_clients(root, &[a, b]);
+            let winner = row_with_cloud(
+                "phone",
+                Some("C"),
+                "2026-12-05T12:20:00Z",
+                &[SMART_RECENTLY_SAVED],
+            );
+            scan_phone(root, a, vec![winner.clone()]);
+            let mut donor = winner;
+            donor.id = "peer".into();
+            donor.extended = Some(if keyword {
+                AssetExtended {
+                    keywords: vec!["trip".into()],
+                    ..Default::default()
+                }
+            } else {
+                AssetExtended {
+                    caption: Some("trip".into()),
+                    ..Default::default()
+                }
+            });
+            scan_phone(root, b, vec![donor]);
+            let rows = load_decisions(root).unwrap();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].id, "phone");
+            assert_eq!(rows[0].decision, DecisionKind::Keep, "{a} {keyword}");
+            choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+            assert_eq!(
+                lease_wanted(root, b, 1, None).unwrap().wanted[0].asset_id,
+                "peer"
+            );
+        }
+    }
+}
+
+#[test]
+fn apple_recovery_peer_retry_does_not_own_the_scanners_local_id() {
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+    use solstone_core_generate::{RefusalReason, RefusedResponse};
+    for scenario in ["scan first", "repair first", "old retry"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let (a, b) = ("sha256:a", "sha256:b");
+        write_authorized_clients(root, &[a, b]);
+        let detector = empty_detector(root);
+        scan_phone(root, a, vec![apple_picture("x", "C")]);
+        choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+        let handle = lease_wanted(root, b, 1, None).unwrap().wanted[0]
+            .asset_id
+            .clone();
+        let raw = accepted_apple(root, b, &handle, Some("C"));
+        let wire = SeqWire::new(vec![Ok(GenerateResponse::Refused(RefusedResponse {
+            id: None,
+            reason: RefusalReason::AttestationStale,
+            reason_code: None,
+            retryable: true,
+            blocking: false,
+            reset_at_ms: None,
+            provider: None,
+            detail: "incomplete-json: unexpected eof".into(),
+        }))]);
+        assert!(process_raw_photo_with(root, &raw, &wire, &detector, &|| false).unwrap());
+        let path = raw.parent().unwrap().join(LIBRARY_PHOTO_RESULT);
+        let proof =
+            || serde_json::from_slice::<serde_json::Value>(&fs::read(&path).unwrap()).unwrap();
+        let mut retry = proof();
+        assert_eq!(retry["cloud_peer_supply"], true);
+        retry["retry_after"] = json!(1);
+        fs::write(&path, serde_json::to_vec(&retry).unwrap()).unwrap();
+        let ready = generated(
+            r#"{"description":"blue hills","visible_text":null,"belonging_class":"lived_moment"}"#,
+        );
+        assert!(
+            process_raw_photo_with(
+                root,
+                &raw,
+                &SeqWire::new(vec![Ok(ready)]),
+                &detector,
+                &|| false
+            )
+            .unwrap()
+        );
+        assert_eq!(proof()["cloud_peer_supply"], true);
+        if scenario == "old retry" {
+            // Older retries retained the sender but lost the peer marker.
+            let mut prior = proof();
+            prior.as_object_mut().unwrap().remove("cloud_peer_supply");
+            fs::write(&path, serde_json::to_vec(&prior).unwrap()).unwrap();
+        } else {
+            fs::remove_file(&path).unwrap();
+        }
+        let repair = || {
+            process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false)
+                .unwrap();
+            assert_eq!(proof()["cloud_peer_supply"], true);
+        };
+        if scenario == "repair first" {
+            repair();
+        }
+        write_authorized_clients(root, &[b]);
+        remove_unpaired_holding_device(root, a).unwrap();
+        scan_phone(root, b, vec![apple_picture("x", "D")]);
+        assert!(
+            crate::received::lookup_cloud_only(root, "D")
+                .unwrap()
+                .is_none(),
+            "crossed alias, {scenario}"
+        );
+        if scenario == "scan first" {
+            repair();
+        }
+        assert!(
+            crate::received::lookup_cloud_only(root, "D")
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            lease_wanted(root, b, 1, None).unwrap().wanted[0]
+                .cloud_id
+                .as_deref(),
+            Some("D")
+        );
+    }
+}
+
+#[test]
+fn apple_recovery_favorite_after_canonical_change() {
+    for (delta, cut) in [(false, false), (true, false), (true, true)] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let cid = "sha256:phone";
+        let peer = "sha256:peer";
+        write_authorized_clients(root, &[cid, peer]);
+        let detector = empty_detector(root);
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(root.join("config/journal.json"),r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#).unwrap();
+        let own = apple_picture("owner", "C");
+        let mut other = make_row("saved", "2026-12-05T12:20:00Z", &[SMART_RECENTLY_SAVED]);
+        other.cloud_id = Some("cloud-saved".into());
+        scan_phone(root, cid, vec![own.clone(), other.clone()]);
+        choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+        let raw = accepted_apple(root, cid, "saved", Some("cloud-saved"));
+        crate::raw::STOP_AFTER_RESULT.set(cut);
+        let finish =
+            || process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false);
+        if cut {
+            assert!(finish().is_err());
+        } else {
+            assert!(finish().unwrap());
+        }
+        other.id = "favorite".into();
+        scan_phone(root, peer, vec![own.clone(), other.clone()]);
+        write_authorized_clients(root, &[peer]);
+        remove_unpaired_holding_device(root, cid).unwrap();
+        let wanted = || {
+            lease_wanted(root, peer, 10, None)
+                .unwrap()
+                .wanted
+                .iter()
+                .any(|w| w.asset_id == "favorite")
+        };
+        assert!(!wanted());
+        other.favorite = true;
+        if delta {
+            scan_changes(
+                root,
+                peer,
+                vec![other],
+                vec![],
+                None,
+                Some("authorized"),
+                Some(0),
+            )
+            .unwrap();
+        } else {
+            scan_phone(root, peer, vec![own, other]);
+        }
+        assert!(
+            load_decisions(root)
+                .unwrap()
+                .iter()
+                .any(|d| d.id == "favorite" && d.decision == DecisionKind::Keep)
+        );
+        if cut {
+            assert!(finish().unwrap());
+        }
+        assert!(wanted(), "delta {delta} cut {cut}");
+        assert!(accepted_apple(root, peer, "favorite", Some("cloud-saved")).is_file());
+    }
 }

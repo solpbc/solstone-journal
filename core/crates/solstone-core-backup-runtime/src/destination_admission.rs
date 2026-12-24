@@ -6,19 +6,54 @@ use std::path::Path;
 #[cfg(all(unix, not(target_os = "ios")))]
 use std::path::PathBuf;
 
+#[cfg(not(target_os = "ios"))]
+use solstone_core_backup::FilesUntold;
 use solstone_core_journal_io::JournalRoot;
+#[cfg(not(target_os = "ios"))]
+use solstone_core_journal_io::activity::ActivityLease;
 use std::sync::Arc;
 #[cfg(any(target_os = "linux", target_os = "android"))]
-use {
-    solstone_core_journal_io::{
-        activity::ActivityLease, activity_obligations::observe_obligations,
-    },
-    std::os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+use std::{
+    os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 #[derive(Debug)]
 pub enum DestinationAdmissionError {
     Failed,
+}
+
+/// How many files that aren't here it couldn't tell about, and for each day why.
+#[cfg(not(target_os = "ios"))]
+fn files_untold(
+    listed: Result<solstone_core_retention::brought_back::ListedAgain, String>,
+) -> Option<FilesUntold> {
+    let untold = match listed {
+        Ok(found) => found.untold,
+        Err(error) => {
+            log::warn!("restore: files brought back and not here weren't looked at: {error}");
+            return Some(FilesUntold {
+                files: 0,
+                why: error,
+            });
+        }
+    };
+    let why: Vec<_> = untold
+        .iter()
+        .map(|untold| match untold.files {
+            Some(files) => format!("{}: {files} ({})", untold.day, untold.why),
+            None => format!("{}: {}", untold.day, untold.why),
+        })
+        .collect();
+    (!untold.is_empty()).then(|| FilesUntold {
+        // A sum without one of them would say too few, so then it's unknown.
+        files: untold
+            .iter()
+            .map(|untold| untold.files.map(|files| files as u64))
+            .sum::<Option<u64>>()
+            .unwrap_or(0),
+        why: why.join("\n"),
+    })
 }
 
 impl fmt::Display for DestinationAdmissionError {
@@ -63,6 +98,11 @@ pub struct AdmittedDestination {
     child_lock: OwnedFd,
     #[cfg(any(target_os = "linux", target_os = "android"))]
     callback_path: PathBuf,
+    /// The copy can bring a stopped job's leftovers with it, and until
+    /// [`Self::settle_leftovers`] they don't end the restore. Never set on
+    /// storage where nothing would settle them.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    leftovers_expected: AtomicBool,
     #[cfg(all(
         unix,
         not(any(target_os = "linux", target_os = "android", target_os = "ios"))
@@ -104,11 +144,16 @@ impl AdmittedDestination {
                 "/proc/self/fd/{}/.",
                 root.as_ref().as_fd().as_raw_fd()
             ));
+            let leftovers_expected = AtomicBool::new(
+                solstone_core_journal_io::media::exclusive_local_activity(&activity)
+                    .unwrap_or(false),
+            );
             let admitted = Self {
                 root,
                 activity,
                 child_lock,
                 callback_path,
+                leftovers_expected,
             };
             admitted.revalidate_for_target()?;
             Ok(admitted)
@@ -157,10 +202,8 @@ impl AdmittedDestination {
             self.activity
                 .revalidate()
                 .map_err(|_| DestinationAdmissionError::Failed)?;
-            let observations =
-                observe_obligations(&self.root).map_err(|_| DestinationAdmissionError::Failed)?;
-            if !observations.entries().is_empty() {
-                return Err(DestinationAdmissionError::Failed);
+            if !self.leftovers_expected.load(Ordering::Relaxed) {
+                self.refuse_leftovers()?;
             }
             self.activity
                 .revalidate()
@@ -188,6 +231,66 @@ impl AdmittedDestination {
         {
             Err(DestinationAdmissionError::Failed)
         }
+    }
+
+    /// Refuse a journal with a stopped job's leftovers in it. A first restore
+    /// asks before it copies anything: they are this journal's own.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    pub(crate) fn refuse_leftovers(&self) -> Result<(), DestinationAdmissionError> {
+        no_leftovers(&self.root)?
+            .then_some(())
+            .ok_or(DestinationAdmissionError::Failed)
+    }
+
+    /// Settle what the copy brought along, once, and refuse any from then on. Say
+    /// which files that aren't here it couldn't tell about.
+    #[cfg(not(target_os = "ios"))]
+    pub(crate) fn settle_leftovers(
+        &self,
+        repository: &dyn Fn() -> Option<String>,
+        backup: &solstone_core_retention::brought_back::CopiedBackup,
+    ) -> Result<Option<FilesUntold>, DestinationAdmissionError> {
+        use solstone_core_retention::{brought_back, restore_intent};
+        #[cfg(any(target_os = "linux", target_os = "android", windows))]
+        let root = &self.root;
+        #[cfg(not(any(target_os = "linux", target_os = "android", windows)))]
+        let root = &self.retained_root;
+        // Asked before the lock, which a restore holds only on some systems and
+        // storage. Most backups carry nothing.
+        let mut untold = None;
+        let leftovers = !no_leftovers(root)?;
+        if leftovers || brought_back::some_may_be_missing(root) {
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            let activity = Ok::<_, std::io::Error>(Arc::clone(&self.activity));
+            #[cfg(not(any(target_os = "linux", target_os = "android")))]
+            let activity = ActivityLease::try_acquire(Arc::clone(root));
+            if leftovers {
+                let activity = activity.as_ref().map_err(|error| {
+                    log::warn!("restore: the backup's leftovers can't be settled: {error}");
+                    DestinationAdmissionError::Failed
+                })?;
+                restore_intent::settle_carried_leftovers(activity, repository).map_err(
+                    |error| {
+                        log::warn!("restore: the backup's leftovers weren't settled: {error}");
+                        DestinationAdmissionError::Failed
+                    },
+                )?;
+                if !no_leftovers(root)? {
+                    return Err(DestinationAdmissionError::Failed);
+                }
+            }
+            // An original just put back is here again. Nothing about these stops
+            // a restore: the uploaded copies stay where they are either way.
+            let listed = activity
+                .map_err(|error| error.to_string())
+                .and_then(|activity| {
+                    brought_back::list_again(&activity, backup).map_err(|error| error.to_string())
+                });
+            untold = files_untold(listed);
+        }
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        self.leftovers_expected.store(false, Ordering::Relaxed);
+        Ok(untold)
     }
 
     pub(crate) fn callback_target(&self) -> &Path {
@@ -224,5 +327,36 @@ impl AdmittedDestination {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     pub(crate) fn child_lock(&self) -> BorrowedFd<'_> {
         self.child_lock.as_fd()
+    }
+}
+
+#[cfg(not(target_os = "ios"))]
+fn no_leftovers(root: &Arc<JournalRoot>) -> Result<bool, DestinationAdmissionError> {
+    solstone_core_retention::restore_intent::leftovers_here(root)
+        .map(|found| found.is_empty())
+        .map_err(|_| DestinationAdmissionError::Failed)
+}
+
+#[cfg(all(test, not(target_os = "ios")))]
+mod tests {
+    use super::*;
+    use solstone_core_retention::brought_back::{ListedAgain, Untold};
+
+    #[test]
+    fn files_nobody_could_count_are_never_said_to_be_a_number() {
+        let day = |files| Untold {
+            day: "20260101".into(),
+            files,
+            why: "no record says",
+        };
+        let said = |untold| files_untold(Ok(ListedAgain { listed: 1, untold }));
+        assert_eq!(said(vec![]), None);
+        let counted = said(vec![day(Some(2)), day(Some(3))]).unwrap();
+        assert_eq!(counted.files, 5);
+        assert_eq!(counted.why.lines().count(), 2);
+        assert_eq!(said(vec![day(Some(2)), day(None)]).unwrap().files, 0);
+        // It couldn't look at all.
+        let never = files_untold(Err("no list".into())).unwrap();
+        assert_eq!((never.files, &*never.why), (0, "no list"));
     }
 }

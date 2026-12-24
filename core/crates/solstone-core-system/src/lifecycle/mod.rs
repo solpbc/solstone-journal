@@ -111,16 +111,14 @@ pub use parent_loss_outstanding::{
     AuthorityObservation, ClosingAuthority, ClosureSummary, HeartbeatRetirement,
     PARENT_LOSS_CLOSURE_SCHEMA_V1, SystemAdmissionRetirer, parent_loss_census_is_lost,
 };
-#[cfg(any(target_os = "android", target_os = "ios"))]
+#[cfg(any(target_os = "android", target_os = "ios", windows))]
 pub use readiness::wait_ready;
 pub use readiness::{
-    ReadinessMarker, RecordedResident, START_TIME_TOLERANCE_SECONDS, recorded_live_resident,
-    recorded_supervisor_verdict,
+    ReadinessMarker, RecordedResident, START_TIME_TOLERANCE_SECONDS, readiness_is_valid,
+    recorded_live_resident, recorded_supervisor_verdict,
 };
-#[cfg(windows)]
-pub use readiness::{readiness_is_valid, wait_ready};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use readiness::{readiness_is_valid, wait_ready, wait_ready_with};
+pub use readiness::{wait_ready, wait_ready_with};
 pub use shutdown::{
     ArtifactClearOutcome, STANDARD_RETIREMENT_ACK_TIMEOUT, STANDARD_SHUTDOWN_BUDGET,
     ShutdownDisposition, ShutdownDriver, ShutdownOutcome, ShutdownPhase, ShutdownRegime,

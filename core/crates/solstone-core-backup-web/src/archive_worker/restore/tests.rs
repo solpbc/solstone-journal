@@ -4,7 +4,12 @@
 use super::*;
 #[cfg(not(windows))]
 use std::thread;
-use std::{cell::RefCell, fs, path::PathBuf, time::Instant};
+use std::{
+    cell::{Cell, RefCell},
+    fs,
+    path::PathBuf,
+    time::Instant,
+};
 
 use serde::Deserialize;
 use solstone_core_backup::archive_admission::Clock;
@@ -12,9 +17,10 @@ use solstone_core_journal_io::activity::ActivityLease;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use solstone_core_journal_io::activity::{ActivityAdmissionError, TeardownLease};
 use solstone_core_journal_io::journal_root::JournalRoot;
-use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use solstone_core_journal_io::media::{MediaPrimitive, run_with_nth_media_hook};
 use solstone_core_journal_io::paths::SegmentLayout;
-use solstone_core_retention::archive_catalog::{RestoreDisposition, codec, read_complete_catalog};
+use solstone_core_retention::archive_catalog::{codec, read_complete_catalog};
 use solstone_core_retention::archive_proof::{
     AcceptedProcessingObservation, ArchiveFileProof, OffloadProof,
 };
@@ -33,7 +39,7 @@ pub(super) struct DispatchControl {
 }
 thread_local! {
     static DISPATCH: RefCell<DispatchControl> = RefCell::new(DispatchControl::default());
-    static RESPONSE_PANIC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static RESPONSE_PANIC: Cell<bool> = const { Cell::new(false) };
 }
 pub(super) fn take_dispatch() -> DispatchControl {
     DISPATCH.with(|control| std::mem::take(&mut *control.borrow_mut()))
@@ -84,42 +90,7 @@ enum Cut {
 }
 
 thread_local! {
-    static CONTROL: RefCell<Option<(Cut, PathBuf)>> = const { RefCell::new(None) };
-}
-
-fn control() -> Option<(Cut, PathBuf)> {
-    CONTROL.with(|control| control.borrow().clone())
-}
-
-pub(super) fn after_actor(native: &OwnedRestoreRunOutcome) {
-    if matches!(control(), Some((Cut::ActorPanic, _))) {
-        assert_eq!(native.report().files_restored, 1);
-        let file = native.files().next().unwrap();
-        assert_eq!(file.disposition, RestoreDisposition::Published);
-        let owned::FileEvidence::Transaction(facts) = file.evidence else {
-            panic!("actual native resources required at unwind cut");
-        };
-        assert!(facts.retained_media);
-        assert!(facts.retirement.as_ref().unwrap().retired);
-        assert!(facts.settlement_cleanup.is_none());
-        panic!("actor unwind while native resources remain owned");
-    }
-}
-
-pub(super) fn settle(
-    native: OwnedRestoreRunOutcome,
-) -> Result<(OwnedSettledDirectRead, SettledRestoreReport), Box<OwnedRestoreFinishHold>> {
-    if let Some((Cut::LateDestination, segment)) = control() {
-        let (settled, fired) = run_with_media_hook(
-            MediaPrimitive::ParentSync,
-            move || fs::write(segment.join("tombstone.json"), b"{}"),
-            || native.settle_direct(),
-        );
-        assert!(fired);
-        settled
-    } else {
-        native.settle_direct()
-    }
+    static CONTROL: Cell<Option<Cut>> = const { Cell::new(None) };
 }
 
 fn cancel(slot: &SharedOperationSlot) {
@@ -135,13 +106,13 @@ fn cancel(slot: &SharedOperationSlot) {
 }
 
 pub(super) fn before_finish(slot: &SharedOperationSlot) {
-    if matches!(control(), Some((Cut::CancelBeforeFinish, _))) {
+    if CONTROL.get() == Some(Cut::CancelBeforeFinish) {
         cancel(slot);
     }
 }
 
 pub(super) fn before_handoff(slot: &SharedOperationSlot) {
-    if matches!(control(), Some((Cut::Stale, _))) {
+    if CONTROL.get() == Some(Cut::Stale) {
         let mut state = slot.lock().unwrap();
         let current = state.current.as_mut().unwrap();
         current.generation += 1;
@@ -280,12 +251,29 @@ fn packaged_owned_restore_worker() {
             .unwrap_or_else(|| panic!("actual original worker entrance"));
         let carrier = Arc::downgrade(worker.outside.carrier());
         let lease = Arc::downgrade(worker.outside.carrier().activity());
-        CONTROL.with(|control| *control.borrow_mut() = Some((mode, worker_segment)));
+        CONTROL.set(Some(mode));
         if mode == Cut::CancelBeforeActor {
             cancel(&worker_slot);
         }
-        day(&worker_slot, worker, "20261009", 2);
-        CONTROL.with(|control| *control.borrow_mut() = None);
+        // While the recording is still open: its folder is synced once with the
+        // file in place, and once to settle.
+        let run = || day(&worker_slot, worker, "20261009", 2);
+        let fired = match mode {
+            Cut::LateDestination => {
+                let deleted = move || fs::write(worker_segment.join("tombstone.json"), b"{}");
+                run_with_nth_media_hook(MediaPrimitive::ParentSync, 2, deleted, run).1
+            }
+            Cut::ActorPanic => {
+                let unwound = || panic!("the run unwinds with a recording open");
+                run_with_nth_media_hook(MediaPrimitive::ParentSync, 2, unwound, run).1
+            }
+            _ => {
+                run();
+                true
+            }
+        };
+        assert!(fired);
+        CONTROL.set(None);
         (carrier, lease)
     });
     let (carrier, lease) = worker.join().unwrap();
@@ -329,6 +317,14 @@ fn packaged_owned_restore_worker() {
             Terminal::error("cancelled"),
         );
         result["next_installed_admission"] = json!(true);
+    } else if mode == Cut::CancelBeforeActor {
+        // Nothing was read yet, so it ended and let go.
+        assert!(guard.archive.retained.is_empty());
+        assert_eq!(current.view.reason_code.as_deref(), Some("cancelled"));
+        assert!(!segment.join("audio.flac").exists());
+        drop(guard);
+        assert!(!operation::is_busy(&slot));
+        assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_ok());
     } else {
         assert_eq!(guard.archive.retained.len(), 1);
         let retained = &guard.archive.retained[0];
@@ -343,23 +339,11 @@ fn packaged_owned_restore_worker() {
             assert!(retained.reason().is_none());
         }
         let report = retained.terminal().report.as_ref();
-        if mode != Cut::CancelBeforeActor {
+        if mode != Cut::ActorPanic {
             assert_eq!(report.unwrap()["bytes_restored"], input.bytes);
             assert_eq!(report.unwrap()["files"][0]["disposition"], "published");
         }
         match retained.payload() {
-            ArchivePayload::ReadHeld { read, outside } => {
-                assert_eq!(mode, Cut::CancelBeforeActor);
-                assert!(Arc::ptr_eq(read.carrier(), outside.carrier()));
-                assert!(Arc::ptr_eq(outside.journal_root(), &root));
-                assert!(Arc::ptr_eq(outside.owned_clock(), &clock));
-                assert_eq!(
-                    retained.terminal().reason_code.as_deref(),
-                    Some("cancelled")
-                );
-                assert!(!segment.join("audio.flac").exists());
-                assert!(report.is_none());
-            }
             ArchivePayload::NativeHeld { native, outside } => {
                 assert_eq!(mode, Cut::LateDestination);
                 assert!(matches!(
@@ -415,8 +399,8 @@ fn packaged_owned_restore_worker() {
                 assert!(runtime.retirement().is_none() && native.is_none());
                 assert!(Arc::ptr_eq(runtime.journal_root(), &root));
                 assert!(Arc::ptr_eq(runtime.owned_clock(), &clock));
-                assert_eq!(report.unwrap()["settlement"]["state"], "unknown");
-                assert!(report.unwrap()["files"][0]["evidence"]["settlement_cleanup"].is_null());
+                // It never came back, so it reports nothing.
+                assert!(report.is_none());
             }
             _ => panic!("actual whole worker payload required"),
         }
@@ -537,6 +521,87 @@ fn stopped_lifetime_releases_actual_unused_restore_without_status_response() {
         fs::read(journal.path().join("config/journal.json")).unwrap(),
         before
     );
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_backup_that_cannot_be_opened_says_why_and_what_the_tool_said() {
+    use solstone_core_backup::archive_readback::scripted::ScriptedRestic;
+    for (code, reason) in [(1, "destination_admission_failed"), (12, "auth_failed")] {
+        let (_journal, deps, clock, _) = local_restore();
+        let folder = tempfile::tempdir().unwrap();
+        let restic = ScriptedRestic::place(folder.path()).unwrap();
+        let shell = format!("echo 'Fatal: no answer' >&2; exit {code}");
+        restic.during("cat", 1, &shell).unwrap();
+        let root = deps.retained_root().unwrap();
+        let begin =
+            crate::archive_worker::begin_owned(&deps.operations, "offload_restore", root, clock)
+                .unwrap();
+        let ready = prepare_read_in(
+            &deps.operations,
+            begin,
+            None,
+            restic.program(),
+            why_unopened,
+        );
+        assert!(ready.is_none());
+        let state = deps.operations.lock().unwrap();
+        let view = &state.current.as_ref().unwrap().view;
+        assert_eq!(view.phase, "error");
+        assert_eq!(view.reason_code.as_deref(), Some(reason));
+        assert_eq!(view.error_text.as_deref(), Some("Fatal: no answer"));
+    }
+}
+
+#[test]
+fn a_journal_another_job_has_is_busy_and_nothing_to_restart_for() {
+    let (_journal, deps, clock, _) = local_restore();
+    let root = deps.retained_root().unwrap();
+    let begin = crate::archive_worker::begin_owned(
+        &deps.operations,
+        "offload_restore",
+        Arc::clone(&root),
+        clock,
+    )
+    .unwrap();
+    let _job = solstone_core_journal_io::activity::ActivityLease::try_acquire(root).unwrap();
+    let program = std::path::Path::new("/nonexistent/restic");
+    let ready = prepare_read_in(&deps.operations, begin, None, program, why_unopened);
+    assert!(ready.is_none());
+    let state = deps.operations.lock().unwrap();
+    let view = &state.current.as_ref().unwrap().view;
+    assert_eq!(view.reason_code.as_deref(), Some("locked"));
+    assert!(view.error_text.is_some());
+}
+
+#[test]
+fn what_the_tool_said_reaches_the_page_and_the_last_restore() {
+    let said = Some("audio.flac: no answer".to_owned());
+    let result = RestoreResult {
+        status: "degraded".into(),
+        reason: Some("file_unreadable".into()),
+        scope: "all".into(),
+        day: None,
+        segments_selected: 2,
+        segments_restored: 1,
+        files_expected: 2,
+        files_restored: 1,
+        bytes_expected: 2,
+        bytes_restored: 1,
+        reason_detail: None,
+        files_unreadable: 1,
+        error_text: said.clone(),
+        details: Vec::new(),
+    };
+    let (mut terminal, mut ended) = (Terminal::phase("error", None), None);
+    let report = crate::restore_report::summary(&result);
+    project(&mut terminal, &mut ended, &result, report);
+    assert_eq!(
+        (terminal.phase.as_str(), &terminal.error_text),
+        ("degraded", &said)
+    );
+    assert_eq!(terminal.report.unwrap()["files_unreadable"], 1);
+    assert_eq!(ended.unwrap(), result);
 }
 
 #[test]

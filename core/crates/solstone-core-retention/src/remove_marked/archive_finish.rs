@@ -129,6 +129,14 @@ impl OwnedReviewedArchiveRemoval {
         }
     }
 
+    /// Every child its read launched was reaped, whatever became of the files.
+    pub fn quiescent(&self) -> bool {
+        match &self.approval {
+            ClosedReview::Pending(read) => read.quiescent(),
+            ClosedReview::Approval(approval) => approval.quiescent(),
+        }
+    }
+
     /// End a refused removal that changed nothing: no file, mark or stage of
     /// its own remains and every child its read launched was reaped. Only the
     /// empty carrier is left, for the outside finish owner to retire.
@@ -140,11 +148,8 @@ impl OwnedReviewedArchiveRemoval {
         #[cfg(any(unix, windows))]
         {
             let execution = &self.execution;
-            if !execution.attempts.is_empty()
-                || !execution.stage_failures.is_empty()
+            if !untouched(execution)
                 || execution.carrier.is_some()
-                || execution.carrier_failure.is_some()
-                || execution.mutation.is_some()
                 || execution.outcome.removed_paths().next().is_some()
             {
                 return Err(Box::new(self));
@@ -274,6 +279,8 @@ impl ReviewedRemovalFileReport {
 #[must_use]
 pub struct ReviewedArchiveReport {
     outcome: Outcome,
+    already_gone: Vec<String>,
+    refusal: Option<ReviewedRemovalRefusal>,
     selected: Vec<Mark>,
     attempts: Vec<ReviewedRemovalFileReport>,
     mutation: Option<
@@ -287,6 +294,14 @@ pub struct ReviewedArchiveReport {
 impl ReviewedArchiveReport {
     pub fn outcome(&self) -> &Outcome {
         &self.outcome
+    }
+    /// The selected originals that were gone before the run reached them.
+    pub fn already_gone(&self) -> &[String] {
+        &self.already_gone
+    }
+    /// Why the run stopped short, when every unremoved file is still known.
+    pub fn refusal(&self) -> Option<&ReviewedRemovalRefusal> {
+        self.refusal.as_ref()
     }
     pub fn selected_marks(&self) -> &[Mark] {
         &self.selected
@@ -309,85 +324,30 @@ impl ReviewedArchiveReport {
     }
 }
 
+/// The run staged, removed and wrote nothing.
 #[cfg(any(unix, windows))]
-fn complete_selection(
-    checked: &crate::review_context::CheckedReviewContext,
-    execution: &ReviewedExecution,
-) -> bool {
-    execution.carrier.is_none() && complete_selected_files(checked, execution)
+fn untouched(execution: &ReviewedExecution) -> bool {
+    use crate::mark_mutation::BoundMutationOutcome;
+    execution.attempts.is_empty()
+        && execution.stage_failures.is_empty()
+        && execution.carrier_failure.is_none()
+        && matches!(
+            execution.mutation,
+            None | Some(Ok(BoundMutationOutcome::Unchanged(_)))
+        )
 }
 
+/// Whether the run may settle: every outcome is known, and it isn't a refusal
+/// that touched nothing, which ends as refused.
 #[cfg(any(unix, windows))]
-pub(super) fn complete_selected_files(
-    checked: &crate::review_context::CheckedReviewContext,
-    execution: &ReviewedExecution,
-) -> bool {
-    use crate::mark_mutation::{BoundMutationOutcome, MutationStatus};
-    use solstone_core_journal_io::media::{Confirmation, OriginalName, RemovalEffect};
-    use std::collections::BTreeSet;
-    if checked.marks().is_empty()
-        || execution.refusal.is_some()
-        || !execution.stage_failures.is_empty()
-        || execution.carrier_failure.is_some()
-        || execution.outcome.halted.is_some()
-        || execution.outcome.targets.len() != checked.marks().len()
-        || execution
-            .outcome
-            .targets
-            .iter()
-            .any(|row| !row.not_removed.is_empty() || row.post_commit_failure.is_some())
-    {
-        return false;
-    }
-    let result = match &execution.mutation {
-        Some(Ok(
-            BoundMutationOutcome::Published(result) | BoundMutationOutcome::Unchanged(result),
-        )) => result,
-        _ => return false,
-    };
-    if !matches!(
-        result.status,
-        MutationStatus::Applied | MutationStatus::AlreadyApplied
-    ) || checked
-        .marks()
-        .iter()
-        .any(|mark| result.register.marks.contains_key(&mark.id))
-    {
-        return false;
-    }
-    let expected = checked
-        .marks()
-        .iter()
-        .flat_map(|mark| {
-            mark.proposal
-                .names
-                .iter()
-                .map(move |name| reviewed_relative(mark, name))
-        })
-        .collect::<BTreeSet<_>>();
-    let actual = execution
-        .attempts
-        .iter()
-        .map(|attempt| attempt.relative.clone())
-        .collect::<BTreeSet<_>>();
-    !expected.is_empty()
-        && actual.len() == execution.attempts.len()
-        && actual == expected
-        && execution.attempts.iter().all(|attempt| {
-            let receipt = attempt.native.receipt();
-            attempt.settled
-                && receipt.effect == RemovalEffect::Deleted
-                && receipt.original_name == OriginalName::Absent
-                && receipt.claim_confirmation == Confirmation::Confirmed
-                && receipt.cleanup == Cleanup::Complete
-        })
+fn settles(execution: &ReviewedExecution) -> bool {
+    execution.carrier.is_none()
+        && !(execution.refusal.is_some() && untouched(execution))
+        && ordinary_finish::known_selected_files(execution)
 }
 
 #[cfg(not(any(unix, windows)))]
-fn complete_selection(
-    _: &crate::review_context::CheckedReviewContext,
-    _: &ReviewedExecution,
-) -> bool {
+fn settles(_: &ReviewedExecution) -> bool {
     false
 }
 
@@ -480,6 +440,8 @@ fn release_report(
         .collect();
     ReviewedArchiveReport {
         outcome: execution.outcome,
+        already_gone: execution.already_gone,
+        refusal: execution.refusal,
         selected,
         attempts,
         mutation: execution.mutation,
@@ -690,7 +652,7 @@ impl OwnedReviewedArchiveRun {
         let OwnedArchiveReviewOwner::Approval(Ok(batch)) = &self.approval else {
             return self.hold(ReviewedArchiveFinishRefusal::IncompleteSelection);
         };
-        if !complete_selection(&self.checked, &self.execution) {
+        if !settles(&self.execution) {
             return self.hold(ReviewedArchiveFinishRefusal::IncompleteSelection);
         }
         if !batch.ready_for_finish() {

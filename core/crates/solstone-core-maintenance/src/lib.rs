@@ -1384,7 +1384,8 @@ mod resolution_tests {
             None,
         )
         .unwrap();
-        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52")).unwrap();
+        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52"), None)
+            .unwrap();
         set_offload(
             journal,
             json!({"enabled": true, "budget_bytes": 1, "floor_bytes": 1})
@@ -2171,7 +2172,7 @@ mod resolution_tests {
             &temp_exe,
         );
 
-        assert_eq!(output.stdout, "backup: error reason=broker_error\n");
+        assert_eq!(output.stdout, "backup: error reason=failed\n");
         assert_eq!(output.stderr, "");
         assert_eq!(output.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
@@ -2229,7 +2230,7 @@ mod resolution_tests {
             &UnusedHttp,
             &temp_exe,
         );
-        assert_eq!(config_error.stdout, "backup: error reason=broker_error\n");
+        assert_eq!(config_error.stdout, "backup: error reason=failed\n");
         assert_eq!(config_error.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
     }
@@ -2496,7 +2497,7 @@ mod resolution_tests {
                 "unresolved",
                 "backup: error reason=journal_path_unresolved\n",
             ),
-            ("config-error", "backup: error reason=broker_error\n"),
+            ("config-error", "backup: error reason=failed\n"),
         ] {
             for entry_point in ["backup", "services"] {
                 let journal = tempfile::tempdir().expect("terminal journal creates");

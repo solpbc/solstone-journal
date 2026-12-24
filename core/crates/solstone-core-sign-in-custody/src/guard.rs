@@ -80,6 +80,11 @@ pub trait KeyGuard: Send + Sync {
     fn wrap(&self, label: &str, key: &[u8; 32]) -> Result<Vec<u8>, GuardError>;
     /// Open a blob made by [`KeyGuard::wrap`] with the same `label`.
     fn unwrap(&self, label: &str, blob: &[u8]) -> Result<[u8; 32], GuardError>;
+    /// The tier a blob that has opened here was sealed at. A mechanism with
+    /// more than one tier reads it from the blob.
+    fn sealed_tier(&self, _blob: &[u8]) -> Tier {
+        self.tier()
+    }
     /// Remove any host-side state for `label` (a TPM key, a keyring item).
     fn forget(&self, _label: &str) {}
     /// Whether the probe keeps one fixed key on the host and reuses it

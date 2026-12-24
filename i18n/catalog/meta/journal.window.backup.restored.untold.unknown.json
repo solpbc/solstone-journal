@@ -1,0 +1,16 @@
+{
+  "description": "The journal could not look for files missing after a restore.",
+  "context": "Journal window, backup view, and the journal command line. After a whole journal was restored from a backup, for as long as it is true.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "76738b845de296c5bb4bbb68ad3c11c6578e6bdfa04ccd315915cd0fa4ecb869",
+  "max_length": 284,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -854,70 +854,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] backup attempt failed { $count } weeks ago
     }
 
-journal.window.backup.age.check.failed.clock = spot-check failed · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-        [one] spot-check failed { $count } day ago
-       *[other] spot-check failed { $count } days ago
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-        [one] spot-check failed { $count } hour ago
-       *[other] spot-check failed { $count } hours ago
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-        [one] spot-check failed { $count } minute ago
-       *[other] spot-check failed { $count } minutes ago
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-        [one] spot-check failed { $count } month ago
-       *[other] spot-check failed { $count } months ago
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-        [one] spot-check failed { $count } second ago
-       *[other] spot-check failed { $count } seconds ago
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-        [one] spot-check failed { $count } week ago
-       *[other] spot-check failed { $count } weeks ago
-    }
-
-journal.window.backup.age.check.skipped.clock = spot-check couldn't run · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-        [one] spot-check couldn't run { $count } day ago
-       *[other] spot-check couldn't run { $count } days ago
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-        [one] spot-check couldn't run { $count } hour ago
-       *[other] spot-check couldn't run { $count } hours ago
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-        [one] spot-check couldn't run { $count } minute ago
-       *[other] spot-check couldn't run { $count } minutes ago
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-        [one] spot-check couldn't run { $count } month ago
-       *[other] spot-check couldn't run { $count } months ago
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-        [one] spot-check couldn't run { $count } second ago
-       *[other] spot-check couldn't run { $count } seconds ago
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-        [one] spot-check couldn't run { $count } week ago
-       *[other] spot-check couldn't run { $count } weeks ago
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -1042,6 +978,27 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
         [one] files restored: { $files } · added to this computer: { $size }
        *[other] files restored: { $files } · added to this computer: { $size }
     }
+
+journal.window.backup.offload.restore.step.again = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+journal.window.backup.offload.restore.step.conflict = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
+
+journal.window.backup.offload.restore.step.keep = get help with this one. until then, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
+journal.window.backup.offload.restore.step.online = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
+
+journal.window.backup.offload.restore.step.portal = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.offload.restore.unreadable.file = couldn't be read from your backup
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+        [one] { $files } file couldn't be read from your backup.
+       *[other] { $files } files couldn't be read from your backup.
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = couldn't restore everything
+
+journal.window.backup.offload.restore.unreadable.step = choose "restore this day" to try again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = your backup destination has changed since you were asked, so nothing was turned on or saved.
 
@@ -1231,6 +1188,14 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
         [never-recorded] no completed attempt recorded, date isn't known.
        *[could-not-run] couldn't run, date isn't known.
     }
+
+journal.window.backup.status.check.unfinished.date.known = couldn't finish, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = couldn't finish, date isn't known
+
+journal.window.backup.status.check.unfinished.weekly.date.known = couldn't finish, { $recorded_at }. your journal checks again every week.
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = couldn't finish, date isn't known. your journal checks again every week.
 
 journal.window.backup.status.last.attempt.completed.date = your last backup finished { $completed_at }.
 
@@ -6499,7 +6464,9 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] no backup can restore { $remaining } erased things, but copies of them stay in your bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = your storage said no, or said yes and kept them. if the key your journal uses can't delete files, give it that permission.
+journal.window.settings.trash.backup.storage.refused = your storage said no, or said yes and kept them. if the storage key your journal uses can't delete files, give it that permission.
+
+journal.window.settings.trash.backup.delete.refused = your storage said no. if the storage key your journal uses can't delete files, give it that permission.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
         [one] no backup can restore 1 erased thing. your journal couldn't confirm its copies are gone from your bucket.
@@ -6833,6 +6800,11 @@ journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity -
 journal.window.settings.trash.selection.count = { $quantity ->
         [one] { $selected } selected
        *[other] { $selected } selected
+    }
+
+journal.window.settings.trash.unread.count = { $quantity ->
+        [one] { $count } thing in the trash can't be read, so your journal can't recover it and won't erase it. get help with it.
+       *[other] { $count } things in the trash can't be read, so your journal can't recover them and won't erase them. get help with them.
     }
 
 journal.window.settings.visible.text.emoji = emoji
@@ -8303,6 +8275,10 @@ journal.window.backup.copy.destination.edit.partial.credentials = enter both, or
 
 journal.window.backup.copy.destination.edit.refusals.auth.failed = the destination rejected the credentials, so nothing was saved. check them and try again.
 
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
+
+journal.window.backup.copy.destination.edit.refusals.access = your storage refused access, so nothing was saved. check the bucket name, and that these credentials can read, write and delete there.
+
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = these credentials can't open a bucket by that name, so nothing was saved. check the bucket name in the repository.
 
 journal.window.backup.copy.destination.edit.refusals.destination.unchanged = that's already your destination.
@@ -8351,7 +8327,11 @@ journal.window.backup.copy.destination.object.lock.summary = bucket setup notes
 
 journal.window.backup.copy.destination.object.lock.warning = don't enable Compliance-mode Object Lock on the bucket. it conflicts with backup pruning and lock cleanup. if you need immutability, use Governance mode.
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = the destination rejected the key or credentials. check the recovery key and destination details.
+journal.window.backup.copy.destination.reason.labels.auth.failed = the destination rejected the key or credentials. check the destination details and try again.
+
+journal.window.backup.copy.destination.reason.labels.access = your storage refused access. check the bucket name, and that these credentials can read, write and delete there.
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = the destination rejected the credentials. check them and try again.
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = these credentials can't open a bucket by that name. check that the repository uses the bucket's name, not your storage key's name. if the bucket doesn't exist yet, make it with your storage provider first.
 
@@ -8369,7 +8349,7 @@ journal.window.backup.copy.destination.repository.hint = the restic repository f
 
 journal.window.backup.copy.educate.stakes = restoring takes two things: your recovery key, and either your storage details or a sign-in to the services portal. if you lose your recovery key, no one can restore your backup. not even { $slot1 }.
 
-journal.window.backup.copy.error.intro = start with the recovery key. if it still fails, check the destination details.
+journal.window.backup.copy.error.intro = that couldn't be finished. try again, and if it happens again, get help.
 
 journal.window.backup.copy.hosted.location.detail.summary = exact storage location
 
@@ -8453,6 +8433,8 @@ journal.window.backup.copy.management.status.labels.last.backup = latest backup 
 
 journal.window.backup.copy.management.status.labels.last.prune = last cleanup
 
+journal.window.backup.copy.management.status.labels.last.prune.failed = didn't finish
+
 journal.window.backup.copy.management.status.labels.last.successful.backup = last successful backup
 
 journal.window.backup.copy.management.status.labels.last.verification = last spot-check
@@ -8473,7 +8455,7 @@ journal.window.backup.copy.management.teardown.gate.zero.lead = this deletes you
 
 journal.window.backup.copy.management.teardown.restore.first.action = restore older originals first
 
-journal.window.backup.copy.offload.action.error = media offload couldn't finish. check backup setup, then try again.
+journal.window.backup.copy.offload.action.error = media offload couldn't finish that. try again, and get help if it happens again.
 
 journal.window.backup.copy.offload.actions.check.preparation = check preparation
 
@@ -8507,8 +8489,6 @@ journal.window.backup.copy.offload.labels.device.free = free space
 
 journal.window.backup.copy.offload.labels.device.total = total space
 
-journal.window.backup.copy.offload.labels.eligible = ready to leave your journal's computer
-
 journal.window.backup.copy.offload.labels.floor.gb = free-space floor
 
 journal.window.backup.copy.offload.labels.floor.short = floor
@@ -8522,10 +8502,6 @@ journal.window.backup.copy.offload.labels.last.offload = last offload
 journal.window.backup.copy.offload.labels.last.restore = last restore
 
 journal.window.backup.copy.offload.labels.last.verify = last spot-check
-
-journal.window.backup.copy.offload.labels.projected = on your journal's computer after removal
-
-journal.window.backup.copy.offload.labels.proposed = proposed to leave your journal's computer
 
 journal.window.backup.copy.offload.labels.raw.media = original media on your journal's computer
 
@@ -8559,17 +8535,19 @@ journal.window.backup.copy.offload.prepare.hint = prepare encrypted copies for r
 
 journal.window.backup.copy.offload.reason.unavailable = the reason isn't available here.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = the backup record doesn't say which backup repository these files are in.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = your journal can't tell which backup some files are in, so those weren't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = encrypted backup rejected the recovery key or credentials.
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = the key your journal uses couldn't open your backup.
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = encrypted backup is not ready to restore media.
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = your backup isn't set up, so nothing can be restored from it.
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = media restore could not finish.
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = your journal couldn't open your backup.
+
+journal.window.backup.copy.offload.restore.reason.labels.failed = media restore stopped before it finished.
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = this computer needs more free space before restoring media.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = some of the record of what's in your backup couldn't be read, so a restore can't be trusted to be complete. try again after the next backup runs.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = the backup copy of media offloaded by an earlier version of your journal couldn't be read, so it wasn't restored.
 
@@ -8577,23 +8555,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = me
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = the backup copy of media offloaded by an earlier version of your journal didn't match its record, so it wasn't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = media restore is waiting for backup maintenance to finish.
+journal.window.backup.copy.offload.restore.reason.labels.locked = your journal or your backup was busy, so media restore stopped. try again in a few minutes, and if this happens again, get help.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = media restore finished, but a file was still missing.
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = nothing to restore for that day.
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = encrypted backup could not find the repository.
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = your journal couldn't find your backup at its destination.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = a different file is already where some of this media belongs, so the file already there was kept and the backup copy wasn't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = restoring offloaded files is temporarily unavailable.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = your journal couldn't go ahead with media restore.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = some media couldn't be put back in your journal this time and nothing was put in its place, so try again later.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = that day is no longer available locally.
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = your journal couldn't match some files to one of its recordings, so those weren't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = media restore took too long. try again later.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = the recording some files belong to isn't in your journal anymore, so those weren't restored.
+
+journal.window.backup.copy.offload.restore.reason.labels.timeout = your backup took too long to answer, so media restore stopped.
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = encrypted backup isn't turned on in the services portal, so media restore stopped.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = restored media did not match the backup checksum.
 
@@ -8625,19 +8607,23 @@ journal.window.backup.copy.offload.result.labels.unknown = result unavailable
 
 journal.window.backup.copy.offload.stakes = after this, your backup holds the only copy of your older days. if you lose your recovery key, no one can recover them. not even { $slot1 }.
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = media offload could not add older media to encrypted backup.
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = media offload couldn't add older originals to your backup.
+
+journal.window.backup.offload.stopped.step.once = it won't remove an original until its copy in your backup has been checked. get help if this happens again.
+
+journal.window.backup.offload.stopped.step.daily = it won't remove an original until its copy in your backup has been checked. it tries again every day. if this stays, get help.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = encrypted backup needs a recent successful copy before media offload can run.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = encrypted backup needs to finish setup before media offload can run.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = media offload could not verify the backed-up media.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = media offload couldn't confirm what's in your backup.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = media offload could not run the verification tool.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = media offload couldn't read your backup.
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = media offload is waiting for backup maintenance to finish.
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = media offload stopped unexpectedly. try again after backup maintenance runs.
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = something unexpected stopped media offload.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = the last backup spot-check failed. media offload will wait for one that passes.
 
@@ -8667,13 +8653,15 @@ journal.window.backup.copy.operation.reason.labels.backup.only.held = your backu
 
 journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = your backup holds the only copy of some older media that can't be matched to a recording on this computer, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = that backup action couldn't be finished. check the recovery key and destination, then try again.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = that couldn't be finished. try again, and if it happens again, get help.
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = backup is paused. resume it, then try again.
 
 journal.window.backup.copy.operation.reason.labels.backup.running = a backup task is running, so nothing was turned off or deleted. wait for it to finish, then try again.
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = the backup service couldn't be reached. start it, then try again.
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = your journal can't tell from its own record what media offload moved into your backup, and it couldn't look through your backup to find out, so this try deleted nothing. try again, and if it keeps stopping, check your connection and your backup's storage.
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = your journal was restored, but your body history couldn't be rebuilt from it. the restore wasn't finalized.
 
@@ -8683,11 +8671,27 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = encrypte
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = couldn't confirm that the backup task has stopped. other backup actions are waiting.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made.
+journal.window.backup.copy.operation.reason.labels.destination.changed = your backup's settings changed while this was running, so it stopped. try again.
+
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made. get help with this one.
 
 journal.window.backup.copy.operation.reason.labels.expired = the approval took too long. try again.
 
-journal.window.backup.copy.operation.reason.labels.failed = the backup action couldn't be finished. check the recovery key and destination, then try again.
+journal.window.backup.copy.operation.reason.labels.failed = that couldn't be finished. try again, and if it happens again, get help.
+
+journal.window.backup.copy.management.rotate.failed.changing = the change to a new recovery key didn't finish. choose "view recovery key" and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+journal.window.backup.copy.management.rotate.failed.replaced = choose "view recovery key" and save the key it shows. it's the one that opens your backup now.
+
+journal.window.backup.copy.management.rotate.failed.unchanged = your recovery key wasn't replaced. keep the one you saved.
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. choose "view recovery key" and save the new key, and keep the old one too. then get help.
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = another change to your journal is still running. try again shortly.
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = turn on encrypted backup in the services portal, then try again.
 
@@ -8715,6 +8719,8 @@ journal.window.backup.copy.operation.reason.labels.network.error = the services 
 
 journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = the record of what media offload moved into your backup is missing or can't be read, so no backup changes were made. if your journal was moved or copied, bring back its health folder, then try again.
 
+journal.window.backup.copy.operation.reason.labels.portal.error = the services portal didn't give an answer your journal could use. try again shortly.
+
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = that didn't match your recovery key. re-enter the key from your saved copy.
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = no backup repository was found at that destination.
@@ -8723,17 +8729,21 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = the 
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = the approval took too long. try again.
 
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = your journal was restored, but its backup settings couldn't be confirmed. check that encrypted backup is on.
+
 journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = the backup list couldn't be read, or that backup isn't in it anymore. try again.
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = more than one backup matched, so none was restored. try again.
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = turning off and deleting your backup stopped, and this try deleted nothing. try again, and if it keeps stopping, check your connection and your backup's storage.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = turning off and deleting your backup couldn't start. no backup changes were made.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = turning off and deleting your backup couldn't start. no backup changes were made. try again, and if it still can't start, get help.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish. if it stops again, get help.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = the backup program that comes with your journal is missing, so no backup changes were made.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = the backup program that comes with your journal can't be used, so no backup changes were made. restart your journal's computer, then try again. if that doesn't help, reinstall your journal.
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = your journal can't tell how far turning off got, so some or all of your backup may be deleted. restart your journal, then open backup again. if backup is still on, try again to finish.
 
 journal.window.backup.copy.operation.reason.labels.timeout = the destination took too long to respond. try again shortly.
 
@@ -8793,7 +8803,7 @@ journal.window.backup.copy.status.last.backup.never.run = no completed backup re
 
 journal.window.backup.link.label.backup.details.in.health = backup details in health →
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = a backup can't start because your journal's background service isn't running. start it, then try again.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = a backup can't start because your journal's background service isn't running. restart your journal's computer, then try again. if this stays, get help.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = a backup couldn't be set up there. nothing was saved.
 
@@ -8865,6 +8875,8 @@ journal.window.backup.response.destination.result.message.repository.password.wa
 
 journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = the destination rejected the credentials
 
+journal.window.backup.response.destination.result.message.the.destination.refused.access = the destination refused access
+
 journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a = these credentials can't open a bucket by that name
 
 journal.window.backup.response.detail.missing.field = missing{ $slot1 }{ $name }
@@ -8913,6 +8925,30 @@ journal.window.backup.response.tool.wrong.product = what's installed here isn't 
 
 journal.window.backup.response.tool.wrong.target = your journal was built for a different kind of computer; reinstall the version for this one.
 
+journal.window.backup.restored.aside = { $files_quantity ->
+        [one] restoring your journal set aside { $files } file it couldn't match to a recording. it may be a recording you want back, or a copy of something you've erased since.
+       *[other] restoring your journal set aside { $files } files it couldn't match to a recording. they may be recordings you want back, or copies of something you've erased since.
+    }
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+        [one] get help to put it back or remove it.
+       *[other] get help to put them back or remove them.
+    }
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+        [one] your backup's storage may still hold it too.
+       *[other] your backup's storage may still hold them too.
+    }
+
+journal.window.backup.restored.hide = hide this
+
+journal.window.backup.restored.untold = { $files_quantity ->
+        [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
+       *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+    }
+
+journal.window.backup.restored.untold.unknown = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
+
 journal.window.backup.status.backup.off = backup is off.
 
 journal.window.backup.status.fact.last.check = last spot-check
@@ -8929,7 +8965,45 @@ journal.window.backup.status.fact.on = on
 
 journal.window.backup.status.fact.operation = operation
 
+journal.window.backup.status.no.message = no error message was saved with this one.
+
 journal.window.backup.status.outcome.unknown = isn't known
+
+journal.window.backup.status.step.check.cannot.finish = the check hasn't been able to finish. that doesn't mean your backup is damaged, but get help with this one.
+
+journal.window.backup.status.step.check.computer.online = check that your journal's computer is online. if it is, get help.
+
+journal.window.backup.status.step.check.not.explained = an older version of your journal didn't save why this check failed, so it doesn't say whether your backup is damaged. if the next weekly check passes, this warning goes away. if it's still here after that, get help.
+
+journal.window.backup.status.step.check.storage = if your storage or its credentials changed, choose "change destination" in backup. for anything else, get help.
+
+journal.window.backup.status.step.find.storage = check that your bucket and folder are still there. if they moved, choose "change destination" in backup. if they're gone, get help before you set up a new one.
+
+journal.window.backup.status.step.get.help = get help with this one.
+
+journal.window.backup.status.step.key.is.kept = your journal keeps this key itself. it isn't your recovery key, so there's nothing for you to check or replace. get help with this one.
+
+journal.window.backup.status.step.leave.damaged = the check found damage in the backup copy. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination. for a separate copy of what's still in your journal, export it.
+
+journal.window.backup.status.step.leave.replaced.storage = this check was of the storage you used before. some older originals may be only there, so leave it as it is and get help with this one.
+
+journal.window.backup.status.step.link.again = in backup, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+
+journal.window.backup.status.step.moved.computer = if you moved your journal to another computer, there's nothing to do here. if you want to back up from this one, or you don't know of another copy, get help before you set up backup again.
+
+journal.window.backup.status.step.reload = reload this page to try again. if this stays, get help.
+
+journal.window.backup.status.step.restart.computer = restart your journal's computer. if this stays, get help.
+
+journal.window.backup.status.step.stay.online = keep your journal online until a backup finishes. if it still runs out of time, get help.
+
+journal.window.backup.status.step.try.by.hand = choose "back up now" in backup to try again. if this happens again, get help.
+
+journal.window.backup.status.step.turn.on.in.portal = turn it on there and backup picks up again on its own. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = turn it on there, then choose "back up now" in backup. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.status.step.wait = your journal tries again on its own. if this stays, get help.
 
 journal.window.backup.status.visible.text.technical.details = technical details
 
@@ -8945,7 +9019,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = encrypted backup couldn't be reached.
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = encrypted backup didn't return usable settings.
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = your journal couldn't get the settings it needs to back up.
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = encrypted backup isn't turned on in the services portal.
 
@@ -8957,11 +9031,11 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = the backup key couldn't open the destination.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = the backup lock was already held.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = your backup was locked by another backup task, or by one that was cut short.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = the backup tool stopped for a reason it didn't give.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = the backup tool stopped with an error.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = it stopped with an error.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = the last recorded backup spot-check failed.
 
@@ -8984,8 +9058,6 @@ journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn =
 journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = your backup destination couldn't be found.
 
 journal.window.backup.visible.text.checking.backup.status = checking backup status…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = couldn't load backup settings. reload this page to try again.
 
 journal.window.backup.visible.text.loading.backup.settings = loading backup settings…
 
@@ -13218,7 +13290,9 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = then restoring your journal from a backup can't bring them back. your backups stay, with everything else in them.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = your journal couldn't check your backups just now, so this leaves them as they are.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = your journal couldn't check your backups just now, so this leaves them as they are. to remove it from your backups too, wait and erase it later.
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = your journal couldn't check your backups just now, so this leaves them as they are. to remove these from your backups too, wait and erase them later.
 
 journal.window.shared.date.format.duration.unavailable = duration unavailable
 
@@ -15048,6 +15122,8 @@ journal.window.thinking.byo.clear.key.confirm.cancel = keep key
 journal.window.thinking.byo.clear.key.confirm.title = clear your { $provider } key?
 
 journal.window.thinking.chatgpt.account.signed.in = signed in to ChatGPT as { $account_email }
+
+journal.window.thinking.chatgpt.store.unavailable = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
 
 journal.window.thinking.chatgpt.signout.confirm.action = sign out
 
@@ -18066,6 +18142,12 @@ journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.
 
 journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = your journal can't reach your backup storage right now. it keeps trying.
 
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = get help if you need those removed too.
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = your journal couldn't read what's needed to remove them.
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = your journal can't use your backup right now. open backup to check it.
+
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = backup is paused, so this happens once you resume it.
 
 journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = recover the segments and imports it cleared voice data from first. they're in the trash.
@@ -18859,6 +18941,13 @@ journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = on-device { 
 journal.window.settings.transcribe.runtime.unsupported = unsupported
 
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.trash.aside.count = { $quantity ->
+        [one] restoring your journal set aside { $count } file it can't match to a recording, and it could be a copy of something you've erased.
+       *[other] restoring your journal set aside { $count } files it can't match to a recording, and any of them could be a copy of something you've erased.
+    }
+
+journal.window.settings.trash.aside.link = open backup to see more
 
 journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
 
@@ -21536,7 +21625,7 @@ journal.setup.recovery.stop = stop restore
 
 journal.setup.recovery.stop.unread = the stop result couldn't be read. check restore status.
 
-journal.setup.recovery.unavailable = the restore record can't be read. your journal isn't ready to use.
+journal.setup.recovery.unavailable = the restore's record can't be used, so your journal isn't ready. get help, and leave your backup as it is until then: it may hold the only copy of your journal.
 
 journal.setup.recovery.unfinished = the restore hasn't finished. enter your recovery key to continue.
 
@@ -21563,6 +21652,8 @@ journal.setup.restore.latest = · latest
 journal.setup.restore.none = there's no backup of a journal at that destination.
 
 journal.setup.restore.older = show older backups
+
+journal.setup.restore.reason.configuration.unconfirmed = your journal was restored, but its backup settings couldn't be confirmed. open your journal and check that encrypted backup is on.
 
 journal.setup.restore.reason.integrity.failed = the backup failed its integrity check and may be damaged, so your journal isn't ready to use. start a new journal instead, or get help at { $support }.
 
@@ -28136,9 +28227,13 @@ journal.window.export.offload.unreachable.title = { $days } of older recordings 
 
 journal.window.export.offload.unreachable.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. because your backup isn't reachable right now, check backup before retiring this journal.
 
-journal.window.export.offload.degraded.title = couldn't read the full offload record
+journal.window.export.offload.unconfirmed.title = couldn't confirm that { $days } of older recordings can be restored
 
-journal.window.export.offload.degraded.body = some older recordings may live only in your backup and may not be in this ZIP. check backup before moving or retiring this journal.
+journal.window.export.offload.unconfirmed.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your journal can't confirm that your backup can restore them. before retiring this journal, open backup and try restoring them.
+
+journal.window.export.offload.degraded.title = couldn't read the full record of what media offload moved
+
+journal.window.export.offload.degraded.body = some older recordings may be only in your backup and not in this ZIP. keep your backup, and get help before you retire this journal.
 
 journal.window.export.open.backup = open backup
 
@@ -28356,7 +28451,15 @@ journal.window.export.err.dest.write.body = the drive disconnected or rejected t
 
 journal.window.export.err.generic.title = couldn't prepare this copy
 
-journal.window.export.err.generic.body = something interrupted preparation, so no partial ZIP was kept. try preparing again.
+journal.window.export.err.generic.body = something interrupted preparation, so no partial ZIP was kept. try again, and if it stops again, get help.
+
+journal.window.export.err.busy.title = another copy is in progress
+
+journal.window.export.err.busy.body = another copy is already being prepared or downloaded. try again once it finishes.
+
+journal.window.export.err.download.title = couldn't download this copy
+
+journal.window.export.err.download.body = the prepared ZIP is gone or can't be read. prepare a new copy, and if this happens again, get help.
 
 journal.window.export.space.device.mobile.body.light = this copy is { $needed }, and this device has { $free } free. free up space, save to an external drive, or download from a computer.
 
@@ -29639,7 +29742,7 @@ journal.window.import.guide.facebook.open = on { $slot1 }, open settings and loo
 journal.window.import.guide.facebook.format = choose { $slot1 } as the format and all time as the date range. they may be set to something else.
 journal.window.import.guide.facebook.download = { $slot1 } tells you when your files are ready. download them soon, because the links expire.
 journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, start with the one that has your posts or chats. you can add the ones with only pictures and videos to it before you start the import.
-journal.window.import.guide.facebook.left = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { $slot1 } voice messages or full-size pictures.
+journal.window.import.guide.facebook.left = your journal keeps small copies of the pictures on your posts and in your albums, and of the ones in your chats if you choose. this import doesn't bring in videos, { $slot1 } voice messages or full-size pictures.
 journal.window.import.guide.facebook.encrypted = end-to-end encrypted { $slot1 } chats come in a separate download. this import can't bring in that { $slot2 }.
 journal.window.import.guide.facebook.sign.in = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can hold a saved { $slot2 } sign-in, so delete it when you're done.
 journal.window.import.source.linkedin.name = { $slot1 }

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a backup action stopped because its destination was changed in the meantime.",
+  "context": "Journal window, backup page. Another window or another device saved different settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26b600d6fa4e62c46a1e42b190b34a2c2afc918fe7191697c4953622fcd9b2bf",
+  "max_length": 116,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

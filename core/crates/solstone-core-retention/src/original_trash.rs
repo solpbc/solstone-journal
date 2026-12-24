@@ -582,6 +582,10 @@ impl Kind for Originals {
         matches!(unit, Unit::Originals { .. })
     }
 
+    fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        crate::restore_intent::erase_set_aside(journal, item)
+    }
+
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
         let target = target_of(item)
             .ok_or_else(|| "this isn't a recording your journal can place".to_owned())?;

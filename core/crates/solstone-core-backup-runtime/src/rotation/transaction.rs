@@ -32,7 +32,10 @@ use crate::runner::ToolRunner;
 
 #[cfg(feature = "test-hooks")]
 use super::pause_after_remote_removal;
-use super::{ROTATION_TIMEOUT_SECONDS, RotationResult, error, map_error};
+use super::{
+    ROTATION_TIMEOUT_SECONDS, RotationResult, error, map_error, new_key_refused, setup_changed,
+    stopped,
+};
 
 #[cfg(any(target_os = "ios", test))]
 pub(crate) fn admits_journal_root(root: &JournalRoot, journal: &Path) -> bool {
@@ -159,16 +162,16 @@ fn clear_intent(
 ) -> RotationResult {
     #[cfg(target_os = "ios")]
     if root.revalidate_canonical_binding().is_err() {
-        return error("failed");
+        return stopped("the journal folder changed while the key was being replaced");
     }
     let clear_outcome =
         match clear_pending_key_revocation_at_root(root, visible_sha, pending, binding) {
             Ok(outcome) => outcome,
-            Err(_) => return error("failed"),
+            Err(_) => return stopped("clearing the note of the key being replaced"),
         };
     match clear_outcome {
         BoundConfigOutcome::Published(ref p) if is_confirmed_publication(p) => {}
-        _ => return error("failed"),
+        _ => return stopped("clearing the note of the key being replaced"),
     }
     match format_recovery_key_display(candidate) {
         Ok(display) => RotationResult {
@@ -176,8 +179,10 @@ fn clear_intent(
             reason_code: None,
             recovery_key: Some(candidate.to_owned()),
             recovery_key_display: Some(display),
+            error_text: None,
+            keys: None,
         },
-        Err(_) => error("failed"),
+        Err(_) => stopped("showing the new key"),
     }
 }
 
@@ -217,41 +222,31 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     #[cfg(not(target_os = "ios"))]
     let read = match solstone_core_journal_config::read_journal_config(journal) {
         Ok(read) => read,
-        Err(_) => return error("failed"),
+        Err(_) => return stopped("reading the journal's backup settings"),
     };
     #[cfg(not(target_os = "ios"))]
     let root = match JournalRoot::open(journal) {
         Ok(root) => Arc::new(root),
-        Err(_) => return error("failed"),
+        Err(_) => return stopped("opening the journal folder"),
     };
 
     #[cfg(target_os = "ios")]
     let root = match services.runner.ios_journal_root() {
         Some(root) if admits_journal_root(root, journal) => Arc::clone(root),
-        _ => return error("failed"),
+        _ => return stopped("opening the journal folder"),
     };
     #[cfg(target_os = "ios")]
     let read = match solstone_core_journal_config::read_journal_config_bound(&root) {
         Ok(read) => read,
-        Err(_) => return error("failed"),
+        Err(_) => return stopped("reading the journal's backup settings"),
     };
 
     let (Some(config), Some(mut visible_sha)) = (read.config, read.sha256) else {
-        return RotationResult {
-            status: "skipped".into(),
-            reason_code: None,
-            recovery_key: None,
-            recovery_key_display: None,
-        };
+        return RotationResult::skipped();
     };
 
     let Some(backup) = config.get("backup").and_then(Value::as_object) else {
-        return RotationResult {
-            status: "skipped".into(),
-            reason_code: None,
-            recovery_key: None,
-            recovery_key_display: None,
-        };
+        return RotationResult::skipped();
     };
 
     // Serialize with server creation and archive adoption, even in builds
@@ -266,40 +261,40 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         .truncate(false)
         .open(root.canonical_path().join("config/.pds.lock"))
     else {
-        return error("failed");
+        return stopped("opening config/.pds.lock");
     };
-    let Ok(_lock) = crate::restore_sweep::ServerLock::take(file) else {
-        return error("pds_recovery_bound");
+    let _lock = match crate::restore_sweep::ServerLock::take(file) {
+        Ok(lock) => lock,
+        Err(std::fs::TryLockError::WouldBlock) => return error("journal_busy"),
+        Err(std::fs::TryLockError::Error(_)) => return stopped("locking config/.pds.lock"),
     };
-    if root.revalidate_canonical_binding().is_err()
-        || !matches!(root.canonical_path().join("pds").symlink_metadata(), Err(e) if e.kind()==std::io::ErrorKind::NotFound)
-    {
-        return error("pds_recovery_bound");
+    if root.revalidate_canonical_binding().is_err() {
+        return stopped("the journal folder changed while the key was being replaced");
+    }
+    match root.canonical_path().join("pds").symlink_metadata() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => return stopped("reading the pds folder"),
+        Ok(_) => return error("pds_recovery_bound"),
     }
     let pending_intent = match backup.get("pending_key_revocation") {
         None => None,
         Some(value) => match PendingKeyRevocation::parse(value) {
             Some(pending) => Some(pending),
-            None => return error("failed"),
+            None => return stopped("the note of a key being replaced can't be read"),
         },
     };
     let normalized_backup = solstone_core_backup::merge_backup_config(&config);
 
     let mode = backup.get("mode").and_then(Value::as_str).unwrap_or("byo");
     if !matches!(mode, "byo" | "operated") {
-        return error("failed");
+        return stopped("the backup settings name a kind of backup this journal doesn't know");
     }
 
     let (Some(daily_key), Some(recovery_key)) = (
         backup.get("daily_key").and_then(Value::as_str),
         backup.get("recovery_key").and_then(Value::as_str),
     ) else {
-        return RotationResult {
-            status: "skipped".into(),
-            reason_code: None,
-            recovery_key: None,
-            recovery_key_display: None,
-        };
+        return RotationResult::skipped();
     };
 
     let restic = match services.restic_invocation() {
@@ -323,20 +318,17 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             let binding_opt = load_hosted_binding_at_root(&root);
 
             let Some(binding) = binding_opt else {
-                return RotationResult {
-                    status: "skipped".into(),
-                    reason_code: None,
-                    recovery_key: None,
-                    recovery_key_display: None,
-                };
+                return RotationResult::skipped();
             };
             let current_setup = backup_setup_fingerprint(&normalized_backup, Some(&binding));
-            if current_setup.is_none()
-                || pending_intent
-                    .as_ref()
-                    .is_some_and(|pending| pending.setup_fingerprint != current_setup)
+            if current_setup.is_none() {
+                return stopped("the backup's setup can't be told from its settings");
+            }
+            if pending_intent
+                .as_ref()
+                .is_some_and(|pending| pending.setup_fingerprint != current_setup)
             {
-                return error("failed");
+                return setup_changed();
             }
             let credentials = match crate::hosted_runtime::fetch_hosted_credentials(
                 services.http,
@@ -345,32 +337,32 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                 services.version,
             ) {
                 Ok(creds) => creds,
-                Err(err) => return error(err.reason_code()),
+                Err(err) => {
+                    return RotationResult {
+                        error_text: err.error_text.clone(),
+                        ..error(err.reason_code())
+                    };
+                }
             };
             verifier_supported = credentials.supports_recovery_verifier;
             let expires = match solstone_core_time::parse_rfc3339(&credentials.expires_at) {
                 Ok(expires) => expires.timestamp().as_second(),
-                Err(_) => return error("failed"),
+                Err(_) => return stopped("the backup service's answer has no usable end time"),
             };
             let remaining = expires.saturating_sub(services.clock.now_unix());
             if remaining <= 0 {
-                return error("failed");
+                return stopped("the backup service's credentials had already ended");
             }
             credential_deadline = Instant::now().checked_add(Duration::from_secs(remaining as u64));
             if credential_deadline.is_none() {
-                return error("failed");
+                return stopped("the backup service's credentials had already ended");
             }
             let dest = crate::hosted_runtime::operated_destination(&binding, &credentials);
             (dest, Some(binding))
         }
         _ => {
             let Some(dest) = destination_from_config(backup) else {
-                return RotationResult {
-                    status: "skipped".into(),
-                    reason_code: None,
-                    recovery_key: None,
-                    recovery_key_display: None,
-                };
+                return RotationResult::skipped();
             };
             (dest, None)
         }
@@ -379,7 +371,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     let setup_fingerprint =
         match backup_setup_fingerprint(&normalized_backup, hosted_binding.as_ref()) {
             Some(fingerprint) => fingerprint,
-            None => return error("failed"),
+            None => return stopped("the backup's setup can't be told from its settings"),
         };
     let execution_credential_binding = if mode == "operated" {
         // The keyed setup identity covers the durable broker credential and
@@ -388,7 +380,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     } else {
         match credential_binding(daily_key, &destination.credentials) {
             Some(binding) => binding,
-            None => return error("failed"),
+            None => return stopped("the backup's setup can't be told from its settings"),
         }
     };
     let runner = RotationRunner {
@@ -423,12 +415,12 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             || parsed.setup_fingerprint.as_deref() != Some(setup_fingerprint.as_str());
 
         if drifted {
-            return error("failed");
+            return setup_changed();
         }
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let timeout = match runner.remaining_timeout(timeout) {
@@ -439,15 +431,15 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         let verified =
             match validate_destination(&runner, &destination, &candidate, restic, timeout) {
                 Ok(status) => status,
-                Err(_) => return error("failed"),
+                Err(_) => return stopped("the backup tool couldn't be started"),
             };
         if !(verified.repo_exists && verified.reason_code == "repo_exists") {
-            return error(verified.reason_code);
+            return new_key_refused(verified);
         }
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         #[cfg(target_os = "ios")]
@@ -460,10 +452,10 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             let candidate_id =
                 match capture_rotation_key_id(&runner, &destination, &candidate, restic, timeout) {
                     Ok(id) => id,
-                    Err(_) => return error("failed"),
+                    Err(_) => return stopped("reading the new key's place in the backup"),
                 };
             if candidate_id == parsed.original_key_id {
-                return error("failed");
+                return stopped("the new key is the old one");
             }
         }
 
@@ -491,12 +483,12 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                 );
             }
             Ok(_) => {}
-            Err(err) => return map_error(err),
+            Err(err) => return map_error(err, "reading the backup's list of keys"),
         }
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let stage_outcome = match stage_pending_key_revocation_at_root(
@@ -507,11 +499,11 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             hosted_binding.as_ref(),
         ) {
             Ok(outcome) => outcome,
-            Err(_) => return error("failed"),
+            Err(_) => return stopped("saving the new key in the journal's settings"),
         };
         let pub_receipt = match stage_outcome {
             BoundConfigOutcome::Published(p) if is_confirmed_publication(&p) => p,
-            _ => return error("failed"),
+            _ => return stopped("saving the new key in the journal's settings"),
         };
         visible_sha = pub_receipt.candidate_sha256;
 
@@ -519,7 +511,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     } else {
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let timeout = match runner.remaining_timeout(timeout) {
@@ -530,17 +522,24 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         let old_id =
             match capture_rotation_key_id(&runner, &destination, recovery_key, restic, timeout) {
                 Ok(id) => id,
-                Err(err) => return map_error(err),
+                // This call opens the backup with the recovery key itself.
+                Err(crate::repo::RepoError::Key(key)) if key.returncode == 12 => {
+                    return RotationResult {
+                        error_text: key.error_text,
+                        ..error("recovery_key_refused")
+                    };
+                }
+                Err(err) => return map_error(err, "reading the backup's list of keys"),
             };
 
         let candidate = match generate_recovery_key() {
             Ok(key) => key,
-            Err(_) => return error("failed"),
+            Err(_) => return stopped("making a new key"),
         };
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let timeout = match runner.remaining_timeout(timeout) {
@@ -557,18 +556,18 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             restic,
             timeout,
         ) {
-            return map_error(err);
+            return map_error(err, "adding the new key to the backup");
         }
 
         #[cfg(target_os = "ios")]
         let candidate = {
             let authority = match restic {
                 crate::runner::ResticInvocation::Callable(a) => a,
-                _ => return error("failed"),
+                _ => return stopped("the backup tool couldn't be started"),
             };
             let env = match crate::repo::backend(&destination) {
                 Ok(e) => e,
-                Err(_) => return error("failed"),
+                Err(_) => return stopped("reading the journal's backup settings"),
             };
             let timeout = match runner.remaining_timeout(timeout) {
                 Ok(timeout) => timeout,
@@ -585,7 +584,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                 runner.cancellation(),
             ) {
                 Ok(o) => o,
-                Err(err) => return map_error(err),
+                Err(err) => return map_error(err, "adding the new key to the backup"),
             };
 
             match outcome {
@@ -606,12 +605,14 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                         runner.cancellation(),
                     ) {
                         Ok(o) => o,
-                        Err(err) => return map_error(err),
+                        Err(err) => return map_error(err, "adding the new key to the backup"),
                     };
 
                     match second_outcome {
                         crate::ios_callable::AddOutcome::Added => resumed,
-                        crate::ios_callable::AddOutcome::Resumed(_) => return error("failed"),
+                        crate::ios_callable::AddOutcome::Resumed(_) => {
+                            return stopped("adding the new key to the backup");
+                        }
                     }
                 }
             }
@@ -619,7 +620,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let timeout = match runner.remaining_timeout(timeout) {
@@ -630,10 +631,10 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         let verified =
             match validate_destination(&runner, &destination, &candidate, restic, timeout) {
                 Ok(status) => status,
-                Err(_) => return error("failed"),
+                Err(_) => return stopped("the backup tool couldn't be started"),
             };
         if !(verified.repo_exists && verified.reason_code == "repo_exists") {
-            return error(verified.reason_code);
+            return new_key_refused(verified);
         }
 
         #[cfg(target_os = "ios")]
@@ -646,16 +647,16 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             let candidate_id =
                 match capture_rotation_key_id(&runner, &destination, &candidate, restic, timeout) {
                     Ok(id) => id,
-                    Err(_) => return error("failed"),
+                    Err(_) => return stopped("reading the new key's place in the backup"),
                 };
             if candidate_id == old_id {
-                return error("failed");
+                return stopped("the new key is the old one");
             }
         }
 
         let candidate_binding = match candidate_binding(daily_key, &candidate) {
             Some(b) => b,
-            None => return error("failed"),
+            None => return stopped("making a new key"),
         };
 
         let pending = PendingKeyRevocation {
@@ -672,7 +673,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
-            return error("failed");
+            return stopped("the journal folder changed while the key was being replaced");
         }
 
         let stage_outcome = match stage_pending_key_revocation_at_root(
@@ -683,11 +684,11 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             hosted_binding.as_ref(),
         ) {
             Ok(outcome) => outcome,
-            Err(_) => return error("failed"),
+            Err(_) => return stopped("saving the new key in the journal's settings"),
         };
         let pub_receipt = match stage_outcome {
             BoundConfigOutcome::Published(p) if is_confirmed_publication(&p) => p,
-            _ => return error("failed"),
+            _ => return stopped("saving the new key in the journal's settings"),
         };
         visible_sha = pub_receipt.candidate_sha256;
 
@@ -699,14 +700,18 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     #[cfg(target_os = "ios")]
     if !admits_journal_root(&root, journal) {
-        return error("failed");
+        return stopped("the journal folder changed while the key was being replaced");
     }
 
     let binding_exclusion = match hosted_binding.as_ref() {
         Some(binding) => {
             match solstone_core_backup::hold_rotation_binding_at_root(&root, binding) {
                 Ok(held) => Some(held),
-                Err(_) => return error("failed"),
+                Err(_) => {
+                    return stopped(
+                        "the link to the backup service changed while the key was being replaced",
+                    );
+                }
             }
         }
         None => None,
@@ -714,7 +719,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     #[cfg(target_os = "ios")]
     if !admits_journal_root(&root, journal) {
-        return error("failed");
+        return stopped("the journal folder changed while the key was being replaced");
     }
 
     let timeout = match runner.remaining_timeout(timeout) {
@@ -742,18 +747,18 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         .as_ref()
         .is_some_and(|held| held.revalidate().is_err())
     {
-        return error("failed");
+        return stopped("the link to the backup service changed while the key was being replaced");
     }
     // Release binding exclusion before clear reacquires config→binding.
     drop(binding_exclusion);
 
     if let Err(err) = removal {
-        return map_error(err);
+        return map_error(err, "removing the old key from the backup");
     }
 
     #[cfg(target_os = "ios")]
     if !admits_journal_root(&root, journal) {
-        return error("failed");
+        return stopped("the journal folder changed while the key was being replaced");
     }
 
     #[cfg(target_os = "ios")]
@@ -771,8 +776,8 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             timeout,
         ) {
             Ok(true) => {}
-            Ok(false) => return error("failed"),
-            Err(err) => return map_error(err),
+            Ok(false) => return stopped("the old key is still in the backup"),
+            Err(err) => return map_error(err, "reading the backup's list of keys"),
         }
     }
 
@@ -790,7 +795,7 @@ mod tests {
     use super::*;
     use crate::engine::{Clock, JournalMaintenance};
     use crate::hosted_runtime::{HttpError, HttpRequest, HttpResponse, HttpTransport};
-    use crate::rotation::rotate_recovery_key;
+    use crate::rotation::{KeysLeft, rotate_recovery_key};
     use crate::runner::{ToolOutput, ToolRequest, ToolRunner};
     use solstone_core_backup::Destination;
     use std::cell::RefCell;
@@ -937,7 +942,9 @@ mod tests {
                 status: "ok".into(),
                 reason_code: None,
                 recovery_key: Some("RECOVERY_SECRET".into()),
-                recovery_key_display: Some("DISPLAY_SECRET".into())
+                recovery_key_display: Some("DISPLAY_SECRET".into()),
+                error_text: None,
+                keys: None,
             }
         );
         assert!(!rendered.contains("RECOVERY_SECRET"));
@@ -1054,6 +1061,175 @@ mod tests {
             vec!["key list", "key add", "cat config", "key remove"]
         );
     }
+    // What restic says when S3 storage doesn't know the credentials. It keeps
+    // trying until it's stopped, so the exit is the limit's.
+    const REFUSED: &str = "Stat(<config/>) returned error, retrying after 1.3s: Stat: The Access Key Id you provided does not exist in our records.\n";
+
+    /// Each step that can fail names what failed: the storage's credentials,
+    /// this journal's own key or the recovery key, and what the tool said.
+    #[test]
+    fn a_change_that_failed_says_which_key_or_what_the_storage_said() {
+        let said = |code, stderr: &str| ToolOutput {
+            returncode: code,
+            stdout: vec![],
+            stderr: stderr.as_bytes().to_vec(),
+        };
+        let listed = || output(0, "[{\"id\":\"old\",\"current\":true}]");
+        let wrong = "Fatal: wrong password or no key found\n";
+        for (step, before, failing, reason, text, changing) in [
+            (
+                "listing, storage",
+                vec![],
+                said(124, REFUSED),
+                "credentials_refused",
+                "Access Key Id",
+                false,
+            ),
+            (
+                "listing, denied",
+                vec![],
+                said(
+                    1,
+                    "Fatal: unable to open config file: Stat: Access Denied\n",
+                ),
+                "access",
+                "Access Denied",
+                false,
+            ),
+            (
+                "listing, recovery key",
+                vec![],
+                said(12, wrong),
+                "recovery_key_refused",
+                "wrong password",
+                false,
+            ),
+            (
+                "adding, storage",
+                vec![listed()],
+                said(124, REFUSED),
+                "credentials_refused",
+                "Access Key Id",
+                false,
+            ),
+            (
+                "adding, own key",
+                vec![listed()],
+                said(12, wrong),
+                "auth_failed",
+                "wrong password",
+                false,
+            ),
+            (
+                "checking, storage",
+                vec![listed(), output(0, "")],
+                said(124, REFUSED),
+                "credentials_refused",
+                "Access Key Id",
+                false,
+            ),
+            (
+                "checking, new key",
+                vec![listed(), output(0, "")],
+                said(12, wrong),
+                "failed",
+                "wrong password",
+                false,
+            ),
+            (
+                "removing, storage",
+                vec![listed(), output(0, ""), output(0, "")],
+                said(124, REFUSED),
+                "credentials_refused",
+                "Access Key Id",
+                true,
+            ),
+            (
+                "removing, own key",
+                vec![listed(), output(0, ""), output(0, "")],
+                said(12, wrong),
+                "auth_failed",
+                "wrong password",
+                true,
+            ),
+        ] {
+            let journal = journal();
+            // What the tool said is kept only for an address no key can hide in.
+            let config = journal.path().join("config/journal.json");
+            let mut state: Value =
+                serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+            state["backup"]["destination"]["repository"] = "s3:storage.example/bucket".into();
+            std::fs::write(&config, serde_json::to_vec(&state).unwrap()).unwrap();
+            let keys = || {
+                solstone_core_backup::get_keys(journal.path())
+                    .unwrap()
+                    .unwrap()
+            };
+            let old = keys().recovery_key;
+            let calls = before.len() + 1;
+            let runner = Script {
+                outputs: RefCell::new(before.into_iter().chain([failing]).collect()),
+                commands: RefCell::new(vec![]),
+            };
+            let result = rotate_recovery_key(
+                journal.path(),
+                &services(&runner, &Http, &TestClock, &Maintenance),
+            );
+            assert_eq!(result.status, "error", "{step}");
+            assert_eq!(result.reason_code.as_deref(), Some(reason), "{step}");
+            let kept = result.error_text.unwrap();
+            assert!(kept.contains(text), "{step}: {kept}");
+            assert_eq!(runner.commands.borrow().len(), calls, "{step}");
+            // The old key stays the journal's own until the new one is saved.
+            let now = keys();
+            assert_eq!(now.recovery_key != old, changing, "{step}");
+            let left = if changing {
+                KeysLeft::Changing
+            } else {
+                KeysLeft::Unchanged
+            };
+            assert_eq!(result.keys, Some(left), "{step}");
+            for key in [&old, &now.recovery_key, &now.daily_key] {
+                assert!(!kept.contains(key.as_str()), "{step}: {kept}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_change_the_journal_itself_stopped_names_the_step() {
+        let journal = journal();
+        let config = journal.path().join("config/journal.json");
+        let mut state: Value = serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+        state["backup"]["pending_key_revocation"] = "RECOVERY_SECRET".into();
+        std::fs::write(&config, serde_json::to_vec(&state).unwrap()).unwrap();
+        let unread = || {
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            rotate_recovery_key(
+                journal.path(),
+                &services(&runner, &Http, &TestClock, &Maintenance),
+            )
+        };
+        let result = unread();
+        assert_eq!(result.reason_code.as_deref(), Some("failed"));
+        assert_eq!(
+            result.error_text.as_deref(),
+            Some("the note of a key being replaced can't be read")
+        );
+        assert_eq!(result.keys, Some(KeysLeft::Changing));
+
+        // A settings file that can't be read is named, and what it says isn't.
+        std::fs::write(&config, "{\"daily_key\": \"DAILY_SECRET\" oops").unwrap();
+        let result = unread();
+        assert_eq!(
+            result.error_text.as_deref(),
+            Some("reading the journal's backup settings")
+        );
+        assert_eq!(result.keys, None);
+    }
+
     #[test]
     fn unconfigured_rotation_skips_without_process_work() {
         let journal = tempfile::tempdir().unwrap();
@@ -1204,7 +1380,7 @@ mod tests {
                 };
                 let second =
                     rotate_recovery_key(journal, &services(&idle, &Http, &TestClock, &Maintenance));
-                assert_eq!(second.reason_code.as_deref(), Some("pds_recovery_bound"));
+                assert_eq!(second.reason_code.as_deref(), Some("journal_busy"));
                 assert!(crate::restore_sweep::server_lock(journal).is_err());
                 assert!(idle.commands.borrow().is_empty());
             };
@@ -1422,6 +1598,8 @@ mod tests {
                 result.recovery_key.is_none(),
                 "error result does not invent an owner completion"
             );
+            // The old key is out of the backup, so nobody may be told to keep it.
+            assert_eq!(result.keys, Some(KeysLeft::Replaced));
         }
     }
 
@@ -1571,6 +1749,10 @@ mod tests {
             &services(&runner_second, &http, &clock, &maintenance),
         );
         assert_eq!(second_result.status, "error");
+        assert_eq!(
+            second_result.reason_code.as_deref(),
+            Some("backup_setup_changed")
+        );
         let config = solstone_core_backup::get_backup_config(journal.path()).unwrap();
         assert!(config.get("pending_key_revocation").is_some());
         let commands = runner_second.commands.borrow();

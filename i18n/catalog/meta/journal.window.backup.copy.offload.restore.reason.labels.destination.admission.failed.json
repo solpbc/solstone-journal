@@ -1,0 +1,16 @@
+{
+  "description": "Why bringing recordings back stopped: the backup could not be opened.",
+  "context": "Journal window, backup view. The one line that says why bringing recordings back from the backup stopped. What to do follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36920b2d790d1aec03b33ceb92c859af9f0fd82bda8f4bf348e216352e3de85e",
+  "max_length": 62,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

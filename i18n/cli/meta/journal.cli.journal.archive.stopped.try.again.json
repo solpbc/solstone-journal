@@ -1,0 +1,16 @@
+{
+  "description": "Printed under the error when an export from the terminal stops. A line with where to get help follows it.",
+  "context": "Printed under the error when an export from the terminal stops. A line with where to get help follows it.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fc81644f45587d06ac7a4cafee5a26584d4d98f20e98a9fda1109af900d46dec",
+  "max_length": 68,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

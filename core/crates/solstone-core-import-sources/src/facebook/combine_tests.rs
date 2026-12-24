@@ -291,3 +291,23 @@ fn a_zip_with_only_a_profile_and_pictures_can_be_added() {
     assert_eq!(added, 1);
     assert_eq!(members(&both).into_keys().collect::<Vec<_>>(), [A, POSTS]);
 }
+
+#[test]
+fn a_zip_with_an_albums_pictures_and_its_list_supplies_them() {
+    let list = |uri: &str| {
+        json!({"name": "Holiday", "photos": [{"uri": uri, "creation_timestamp": T}]})
+            .to_string()
+            .into_bytes()
+    };
+    let album = "your_facebook_activity/posts/album/0.json";
+    let (posts, first, other) = (words(&[post(T, &[A])]), list(B), list(C));
+    let waiting = zipped(&[(POSTS, &posts), (album, &first), (A, b"picture a")]);
+    let added = zipped(&[(album, &other), (B, b"picture b"), (C, b"picture c")]);
+    let mut desk = Desk::new();
+    let (made, pictures) = desk.add(waiting.path(), &added, &[]).unwrap();
+    assert_eq!(pictures, 1);
+    let made = members(&made);
+    assert_eq!(made[B], b"picture b");
+    assert!(!made.contains_key(C));
+    assert_eq!(made[album], first);
+}

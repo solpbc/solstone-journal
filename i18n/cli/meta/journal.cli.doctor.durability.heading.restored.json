@@ -1,0 +1,21 @@
+{
+  "description": "Heading over files a restore kept apart.",
+  "context": "Heading above a list of file paths in the output of \"solstone journal doctor\". These are the owner's own files.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "58821527ddcfeb6c902977b558d4514d7cdfde56e4f3549a636163585def3942",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

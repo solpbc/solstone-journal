@@ -18,8 +18,6 @@ journal.cli.client.erase.backups.next = Em seguida, isso será removido dos seus
 
 journal.cli.client.erase.backups.resume = Isso será removido dos seus backups quando você retomar o backup.
 
-journal.cli.client.erase.backups.unavailable = Erro: este diário ainda não consegue remover itens dos seus backups.
-
 journal.cli.client.erase.backups.unchecked = Erro: seu diário não conseguiu verificar seus backups agora. Tente novamente ou passe { $skip_backups } para apagar sem remover isto dos seus backups.
 
 journal.cli.client.error.detail = Erro: { $detail }
@@ -1012,7 +1010,7 @@ journal.cli.journal.archive.import.log = falha ao gravar o registro de decisões
 
 journal.cli.journal.archive.import.magic = número mágico de arquivo compactado não reconhecido
 
-journal.cli.journal.archive.import.marker = falha ao atualizar o marcador de fluxo depois que o conteúdo do arquivo compactado foi publicado: { $detail }; o conteúdo publicado não foi revertido
+journal.cli.journal.archive.import.marker = o conteúdo do arquivo compactado está no diário, mas a atualização posterior dos registros do diário falhou: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -1028,7 +1026,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } não é { $token_ut
 
 journal.cli.journal.archive.import.path.outside = { $path } está fora do diário
 
-journal.cli.journal.archive.import.publish = falha ao publicar a mesclagem do arquivo compactado: { $detail }
+journal.cli.journal.archive.import.publish = a mesclagem do arquivo compactado não terminou: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = este diário mesclou '{ $source_id }' em '{ $survivor }', e mesclagens não podem ser desfeitas, por isso este arquivo compactado não pode ser importado
 
@@ -1036,9 +1034,9 @@ journal.cli.journal.archive.import.redirect.facet = este diário tinha uma facet
 
 journal.cli.journal.archive.import.segment = falha ao mesclar o segmento em { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = o segmento apareceu antes da publicação do arquivo compactado
+journal.cli.journal.archive.import.segment.appeared = um segmento apareceu no diário enquanto a importação estava em execução
 
-journal.cli.journal.archive.import.segment.changed = o segmento publicado do arquivo compactado mudou
+journal.cli.journal.archive.import.segment.changed = um segmento mudou enquanto a importação estava em execução
 
 journal.cli.journal.archive.import.segment.symlink = há um link simbólico no segmento
 
@@ -1132,7 +1130,7 @@ journal.cli.journal.archive.publish.cleanup = limpar arquivo temporário do arqu
 
 journal.cli.journal.archive.publish.createtemp = criar arquivo temporário do arquivo compactado: { $detail }
 
-journal.cli.journal.archive.publish.publish = publicar arquivo compactado: { $detail }
+journal.cli.journal.archive.publish.publish = salvar o arquivo compactado no destino: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = sincronizar diretório do arquivo compactado: { $detail }
 
@@ -2244,13 +2242,13 @@ journal.cli.journal.indexer.query.unreadable = o índice do diário está ilegí
 
 journal.cli.journal.indexer.receipt.absent = última análise: não registrada
 
-journal.cli.journal.indexer.receipt.full.finished = última análise: completa em { $time } ms, indexados: { $indexed }, removidos: { $removed }, com falha: { $failed }
+journal.cli.journal.indexer.receipt.full.finished = última análise: completa em { $time }, indexados: { $indexed }, removidos: { $removed }, com falha: { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = última análise: a análise completa em { $time } ms parou: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = última análise: completa em { $time } parou: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = última análise: verificação leve em { $time } ms, indexados: { $indexed }, removidos: { $removed }, com falha: { $failed }
+journal.cli.journal.indexer.receipt.light.finished = última análise: verificação leve em { $time }, indexados: { $indexed }, removidos: { $removed }, com falha: { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = última análise: a verificação leve em { $time } ms parou: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = última análise: verificação leve em { $time } parou: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } precisa ser { $rel }ativo ao diário
 
@@ -2306,7 +2304,7 @@ journal.cli.journal.indexer.speaker.missing = falta a transcrição para as ares
 
 journal.cli.journal.indexer.speaker.unresolved = transcrição para as arestas de quem falou sem resolução em { $composite_id }
 
-journal.cli.journal.indexer.status.check = última verificação da busca: em { $time } ms, indexados: { $indexed }, removidos: { $removed }
+journal.cli.journal.indexer.status.check = última verificação da busca: em { $time }, indexados: { $indexed }, removidos: { $removed }
 
 journal.cli.journal.indexer.status.check.absent = última verificação da busca: não registrada
 
@@ -3475,3 +3473,31 @@ journal.cli.transcribe.summary.failed = { $processed } processados, { $skipped }
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: erro: { $message }
 
 journal.cli.journal.recovery.retry.storage.needed = esta restauração copia do seu próprio armazenamento, e seu diário não tem as credenciais de armazenamento. abra seu diário em um navegador e digite-as lá. ou coloque os dados de armazenamento com que você começou em um arquivo JSON, com `repository`, `backend` e `credentials`, e execute isto de novo com `--byo-credentials-file` e o caminho do arquivo.
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] a entrada da trava persistente precisa ser um arquivo comum, mas é um diretório: { $path }
+    [symlink] a entrada da trava persistente precisa ser um arquivo comum, mas é um link simbólico: { $path }
+    [fifo] a entrada da trava persistente precisa ser um arquivo comum, mas é um pipe nomeado: { $path }
+    [socket] a entrada da trava persistente precisa ser um arquivo comum, mas é um socket: { $path }
+    [reparse_point] a entrada da trava persistente precisa ser um arquivo comum, mas é um ponto de nova análise: { $path }
+   *[other] a entrada da trava persistente não é um arquivo comum: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] o item pai da trava persistente precisa ser um diretório, mas é um arquivo comum: { $path }
+    [symlink] o item pai da trava persistente precisa ser um diretório, mas é um link simbólico: { $path }
+    [fifo] o item pai da trava persistente precisa ser um diretório, mas é um pipe nomeado: { $path }
+    [socket] o item pai da trava persistente precisa ser um diretório, mas é um socket: { $path }
+    [reparse_point] o item pai da trava persistente precisa ser um diretório, mas é um ponto de nova análise: { $path }
+   *[other] o item pai da trava persistente não é um diretório: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = o auxiliar do ced encerrou com código { $code }: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = o auxiliar do ced foi encerrado antes de terminar: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = o auxiliar do ced não encerrou em { $seconds } segundos
+
+journal.cli.transcribe.sound.probe.helper.exit.code = o auxiliar de sondagem do ced encerrou com código { $code }: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = o auxiliar de sondagem do ced foi encerrado antes de terminar: { $stderr }

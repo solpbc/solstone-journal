@@ -296,4 +296,11 @@ fn acceptance_15_chatgpt_lane_prerequisites_live() {
     )
     .unwrap();
     assert_eq!(brain_ok["evidence"]["lane_prerequisites"]["status"], "ok");
+
+    // 4. Key store down -> the check can't finish, and the last one is kept for when it is back
+    let record = journal.path().join("health/brain.json");
+    let before = fs::read(&record).expect("read brain");
+    solstone_core_chatgpt_auth::take_test_key_store_down(journal.path());
+    owner_refresh(&journal);
+    assert_eq!(fs::read(&record).expect("read brain"), before);
 }

@@ -17,7 +17,6 @@ use solstone_core_backup::archive_activity::{
 use solstone_core_backup::archive_admission::{
     AdmissionError, ArchiveBudget, ArchiveCancellation, Clock,
 };
-use solstone_core_backup::archive_readback::ReadbackError;
 use solstone_core_backup_runtime::{
     ArchiveError, ClosedToolError, DirectReadFinishOwner, DirectReadFinishState,
     OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
@@ -25,21 +24,27 @@ use solstone_core_backup_runtime::{
     admit_prepared_archive_owned_read_installed, resolve_restic_member,
 };
 use solstone_core_journal_io::JournalRoot;
-use solstone_core_journal_io::activity::ActivityLease;
-use solstone_core_journal_io::activity_obligations::observe_obligations;
+use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
+use solstone_core_journal_io::activity_obligations::{
+    IntentRead, NativeObligation, observe_obligations,
+};
+use solstone_core_journal_io::media::exclusive_local_activity;
 use solstone_core_journal_io::whole_journal_restore::{
     TargetUse, begin_target_use_bound, whole_journal_restore_blocks,
 };
 
-mod local_cleanup;
-use local_cleanup::{CompletedLocalCleanup, LocalCleanup};
-use solstone_core_retention::restore_intent::recover_abandoned_restores;
+use solstone_core_retention::remove_marked::{
+    InterruptedRemoval, recover_interrupted_removals_while,
+};
+use solstone_core_retention::restore_intent::{
+    AbandonedRestore, AbandonedRestoreHold, recover_abandoned_restores_while,
+};
 
 use crate::restore::owned::{
     OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport, restore_owned_all,
     restore_owned_day,
 };
-use crate::restore::{OFFLOAD_RESTORE_REASONS, RestoreResult, selected_repository};
+use crate::restore::{OFFLOAD_RESTORE_REASONS, RestoreResult, selected_repository, why_unopened};
 
 /// How far the owning restore got, independent of the restore's own status.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -50,16 +55,14 @@ pub enum CliRestoreSettlement {
     Settled,
     /// A refused restore released its own stages and reaped its children.
     Refused,
-    /// Stages or children remain; the original owners are retained.
+    /// Something an earlier job left behind couldn't be cleared, or stages or
+    /// children of this restore remain and their original owners are retained.
     Held,
     /// An owner unwound; its effects are not known.
     Unknown,
 }
 
 enum Custody {
-    LocalCleanup {
-        _owner: Box<LocalCleanup>,
-    },
     NotStarted {
         _root: Option<Arc<JournalRoot>>,
     },
@@ -97,7 +100,6 @@ enum Custody {
 pub struct OwnedRestoreCliRun {
     // Native owners retire before their original whole-restore admission.
     custody: Custody,
-    _local_cleanup: Option<CompletedLocalCleanup>,
     _target_use: Option<TargetUse>,
     settlement: CliRestoreSettlement,
     result: RestoreResult,
@@ -113,26 +115,6 @@ impl std::fmt::Debug for OwnedRestoreCliRun {
 }
 
 impl OwnedRestoreCliRun {
-    #[cfg(all(test, feature = "full-tests"))]
-    pub(crate) fn local_native_removals(
-        &self,
-    ) -> Vec<&solstone_core_journal_io::media::MediaRemoval> {
-        match &self.custody {
-            Custody::LocalCleanup { _owner } => _owner.removals().collect(),
-            _ => vec![],
-        }
-    }
-
-    #[cfg(all(test, feature = "full-tests"))]
-    pub(crate) fn local_native_creations(
-        &self,
-    ) -> Vec<&solstone_core_journal_io::media::MediaStageCreation> {
-        match &self.custody {
-            Custody::LocalCleanup { _owner } => _owner.creations().collect(),
-            _ => vec![],
-        }
-    }
-
     pub fn result(&self) -> &RestoreResult {
         &self.result
     }
@@ -157,7 +139,6 @@ impl OwnedRestoreCliRun {
     fn new(custody: Custody, settlement: CliRestoreSettlement, result: RestoreResult) -> Self {
         Self {
             custody,
-            _local_cleanup: None,
             _target_use: None,
             settlement,
             result,
@@ -178,6 +159,8 @@ fn base(status: &str, reason: &str, day: Option<&str>) -> RestoreResult {
         bytes_expected: 0,
         bytes_restored: 0,
         reason_detail: None,
+        files_unreadable: 0,
+        error_text: None,
         details: vec![],
     }
 }
@@ -214,19 +197,6 @@ fn with_settlement_detail(
 
 fn admission_code(error: AdmissionError) -> &'static str {
     error.code()
-}
-
-fn archive_reason(error: &ArchiveError) -> &'static str {
-    match error {
-        ArchiveError::NotConfigured => "backup_not_ready",
-        ArchiveError::ToolUnavailable => "restic_unavailable",
-        ArchiveError::ToolFailed { reason }
-        | ArchiveError::Readback(ReadbackError::ToolRefused { reason }) => OFFLOAD_RESTORE_REASONS
-            .into_iter()
-            .find(|known| known == reason)
-            .unwrap_or("destination_admission_failed"),
-        _ => "destination_admission_failed",
-    }
 }
 
 fn tool_reason(error: &ClosedToolError) -> &'static str {
@@ -290,6 +260,73 @@ pub(crate) fn run_cli_restore_with_cancellation(
     run
 }
 
+/// Clear what a backup job that was cut off left behind, with the steps every
+/// other job runs, and refuse if anything is still there. The lock is let go
+/// with the answer: nothing is half done by then.
+fn clear_leftovers(
+    activity: Arc<ActivityLease>,
+    checkpoint: &dyn Fn() -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    if !exclusive_local_activity(&activity)? {
+        return Err(std::io::Error::other(
+            "private local activity is not qualified",
+        ));
+    }
+    let go_on = || checkpoint().is_ok();
+    let removals = recover_interrupted_removals_while(&activity, &go_on)?;
+    let restores = recover_abandoned_restores_while(&activity, &go_on)?;
+    checkpoint()?;
+    let left = observe_obligations(activity.journal_root())
+        .map_err(std::io::Error::other)?
+        .into_entries();
+    match why_left(&left, &removals, &restores) {
+        None => Ok(()),
+        Some(why) => Err(std::io::Error::other(why)),
+    }
+}
+
+/// One thing that's still there and why. A restore's record says more than the
+/// folder it downloaded into.
+fn why_left(
+    left: &[NativeObligation],
+    removals: &[InterruptedRemoval],
+    restores: &[AbandonedRestore],
+) -> Option<String> {
+    let record = left.iter().find_map(|left| match left {
+        NativeObligation::Intent {
+            relative, contents, ..
+        } => Some((relative, contents)),
+        NativeObligation::Stage { .. } => None,
+    });
+    if let Some((relative, contents)) = record {
+        let hold = match contents {
+            IntentRead::Complete { operation_id, .. } => restores
+                .iter()
+                .find(|restore| restore.operation_id.as_ref() == Some(operation_id))
+                .and_then(|restore| restore.outcome.err())
+                .unwrap_or(AbandonedRestoreHold::Native),
+            _ => AbandonedRestoreHold::Unreadable,
+        };
+        return Some(format!("{}: {hold}", relative.display()));
+    }
+    left.iter().find_map(|left| match left {
+        NativeObligation::Stage { relative, .. } => Some(
+            match removals
+                .iter()
+                .find(|removal| removal.stage == *relative)
+                .and_then(|removal| removal.outcome.as_ref().err())
+            {
+                Some(kind) => format!(
+                    "{}: removal couldn't be finished: {kind}",
+                    relative.display()
+                ),
+                None => format!("{}: folder couldn't be cleared", relative.display()),
+            },
+        ),
+        NativeObligation::Intent { .. } => None,
+    })
+}
+
 fn run_captured_root(
     root: Arc<JournalRoot>,
     clock: Arc<dyn Clock + Send + Sync>,
@@ -344,9 +381,7 @@ fn run_captured_root(
             ));
         }
     };
-    let completed = if observed.entries().is_empty() {
-        CompletedLocalCleanup::default()
-    } else {
+    if !observed.entries().is_empty() {
         // The first possible local mutation is ordinary lock admission.
         if let Err(error) = checkpoint() {
             return not_started(with_detail(
@@ -357,73 +392,46 @@ fn run_captured_root(
         let activity = match ActivityLease::try_acquire(Arc::clone(&root)) {
             Ok(activity) => activity,
             Err(error) => {
-                return not_started(with_detail(
-                    base("refused", "restore_held", day),
-                    error.to_string(),
-                ));
+                // Another job here has the journal, and that passes by itself.
+                let reason = match error {
+                    ActivityAdmissionError::Busy => why_unopened(&ArchiveError::ActivityBusy),
+                    ActivityAdmissionError::Unavailable(_) => "restore_held",
+                };
+                return not_started(with_detail(base("refused", reason, day), error.to_string()));
             }
         };
-        // A restore that ended while its file was in an offer is finished first,
-        // as every other way into the archive does. What that leaves is judged
-        // below.
-        if observed.entries().iter().any(local_cleanup::had_offer)
-            && let Err(error) = recover_abandoned_restores(&activity)
-        {
-            return not_started(with_detail(
-                base("refused", "restore_held", day),
-                error.to_string(),
-            ));
+        let cleared = catch_unwind(AssertUnwindSafe(|| clear_leftovers(activity, &checkpoint)));
+        let held = match cleared {
+            Ok(Ok(())) => None,
+            Ok(Err(error)) => Some((
+                CliRestoreSettlement::Held,
+                with_detail(base("refused", "restore_held", day), error.to_string()),
+            )),
+            Err(_) => Some((
+                CliRestoreSettlement::Unknown,
+                with_detail(
+                    base("error", "restore_held", day),
+                    "local recovery unwound; disposition unknown".into(),
+                ),
+            )),
+        };
+        if let Some((settlement, result)) = held {
+            return OwnedRestoreCliRun::new(
+                Custody::NotStarted {
+                    _root: Some(Arc::clone(&root)),
+                },
+                settlement,
+                result,
+            );
         }
-        let mut cleanup = LocalCleanup::new(activity);
-        let result = catch_unwind(AssertUnwindSafe(|| {
-            cleanup.prepare(&checkpoint)?;
-            cleanup.retire(&checkpoint)
-        }));
-        match result {
-            Ok(Ok(())) => match cleanup.into_completed() {
-                Ok(report) => report,
-                Err(owner) => {
-                    return OwnedRestoreCliRun::new(
-                        Custody::LocalCleanup { _owner: owner },
-                        CliRestoreSettlement::Held,
-                        base("refused", "restore_held", day),
-                    );
-                }
-            },
-            Ok(Err(error)) => {
-                return OwnedRestoreCliRun::new(
-                    Custody::LocalCleanup {
-                        _owner: Box::new(cleanup),
-                    },
-                    CliRestoreSettlement::Held,
-                    with_detail(base("refused", "restore_held", day), error.to_string()),
-                );
-            }
-            Err(_) => {
-                return OwnedRestoreCliRun::new(
-                    Custody::LocalCleanup {
-                        _owner: Box::new(cleanup),
-                    },
-                    CliRestoreSettlement::Unknown,
-                    with_detail(
-                        base("error", "restore_held", day),
-                        "local recovery unwound; disposition unknown".into(),
-                    ),
-                );
-            }
-        }
-    };
+    }
     if let Err(error) = checkpoint() {
-        let mut run = not_started(with_detail(
+        return not_started(with_detail(
             base("refused", "restore_held", day),
             error.to_string(),
         ));
-        run._local_cleanup = Some(completed);
-        return run;
     }
-    let mut run = run_read(root, clock, day, budget, now);
-    run._local_cleanup = Some(completed);
-    run
+    run_read(root, clock, day, budget, now)
 }
 
 fn run_read(
@@ -463,7 +471,11 @@ fn run_read(
                 }
                 None => admission_code(failure.reason()).into(),
             };
-            let result = with_detail(base("refused", "restore_held", day), detail);
+            let reason = match failure.reason() {
+                AdmissionError::ActivityBusy => why_unopened(&ArchiveError::ActivityBusy),
+                _ => "restore_held",
+            };
+            let result = with_detail(base("refused", reason, day), detail);
             OwnedRestoreCliRun::new(
                 Custody::PreparationFailure {
                     _failure: Box::new(failure),
@@ -538,10 +550,11 @@ fn run_read(
     let installed = match admitted {
         Ok(Ok(installed)) => installed,
         Ok(Err(failure)) => {
-            let result = with_detail(
-                base("refused", archive_reason(&failure.error()), day),
-                failure.error().to_string(),
-            );
+            let detail = failure.error().to_string();
+            let mut result = base("refused", why_unopened(&failure.error()), day);
+            result.error_text = failure.last_words().map(str::to_owned);
+            result.error_text.get_or_insert_with(|| detail.clone());
+            let result = with_detail(result, detail);
             return OwnedRestoreCliRun::new(
                 Custody::AdmissionFailure {
                     _failure: Box::new(failure),

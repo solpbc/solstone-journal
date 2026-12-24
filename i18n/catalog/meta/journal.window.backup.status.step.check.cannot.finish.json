@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. The weekly spot-check of the backup hasn't been able to finish for weeks, so nothing is known to be wrong.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eb54ce82f2912084fa099b023e2d80b24f774d557151dabd78f08a02d2c3fb5e",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

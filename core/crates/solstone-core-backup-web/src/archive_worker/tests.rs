@@ -126,7 +126,8 @@ fn unused_native_retirement_fault_retains_actual_custody_across_closed_drains() 
                                 &worker_slot,
                                 begin,
                                 None,
-                                Path::new("/must-not-open/restic")
+                                Path::new("/must-not-open/restic"),
+                                |_| "failed",
                             )
                             .is_none()
                         );
@@ -267,6 +268,7 @@ fn terminal() -> Terminal {
         phase: "degraded".into(),
         reason_code: Some("held".into()),
         detail: Some("earlier effects".into()),
+        error_text: Some("said by the tool".into()),
         guidance: Some("remaining work".into()),
         recording_failure: Some("recording".into()),
         report: Some(serde_json::json!({"files_restored":1,"bytes_restored":7})),
@@ -420,6 +422,7 @@ fn binding_rejected_projection_preserves_facts_and_other_handoff_views() {
             expected.0.phase = "error".into();
             expected.0.reason_code = Some("failed".into());
             expected.0.detail = terminal().detail;
+            expected.0.error_text = terminal().error_text;
             expected.0.guidance = terminal().guidance;
             expected.0.recording_failure = terminal().recording_failure;
             expected.0.report = terminal().report;
@@ -701,6 +704,29 @@ fn admission_failure_releases_its_reservation_and_admits_followers() {
     let view = operation::current(&slot).unwrap();
     assert_eq!(view.phase, "error");
     assert_eq!(view.report.unwrap()["admission"]["state"], "refused");
+    admitted_after(&slot, &root, dir.path());
+}
+
+/// A restore ended while it was writing its record, under the temporary name.
+#[test]
+fn a_half_written_restore_record_does_not_stop_the_next_one() {
+    let (dir, root, clock, slot) = fixture();
+    let intents = dir.path().join("health/offload/restore-intents");
+    std::fs::create_dir_all(&intents).unwrap();
+    let half_written = intents.join(".tmp_1_0.tmp");
+    std::fs::write(&half_written, b"{\"version\":").unwrap();
+    let begin = begin_owned(&slot, "offload_restore", Arc::clone(&root), clock).unwrap();
+    let worker_slot = Arc::clone(&slot);
+    thread::spawn(move || {
+        let restic = Path::new("/absent/restic");
+        assert!(prepare_read(&worker_slot, begin, "a".repeat(64), restic).is_none());
+    })
+    .join()
+    .unwrap();
+    // It got as far as the backup, which this fixture doesn't have.
+    let report = operation::current(&slot).unwrap().report.unwrap();
+    assert_eq!(report["admission"]["state"], "refused", "{report}");
+    assert!(!half_written.exists());
     admitted_after(&slot, &root, dir.path());
 }
 

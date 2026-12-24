@@ -143,10 +143,57 @@ pub enum TeardownRemoteRefusal {
     AlreadyAttempted,
     /// Own storage only: no destination or key to address the repository with.
     DestinationUnavailable,
-    /// Own storage only: restic stopped with this reason.
-    Restic(&'static str),
-    /// The backup holds a snapshot that this may not take.
-    Changed,
+    /// Restic stopped with this reason, after saying this.
+    Restic {
+        reason: &'static str,
+        said: Option<String>,
+    },
+    /// The backup holds snapshots that this may not take: how many there were
+    /// when it looked, how many there are, and how many of those are new.
+    Changed {
+        looked: usize,
+        now: usize,
+        new: usize,
+    },
+}
+
+/// Why a backup couldn't be used: a code, and what the tool or the service said
+/// about it, fit to show.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cause {
+    pub code: &'static str,
+    pub said: Option<String>,
+}
+
+impl From<&'static str> for Cause {
+    fn from(code: &'static str) -> Self {
+        Self { code, said: None }
+    }
+}
+
+impl TeardownRemoteRefusal {
+    pub fn cause(&self) -> Cause {
+        match self {
+            Self::Restic { reason, said } => Cause {
+                code: reason,
+                said: said.clone(),
+            },
+            Self::Broker(refused) => Cause {
+                code: refused.reason_code(),
+                said: refused.error_text.clone(),
+            },
+            Self::HttpStatus(status) => Cause {
+                code: "http_status",
+                said: Some(format!("HTTP {status}")),
+            },
+            Self::Http(HttpError::Timeout) => "timeout".into(),
+            Self::Http(_) => "unreachable".into(),
+            Self::Operation(error) => error.code().into(),
+            Self::DestinationUnavailable => "destination_unavailable".into(),
+            Self::Protocol(_) => "malformed".into(),
+            _ => "failed".into(),
+        }
+    }
 }
 
 /// The snapshots a turn-off may delete.
@@ -243,14 +290,20 @@ impl TeardownOperation {
     /// Refuse a delete of `snapshots` when one of them wasn't looked at.
     pub(crate) fn only_what_it_may_take<'n>(
         &self,
-        mut snapshots: impl Iterator<Item = &'n str>,
+        snapshots: impl Iterator<Item = &'n str>,
     ) -> Result<(), TeardownRemoteRefusal> {
-        match &self.take {
-            Take::These(looked_at) if snapshots.any(|name| !looked_at.contains(name)) => {
-                Err(TeardownRemoteRefusal::Changed)
-            }
-            _ => Ok(()),
+        let Take::These(looked_at) = &self.take else {
+            return Ok(());
+        };
+        let (known, new): (Vec<_>, Vec<_>) = snapshots.partition(|name| looked_at.contains(*name));
+        if new.is_empty() {
+            return Ok(());
         }
+        Err(TeardownRemoteRefusal::Changed {
+            looked: looked_at.len(),
+            now: known.len() + new.len(),
+            new: new.len(),
+        })
     }
 
     /// Close operation resources and move the original observations unchanged.
@@ -505,7 +558,7 @@ pub use crate::restore_catalog::SnapshotKind;
 #[cfg(target_os = "ios")]
 pub use ios::IosOperatedPreparation;
 #[cfg(not(target_os = "ios"))]
-pub use look::{BackupLook, LISTING_TIMEOUT, LookRefusal, Snapshot, StoredFiles};
+pub use look::{BackupLook, LookRefusal, Snapshot, StoredFiles};
 #[cfg(not(target_os = "ios"))]
 pub use own_storage::resolve_restic;
 pub use retention::{StorageKeeps, StorageRetention};

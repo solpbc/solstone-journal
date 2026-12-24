@@ -1144,6 +1144,8 @@ journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = 
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = pemeriksaan { $literal_1 } gagal: { $name } tidak dapat dieksekusi di { $path }
 
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = pemeriksaan { $literal_1 } gagal: catatan instalasi model ucapan tidak ada, tidak dapat dibaca, atau tidak cocok dengan file di { $path }. jalankan `{ $install_command }` untuk memperbaikinya.
+
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = jalur model parakeet tidak ada
 
 journal.cli.host.install.models.parakeet.ready.parakeet.path.missing = jalur parakeet tidak ada

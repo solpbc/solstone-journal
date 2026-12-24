@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do when the terminal can't read the backup status.",
+  "context": "Journal command line, under the error when `backup status` can't read the backup settings. The error above says what couldn't be read. 'This' is that error, and a line with a link to support follows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f70950c8f49c6b4b43a2bf9f3452e9c00083e171f9c01f58372d1a5c386e455",
+  "max_length": 52,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

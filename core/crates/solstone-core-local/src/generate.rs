@@ -245,6 +245,40 @@ pub fn generate_with_authority_control(
     generate_with_transport_and_control(input, &mut UreqTransport, authority, Some(control))
 }
 
+/// Execute one direct request, finishing the wake of a model that was unloaded
+/// for being idle within the request's own deadline. Every other reason for
+/// having no engine is refused as quickly as in [`generate_with_authority`].
+///
+/// `supervisor_is_ready` answers whether the journal's supervisor is alive and
+/// not shutting down.
+pub fn generate_through_idle_wake(
+    input: GenerateInput,
+    authority: Option<&mut crate::connect::LocalInferenceAuthority>,
+    supervisor_is_ready: &dyn Fn(&std::path::Path) -> bool,
+) -> GenerateResult {
+    let journal = std::path::PathBuf::from(&input.journal_path);
+    generate_connecting(
+        input,
+        &mut UreqTransport,
+        authority,
+        None,
+        |connect_input, mut authority, deadline| {
+            crate::idle_wake::connect_through_idle_wake(
+                &crate::idle_wake::SystemWakeClock,
+                deadline,
+                || crate::idle_wake::observe(&journal, supervisor_is_ready),
+                || {
+                    crate::connect::connect_with_authority_until(
+                        connect_input.clone(),
+                        authority.as_deref_mut(),
+                        deadline,
+                    )
+                },
+            )
+        },
+    )
+}
+
 /// Execute with injected readiness and HTTP seams.
 pub fn generate_with<T, F>(input: GenerateInput, transport: &mut T, connector: F) -> GenerateResult
 where
@@ -289,8 +323,29 @@ pub(crate) fn generate_with_transport_and_authority<T: GenerateTransport>(
 fn generate_with_transport_and_control<T: GenerateTransport>(
     input: GenerateInput,
     transport: &mut T,
+    authority: Option<&mut crate::connect::LocalInferenceAuthority>,
+    control: Option<&GenerateControl<'_>>,
+) -> GenerateResult {
+    generate_connecting(
+        input,
+        transport,
+        authority,
+        control,
+        crate::connect::connect_with_authority_until,
+    )
+}
+
+/// `connector` runs once, inside the request's deadline.
+fn generate_connecting<T: GenerateTransport>(
+    input: GenerateInput,
+    transport: &mut T,
     mut authority: Option<&mut crate::connect::LocalInferenceAuthority>,
     control: Option<&GenerateControl<'_>>,
+    connector: impl FnOnce(
+        ConnectInput,
+        Option<&mut crate::connect::LocalInferenceAuthority>,
+        Instant,
+    ) -> ConnectOutcome,
 ) -> GenerateResult {
     let started = Instant::now();
     let deadline = started
@@ -311,11 +366,7 @@ fn generate_with_transport_and_control<T: GenerateTransport>(
         default_model_id: input.default_model_id.clone(),
         platform: input.platform,
     };
-    let server = match crate::connect::connect_with_authority_until(
-        connect_input,
-        authority.as_deref_mut(),
-        deadline,
-    ) {
+    let server = match connector(connect_input, authority.as_deref_mut(), deadline) {
         ConnectOutcome::Ready { server } => server,
         ConnectOutcome::Loading { reason } => return failure("model_loading", reason, None),
         ConnectOutcome::NotReady { reason } => return connect_failure("model_not_ready", reason),

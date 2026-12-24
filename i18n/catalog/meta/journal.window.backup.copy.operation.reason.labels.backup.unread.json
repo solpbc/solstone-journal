@@ -1,0 +1,16 @@
+{
+  "description": "Backup not looked through in the journal's backup view.",
+  "context": "Journal window and terminal. Turn-off and delete stopped before deleting anything, because the journal's record of what was moved is short and the backup couldn't be read either.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e01cfa09561f7f54ef8e68e9d0c852662f282d16a6cfcbe6b87a1a6d017b5696",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

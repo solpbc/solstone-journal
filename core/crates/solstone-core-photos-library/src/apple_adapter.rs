@@ -771,7 +771,9 @@ fn fill_missing_extended_metadata(winner: &mut ScanAssetRow, donor: &ScanAssetRo
                 {
                     win_ext.caption = donor_ext.caption.clone();
                 }
-                if win_ext.keywords.is_empty() && !donor_ext.keywords.is_empty() {
+                if win_ext.keywords.iter().all(|s| s.trim().is_empty())
+                    && donor_ext.keywords.iter().any(|s| !s.trim().is_empty())
+                {
                     win_ext.keywords = donor_ext.keywords.clone();
                 }
                 if win_ext.rating.is_none() && donor_ext.rating.is_some() {
@@ -1044,6 +1046,9 @@ where
     for (mut slot, canonical_id) in slots.into_iter().zip(canonical_ids) {
         slot.row.id = canonical_id.clone();
         slot.candidate.id = canonical_id.clone();
+        // Apply only the marks that survived the metadata merge. The
+        // winner still determines visibility, membership, and edits.
+        slot.candidate.base_owner_marks = extract_owner_marks(&slot.row, false);
         flags_by_id.insert(canonical_id.clone(), slot.flags);
         aliases.insert(
             canonical_id.clone(),

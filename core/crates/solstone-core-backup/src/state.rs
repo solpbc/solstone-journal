@@ -17,6 +17,8 @@ use solstone_core_journal_config_write::{
 };
 use solstone_core_journal_io::JournalRoot;
 
+use crate::check::{Check, record_after};
+use crate::shortened;
 use crate::{
     BackupError, BackupKeys, Destination, HostedBinding, OFFLOAD_STATUSES, RESTORE_SCOPES,
     RESTORE_STATUSES, VERIFICATION_STATUSES, backup_defaults, format_recovery_key_display,
@@ -720,6 +722,11 @@ pub const FAILED_ATTEMPTS: &str = "failed_attempts";
 /// failed attempts was made.
 pub const FAILING_SINCE: &str = "failing_since";
 
+/// What the backup tool or service said, beside our code for it. Only on a
+/// result that went wrong and only when something was said.
+pub const ERROR_TEXT: &str = "error_text";
+const UNTOLD: &str = "files_untold";
+
 pub fn record_backup_result(
     journal: &Path,
     status: &str,
@@ -728,6 +735,30 @@ pub fn record_backup_result(
     error_reason: Value,
     detail: Option<&str>,
     setup_fingerprint: Option<&str>,
+) -> Result<(), BackupError> {
+    record_backup_attempt(
+        journal,
+        status,
+        time,
+        snapshot_id,
+        error_reason,
+        detail,
+        setup_fingerprint,
+        None,
+    )
+}
+
+/// [`record_backup_result`] with what the tool said.
+#[allow(clippy::too_many_arguments)]
+pub fn record_backup_attempt(
+    journal: &Path,
+    status: &str,
+    time: Value,
+    snapshot_id: Value,
+    error_reason: Value,
+    detail: Option<&str>,
+    setup_fingerprint: Option<&str>,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     let mut map = Map::from_iter([
         ("time".into(), time),
@@ -776,17 +807,25 @@ pub fn record_backup_result(
         let last_success = if status == "ok" {
             Value::Object(map.clone())
         } else {
-            backup
-                .get("last_backup")
-                .and_then(|prior| {
-                    prior.get("last_success").or_else(|| {
-                        (prior.get("status").and_then(Value::as_str) == Some("ok")).then_some(prior)
-                    })
-                })
+            let prior = backup.get("last_backup");
+            let worked =
+                prior.filter(|prior| prior.get("status").and_then(Value::as_str) == Some("ok"));
+            let mut last = prior
+                .and_then(|prior| prior.get("last_success").or(worked))
                 .cloned()
-                .unwrap_or(Value::Null)
+                .unwrap_or(Value::Null);
+            // What it said was kept once, on the result this one replaces.
+            if let Some(last) = last.as_object_mut()
+                && let Some(said) = worked.and_then(|worked| worked.get(ERROR_TEXT))
+            {
+                last.insert(ERROR_TEXT.into(), said.clone());
+            }
+            last
         };
         map.insert("last_success".into(), last_success);
+        if let Some(said) = error_text {
+            map.insert(ERROR_TEXT.into(), said.into());
+        }
         set_value(backup, "last_backup", Value::Object(map))
     })
 }
@@ -796,16 +835,17 @@ pub fn record_prune_result(
     status: &str,
     time: Value,
     error_reason: Value,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
-    record(
-        journal,
-        "last_prune",
-        Map::from_iter([
-            ("time".into(), time),
-            ("status".into(), Value::String(status.into())),
-            ("error_reason".into(), error_reason),
-        ]),
-    )
+    let mut result = Map::from_iter([
+        ("time".into(), time),
+        ("status".into(), Value::String(status.into())),
+        ("error_reason".into(), error_reason),
+    ]);
+    if let Some(said) = error_text {
+        result.insert(ERROR_TEXT.into(), said.into());
+    }
+    record(journal, "last_prune", result)
 }
 
 /// Whether a backup is set up here. Turning it off clears all of these.
@@ -846,7 +886,8 @@ pub struct EarlierOffload {
 }
 
 /// Record how an offload run ended. `earlier` keeps a run that listed nothing
-/// from saying that none ever did. Nothing is written once backup is off.
+/// from saying that none ever did. `error_text` is what stopped a run that did.
+/// Nothing is written once backup is off.
 #[allow(clippy::too_many_arguments)]
 pub fn record_offload_result(
     journal: &Path,
@@ -857,6 +898,7 @@ pub fn record_offload_result(
     bytes_marked: Value,
     ran_out_of_markable_media: Value,
     earlier: Option<EarlierOffload>,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     if !OFFLOAD_STATUSES.contains(&status) {
         return Err(BackupError::InvalidOffloadStatus);
@@ -882,23 +924,23 @@ pub fn record_offload_result(
                 time => time,
             }
         };
-        set_value(
-            backup,
-            "last_offload",
-            Value::Object(Map::from_iter([
-                ("time".into(), time),
-                ("status".into(), Value::String(status.into())),
-                ("reason".into(), reason),
-                ("last_ok_time".into(), last_ok),
-                ("last_marked_time".into(), last_marked),
-                ("files_marked".into(), files_marked),
-                ("bytes_marked".into(), bytes_marked),
-                (
-                    "ran_out_of_markable_media".into(),
-                    ran_out_of_markable_media,
-                ),
-            ])),
-        )
+        let mut result = Map::from_iter([
+            ("time".into(), time),
+            ("status".into(), Value::String(status.into())),
+            ("reason".into(), reason),
+            ("last_ok_time".into(), last_ok),
+            ("last_marked_time".into(), last_marked),
+            ("files_marked".into(), files_marked),
+            ("bytes_marked".into(), bytes_marked),
+            (
+                "ran_out_of_markable_media".into(),
+                ran_out_of_markable_media,
+            ),
+        ]);
+        if let Some(said) = error_text.filter(|_| status != "ok") {
+            result.insert(ERROR_TEXT.into(), said.into());
+        }
+        set_value(backup, "last_offload", Value::Object(result))
     })
 }
 
@@ -955,65 +997,41 @@ pub fn offload_marked(backup: &Map<String, Value>) -> bool {
                 .is_some_and(|files| files > 0))
 }
 
-/// Check results that stop offload: the backup is damaged, gone or can't be opened.
-pub const VERIFICATION_INTEGRITY_REASONS: [&str; 3] =
-    ["integrity_failed", "auth_failed", "repo_missing"];
-
-fn stops_offload(status: Option<&str>, reason: Option<&str>) -> bool {
-    status == Some("error")
-        && reason.is_some_and(|reason| VERIFICATION_INTEGRITY_REASONS.contains(&reason))
-}
-
-/// Record a check. Damage stays on record until a check passes. The other results
-/// that stop offload give way to each other, never to one that couldn't tell.
+/// Record a check, and the storage it was for. See [`crate::check::record_after`].
 pub fn record_verification_result(
     journal: &Path,
     status: &str,
     time: Value,
     reason: Value,
     checked_subset: Value,
+    storage: Option<&str>,
 ) -> Result<(), BackupError> {
-    if !VERIFICATION_STATUSES.contains(&status) {
+    let check = Check {
+        status,
+        time,
+        reason,
+        checked_subset,
+        storage,
+        error_text: None,
+    };
+    record_checks(journal, vec![check])
+}
+
+/// Record what one check found in each part it read, in one write. A pass in one
+/// part is never on record without the damage the same check found in the next.
+pub fn record_checks(journal: &Path, checks: Vec<Check<'_>>) -> Result<(), BackupError> {
+    let known = |check: &Check<'_>| VERIFICATION_STATUSES.contains(&check.status);
+    if !checks.iter().all(known) {
         return Err(BackupError::InvalidVerificationStatus);
     }
     mutate_backup_section(journal, |backup| {
         let prior = backup.get("last_verification").and_then(Value::as_object);
-        let text = |key| {
-            prior
-                .and_then(|value| value.get(key))
-                .and_then(Value::as_str)
-        };
-        if status != "ok"
-            && stops_offload(text("status"), text("reason"))
-            && (text("reason") == Some("integrity_failed")
-                || !stops_offload(Some(status), reason.as_str()))
-        {
-            return Ok((false, ()));
+        let after =
+            |prior: Option<Map<String, Value>>, check| Some(record_after(prior.as_ref(), check));
+        match checks.into_iter().fold(prior.cloned(), after) {
+            Some(record) => set_value(backup, "last_verification", Value::Object(record)),
+            None => Ok((false, ())),
         }
-        let last_ok = if status == "ok" {
-            time.clone()
-        } else {
-            prior
-                .and_then(|value| value.get("last_ok_time"))
-                .cloned()
-                .unwrap_or(Value::Null)
-        };
-        let checked = if status == "ok" {
-            checked_subset
-        } else {
-            Value::Null
-        };
-        set_value(
-            backup,
-            "last_verification",
-            Value::Object(Map::from_iter([
-                ("time".into(), time),
-                ("status".into(), Value::String(status.into())),
-                ("reason".into(), reason),
-                ("last_ok_time".into(), last_ok),
-                ("checked_subset".into(), checked),
-            ])),
-        )
     })
 }
 
@@ -1031,6 +1049,8 @@ pub fn record_restore_result(
     files_restored: Value,
     bytes_expected: Value,
     bytes_restored: Value,
+    files_unreadable: u64,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     if !RESTORE_STATUSES.contains(&status) {
         return Err(BackupError::InvalidRestoreStatus);
@@ -1052,23 +1072,60 @@ pub fn record_restore_result(
     {
         return Err(BackupError::InvalidRestoreCounters);
     }
-    record(
-        journal,
-        "last_restore",
-        Map::from_iter([
-            ("time".into(), time),
-            ("status".into(), Value::String(status.into())),
-            ("reason".into(), reason),
-            ("scope".into(), Value::String(scope.into())),
-            ("day".into(), day),
-            ("segments_selected".into(), segments_selected),
-            ("segments_restored".into(), segments_restored),
-            ("files_expected".into(), files_expected),
-            ("files_restored".into(), files_restored),
-            ("bytes_expected".into(), bytes_expected),
-            ("bytes_restored".into(), bytes_restored),
-        ]),
-    )
+    let mut result = Map::from_iter([
+        ("time".into(), time),
+        ("status".into(), Value::String(status.into())),
+        ("reason".into(), reason),
+        ("scope".into(), Value::String(scope.into())),
+        ("day".into(), day),
+        ("segments_selected".into(), segments_selected),
+        ("segments_restored".into(), segments_restored),
+        ("files_expected".into(), files_expected),
+        ("files_restored".into(), files_restored),
+        ("bytes_expected".into(), bytes_expected),
+        ("bytes_restored".into(), bytes_restored),
+    ]);
+    if files_unreadable > 0 {
+        result.insert("files_unreadable".into(), files_unreadable.into());
+    }
+    if let Some(said) = error_text {
+        result.insert(ERROR_TEXT.into(), said.into());
+    }
+    mutate_backup_section(journal, |backup| {
+        // Bringing files back answers nothing the last whole restore left open.
+        let open = backup.get("last_restore").and_then(|last| last.get(UNTOLD));
+        if let Some(open) = open.filter(|_| scope != "journal") {
+            result.insert(UNTOLD.into(), open.clone());
+        }
+        set_value(backup, "last_restore", Value::Object(result))
+    })
+}
+
+/// Files a whole restore couldn't tell about: they aren't here, and nothing says
+/// whether their owner let go of them.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FilesUntold {
+    /// 0 when it couldn't look for any, or not everywhere.
+    pub files: u64,
+    /// For each day why, without any name: this outlives an erase.
+    pub why: String,
+}
+
+/// Record what the whole restore that was just recorded couldn't tell. It stays
+/// until the next one, or until backup is turned off.
+pub fn record_files_untold(journal: &Path, untold: &FilesUntold) -> Result<(), BackupError> {
+    mutate_backup_section(journal, |backup| {
+        let last = backup.get("last_restore").and_then(Value::as_object);
+        let Some(mut last) = last.cloned() else {
+            return Ok((false, ()));
+        };
+        let time = last.get("time").cloned().unwrap_or(Value::Null);
+        let untold = serde_json::json!({
+            "time": time, "files": untold.files, ERROR_TEXT: shortened(&untold.why),
+        });
+        last.insert(UNTOLD.into(), untold);
+        set_value(backup, "last_restore", Value::Object(last))
+    })
 }
 
 pub fn status_view(journal: &Path) -> Result<Map<String, Value>, BackupError> {
@@ -1352,6 +1409,8 @@ mod tests {
             counters[3].clone(),
             counters[4].clone(),
             counters[5].clone(),
+            0,
+            None,
         )
     }
 
@@ -1486,6 +1545,48 @@ mod tests {
         assert_eq!(fs::read(config_path(journal.path())).unwrap(), before);
     }
     #[test]
+    fn what_the_tool_said_is_kept_once_for_each_try() {
+        let journal = journal();
+        write_config(journal.path(), json!({"backup":{}}));
+        // Each try, then what is kept with it and with the last one that worked.
+        for (status, said, latest, last_success) in [
+            ("error", Some("refused"), Some("refused"), None),
+            // Partly copied: it worked, and something was said.
+            ("ok", Some("one file"), Some("one file"), None),
+            (
+                "error",
+                Some("no route"),
+                Some("no route"),
+                Some("one file"),
+            ),
+            ("error", None, None, Some("one file")),
+            ("ok", None, None, None),
+            ("error", Some("refused"), Some("refused"), None),
+        ] {
+            record_backup_attempt(
+                journal.path(),
+                status,
+                json!(5),
+                Value::Null,
+                Value::Null,
+                None,
+                None,
+                said,
+            )
+            .unwrap();
+            let record = &get_backup_config(journal.path()).unwrap()["last_backup"];
+            assert_eq!(record[ERROR_TEXT].as_str(), latest, "{status} {said:?}");
+            let worked = &record["last_success"][ERROR_TEXT];
+            assert_eq!(worked.as_str(), last_success, "{status} {said:?}");
+        }
+        for said in [Some("no space"), None] {
+            record_prune_result(journal.path(), "error", json!(6), Value::Null, said).unwrap();
+            let config = get_backup_config(journal.path()).unwrap();
+            assert_eq!(config["last_prune"][ERROR_TEXT].as_str(), said);
+        }
+    }
+
+    #[test]
     fn record_backup_and_prune_accept_arbitrary_status_strings() {
         let journal = journal();
         write_config(journal.path(), json!({"backup":{}}));
@@ -1499,7 +1600,7 @@ mod tests {
             None,
         )
         .unwrap();
-        record_prune_result(journal.path(), "anything", json!(6), Value::Null).unwrap();
+        record_prune_result(journal.path(), "anything", json!(6), Value::Null, None).unwrap();
         let config = get_backup_config(journal.path()).unwrap();
         assert_eq!(config["last_backup"]["status"], "anything");
         assert!(
@@ -1537,6 +1638,7 @@ mod tests {
                 json!(1),
                 json!(2),
                 json!(false),
+                None,
                 None,
             )
         });
@@ -1708,6 +1810,7 @@ mod tests {
             json!(-1),
             json!("not-bool"),
             None,
+            None,
         )
         .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
@@ -1727,6 +1830,7 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            None,
         )
         .unwrap();
         assert_eq!(
@@ -1742,6 +1846,7 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            None,
         )
         .unwrap();
         record_offload_result(
@@ -1753,8 +1858,11 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            Some("said by the tool"),
         )
         .unwrap();
+        let last = || get_backup_config(journal.path()).unwrap()["last_offload"].clone();
+        assert_eq!(last()[ERROR_TEXT], "said by the tool");
         assert_eq!(
             get_backup_config(journal.path()).unwrap()["last_offload"]["last_ok_time"],
             7
@@ -1772,6 +1880,7 @@ mod tests {
                 json!(1),
                 Value::Null,
                 json!("1/1"),
+                None,
             )
         });
     }
@@ -1783,25 +1892,47 @@ mod tests {
             journal.path(),
             json!({"backup": {"last_verification": {"last_ok_time": 99, "checked_subset": "old"}}}),
         );
-        record_verification_result(journal.path(), "ok", json!(1), Value::Null, json!("new"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            json!(1),
+            Value::Null,
+            json!("new"),
+            None,
+        )
+        .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
         assert_eq!(config["last_verification"]["last_ok_time"], 1);
         assert_eq!(config["last_verification"]["checked_subset"], "new");
-        record_verification_result(journal.path(), "ok", Value::Null, Value::Null, json!("all"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            Value::Null,
+            Value::Null,
+            json!("all"),
+            None,
+        )
+        .unwrap();
         assert_eq!(
             get_backup_config(journal.path()).unwrap()["last_verification"]["last_ok_time"],
             Value::Null
         );
-        record_verification_result(journal.path(), "ok", json!(7), Value::Null, json!("kept"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            json!(7),
+            Value::Null,
+            json!("kept"),
+            None,
+        )
+        .unwrap();
         record_verification_result(
             journal.path(),
             "error",
             json!(8),
             json!("reason"),
             json!("cleared"),
+            None,
         )
         .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
@@ -1814,9 +1945,19 @@ mod tests {
         let journal = journal();
         write_config(journal.path(), json!({"backup": {}}));
         let record = |status: &str, time: i64, reason: Value| {
-            record_verification_result(journal.path(), status, json!(time), reason, json!("1/52"))
-                .unwrap();
-            get_backup_config(journal.path()).unwrap()["last_verification"].clone()
+            record_verification_result(
+                journal.path(),
+                status,
+                json!(time),
+                reason,
+                json!("1/52"),
+                None,
+            )
+            .unwrap();
+            let mut found = get_backup_config(journal.path()).unwrap()["last_verification"].clone();
+            // Kept beside the result, never in its place.
+            found.as_object_mut().unwrap().remove("unfinished");
+            found
         };
         record("ok", 1, Value::Null);
         for (at, stops) in ["repo_missing", "auth_failed", "integrity_failed"]
@@ -1864,6 +2005,8 @@ mod tests {
                 json!(0),
                 json!(0),
                 json!(0),
+                0,
+                None,
             )
         });
         assert_rejection_preserves_config(&journal, || {
@@ -1880,6 +2023,8 @@ mod tests {
                 json!(0),
                 json!(0),
                 json!(0),
+                0,
+                None,
             )
         });
     }
@@ -1916,6 +2061,8 @@ mod tests {
             Value::Null,
             Value::Null,
             Value::Null,
+            0,
+            None,
         )
         .unwrap();
         let restored = &get_backup_config(journal.path()).unwrap()["last_restore"];
@@ -1937,6 +2084,8 @@ mod tests {
                 Value::Null,
                 Value::Null,
                 Value::Null,
+                0,
+                None,
             )
         });
     }

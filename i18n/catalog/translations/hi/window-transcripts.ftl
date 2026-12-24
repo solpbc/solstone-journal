@@ -938,7 +938,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = �
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = बैकअप
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = बैकअप की जाँच
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = बैकअप की नमूना जाँच
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = मूल मीडिया की समीक्षा
 
@@ -5308,3 +5308,172 @@ journal.window.transcripts.social.row.like.author = आपने { $author } क
 journal.window.transcripts.social.row.repost = आपने एक पोस्ट रीपोस्ट की
 
 journal.window.transcripts.social.row.repost.author = आपने { $author } की एक पोस्ट रीपोस्ट की
+
+journal.window.health.device.capture.offline.adding = डिवाइस ({ $device }) आपके जर्नल में डेटा जोड़ रहा है।
+
+journal.window.health.device.capture.offline.last.added = आपके जर्नल में आखिरी बार डिवाइस ({ $device }) से डेटा जोड़ा गया ({ $age })।
+
+journal.window.health.disclosure.label.review.items.on.hold = अलग रखे गए आइटम की समीक्षा करें
+
+journal.window.health.history.left.excluded = इंपोर्ट, अलग रखे गए आइटम और पिछला हफ़्ता गिने नहीं जाते।
+
+journal.window.health.history.left.outputs = { $quantity ->
+    [one] { $count } दैनिक आउटपुट बाकी
+   *[other] { $count } दैनिक आउटपुट बाकी
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    [one] { $count } खंड बाकी
+   *[other] { $count } खंड बाकी
+    }
+
+journal.window.health.history.summary.current = { $through_day } तक के दिन: { $metrics }।
+
+journal.window.health.history.summary.stale = पिछली जाँच के समय, { $through_day } तक के दिन: { $metrics }।
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    [one] { $count } गतिविधि
+   *[other] { $count } गतिविधियाँ
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    [one] आपका जर्नल किसी गतिविधि को आपके किसी पहलू में नहीं रख सका, तब उसने यह बनाया। इसे जैसा है वैसा छोड़ा जा सकता है। इसे ट्रैश में भेजने पर इसके अंदर की हर चीज़ भी चली जाती है, और इसे पूरी तरह मिटाए जाने की तारीख तक वहाँ से वापस लाया जा सकता है।
+   *[other] आपका जर्नल किसी गतिविधि को आपके किसी पहलू में नहीं रख सका, तब उसने ये बनाए। इन्हें जैसा है वैसा छोड़ा जा सकता है। किसी एक को ट्रैश में भेजने पर उसके अंदर की हर चीज़ भी चली जाती है, और उसे पूरी तरह मिटाए जाने की तारीख तक वहाँ से वापस लाया जा सकता है।
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = इससे "{ $facet }" फ़ोल्डर और उसके अंदर की हर चीज़ ट्रैश में चली जाती है। आपकी दैनिक बातचीत का टेक्स्ट और मूल फ़ाइलें सही-सलामत रहती हैं, और पूरी तरह मिटाए जाने की तारीख तक इस फ़ोल्डर को वापस लाया जा सकता है।
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    [one] सभी { $count } गतिविधि
+   *[other] सभी { $count } गतिविधियाँ
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" बदल गया या म्यूट हो गया, इसलिए कुछ नहीं गया। फिर से पहलू चुनें।
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = "{ $facet }" में ले जाएँ
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = यह फ़ोल्डर और इसकी बाकी फ़ाइलें अपनी जगह पर रहती हैं। "{ $facet }" पढ़ने की अनुमति रखने वाला कोई भी एजेंट वह पढ़ पाएगा जो आप वहाँ ले जाएँगे। आपकी बातचीत के टेक्स्ट तक एजेंटों को कोई नई पहुँच नहीं मिलती। इन गतिविधियों को बाद में दूसरे पहलू में नहीं ले जाया जा सकता।
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = जैसा है वैसा रखें
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    [one] { $count } गतिविधि को "{ $facet }" में ले जाएँ?
+   *[other] { $count } गतिविधियों को "{ $facet }" में ले जाएँ?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    [one] { $count } गतिविधि फ़ोल्डर में ही रह गई, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधि पहले से है। उसे वहीं रहने दिया जा सकता है।
+   *[other] { $count } गतिविधियाँ फ़ोल्डर में ही रह गईं, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधियाँ पहले से हैं। उन्हें वहीं रहने दिया जा सकता है।
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    [one] { $count } गतिविधि "{ $facet }" में चली गई। फ़ोल्डर और इसकी बाकी फ़ाइलें अब भी यहीं हैं।
+   *[other] { $count } गतिविधियाँ "{ $facet }" में चली गईं। फ़ोल्डर और इसकी बाकी फ़ाइलें अब भी यहीं हैं।
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = पहलू चुनें
+
+journal.window.health.integrity.facets.leftover.move.facet.label = किस पहलू में
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = पहले पहलू चुनें।
+
+journal.window.health.integrity.facets.leftover.move.facet.none = आपका कोई भी पहलू गतिविधियाँ नहीं ले सकता। सेटिंग्स में कोई जोड़ें या म्यूट हटाएँ।
+
+journal.window.health.integrity.facets.leftover.move.gone = पिछली जाँच के बाद यह फ़ोल्डर बदल गया है। अब इसमें क्या है, यह देखने के लिए फिर जाँचें।
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · छिपी है
+
+journal.window.health.integrity.facets.leftover.move.load.failed = इस फ़ोल्डर की गतिविधियाँ नहीं दिख सकीं। फिर कोशिश करें, और समस्या बनी रहे तो मदद लें।
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = पहले कम से कम एक गतिविधि चुनें।
+
+journal.window.health.integrity.facets.leftover.move.none.left = इस फ़ोल्डर में कोई गतिविधि नहीं बची।
+
+journal.window.health.integrity.facets.leftover.move.open = गतिविधियाँ किसी पहलू में ले जाएँ
+
+journal.window.health.integrity.facets.leftover.move.submit = गतिविधियाँ ले जाएँ
+
+journal.window.health.integrity.facets.leftover.move.unfinished = ले जाने का काम पूरा नहीं हो सका, और कुछ गतिविधियाँ दोनों जगह हो सकती हैं। जो बचा है उसे फिर "{ $facet }" में ले जाएँ। समस्या बनी रहे तो मदद लें।
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    [one] इस फ़ोल्डर में { $count } दिन का रिकॉर्ड खराब है, इसलिए उसकी गतिविधियाँ नहीं ले जाई जा सकतीं।
+   *[other] इस फ़ोल्डर में { $count } दिनों के रिकॉर्ड खराब हैं, इसलिए उनकी गतिविधियाँ नहीं ले जाई जा सकतीं।
+    }
+
+journal.window.health.integrity.facets.leftover.name = फ़ोल्डर "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    [one] आपके जर्नल में { $count } बचा हुआ फ़ोल्डर है
+   *[other] आपके जर्नल में { $count } बचे हुए फ़ोल्डर हैं
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    [one] पिछली जाँच: { $count } घंटे पहले
+   *[other] पिछली जाँच: { $count } घंटे पहले
+    }
+
+journal.window.health.search.checked.recent = पिछली जाँच: 1 घंटे से भी कम पहले
+
+journal.window.health.search.checked.removed = { $quantity ->
+    [one] खोज से हटाए गए: { $count }
+   *[other] खोज से हटाए गए: { $count }
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    [one] खोज में अपडेट हुए: { $count }
+   *[other] खोज में अपडेट हुए: { $count }
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    [one] { $count } फ़ाइल प्रोसेस नहीं हो सकती, और फिर कोशिश करने से फ़ायदा नहीं होगा।
+   *[other] { $days_quantity ->
+        [one] { $days } दिन की { $count } फ़ाइलें प्रोसेस नहीं हो सकतीं, और फिर कोशिश करने से फ़ायदा नहीं होगा।
+       *[other] { $days } दिनों की { $count } फ़ाइलें प्रोसेस नहीं हो सकतीं, और फिर कोशिश करने से फ़ायदा नहीं होगा।
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    [one] आपके पूरे जर्नल में { $total } आइटम अलग रखा गया है।
+   *[other] आपके पूरे जर्नल में { $total } आइटम अलग रखे गए हैं।
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] आपके पूरे जर्नल में { $total } आइटम अलग रखा गया है · { $retryable } की फिर कोशिश की जा सकती है।
+   *[other] आपके पूरे जर्नल में { $total } आइटम अलग रखे गए हैं · { $retryable } की फिर कोशिश की जा सकती है।
+    }
+
+journal.window.speakers.who.voice.changed = यह आवाज़ खोलने के बाद आवाज़ों की सूची बदल गई है। इसे "बिना नाम वाली आवाज़ें" में देखें।
+
+journal.window.transcripts.browse.absent = इस दिन इस स्रोत से कुछ नहीं है
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] यह { $date_range } के बाकी पूरे डेटा के साथ गया था, और सबके साथ ही वापस आता है। वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] यह { $date_range } के बाकी पूरे डेटा के साथ गया था, और सबके साथ ही वापस आता है। वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] यह { $date_range } के बाकी पूरे डेटा के साथ गया था, और सबके साथ ही वापस आता है। वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.transcripts.terminal.empty = इस टर्मिनल प्रविष्टि में कोई टेक्स्ट नहीं है।
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] वापस न लाने पर ये आज पूरी तरह मिट जाएँगे।
+    [tomorrow] वापस न लाने पर ये आने वाले कल पूरी तरह मिट जाएँगे।
+   *[date] वापस न लाने पर ये { $erase_day } को पूरी तरह मिट जाएँगे।
+    }

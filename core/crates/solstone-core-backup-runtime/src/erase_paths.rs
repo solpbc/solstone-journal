@@ -18,7 +18,8 @@ use serde_json::Value;
 
 use solstone_core_backup::lock_wait::retry_lock;
 
-use crate::engine::{BackupServices, Runtime, restic, run_program, runtime};
+pub use crate::engine::Unreached;
+use crate::engine::{BackupServices, Runtime, restic, run_program, runtime_and_storage};
 use crate::teardown::owned::StorageRetention;
 
 /// The helper's file name, beside the bundled restic.
@@ -68,12 +69,16 @@ pub struct Destination {
     operated: bool,
 }
 
-pub fn open(journal: &Path, services: &BackupServices<'_>) -> Result<Option<Destination>, String> {
+pub fn open(
+    journal: &Path,
+    services: &BackupServices<'_>,
+) -> Result<Option<Destination>, Unreached> {
     let operated = solstone_core_backup::get_backup_config(journal)
         .ok()
         .and_then(|config| config.get("mode").cloned())
         == Some(Value::String("operated".into()));
-    Ok(runtime(journal, services, "maintenance")?.map(|runtime| Destination { runtime, operated }))
+    let (runtime, _) = runtime_and_storage(journal, services, "maintenance");
+    Ok(runtime?.map(|runtime| Destination { runtime, operated }))
 }
 
 /// The roots a backup of this journal sits at in a snapshot: the path the
@@ -197,6 +202,28 @@ pub struct Erased {
     /// The helper's result document.
     pub result: Value,
     pub returncode: i32,
+    /// Why it failed, with what the storage said where only the storage spoke.
+    pub stopped_by: Option<Unreached>,
+}
+
+/// Where the helper talks only to the storage. Anywhere else what it says can
+/// name a folder or a file that was erased.
+const STORAGE_PHASES: [&str; 4] = ["open", FORGET_REFUSED, "delete_refused", "residue"];
+
+/// The helper's own word for removing a copy it has replaced.
+const FORGETTING: &str = ": forgetting ";
+
+/// The reason `erase` gives when the storage refused to delete a backup that
+/// still holds what was erased.
+pub const FORGET_REFUSED: &str = "forget_refused";
+
+/// Why a run that had yet to open the repository failed. restic ends the same
+/// way for storage it never reached, and only a refusal has words of its own.
+fn while_opening(returncode: i32, stderr: &str) -> &'static str {
+    match crate::destination::failure_reason(returncode, stderr) {
+        "failed" if returncode == 1 => "unreachable",
+        reason => reason,
+    }
 }
 
 /// One place that uses a stored piece: a file in a snapshot.
@@ -241,7 +268,7 @@ impl Destination {
         helper: &Path,
         request: &Path,
         state: &Path,
-    ) -> Result<Erased, String> {
+    ) -> Result<Erased, Unreached> {
         let [flag, wait] = retry_lock(Duration::from_secs(ERASE_TIMEOUT_SECONDS));
         let args = vec![
             flag,
@@ -253,16 +280,39 @@ impl Destination {
             crate::restic_filesystem_path(state),
         ];
         let output = run_program(services, &self.runtime, helper, args, ERASE_TIMEOUT_SECONDS)
-            .map_err(|_| "helper_failed_to_run".to_owned())?;
-        let result = output
+            .map_err(|_| Unreached::from("helper_failed_to_run"))?;
+        let reason = crate::destination::failure_reason(output.returncode, &output.stderr);
+        // Without an answer there's no telling where it was, so no text is kept.
+        let mut result = output
             .stdout
             .lines()
             .rev()
             .find_map(|line| serde_json::from_str::<Value>(line).ok())
-            .ok_or_else(|| crate::runner::reason_for_returncode(output.returncode).to_owned())?;
+            .ok_or_else(|| Unreached::from(reason))?;
+        // A key that can't delete is first refused here, with a backup rewritten
+        // and the old one not gone. That one still holds what was erased, and so
+        // do those it hadn't come to.
+        if reason == "access"
+            && result.get("reason").and_then(Value::as_str) == Some("rewrite")
+            && output.stderr.contains(FORGETTING)
+        {
+            result["reason"] = FORGET_REFUSED.into();
+        }
+        let done = output.returncode == 0 && result.get("ok") == Some(&Value::Bool(true));
+        let phase = result.get("reason").and_then(Value::as_str);
+        let reason = match phase {
+            Some("open") => while_opening(output.returncode, &output.stderr),
+            _ => reason,
+        };
+        let only_storage = phase.is_some_and(|phase| STORAGE_PHASES.contains(&phase));
+        let stopped_by = (!done).then(|| Unreached {
+            reason: reason.to_owned(),
+            error_text: output.error_text.filter(|_| only_storage),
+        });
         Ok(Erased {
             result,
             returncode: output.returncode,
+            stopped_by,
         })
     }
 
@@ -309,12 +359,18 @@ impl Destination {
 
     /// The id of every snapshot file the storage holds, readable or not.
     fn snapshot_ids(&self, services: &BackupServices<'_>) -> Result<Vec<String>, String> {
-        let output = self.read(
+        let args = vec!["list".into(), "snapshots".into()];
+        let output = restic(
             services,
-            vec!["list".into(), "snapshots".into()],
+            &self.runtime,
+            args,
             false,
             READ_TIMEOUT_SECONDS,
+            None,
         )?;
+        if output.returncode != 0 {
+            return Err(while_opening(output.returncode, &output.stderr).into());
+        }
         output
             .stdout
             .lines()
@@ -433,7 +489,9 @@ impl Destination {
     ) -> Result<crate::runner::ResticResult, String> {
         let output = restic(services, &self.runtime, args, json, timeout, None)?;
         if output.returncode != 0 {
-            return Err(crate::runner::reason_for_returncode(output.returncode).into());
+            return Err(
+                crate::destination::failure_reason(output.returncode, &output.stderr).into(),
+            );
         }
         Ok(output)
     }

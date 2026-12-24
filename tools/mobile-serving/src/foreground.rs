@@ -6668,6 +6668,34 @@ mod processing_proofs {
         serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
     }
 
+    /// An offload run that couldn't go on saves why. It must not say that
+    /// anything was marked, and it leaves every other setting alone.
+    fn assert_only_stall_saved(config_path: &Path, before: &Value, reason: &str) {
+        let mut after = read_json(config_path);
+        let mut saved = after["backup"]
+            .as_object_mut()
+            .unwrap()
+            .remove("last_offload")
+            .expect("the run saves how it ended");
+        assert!(saved["time"].take().is_i64());
+        // The error itself, which names no file.
+        let error = saved.as_object_mut().unwrap().remove("error_text");
+        let shown = error.as_ref().and_then(Value::as_str);
+        assert!(
+            shown.is_some_and(|text| !text.is_empty() && !text.contains('/')),
+            "{error:?}"
+        );
+        assert_eq!(
+            saved,
+            json!({
+                "time":null, "status":"stalled", "reason":reason, "last_ok_time":null,
+                "last_marked_time":null, "files_marked":0, "bytes_marked":0,
+                "ran_out_of_markable_media":false,
+            })
+        );
+        assert_eq!(&after, before);
+    }
+
     fn scheduler_field(journal: &Path, name: &str, field: &str) -> Option<String> {
         let path = journal.join("health/scheduler.json");
         let bytes = fs::read(&path).ok()?;
@@ -7073,7 +7101,6 @@ mod processing_proofs {
         let mut config = read_json(&config_path);
         config["backup"] = json!({"enabled":true,"mode":"byo","offload":{"enabled":true}});
         fs::write(&config_path, config.to_string()).unwrap();
-        let config_before = fs::read(&config_path).unwrap();
         let name = schedule_name("backup:offload");
         let mut entries = quiet_entries();
         entries.get_mut(&name).unwrap()["enabled"] = json!(true);
@@ -7101,7 +7128,7 @@ mod processing_proofs {
             .unwrap();
         assert_ne!(terminal.exit_status, "ok");
         host.shutdown().unwrap();
-        assert_eq!(fs::read(&config_path).unwrap(), config_before);
+        assert_only_stall_saved(&config_path, &config, "archive_failed");
     }
 
     #[test]
@@ -7520,7 +7547,6 @@ mod processing_proofs {
                 "destination":{"backend":"s3","repository":"s3:bucket/prefix","credentials":{"access_key_id":"synthetic-access","secret_access_key":"synthetic-secret"}}
             });
             fs::write(&config_path, config.to_string()).unwrap();
-            let config_before = fs::read(&config_path).unwrap();
             write_schedules(temp.path(), quiet_entries());
             let package = tempfile::tempdir().unwrap();
             fs::create_dir_all(package.path().join("bin")).unwrap();
@@ -7715,7 +7741,8 @@ mod processing_proofs {
             );
             assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_err());
             assert!(TeardownLease::try_acquire(Arc::clone(&root)).is_err());
-            assert_eq!(fs::read(&config_path).unwrap(), config_before);
+            // Offload is on without a floor, which the journal never saves.
+            assert_only_stall_saved(&config_path, &config, "unexpected_error");
         }
     }
 

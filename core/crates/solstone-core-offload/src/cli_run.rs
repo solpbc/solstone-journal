@@ -35,7 +35,8 @@ use crate::run::{
     prepare_owned_offload_plan,
 };
 use crate::run_record::{
-    RunEnd, RunRecord, record_earlier_runs, refused_admission, refused_by_archive, refused_plan,
+    RunEnd, RunRecord, held_plan, record_earlier_runs, refused_admission, refused_by_archive,
+    refused_plan,
 };
 
 mod report;
@@ -259,6 +260,24 @@ impl OwnedOffloadCliRun {
             record.settled(report);
         } else if let Some(plan) = self.plan_hold() {
             record.held(plan);
+        } else {
+            match &self.custody {
+                Custody::AdmissionFailure { failure, .. } => {
+                    record.refused(failure.error(), failure.last_words());
+                }
+                Custody::PreparationFailure { failure, .. } => {
+                    record.refused(failure.reason().into(), None);
+                }
+                Custody::PreparedHold { refusal, .. } => match refusal {
+                    CliPreparedRefusal::Planning(failure) => record.unplanned(failure.reason()),
+                    CliPreparedRefusal::Operation(error) => record.refused((*error).into(), None),
+                    CliPreparedRefusal::Executable(_) | CliPreparedRefusal::Member(_) => {
+                        record.refused(ArchiveError::ToolUnavailable, None);
+                    }
+                    CliPreparedRefusal::Timestamp | CliPreparedRefusal::Custody(_) => {}
+                },
+                _ => {}
+            }
         }
     }
 
@@ -304,7 +323,7 @@ impl OwnedOffloadCliRun {
                 }
             },
             Custody::AdmissionFailure { failure, .. } => refused_by_archive(failure.error()),
-            Custody::PlanHold { plan, .. } => refused_plan(plan.reason(), plan.planning()),
+            Custody::PlanHold { plan, .. } => held_plan(plan),
             Custody::Finished { report, .. } if self.exit_code == 0 => {
                 record.done(report.planning())
             }

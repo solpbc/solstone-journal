@@ -1,0 +1,16 @@
+{
+  "description": "Result of a backup spot-check that got no answer, with no known time, when another one runs every week.",
+  "context": "Journal window, status view, beside the label for the last spot-check. The check stopped before it could say whether the backup is good, so nothing is known to be wrong.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8308b2f8b9e7b91e668c9c00e4a533953d3c878e2a1ae5b52369ec051b73ed43",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -170,7 +170,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Falló la limpieza:
 
 journal.cli.backup.prune.failure.access = Falló la limpieza: el destino denegó el permiso para esta escritura.
 
-journal.cli.backup.prune.failure.auth.failed = Falló la limpieza: el destino rechazó las credenciales.
+journal.cli.backup.prune.failure.auth.failed = Falló la limpieza: la clave de la copia de seguridad no pudo abrir el destino.
 
 journal.cli.backup.prune.failure.binding.invalid = Falló la limpieza: la configuración de copia de seguridad de tu diario ya no es válida.
 
@@ -183,8 +183,6 @@ journal.cli.backup.prune.failure.broker.unreachable = Falló la limpieza: no se 
 journal.cli.backup.prune.failure.bucket.not.found = Falló la limpieza: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
 journal.cli.backup.prune.failure.failed = Falló la limpieza: no se dio un motivo.
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Falló la limpieza: { $company } no está operando la copia de seguridad para ti.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Falló la limpieza: no se pudo encontrar tu diario.
 
@@ -344,8 +342,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = La rotación falló: tus 
 
 journal.cli.backup.rotation.failure.failed = La rotación falló: no se dio un motivo.
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = La rotación falló: { $company } no opera tu copia de seguridad.
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = La rotación falló: no se pudo encontrar tu diario.
 
 journal.cli.backup.rotation.failure.locked = La rotación falló: la copia de seguridad en el destino está bloqueada, por lo general por una ejecución en curso o una interrumpida.
@@ -374,11 +370,11 @@ journal.cli.backup.run.complete = Copia de seguridad completada (instantánea { 
 
 journal.cli.backup.run.failure.access = La copia de seguridad falló: el destino denegó el permiso para esta escritura.
 
-journal.cli.backup.run.failure.auth.failed = La copia de seguridad falló: el destino rechazó las credenciales.
+journal.cli.backup.run.failure.auth.failed = La copia de seguridad falló: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.run.failure.binding.invalid = La copia de seguridad falló: la configuración de copia de seguridad de tu diario ya no es válida.
+journal.cli.backup.run.failure.binding.invalid = La copia de seguridad falló: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
 
-journal.cli.backup.run.failure.binding.superseded = La copia de seguridad falló: se reemplazó su configuración por otra más reciente.
+journal.cli.backup.run.failure.binding.superseded = La copia de seguridad falló: otra copia de tu diario se hizo cargo de la copia de seguridad cifrada.
 
 journal.cli.backup.run.failure.broker.error = La copia de seguridad falló: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 
@@ -388,7 +384,6 @@ journal.cli.backup.run.failure.bucket.not.found = La copia de seguridad falló: 
 
 journal.cli.backup.run.failure.failed = La copia de seguridad falló: no se dio un motivo.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = La copia de seguridad falló: { $company } no opera tu copia de seguridad.
 
 journal.cli.backup.run.failure.journal.path.unresolved = La copia de seguridad falló: no se pudo encontrar tu diario.
 
@@ -398,7 +393,7 @@ journal.cli.backup.run.failure.rclone.unavailable = La copia de seguridad falló
 
 journal.cli.backup.run.failure.repo.exists = La copia de seguridad falló: ya hay una copia de seguridad ahí.
 
-journal.cli.backup.run.failure.repo.missing = La copia de seguridad falló: todavía no hay una copia de seguridad en el destino.
+journal.cli.backup.run.failure.repo.missing = La copia de seguridad falló: no se pudo encontrar el destino de tu copia de seguridad.
 
 journal.cli.backup.run.failure.repository.unsupported = La copia de seguridad falló: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
@@ -443,10 +438,6 @@ journal.cli.backup.run.skipped = Copia de seguridad omitida (no activada o no co
 journal.cli.backup.teardown.backup.only.held = tu copia de seguridad guarda la única copia de parte de tu contenido multimedia. por eso no se hizo ningún cambio en ella. restaura todo desde la página de copia de seguridad y luego vuelve a intentarlo.
 
 journal.cli.backup.teardown.confirm = Para desactivar y eliminar la copia, debes usar { $yes_flag }. Se quitarán todas las instantáneas.
-
-journal.cli.backup.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no hubo cambios en la copia de seguridad.
-
-journal.cli.backup.teardown.partial = la eliminación de la copia no terminó. conserva los archivos de recuperación y revisa los efectos registrados antes de reintentar.
 
 journal.cli.backup.teardown.prelaunch.held = desactivar y eliminar tu copia de seguridad no está disponible aquí. no hubo cambios en la copia de seguridad.
 
@@ -526,7 +517,13 @@ journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de byt
 
 journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos multimedia
 
-journal.cli.importer.facebook.added = publicaciones, comentarios y eventos agregados: { $value }
+journal.cli.importer.facebook.added = elementos agregados: { $value }
+
+journal.cli.importer.facebook.album = fotos agregadas a Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = fotos incluidas que están solo en tus álbumes, cada una registrada en tu diario con la fecha en que se agregó a Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = fotos de tus álbumes omitidas porque tu diario no pudo determinar cuáles están también en tus publicaciones: { $value }
 
 journal.cli.importer.facebook.already = ya se habían traído antes: { $value }
 
@@ -580,6 +577,8 @@ journal.cli.importer.facebook.hosted = organizaste este evento
 
 journal.cli.importer.facebook.html = esta exportación está en formato HTML. exporta tu información de nuevo y elige JSON como formato.
 
+journal.cli.importer.facebook.inalbum = álbum: { $value }
+
 journal.cli.importer.facebook.media = fotos, videos y archivos de audio que no se trajeron: { $value }
 
 journal.cli.importer.facebook.mediaonly = este ZIP solo tiene fotos y videos. en la vista de importaciones, empieza con el ZIP que tiene tus publicaciones o chats y agrégale este antes de iniciar la importación.
@@ -606,7 +605,7 @@ journal.cli.importer.facebook.otherpeople = publicaciones de otras personas en t
 
 journal.cli.importer.facebook.partial = continuar sin los archivos que no se pudieron leer
 
-journal.cli.importer.facebook.picturechoice = fotos de tus publicaciones
+journal.cli.importer.facebook.picturechoice = fotos de tus publicaciones y álbumes
 
 journal.cli.importer.facebook.picturechoicechats = fotos de esta exportación
 
@@ -618,7 +617,7 @@ journal.cli.importer.facebook.pictureselsewhere = fotos que no se encontraron, p
 
 journal.cli.importer.facebook.picturesheld = fotos que no se agregaron porque sus publicaciones ya se habían traído: { $value }
 
-journal.cli.importer.facebook.picturesinchats = traer copias pequeñas de las fotos de tus publicaciones y de los chats que traigas
+journal.cli.importer.facebook.picturesinchats = traer copias pequeñas de las fotos de tus publicaciones, de tus álbumes y de los chats que traigas
 
 journal.cli.importer.facebook.picturesmissing = fotos omitidas porque no se encontraron: { $value }
 
@@ -626,7 +625,7 @@ journal.cli.importer.facebook.picturesnone = dejarlas fuera
 
 journal.cli.importer.facebook.picturesnoroom = no hay espacio suficiente para estas fotos en la computadora donde está tu diario. libera espacio o deja las fotos fuera.
 
-journal.cli.importer.facebook.picturesonposts = traer copias pequeñas de las fotos de tus publicaciones
+journal.cli.importer.facebook.picturesonposts = traer copias pequeñas de las fotos de tus publicaciones y álbumes
 
 journal.cli.importer.facebook.picturesover = fotos omitidas porque solo se pueden traer 20 de cada cinco minutos de publicaciones: { $value }
 
@@ -2198,8 +2197,6 @@ journal.cli.client.erase.backups.missing = Error: la copia de seguridad no está
 journal.cli.client.erase.backups.next = Se quitará de tus copias de seguridad a continuación.
 
 journal.cli.client.erase.backups.resume = Se quitará de tus copias de seguridad cuando reanudes la copia de seguridad.
-
-journal.cli.client.erase.backups.unavailable = Error: este diario todavía no puede quitar cosas de tus copias de seguridad.
 
 journal.cli.client.erase.backups.unchecked = Error: tu diario no pudo revisar tus copias de seguridad justo ahora. Vuelve a intentarlo o usa { $skip_backups } para borrar sin quitarlo de tus copias de seguridad.
 
@@ -3840,3 +3837,115 @@ journal.cli.client.error.port.closed = el acceso local por este puerto está cer
 journal.cli.backup.restore.begun.backup.not.found = la restauración falló: una restauración anterior se detuvo a medias, y la copia de seguridad que estaba copiando no está en el almacenamiento que ingresaste. si ingresaste detalles de almacenamiento la primera vez, ingresa los mismos. si no lo hiciste, ejecuta `solstone journal recovery retry`. o inicia un diario nuevo y elige restaurar durante la configuración inicial.
 
 journal.cli.backup.skipped.turning.off = tu copia de seguridad se está desactivando y eliminando, así que esto no se ejecutó.
+
+journal.cli.backup.destination.refused.setup.cut.short = una configuración inicial anterior ahí se interrumpió y no puede terminarse. usa una carpeta vacía en tu bucket. no se guardó nada.
+
+journal.cli.backup.enable.refused.auth.failed = el destino rechazó las credenciales. no se activó nada.
+
+journal.cli.backup.enable.refused.bucket.not.found = estas credenciales no pueden abrir un bucket con ese nombre. revisa el nombre del bucket en el repositorio. no se activó nada.
+
+journal.cli.backup.enable.refused.locked = la copia de seguridad de ahí está ocupada. vuelve a intentarlo en breve. no se activó nada.
+
+journal.cli.backup.enable.refused.other = no se pudo abrir el destino. revisa el repositorio y las credenciales, luego vuelve a intentarlo. no se activó nada.
+
+journal.cli.backup.enable.refused.repository.key.refused = ya hay una copia de seguridad ahí que tu clave de recuperación no puede abrir. elige otro destino. no se activó nada.
+
+journal.cli.backup.enable.refused.setup.cut.short = una configuración inicial anterior ahí se interrumpió y no puede terminarse. usa una carpeta vacía en tu bucket. no se activó nada.
+
+journal.cli.backup.enable.refused.timeout = el destino no respondió a tiempo. revisa el repositorio y las credenciales, luego vuelve a intentarlo. no se activó nada.
+
+journal.cli.backup.existing.enable = la copia de seguridad sigue desactivada. para usar esa copia, ejecuta { $command_enable } { $use_existing_backup_flag }.
+
+journal.cli.backup.existing.lead = tu diario ya tiene una copia de seguridad ahí. si la usas, las copias nuevas se agregan a las que ya contiene. si una copia de tu diario en otra computadora también guarda copias ahí, las dos computadoras comparten una sola copia de seguridad: desactivarla y eliminarla en cualquiera de las dos la elimina para ambas.
+
+journal.cli.backup.existing.switch = no se guardó nada. para usar esa copia, ejecuta de nuevo con { $confirm_new_repository_flag } { $use_existing_backup_flag }.
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] no se pudo leer { $count } archivo de tu copia de seguridad
+    [many] no se pudieron leer { $count } de archivos de tu copia de seguridad
+    *[other] no se pudieron leer { $count } archivos de tu copia de seguridad
+}
+
+journal.cli.backup.offload.restore.step.unreadable = ejecuta la misma restauración de nuevo. si eso no trae todo de vuelta, busca ayuda. hasta que todo vuelva, deja tu copia de seguridad como está: no la desactives ni cambies su destino. puede guardar la única copia de lo que no volvió.
+
+journal.cli.backup.paused = la copia de seguridad está en pausa, así que no se ejecutó nada. ejecuta `{ $resume }` para reanudarla.
+
+journal.cli.backup.prune.busy = hay una revisión de la copia de seguridad u otra limpieza en ejecución, así que esto no se ejecutó. vuelve a intentarlo más tarde.
+
+journal.cli.backup.prune.damaged = una revisión encontró daño en tu copia de seguridad, así que la limpieza está en espera. busca ayuda con esto y deja la copia de seguridad como está hasta entonces: no la desactives ni cambies su destino.
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = La copia de seguridad falló: la copia de seguridad cifrada no está activada en el portal de servicios.
+
+journal.cli.backup.run.taken.over = La copia de seguridad falló: otra copia de tu diario se hizo cargo de la copia de seguridad cifrada, así que aquí está desactivada.
+
+journal.cli.backup.step.check.storage = si tu almacenamiento o sus credenciales cambiaron, elige "cambiar destino" en tu diario. para cualquier otra cosa, busca ayuda.
+
+journal.cli.backup.step.find.storage = revisa que tu bucket y carpeta sigan ahí. si se movieron, elige "cambiar destino" en tu diario. si ya no están, busca ayuda antes de configurar uno nuevo.
+
+journal.cli.backup.step.if.this.stays = si sigue igual, busca ayuda.
+
+journal.cli.backup.step.link.again = en tu diario, elige "configurar la copia de seguridad" para volver a enlazarla. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
+
+journal.cli.backup.step.support = busca ayuda: { $support_link }
+
+journal.cli.backup.step.try.by.hand = ejecuta `{ $command_run }` para volver a intentarlo. si vuelve a pasar, busca ayuda.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = actívala ahí y luego elige "hacer una copia de seguridad ahora" en tu diario. 30 días después de que se detuvo la copia de seguridad cifrada, sol pbc elimina la copia que guarda.
+
+journal.cli.backup.teardown.question.command = para desactivar tu copia de seguridad y eliminar todo esto también, ejecuta: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] nueva ejecución de colección de audio: { $run_id }
+    [resume] ejecución de colección de audio reanudada: { $run_id }
+   *[unchanged] ejecución de colección de audio, sin nada pendiente por guardar: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] no se pudo usar el archivo
+    [unreadable] no se pudo leer el archivo
+    [unsupported] dañado o no es un tipo de archivo que esta importación pueda usar
+    [changed] el archivo cambió después de leerse por primera vez
+    [bad_duration] la grabación está vacía
+    [unsettled_time] no se conoce la hora de inicio
+    [nonexistent_local_time] un cambio de horario omitió la hora de inicio
+    [conflicting_evidence] las horas de inicio no coinciden
+    [interval_conflict] se superpone con otra grabación
+    [held_by_existing_run] ya está en otra ejecución
+    [duplicate_member] la misma grabación ya está en esta ejecución
+    [published_tile] ya hay algo guardado para ese horario
+   *[other] otro motivo
+}
+
+journal.cli.importer.audio.archive.members.included = incluida
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] la entrada de bloqueo persistente debe ser un archivo regular, pero es un directorio: { $path }
+    [symlink] la entrada de bloqueo persistente debe ser un archivo regular, pero es un enlace simbólico: { $path }
+    [fifo] la entrada de bloqueo persistente debe ser un archivo regular, pero es una tubería con nombre: { $path }
+    [socket] la entrada de bloqueo persistente debe ser un archivo regular, pero es un socket: { $path }
+    [reparse_point] la entrada de bloqueo persistente debe ser un archivo regular, pero es un punto de reanálisis: { $path }
+   *[other] la entrada de bloqueo persistente no es un archivo regular: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] el elemento padre del bloqueo persistente debe ser un directorio, pero es un archivo regular: { $path }
+    [symlink] el elemento padre del bloqueo persistente debe ser un directorio, pero es un enlace simbólico: { $path }
+    [fifo] el elemento padre del bloqueo persistente debe ser un directorio, pero es una tubería con nombre: { $path }
+    [socket] el elemento padre del bloqueo persistente debe ser un directorio, pero es un socket: { $path }
+    [reparse_point] el elemento padre del bloqueo persistente debe ser un directorio, pero es un punto de reanálisis: { $path }
+   *[other] el elemento padre del bloqueo persistente no es un directorio: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = el auxiliar ced terminó con el código { $code }: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = se detuvo el auxiliar ced antes de que terminara: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = el auxiliar ced no terminó en { $seconds } segundos
+
+journal.cli.transcribe.sound.probe.helper.exit.code = el auxiliar de sondeo ced terminó con el código { $code }: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = se detuvo el auxiliar de sondeo ced antes de que terminara: { $stderr }

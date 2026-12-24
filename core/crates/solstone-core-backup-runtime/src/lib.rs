@@ -36,6 +36,7 @@ pub mod hosted_runtime;
 pub mod ios_callable;
 #[cfg(any(target_os = "ios", test))]
 mod ios_linked_command;
+pub mod next_step;
 mod own_repository;
 pub mod owner_notice;
 pub mod recovery_verifier;
@@ -114,7 +115,7 @@ pub use resolve::{
     resolve_restic_member, resolve_tools,
 };
 pub use restore::{RestoreDraft, RestoreOutcome, publish_restore_outcome};
-pub use rotation::{RotationResult, rotate_recovery_key};
+pub use rotation::{KeysLeft, RotationResult, rotate_recovery_key};
 #[cfg(all(unix, feature = "test-hooks"))]
 pub use rotation::{arm_rotation_parent_sync_fault, rotation_parent_sync_fault_observation};
 pub use runner::{
@@ -122,7 +123,7 @@ pub use runner::{
     ToolRunner, reason_for_returncode, run_restic, select_summary,
 };
 pub use teardown_admission::{
-    CarrierTeardownAdmission, ClearedTeardownAdmission, TeardownAdmission,
+    CarrierTeardownAdmission, ClearedTeardownAdmission, JournalChange, TeardownAdmission,
     TeardownAdmissionRefusal, TeardownCarrierFailure, TeardownCarrierRefusal, TeardownClearFailure,
     TeardownClearRefusal, TeardownReaderRefusal, admit_teardown,
 };

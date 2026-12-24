@@ -367,16 +367,18 @@ pub(super) fn project(
     } else {
         String::new()
     };
+    let stderr = if returncode == 0 {
+        String::new()
+    } else {
+        // Non-JSON mutating callers still receive actual current-call IDs
+        // and uncertainty flags. This contains only validated fixed fields.
+        serde_json::to_string(&value).map_err(|_| invalid())?
+    };
     Ok(ResticResult {
         returncode,
         stdout,
-        stderr: if returncode == 0 {
-            String::new()
-        } else {
-            // Non-JSON mutating callers still receive actual current-call IDs
-            // and uncertainty flags. This contains only validated fixed fields.
-            serde_json::to_string(&value).map_err(|_| invalid())?
-        },
+        error_text: (returncode != 0).then(|| stderr.clone()),
+        stderr,
         json: if want_json { value } else { None },
         argv: args.to_vec(),
     })

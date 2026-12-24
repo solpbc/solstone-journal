@@ -8,8 +8,9 @@ use std::thread;
 
 use solstone_core_cli_copy::{ENGLISH, MessageDetail};
 use solstone_core_sol_link::http::{
-    SetupDownloads, SetupHost, SetupProgressError, SetupRetryError, localized_setup_downloads,
-    packaged_speech_retry_for_locale, read_setup_downloads_with_packaged_speech,
+    RecoveryRefusal, SetupDownloads, SetupHost, SetupProgressError, SetupRetryError,
+    localized_setup_downloads, packaged_speech_retry_for_locale,
+    read_setup_downloads_with_packaged_speech,
 };
 use solstone_core_thinking_copy::{
     DownloadMember, SetupCatalogFacts, current_setup_facts, sum_download_bytes,
@@ -236,7 +237,11 @@ impl SetupHost for ConveySetupHost {
         })
     }
 
-    fn recover_whole_journal(&self, journal_root: &Path, body: &[u8]) -> Result<(), String> {
+    fn recover_whole_journal(
+        &self,
+        journal_root: &Path,
+        body: &[u8],
+    ) -> Result<(), RecoveryRefusal> {
         if journal_root != self.backup.journal_root {
             return Err("recovery host is bound to a different journal".into());
         }
@@ -251,6 +256,14 @@ impl SetupHost for ConveySetupHost {
         solstone_core_backup_web::recover_recorded_journal_with(&self.backup, body, &mut || {
             crate::recovery_drain::pause_admitted_work(std::sync::Arc::clone(&root))
                 .map(|paused| Box::new(paused) as Box<dyn solstone_core_backup_web::PausedRestore>)
+        })
+        .map_err(|refusal| RecoveryRefusal {
+            reason: refusal.reason,
+            error_text: refusal.error_text,
+            guidance: refusal
+                .guidance
+                .as_deref()
+                .and_then(solstone_core_backup_web::guidance_message),
         })
     }
 
@@ -277,6 +290,15 @@ impl SetupHost for ConveySetupHost {
                 solstone_core_backup_web::recorded_journal_recovery_active(&self.backup, executor)
                     .ok()
             })
+    }
+
+    /// What a restore couldn't settle is on the backup page, so that comes first.
+    fn opens_on(&self, journal_root: &Path) -> &'static str {
+        if solstone_core_backup_web::restore_left_open(journal_root) {
+            "/app/backup/"
+        } else {
+            "/app/home"
+        }
     }
 }
 
@@ -559,21 +581,35 @@ fn persist_speech_refusal(
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use super::*;
+    use axum::{
+        Extension,
+        body::{Body, to_bytes},
+        http::Request,
+    };
+    use solstone_core_convey_http::identity::AccessBasis;
     use tempfile::TempDir;
+    use tower::ServiceExt;
+
+    #[test]
+    fn setup_hands_over_to_what_a_restore_left_open() {
+        let root = TempDir::new().unwrap();
+        let opened = solstone_core_journal_io::JournalRoot::open(root.path()).unwrap();
+        let deps = solstone_core_backup_web::BackupWebDeps::with_root(Arc::new(opened)).unwrap();
+        let host = ConveySetupHost::new(deps);
+        assert_eq!(host.opens_on(root.path()), "/app/home");
+        let id = "0123456789abcdef".repeat(2);
+        let aside = format!("health/offload/tmp-offload-{id}.wedged-1770000000-1");
+        std::fs::create_dir_all(root.path().join(&aside)).unwrap();
+        std::fs::write(root.path().join(&aside).join("audio.flac"), b"raw").unwrap();
+        assert_eq!(host.opens_on(root.path()), "/app/backup/");
+    }
 
     #[tokio::test]
     async fn home_and_init_share_the_same_packaged_speech_proof() {
-        use axum::{
-            Extension,
-            body::{Body, to_bytes},
-            http::Request,
-        };
-        use solstone_core_convey_http::identity::AccessBasis;
         use std::sync::{
             Mutex,
             atomic::{AtomicUsize, Ordering},
         };
-        use tower::ServiceExt;
 
         struct FixtureSpeech {
             result: Mutex<Result<(), String>>,
@@ -745,6 +781,72 @@ mod tests {
             b"invalid desktop install history"
         );
         // The fixture proves the host's route composition, not a signed model/native package.
+    }
+
+    #[tokio::test]
+    async fn a_retry_that_cannot_run_the_backup_tool_says_what_and_how_to_fix_it() {
+        use solstone_core_journal_io::whole_journal_restore::{
+            WholeJournalRestoreSource, publish_whole_journal_restore,
+        };
+        let directory = TempDir::new().unwrap();
+        let root = Arc::new(solstone_core_journal_io::JournalRoot::open(directory.path()).unwrap());
+        let path = root.canonical_path().to_owned();
+        let source = WholeJournalRestoreSource::Byo {
+            repository: "s3:storage.example/bucket".into(),
+            backend: "s3".into(),
+        };
+        publish_whole_journal_restore(&path, &source, &"ab".repeat(32), "/original").unwrap();
+        let mut deps = solstone_core_backup_web::BackupWebDeps::with_root(root).unwrap();
+        deps.executable = path.join("nowhere/bin/solstone");
+        let app = solstone_core_sol_link::http::init_router_with_host(
+            &path,
+            Arc::new(ConveySetupHost::new(deps)),
+        )
+        .layer(Extension(AccessBasis::Localhost));
+        let ask = |uri: &'static str, body: serde_json::Value| {
+            let app = app.clone();
+            async move {
+                let request = Request::builder()
+                    .method("POST")
+                    .uri(uri)
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_string()))
+                    .unwrap();
+                let response = app.oneshot(request).await.unwrap();
+                let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+                serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()
+            }
+        };
+        let key = "ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789";
+        let refused = ask(
+            "/init/api/recovery/retry",
+            serde_json::json!({
+                "recovery_key": key,
+                "kind": "byo",
+                "repository": "s3:storage.example/bucket",
+                "backend": "s3",
+                "credentials": {"access_key_id": "synthetic", "secret_access_key": "synthetic-secret"},
+            }),
+        )
+        .await;
+        assert_eq!(refused["reason_code"], "restore_failed", "{refused}");
+        assert_eq!(refused["detail"], "restic_unavailable", "{refused}");
+        let said = refused["error_text"].as_str().expect("what went wrong");
+        assert!(!said.is_empty());
+        let step = refused["guidance"].as_str().expect("a step");
+        assert!(!step.is_empty() && !step.starts_with("journal."), "{step}");
+        // A page loaded since reads the same from the operation.
+        let kept = ask("/init/api/restore/status", serde_json::json!({})).await;
+        assert_eq!(
+            kept["operation"]["reason_code"], "restic_unavailable",
+            "{kept}"
+        );
+        assert_eq!(kept["operation"]["error_text"], refused["error_text"]);
+        assert_eq!(kept["operation"]["guidance"], refused["guidance"]);
+        for answer in [refused, kept] {
+            let text = answer.to_string();
+            assert!(!text.contains(key) && !text.contains("synthetic-secret"));
+        }
     }
 
     #[test]

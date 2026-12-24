@@ -7,7 +7,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
-use solstone_core_backup_runtime::BackupServices;
+use solstone_core_backup::archive_readback::ReadbackError;
+use solstone_core_backup_runtime::{ArchiveError, BackupServices, HostedCredsReason};
 use solstone_core_journal_io::media::MediaDirectory;
 use solstone_core_journal_io::paths::{PathOrDay, iter_segments};
 use solstone_core_journal_io::{JournalRoot, check_record_identities};
@@ -20,12 +21,14 @@ use solstone_core_retention::archive_catalog::{SegmentCatalog, read_complete_cat
 pub const RESTORE_RESERVE_BYTES: u64 = 1_000_000_000;
 pub const OFFLOAD_RESTORE_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 pub const OFFLOAD_RESTORE_STATUSES: [&str; 5] = ["ok", "no_op", "refused", "degraded", "error"];
-pub const OFFLOAD_RESTORE_REASONS: [&str; 24] = [
+pub const OFFLOAD_RESTORE_REASONS: [&str; 26] = [
     "archive_unbound",
     "auth_failed",
     "backup_not_ready",
     "destination_admission_failed",
     "failed",
+    "file_unreadable",
+    "hosted_entitlement_inactive",
     "insufficient_free_space",
     "ledger_degraded",
     "legacy_read_failed",
@@ -46,6 +49,79 @@ pub const OFFLOAD_RESTORE_REASONS: [&str; 24] = [
     "timeout",
     "verification_failed",
 ];
+
+/// What an owner can do about a bring-back that stopped.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RestoreStep {
+    Again,
+    Conflict,
+    GetHelp,
+    /// Trying again can't change it, and the backup may hold the only copy.
+    Keep,
+    Online,
+    /// Turn encrypted backup on again, before its backup is deleted.
+    Portal,
+}
+
+/// None where the reason says all there is to do.
+pub fn restore_step(reason: &str) -> Option<RestoreStep> {
+    Some(match reason {
+        "locked" | "nothing_to_restore" | "restore_not_published" => return None,
+        "hosted_entitlement_inactive" => RestoreStep::Portal,
+        "archive_unbound"
+        | "auth_failed"
+        | "ledger_degraded"
+        | "legacy_read_failed"
+        | "legacy_review_held"
+        | "legacy_verification_failed"
+        | "missing_file_after_restore"
+        | "repo_missing"
+        | "segment_identity"
+        | "segment_missing"
+        | "verification_failed" => RestoreStep::Keep,
+        "backup_not_ready" | "rclone_unavailable" | "restic_unavailable" => RestoreStep::GetHelp,
+        "restore_conflict" => RestoreStep::Conflict,
+        // Storage or a service out of reach ends here, and passes by itself.
+        "destination_admission_failed" | "timeout" => RestoreStep::Online,
+        _ => RestoreStep::Again,
+    })
+}
+
+/// Why a bring-back that couldn't open the backup ended.
+pub fn why_unopened(error: &ArchiveError) -> &'static str {
+    match error {
+        ArchiveError::NotConfigured => Some("backup_not_ready"),
+        ArchiveError::ToolUnavailable => Some("restic_unavailable"),
+        ArchiveError::ActivityBusy => Some("locked"),
+        ArchiveError::DeadlineExceeded => Some("timeout"),
+        ArchiveError::CredentialsUnavailable {
+            reason: HostedCredsReason::EntitlementInactive,
+        } => Some("hosted_entitlement_inactive"),
+        ArchiveError::RepositoryIdentityChanged => Some("repo_missing"),
+        ArchiveError::ToolFailed { reason } => known_reason(reason),
+        ArchiveError::Readback(error) => refused_by_read(error),
+        _ => None,
+    }
+    .unwrap_or("destination_admission_failed")
+}
+
+/// What a read of the backup met, when that has a name. It would stop every
+/// other file too.
+pub(crate) fn refused_by_read(error: &ReadbackError) -> Option<&'static str> {
+    match error {
+        ReadbackError::NotConfigured => Some("backup_not_ready"),
+        ReadbackError::ToolUnavailable => Some("restic_unavailable"),
+        ReadbackError::ToolRefused { reason } => known_reason(reason),
+        // Another backup is at its destination. Trying again can't change that.
+        ReadbackError::RepositoryIdentityChanged => Some("repo_missing"),
+        _ => None,
+    }
+}
+
+fn known_reason(reason: &str) -> Option<&'static str> {
+    let mut known = OFFLOAD_RESTORE_REASONS.into_iter();
+    known.find(|known| *known == reason)
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RestoreSegmentResult {
@@ -75,6 +151,11 @@ pub struct RestoreResult {
     /// Actual admission, transaction or settlement causes. The reason token
     /// and independent effect counters retain their original meanings.
     pub reason_detail: Option<String>,
+    /// How many files couldn't be read from the backup and were passed over.
+    pub files_unreadable: u64,
+    /// Which files couldn't be read and what the backup tool said, without any
+    /// key: what an owner can open and send.
+    pub error_text: Option<String>,
     pub details: Vec<RestoreSegmentResult>,
 }
 fn base(status: &str, reason: Option<&str>, scope: &str, day: Option<&str>) -> RestoreResult {
@@ -90,6 +171,8 @@ fn base(status: &str, reason: Option<&str>, scope: &str, day: Option<&str>) -> R
         bytes_expected: 0,
         bytes_restored: 0,
         reason_detail: None,
+        files_unreadable: 0,
+        error_text: None,
         details: vec![],
     }
 }

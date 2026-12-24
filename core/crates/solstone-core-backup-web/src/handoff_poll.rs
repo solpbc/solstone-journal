@@ -187,11 +187,17 @@ fn poll_loop(
                 }
             }
             Err(HttpError::Unreachable) => {
-                finish_error(deps, nonce, generation, "unreachable");
+                finish_portal(deps, nonce, generation, "network_error", "got no answer");
                 return;
             }
             Err(HttpError::Other) => {
-                finish_error(deps, nonce, generation, "failed");
+                finish_portal(
+                    deps,
+                    nonce,
+                    generation,
+                    "portal_error",
+                    "didn't get a whole answer",
+                );
                 return;
             }
             Ok(HttpResponse { status: 204, .. }) => {
@@ -219,12 +225,23 @@ fn poll_loop(
                     return;
                 }
                 Err(()) => {
-                    finish_error(deps, nonce, generation, "failed");
+                    operation::fail_handoff_poll(
+                        &deps.operations,
+                        generation,
+                        nonce,
+                        unusable_answer(),
+                    );
                     return;
                 }
             },
-            Ok(_) => {
-                finish_error(deps, nonce, generation, "failed");
+            Ok(HttpResponse { status, .. }) => {
+                finish_portal(
+                    deps,
+                    nonce,
+                    generation,
+                    "portal_error",
+                    &format!("got HTTP {status}"),
+                );
                 return;
             }
         }
@@ -284,7 +301,36 @@ fn sleep_retry(deps: &BackupWebDeps, generation: u64) -> bool {
 }
 
 fn finish_error(deps: &BackupWebDeps, nonce: &str, generation: u64, reason: &str) {
-    operation::fail_handoff_poll(&deps.operations, generation, nonce, reason);
+    operation::fail_handoff_poll(
+        &deps.operations,
+        generation,
+        nonce,
+        operation::Terminal::error(reason),
+    );
+}
+
+/// The services portal is what failed. The address carries a one-time code and
+/// the answer can hold the owner's link to the service, so neither is kept.
+fn portal_failure(reason: &str, happened: &str) -> operation::Terminal {
+    operation::Terminal {
+        error_text: Some(format!("the approval check {happened}")),
+        ..operation::Terminal::error(reason)
+    }
+}
+
+/// The portal answered, by the poll or through the browser, and the journal
+/// can't go by it.
+pub(crate) fn unusable_answer() -> operation::Terminal {
+    portal_failure("portal_error", "got an answer this journal can't use")
+}
+
+fn finish_portal(deps: &BackupWebDeps, nonce: &str, generation: u64, reason: &str, happened: &str) {
+    operation::fail_handoff_poll(
+        &deps.operations,
+        generation,
+        nonce,
+        portal_failure(reason, happened),
+    );
 }
 
 #[cfg(all(test, feature = "full-tests"))]

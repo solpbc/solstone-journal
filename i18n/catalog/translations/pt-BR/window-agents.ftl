@@ -122,11 +122,11 @@ journal.window.agents.activity.item.transcript = transcrição
 
 journal.window.agents.activity.item.week = semana de { $day }
 
-journal.window.agents.activity.outcome.refused = recusado
+journal.window.agents.activity.outcome.refused = recusada
 
 journal.window.agents.activity.outcome.served = entregue
 
-journal.window.agents.activity.outcome.stored = armazenado
+journal.window.agents.activity.outcome.stored = armazenada
 
 journal.window.agents.activity.reason.audit.unavailable = não foi possível gravar o registro de auditoria
 
@@ -1636,7 +1636,7 @@ journal.window.agents.window.explanation.your.journal.s.addresses.on.your = os e
 
 journal.window.agents.window.explanation.your.server.s.public.ipv4.address = endereço IPv4 público do seu servidor
 
-journal.window.agents.window.state.text.already.stored = já armazenado
+journal.window.agents.window.state.text.already.stored = já armazenada
 
 journal.window.agents.window.state.text.an.earlier.agent = um agente anterior
 
@@ -1718,82 +1718,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
         [one] a tentativa de backup falhou há { $count } semana
         [many] a tentativa de backup falhou há { $count } de semanas
        *[other] a tentativa de backup falhou há { $count } semanas
-    }
-
-journal.window.backup.age.check.failed.clock = a verificação por amostra falhou · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } dia
-        [many] a verificação por amostra falhou há { $count } de dias
-       *[other] a verificação por amostra falhou há { $count } dias
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } hora
-        [many] a verificação por amostra falhou há { $count } de horas
-       *[other] a verificação por amostra falhou há { $count } horas
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } minuto
-        [many] a verificação por amostra falhou há { $count } de minutos
-       *[other] a verificação por amostra falhou há { $count } minutos
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } mês
-        [many] a verificação por amostra falhou há { $count } de meses
-       *[other] a verificação por amostra falhou há { $count } meses
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } segundo
-        [many] a verificação por amostra falhou há { $count } de segundos
-       *[other] a verificação por amostra falhou há { $count } segundos
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } semana
-        [many] a verificação por amostra falhou há { $count } de semanas
-       *[other] a verificação por amostra falhou há { $count } semanas
-    }
-
-journal.window.backup.age.check.skipped.clock = não foi possível executar a verificação por amostra · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } dia
-        [many] não foi possível executar a verificação por amostra há { $count } de dias
-       *[other] não foi possível executar a verificação por amostra há { $count } dias
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } hora
-        [many] não foi possível executar a verificação por amostra há { $count } de horas
-       *[other] não foi possível executar a verificação por amostra há { $count } horas
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } minuto
-        [many] não foi possível executar a verificação por amostra há { $count } de minutos
-       *[other] não foi possível executar a verificação por amostra há { $count } minutos
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } mês
-        [many] não foi possível executar a verificação por amostra há { $count } de meses
-       *[other] não foi possível executar a verificação por amostra há { $count } meses
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } segundo
-        [many] não foi possível executar a verificação por amostra há { $count } de segundos
-       *[other] não foi possível executar a verificação por amostra há { $count } segundos
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } semana
-        [many] não foi possível executar a verificação por amostra há { $count } de semanas
-       *[other] não foi possível executar a verificação por amostra há { $count } semanas
     }
 
 journal.window.backup.age.elapsed.clock = { $recorded_at }
@@ -1896,7 +1820,7 @@ journal.window.backup.copy.action.labels.rotate.key = substituir a chave de recu
 
 journal.window.backup.copy.action.labels.save.destination = salvar destino
 
-journal.window.backup.copy.action.labels.save.retention = salvar retenção
+journal.window.backup.copy.action.labels.save.retention = salvar estes números
 
 journal.window.backup.copy.action.labels.start = começar
 
@@ -2056,7 +1980,7 @@ journal.window.backup.copy.management.paused.hosted.note = pausar não desativa 
 
 journal.window.backup.copy.management.paused.title = o backup está em pausa
 
-journal.window.backup.copy.management.retention.hint = quantas cópias recentes manter em cada intervalo.
+journal.window.backup.copy.management.retention.hint = seu diário guarda a cópia mais recente de cada hora, dia, semana e mês, até estes números. a limpeza pode remover o restante.
 
 journal.window.backup.copy.management.retention.labels.daily = diárias
 
@@ -2096,13 +2020,13 @@ journal.window.backup.copy.management.status.labels.last.prune = última limpeza
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = último backup bem-sucedido
 
-journal.window.backup.copy.management.status.labels.last.verification = última verificação
+journal.window.backup.copy.management.status.labels.last.verification = última verificação por amostra
 
 journal.window.backup.copy.management.status.labels.not.available = ainda não disponível
 
 journal.window.backup.copy.management.status.labels.not.yet = ainda não
 
-journal.window.backup.copy.management.status.labels.retention = retenção
+journal.window.backup.copy.management.status.labels.retention = quantas cópias manter
 
 journal.window.backup.copy.management.status.labels.setup = configurar sua chave de recuperação
 
@@ -2112,11 +2036,11 @@ journal.window.backup.copy.management.teardown.confirm.action = excluir o backup
 
 journal.window.backup.copy.management.teardown.confirm.prompt = digite delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa e para se algum estiver guardado apenas lá, ou se ainda não conseguir verificar. caso contrário, isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa. se encontrar algum original que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa e para se algum estiver guardado apenas lá, ou se ainda não conseguir verificar. caso contrário, isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos só neste backup. ele verifica de novo antes de excluir algo. se encontrar algum que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
@@ -2144,7 +2068,7 @@ journal.window.backup.copy.offload.backup.only.label = guardado somente no backu
 
 journal.window.backup.copy.offload.disable.note = deixa de listar os originais mais antigos para remoção. os originais mais antigos já guardados somente no seu backup continuam lá, criptografados e prontos para restaurar quando quiser.
 
-journal.window.backup.copy.offload.enable.hint = escolha quanta mídia mais antiga pode sair do computador do seu diário depois da verificação do backup.
+journal.window.backup.copy.offload.enable.hint = escolha quanta mídia mais antiga pode sair do computador do seu diário depois que uma verificação por amostra do backup passar.
 
 journal.window.backup.copy.offload.help.budget.gb = espaço máximo no computador do seu diário para mídia original (áudio, vídeo e imagens da tela) antes que os originais mais antigos já salvos no backup sejam listados para remoção.
 
@@ -2162,8 +2086,6 @@ journal.window.backup.copy.offload.labels.device.free = espaço livre
 
 journal.window.backup.copy.offload.labels.device.total = espaço total
 
-journal.window.backup.copy.offload.labels.eligible = pronto para sair do computador do seu diário
-
 journal.window.backup.copy.offload.labels.floor.gb = piso de espaço livre
 
 journal.window.backup.copy.offload.labels.floor.short = piso
@@ -2176,11 +2098,7 @@ journal.window.backup.copy.offload.labels.last.offload = última liberação de 
 
 journal.window.backup.copy.offload.labels.last.restore = última restauração
 
-journal.window.backup.copy.offload.labels.last.verify = última verificação
-
-journal.window.backup.copy.offload.labels.projected = no computador do seu diário após a remoção
-
-journal.window.backup.copy.offload.labels.proposed = proposto para sair do computador do seu diário
+journal.window.backup.copy.offload.labels.last.verify = última verificação por amostra
 
 journal.window.backup.copy.offload.labels.raw.media = mídia original no computador do seu diário
 
@@ -2216,7 +2134,7 @@ journal.window.backup.copy.offload.prepare.hint = prepare cópias criptografadas
 
 journal.window.backup.copy.offload.reason.unavailable = o motivo não está disponível aqui.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = o registro do backup não identifica o arquivo de backup necessário para restaurar estes arquivos.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = o registro do backup não identifica em qual repositório de backup estes arquivos estão.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = o backup criptografado recusou a chave de recuperação ou as credenciais.
 
@@ -2282,7 +2200,7 @@ journal.window.backup.copy.offload.result.labels.unknown = resultado indisponív
 
 journal.window.backup.copy.offload.stakes = depois disso, seu backup guarda a única cópia dos seus dias mais antigos. se você perder a chave de recuperação, ninguém pode recuperá-los. nem mesmo { $slot1 }.
 
-journal.window.backup.copy.offload.stakes.v2 = a liberação de espaço de mídia verifica seu backup e depois lista os originais mais antigos na página de originais. nada é removido do computador do seu diário até você aprovar lá. depois disso, seu backup criptografado guarda a única cópia, e somente sua chave de recuperação consegue abri-lo.
+journal.window.backup.copy.offload.stakes.v2 = a liberação de espaço de mídia lista os originais mais antigos na página de originais. nada é removido do computador do seu diário até você aprovar lá. depois disso, seu backup criptografado guarda a única cópia, e somente sua chave de recuperação consegue abri-lo.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = a liberação de espaço de mídia não conseguiu adicionar mídia mais antiga ao backup criptografado.
 
@@ -2298,11 +2216,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = a liberação de
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = a liberação de espaço de mídia parou inesperadamente. tente novamente depois que a manutenção do backup for executada.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = a verificação do backup falhou. a liberação de espaço de mídia vai aguardar uma verificação aprovada.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = a última verificação por amostra do backup falhou. a liberação de espaço de mídia vai aguardar uma que passe.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = a verificação do backup precisa ser executada antes que a liberação de espaço de mídia possa começar.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = uma verificação por amostra do backup precisa passar antes que a liberação de espaço de mídia possa começar.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = a verificação do backup está atrasada. a liberação de espaço de mídia vai aguardar uma verificação recente.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = uma verificação por amostra do backup está atrasada. a liberação de espaço de mídia vai aguardar uma nova.
 
 journal.window.backup.copy.offload.stalled.lead = não foi possível concluir a liberação de espaço.
 
@@ -2408,7 +2326,7 @@ journal.window.backup.copy.phase.labels.rotating = criando uma nova chave de rec
 
 journal.window.backup.copy.phase.labels.setting.up = configurando seu backup…
 
-journal.window.backup.copy.phase.labels.tearing.down = desativando…
+journal.window.backup.copy.phase.labels.tearing.down = verificando primeiro, depois desativando…
 
 journal.window.backup.copy.restore.expectation = uma restauração grande pode demorar um pouco. você pode deixar esta página aberta enquanto ela é executada.
 
@@ -2845,7 +2763,7 @@ journal.window.backup.status.fact.on = ativado
 
 journal.window.backup.status.fact.operation = operação
 
-journal.window.backup.status.last.attempt.completed.date = a tentativa de backup mais recente foi concluída, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = seu último backup terminou: { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = desconhecido
 
@@ -2873,7 +2791,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = não foi possível se conectar ao backup criptografado.
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = o backup criptografado não retornou configurações utilizáveis.
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = seu diário não conseguiu obter as configurações de que precisa para fazer backup.
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = o backup criptografado não está ativado no portal de serviços.
 
@@ -2885,7 +2803,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = a chave do backup não conseguiu abrir o destino.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = o bloqueio do backup já estava em uso.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = seu backup foi bloqueado por outra tarefa de backup ou por uma que foi interrompida.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = a ferramenta de backup parou por um motivo que não informou.
 
@@ -2901,7 +2819,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = o m
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = o repositório nas configurações do seu backup não começa com { $slot1 } ou { $slot2 } de acordo com o tipo de armazenamento dele, então o backup parou. altere o destino para um repositório que comece com { $slot3 } ou { $slot4 }
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = estes são resultados registrados. eles não confirmam o que está no seu destino atual nem se isso foi verificado.
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = isto é o que seu diário registrou, não uma nova verificação do seu backup.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = este computador não consegue configurar nem restaurar o backup criptografado.
 
@@ -2924,8 +2842,6 @@ journal.window.backup.verification.parts.checked.all = todo o seu backup foi ver
 journal.window.backup.verification.passed = nenhum problema encontrado nos dados verificados
 
 journal.window.backup.visible.text.checking.backup.status = verificando o estado do backup…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = não foi possível carregar as configurações do backup. recarregue esta página para tentar de novo.
 
 journal.window.backup.visible.text.loading.backup.settings = carregando as configurações do backup…
 
@@ -3422,19 +3338,19 @@ journal.window.items.tabs.sub.label = filtrar dentro do tipo
 journal.window.items.title = itens
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] fixar corpo
-        [map] fixar mapa
-        [speakers] fixar quem falou
-       *[other] fixar { $view_name }
+    [body] fixar visualização do corpo
+    [map] fixar mapa
+    [speakers] fixar quem falou
+   *[other] fixar { $view_name }
     }
 
-journal.window.pin.offer.body.text = seu diário agora tem entradas em corpo.
+journal.window.pin.offer.body.text = seu diário agora tem entradas na visualização do corpo.
 
 journal.window.pin.offer.experiences.text = seu diário agora tem vivências.
 
-journal.window.pin.offer.import.apple.text = sua exportação do app Saúde adicionou entradas em corpo.
+journal.window.pin.offer.import.apple.text = sua exportação do app Saúde adicionou entradas na visualização do corpo.
 
-journal.window.pin.offer.import.strava.text = sua exportação do Strava adicionou entradas em corpo.
+journal.window.pin.offer.import.strava.text = sua exportação do Strava adicionou entradas na visualização do corpo.
 
 journal.window.pin.offer.items.text = seu diário agora tem itens para explorar por tipo.
 
@@ -3444,13 +3360,13 @@ journal.window.pin.offer.map.text = seu diário agora tem lugares no mapa.
 
 journal.window.pin.offer.not.now = agora não
 
-journal.window.pin.offer.open.body = abrir corpo
+journal.window.pin.offer.open.body = abrir visualização do corpo
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] corpo está fixado.
-        [map] mapa está fixado.
-        [speakers] quem falou está fixado.
-       *[other] { $view_name } está fixado.
+    [body] a visualização do corpo está fixada.
+    [map] o mapa está fixado.
+    [speakers] a página de quem falou está fixada.
+   *[other] a página "{ $view_name }" está fixada.
     }
 
 journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes na página de quem falou.
@@ -3528,3 +3444,201 @@ journal.window.backup.copy.operation.reason.labels.backup.running = uma tarefa d
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = não foi possível iniciar a desativação e a exclusão do seu backup. nenhuma alteração foi feita no backup.
 
 journal.window.backup.copy.operation.reason.labels.teardown.partial = a desativação e a exclusão do seu backup pararam no meio, então parte ou tudo pode ter sido excluído. se o backup ainda estiver ativado, tente novamente para terminar.
+
+journal.setup.restore.reason.configuration.unconfirmed = seu diário foi restaurado, mas não foi possível confirmar as configurações de backup dele. abra seu diário e verifique se o backup criptografado está ativado.
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } original excluído
+    [many] { $number_start }{ $count }{ $number_end } de originais excluídos
+   *[other] { $number_start }{ $count }{ $number_end } originais excluídos
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } sem correspondência
+    [many] { $number_start }{ $count }{ $number_end } sem correspondência
+   *[other] { $number_start }{ $count }{ $number_end } sem correspondência
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } não concluída
+    [many] { $number_start }{ $count }{ $number_end } não concluídas
+   *[other] { $number_start }{ $count }{ $number_end } não concluídas
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } recusada
+    [many] { $number_start }{ $count }{ $number_end } recusadas
+   *[other] { $number_start }{ $count }{ $number_end } recusadas
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } já armazenada
+    [many] { $number_start }{ $count }{ $number_end } já armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } já armazenadas
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } entregue
+    [many] { $number_start }{ $count }{ $number_end } entregues
+   *[other] { $number_start }{ $count }{ $number_end } entregues
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } armazenada
+    [many] { $number_start }{ $count }{ $number_end } armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } armazenadas
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } desfecho desconhecido
+    [many] { $number_start }{ $count }{ $number_end } de desfechos desconhecidos
+   *[other] { $number_start }{ $count }{ $number_end } desfechos desconhecidos
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] seu diário desconectou { $agent_name } no computador do seu diário porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
+    [lan] seu diário desconectou { $agent_name } na sua rede porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
+    [relay] seu diário desconectou { $agent_name } no solstone.me porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
+    [byo] seu diário desconectou { $agent_name } no seu próprio domínio porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
+   *[other] seu diário desconectou { $agent_name } porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] será apagada hoje a menos que você a recupere.
+    [tomorrow] será apagada amanhã a menos que você a recupere.
+   *[date] será apagada em { $erase_day } a menos que você a recupere.
+    }
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = uma configuração inicial anterior nesse destino foi interrompida e não pode ser concluída, então nada foi salvo. use uma pasta vazia no seu bucket.
+
+journal.window.backup.copy.destination.existing.action = usar este backup
+
+journal.window.backup.copy.destination.existing.back = informar outro destino
+
+journal.window.backup.copy.destination.existing.lead = seu diário já tem um backup lá. se você o usar, as novas cópias serão adicionadas às que já estão nele.
+
+journal.window.backup.copy.destination.existing.saved = salvo. seu diário já tem um backup lá, então você vai receber uma pergunta sobre ele quando ativar o backup.
+
+journal.window.backup.copy.destination.existing.shared = se uma cópia do seu diário em outro computador também fizer backup lá, os dois computadores compartilham um único backup: desativar e excluir o backup em qualquer um deles exclui para os dois.
+
+journal.window.backup.copy.destination.existing.title = usar o backup que já está lá?
+
+journal.window.backup.copy.destination.in.use.saved = ativar o backup usa o destino que você salvou:
+
+journal.window.backup.copy.destination.in.use.unsaved = salve este destino antes de ativar o backup, ou esvazie estes campos para usar o que você salvou:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = salve este destino antes de ativar o backup.
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = já existe um backup lá que sua chave de recuperação não consegue abrir. escolha outro destino.
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = uma configuração inicial anterior nesse destino foi interrompida e não pode ser concluída. use uma pasta vazia no seu bucket.
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = algo mudou no seu backup ou no seu diário enquanto isto estava em execução, então esta tentativa não excluiu nada. tente novamente.
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = seu diário não consegue saber pelo próprio registro o que a liberação de espaço de mídia moveu para o seu backup, e não conseguiu examinar seu backup para descobrir, então esta tentativa não excluiu nada. tente novamente e, se continuar parando, verifique sua conexão e o armazenamento do seu backup.
+
+journal.window.backup.copy.operation.reason.labels.portal.error = o portal de serviços não deu uma resposta que seu diário pudesse usar. tente novamente em instantes.
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = seu diário foi restaurado, mas não foi possível confirmar as configurações de backup dele. verifique se o backup criptografado está ativado.
+
+journal.window.backup.offload.restore.unreadable.file = não foi possível ler do seu backup
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+    [one] não foi possível ler { $files } arquivo do seu backup.
+    [many] não foi possível ler { $files } de arquivos do seu backup.
+   *[other] não foi possível ler { $files } arquivos do seu backup.
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = não foi possível restaurar tudo
+
+journal.window.backup.offload.restore.unreadable.step = escolha "restaurar este dia" para tentar novamente. se isso não trouxer tudo de volta, procure ajuda. até tudo estar de volta, deixe seu backup como está: não o desative nem altere o destino dele. ele pode guardar a única cópia do que não voltou.
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = seu destino de backup mudou desde que a pergunta foi feita, então nada foi ativado nem salvo.
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = salvo, mas não verificado: o programa de backup não iniciou
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = seu diário já tem um backup lá
+
+journal.window.backup.status.check.unfinished.date.known = não foi possível concluir, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = não foi possível concluir, data desconhecida
+
+journal.window.backup.status.check.unfinished.weekly.date.known = não foi possível concluir, { $recorded_at }. seu diário verifica de novo toda semana.
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = não foi possível concluir, data desconhecida. seu diário verifica de novo toda semana.
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] seu último backup terminou: { $completed_at }. o próximo era previsto para { $due_at } e ainda não terminou.
+   *[ahead] seu último backup terminou: { $completed_at }. o próximo está previsto para { $due_at }.
+    }
+
+journal.window.backup.status.no.message = nenhuma mensagem de erro foi salva com este item.
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] o próximo backup era previsto para { $due_at } e ainda não terminou.
+   *[ahead] o próximo backup está previsto para { $due_at }.
+    }
+
+journal.window.backup.status.step.check.cannot.finish = a verificação não conseguiu terminar. isso não significa que seu backup esteja danificado, mas procure ajuda com este problema.
+
+journal.window.backup.status.step.check.computer.online = verifique se o computador do seu diário está online. se estiver, procure ajuda.
+
+journal.window.backup.status.step.check.not.explained = uma versão mais antiga do seu diário não salvou o motivo pelo qual esta verificação falhou, então isso não diz se seu backup está danificado. se a próxima verificação semanal passar, este aviso some. se continuar aqui depois disso, procure ajuda.
+
+journal.window.backup.status.step.check.storage = se o seu armazenamento ou as credenciais dele mudaram, escolha "alterar destino" em backup. para qualquer outra coisa, procure ajuda.
+
+journal.window.backup.status.step.find.storage = verifique se seu bucket e sua pasta ainda estão lá. se mudaram de lugar, escolha "alterar destino" em backup. se sumiram, procure ajuda antes de configurar um novo.
+
+journal.window.backup.status.step.get.help = procure ajuda com este problema.
+
+journal.window.backup.status.step.key.is.kept = seu diário guarda esta chave por conta própria. ela não é sua chave de recuperação, então não há nada para você verificar ou substituir. procure ajuda com este problema.
+
+journal.window.backup.status.step.leave.damaged = a verificação encontrou danos na cópia de backup. procure ajuda com este problema e deixe o backup como está até lá: não o desative nem altere o destino dele. para ter uma cópia separada do que ainda está no seu diário, exporte-o.
+
+journal.window.backup.status.step.leave.replaced.storage = esta verificação foi do armazenamento que você usava antes. alguns originais mais antigos podem estar só lá, então deixe-o como está e procure ajuda com este problema.
+
+journal.window.backup.status.step.link.again = em backup, escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais sua cópia antiga, isto começa uma nova. se o vínculo for recusado de novo, procure ajuda.
+
+journal.window.backup.status.step.moved.computer = se você moveu seu diário para outro computador, não há nada para fazer aqui. se você quiser fazer backup a partir deste, ou não souber de outra cópia, procure ajuda antes de configurar o backup de novo.
+
+journal.window.backup.status.step.reload = recarregue esta página para tentar novamente. se isto continuar, procure ajuda.
+
+journal.window.backup.status.step.restart.computer = reinicie o computador do seu diário. se isto continuar, procure ajuda.
+
+journal.window.backup.status.step.stay.online = mantenha seu diário online até um backup terminar. se ainda estourar o tempo limite, procure ajuda.
+
+journal.window.backup.status.step.try.by.hand = escolha "fazer backup agora" em backup para tentar novamente. se isto acontecer de novo, procure ajuda.
+
+journal.window.backup.status.step.turn.on.in.portal = ative lá e o backup retoma sozinho. 30 dias depois de o backup criptografado parar, sol pbc exclui o backup que guarda.
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = ative lá e depois escolha "fazer backup agora" em backup. 30 dias depois de o backup criptografado parar, sol pbc exclui o backup que guarda.
+
+journal.window.backup.status.step.wait = seu diário tenta novamente sozinho. se isto continuar, procure ajuda.
+
+journal.window.backup.teardown.question.again = o que seu diário encontrou não corresponde ao que você confirmou, então verifique isto de novo. parte do que está no seu backup pode não existir em nenhum outro lugar. esta tentativa não excluiu nada.
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+    [one] a liberação de espaço de mídia copiou { $files } original mais antigo ({ $details }) para o seu backup, e seu diário não consegue associá-lo a uma gravação que ainda tenha.
+    [many] a liberação de espaço de mídia copiou { $files } de originais mais antigos ({ $details }) para o seu backup, e seu diário não consegue associá-los a gravações que ainda tenha.
+   *[other] a liberação de espaço de mídia copiou { $files } originais mais antigos ({ $details }) para o seu backup, e seu diário não consegue associá-los a gravações que ainda tenha.
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, envio em { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }, envio de { $first } a { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size }, data de envio desconhecida
+
+journal.window.backup.teardown.question.keep = excluir seu backup exclui tudo isto também. seu diário não consegue restaurar isto do seu backup, então restaurar tudo primeiro não vai salvar isto. para manter isto, mantenha seu backup. para parar novos backups sem excluir nada, pause o backup em vez disso.
+
+journal.window.backup.teardown.question.lead = parte do que está no seu backup pode não existir em nenhum outro lugar, então seu diário parou para conferir com você. esta tentativa não excluiu nada.
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+    [one] o armazenamento do seu backup também guarda { $backups } backup ({ $details }) que seu diário não reconhece.
+    [many] o armazenamento do seu backup também guarda { $backups } de backups ({ $details }) que seu diário não reconhece.
+   *[other] o armazenamento do seu backup também guarda { $backups } backups ({ $details }) que seu diário não reconhece.
+    }
+
+journal.window.backup.teardown.question.size.unknown = tamanho desconhecido
+
+journal.window.backup.teardown.question.unlooked = seu diário não conseguiu examinar seu backup inteiro, então pode haver coisas lá que ele não conhece.

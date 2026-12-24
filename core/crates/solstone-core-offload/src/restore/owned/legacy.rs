@@ -8,7 +8,7 @@ use crate::ledger::writer::{
     LedgerConfirmation, LedgerSync, LedgerWriteEffect, LedgerWriteReceipt, LedgerWriteRefusal,
     append_legacy_restore_binding,
 };
-use solstone_core_backup::archive_readback::{HistoricalArchiveFile, ReadbackError};
+use solstone_core_backup::archive_readback::{HistoricalArchiveFile, ReadbackFailure};
 use solstone_core_journal_io::activity_obligations::observe_with_carrier;
 use solstone_core_journal_io::media::{
     MediaDigest, MediaStage, OwnedMediaFailure, OwnedMediaTarget, PreparedMedia,
@@ -36,17 +36,25 @@ struct LegacyRestoreSelection {
 struct LegacyRestoreRefusal {
     reason: &'static str,
     readback: Option<ReadbackError>,
+    /// That may be about this upload alone.
+    only_this_upload: bool,
+    /// The file of it that was being read.
+    file: Option<String>,
 }
 fn refuse(reason: &'static str) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
         reason,
         readback: None,
+        only_this_upload: false,
+        file: None,
     }
 }
 fn read_refusal(error: ReadbackError) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
         reason: "legacy_read_refused",
         readback: Some(error),
+        only_this_upload: error.only_what_was_asked(),
+        file: None,
     }
 }
 
@@ -329,6 +337,10 @@ impl LegacyRestoreReview {
                 reason: None,
                 files: 0,
                 bytes: 0,
+                passed_over: false,
+                stopped: false,
+                said: None,
+                unsettled: None,
                 owner: FileOwner::None,
             })
             .collect();
@@ -378,8 +390,10 @@ impl LegacyRestoreReview {
                 self.required_capacity,
                 binding.clone(),
             ) {
+                // The same bytes were read a moment ago, so it isn't the upload.
                 Err(failure) => {
-                    file.reason = Some("restore_held");
+                    file.reason = Some(failure.stopped_by());
+                    file.said = self.operation.last_words().or_else(|| failure.said());
                     file.disposition = failure.disposition();
                     file.owner = FileOwner::Staging(failure);
                     stopped = true;
@@ -394,6 +408,7 @@ impl LegacyRestoreReview {
                             )
                             .retire_intent(options())
                             .into_owned(),
+                        self.operation.carrier(),
                     )
                 }
             }

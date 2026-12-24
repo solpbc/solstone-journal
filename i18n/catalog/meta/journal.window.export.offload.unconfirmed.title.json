@@ -1,0 +1,21 @@
+{
+  "description": "Heading when offloaded media exists and the journal can't confirm the backup.",
+  "context": "journal-window. Heading when offloaded media exists and the journal can't confirm the backup. The backup check found damage, a refused key or no backup, another copy of the journal took the backup over, or the backup settings can't be read. It doesn't say the backup is broken: the journal can't confirm that it works.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "17a6de15a9a58fefb45bee1048b208ab43d75ff27368e7b009572da86d48eb6f",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

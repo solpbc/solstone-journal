@@ -40,6 +40,7 @@ solstone-core-spp-ratls.workspace = true
 solstone-core-time.workspace = true
 
 [dev-dependencies]
+solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 tempfile = "3.24.0"
 
 [features]

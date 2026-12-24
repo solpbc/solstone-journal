@@ -321,11 +321,10 @@ async function main() {
     runModelLabel,
     runProviderLabel,
     CHATGPT_ATTEMPT_STORAGE_KEY,
-    get accessUnknownRereadMs() { return accessUnknownRereadMs; },
-    set accessUnknownRereadMs(v) { accessUnknownRereadMs = v; },
-    get accessUnknownRereadScheduled() { return accessUnknownRereadScheduled; },
-    set accessUnknownRereadScheduled(v) { accessUnknownRereadScheduled = v; },
-    scheduleAccessUnknownReread,
+    forgetAccess,
+    followAccess,
+    disableConfidential,
+    startConfidentialPoll,
     loadInitialState,
     saveLocalEndpoint,
     clearLocalEndpoint,
@@ -482,6 +481,7 @@ async function main() {
   make('chatgptGlanceReminder');
   make('chatgptGlanceContinue');
   make('chatgptGlanceContinueLabel');
+  make('byoLaneChatGptQuickstart');
   make('chatgptGlanceUsage');
   make('chatgptGlanceUsageLane');
   make('chatgptGlanceUsageTitle');
@@ -2007,7 +2007,7 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel');
 
   thinking.state.install = {
     install_state: 'failed',
@@ -2021,7 +2021,7 @@ async function main() {
     'failed status with memory_insufficient renders the memory_failed payload value',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for memory_failed class');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for memory_failed class');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for memory_failed class');
 
   thinking.state.install = {
     install_state: 'idle',
@@ -2061,7 +2061,7 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for failed class');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for failed class');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for failed class');
 
   thinking.state.install = {
     install_state: 'failed',
@@ -2075,7 +2075,25 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for install_interrupted');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for install_interrupted');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for install_interrupted');
+
+  // An install that failed next to a model that failed to start: the page's one
+  // way on is the install, and the runtime's own retry stays out of it.
+  const localLaneProviders = thinking.state.providers;
+  const failedToStart = {phase: 'failed', status: 'failed', can_retry: true, retry_pending: false, poll: false};
+  thinking.state.providers = {...localLaneProviders, active_lane: {...localLaneProviders.active_lane, lane: 'local'}, local_runtime: failedToStart};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'the failed install can be tried again');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'and has nothing to cancel');
+  assert.strictEqual(nodes.get('localRuntimeRetry').hidden, true, 'nor a retry of the model it is replacing');
+  thinking.state.providers = localLaneProviders;
+
+  thinking.state.install = {install_state: 'downloading', attempt_id: 'attempt-1'};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localCancel').hidden, false, 'an install in flight can be cancelled');
+  thinking.state.install = {install_state: 'downloading', attempt_id: null};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'one that names no attempt cannot');
 
   thinking.state.install = null;
 
@@ -2437,6 +2455,8 @@ async function main() {
         superseded: 'SENTINEL_SUPERSEDED',
         busy: 'SENTINEL_BUSY',
         storage: 'SENTINEL_STORAGE',
+        store_unavailable: 'SENTINEL_STORE_UNAVAILABLE',
+        saved_unlogged: 'SENTINEL_SAVED_UNLOGGED',
         models_failed: 'SENTINEL_MODELS_FAILED',
         signed_out: 'SENTINEL_SIGNED_OUT',
         model_not_found: 'SENTINEL_MODEL_NOT_FOUND',
@@ -2870,6 +2890,30 @@ async function main() {
   thinking.state.localCapability = null;
   thinking.state.savedLane = null;
 
+  // The details name the choice in full: a model of the owner's own is told
+  // apart only by its whole name, and may read like one of our own labels.
+  const laneText = (lane) => context.window.JournalFormat.processingLane(lane);
+  const identityShown = (lane, provider, model) => {
+    thinking.state.providers.brain = {
+      state: 'unknown', headline: 'headline text', reason_code: 'brain_config_changed',
+      identity: {lane, provider, model}, evidence: {},
+    };
+    thinking.renderGlance();
+    assert.strictEqual(nodes.get('thinkingIdentityDetails').hidden, !nodes.get('thinkingActiveIdentity').textContent);
+    return nodes.get('thinkingActiveIdentity').textContent;
+  };
+  for (const model of [
+    'team-a/model', 'team-b/model', 'a/b/model', 'Example VLM 4B', 'local', 'openai',
+    laneText('byo-endpoint'), laneText('spp'), laneText('bundled'),
+  ]) {
+    assert.strictEqual(identityShown('byo-endpoint', 'local', model), `${laneText('byo-endpoint')} · ${model}`, model);
+    assert.strictEqual(identityShown('byo-cloud', 'openai', model), `${laneText('byo-cloud')} · OpenAI · ${model}`, model);
+    assert.strictEqual(identityShown('spp', 'local', model), `${laneText('spp')} · ${model}`, model);
+  }
+  assert.strictEqual(identityShown('bundled', 'local', 'local/qwen3.5-4b'), `${laneText('bundled')} · qwen3.5-4b`, 'the built-in model keeps its short name');
+  assert.strictEqual(identityShown('bundled', 'local', 'local/Example VLM 4B'), `${laneText('bundled')} · Example 4B`);
+  assert.strictEqual(identityShown('none', 'none', null), '', 'with nothing chosen there is nothing to name');
+
   // 13. S4 Reopen tab: reopenChatGptTab opens authorizeUrl in new window with opener null, no API requests
   thinking.state.chatgpt.attempt = { id: 'attempt_reopen', authorizeUrl: 'https://auth.openai.com/reopen' };
   openedWindows.length = 0;
@@ -3054,7 +3098,7 @@ async function main() {
       assert.ok(nodes.get('chatgptCardStatus').textContent.includes('SENTINEL_KEEP_FAILING'), `keep_failing sentinel included for ${key}`);
     }
   }
-  const noStartOverNoticeKeys = ['superseded', 'busy', 'sign_in_failed', 'status_failed', 'signed_out', 'popup_blocked', 'save_refused'];
+  const noStartOverNoticeKeys = ['superseded', 'busy', 'store_unavailable', 'sign_in_failed', 'status_failed', 'signed_out', 'popup_blocked', 'save_refused'];
   for (const key of noStartOverNoticeKeys) {
     thinking.setChatGptNotice(key, { tone: 'error', holdCard: false });
     thinking.renderAll();
@@ -3372,6 +3416,156 @@ async function main() {
   assert.strictEqual(nodes.get('chatgptCardContinue').hidden, false);
   assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
 
+  // d) the key store is down: the view stays, nobody is called signed out, and one request asks.
+  const refuse = (reasonCode) => () => Promise.reject(Object.assign(new Error(reasonCode), { status: 500, reasonCode }));
+  const answerProviders = () => providerResponses.push(() => Promise.resolve(thinking.state.providers));
+  const refreshed = async (handler) => {
+    chatgptResponses.push(handler);
+    answerProviders();
+    await thinking.refreshChatGpt();
+    await settle();
+    assert.strictEqual(chatgptResponses.length, 0);
+  };
+  for (const [status, screen, line] of [
+    [null, 'card', 'chatgptCardStatus'],
+    [{ signed_in: false }, 'card', 'chatgptCardStatus'],
+    [{ signed_in: true, email: 'owner@example.com' }, 'panel', 'chatgptModelStatus'],
+  ]) {
+    Object.assign(thinking.state.chatgpt, { status, screen, notice: null });
+    const asked = apiCalls.length;
+    await refreshed(refuse('store_unavailable'));
+    assert.strictEqual(apiCalls.slice(asked).filter((call) => call.url.endsWith('/chatgpt/status')).length, 1);
+    assert.strictEqual(thinking.state.chatgpt.screen, screen);
+    assert.strictEqual(nodes.get(line).textContent, 'SENTINEL_STORE_UNAVAILABLE');
+    assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
+  }
+  // The next good read takes the notice away, whatever it says.
+  await refreshed(() => Promise.resolve({ signed_in: true, email: 'owner@example.com' }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card' });
+  await refreshed(refuse('store_unavailable'));
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  // Being signed out is what a good read says, so another one leaves it.
+  thinking.state.chatgpt.screen = 'panel';
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_SIGNED_OUT');
+
+  // e) the models can't be read either, and don't cover it
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'), refuse('store_unavailable'));
+  answerProviders();
+  await thinking.loadChatGptModels();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+
+  // A sign-in from before they were sealed can still be read, and its models can't.
+  thinking.state.chatgpt.notice = null;
+  chatgptResponses.push(refuse('store_unavailable'), () => Promise.resolve({ signed_in: true }));
+  answerProviders();
+  await thinking.loadChatGptModels();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+
+  // f) a sign-in that can't begin
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'card', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'));
+  await thinking.startChatGptSignIn({ startOver: false });
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
+
+  // g) a sign-in that can't end, heard by the poll and by a pasted address
+  for (const [reason, notice] of [
+    ['store_unavailable', 'SENTINEL_STORE_UNAVAILABLE'],
+    ['read_failed', 'SENTINEL_UNFINISHED SENTINEL_KEEP_FAILING'],
+  ]) {
+    for (const pasted of [false, true]) {
+      thinking.stopChatGptPoll();
+      Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'pending', notice: null, attempt: { id: `attempt_${reason}`, authorizeUrl: 'https://auth.openai.com/a' } });
+      chatgptResponses.push(() => Promise.resolve(pasted ? { reason } : { state: 'failed', reason }));
+      chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
+      answerProviders();
+      if (pasted) {
+        nodes.get('chatgptRedirectUrl').value = `localhost:4040/callback?code=${reason}&state=xyz`;
+        await thinking.finishChatGptSignIn();
+      } else {
+        await thinking.pollChatGptAttempt(`attempt_${reason}`, thinking.state.chatgpt.pollToken);
+      }
+      await settle();
+      assert.strictEqual(thinking.state.chatgpt.screen, 'card');
+      assert.strictEqual(nodes.get('chatgptCardStatus').textContent, notice);
+      assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, reason === 'store_unavailable');
+    }
+  }
+
+  // h) signing out and starting over are refused, and say why
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'), refuse('store_unavailable'));
+  answerProviders();
+  await thinking.signOutChatGpt();
+  assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  await refreshed(() => Promise.resolve({ signed_in: true }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null, 'and it goes once the store is back');
+  // The same, where the status can be read all along: the read that follows leaves it.
+  chatgptResponses.push(refuse('store_unavailable'), () => Promise.resolve({ signed_in: true }));
+  answerProviders();
+  await thinking.signOutChatGpt();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  await refreshed(() => Promise.resolve({ signed_in: true }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  for (const answers of [
+    [refuse('store_unavailable')],
+    [() => Promise.resolve({ signed_in: true }), refuse('store_unavailable')],
+  ]) {
+    openedWindows.length = 0;
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'card', notice: null });
+    chatgptResponses.push(...answers);
+    await thinking.startChatGptSignIn({ startOver: true });
+    assert.strictEqual(chatgptResponses.length, 0);
+    assert.strictEqual(openedWindows[0].closed, true);
+    assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+    await refreshed(() => Promise.resolve({ signed_in: true }));
+    assert.strictEqual(thinking.state.chatgpt.notice, null);
+  }
+
+  // i) the "right now" line and the lane say it too, with nothing to sign in to
+  const providersBefore = thinking.state.providers;
+  thinking.state.providers = {
+    ...providersBefore,
+    active: { provider: 'chatgpt', model: 'gpt-test' },
+    active_lane: { lane: 'byo', provider: 'chatgpt', model: 'gpt-test' },
+    provider_status: { chatgpt: { configured: false, reason_code: 'store_unavailable' } },
+    brain: { state: 'unknown', reason_code: 'probe_internal_error', reason_text: 'x', identity: { provider: 'chatgpt' } },
+  };
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card', notice: null });
+  thinking.renderAll();
+  assert.strictEqual(nodes.get('thinkingActiveDetail').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  assert.strictEqual(nodes.get('chatgptGlanceContinue').hidden, true);
+  assert.strictEqual(nodes.get('byoLaneStatus').textContent, 'SENTINEL_LANE_SIGNED_IN');
+  assert.strictEqual(nodes.get('byoLaneChatGptQuickstart').hidden, true);
+  thinking.state.providers = providersBefore;
+
+  // j) a damaged sign-in can be started over, though its status can't be read
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card', notice: null });
+  await refreshed(refuse('storage_error'));
+  const damagedPoll = deferred();
+  chatgptResponses.push((url, options) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-out');
+    assert.strictEqual(options.body, JSON.stringify({ forget: true }));
+    return Promise.resolve({ revoked: false });
+  });
+  chatgptResponses.push((url) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-in');
+    return Promise.resolve({ attempt_id: 'attempt_damaged', authorize_url: 'https://auth.openai.com/oauth/authorize?damaged=1' });
+  });
+  chatgptResponses.push(() => damagedPoll.promise);
+  await thinking.startChatGptSignIn({ startOver: true });
+  assert.strictEqual(thinking.state.chatgpt.screen, 'pending');
+  thinking.stopChatGptPoll();
+  damagedPoll.resolve({ state: 'pending' });
+  await settle();
+  Object.assign(thinking.state.chatgpt, { attempt: null, notice: null, pendingNotice: null });
+
   // 36. Refresh to signed_in: false while panel showing -> card + SENTINEL_SIGNED_OUT; while pending does not leave pending
   thinking.state.chatgpt.screen = 'panel';
   thinking.state.chatgpt.notice = null;
@@ -3432,7 +3626,7 @@ async function main() {
   assert.strictEqual(nodes.get('chatgptCardContinue').hidden, false);
   assert.strictEqual(nodes.get('chatgptCardManage').hidden, true);
 
-  // 40. settings_saved_unlogged on PUT, on sign-out, and on start-over forget:
+  // 40. Saved, but not logged: the model, a sign-out, a start-over and a sign-in:
   // a) PUT
   thinking.state.chatgpt.selectedModel = 'beta-model';
   providerResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
@@ -3443,16 +3637,23 @@ async function main() {
   assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
 
   // b) sign-out unlogged
-  chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
-  chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
-  providerResponses.push(() => Promise.resolve(thinking.state.providers));
-  await thinking.signOutChatGpt({ forget: false });
-  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, '');
+  for (const [revoked, says] of [
+    [true, 'SENTINEL_SAVED_UNLOGGED'],
+    [false, 'SENTINEL_REVOKE_UNCONFIRMED SENTINEL_SAVED_UNLOGGED'],
+  ]) {
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel' });
+    chatgptResponses.push(() => Promise.resolve({ revoked, saved_unlogged: true }));
+    chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
+    providerResponses.push(() => Promise.resolve(thinking.state.providers));
+    await thinking.signOutChatGpt({ forget: false });
+    assert.strictEqual(thinking.state.chatgpt.screen, 'card');
+    assert.strictEqual(nodes.get('chatgptCardStatus').textContent, says);
+  }
 
   // c) start-over forget unlogged continues into sign-in
   openedWindows.length = 0;
   chatgptResponses.push(() => Promise.resolve({ signed_in: true }));
-  chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
+  chatgptResponses.push(() => Promise.resolve({ revoked: true, saved_unlogged: true }));
   chatgptResponses.push(() => Promise.resolve({ attempt_id: 'attempt_unlogged_forget', authorize_url: 'https://auth.openai.com/oauth/authorize?unlogged=1' }));
   const unloggedPollDeferred = deferred();
   chatgptResponses.push(() => unloggedPollDeferred.promise);
@@ -3460,9 +3661,32 @@ async function main() {
   assert.strictEqual(openedWindows.length, 1);
   assert.strictEqual(openedWindows[0].closed, false);
   assert.strictEqual(thinking.state.chatgpt.screen, 'pending');
+  assert.strictEqual(nodes.get('chatgptPendingNotice').textContent, 'SENTINEL_SAVED_UNLOGGED');
   thinking.stopChatGptPoll();
   unloggedPollDeferred.resolve({ state: 'pending' });
   await settle();
+
+  // d) a sign-in, heard by the poll and by a pasted address
+  for (const pasted of [false, true]) {
+    thinking.stopChatGptPoll();
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'pending', notice: null, attempt: { id: 'attempt_unlogged', authorizeUrl: 'https://auth.openai.com/a' } });
+    chatgptResponses.push(() => Promise.resolve(pasted
+      ? { reason: 'signed_in', saved_unlogged: true }
+      : { state: 'signed_in', reason: 'signed_in', saved_unlogged: true }));
+    chatgptResponses.push(() => Promise.resolve({ signed_in: true, email: 'owner@example.com' }));
+    providerResponses.push(() => Promise.resolve(thinking.state.providers));
+    chatgptResponses.push(() => Promise.resolve({ models: [{ slug: 'beta-model', display_name: 'Beta Model' }] }));
+    if (pasted) {
+      nodes.get('chatgptRedirectUrl').value = 'localhost:4040/callback?code=unlogged&state=xyz';
+      await thinking.finishChatGptSignIn();
+    } else {
+      await thinking.pollChatGptAttempt('attempt_unlogged', thinking.state.chatgpt.pollToken);
+    }
+    await settle();
+    assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
+    assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_SAVED_UNLOGGED');
+  }
+  thinking.state.chatgpt.notice = null;
 
   // 41. Glance with checking state (!== 'ready') + configured: true -> detail is SENTINEL_CHATGPT_LABEL: plus reason_text
   thinking.state.providers.provider_status.chatgpt.configured = true;
@@ -3724,7 +3948,7 @@ async function main() {
       actions: {off: 'SENTINEL_TURN_ON', enabled: 'SENTINEL_TURN_OFF', recheck: 'SENTINEL_RECHECK'},
       lane_detail: {early_access: sentinelEarlyAccess},
       setup: {trust_beats: {egress_audio_on: 'AUDIO_EGRESS_ON', egress_audio_off: 'AUDIO_EGRESS_OFF'}},
-      audio: {on: 'AUDIO_ON', off: 'AUDIO_OFF'},
+      audio: {on: 'AUDIO_ON', off: 'AUDIO_OFF', deferral: 'AUDIO_WAITING'},
       operation_states: {
         subscribing: sentinelSubscribing,
         journal_limit: sentinelJournalLimit,
@@ -3747,6 +3971,7 @@ async function main() {
     'confidentialAudioRow',
     'confidentialAudioToggle',
     'confidentialAudioDescription',
+    'confidentialAudioDeferral',
     'confidentialTrustEgress',
     'confidentialTrustEarlyAccess',
     'confidentialLaneOperation',
@@ -3903,6 +4128,37 @@ async function main() {
     assert.strictEqual(nodes.get('confidentialAudioToggle').checked, true);
     thinking.state.providers = previousProviders;
   }
+  {
+    // A refusal says audio is waiting. A pass that only ran out refused nothing:
+    // it asks for another check and says nothing about audio.
+    const previousProviders = thinking.state.providers;
+    const observed_at = '2026-03-01T12:00:00Z';
+    const expires_at = '2026-03-01T12:10:00Z';
+    const drawnFor = (attestation, audio) => {
+      const providers = confidentialProviders(true, attestation);
+      providers.active_lane.confidential_audio = audio;
+      providers.brain = {identity: {lane: 'spp'}};
+      thinking.state.providers = providers;
+      thinking.renderConfidentialSetup();
+      const line = nodes.get('confidentialAudioDeferral');
+      return {
+        waiting: !line.hidden && line.textContent === 'AUDIO_WAITING',
+        recheck: !nodes.get('confidentialRecheck').hidden,
+      };
+    };
+    for (const [attestation, waiting, recheck] of [
+      [{state: 'failed', reason: 'attestation_rejected', observed_at, expires_at: null}, true, true],
+      [{state: 'unreachable', reason: 'attestation_not_verified', observed_at, expires_at: null}, true, true],
+      [{state: 'stale', reason: 'attestation_expired', observed_at, expires_at: null}, true, true],
+      [{state: 'stale', reason: 'brain_record_stale', observed_at, expires_at}, false, true],
+      [{state: 'verified', reason: null, observed_at, expires_at}, false, false],
+    ]) {
+      const which = `${attestation.state} (${attestation.reason})`;
+      assert.deepStrictEqual(drawnFor(attestation, true), {waiting, recheck}, `${which} with audio on`);
+      assert.deepStrictEqual(drawnFor(attestation, false), {waiting: false, recheck}, `${which} with audio off`);
+    }
+    thinking.state.providers = previousProviders;
+  }
   for (const configured of [false, true]) {
     const who = configured ? 'a lane turned on before' : 'a journal that never turned it on';
     thinking.state.providers = confidentialProviders(configured, notOnPlatform);
@@ -4031,31 +4287,178 @@ async function main() {
   assert.strictEqual(nodes.get('confidentialLaneOperation').textContent, sentinelCredentialUnknown, 'credential_unknown operation text');
   assert.strictEqual(nodes.get('confidentialLaneOperationLink').hidden, true, 'credential_unknown link hidden');
 
-  // 7. Unknown schedules one reread; a second unknown does not
-  thinking.accessUnknownRereadMs = 0;
-  thinking.accessUnknownRereadScheduled = false;
-  thinking.state.access = {
-    state: 'unknown',
-    subscribe_url: null,
-  };
-  const stateCallsBefore = requests.filter((r) => r === '/app/thinking/api/state').length;
-  stateResponses.push({
-    providers: {},
-    keys: {},
-    copy: {},
-    access: { state: 'unknown', subscribe_url: null },
-  });
-  thinking.scheduleAccessUnknownReread();
-  await advance(0);
-  await settle();
-  const stateCallsAfterFirst = requests.filter((r) => r === '/app/thinking/api/state').length;
-  assert.strictEqual(stateCallsAfterFirst, stateCallsBefore + 1, 'unknown schedules one reread');
+  // 7. A subscription's status is read again only while the journal is asking for it
+  {
+    const STATE = '/app/thinking/api/state';
+    const link = nodes.get('confidentialLaneOperationLink');
+    const line = nodes.get('confidentialLaneOperation');
+    const stateReads = () => requests.filter((url) => url === STATE).length;
+    const ended = (checking) => ({ state: 'ended', subscribe_url: 'https://services.solstone.app/ended-subscribe', checking });
+    const active = { state: 'active', subscribe_url: null, checking: false };
+    const unknown = (checking) => ({ state: 'unknown', subscribe_url: null, checking });
+    const says = (access) => ({ providers: {}, keys: {}, copy: {}, access });
+    const confidentialOn = {
+      active_lane: {
+        lane: 'confidential',
+        confidential_enabled: true,
+        confidential_provenance_configured: true,
+        confidential_operation: null,
+        confidential_attestation: { state: 'active' },
+      },
+      provider_status: { local: { generate_ready: false, issues: [] } },
+    };
+    const confidentialOff = {
+      active_lane: {
+        lane: 'none',
+        confidential_enabled: false,
+        confidential_provenance_configured: false,
+        confidential_operation: null,
+        confidential_attestation: { state: 'off' },
+      },
+      provider_status: { local: { generate_ready: false, issues: [] } },
+    };
+    const start = (access) => {
+      stateResponses.length = 0;
+      thinking.forgetAccess();
+      thinking.state.providers = structuredClone(confidentialOn);
+      thinking.state.access = access;
+      thinking.renderAll();
+    };
+    const pass = async (ms) => {
+      await advance(ms);
+      for (let i = 0; i < 4; i += 1) await settle();
+    };
 
-  thinking.scheduleAccessUnknownReread();
-  await advance(0);
-  await settle();
-  const stateCallsAfterSecond = requests.filter((r) => r === '/app/thinking/api/state').length;
-  assert.strictEqual(stateCallsAfterSecond, stateCallsAfterFirst, 'second unknown does not schedule another reread');
+    // Renewed: what was last heard shows at once, and gives way to the new answer.
+    start(ended(true));
+    assert.strictEqual(line.textContent, sentinelAccessEnded);
+    assert.strictEqual(link.hidden, false);
+    let before = stateReads();
+    stateResponses.push(says(ended(true)), says(active), says(ended(false)));
+    thinking.followAccess();
+    const newer = structuredClone(confidentialOn);
+    newer.marker = 'read since';
+    thinking.state.providers = newer;
+    const keysSince = { api_keys: { openai: true } };
+    thinking.state.keys = keysSince;
+    await pass(1000);
+    assert.strictEqual(stateReads(), before + 1);
+    assert.strictEqual(link.hidden, false, 'still ended while the journal asks');
+    await pass(2000);
+    assert.strictEqual(thinking.state.access.state, 'active');
+    assert.strictEqual(link.hidden, true, 'the purchase link goes');
+    assert.strictEqual(line.textContent, '');
+    assert.strictEqual(thinking.state.providers, newer, 'what the page has read since stays');
+    assert.strictEqual(thinking.state.keys, keysSince);
+    await pass(60000);
+    assert.strictEqual(stateReads(), before + 2, 'and it stops there');
+
+    // An answer that never comes is asked for a few times, over longer than a check takes.
+    start(unknown(true));
+    before = stateReads();
+    stateResponses.push(...Array.from({ length: 9 }, () => says(unknown(true))));
+    thinking.followAccess();
+    for (const [ms, reads] of [[1000, 1], [2000, 2], [4000, 3], [7999, 3], [1, 4], [600000, 4], [600000, 4]]) {
+      await pass(ms);
+      assert.strictEqual(stateReads(), before + reads);
+    }
+
+    // A read that fails is only one of them.
+    start(ended(true));
+    stateResponses.push(() => Promise.reject(new Error('no answer')), says(active));
+    thinking.followAccess();
+    await pass(1000);
+    assert.strictEqual(thinking.state.access.state, 'ended');
+    await pass(2000);
+    assert.strictEqual(thinking.state.access.state, 'active');
+
+    // Not known, and nobody is asking: that is the answer.
+    for (const access of [unknown(false), ended(false), active, null]) {
+      start(access);
+      before = stateReads();
+      thinking.followAccess();
+      await pass(600000);
+      assert.strictEqual(stateReads(), before);
+    }
+
+    // Off and on again on this page, with the first subscription's read still out.
+    const pageApiJson = window.apiJson;
+    // It is turned on here, or somewhere else and followed here.
+    for (const [late, turnOn] of [['while it is off', 'startConfidentialPoll'], ['after it is on again', 'enableConfidential']]) {
+      start(ended(true));
+      const first = deferred();
+      stateResponses.push(() => first.promise);
+      thinking.followAccess();
+      await pass(1000);
+      assert.strictEqual(stateResponses.length, 0, 'the read is out');
+      let on = true;
+      window.apiJson = (url, options) => {
+        if (url === '/app/thinking/api/confidential/disable') { on = false; return Promise.resolve({ ok: true }); }
+        if (url === '/app/thinking/api/confidential/enable') { on = true; return Promise.resolve({ operation: { phase: 'waiting' } }); }
+        if (url.startsWith('/app/thinking/api/providers')) return Promise.resolve(structuredClone(on ? confidentialOn : confidentialOff));
+        if (url.startsWith('/app/thinking/api/keys')) return Promise.resolve({ api_keys: {} });
+        if (url.startsWith('/app/thinking/api/local/availability')) return Promise.resolve({ available: true });
+        return pageApiJson(url, options);
+      };
+      await thinking.disableConfidential();
+      assert.strictEqual(thinking.state.access, null, 'nothing is kept of a subscription that was turned off');
+      if (late === 'while it is off') {
+        first.resolve(says(ended(false)));
+        await pass(0);
+        assert.strictEqual(thinking.state.access, null);
+      }
+      // The second has ended too, and is renewed somewhere else.
+      const second = { state: 'ended', subscribe_url: 'https://services.solstone.app/second-subscribe', checking: false };
+      stateResponses.push(says(unknown(true)), says(second));
+      on = turnOn === 'startConfidentialPoll';
+      await thinking[turnOn]();
+      await pass(0);
+      assert.strictEqual(thinking.state.access.state, 'unknown');
+      assert.strictEqual(link.hidden, true, 'the new subscription is not called ended');
+      if (late === 'after it is on again') {
+        first.resolve(says(ended(false)));
+        await pass(0);
+        assert.strictEqual(thinking.state.access.state, 'unknown');
+        assert.strictEqual(link.hidden, true);
+      }
+      await pass(1000);
+      assert.strictEqual(link.hidden, false);
+      assert.strictEqual(link.href, second.subscribe_url, 'what shows is the second subscription\'s own answer');
+      assert.strictEqual(stateResponses.length, 0);
+      window.apiJson = pageApiJson;
+    }
+
+    // Turned on again without having been off: the old answer goes at once.
+    start(ended(false));
+    window.apiJson = (url, options) => (url.startsWith('/app/thinking/api/providers')
+      ? Promise.resolve(structuredClone(confidentialOn)) : pageApiJson(url, options));
+    const again = deferred();
+    stateResponses.push(() => again.promise);
+    await thinking.startConfidentialPoll();
+    await pass(0);
+    assert.strictEqual(link.hidden, true);
+    again.resolve(says(ended(false)));
+    await pass(0);
+    assert.strictEqual(link.hidden, false);
+    window.apiJson = pageApiJson;
+
+    // Renewed while another choice was thinking, and switched back.
+    start(ended(false));
+    thinking.state.providers = structuredClone(confidentialOff);
+    window.apiJson = (url, options) => (url.startsWith('/app/thinking/api/providers')
+      ? Promise.resolve(structuredClone(confidentialOn)) : pageApiJson(url, options));
+    const switched = deferred();
+    stateResponses.push(() => switched.promise);
+    await thinking.switchLane('confidential');
+    await pass(0);
+    assert.strictEqual(link.hidden, true, 'what was heard before is not said of it now');
+    switched.resolve(says(active));
+    await pass(0);
+    assert.strictEqual(thinking.state.access.state, 'active');
+    assert.strictEqual(link.hidden, true);
+    window.apiJson = pageApiJson;
+    thinking.forgetAccess();
+  }
 
   // Restore state
   thinking.state.providers = savedProvidersBeforeGpt;

@@ -1,0 +1,23 @@
+{
+  "description": "What `backup run` or `backup prune` prints when backup is paused.",
+  "context": "Journal command line. Match journal.cli.maintenance.backup.paused, without what comes before its first period. $resume is a command to type.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d63bc00ba8bfa4bb9e5fdc87fb06c7fc7c0ca4d3d858bd2a92ace11a2b875bd3",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "resume",
+      "kind": "command",
+      "value": "solstone journal backup resume"
+    }
+  ]
+}

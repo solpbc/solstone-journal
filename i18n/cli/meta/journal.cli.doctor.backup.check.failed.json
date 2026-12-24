@@ -1,0 +1,36 @@
+{
+  "description": "Journal command-line text for a backup spot-check that failed.",
+  "context": "Journal command-line text for a backup spot-check that failed. The unrecorded form is for a check saved before it recorded what it found.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "found",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "4bad8b4571808cecc896b733aebf7cd257be08bbf2072f5882707e047aef5b97",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "found",
+    "type": "string",
+    "enum_values": [
+      "damage",
+      "refused",
+      "missing",
+      "unrecorded"
+    ],
+    "enum_default": "unrecorded"
+  }
+}

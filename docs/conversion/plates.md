@@ -433,10 +433,8 @@ Local model runtime, inside the security boundary. **Native**: `solstone-core-br
 record; `solstone-core-local` owns the launch plan, the loopback bind, the connect client, the NVIDIA
 probe, the install machinery and `generate`. Those command surfaces are reached as `solstone-core brain
 …` and `solstone-core local …` subcommands of the packaged binary. On Linux that binary is static musl
-and cannot host a Vulkan loader, so `solstone-core-vulkan-probe` ships separately as a Linux-only glibc
-sibling helper.
-Python `local_vulkan.py` still owns production probing today; the helper makes the Rust probe shippable
-for later selection.
+and cannot host a Vulkan loader, so a separate helper, `solstone-core-vulkan-probe`, lists the graphics
+devices on Linux and Windows. On Linux, Python `local_vulkan.py` did this before and is retired.
 
 ⚠ **Three things here are still Python, each for a stated reason**, so the remainder is not read as
 unfinished work:
@@ -515,18 +513,23 @@ port, per-session lifetime, creation only after the environment is verified, tea
 that one. ✅ **And carry it as a type rather than a predicate** — build the argv *from* a bind value that
 cannot express a non-loopback address, so there is nothing left to check.
 
-🔴 **One probe cannot move into the packaged binary, and it is linkage rather than effort.** The Vulkan
-device enumeration calls `libvulkan` in-process through `ctypes`, inside a subprocess of itself so a
-driver fault cannot take down the journal; a second, separate call reports per-device memory in use.
+🔴 **One probe cannot move into the packaged binary, and it is linkage rather than effort.** The retired
+Python probe called `libvulkan` in-process through `ctypes`, inside a subprocess of itself so a
+driver fault could not take down the journal; a second, separate call reported per-device memory in use.
 `solstone-core` ships **static musl** on both Linux lanes and a static musl binary cannot `dlopen`.
 ✅ The shape it needs is already shipped here for exactly this reason — a separately packaged,
 dynamically linked helper on its own glibc lanes, the way the speaker analyzer ships. ✅ The NVIDIA probe
 is **not** affected: it is a subprocess and a file read.
 
-The shipped shape is `solstone-core-vulkan-probe`: a Linux-only sibling helper
-which dynamically loads the host Vulkan loader and emits the isolated JSON
-device protocol. It must remain independent of the ONNX speaker helper so an
-audio-runtime loader failure cannot prevent GPU enumeration.
+The shipped shape is `solstone-core-vulkan-probe`: a helper which dynamically
+loads a Vulkan loader and emits the isolated JSON device protocol. On Linux,
+`solstone-core-local::vulkan` runs the copy beside the running binary, and that
+copy loads the host's `libvulkan.so.1`. On Windows,
+`solstone-core-system::vulkan_observe` verifies the signed package and runs its
+`bin/solstone-core-vulkan-probe.exe`, which loads the package's own
+`lib/solstone-native/vulkan-1.dll`. It must remain independent of the ONNX
+speaker helper so an audio-runtime loader failure cannot prevent GPU
+enumeration.
 
 🔴 **A native verb reaches this plate as `solstone-core <verb>`, never as a standalone binary.** The
 wheel check builds an **exact** member set from a one-name script list, and the Python↔Rust seam resolves

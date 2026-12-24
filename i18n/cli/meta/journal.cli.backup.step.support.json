@@ -1,0 +1,23 @@
+{
+  "description": "What an owner can do about a backup problem, in the terminal.",
+  "context": "Journal command line, after a backup failed or in its status. What the owner can do, right after what went wrong. A line of its own under the step. $support_link is a web address.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "92cb2ddbf633817830437234387e922d28a9a6c17d1d379eb0b3938c6e3116a2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "support_link",
+      "kind": "url",
+      "value": "https://support.solstone.app/"
+    }
+  ]
+}

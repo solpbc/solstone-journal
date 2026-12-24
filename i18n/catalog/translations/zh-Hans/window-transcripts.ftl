@@ -817,7 +817,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = �
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = 备份
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = 备份检查
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = 备份抽查
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = 原始媒体检查
 
@@ -4732,3 +4732,155 @@ journal.window.transcripts.social.row.like.author = 你点赞了 { $author } 的
 journal.window.transcripts.social.row.repost = 你转发了一条帖子
 
 journal.window.transcripts.social.row.repost.author = 你转发了 { $author } 的一条帖子
+
+journal.window.health.device.capture.offline.adding = { $device } 正在向你的 journal 添加内容。
+
+journal.window.health.device.capture.offline.last.added = { $device } 上次向你的 journal 添加内容是在 { $age }。
+
+journal.window.health.disclosure.label.review.items.on.hold = 检查暂放的项
+
+journal.window.health.history.left.excluded = 不计入导入、暂放的项和过去一周。
+
+journal.window.health.history.left.outputs = { $quantity ->
+   *[other] 还剩 { $count } 份每日输出
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+   *[other] 还剩 { $count } 段
+    }
+
+journal.window.health.history.summary.current = 截至 { $through_day }：{ $metrics }。
+
+journal.window.health.history.summary.stale = 上次检查时，截至 { $through_day }：{ $metrics }。
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+   *[other] { $count } 项活动
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+   *[other] 这是你的 journal 在无法把活动归入某个分面时自行创建的文件夹。你可以保持原样。将文件夹移到回收站时，里面的所有内容也会一并移入，在抹掉日期前仍可从回收站恢复。
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = 这会把“{ $facet }”文件夹及其中所有内容移到回收站。你的每日转写和原始文件保持完好，在抹掉日期前仍可恢复该文件夹。
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+   *[other] 全部 { $count } 项活动
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = “{ $facet }”已更改或已静音，因此没有移动任何内容。重新选择一个分面。
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = 移至“{ $facet }”
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = 文件夹及其其他文件会留在原处。任何获准读取“{ $facet }”的智能体都能读取你移过去的内容。智能体不会获得对转写的新访问权限。之后你无法将这些活动移到其他分面。
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = 保持原样
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+   *[other] 将 { $count } 项活动移至“{ $facet }”？
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+   *[other] 有 { $count } 项活动留在了该文件夹中，通常是因为“{ $facet }”里已有同一时间段的同类活动。你可以让其留在那里。
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+   *[other] 已将 { $count } 项活动移至“{ $facet }”。文件夹及其其他文件仍在这里。
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = 选择分面
+
+journal.window.health.integrity.facets.leftover.move.facet.label = 移至
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = 先选择一个分面。
+
+journal.window.health.integrity.facets.leftover.move.facet.none = 你的分面都不能接收活动。在设置中添加一个或取消静音。
+
+journal.window.health.integrity.facets.leftover.move.gone = 上次检查后这个文件夹发生了变化。再次检查以查看现在里面有什么。
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · 已隐藏
+
+journal.window.health.integrity.facets.leftover.move.load.failed = 无法列出此文件夹中的活动。重试；如果仍这样，获取帮助。
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = 先至少选择一项活动。
+
+journal.window.health.integrity.facets.leftover.move.none.left = 此文件夹中没有剩余活动了。
+
+journal.window.health.integrity.facets.leftover.move.open = 将活动移至分面
+
+journal.window.health.integrity.facets.leftover.move.submit = 移动活动
+
+journal.window.health.integrity.facets.leftover.move.unfinished = 未能完成移动，部分活动可能同时出现在两处。把剩余活动再次移至“{ $facet }”。如果仍这样，获取帮助。
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+   *[other] 此文件夹中有 { $count } 天的记录已损坏，因此无法移动相应日期的活动。
+    }
+
+journal.window.health.integrity.facets.leftover.name = 文件夹“{ $folder }”
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+   *[other] 你的 journal 有 { $count } 个遗留文件夹
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+   *[other] 上次检查：{ $count } 小时前
+    }
+
+journal.window.health.search.checked.recent = 上次检查：不到 1 小时前
+
+journal.window.health.search.checked.removed = { $quantity ->
+   *[other] 已从搜索中移除 { $count } 项
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+   *[other] 已在搜索中更新 { $count } 项
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+   *[other] { $days_quantity ->
+       *[other] 来自 { $days } 天的 { $count } 个文件无法处理，重试也没用。
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+   *[other] 你的 journal 中共有 { $total } 项暂放。
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+   *[other] 你的 journal 中共有 { $total } 项暂放 · { $retryable } 项可以重试。
+    }
+
+journal.window.speakers.who.voice.changed = 自你打开这个声音以来，声音列表已发生变化。在“未命名的声音”下找找它。
+
+journal.window.transcripts.browse.absent = 这一天该来源没有内容
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则今天抹掉。
+    [tomorrow] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则明天抹掉。
+   *[date] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.transcripts.terminal.empty = 这条终端条目没有文本。
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] 除非你恢复，否则它们将在今天抹掉。
+    [tomorrow] 除非你恢复，否则它们将在明天抹掉。
+   *[date] 除非你恢复，否则它们将于 { $erase_day } 抹掉。
+    }

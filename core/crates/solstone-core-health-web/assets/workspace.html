@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/app/backup/static/backup-status.css">
 <style>
 /*
  * Health Dashboard Color Convention
@@ -2425,16 +2426,16 @@ h2.card-title {
     .backup-health-card dl > div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 0.5rem 1rem; padding: 0.4rem 0; }
     .backup-health-card dt, .backup-health-card .backup-history-note { color: var(--ink-soft-paper); }
     .backup-health-card dd { margin: 0; overflow-wrap: anywhere; }
-    .backup-health-card details p { overflow-wrap: anywhere; }
-    .backup-health-card > a, .backup-health-card summary { display: flex; align-items: center; min-height: 44px; }
+    .backup-health-card [data-backup-manage] { display: flex; align-items: center; min-height: 44px; }
     .backup-health-card [data-tone="attention"], .backup-health-card [data-tone="unavailable"] { color: var(--warn-ink); }
     @media (max-width: 480px) { .backup-health-card dl > div { grid-template-columns: 1fr; gap: 0.15rem; } }
   </style>
   <section class="dashboard-card backup-health-card" id="backup" aria-labelledby="backupTitle">
     <h2 class="card-title" id="backupTitle">{{journal.window.health.section.heading.backup}}</h2>
     <p data-backup-summary role="status">{{journal.window.health.visible.text.checking.backup.status}}</p>
+    <div class="backup-way-out" data-backup-way-out hidden></div>
     <div data-backup-facts></div>
-    <a href="/app/backup/">{{journal.window.health.link.label.manage.backup}}</a>
+    <a href="/app/backup/" data-backup-manage>{{journal.window.health.link.label.manage.backup}}</a>
   </section>
 
   <div class="dashboard-card activity-section hidden" id="errorSummary">

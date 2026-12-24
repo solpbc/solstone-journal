@@ -1121,6 +1121,143 @@ fn imap_round(msgs: &[MockMessage], f: impl FnOnce(&mut ImapClient<ChannelStream
 }
 
 #[test]
+fn mailbox_cleanup_retries_the_last_write_only_until_pruned() {
+    use std::fs;
+    for failure in ["write", "recovery"] {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let now = now_ts();
+        let tz = denver_tz();
+        imap_round(&sample_mailbox_messages(), |client| {
+            sync::connect_and_verify(root, "maya@example.com", "abcd1234efgh5678", client, now)
+                .unwrap();
+            sync::run_header_scan(root, client, now, &tz, false).unwrap();
+            sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+            sync::run_sync(root, client, now, &tz, SyncOptions::default()).unwrap();
+        });
+        let landed = store::read_landed(root).unwrap();
+        let removed = root
+            .join("chronicle")
+            .join(&landed[0].segment_rel)
+            .join("tombstone.json");
+        fs::write(&removed, b"{}").unwrap();
+        let path = store::decisions_path(root);
+        let before = fs::read(&path).unwrap();
+        let intent = store::config_dir(root).join("landing.json");
+        if failure == "write" {
+            store::FAIL_DECISION_WRITE.set(true);
+        } else {
+            fs::write(&intent, b"{").unwrap();
+        }
+        assert!(sync::disconnect(root, now).is_err());
+        assert!(!store::FAIL_DECISION_WRITE.get());
+        assert_eq!(store::read_state(root).unwrap().phase, "disconnected");
+        assert!(!store::mailbox_scan_present(root));
+        assert_eq!(fs::read(&path).unwrap(), before);
+        if failure == "recovery" {
+            assert!(sync::drop_scan_left_by_disconnect(root).is_err());
+            assert_eq!(fs::read(&path).unwrap(), before);
+            fs::remove_file(intent).unwrap();
+        }
+        fs::write(&path, b"{").unwrap();
+        assert!(sync::drop_scan_left_by_disconnect(root).is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"{");
+        fs::write(&path, before).unwrap();
+        assert!(sync::drop_scan_left_by_disconnect(root).unwrap());
+        assert_decisions_only_for_landed(root);
+        assert_eq!(store::read_landed(root).unwrap(), landed);
+        assert!(removed.is_file());
+        let state = store::config_dir(root).join("state.json");
+        for file in [&path, &state] {
+            fs::OpenOptions::new()
+                .write(true)
+                .open(file)
+                .unwrap()
+                .set_modified(std::time::UNIX_EPOCH)
+                .unwrap();
+        }
+        assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+        for file in [&path, &state] {
+            assert_eq!(
+                fs::metadata(file).unwrap().modified().unwrap(),
+                std::time::UNIX_EPOCH
+            );
+        }
+    }
+}
+
+#[test]
+fn mailbox_file_estimate_reads_live_headers_without_schema_changes() {
+    use std::fs;
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let now = now_ts();
+    let zone = denver_tz();
+    imap_round(&sample_mailbox_messages(), |client| {
+        sync::connect_and_verify(root, "maya@example.com", "abcd1234efgh5678", client, now)
+            .unwrap();
+        sync::run_header_scan(root, client, now, &zone, false).unwrap();
+    });
+    let (choice, _) = sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        now,
+        &zone,
+    )
+    .unwrap();
+    let decisions = store::read_decisions(root).unwrap();
+    let estimate = || crate::attachment_sync::preview(root, &choice, &decisions);
+    let files = estimate().unwrap().sent.files;
+    assert!(files > 0);
+    let path = store::header_cache_path(root);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch(
+        "PRAGMA wal_autocheckpoint=0;
+        ALTER TABLE messages RENAME TO saved;
+        CREATE TABLE messages AS SELECT * FROM saved WHERE 0;
+        DELETE FROM pending_decisions;
+        INSERT INTO header_retries VALUES ('Sent',1,42,3,NULL);
+        PRAGMA wal_checkpoint(TRUNCATE);
+        INSERT INTO messages SELECT * FROM saved;",
+    )
+    .unwrap();
+    let optional = store::config_dir(root).join("attachment-state.sqlite");
+    rusqlite::Connection::open(optional).unwrap();
+    assert_eq!(estimate().unwrap().sent.files, files);
+    let count = |table: &str| {
+        db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| {
+            r.get::<_, i64>(0)
+        })
+        .unwrap()
+    };
+    assert_eq!(count("pending_decisions"), 0);
+    assert_eq!(count("header_retries"), 1);
+    db.execute_batch("DROP TABLE pending_decisions; DROP TABLE header_retries;")
+        .unwrap();
+    assert_eq!(estimate().unwrap().sent.files, files);
+    let exists = |table: &str| {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name=?1)",
+            [table],
+            |r| r.get::<_, bool>(0),
+        )
+        .unwrap()
+    };
+    assert!(!exists("pending_decisions"));
+    assert!(!exists("header_retries"));
+    db.execute_batch("DROP TABLE messages;").unwrap();
+    assert!(estimate().is_err());
+    assert!(!exists("messages"));
+    drop(db);
+    fs::write(&path, b"not a database").unwrap();
+    assert!(estimate().is_err());
+    fs::remove_file(&path).unwrap();
+    assert_eq!(estimate().unwrap().sent.files, 0);
+    assert!(!path.exists());
+}
+
+#[test]
 fn disconnect_drops_the_mailbox_index_and_a_reconnect_scans_again_without_duplicates() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();
@@ -3082,6 +3219,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
             &[],
             None,
             &mut seen,
+            &Default::default(),
         )
         .unwrap();
         assert!(
@@ -3165,6 +3303,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         &[],
         None,
         &mut attempted,
+        &Default::default(),
     )
     .unwrap();
     assert_eq!(
@@ -6146,6 +6285,7 @@ fn scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade(
             &[],
             None,
             &mut seen,
+            &Default::default(),
         )
         .unwrap();
         assert!(

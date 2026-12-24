@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem, in the terminal.",
+  "context": "Journal command line, after a backup failed or in its status. What the owner can do, right after what went wrong. The backup service isn't turned on in the services portal, which the sentence before names, and backups don't run by themselves here. \"it\" is that service. The quoted words are a button in the journal's window, on its backup view, so use that button's own translation (window catalog, journal.window.backup.copy.action.labels.backup.now).",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4ed35bc1c54d32ad820b87f6e13f6a2f2d3015a9b7232c834687ba715dd34dc8",
+  "max_length": 225,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

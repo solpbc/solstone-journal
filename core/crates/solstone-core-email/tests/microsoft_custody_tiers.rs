@@ -406,7 +406,7 @@ fn only_a_confirmed_lock_with_a_saved_choice_records_a_missed_scheduled_sync() {
     assert_eq!(reason(), None);
     LOCKED.store(true, Ordering::SeqCst);
     assert_eq!(reason().as_deref(), Some("keyring_locked"));
-    sync::sync_live_email(root, true, false).unwrap();
+    sync::sync_live_email_with_hooks(root, true, None, None).unwrap();
     assert!(!store::read_state(root).unwrap().missed_for_lock);
     sync::save_choice(
         root,
@@ -417,7 +417,7 @@ fn only_a_confirmed_lock_with_a_saved_choice_records_a_missed_scheduled_sync() {
     )
     .unwrap();
     assert!(matches!(
-        sync::sync_live_email(root, true, false),
+        sync::sync_live_email_with_hooks(root, true, None, None),
         Err(EmailError::SignInStoreUnavailable)
     ));
     let state = store::read_state(root).unwrap();

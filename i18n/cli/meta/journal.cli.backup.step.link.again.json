@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem, in the terminal.",
+  "context": "Journal command line, after a backup failed or in its status. What the owner can do, right after what went wrong. The backup service sol pbc runs refused this computer. The quoted words are a button in the journal's window, on its backup view, so use that button's own translation (window catalog, journal.window.backup.copy.destination.modes.hosted.cta, without its arrow).",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "afaa1f0d6bdb187c149d1392a6d51ebe5f6186a06fc6eb2fa1cb50bac93d5a7a",
+  "max_length": 263,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

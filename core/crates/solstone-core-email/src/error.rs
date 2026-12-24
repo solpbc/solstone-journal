@@ -77,6 +77,12 @@ pub enum EmailError {
     /// Could not reach or maintain a connection to the mail server.
     #[error("could not reach the mail server: {0}")]
     Unreachable(String),
+    /// One message's reply was over the size limit. The rest of the mailbox can still be read.
+    #[error("a message is too large to read")]
+    MessageTooLarge,
+    /// One message was cut off or ran out of time, although the server still answers.
+    #[error("a message did not arrive whole")]
+    MessageIncomplete,
     /// Server response violated the expected read-only IMAP protocol contract.
     #[error("unexpected IMAP response: {0}")]
     Protocol(String),
@@ -127,6 +133,8 @@ impl EmailError {
             Self::TlsUntrustedCert { .. } => "tls_untrusted_cert",
             Self::TlsFailed(_) => "tls_failed",
             Self::Unreachable(_) => "unreachable",
+            Self::MessageTooLarge => "message_too_large",
+            Self::MessageIncomplete => "message_incomplete",
             Self::Protocol(_) => "protocol",
             Self::ReadOnlyGuard(_) => "read_only_guard",
             Self::InvalidInput(_) => "invalid_input",
@@ -189,6 +197,7 @@ impl EmailError {
             Self::Unreachable(_)
                 | Self::Protocol(_)
                 | Self::RateLimited(_)
+                | Self::MessageIncomplete
                 | Self::SignInStoreUnavailable
         )
     }

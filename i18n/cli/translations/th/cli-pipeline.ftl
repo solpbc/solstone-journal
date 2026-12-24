@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = ตัดส่ว�
 
 journal.cli.backup.prune.failure.access = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ปลายทางไม่อนุญาตให้เขียนข้อมูลครั้งนี้
 
-journal.cli.backup.prune.failure.auth.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ปลายทางไม่ยอมรับข้อมูลยืนยันตัวตน
+journal.cli.backup.prune.failure.auth.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
 journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลของ journal ของคุณใช้ไม่ได้แล้ว
 
@@ -227,8 +227,6 @@ journal.cli.backup.prune.failure.broker.unreachable = ตัดส่วนเ�
 journal.cli.backup.prune.failure.bucket.not.found = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
 journal.cli.backup.prune.failure.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่มีการระบุสาเหตุ
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
 
 journal.cli.backup.prune.failure.journal.path.unresolved = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่พบ journal ของคุณ
 
@@ -444,8 +442,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = เปลี่ยนค�
 
 journal.cli.backup.rotation.failure.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่มีการระบุสาเหตุ
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่พบ journal ของคุณ
 
 journal.cli.backup.rotation.failure.locked = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ข้อมูลสำรองที่ปลายทางถูกล็อก มักเกิดจากงานที่ยังทำอยู่หรือถูกขัดจังหวะ
@@ -474,11 +470,11 @@ journal.cli.backup.run.complete = สำรองข้อมูลเสร็�
 
 journal.cli.backup.run.failure.access = สำรองข้อมูลไม่สำเร็จ: ปลายทางไม่อนุญาตให้เขียนข้อมูลครั้งนี้
 
-journal.cli.backup.run.failure.auth.failed = สำรองข้อมูลไม่สำเร็จ: ปลายทางไม่ยอมรับข้อมูลยืนยันตัวตน
+journal.cli.backup.run.failure.auth.failed = สำรองข้อมูลไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.run.failure.binding.invalid = สำรองข้อมูลไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลของ journal ของคุณใช้ไม่ได้แล้ว
+journal.cli.backup.run.failure.binding.invalid = สำรองข้อมูลไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
-journal.cli.backup.run.failure.binding.superseded = สำรองข้อมูลไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลชุดใหม่แทนที่ชุดนี้แล้ว
+journal.cli.backup.run.failure.binding.superseded = สำรองข้อมูลไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
 journal.cli.backup.run.failure.broker.error = สำรองข้อมูลไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
@@ -488,7 +484,6 @@ journal.cli.backup.run.failure.bucket.not.found = สำรองข้อมู
 
 journal.cli.backup.run.failure.failed = สำรองข้อมูลไม่สำเร็จ: ไม่มีการระบุสาเหตุ
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = สำรองข้อมูลไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
 
 journal.cli.backup.run.failure.journal.path.unresolved = สำรองข้อมูลไม่สำเร็จ: ไม่พบ journal ของคุณ
 
@@ -498,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = สำรองข้อม�
 
 journal.cli.backup.run.failure.repo.exists = สำรองข้อมูลไม่สำเร็จ: มีข้อมูลสำรองอยู่ที่ปลายทางแล้ว
 
-journal.cli.backup.run.failure.repo.missing = สำรองข้อมูลไม่สำเร็จ: ยังไม่มีข้อมูลสำรองที่ปลายทาง
+journal.cli.backup.run.failure.repo.missing = สำรองข้อมูลไม่สำเร็จ: ไม่พบปลายทางข้อมูลสำรองของคุณ
 
 journal.cli.backup.run.failure.repository.unsupported = สำรองข้อมูลไม่สำเร็จ: คลังข้อมูลสำรองในการตั้งค่าไม่ได้ขึ้นต้นด้วย { $s3_backend } หรือ { $b2_backend } ให้ตรงกับประเภทพื้นที่จัดเก็บ
 
@@ -536,10 +531,6 @@ journal.cli.backup.teardown.backup.only.held = ข้อมูลสำรอง
 
 journal.cli.backup.teardown.confirm = ต้องระบุ { $yes_flag } เพื่อปิดและลบข้อมูลสำรอง การดำเนินการนี้จะนำสแนปช็อตทั้งหมดออกจากรายการ
 
-journal.cli.backup.teardown.not.started = เริ่มปิดและลบข้อมูลสำรองของคุณไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
-
-journal.cli.backup.teardown.partial = การปิดและลบข้อมูลสำรองยังไม่เสร็จสิ้น เก็บไฟล์กู้คืนไว้และตรวจสอบผลที่บันทึกไว้ก่อนลองอีกครั้ง
-
 journal.cli.backup.teardown.prelaunch.held = ปิดและลบข้อมูลสำรองของคุณจากที่นี่ไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
 journal.cli.backup.usage.destination = { $command }: ข้อผิดพลาด: ไม่รู้จักอาร์กิวเมนต์: { $arguments }
@@ -569,8 +560,6 @@ journal.cli.client.erase.backups.missing = ข้อผิดพลาด: ย�
 journal.cli.client.erase.backups.next = ขั้นต่อไปจะลบรายการนี้ออกจากข้อมูลสำรองของคุณ
 
 journal.cli.client.erase.backups.resume = ระบบจะลบรายการนี้ออกจากข้อมูลสำรองเมื่อคุณกลับมาสำรองข้อมูล
-
-journal.cli.client.erase.backups.unavailable = ข้อผิดพลาด: journal นี้ยังลบรายการออกจากข้อมูลสำรองของคุณไม่ได้
 
 journal.cli.client.erase.backups.unchecked = ข้อผิดพลาด: เมื่อครู่ journal ของคุณตรวจข้อมูลสำรองไม่ได้ ลองอีกครั้ง หรือระบุ { $skip_backups } เพื่อลบโดยไม่ลบจากข้อมูลสำรองของคุณ
 
@@ -1126,7 +1115,13 @@ journal.cli.importer.error.unknown.source = ไม่รู้จักแหล
 
 journal.cli.importer.error.zone.changed.preview = เขตเวลาเปลี่ยนหลังดูตัวอย่าง ให้ดูตัวอย่างอีกครั้งก่อนนำเข้า
 
-journal.cli.importer.facebook.added = โพสต์ ความคิดเห็น และงานกิจกรรมที่เพิ่มแล้ว: { $value }
+journal.cli.importer.facebook.added = รายการที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.facebook.album = รูปภาพที่เพิ่มลงใน Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = รูปภาพที่มีเฉพาะในอัลบั้มของคุณและรวมไว้ใน journal แล้ว โดยแต่ละรูปจะแสดงตามวันที่เพิ่มลงใน Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = รูปภาพในอัลบั้มของคุณที่ไม่ได้นำเข้าเพราะ journal ของคุณระบุไม่ได้ว่ารูปใดอยู่ในโพสต์ของคุณด้วย: { $value }
 
 journal.cli.importer.facebook.already = นำเข้าไว้ก่อนแล้ว: { $value }
 
@@ -1180,6 +1175,8 @@ journal.cli.importer.facebook.hosted = คุณเป็นผู้จัด�
 
 journal.cli.importer.facebook.html = ไฟล์ส่งออกนี้อยู่ในรูปแบบ HTML ส่งออกข้อมูลของคุณอีกครั้งแล้วเลือก JSON เป็นรูปแบบ
 
+journal.cli.importer.facebook.inalbum = อัลบั้ม: { $value }
+
 journal.cli.importer.facebook.media = รูปภาพ วิดีโอ และไฟล์เสียงที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.facebook.mediaonly = ZIP นี้มีแค่รูปภาพและวิดีโอ ในหน้านำเข้า ให้เริ่มจาก ZIP ที่มีโพสต์หรือแชทของคุณ แล้วเพิ่มไฟล์นี้เข้าไปก่อนเริ่มการนำเข้า
@@ -1206,7 +1203,7 @@ journal.cli.importer.facebook.otherpeople = โพสต์ที่คนอื
 
 journal.cli.importer.facebook.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
 
-journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์ของคุณ
+journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์และอัลบั้มของคุณ
 
 journal.cli.importer.facebook.picturechoicechats = รูปภาพในไฟล์ส่งออกนี้
 
@@ -1218,7 +1215,7 @@ journal.cli.importer.facebook.pictureselsewhere = รูปภาพที่ห
 
 journal.cli.importer.facebook.picturesheld = รูปภาพที่ไม่ได้เพิ่มเพราะเคยนำเข้าโพสต์แล้ว: { $value }
 
-journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณและในแชทที่คุณนำเข้า
+journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์และอัลบั้มของคุณ และในแชทที่คุณนำเข้า
 
 journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะหาไม่พบ: { $value }
 
@@ -1226,7 +1223,7 @@ journal.cli.importer.facebook.picturesnone = ไม่ต้องนำเข�
 
 journal.cli.importer.facebook.picturesnoroom = คอมพิวเตอร์ที่เก็บเจอร์นัลของคุณมีพื้นที่ว่างไม่พอสำหรับรูปภาพเหล่านี้ เพิ่มพื้นที่ว่างหรือเลือกไม่นำเข้ารูปภาพ
 
-journal.cli.importer.facebook.picturesonposts = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณ
+journal.cli.importer.facebook.picturesonposts = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์และอัลบั้มของคุณ
 
 journal.cli.importer.facebook.picturesover = รูปภาพที่ไม่ได้นำเข้าเพราะโพสต์ในช่วงห้านาทีนำเข้าได้เพียง 20 รูป: { $value }
 
@@ -3611,3 +3608,113 @@ journal.cli.client.error.port.closed = ปิดการเข้าถึง�
 journal.cli.backup.restore.begun.backup.not.found = กู้คืนไม่สำเร็จ: การกู้คืนครั้งก่อนหยุดกลางคัน และไม่พบข้อมูลสำรองที่กำลังคัดลอกอยู่ที่พื้นที่จัดเก็บที่คุณป้อน หากคุณป้อนรายละเอียดพื้นที่จัดเก็บไว้ในครั้งแรก ให้ป้อนค่าเดิม หากไม่ได้ป้อน ให้รัน `solstone journal recovery retry` หรือเริ่ม journal ใหม่แล้วเลือกกู้คืนระหว่างตั้งค่า
 
 journal.cli.backup.skipped.turning.off = กำลังปิดและลบข้อมูลสำรอง จึงไม่ได้รันรายการนี้
+
+journal.cli.backup.destination.refused.setup.cut.short = การตั้งค่าก่อนหน้านี้ถูกขัดจังหวะและทำต่อให้เสร็จไม่ได้ ใช้โฟลเดอร์ว่างในบักเก็ตของคุณ ยังไม่ได้บันทึกสิ่งใด
+
+journal.cli.backup.enable.refused.auth.failed = ปลายทางปฏิเสธข้อมูลยืนยันตัวตน ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.bucket.not.found = ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตชื่อนั้นไม่ได้ ตรวจสอบชื่อบักเก็ตในที่เก็บ ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.locked = ข้อมูลสำรองที่นั่นกำลังถูกใช้งานอยู่ ลองอีกครั้งในอีกสักครู่ ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.other = เปิดปลายทางไม่ได้ ตรวจสอบที่เก็บและข้อมูลยืนยันตัวตน แล้วลองอีกครั้ง ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.repository.key.refused = มีข้อมูลสำรองอยู่ที่นั่นแล้วซึ่งคีย์กู้คืนของคุณเปิดไม่ได้ เลือกปลายทางอื่น ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.setup.cut.short = การตั้งค่าก่อนหน้านี้ถูกขัดจังหวะและทำต่อให้เสร็จไม่ได้ ใช้โฟลเดอร์ว่างในบักเก็ตของคุณ ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.enable.refused.timeout = ปลายทางไม่ตอบกลับทันเวลา ตรวจสอบที่เก็บและข้อมูลยืนยันตัวตน แล้วลองอีกครั้ง ยังไม่ได้เปิดใช้งานสิ่งใด
+
+journal.cli.backup.existing.enable = การสำรองข้อมูลยังปิดอยู่ หากต้องการใช้ข้อมูลสำรองนั้น ให้รัน { $command_enable } { $use_existing_backup_flag }
+
+journal.cli.backup.existing.lead = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว หากเลือกใช้ สำเนาใหม่จะเพิ่มรวมเข้าไปในชุดเดิม หาก journal ของคุณบนคอมพิวเตอร์อีกเครื่องสำรองข้อมูลไปที่นั่นด้วย ทั้งสองเครื่องจะใช้ข้อมูลสำรองร่วมกัน การปิดและลบข้อมูลสำรองจากเครื่องใดเครื่องหนึ่งจะลบให้ทั้งสองเครื่อง
+
+journal.cli.backup.existing.switch = ยังไม่ได้บันทึกสิ่งใด หากต้องการใช้ข้อมูลสำรองนั้น ให้รันอีกครั้งพร้อม { $confirm_new_repository_flag } { $use_existing_backup_flag }
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+   *[other] อ่านไฟล์ { $count } ไฟล์จากข้อมูลสำรองไม่ได้
+}
+
+journal.cli.backup.offload.restore.step.unreadable = รันคำสั่งกู้คืนเดิมอีกครั้ง หากยังไม่กลับมาครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง เพราะข้อมูลสำรองอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
+
+journal.cli.backup.paused = พักการสำรองข้อมูลไว้ จึงไม่ได้ทำงานใด รัน `{ $resume }` เพื่อเริ่มอีกครั้ง
+
+journal.cli.backup.prune.busy = มีงานอื่นกำลังตรวจสอบหรือล้างข้อมูลสำรองอยู่ งานนี้จึงไม่ได้ทำงาน ลองอีกครั้งภายหลัง
+
+journal.cli.backup.prune.damaged = การสุ่มตรวจพบความเสียหายในข้อมูลสำรอง จึงพักการล้างข้อมูลสำรองไว้ ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะได้ความช่วยเหลือ อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = สำรองข้อมูลไม่สำเร็จ: ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.cli.backup.run.taken.over = สำรองข้อมูลไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว ที่นี่จึงปิดอยู่
+
+journal.cli.backup.step.check.storage = หากพื้นที่จัดเก็บหรือข้อมูลยืนยันตัวตนเปลี่ยนไป ให้เลือก "เปลี่ยนปลายทาง" ใน journal หากเป็นเรื่องอื่น ให้ขอความช่วยเหลือ
+
+journal.cli.backup.step.find.storage = ตรวจสอบว่าบักเก็ตและโฟลเดอร์ยังอยู่หรือไม่ หากย้ายไปแล้ว ให้เลือก "เปลี่ยนปลายทาง" ใน journal หากหายไปแล้ว ให้ขอความช่วยเหลือก่อนตั้งค่าใหม่
+
+journal.cli.backup.step.if.this.stays = หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+
+journal.cli.backup.step.link.again = ใน journal ของคุณ ให้เลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บสำเนาเก่าไว้แล้ว จะเริ่มสำเนาชุดใหม่ หากถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
+
+journal.cli.backup.step.support = ขอความช่วยเหลือ: { $support_link }
+
+journal.cli.backup.step.try.by.hand = รัน `{ $command_run }` เพื่อลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
+
+journal.cli.backup.step.turn.on.in.portal.then.try = เปิดใช้ที่นั่น แล้วเลือก "สำรองข้อมูลตอนนี้" ใน journal หลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
+
+journal.cli.backup.teardown.question.command = หากต้องการปิดข้อมูลสำรองและลบทั้งหมดนี้ด้วย ให้รัน: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] งานนำเข้าคลังไฟล์เสียงใหม่: { $run_id }
+    [resume] งานนำเข้าคลังไฟล์เสียงที่ทำต่อจากเดิม: { $run_id }
+   *[unchanged] งานนำเข้าคลังไฟล์เสียง ไม่เหลือรายการให้บันทึก: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] ใช้ไฟล์นี้ไม่ได้
+    [unreadable] อ่านไฟล์ไม่ได้
+    [unsupported] เสียหายหรือไม่ใช่ชนิดไฟล์ที่การนำเข้านี้รองรับ
+    [changed] ไฟล์เปลี่ยนไปหลังจากอ่านครั้งแรก
+    [bad_duration] ไฟล์ที่บันทึกไว้ว่างเปล่า
+    [unsettled_time] ไม่ทราบเวลาเริ่มต้น
+    [nonexistent_local_time] เวลาเริ่มต้นหายไปเพราะการปรับนาฬิกา
+    [conflicting_evidence] เวลาเริ่มต้นไม่ตรงกัน
+    [interval_conflict] ทับซ้อนกับไฟล์ที่บันทึกไว้อื่น
+    [held_by_existing_run] อยู่ในงานนำเข้าอื่นแล้ว
+    [duplicate_member] มีไฟล์ที่บันทึกไว้นี้ซ้ำในงานนำเข้านี้แล้ว
+    [published_tile] มีข้อมูลบันทึกไว้สำหรับเวลานั้นแล้ว
+   *[other] สาเหตุอื่น
+}
+
+journal.cli.importer.audio.archive.members.included = รวมอยู่ด้วย
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } ไบต์ { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] รายการล็อกถาวรต้องเป็นไฟล์ปกติ แต่เป็นไดเรกทอรี: { $path }
+    [symlink] รายการล็อกถาวรต้องเป็นไฟล์ปกติ แต่เป็นลิงก์สัญลักษณ์: { $path }
+    [fifo] รายการล็อกถาวรต้องเป็นไฟล์ปกติ แต่เป็นไปป์แบบมีชื่อ: { $path }
+    [socket] รายการล็อกถาวรต้องเป็นไฟล์ปกติ แต่เป็นซ็อกเก็ต: { $path }
+    [reparse_point] รายการล็อกถาวรต้องเป็นไฟล์ปกติ แต่เป็น reparse point: { $path }
+   *[other] รายการล็อกถาวรไม่ใช่ไฟล์ปกติ: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไฟล์ปกติ: { $path }
+    [symlink] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นลิงก์สัญลักษณ์: { $path }
+    [fifo] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไปป์แบบมีชื่อ: { $path }
+    [socket] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นซ็อกเก็ต: { $path }
+    [reparse_point] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็น reparse point: { $path }
+   *[other] รายการแม่ของล็อกถาวรไม่ใช่ไดเรกทอรี: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = โปรแกรมช่วยทำงาน ced ออกจากโปรแกรมด้วยรหัส { $code }: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = โปรแกรมช่วยทำงาน ced ถูกหยุดก่อนทำงานเสร็จ: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = โปรแกรมช่วยทำงาน ced ไม่ออกจากโปรแกรมภายใน { $seconds } วินาที
+
+journal.cli.transcribe.sound.probe.helper.exit.code = โปรแกรมช่วยตรวจสอบ ced ออกจากโปรแกรมด้วยรหัส { $code }: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = โปรแกรมช่วยตรวจสอบ ced ถูกหยุดก่อนทำงานเสร็จ: { $stderr }

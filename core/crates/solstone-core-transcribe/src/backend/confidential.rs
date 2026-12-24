@@ -1448,6 +1448,83 @@ mod tests {
         );
     }
 
+    /// A full check the service stopped, so the answer check was skipped.
+    fn stop_a_full_check(path: &Path) -> Value {
+        let now = jiff::Timestamp::now() - jiff::SignedDuration::from_mins(1);
+        let reason = "attestation_not_verified";
+        let permit = solstone_core_brain::begin_refresh(path, now, None, None, false, None)
+            .unwrap()
+            .unwrap();
+        let evidence = json!({
+            "configuration": {
+                "status": "ok",
+                "observed_at": now.to_string(),
+                "expires_at": (now + jiff::SignedDuration::from_hours(26)).to_string(),
+            },
+            "lane_prerequisites": solstone_core_brain::evidence_component_for_reason(
+                "lane_prerequisites",
+                reason,
+                serde_json::Map::new(),
+                now,
+            )
+            .unwrap(),
+            "generate": {
+                "status": "not_attempted",
+                "observed_at": now.to_string(),
+                "reason_code": reason,
+            },
+        });
+        solstone_core_brain::finish_refresh(path, permit, evidence, now, None).unwrap()
+    }
+
+    #[test]
+    fn a_changed_refusal_of_speech_replaces_the_one_that_stopped_the_check() {
+        let store = AttestationStateStore::new();
+        let active = active_config();
+        let audio = [0.0_f32; 160];
+        let journal_dir = tempfile::tempdir().unwrap();
+        let journal_path = journal_dir.path();
+        std::fs::create_dir_all(journal_path.join("config")).unwrap();
+        std::fs::write(
+            journal_path.join("config/journal.json"),
+            serde_json::to_vec(active.config.as_ref().unwrap()).unwrap(),
+        )
+        .unwrap();
+        solstone_core_brain::generate_fingerprint_key(journal_path).unwrap();
+        let stopped = stop_a_full_check(journal_path);
+
+        let mut first_saved = None;
+        for _ in 0..2 {
+            let error = super::transcribe_with(
+                &audio,
+                journal_path,
+                &active,
+                &store,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                |_, _, _| -> Result<(CompositeVerdict, MockAttestedStream), &'static str> {
+                    Err("certificate_invalid")
+                },
+            )
+            .unwrap_err();
+            assert_deferred_reason(error, "attestation_failed");
+            let bytes = std::fs::read(solstone_core_brain::brain_state_path(journal_path)).unwrap();
+            assert_eq!(first_saved.get_or_insert(bytes.clone()), &bytes);
+            let saved: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(
+                saved["revision"].as_u64().unwrap(),
+                stopped["revision"].as_u64().unwrap() + 1,
+                "a changed refusal is saved once"
+            );
+            assert_eq!(saved["reason_code"], "attestation_rejected");
+            for check in ["lane_prerequisites", "generate"] {
+                assert_eq!(
+                    saved["evidence"][check]["reason_code"], "attestation_rejected",
+                    "{check}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn attestation_refusal_readiness_unavailable_records_unavailable() {
         let store = AttestationStateStore::new();

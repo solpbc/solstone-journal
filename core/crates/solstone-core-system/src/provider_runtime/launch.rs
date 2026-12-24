@@ -34,6 +34,7 @@ use crate::process::{Disposition, apply_parent_death_kill};
 use crate::process::{LaunchError, SERVICE_SHUTDOWN_TIMEOUT};
 
 use super::local_follow::{LocalFollow, LocalInstallerLauncher};
+use super::local_install_blocker::{EngineSource, local_install_blocker};
 use super::model::ManagedProcess;
 use super::model::{
     LaunchOutcomeStatus, ProviderFence, ProviderLaunchOutcome, ProviderProbeOutcome,
@@ -579,6 +580,16 @@ impl LocalTruthSeam {
         self
     }
 
+    /// Shorten the idle interval so a test supervisor reaches a real unload.
+    #[cfg(debug_assertions)]
+    #[must_use]
+    pub fn with_idle_unload_seconds(mut self, idle_seconds: f64) -> Self {
+        self.standby = self
+            .standby
+            .map(|standby| standby.unloading_after(idle_seconds));
+        self
+    }
+
     /// Shared handle for waking an `idle-unloaded` local model when a non-queued
     /// caller requests a local inference snapshot.
     pub fn standby_handle(&self) -> super::local_standby::LocalStandbyHandle {
@@ -655,22 +666,11 @@ fn observe_truth(
     })
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum LinuxLocalClass {
-    Unreadable,
-    InstallInProgress,
-    NotReady {
-        phase: super::model::RuntimePhase,
-        reason_code: &'static str,
-    },
-    Ready,
-}
-
 #[derive(Debug, Clone)]
 pub(crate) struct LinuxLocalPresentVerdict {
     pub(crate) readiness: Value,
     pub(crate) model_id: String,
-    pub(crate) class: LinuxLocalClass,
+    pub(crate) blocker: Option<(super::model::RuntimePhase, &'static str)>,
 }
 
 pub(crate) fn linux_local_prelaunch_verdict(
@@ -700,68 +700,11 @@ pub(crate) fn linux_local_prelaunch_verdict(
             serde_json::to_value(probe).expect("NvidiaProbe serialization"),
         ),
     ]));
-    let class = if let Some(object) = readiness.as_object() {
-        if object
-            .get("install")
-            .and_then(Value::as_object)
-            .and_then(|install| install.get("install_state"))
-            .and_then(Value::as_str)
-            .is_some_and(|state| {
-                matches!(
-                    state,
-                    "resolving" | "downloading" | "verifying" | "installing"
-                )
-            })
-        {
-            LinuxLocalClass::InstallInProgress
-        } else if object.get("ready").and_then(Value::as_bool) != Some(true) {
-            let reason = object
-                .get("reason_code")
-                .and_then(Value::as_str)
-                .unwrap_or("");
-            let (phase, code) = match reason {
-                "platform_unsupported" | "unsupported_platform" => (
-                    super::model::RuntimePhase::HostBlocked,
-                    "platform-unsupported",
-                ),
-                "package_unavailable" => (
-                    super::model::RuntimePhase::HostBlocked,
-                    "package-unavailable",
-                ),
-                "manifest_pin_mismatch"
-                | "sha256_mismatch"
-                | "inventory_member_missing"
-                | "inventory_size_mismatch" => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-stale",
-                ),
-                "manifest_missing" => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "manifest-missing",
-                ),
-                _ if object.get("status").and_then(Value::as_str) == Some("proof-unavailable") => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-proof-failed",
-                ),
-                _ => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-missing",
-                ),
-            };
-            LinuxLocalClass::NotReady {
-                phase,
-                reason_code: code,
-            }
-        } else {
-            LinuxLocalClass::Ready
-        }
-    } else {
-        LinuxLocalClass::Unreadable
-    };
+    let blocker = local_install_blocker(&readiness, EngineSource::Download);
     LinuxLocalPresentVerdict {
         readiness,
         model_id,
-        class,
+        blocker,
     }
 }
 
@@ -981,62 +924,10 @@ fn observe_truth_with_mlx_inner(
         let Some(object) = readiness.as_object() else {
             return truth_unavailable();
         };
-        if object
-            .get("install")
-            .and_then(Value::as_object)
-            .and_then(|install| install.get("install_state"))
-            .and_then(Value::as_str)
-            .is_some_and(|state| {
-                matches!(
-                    state,
-                    "resolving" | "downloading" | "verifying" | "installing"
-                )
-            })
+        if let Some((phase, reason_code)) =
+            local_install_blocker(&readiness, EngineSource::AppPackage)
         {
-            return truth(
-                super::model::RuntimePhase::ArtifactNotReady,
-                "install-in-progress",
-                None,
-                false,
-                false,
-            );
-        }
-        if object.get("ready").and_then(Value::as_bool) != Some(true) {
-            let reason = object
-                .get("reason_code")
-                .and_then(Value::as_str)
-                .unwrap_or("");
-            let (phase, code) = match reason {
-                "platform_unsupported" | "unsupported_platform" => (
-                    super::model::RuntimePhase::HostBlocked,
-                    "platform-unsupported",
-                ),
-                "package_unavailable" => (
-                    super::model::RuntimePhase::HostBlocked,
-                    "package-unavailable",
-                ),
-                "package_invalid" => (super::model::RuntimePhase::HostBlocked, "package-invalid"),
-                "manifest_pin_mismatch"
-                | "sha256_mismatch"
-                | "inventory_member_missing"
-                | "inventory_size_mismatch" => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-stale",
-                ),
-                "manifest_missing" => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "manifest-missing",
-                ),
-                _ if object.get("status").and_then(Value::as_str) == Some("proof-unavailable") => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-proof-failed",
-                ),
-                _ => (
-                    super::model::RuntimePhase::ArtifactNotReady,
-                    "artifact-missing",
-                ),
-            };
-            return truth(phase, code, None, false, false);
+            return truth(phase, reason_code, None, false, false);
         }
         let artifacts = object.get("artifacts").and_then(Value::as_object);
         let Some(model_path) = artifacts
@@ -1115,25 +1006,12 @@ fn observe_truth_with_mlx_inner(
             &verdict.readiness,
         );
     }
-    match verdict.class {
-        LinuxLocalClass::Unreadable => return truth_unavailable(),
-        LinuxLocalClass::InstallInProgress => {
-            return truth(
-                super::model::RuntimePhase::ArtifactNotReady,
-                "install-in-progress",
-                None,
-                false,
-                false,
-            );
-        }
-        LinuxLocalClass::NotReady { phase, reason_code } => {
-            return truth(phase, reason_code, None, false, false);
-        }
-        LinuxLocalClass::Ready => {}
-    }
     let Some(object) = verdict.readiness.as_object() else {
         return truth_unavailable();
     };
+    if let Some((phase, reason_code)) = verdict.blocker {
+        return truth(phase, reason_code, None, false, false);
+    }
     let artifacts = object.get("artifacts").and_then(Value::as_object);
     let Some(model_path) = artifacts
         .and_then(|artifacts| artifacts.get("model_path"))

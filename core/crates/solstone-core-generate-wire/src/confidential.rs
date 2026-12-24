@@ -2018,6 +2018,87 @@ mod tests {
         let _ = std::fs::remove_dir_all(path);
     }
 
+    /// A full check the service stopped, so the answer check was skipped.
+    fn stop_a_full_check(path: &Path) -> Value {
+        let now = jiff::Timestamp::now() - jiff::SignedDuration::from_mins(1);
+        let reason = "attestation_not_verified";
+        let permit = solstone_core_brain::begin_refresh(path, now, None, None, false, None)
+            .unwrap()
+            .unwrap();
+        let evidence = json!({
+            "configuration": {
+                "status": "ok",
+                "observed_at": now.to_string(),
+                "expires_at": (now + jiff::SignedDuration::from_hours(26)).to_string(),
+            },
+            "lane_prerequisites": solstone_core_brain::evidence_component_for_reason(
+                "lane_prerequisites",
+                reason,
+                Map::new(),
+                now,
+            )
+            .unwrap(),
+            "generate": {
+                "status": "not_attempted",
+                "observed_at": now.to_string(),
+                "reason_code": reason,
+            },
+        });
+        solstone_core_brain::finish_refresh(path, permit, evidence, now, None).unwrap()
+    }
+
+    #[test]
+    fn a_changed_refusal_of_an_answer_replaces_the_one_that_stopped_the_check() {
+        let runtime = EndpointRuntime::new(1);
+        let path = journal("generate-changed-refusal");
+        let config_map = active_spp_config();
+        setup_journal(&path, &config_map);
+        let stopped = stop_a_full_check(&path);
+        let endpoint = endpoint(9099);
+        let req = request();
+
+        let mut first_saved = None;
+        for _ in 0..2 {
+            let result = confidential_generate_with(
+                ConfidentialCall {
+                    request: &req,
+                    journal_path: &path,
+                    endpoint: &endpoint,
+                    config: &config_map,
+                    runtime: &runtime,
+                    now: UNIX_EPOCH,
+                },
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                |_, _, _, _| {
+                    Err(solstone_core_spp_ratls::RatlsChannelError::new(
+                        "certificate_invalid",
+                    ))
+                },
+            );
+            assert!(matches!(
+                result,
+                ConfidentialResult::AttestationFailed("certificate_invalid")
+            ));
+            let bytes = std::fs::read(solstone_core_brain::brain_state_path(&path)).unwrap();
+            assert_eq!(first_saved.get_or_insert(bytes.clone()), &bytes);
+            let saved: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(
+                saved["revision"].as_u64().unwrap(),
+                stopped["revision"].as_u64().unwrap() + 1,
+                "a changed refusal is saved once"
+            );
+            assert_eq!(saved["reason_code"], "attestation_rejected");
+            for check in ["lane_prerequisites", "generate"] {
+                assert_eq!(
+                    saved["evidence"][check]["reason_code"], "attestation_rejected",
+                    "{check}"
+                );
+            }
+        }
+
+        let _ = std::fs::remove_dir_all(path);
+    }
+
     #[test]
     fn confidential_generate_readiness_failure_records_refusal() {
         let runtime = EndpointRuntime::new(1);

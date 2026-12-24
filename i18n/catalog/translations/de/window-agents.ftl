@@ -3996,3 +3996,59 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
     [one] { $year } · { $count } Tag
    *[other] { $year } · { $count } Tage
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } Original gelöscht
+   *[other] { $number_start }{ $count }{ $number_end } Originale gelöscht
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } ohne Treffer
+   *[other] { $number_start }{ $count }{ $number_end } ohne Treffer
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } nicht abgeschlossen
+   *[other] { $number_start }{ $count }{ $number_end } nicht abgeschlossen
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } abgelehnt
+   *[other] { $number_start }{ $count }{ $number_end } abgelehnt
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } bereits gespeichert
+   *[other] { $number_start }{ $count }{ $number_end } bereits gespeichert
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } bereitgestellt
+   *[other] { $number_start }{ $count }{ $number_end } bereitgestellt
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } gespeichert
+   *[other] { $number_start }{ $count }{ $number_end } gespeichert
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
+   *[other] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] dein Journal hat { $agent_name } auf dem Computer deines Journals getrennt, weil das Token für die Verbindung zweimal verwendet wurde. verbinde den Agenten erneut mit einem neuen Kopplungscode.
+    [lan] dein Journal hat { $agent_name } in deinem Netzwerk getrennt, weil das Token für die Verbindung zweimal verwendet wurde. verbinde den Agenten erneut mit einem neuen Kopplungscode.
+    [relay] dein Journal hat { $agent_name } über solstone.me getrennt, weil das Token für die Verbindung zweimal verwendet wurde. verbinde den Agenten erneut mit einem neuen Kopplungscode.
+    [byo] dein Journal hat { $agent_name } über deine eigene Domain getrennt, weil das Token für die Verbindung zweimal verwendet wurde. verbinde den Agenten erneut mit einem neuen Kopplungscode.
+   *[other] dein Journal hat { $agent_name } getrennt, weil das Token für die Verbindung zweimal verwendet wurde. verbinde den Agenten erneut mit einem neuen Kopplungscode.
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] wird heute endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    [tomorrow] wird morgen endgültig gelöscht, wenn du sie nicht wiederherstellst.
+   *[date] wird am { $erase_day } endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = die Verarbeitung wird direkt auf dem Computer deines Journals laufen. deine Adresse bleibt gespeichert. wechsle jederzeit zurück.

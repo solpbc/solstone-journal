@@ -465,7 +465,7 @@
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const payload = await getJson('/app/backup/status', { signal: controller.signal });
-      if (payload?.success !== true) throw new Error('invalid backup status');
+      if (payload?.success !== true) throw Object.assign(new Error('invalid backup status'), { status: 200 });
       // A read started on a removed workspace cannot repaint its replacement.
       if (section.isConnected) answered('backup', payload, asked);
     } catch (error) {
@@ -477,8 +477,9 @@
     }
   }
 
-  drawnBy('backup', (snapshot) => {
-    state.backupView = window.BackupStatus.renderSummary(backupSection.querySelector('[data-backup-summary]'), snapshot);
+  drawnBy('backup', (snapshot, error) => {
+    state.backupView = window.BackupStatus.renderSummary(
+      backupSection.querySelector('[data-backup-summary]'), snapshot, Number(error?.status) || 0);
     // The facts are dated records, so the last ones stay under a summary that
     // says the status is unavailable.
     if (snapshot || !readingOf('backup').at) {

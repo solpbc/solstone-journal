@@ -890,7 +890,7 @@ journal.cli.journal.help.desc.up = ဂျာနယ်ကို စတင်ပ�
 
 journal.cli.journal.help.overview = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ကို '{ $invocation }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ $line_break }{ $line_break }စက်တွင်း အမိန့်များ:{ $line_break }{ $commands }{ $line_break }{ $line_break }ပရိုဆက်စ် အမိန့်များ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ဂျာနယ်တွင်း အမိန့်များ:{ $line_break }{ $local }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }အသုံးများသည့် ကွန်မန်းများ :{ $line_break }{ $common }{ $line_break }{ $line_break }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ :{ $line_break }{ $local }{ $line_break }{ $line_break }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ :{ $line_break }{ $processes }{ $line_break }{ $line_break }ရွေးစရာများ :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview.v2 = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }အသုံးများသည့် ကွန်မန်းများ:{ $line_break }{ $common }{ $line_break }{ $line_break }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ:{ $line_break }{ $local }{ $line_break }{ $line_break }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ရွေးစရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်ပြီးသည့် ဂျာနယ်လမ်းကြောင်းကို ထုတ်ပြပါ။
 
@@ -1282,13 +1282,13 @@ journal.cli.journal.indexer.query.unreadable = ဂျာနယ်အညွှန
 
 journal.cli.journal.indexer.receipt.absent = နောက်ဆုံး စစ်ဆေးမှု: မှတ်သားမထားပါ
 
-journal.cli.journal.indexer.receipt.full.finished = နောက်ဆုံး စစ်ဆေးမှု: { $time } ms တွင် အပြည့်အဝ စစ်ဆေးပြီး၊ အညွှန်းထည့် { $indexed } ခု၊ ဖယ်ရှား { $removed } ခု၊ မအောင်မြင် { $failed } ခု
+journal.cli.journal.indexer.receipt.full.finished = နောက်ဆုံး စစ်ဆေးမှု: { $time }၊ အပြည့်၊ အညွှန်းထည့် { $indexed }၊ ဖယ်ရှား { $removed }၊ မအောင်မြင် { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = နောက်ဆုံး စစ်ဆေးမှု: { $time } ms တွင် အပြည့်အဝ စစ်ဆေးမှု ရပ်သွားသည်: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = နောက်ဆုံး စစ်ဆေးမှု: { $time } တွင် အပြည့်အဝ စစ်ဆေးမှု ရပ်သွားသည်: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = နောက်ဆုံး စစ်ဆေးမှု: { $time } ms တွင် အကျဉ်း စစ်ဆေးပြီး၊ အညွှန်းထည့် { $indexed } ခု၊ ဖယ်ရှား { $removed } ခု၊ မအောင်မြင် { $failed } ခု
+journal.cli.journal.indexer.receipt.light.finished = နောက်ဆုံး စစ်ဆေးမှု: { $time }၊ အကျဉ်း၊ အညွှန်းထည့် { $indexed }၊ ဖယ်ရှား { $removed }၊ မအောင်မြင် { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = နောက်ဆုံး စစ်ဆေးမှု: { $time } ms တွင် အကျဉ်း စစ်ဆေးမှု ရပ်သွားသည်: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = နောက်ဆုံး စစ်ဆေးမှု: { $time } တွင် အကျဉ်း စစ်ဆေးမှု ရပ်သွားသည်: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } သည် ဂျာနယ်၏ အမြစ်မှ စတင်တွက်သည့် နှိုင်းရလမ်းကြောင်း ဖြစ်ရမည် (journal-{ $rel }ative)
 
@@ -1336,7 +1336,7 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id } အတွက် 
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id } အတွက် ပြောသူ ချိတ်ဆက်မှု၏ အသံမှ ကူးထားသည့်စာကို မသတ်မှတ်နိုင်ပါ
 
-journal.cli.journal.indexer.status.check = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးချက်: { $time } ms တွင် အညွှန်းထည့် { $indexed } ခု၊ ဖယ်ရှား { $removed } ခု
+journal.cli.journal.indexer.status.check = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးချက်: { $time } တွင် အညွှန်းထည့် { $indexed } ခု၊ ဖယ်ရှား { $removed } ခု
 
 journal.cli.journal.indexer.status.check.absent = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးချက်: မှတ်သားမထားပါ
 
@@ -2752,7 +2752,7 @@ journal.cli.sol.skills.payload.umbrella = အမှား: { $skill_file } ({ $p
 
 journal.cli.sol.skills.project.agent = အမှား: { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံး၍မရပါ။ { $all_option } သို့မဟုတ် { $claude_option } သုံးပါ။
 
-journal.cli.sol.skills.project.agent.v2 = အမှား : { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံးရန် မပံ့ပိုးပါ။ { $all_option }၊ { $claude_option } သို့မဟုတ် { $agents_option } သုံးပါ။
+journal.cli.sol.skills.project.agent.v2 = အမှား: { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံးရန် မပံ့ပိုးပါ။ { $all_option }၊ { $claude_option } သို့မဟုတ် { $agents_option } သုံးပါ။
 
 journal.cli.sol.skills.project.missing = { $path } တွင် ပရောဂျက် skill ရှိရမည်
 

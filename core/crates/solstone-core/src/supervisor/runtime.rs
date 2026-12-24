@@ -2091,6 +2091,15 @@ pub(crate) async fn boot_and_tick(
         seam
     };
     let truth = truth.with_maintenance_queue(queue.clone(), clock.clone());
+    #[cfg(debug_assertions)]
+    let truth = match std::env::var("SOLSTONE_SUPERVISOR_LOCAL_IDLE_SECONDS")
+        .ok()
+        .and_then(|seconds| seconds.parse().ok())
+        .filter(|_| fixture_truth)
+    {
+        Some(seconds) => truth.with_idle_unload_seconds(seconds),
+        None => truth,
+    };
     let local_standby_for_server = truth.standby_handle();
     let local_shared_for_server = local_shared.clone();
     server.set_local_inference_snapshot_source(move || {

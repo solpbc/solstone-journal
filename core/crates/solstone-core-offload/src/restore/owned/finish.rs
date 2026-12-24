@@ -4,13 +4,11 @@
 //! Consuming settlement preserves receipts and keeps every uncertain owner closed.
 
 use super::*;
-use crate::restore_intent_store::transaction::{SettledTransaction, SettlementFailure};
 use solstone_core_backup::archive_readback::{
     OwnedDirectReadHold, OwnedHeldDirectRead, OwnedSettledDirectRead, ReadOperation, ReadbackError,
     RefusedDirectRead,
 };
 use solstone_core_journal_io::media::RootActivityCarrier;
-use solstone_core_retention::restore_intent::AttemptEffects;
 
 pub enum RestoreFinishRefusal<'a> {
     Native {
@@ -65,6 +63,7 @@ struct SettledFile {
     reason: Option<&'static str>,
     files: u64,
     bytes: u64,
+    said: Option<String>,
     transaction: Option<Box<SettledTransaction>>,
 }
 
@@ -76,7 +75,7 @@ pub struct SettledRestoreReport {
     legacy: Vec<LegacyRestoreBinding>,
 }
 
-fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
+pub(super) fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
     RestoreFileFacts {
         day: &file.day,
         stream: &file.stream,
@@ -86,17 +85,37 @@ fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
         reason: file.reason,
         files_restored: file.files,
         bytes_restored: file.bytes,
+        said: file.said.as_deref(),
         evidence: match &file.owner {
             FileOwner::None => FileEvidence::NotAttempted,
             FileOwner::Staging(failure) => FileEvidence::Staging(failure.facts()),
+            FileOwner::PassedOver(facts) => FileEvidence::Staging(facts.clone()),
             FileOwner::Transaction(outcome) => FileEvidence::Transaction(Box::new(outcome.facts())),
+            FileOwner::Settled(settled) => FileEvidence::Transaction(Box::new(settled.facts())),
             FileOwner::Review(review) => FileEvidence::LegacyReview(review.facts()),
         },
     }
 }
 
-fn qualify_native(files: &[FileRecord], operation: &ReadOperation) -> Result<(), NativeRefusal> {
-    qualify_files(files, operation.carrier(), false)?;
+/// Each recording was settled when it was done. One that wasn't, or that
+/// couldn't be read, never qualifies success.
+fn qualify_native(
+    files: &mut [FileRecord],
+    operation: &ReadOperation,
+) -> Result<(), NativeRefusal> {
+    for (index, file) in files.iter_mut().enumerate() {
+        let failure = match &file.owner {
+            FileOwner::Settled(_) => continue,
+            FileOwner::None if file.untouched() => continue,
+            FileOwner::Transaction(_) => file.unsettled.take(),
+            _ => None,
+        };
+        return Err(NativeRefusal {
+            file: Some(index),
+            failure: failure.unwrap_or_else(|| SettlementFailure::refused("unsettled_file")),
+            readback: None,
+        });
+    }
     operation
         .revalidate_admission()
         .map_err(|readback| NativeRefusal {
@@ -106,52 +125,23 @@ fn qualify_native(files: &[FileRecord], operation: &ReadOperation) -> Result<(),
         })
 }
 
-/// A staging failure that left no stage never qualifies success; only a
-/// refused release, which never reports success, accepts it.
-fn qualify_files(
-    files: &[FileRecord],
-    carrier: &Arc<RootActivityCarrier>,
-    removed_staging: bool,
-) -> Result<(), NativeRefusal> {
-    for (index, file) in files.iter().enumerate() {
-        let failure = match &file.owner {
-            FileOwner::None
-                if file.files == 0
-                    && file.bytes == 0
-                    && file.disposition == RestoreDisposition::Unattempted =>
-            {
-                None
-            }
-            FileOwner::Staging(failure)
-                if removed_staging && failure.removed() && file.files == 0 && file.bytes == 0 =>
-            {
-                None
-            }
-            FileOwner::None | FileOwner::Staging(_) | FileOwner::Review(_) => {
-                Some(SettlementFailure::refused("unsettled_file"))
-            }
-            FileOwner::Transaction(transaction) => transaction
-                .qualify_settlement(
-                    carrier,
-                    &file.witness,
-                    file.disposition,
-                    AttemptEffects {
-                        files: file.files,
-                        bytes: file.bytes,
-                    },
-                )
-                .and_then(|()| transaction.revalidate_settlement(carrier))
-                .err(),
-        };
-        if let Some(failure) = failure {
-            return Err(NativeRefusal {
-                file: Some(index),
-                failure,
-                readback: None,
-            });
+impl FileRecord {
+    fn untouched(&self) -> bool {
+        self.files == 0 && self.bytes == 0 && self.disposition == RestoreDisposition::Unattempted
+    }
+
+    /// Whether a refused run may let go of this one: nothing of it is left, or
+    /// it can be settled now. That never reports success.
+    fn release(&mut self, carrier: &Arc<RootActivityCarrier>) -> bool {
+        match &self.owner {
+            FileOwner::None => self.untouched(),
+            FileOwner::PassedOver(_) => self.files == 0 && self.bytes == 0,
+            FileOwner::Staging(failure) => failure.removed() && self.files == 0 && self.bytes == 0,
+            FileOwner::Settled(_) => true,
+            FileOwner::Transaction(_) => self.settle(carrier),
+            FileOwner::Review(_) => false,
         }
     }
-    Ok(())
 }
 
 impl OwnedRestoreFinishHold {
@@ -184,14 +174,9 @@ impl OwnedRestoreFinishHold {
         mut self,
     ) -> Result<(RefusedDirectRead, SettledRestoreReport), Box<Self>> {
         let carrier = Arc::clone(self.carrier());
-        let settled = qualify_files(&self.files, &carrier, true).and_then(|()| {
-            self.files
-                .iter_mut()
-                .enumerate()
-                .try_for_each(|(index, file)| cleanup_file(index, file, &carrier))
-        });
+        let released = self.files.iter_mut().all(|file| file.release(&carrier));
         drop(carrier);
-        if settled.is_err() {
+        if !released {
             return Err(Box::new(self));
         }
         let Self {
@@ -244,6 +229,7 @@ impl SettledRestoreReport {
             reason: file.reason,
             files_restored: file.files,
             bytes_restored: file.bytes,
+            said: file.said.as_deref(),
             evidence: file
                 .transaction
                 .as_ref()
@@ -252,37 +238,6 @@ impl SettledRestoreReport {
                 }),
         })
     }
-}
-
-fn cleanup_native(
-    files: &mut [FileRecord],
-    carrier: &Arc<RootActivityCarrier>,
-) -> Result<(), NativeRefusal> {
-    // Inspect all files first; retain every earlier successful cleanup on a later refusal.
-    for (index, file) in files.iter_mut().enumerate() {
-        cleanup_file(index, file, carrier)?;
-    }
-    Ok(())
-}
-
-fn cleanup_file(
-    index: usize,
-    file: &mut FileRecord,
-    carrier: &Arc<RootActivityCarrier>,
-) -> Result<(), NativeRefusal> {
-    if let FileOwner::Transaction(transaction) = &mut file.owner
-        && let Err(failure) = transaction
-            .revalidate_settlement(carrier)
-            .and_then(|()| transaction.cleanup_settlement())
-            .and_then(|()| transaction.revalidate_settlement(carrier))
-    {
-        return Err(NativeRefusal {
-            file: Some(index),
-            failure,
-            readback: None,
-        });
-    }
-    Ok(())
 }
 
 fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
@@ -299,14 +254,21 @@ fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
                 reason,
                 files,
                 bytes,
+                passed_over: _,
+                stopped: _,
+                said,
+                unsettled: _,
                 owner,
             } = file;
             let transaction = match owner {
-                FileOwner::Transaction(transaction) => Some(Box::new(transaction.into_settled())),
-                // Only a refused release admits Staging, and only once no stage
-                // remains; qualification excludes a retained review. No cleanup
-                // is inferred on consumption.
-                FileOwner::None | FileOwner::Staging(_) | FileOwner::Review(_) => None,
+                FileOwner::Settled(settled) => Some(settled),
+                // Only a refused release admits the unread ones, and only once
+                // no stage remains. Neither end admits the other two.
+                FileOwner::None
+                | FileOwner::PassedOver(_)
+                | FileOwner::Staging(_)
+                | FileOwner::Transaction(_)
+                | FileOwner::Review(_) => None,
             };
             SettledFile {
                 _detail: detail,
@@ -318,6 +280,7 @@ fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
                 reason,
                 files,
                 bytes,
+                said,
                 transaction,
             }
         })
@@ -328,10 +291,7 @@ impl OwnedRestoreRunOutcome {
     pub fn settle_direct(
         mut self,
     ) -> Result<(OwnedSettledDirectRead, SettledRestoreReport), Box<OwnedRestoreFinishHold>> {
-        let qualified = qualify_native(&self.files, self._operation.as_read());
-        if let Err(refusal) =
-            qualified.and_then(|()| cleanup_native(&mut self.files, self._operation.carrier()))
-        {
+        if let Err(refusal) = qualify_native(&mut self.files, self._operation.as_read()) {
             return Err(Box::new(OwnedRestoreFinishHold {
                 report: self.report,
                 files: self.files,

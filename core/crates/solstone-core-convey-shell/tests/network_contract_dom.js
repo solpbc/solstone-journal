@@ -1756,7 +1756,8 @@ module.exports = async function networkContractCases(manifestDir, copy) {
   });
 
   await test('a device lists each kind it sent lately, the page says that looks back only so far, and the times move in place', async () => {
-    const at = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const now = Date.now();
+    const at = (min) => new Date(now - min * 60000).toISOString();
     const sends = Object.assign({}, SECOND, {
       last_accepted_ingest_at: at(5),
       source_delivery: {

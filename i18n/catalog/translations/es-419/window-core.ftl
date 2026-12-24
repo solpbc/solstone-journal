@@ -5157,7 +5157,7 @@ journal.setup.recovery.secret.hide = ocultar secreto
 journal.setup.recovery.secret.show = mostrar secreto
 journal.setup.recovery.stop = detener restauración
 journal.setup.recovery.stop.unread = no se pudo leer el resultado al detener. revisa el estado de la restauración.
-journal.setup.recovery.unavailable = no se puede leer el registro de restauración. tu diario no está listo para usarse.
+journal.setup.recovery.unavailable = no se puede usar el registro de la restauración, así que tu diario no está listo. busca ayuda y deja tu copia de seguridad como está hasta entonces: puede guardar la única copia de tu diario.
 journal.setup.recovery.unfinished = la restauración no terminó. ingresa tu clave de recuperación para continuar.
 journal.setup.restore.application.key.id = id de clave de aplicación
 journal.setup.restore.back = empezar un diario nuevo en su lugar
@@ -5348,3 +5348,33 @@ journal.window.items.screenshot.untitled = captura de pantalla
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.year.thread.group.seen.once = visto una vez
+
+journal.setup.restore.reason.configuration.unconfirmed = se restauró tu diario, pero no se pudo confirmar su configuración de copia de seguridad. abre tu diario y revisa que la copia de seguridad cifrada esté activada.
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] se borra hoy a menos que lo recuperes.
+    [tomorrow] se borra mañana a menos que lo recuperes.
+   *[date] se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.shared.day.grid.range.first = el rango empieza el { $start_day }. elige el último día.
+
+journal.window.shared.day.grid.range.last = termina el rango desde el { $start_day }
+
+journal.window.shared.day.grid.range.shown = mostrando del { $first_day } al { $last_day }
+
+journal.window.shared.diagnostic.console.context = contexto
+
+journal.window.shared.diagnostic.console.reference = referencia
+
+journal.window.shared.diagnostic.console.time = fecha y hora
+
+journal.window.shared.gate.drawer.not.measured = n/d
+
+journal.window.shared.gate.drawer.seconds = { $seconds } s
+
+journal.window.shared.gate.drawer.statements = frases
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = no se sabe si hay una actualización
+
+journal.window.shell.connection.details = detalles de la conexión

@@ -24,9 +24,9 @@ use crate::exchange::exchange_code_for_tokens;
 use crate::overrides::auth_base_url;
 use crate::revoke::revoke_refresh_token;
 use crate::store::{
-    ChatGptAccountIdentity, ChatGptSignInDoc, LoadResult, Registration, acquire_credential_lock,
-    credential_lock_options, credential_path, load_credential_file,
-    rotate_unreadable_credential_file, save_credential_file,
+    ChatGptAccountIdentity, ChatGptSignInDoc, Registration, acquire_credential_lock,
+    credential_lock_options, read_credential, require_key_store, restore_rotated_credential_file,
+    rotate_unreadable_credential_file, save_change,
 };
 use crate::transport::ChatGptTransport;
 
@@ -72,11 +72,30 @@ impl SignInAttempt {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SignInResult {
     pub outcome: ClosedOutcome,
+    /// Saved, but its action-log line couldn't be written.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub saved_unlogged: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SignOutResult {
     pub revoked: bool,
+    /// Saved, but its action-log line couldn't be written.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub saved_unlogged: bool,
+}
+
+impl SignOutResult {
+    fn saved(revoked: bool) -> Self {
+        Self {
+            revoked,
+            saved_unlogged: false,
+        }
+    }
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 /// Whether the journal holds a usable ChatGPT sign-in.
@@ -136,6 +155,9 @@ pub struct AttemptStatus {
     pub state: AttemptState,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<ClosedOutcome>,
+    /// Saved, but its action-log line couldn't be written.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub saved_unlogged: bool,
 }
 
 impl AttemptStatus {
@@ -148,6 +170,7 @@ impl AttemptStatus {
         Self {
             state,
             reason: Some(outcome),
+            saved_unlogged: false,
         }
     }
 }
@@ -157,9 +180,11 @@ struct ActiveAttemptEntry {
     claimed: bool,
 }
 
+#[derive(Clone, Copy)]
 struct FinishedAttempt {
     created_at_unix: u64,
     outcome: ClosedOutcome,
+    saved_unlogged: bool,
 }
 
 // Lock order: ACTIVE_ATTEMPT before FINISHED_ATTEMPTS.
@@ -171,7 +196,7 @@ fn past_lifetime(created_at_unix: u64) -> bool {
 }
 
 /// Record how an attempt ended. The first outcome recorded for an attempt stands.
-fn record_finished(attempt: &SignInAttempt, outcome: ClosedOutcome) {
+fn record_finished(attempt: &SignInAttempt, outcome: ClosedOutcome, saved_unlogged: bool) {
     if let Ok(mut finished) = FINISHED_ATTEMPTS.lock() {
         finished.retain(|_, record| !past_lifetime(record.created_at_unix));
         finished
@@ -179,34 +204,31 @@ fn record_finished(attempt: &SignInAttempt, outcome: ClosedOutcome) {
             .or_insert(FinishedAttempt {
                 created_at_unix: attempt.created_at_unix,
                 outcome,
+                saved_unlogged,
             });
     }
 }
 
-fn finished_outcome(attempt_id: &str) -> Option<(u64, ClosedOutcome)> {
-    FINISHED_ATTEMPTS.lock().ok().and_then(|finished| {
-        finished
-            .get(attempt_id)
-            .map(|record| (record.created_at_unix, record.outcome))
-    })
+fn finished(attempt_id: &str) -> Option<FinishedAttempt> {
+    FINISHED_ATTEMPTS
+        .lock()
+        .ok()
+        .and_then(|finished| finished.get(attempt_id).copied())
 }
 
 fn is_cancelled(attempt_id: &str) -> bool {
-    matches!(
-        finished_outcome(attempt_id),
-        Some((_, ClosedOutcome::Cancelled))
-    )
+    finished(attempt_id).is_some_and(|record| record.outcome == ClosedOutcome::Cancelled)
 }
 
 /// Record the outcome of an attempt this process is tracking as its active attempt. A replaced
 /// attempt already reads `cancelled`, and an attempt begun by another process is not tracked.
-fn record_outcome(attempt: &SignInAttempt, outcome: ClosedOutcome) {
+fn record_outcome(attempt: &SignInAttempt, outcome: ClosedOutcome, saved_unlogged: bool) {
     if let Ok(guard) = ACTIVE_ATTEMPT.lock()
         && guard
             .as_ref()
             .is_some_and(|entry| entry.attempt.attempt_id == attempt.attempt_id)
     {
-        record_finished(attempt, outcome);
+        record_finished(attempt, outcome, saved_unlogged);
     }
 }
 
@@ -239,7 +261,7 @@ fn claim(attempt: &SignInAttempt) -> Claim {
 pub fn set_active_attempt(attempt: SignInAttempt) {
     if let Ok(mut guard) = ACTIVE_ATTEMPT.lock() {
         if let Some(previous) = guard.take() {
-            record_finished(&previous.attempt, ClosedOutcome::Cancelled);
+            record_finished(&previous.attempt, ClosedOutcome::Cancelled, false);
         }
         *guard = Some(ActiveAttemptEntry {
             attempt,
@@ -268,8 +290,11 @@ pub fn active_attempt_named(attempt_id: &str) -> Result<SignInAttempt, ClosedOut
         }
         return Ok(entry.attempt.clone());
     }
-    match finished_outcome(attempt_id) {
-        Some((created_at_unix, ClosedOutcome::Cancelled)) if !past_lifetime(created_at_unix) => {
+    match finished(attempt_id) {
+        Some(record)
+            if record.outcome == ClosedOutcome::Cancelled
+                && !past_lifetime(record.created_at_unix) =>
+        {
             Err(ClosedOutcome::Cancelled)
         }
         _ => Err(ClosedOutcome::Expired),
@@ -285,16 +310,26 @@ pub fn attempt_status(attempt_id: &str) -> AttemptStatus {
             .filter(|entry| entry.attempt.attempt_id == attempt_id)
             .map(|entry| entry.attempt.created_at_unix)
     });
-    match (finished_outcome(attempt_id), active_created_at) {
-        (Some((created_at_unix, _)), _) | (None, Some(created_at_unix))
+    match (finished(attempt_id), active_created_at) {
+        (
+            Some(FinishedAttempt {
+                created_at_unix, ..
+            }),
+            _,
+        )
+        | (None, Some(created_at_unix))
             if past_lifetime(created_at_unix) =>
         {
             AttemptStatus::ended(ClosedOutcome::Expired)
         }
-        (Some((_, outcome)), _) => AttemptStatus::ended(outcome),
+        (Some(record), _) => AttemptStatus {
+            saved_unlogged: record.saved_unlogged,
+            ..AttemptStatus::ended(record.outcome)
+        },
         (None, Some(_)) => AttemptStatus {
             state: AttemptState::Pending,
             reason: None,
+            saved_unlogged: false,
         },
         (None, None) => AttemptStatus::ended(ClosedOutcome::Expired),
     }
@@ -352,18 +387,14 @@ fn begin_with(
             other => CredentialError::Io(other.to_string()),
         })?;
 
-    let doc = match load_credential_file(journal) {
-        LoadResult::Present(d) => d,
-        LoadResult::Absent => {
-            let host_id = generate_host_id()?;
-            let initial = ChatGptSignInDoc::new_initial(host_id);
-            if let Err(e) = save_credential_file(journal, &initial) {
-                return Err(CredentialError::Io(e.to_string()));
-            }
+    let saved = read_credential(journal)?;
+    require_key_store(journal)?;
+    let doc = match saved {
+        Some(doc) => doc,
+        None => {
+            let initial = ChatGptSignInDoc::new_initial(generate_host_id()?);
+            save_change(journal, &initial)?;
             initial
-        }
-        LoadResult::Unreadable => {
-            return Err(CredentialError::Storage(credential_path(journal)));
         }
     };
 
@@ -432,8 +463,56 @@ pub fn finish_sign_in_with_copy(
     timeout: Duration,
     copy: &CallbackCopy,
 ) -> Result<SignInResult, ClosedOutcome> {
+    finish_sign_in_noting(
+        journal,
+        transport,
+        attempt,
+        callback_input,
+        timeout,
+        copy,
+        &|_| true,
+    )
+}
+
+/// Finish a sign-in and tell `note` how it ended, once. `note` answers whether it could write
+/// that down. The attempt reads as finished only after that, so whoever is asking about it
+/// hears of a missing log line together with the outcome.
+pub fn finish_sign_in_noting(
+    journal: &Path,
+    transport: &dyn ChatGptTransport,
+    attempt: &SignInAttempt,
+    callback_input: Option<&str>,
+    timeout: Duration,
+    copy: &CallbackCopy,
+    note: &dyn Fn(ClosedOutcome) -> bool,
+) -> Result<SignInResult, ClosedOutcome> {
+    let (finished, ends_attempt) =
+        run_finish(journal, transport, attempt, callback_input, timeout, copy);
+    let outcome = match finished {
+        Ok(()) => ClosedOutcome::SignedIn,
+        Err(outcome) => outcome,
+    };
+    let saved_unlogged = !note(outcome) && finished.is_ok();
+    if ends_attempt {
+        record_outcome(attempt, outcome, saved_unlogged);
+    }
+    finished.map(|()| SignInResult {
+        outcome,
+        saved_unlogged,
+    })
+}
+
+/// How a finish went, and whether that ends the attempt. A refused callback leaves it pending.
+fn run_finish(
+    journal: &Path,
+    transport: &dyn ChatGptTransport,
+    attempt: &SignInAttempt,
+    callback_input: Option<&str>,
+    timeout: Duration,
+    copy: &CallbackCopy,
+) -> (Result<(), ClosedOutcome>, bool) {
     if attempt.is_expired() {
-        return Err(ClosedOutcome::Expired);
+        return (Err(ClosedOutcome::Expired), false);
     }
 
     let expected_client_id =
@@ -446,13 +525,13 @@ pub fn finish_sign_in_with_copy(
                 Ok((c, cid)) => (c, cid, None),
                 // A wrong or missing state, or an address that is not the callback, leaves the
                 // attempt pending.
-                Err(Err(_)) => return Err(ClosedOutcome::CallbackInvalid),
-                Err(Ok(outcome)) => return end_before_exchange(attempt, outcome),
+                Err(Err(_)) => return (Err(ClosedOutcome::CallbackInvalid), false),
+                Err(Ok(outcome)) => return (Err(outcome), claims(attempt)),
             }
         }
         None => {
             let Some(listener) = &attempt.listener else {
-                return Err(ClosedOutcome::CallbackInvalid);
+                return (Err(ClosedOutcome::CallbackInvalid), false);
             };
             match receive_browser_callback_with_copy(
                 listener,
@@ -463,61 +542,50 @@ pub fn finish_sign_in_with_copy(
             ) {
                 Ok(req) => (req.code, req.client_id, req.stream),
                 // The listener's wait ending is not the attempt ending; its lifetime decides.
-                Err(ClosedOutcome::Expired) => return Err(ClosedOutcome::Expired),
-                Err(outcome) => return end_before_exchange(attempt, outcome),
+                Err(ClosedOutcome::Expired) => return (Err(ClosedOutcome::Expired), false),
+                Err(outcome) => return (Err(outcome), claims(attempt)),
             }
         }
     };
 
-    match claim(attempt) {
-        Claim::Claimed => {}
-        Claim::Cancelled => {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::Cancelled,
-                copy,
-            );
-            return Err(ClosedOutcome::Cancelled);
-        }
-        Claim::AlreadyClaimed => {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::CallbackInvalid,
-                copy,
-            );
-            return Err(ClosedOutcome::CallbackInvalid);
-        }
-    }
-
-    let result = exchange_and_save(
-        journal,
-        transport,
-        attempt,
-        code,
-        callback_client_id,
-        response_stream,
+    let (finished, ends_attempt) = match claim(attempt) {
+        Claim::Claimed => (
+            exchange_and_save(journal, transport, attempt, code, callback_client_id),
+            true,
+        ),
+        Claim::Cancelled => (Err(ClosedOutcome::Cancelled), false),
+        Claim::AlreadyClaimed => (Err(ClosedOutcome::CallbackInvalid), false),
+    };
+    respond_to_callback_stream_with_copy(
+        response_stream.as_mut(),
+        finished.err().unwrap_or(ClosedOutcome::SignedIn),
         copy,
     );
-    record_outcome(
-        attempt,
-        match &result {
-            Ok(res) => res.outcome,
-            Err(outcome) => *outcome,
-        },
-    );
-    result
+    (finished, ends_attempt)
 }
 
-/// End an attempt whose callback was refused before any exchange, unless another callback
+/// Whether a callback refused before any exchange ends the attempt: not when another callback
 /// already holds it.
-fn end_before_exchange(
-    attempt: &SignInAttempt,
-    outcome: ClosedOutcome,
-) -> Result<SignInResult, ClosedOutcome> {
-    if matches!(claim(attempt), Claim::Claimed) {
-        record_outcome(attempt, outcome);
+fn claims(attempt: &SignInAttempt) -> bool {
+    matches!(claim(attempt), Claim::Claimed)
+}
+
+/// The saved document a result is checked against. With none, a forget won.
+fn doc_for_result(journal: &Path) -> Result<ChatGptSignInDoc, ClosedOutcome> {
+    read_credential(journal)
+        .map_err(|error| match error {
+            CredentialError::Io(_) => ClosedOutcome::ReadFailed,
+            error => storage_outcome(error),
+        })?
+        .ok_or(ClosedOutcome::Superseded)
+}
+
+/// How a sign-in ends when its document is damaged or can't be saved.
+fn storage_outcome(error: CredentialError) -> ClosedOutcome {
+    match error {
+        CredentialError::StoreUnavailable => ClosedOutcome::StoreUnavailable,
+        _ => ClosedOutcome::Storage,
     }
-    Err(outcome)
 }
 
 /// Step 3: lock and re-read. The registration must still hold this client id and the epoch
@@ -533,9 +601,7 @@ fn lock_for_result(
     if is_cancelled(&attempt.attempt_id) {
         return Err(ClosedOutcome::Cancelled);
     }
-    let LoadResult::Present(doc) = load_credential_file(journal) else {
-        return Err(ClosedOutcome::Superseded);
-    };
+    let doc = doc_for_result(journal)?;
     let registration_matches = doc
         .registration
         .as_ref()
@@ -552,72 +618,26 @@ fn exchange_and_save(
     attempt: &SignInAttempt,
     code: String,
     callback_client_id: Option<String>,
-    mut response_stream: Option<std::net::TcpStream>,
-    copy: &CallbackCopy,
-) -> Result<SignInResult, ClosedOutcome> {
+) -> Result<(), ClosedOutcome> {
     let auth_base = auth_base_url();
 
     // Step 1: Lock. Epoch and registration must still match the begin snapshot.
-    let lock_res = acquire_credential_lock(journal, credential_lock_options());
-    let _lock = match lock_res {
-        Ok(l) => l,
-        Err(LockError::Timeout(_)) => {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::Busy,
-                copy,
-            );
-            return Err(ClosedOutcome::Busy);
-        }
-        Err(_) => {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::Storage,
-                copy,
-            );
-            return Err(ClosedOutcome::Storage);
-        }
-    };
-
-    let mut doc = match load_credential_file(journal) {
-        LoadResult::Present(d) => d,
-        _ => {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::Superseded,
-                copy,
-            );
-            return Err(ClosedOutcome::Superseded);
-        }
-    };
-
+    let lock =
+        acquire_credential_lock(journal, credential_lock_options()).map_err(|e| match e {
+            LockError::Timeout(_) => ClosedOutcome::Busy,
+            _ => ClosedOutcome::Storage,
+        })?;
+    let mut doc = doc_for_result(journal)?;
     if doc.epoch != attempt.begin_epoch || doc.registration != attempt.begin_registration {
-        respond_to_callback_stream_with_copy(
-            response_stream.as_mut(),
-            ClosedOutcome::Superseded,
-            copy,
-        );
         return Err(ClosedOutcome::Superseded);
     }
+    // The code works once, and what it buys has to be saved.
+    require_key_store(journal).map_err(storage_outcome)?;
 
-    let is_first_reg = attempt.client_id == DYNAMIC_CLIENT_ID;
-    let effective_client_id = if is_first_reg {
-        let Some(issued_cid) = callback_client_id else {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::CallbackInvalid,
-                copy,
-            );
-            return Err(ClosedOutcome::CallbackInvalid);
-        };
-        if issued_cid.is_empty() || issued_cid == DYNAMIC_CLIENT_ID {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::CallbackInvalid,
-                copy,
-            );
-            return Err(ClosedOutcome::CallbackInvalid);
-        }
+    let effective_client_id = if attempt.client_id == DYNAMIC_CLIENT_ID {
+        let issued_cid = callback_client_id
+            .filter(|cid| !cid.is_empty() && cid != DYNAMIC_CLIENT_ID)
+            .ok_or(ClosedOutcome::CallbackInvalid)?;
         doc.registration = Some(Registration {
             client_id: issued_cid.clone(),
             client_refused: false,
@@ -625,33 +645,21 @@ fn exchange_and_save(
         // A new registration starts with no account bound to it.
         doc.subject = None;
         doc.email = None;
-        if save_credential_file(journal, &doc).is_err() {
-            respond_to_callback_stream_with_copy(
-                response_stream.as_mut(),
-                ClosedOutcome::Storage,
-                copy,
-            );
-            return Err(ClosedOutcome::Storage);
-        }
+        save_change(journal, &doc).map_err(storage_outcome)?;
         issued_cid
     } else {
         attempt.client_id.clone()
     };
 
     let saved_subject = doc.subject.clone();
-    drop(_lock); // Release lock before exchange
+    drop(lock); // Release lock before exchange
 
     if is_cancelled(&attempt.attempt_id) {
-        respond_to_callback_stream_with_copy(
-            response_stream.as_mut(),
-            ClosedOutcome::Cancelled,
-            copy,
-        );
         return Err(ClosedOutcome::Cancelled);
     }
 
     // Step 2: Exchange outside the lock.
-    let exchange_res = exchange_code_for_tokens(
+    let exchange = match exchange_code_for_tokens(
         transport,
         &auth_base,
         &code,
@@ -661,105 +669,49 @@ fn exchange_and_save(
         &attempt.nonce,
         saved_subject.as_deref(),
         Duration::from_secs(30),
-    );
-
-    let exchange = match exchange_res {
-        Ok(ex) => ex,
+    ) {
+        Ok(exchange) => exchange,
         Err(ClosedOutcome::RegistrationRefused) => {
             // The refusal is written only past the same re-read check as any other result.
-            let outcome = match lock_for_result(journal, attempt, &effective_client_id) {
-                Ok((lock, mut doc)) => {
-                    if let Some(registration) = &mut doc.registration {
-                        registration.client_refused = true;
-                    }
-                    let saved = save_credential_file(journal, &doc).is_ok();
-                    drop(lock);
-                    if saved {
-                        ClosedOutcome::RegistrationRefused
-                    } else {
-                        ClosedOutcome::Storage
-                    }
-                }
-                Err(outcome) => outcome,
-            };
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), outcome, copy);
-            return Err(outcome);
+            let (_lock, mut doc) = lock_for_result(journal, attempt, &effective_client_id)?;
+            if let Some(registration) = &mut doc.registration {
+                registration.client_refused = true;
+            }
+            save_change(journal, &doc).map_err(storage_outcome)?;
+            return Err(ClosedOutcome::RegistrationRefused);
         }
-        Err(err) => {
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), err, copy);
-            return Err(err);
-        }
+        Err(outcome) => return Err(outcome),
     };
 
     // Step 3: every write from this result happens only past the re-read check. A discarded
     // result's refresh token is revoked after the lock is released.
-    let revoke = || {
+    let kept =
+        lock_for_result(journal, attempt, &effective_client_id).and_then(|(_lock, mut doc)| {
+            doc.subject = exchange.subject.clone();
+            doc.email = exchange.email.clone();
+            doc.plan_usage_declined = !exchange.plan_usage_granted;
+            if exchange.plan_usage_granted {
+                doc.tokens = exchange.tokens.clone();
+                doc.sign_in_id = Some(random_token(16).map_err(|_| ClosedOutcome::Storage)?);
+            } else {
+                doc.tokens = None;
+            }
+            save_change(journal, &doc).map_err(storage_outcome)?;
+            if exchange.plan_usage_granted {
+                Ok(())
+            } else {
+                Err(ClosedOutcome::PlanUsageNotGranted)
+            }
+        });
+    if kept.is_err() {
         let _ = revoke_refresh_token(
             transport,
             &auth_base,
             &exchange.refresh_token,
             &effective_client_id,
         );
-    };
-    let (lock, mut doc) = match lock_for_result(journal, attempt, &effective_client_id) {
-        Ok(held) => held,
-        Err(outcome) => {
-            revoke();
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), outcome, copy);
-            return Err(outcome);
-        }
-    };
-
-    if !exchange.plan_usage_granted {
-        doc.subject = exchange.subject.clone();
-        doc.email = exchange.email.clone();
-        doc.plan_usage_declined = true;
-        doc.tokens = None;
-        let saved = save_credential_file(journal, &doc).is_ok();
-        drop(lock);
-        revoke();
-        let outcome = if saved {
-            ClosedOutcome::PlanUsageNotGranted
-        } else {
-            ClosedOutcome::Storage
-        };
-        respond_to_callback_stream_with_copy(response_stream.as_mut(), outcome, copy);
-        return Err(outcome);
     }
-
-    doc.tokens = exchange.tokens.clone();
-    doc.subject = exchange.subject.clone();
-    doc.email = exchange.email.clone();
-    doc.plan_usage_declined = false;
-    let Ok(sign_in_id) = random_token(16) else {
-        drop(lock);
-        revoke();
-        respond_to_callback_stream_with_copy(
-            response_stream.as_mut(),
-            ClosedOutcome::Storage,
-            copy,
-        );
-        return Err(ClosedOutcome::Storage);
-    };
-    doc.sign_in_id = Some(sign_in_id);
-
-    if save_credential_file(journal, &doc).is_err() {
-        drop(lock);
-        revoke();
-        respond_to_callback_stream_with_copy(
-            response_stream.as_mut(),
-            ClosedOutcome::Storage,
-            copy,
-        );
-        return Err(ClosedOutcome::Storage);
-    }
-
-    drop(lock);
-
-    respond_to_callback_stream_with_copy(response_stream.as_mut(), ClosedOutcome::SignedIn, copy);
-    Ok(SignInResult {
-        outcome: ClosedOutcome::SignedIn,
-    })
+    kept
 }
 
 pub fn finish_active_sign_in(
@@ -790,32 +742,18 @@ pub fn sign_out(
             other => CredentialError::Io(other.to_string()),
         })?;
 
-    let load_res = load_credential_file(journal);
-    let (mut doc, to_revoke) = match load_res {
-        LoadResult::Absent => {
-            return Ok(SignOutResult { revoked: true });
+    let mut doc = match read_credential(journal) {
+        Ok(Some(doc)) => doc,
+        Ok(None) => return Ok(SignOutResult::saved(true)),
+        Err(CredentialError::Storage(_) | CredentialError::Io(_)) if forget => {
+            return replace_unreadable(journal);
         }
-        LoadResult::Unreadable => {
-            if forget {
-                let _ = rotate_unreadable_credential_file(journal);
-                let host_id = generate_host_id()?;
-                let fresh = ChatGptSignInDoc::new_initial(host_id);
-                if let Err(e) = save_credential_file(journal, &fresh) {
-                    return Err(CredentialError::Io(e.to_string()));
-                }
-                return Ok(SignOutResult { revoked: false });
-            } else {
-                return Err(CredentialError::Storage(credential_path(journal)));
-            }
-        }
-        LoadResult::Present(d) => {
-            let revoke_info = d.tokens.as_ref().and_then(|t| {
-                let cid = d.registration.as_ref().map(|r| r.client_id.clone())?;
-                Some((t.refresh_token.clone(), cid))
-            });
-            (d, revoke_info)
-        }
+        Err(error) => return Err(error),
     };
+    let to_revoke = doc.tokens.as_ref().and_then(|tokens| {
+        let client_id = doc.registration.as_ref()?.client_id.clone();
+        Some((tokens.refresh_token.clone(), client_id))
+    });
 
     if forget {
         doc.registration = None;
@@ -830,54 +768,49 @@ pub fn sign_out(
         doc.sign_in_id = None;
     }
 
-    if let Err(e) = save_credential_file(journal, &doc) {
-        return Err(CredentialError::Io(e.to_string()));
-    }
+    save_change(journal, &doc)?;
 
     drop(_lock); // Release lock before revoking
 
-    if let Some((refresh_tok, client_id)) = to_revoke {
-        let rev_ok = revoke_refresh_token(transport, &auth_base, &refresh_tok, &client_id);
-        Ok(SignOutResult { revoked: rev_ok })
-    } else {
-        // Nothing was held, so nothing is left to revoke.
-        Ok(SignOutResult { revoked: true })
-    }
+    // With nothing held, nothing is left to revoke.
+    Ok(SignOutResult::saved(to_revoke.is_none_or(
+        |(refresh_token, client_id)| {
+            revoke_refresh_token(transport, &auth_base, &refresh_token, &client_id)
+        },
+    )))
+}
+
+/// Forget a sign-in that can't be read: its file is kept aside and a new one started. When that
+/// can't be saved, the file goes back. The caller holds the credential lock.
+fn replace_unreadable(journal: &Path) -> Result<SignOutResult, CredentialError> {
+    require_key_store(journal)?;
+    let fresh = ChatGptSignInDoc::new_initial(generate_host_id()?);
+    let moved = rotate_unreadable_credential_file(journal)
+        .map_err(|error| CredentialError::Io(error.to_string()))?;
+    save_change(journal, &fresh).inspect_err(|_| {
+        if let Some(moved) = &moved {
+            restore_rotated_credential_file(journal, moved);
+        }
+    })?;
+    Ok(SignOutResult::saved(false))
 }
 
 pub fn get_status(journal: &Path) -> Result<ChatGptStatus, CredentialError> {
-    match load_credential_file(journal) {
-        LoadResult::Present(doc) => Ok(ChatGptStatus::from_doc(Some(&doc))),
-        LoadResult::Absent => Ok(ChatGptStatus::from_doc(None)),
-        LoadResult::Unreadable => Err(CredentialError::Storage(credential_path(journal))),
-    }
+    Ok(ChatGptStatus::from_doc(read_credential(journal)?.as_ref()))
 }
 
 pub fn registration(journal: &Path) -> Result<Option<Registration>, CredentialError> {
-    match load_credential_file(journal) {
-        LoadResult::Present(doc) => Ok(doc.registration),
-        LoadResult::Absent => Ok(None),
-        LoadResult::Unreadable => Err(CredentialError::Storage(credential_path(journal))),
-    }
+    Ok(read_credential(journal)?.and_then(|doc| doc.registration))
 }
 
 pub fn account_identity(journal: &Path) -> Result<ChatGptAccountIdentity, CredentialError> {
-    match load_credential_file(journal) {
-        LoadResult::Present(doc) => {
-            let client_id = doc.registration.as_ref().map(|r| r.client_id.clone());
-            let sign_in_id = doc.sign_in_id;
-            let subject = doc.subject;
-            Ok(ChatGptAccountIdentity {
-                client_id,
-                sign_in_id,
-                subject,
-            })
-        }
-        LoadResult::Absent => Ok(ChatGptAccountIdentity {
-            client_id: None,
-            sign_in_id: None,
-            subject: None,
-        }),
-        LoadResult::Unreadable => Err(CredentialError::Storage(credential_path(journal))),
-    }
+    let doc = read_credential(journal)?;
+    Ok(ChatGptAccountIdentity {
+        client_id: doc
+            .as_ref()
+            .and_then(|doc| doc.registration.as_ref())
+            .map(|registration| registration.client_id.clone()),
+        sign_in_id: doc.as_ref().and_then(|doc| doc.sign_in_id.clone()),
+        subject: doc.and_then(|doc| doc.subject),
+    })
 }

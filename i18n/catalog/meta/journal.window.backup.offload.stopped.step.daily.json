@@ -1,0 +1,16 @@
+{
+  "description": "Backup page, under the line about the last media offload when it stopped with an error. 'It' is media offload, named in the line above. Media offload is on and backup isn't paused, so it runs again every day. A 'get help' button follows.",
+  "context": "Backup page, under the line about the last media offload when it stopped with an error. 'It' is media offload, named in the line above. Media offload is on and backup isn't paused, so it runs again every day. A 'get help' button follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "57a22753c8f1e89b8c1163a2cdc426bdf16b7c1a320394509d058342b9941857",
+  "max_length": 201,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Button that hides the notice about what a restore could not settle.",
+  "context": "Journal window, backup view, and the journal command line. After a whole journal was restored from a backup, for as long as it is true. On this device only, until something about it changes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ed8a59084a245886a9ce2a2bcae398987262572f4e0dc9992a215d13e3d4123",
+  "max_length": 14,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

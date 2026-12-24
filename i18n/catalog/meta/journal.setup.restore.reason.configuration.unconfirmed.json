@@ -1,0 +1,16 @@
+{
+  "description": "Setup's restore finished, but the last setting, that sol pbc operates this backup, couldn't be confirmed.",
+  "context": "First-run setup page, restoring from a backup. Sentence under the heading. A link to open the journal stands under it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "651abc202b65da41a35e8a6045914ff915af4d90b986020dd1a62a166a4245c4",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

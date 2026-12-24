@@ -319,8 +319,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = unbekanntes Datum
 
-journal.cli.doctor.backup.details = weitere Einzelheiten findest du in deinem Journal unter Sicherung oder Status
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] letzte erfolgreiche Kopie (historisch): Abbild { $snapshot } am { $date }, Alter { $seconds } Sekunde; unvollständige Kopie, einige Dateien wurden nicht kopiert; aktuelle Abdeckung und Überprüfung unbekannt
     *[other] letzte erfolgreiche Kopie (historisch): Abbild { $snapshot } am { $date }, Alter { $seconds } Sekunden; unvollständige Kopie, einige Dateien wurden nicht kopiert; aktuelle Abdeckung und Überprüfung unbekannt
@@ -543,13 +541,13 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
-    *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
+    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
+   *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
-    *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
+    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
+   *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
 }
 
 journal.cli.doctor.durability.heading.aside = interne Dateien beiseitegelegt ({ $count }):
@@ -3520,3 +3518,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` wurde nicht ausgef�
 journal.cli.host.service.unchecked.file = `{ $command }` konnte die Dienstdatei unter { $path } nicht prüfen: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` konnte die Dienstregistrierung nicht prüfen: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden
+    [refused] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt
+    [missing] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel
+   *[unrecorded] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date })
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+    [refused] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+   *[missing] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+}
+
+journal.cli.doctor.backup.see.status = führe `{ $command_status }` aus, um den Fehler zu sehen
+
+journal.cli.doctor.backup.status.taken.over = Sicherung aus; eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = Prüfung von { $literal_1 } fehlgeschlagen: der Installationsbeleg des Spracherkennungsmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ $install_command }` aus, um ihn zu reparieren.

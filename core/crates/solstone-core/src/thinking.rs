@@ -21,7 +21,7 @@ use crate::{
     EXIT_UNAVAILABLE, resolve_journal_config_path,
 };
 
-struct SetLaneOutcome {
+struct CommandOutcome {
     exit: u8,
     stdout: String,
     stderr: String,
@@ -36,7 +36,10 @@ pub fn run(options: ThinkingSetLaneOptions) -> ExitCode {
             return ExitCode::from(EXIT_TEMPFAIL);
         }
     };
-    let outcome = run_set_lane(&journal, &options);
+    print_outcome(run_set_lane(&journal, &options))
+}
+
+fn print_outcome(outcome: CommandOutcome) -> ExitCode {
     if !outcome.stdout.is_empty() {
         println!("{}", outcome.stdout);
     }
@@ -156,52 +159,98 @@ pub fn run_chatgpt_sign_in(options: ChatGptSignInOptions) -> ExitCode {
         .recv()
         .unwrap_or(Err(solstone_core_thinking::chatgpt::ClosedOutcome::Expired));
 
-    match finish_result {
-        Ok(_res) => {
-            println!(
-                "{}",
+    print_outcome(sign_in_outcome(crate::host_locale(), &finish_result))
+}
+
+/// What the terminal says when a sign-in ends.
+fn sign_in_outcome(
+    locale: &str,
+    result: &Result<
+        solstone_core_thinking::chatgpt::SignInResult,
+        solstone_core_thinking::chatgpt::ClosedOutcome,
+    >,
+) -> CommandOutcome {
+    use solstone_core_thinking::chatgpt::{ClosedOutcome, CredentialError};
+    let stderr = match result {
+        Ok(done) => {
+            return saved_outcome(
+                locale,
                 solstone_core_cli_copy::render_for(
-                    crate::host_locale(),
+                    locale,
                     "journal.cli.host.thinking.run.chatgpt.sign.in.signed.in.chatgpt.successfully",
-                    &[]
-                )
+                    &[],
+                ),
+                done.saved_unlogged,
             );
-            ExitCode::SUCCESS
         }
-        Err(solstone_core_thinking::chatgpt::ClosedOutcome::RegistrationRefused)
-        | Err(solstone_core_thinking::chatgpt::ClosedOutcome::PlanUsageNotGranted) => {
-            eprintln!(
-                "{}",
-                solstone_core_cli_copy::render_for(
-                    crate::host_locale(),
-                    "journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run",
-                    &[]
-                )
-            );
-            ExitCode::from(EXIT_DATAERR)
+        Err(ClosedOutcome::RegistrationRefused | ClosedOutcome::PlanUsageNotGranted) => {
+            credential_error(locale, &CredentialError::SignInRequired)
         }
-        Err(solstone_core_thinking::chatgpt::ClosedOutcome::AccountMismatch) => {
-            eprintln!(
-                "{}",
-                solstone_core_cli_copy::render_for(
-                    crate::host_locale(),
-                    "journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt",
-                    &[]
-                )
-            );
-            ExitCode::from(EXIT_DATAERR)
+        Err(ClosedOutcome::StoreUnavailable) => {
+            credential_error(locale, &CredentialError::StoreUnavailable)
         }
-        Err(outcome) => {
-            eprintln!(
-                "{}",
-                solstone_core_cli_copy::display_for(
-                    crate::host_locale(),
-                    "journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome",
-                    [("outcome", &outcome)]
-                )
-            );
-            ExitCode::from(EXIT_DATAERR)
+        Err(ClosedOutcome::AccountMismatch) => solstone_core_cli_copy::render_for(
+            locale,
+            "journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt",
+            &[],
+        ),
+        Err(outcome) => solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome",
+            [("outcome", outcome)],
+        ),
+    };
+    CommandOutcome {
+        exit: EXIT_DATAERR,
+        stdout: String::new(),
+        stderr,
+    }
+}
+
+/// What the terminal says when a sign-out ends.
+fn sign_out_outcome(
+    locale: &str,
+    result: &Result<
+        solstone_core_thinking::chatgpt::SignOutResult,
+        solstone_core_thinking::chatgpt::CredentialError,
+    >,
+) -> CommandOutcome {
+    match result {
+        Ok(done) => {
+            let id = if done.revoked {
+                "journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt"
+            } else {
+                "journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign"
+            };
+            saved_outcome(
+                locale,
+                solstone_core_cli_copy::render_for(locale, id, &[]),
+                done.saved_unlogged,
+            )
         }
+        Err(error) => CommandOutcome {
+            exit: EXIT_DATAERR,
+            stdout: String::new(),
+            stderr: credential_error(locale, error),
+        },
+    }
+}
+
+/// A saved change is a success, with a warning when its log line couldn't be written.
+fn saved_outcome(locale: &str, stdout: String, unlogged: bool) -> CommandOutcome {
+    let stderr = if unlogged {
+        solstone_core_cli_copy::render_for(
+            locale,
+            "journal.cli.host.thinking.run.chatgpt.saved.unlogged",
+            &[],
+        )
+    } else {
+        String::new()
+    };
+    CommandOutcome {
+        exit: 0,
+        stdout,
+        stderr,
     }
 }
 
@@ -216,34 +265,10 @@ pub fn run_chatgpt_sign_out(options: ChatGptSignOutOptions) -> ExitCode {
     };
 
     let transport = solstone_core_thinking::chatgpt::UreqTransport;
-    match solstone_core_thinking::chatgpt::sign_out(&journal, &transport, options.forget) {
-        Ok(res) => {
-            if !res.revoked {
-                println!(
-                    "{}",
-                    solstone_core_cli_copy::render_for(
-                        crate::host_locale(),
-                        "journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign",
-                        &[]
-                    )
-                );
-            } else {
-                println!(
-                    "{}",
-                    solstone_core_cli_copy::render_for(
-                        crate::host_locale(),
-                        "journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt",
-                        &[]
-                    )
-                );
-            }
-            ExitCode::SUCCESS
-        }
-        Err(error) => {
-            eprintln!("{}", credential_error(locale, &error));
-            ExitCode::from(EXIT_DATAERR)
-        }
-    }
+    print_outcome(sign_out_outcome(
+        locale,
+        &solstone_core_thinking::chatgpt::sign_out(&journal, &transport, options.forget),
+    ))
 }
 
 pub fn run_chatgpt_status(options: ChatGptStatusOptions) -> ExitCode {
@@ -363,6 +388,11 @@ fn credential_error(
             "journal.cli.host.thinking.credential.path.credential.storage.unreadable.or",
             [("path", &path.display())],
         ),
+        CredentialError::StoreUnavailable => solstone_core_cli_copy::render_for(
+            locale,
+            "journal.cli.host.thinking.credential.chatgpt.store.unavailable",
+            &[],
+        ),
         CredentialError::Io(msg) => solstone_core_cli_copy::display_for(
             locale,
             "journal.cli.host.thinking.credential.i.o.during.credential.operation",
@@ -411,7 +441,7 @@ fn credential_error(
     }
 }
 
-fn run_set_lane(journal: &Path, options: &ThinkingSetLaneOptions) -> SetLaneOutcome {
+fn run_set_lane(journal: &Path, options: &ThinkingSetLaneOptions) -> CommandOutcome {
     let mut request = Map::new();
     if let Some(provider) = &options.provider {
         request.insert("provider".to_owned(), Value::String(provider.clone()));
@@ -422,7 +452,7 @@ fn run_set_lane(journal: &Path, options: &ThinkingSetLaneOptions) -> SetLaneOutc
     let update = match resolve_provider_update(journal, &options.lane, &request) {
         Ok(update) => update,
         Err(error) => {
-            return SetLaneOutcome {
+            return CommandOutcome {
                 exit: provider_request_error_exit(&error),
                 stdout: String::new(),
                 stderr: request_error_message(&error),
@@ -430,12 +460,12 @@ fn run_set_lane(journal: &Path, options: &ThinkingSetLaneOptions) -> SetLaneOutc
         }
     };
     match update_providers(journal, update, Value::Null) {
-        Ok(value) => SetLaneOutcome {
+        Ok(value) => CommandOutcome {
             exit: 0,
             stdout: value.to_string(),
             stderr: String::new(),
         },
-        Err(error) => SetLaneOutcome {
+        Err(error) => CommandOutcome {
             exit: provider_update_error_exit(&error),
             stdout: String::new(),
             stderr: update_error_message(&error),
@@ -547,6 +577,75 @@ mod tests {
                 }
             }
         })
+    }
+
+    #[test]
+    fn every_chatgpt_ending_has_its_stream_and_exit_code() {
+        use solstone_core_thinking::chatgpt::{
+            ClosedOutcome, CredentialError, SignInResult, SignOutResult,
+        };
+        let locale = solstone_core_cli_copy::ENGLISH;
+        let signed_in = |saved_unlogged| {
+            sign_in_outcome(
+                locale,
+                &Ok(SignInResult {
+                    outcome: ClosedOutcome::SignedIn,
+                    saved_unlogged,
+                }),
+            )
+        };
+        let signed_out = |revoked, saved_unlogged| {
+            sign_out_outcome(
+                locale,
+                &Ok(SignOutResult {
+                    revoked,
+                    saved_unlogged,
+                }),
+            )
+        };
+        for (logged, unlogged) in [
+            (signed_in(false), signed_in(true)),
+            (signed_out(true, false), signed_out(true, true)),
+            (signed_out(false, false), signed_out(false, true)),
+        ] {
+            assert_eq!((logged.exit, unlogged.exit), (0, 0));
+            assert!(!logged.stdout.is_empty());
+            assert_eq!(logged.stdout, unlogged.stdout);
+            assert!(logged.stderr.is_empty());
+            assert!(!unlogged.stderr.is_empty());
+        }
+        assert_ne!(
+            signed_out(true, false).stdout,
+            signed_out(false, false).stdout
+        );
+
+        let store_down = credential_error(locale, &CredentialError::StoreUnavailable);
+        for outcome in [
+            ClosedOutcome::Denied,
+            ClosedOutcome::CallbackInvalid,
+            ClosedOutcome::PlanUsageNotGranted,
+            ClosedOutcome::AccountMismatch,
+            ClosedOutcome::RegistrationRefused,
+            ClosedOutcome::ExchangeFailed,
+            ClosedOutcome::Superseded,
+            ClosedOutcome::Busy,
+            ClosedOutcome::Storage,
+            ClosedOutcome::ReadFailed,
+            ClosedOutcome::StoreUnavailable,
+            ClosedOutcome::Cancelled,
+            ClosedOutcome::Expired,
+        ] {
+            let ended = sign_in_outcome(locale, &Err(outcome));
+            assert_eq!(ended.exit, EXIT_DATAERR, "{outcome}");
+            assert!(ended.stdout.is_empty(), "{outcome}");
+            assert_eq!(
+                ended.stderr == store_down,
+                outcome == ClosedOutcome::StoreUnavailable,
+                "{outcome}"
+            );
+        }
+        let refused = sign_out_outcome(locale, &Err(CredentialError::StoreUnavailable));
+        assert_eq!((refused.exit, refused.stderr), (EXIT_DATAERR, store_down));
     }
 
     #[test]

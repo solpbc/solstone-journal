@@ -287,5 +287,13 @@ fn acceptance_13_chatgpt_fingerprinting() {
         solstone_core_brain::begin_refresh(&root, jiff::Timestamp::now(), None, None, false, None);
     assert!(matches!(begin_unreadable, Ok(None)));
 
+    // A key store that is down says nothing about the settings => probe_internal_error
+    solstone_core_chatgpt_auth::write_unreachable_test_credential(&root).unwrap();
+    let output_down = run(&root, json!({"config": config, "hmac_key_hex": key_hex()}));
+    assert_eq!(output_down.status.code(), Some(0));
+    let actual_down: Value = serde_json::from_slice(&output_down.stdout).expect("fingerprint JSON");
+    assert_eq!(actual_down["ok"], false);
+    assert_eq!(actual_down["reason_code"], "probe_internal_error");
+
     fs::remove_dir_all(root).expect("cleanup root");
 }

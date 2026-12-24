@@ -10,22 +10,24 @@ use solstone_core_journal_io::paths::SegmentLayout;
 use std::sync::Arc;
 use std::time::Duration;
 
-use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackFailure};
+use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackError};
 use solstone_core_journal_io::media::{
-    Cleanup, Durability, MediaDirectory, PublicationReceipt, RemovalReceipt,
+    Cleanup, Durability, PublicationReceipt, RemovalReceipt, RootActivityCarrier,
 };
-use solstone_core_journal_io::paths::{PathOrDay, Segment, iter_segments};
-use solstone_core_journal_io::{JournalRoot, LockOptions, check_record_identities};
+use solstone_core_journal_io::paths::Segment;
+use solstone_core_journal_io::{JournalRoot, LockOptions};
 use solstone_core_retention::archive_catalog::{
     ArchiveWitness, LegacyRestoreBinding, RestoreDisposition, SegmentCatalog, read_complete_catalog,
 };
+use solstone_core_retention::brought_back::discover;
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
+use solstone_core_retention::restore_intent::AttemptEffects;
 
-use super::{RestoreResult, base, refused_selection};
+use super::{RestoreResult, base, refused_by_read, refused_selection};
 use crate::restore_intent_store::transaction::{
-    DetachedTransaction, StagedRestore, StagingFailure,
+    DetachedTransaction, SettledTransaction, SettlementFailure, StagedRestore, StagingFailure,
 };
 use crate::restore_prepared::PreparedRestore;
 
@@ -128,15 +130,16 @@ pub struct TransactionFacts<'a> {
     pub completed: bool,
 }
 
-pub struct StagingFacts<'a> {
+#[derive(Clone)]
+pub struct StagingFacts {
     pub hold: String,
     pub retained_stage: bool,
-    pub readback: Option<&'a ReadbackFailure>,
+    pub readback: Option<ReadbackError>,
 }
 
 pub enum FileEvidence<'a> {
     NotAttempted,
-    Staging(StagingFacts<'a>),
+    Staging(StagingFacts),
     Transaction(Box<TransactionFacts<'a>>),
     /// A refused historical review whose probe or binding write is still owned.
     LegacyReview(legacy::LegacyReviewFacts<'a>),
@@ -152,13 +155,22 @@ pub struct RestoreFileFacts<'a> {
     pub reason: Option<&'a str>,
     pub files_restored: u64,
     pub bytes_restored: u64,
+    /// What the backup tool said about a file it couldn't read.
+    pub said: Option<&'a str>,
     pub evidence: FileEvidence<'a>,
 }
 
 enum FileOwner {
     None,
     Staging(Box<StagingFailure>),
+    /// It couldn't be read, nothing of the attempt is left, and the run went
+    /// on without it.
+    PassedOver(StagingFacts),
+    /// It isn't finished, or what finishing it left couldn't be settled.
     Transaction(Box<DetachedTransaction>),
+    /// It's finished and settled. Only receipts are kept, so a run holds no
+    /// more files open for many recordings than for one.
+    Settled(Box<SettledTransaction>),
     Review(Box<legacy::ReviewRemnant>),
 }
 
@@ -172,16 +184,61 @@ struct FileRecord {
     reason: Option<&'static str>,
     files: u64,
     bytes: u64,
+    /// It couldn't be read from the backup, and the run went on without it.
+    passed_over: bool,
+    /// The run stopped at it, so nothing after it was tried.
+    stopped: bool,
+    said: Option<String>,
+    /// Why a finished one couldn't be settled.
+    unsettled: Option<SettlementFailure>,
     owner: FileOwner,
 }
 
 impl FileRecord {
-    fn accept(&mut self, outcome: DetachedTransaction) -> bool {
+    /// Its copy in the backup couldn't be read. An older upload has reasons of
+    /// its own for that, and one more for a file that was only held back by it.
+    fn unreadable(&self) -> bool {
+        matches!(
+            self.reason,
+            Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
+        )
+    }
+
+    /// Whether the run may go on after this failed read. Only when the failure
+    /// is about this file alone and the storage still answers as this backup.
+    fn pass_over(&mut self, failure: Box<StagingFailure>, operation: &OwnedReadOperation) -> bool {
+        self.said = operation.last_words();
+        let answers = failure.only_this_file().then(|| operation.check_backup());
+        self.passed_over = answers == Some(Ok(()));
+        self.reason = Some(match answers {
+            Some(Ok(())) => "file_unreadable",
+            // It's the backup that doesn't answer, not this file.
+            Some(Err(error)) => {
+                self.said = operation.last_words().or(self.said.take());
+                refused_by_read(&error).unwrap_or("restore_held")
+            }
+            None => failure.stopped_by(),
+        });
+        if self.said.is_none() {
+            self.said = failure.said();
+        }
+        self.disposition = failure.disposition();
+        self.owner = if self.passed_over {
+            FileOwner::PassedOver(failure.facts())
+        } else {
+            FileOwner::Staging(failure)
+        };
+        self.passed_over
+    }
+
+    /// Whether the run has to stop here.
+    fn accept(&mut self, outcome: DetachedTransaction, carrier: &Arc<RootActivityCarrier>) -> bool {
         let effects = outcome.effects();
         self.files = effects.files;
         self.bytes = effects.bytes;
         self.disposition = outcome.disposition();
-        let stopped = !outcome.completed();
+        self.owner = FileOwner::Transaction(Box::new(outcome));
+        let stopped = !self.settle(carrier);
         self.reason = if stopped {
             Some("restore_held")
         } else {
@@ -191,8 +248,29 @@ impl FileRecord {
                 _ => None,
             }
         };
-        self.owner = FileOwner::Transaction(Box::new(outcome));
         stopped
+    }
+
+    /// Settle a finished recording, which closes every file it had open. One
+    /// that can't be settled keeps them.
+    fn settle(&mut self, carrier: &Arc<RootActivityCarrier>) -> bool {
+        self.owner = match std::mem::replace(&mut self.owner, FileOwner::None) {
+            FileOwner::Transaction(mut transaction) => {
+                let effects = AttemptEffects {
+                    files: self.files,
+                    bytes: self.bytes,
+                };
+                match transaction.settle(carrier, &self.witness, self.disposition, effects) {
+                    Ok(()) => FileOwner::Settled(Box::new(transaction.into_settled())),
+                    Err(failure) => {
+                        self.unsettled = Some(failure);
+                        FileOwner::Transaction(transaction)
+                    }
+                }
+            }
+            owner => owner,
+        };
+        matches!(self.owner, FileOwner::Settled(_))
     }
 }
 
@@ -211,24 +289,7 @@ impl OwnedRestoreRunOutcome {
     }
 
     pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
-        self.files.iter().map(|file| RestoreFileFacts {
-            day: &file.day,
-            stream: &file.stream,
-            segment: &file.segment,
-            witness: &file.witness,
-            disposition: file.disposition,
-            reason: file.reason,
-            files_restored: file.files,
-            bytes_restored: file.bytes,
-            evidence: match &file.owner {
-                FileOwner::None => FileEvidence::NotAttempted,
-                FileOwner::Staging(failure) => FileEvidence::Staging(failure.facts()),
-                FileOwner::Transaction(outcome) => {
-                    FileEvidence::Transaction(Box::new(outcome.facts()))
-                }
-                FileOwner::Review(review) => FileEvidence::LegacyReview(review.facts()),
-            },
-        })
+        self.files.iter().map(finish::file_facts)
     }
 
     /// Historical bindings this execution confirmed in the ledger before reading.
@@ -382,6 +443,10 @@ fn select(
                 reason: None,
                 files: 0,
                 bytes: 0,
+                passed_over: false,
+                stopped: false,
+                said: None,
+                unsettled: None,
                 owner: FileOwner::None,
             });
         }
@@ -415,19 +480,6 @@ fn removed_from_journal(journal: &Path, segment: &SegmentCatalog) -> bool {
     })
 }
 
-/// Every segment of one day, refusing unrepresentable or duplicate identities.
-pub(crate) fn discover(root: &Arc<JournalRoot>, day: &str) -> Result<Vec<Segment>, String> {
-    let directory = MediaDirectory::open(Arc::clone(root), &Path::new("chronicle").join(day))
-        .map_err(|error| error.to_string())?;
-    let segments = iter_segments(root.canonical_path(), PathOrDay::Day(day))
-        .map_err(|error| error.to_string())?;
-    check_record_identities(&segments).map_err(|error| error.to_string())?;
-    directory.revalidate().map_err(|error| error.to_string())?;
-    root.revalidate_canonical_binding()
-        .map_err(|error| error.to_string())?;
-    Ok(segments)
-}
-
 fn destination<'a>(
     file: &FileRecord,
     segments: &'a [Segment],
@@ -458,17 +510,58 @@ fn destination<'a>(
     Ok(selected)
 }
 
+/// As many as fit in what an owner sends.
+const NAMED_FILES: usize = 20;
+
+/// The files that couldn't be read, each with what the backup tool said.
+fn what_was_said(files: &[FileRecord]) -> Option<String> {
+    let mut lines = files.iter().filter_map(|file| {
+        let said = file.said.as_deref()?;
+        let name = &file.witness.file.name;
+        Some(format!(
+            "{}/{}/{}/{name}: {said}",
+            file.day, file.stream, file.segment
+        ))
+    });
+    let mut text: Vec<String> = lines.by_ref().take(NAMED_FILES).collect();
+    let more = lines.count();
+    if more > 0 {
+        text.push(format!("(+{more})"));
+    }
+    (!text.is_empty()).then(|| solstone_core_backup::shortened(&text.join("\n")))
+}
+
+/// Keep the reason that says more about what a run went on without. A count of
+/// files takes in an older upload too, and that one takes in what it held back.
+fn went_without(kept: &mut Option<String>, reason: &str) {
+    let says = |reason: &str| match reason {
+        "file_unreadable" => 2,
+        "legacy_review_held" => 0,
+        _ => 1,
+    };
+    if kept.as_deref().is_none_or(|kept| says(reason) > says(kept)) {
+        *kept = Some(reason.into());
+    }
+}
+
 fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
+    report.error_text = what_was_said(files);
+    report.files_unreadable = files.iter().filter(|file| file.unreadable()).count() as u64;
     report.files_restored = 0;
     report.bytes_restored = 0;
     report.segments_restored = 0;
     let mut complete = true;
     let mut attempted = false;
+    // What stopped the run says more than a file it never tried, or one it went
+    // on without.
+    let mut stopped_by = None;
+    let mut without = None;
     report.reason = None;
     // Selection retains catalog order, grouping file records by detail.
     let mut remaining = files.iter().peekable();
     for (index, detail) in report.details.iter_mut().enumerate() {
         let mut detail_complete = true;
+        let mut passed_over = None;
         detail.files_restored = 0;
         detail.bytes_restored = 0;
         detail.reason = None;
@@ -480,24 +573,38 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
             // contributes at most its own declared bytes once.
             detail.files_restored += file.files;
             detail.bytes_restored += file.bytes;
-            let done = matches!(&file.owner, FileOwner::Transaction(result) if result.completed())
+            let done = matches!(file.owner, FileOwner::Settled(_))
                 && matches!(
                     file.disposition,
                     RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
                 );
             detail_complete &= done;
             attempted |= !matches!(file.owner, FileOwner::None);
-            if detail.reason.is_none() && !done {
-                detail.reason = Some(file.reason.unwrap_or("restore_held").into());
-            }
-            if !done {
+            let reason = file.reason.unwrap_or("restore_held");
+            if !done && file.passed_over {
+                went_without(&mut passed_over, reason);
+            } else if !done {
+                if file.stopped || detail.reason.is_none() {
+                    detail.reason = Some(reason.into());
+                }
+                if file.stopped {
+                    stopped_by = Some(reason);
+                }
                 let hold = match &file.owner {
                     FileOwner::Staging(failure) => Some(failure.facts().hold),
-                    FileOwner::Transaction(outcome) => outcome.facts().hold,
-                    FileOwner::None | FileOwner::Review(_) => None,
+                    FileOwner::Transaction(outcome) => outcome.facts().hold.or_else(|| {
+                        let failure = file.unsettled.as_ref()?;
+                        Some(failure.reason.into())
+                    }),
+                    FileOwner::None
+                    | FileOwner::PassedOver(_)
+                    | FileOwner::Settled(_)
+                    | FileOwner::Review(_) => None,
                 };
                 if let Some(hold) = hold {
                     match &mut report.reason_detail {
+                        // A run with older uploads is summed up twice.
+                        Some(existing) if existing.contains(&hold) => {}
                         Some(existing) => {
                             existing.push_str("; ");
                             existing.push_str(&hold);
@@ -524,6 +631,17 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
         if report.reason.is_none() {
             report.reason = detail.reason.clone();
         }
+        if let Some(reason) = &passed_over {
+            went_without(&mut without, reason);
+        }
+        if detail.reason.is_none() {
+            detail.reason = passed_over;
+        }
+    }
+    if let Some(reason) = stopped_by {
+        report.reason = Some(reason.into());
+    } else if report.reason.is_none() {
+        report.reason = without;
     }
     report.status = if complete {
         if files.is_empty() { "no_op" } else { "ok" }
@@ -582,7 +700,7 @@ fn execute(
             Ok(destination) => destination,
             Err(error) => {
                 report.reason_detail.get_or_insert(error.detail);
-                file.reason = Some("destination_admission_failed");
+                file.reason = Some("segment_identity");
                 continue;
             }
         };
@@ -592,20 +710,16 @@ fn execute(
             file.witness.clone(),
             required_capacity,
         ) {
-            Err(failure) => {
-                file.reason = Some("restore_held");
-                file.disposition = failure.disposition();
-                file.owner = FileOwner::Staging(failure);
-                stopped = true;
-            }
+            Err(failure) => stopped = !file.pass_over(failure, &operation),
             Ok(staged) => {
                 let outcome = staged
                     .commit(time, options())
                     .retire_intent(options())
                     .into_owned();
-                stopped = file.accept(outcome);
+                stopped = file.accept(outcome, operation.carrier());
             }
         }
+        file.stopped = stopped;
     }
     summarize(&mut report, &files);
     OwnedRestoreRunOutcome {

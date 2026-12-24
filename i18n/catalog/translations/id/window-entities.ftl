@@ -2356,6 +2356,8 @@ journal.window.network.device.sources.heading = sumber dari perangkat ini
 
 journal.window.network.device.sources.open = buka sumber
 
+journal.window.network.device.sources.recent = audio, layar, dan lokasi menampilkan unggahan terbaru saja.
+
 journal.window.network.disclosure.label.device.details = detail perangkat
 
 journal.window.network.error.access.basis.required = dasar akses wajib ada

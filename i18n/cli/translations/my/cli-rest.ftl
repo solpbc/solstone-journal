@@ -1102,7 +1102,6 @@ journal.cli.maintenance.backup.prune.error.detail = အရန်မိတ္တ�
 
 journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထား၍ ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို သုံးပါ။
 
-journal.cli.maintenance.backup.superseded = အရန်သိမ်းခြင်း: အခြားစက်က ရယူသွားသဖြင့် စက်တွင်း ဆက်တင်များ ရှင်းလိုက်သည်။ ဤစက်တွင် အရန်သိမ်းမှုအသစ် စီစဉ်ရန် `{ $enable }` ကို သုံးပါ။
 
 journal.cli.maintenance.backup.unavailable = အရန်သိမ်း ထိန်းသိမ်းမှု ဝန်ဆောင်မှုများ သုံး၍မရပါ။
 
@@ -1406,7 +1405,7 @@ journal.cli.offload.stopped.readback.unsupported.tool.version = ရွှေ့�
 
 journal.cli.offload.stopped.record = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွှေ့သိမ်းမှု အချက်အလက်ကို မသိမ်းနိုင်ပါ။
 
-journal.cli.offload.stopped.selection = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွေးထားသည့် အသံဖိုင်များကို အတည်မပြုနိုင်ပါ။
+journal.cli.offload.stopped.selection = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွေးထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်များကို အတည်မပြုနိုင်ပါ။
 
 journal.cli.offload.stopped.temporary.copy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ယာယီမိတ္တူ မပြုလုပ်နိုင်ပါ။
 
@@ -3035,3 +3034,17 @@ journal.cli.reprocess.submitted.from.scratch = { $day } အတွက် reproces
 journal.cli.reprocess.submitted.process.now = { $day } အတွက် reprocess (process-now) တောင်းဆိုချက် ပို့ပြီး
 
 journal.cli.reprocess.unreadable = { $day }  (ဖတ်၍မရပါ: { $error })
+
+journal.cli.maintenance.backup.prune.skipped.reason = အရန်မိတ္တူ လိုတာချန်ပြီး ဖြတ်ထုတ်ခြင်း: ကျော်ထားသည် { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = အရန်သိမ်းခြင်း: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သဖြင့် ဤနေရာတွင် ပိတ်ထားသည်။ အရန်သိမ်းမှုကို ထပ်မံ မစီစဉ်သတ်မှတ်မီ အကူအညီ ရယူပါ: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = ရွှေ့သိမ်းမှု ရပ်သွားသည်: သင့်ဂျာနယ်၏ အရန်သိမ်း ဆက်တင်များ အကျုံးမဝင်တော့ပါ။
+
+journal.cli.offload.stopped.binding.superseded = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အရန်သိမ်း ဆက်တင်အသစ်များက ယင်းတို့ကို အစားထိုးလိုက်သည်။
+
+journal.cli.offload.stopped.broker.error = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } လည်ပတ်ပေးသော အရန်သိမ်း ဝန်ဆောင်မှုသည် တောင်းဆိုချက်ကို အပြီးမသတ်နိုင်ခဲ့ပါ။
+
+journal.cli.offload.stopped.broker.unreachable = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } လည်ပတ်ပေးသော အရန်သိမ်း ဝန်ဆောင်မှုကို ချိတ်ဆက်မရခဲ့ပါ။
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } သည် သင့်အတွက် အရန်သိမ်းမှုကို မလည်ပတ်ပေးနေပါ။

@@ -684,8 +684,14 @@ mod tests {
             assert_eq!(settlement.disposition, BackupDisposition::Failure);
             assert_ne!(settlement.exit_code, 0);
         }
-        solstone_core_backup::record_prune_result(root.path(), "ok", json!(null), json!(null))
-            .unwrap();
+        solstone_core_backup::record_prune_result(
+            root.path(),
+            "ok",
+            json!(null),
+            json!(null),
+            None,
+        )
+        .unwrap();
         let refusal = CliRun {
             stdout: "backup prune: error reason=refused detail=prune is not available\n".to_owned(),
             stderr: String::new(),

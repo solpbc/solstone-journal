@@ -1333,18 +1333,14 @@ fn lane_prerequisite(
         "byo-cloud" => {
             let provider = derive_active_brain_lane(config).provider;
             if provider == "chatgpt" {
-                let status = solstone_core_chatgpt_auth::get_status(journal);
-                let signed_in = status.map(|s| s.signed_in).unwrap_or(false);
-                if signed_in {
-                    component_ok(now)
-                } else {
-                    component_for_reason(
-                        "lane_prerequisites",
-                        "chatgpt_sign_in_required",
-                        Map::new(),
-                        now,
-                    )
-                }
+                let reason = match solstone_core_chatgpt_auth::get_status(journal) {
+                    Ok(status) if status.signed_in => return component_ok(now),
+                    Err(solstone_core_chatgpt_auth::CredentialError::StoreUnavailable) => {
+                        "probe_internal_error"
+                    }
+                    _ => "chatgpt_sign_in_required",
+                };
+                component_for_reason("lane_prerequisites", reason, Map::new(), now)
             } else {
                 let key_name = match provider.as_str() {
                     "google" => "GOOGLE_API_KEY",
@@ -1639,8 +1635,13 @@ fn component_for_reason(
 
 pub fn owner_view(journal: &Path, config: &Map<String, Value>, now: Timestamp) -> OwnerView {
     let inspection = inspect_brain_state(journal, config, now);
-    let (failing_component, observed_at, expires_at) = evidence_view(inspection.record.as_ref());
-    let checked_age = observed_at
+    // The reply's time and expiry come from one part of the check. The age in the
+    // text is that of the latest part, as the Thinking view shows: a renewal
+    // moves one part and asks the model nothing.
+    let (failing_component, observed_at, expires_at) = evidence_view(inspection.record_of_choice());
+    let checked_age = solstone_core_brain::present_brain_inspection(&inspection, now)
+        .evidence
+        .observed_at
         .as_deref()
         .and_then(|value| parse_rfc3339(value).ok())
         .map(|value| age(now, value.timestamp()));
@@ -1905,6 +1906,230 @@ mod tests {
             checked_age: None,
             transient: None,
         }
+    }
+
+    #[test]
+    fn a_key_store_that_is_down_is_neither_signed_out_nor_a_wrong_setting() {
+        let journal = tempfile::tempdir().unwrap();
+        let config = json!({
+            "providers": {"active": {"provider": "chatgpt", "model": "gpt-test"}},
+        });
+        std::fs::create_dir_all(journal.path().join("config")).unwrap();
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            config.to_string(),
+        )
+        .unwrap();
+        let config = config.as_object().unwrap();
+        solstone_core_chatgpt_auth::write_test_credential(journal.path(), true).unwrap();
+        let now = Timestamp::now();
+        let ok = component_ok(now);
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            now,
+            None,
+        )
+        .unwrap();
+        let record = std::fs::read(brain_state_path(journal.path())).unwrap();
+        let seen = || {
+            let view = owner_view(journal.path(), config, now);
+            let prerequisite = lane_prerequisite(
+                journal.path(),
+                config,
+                "byo-cloud",
+                None,
+                now,
+                &RespondWithConfigProbe {
+                    runtime: solstone_core_generate_wire::EndpointRuntime::default(),
+                },
+                &ProductionSppPrerequisite,
+            );
+            (
+                view.aggregate_state,
+                view.reason_code,
+                prerequisite["reason_code"].as_str().map(str::to_owned),
+            )
+        };
+        let reason = |code: &str| Some(code.to_owned());
+        let ready = seen();
+        assert_eq!((ready.0.as_str(), &ready.2), ("ready", &None));
+
+        solstone_core_chatgpt_auth::take_test_key_store_down(journal.path());
+        assert_eq!(
+            seen(),
+            (
+                "unknown".to_owned(),
+                reason("probe_internal_error"),
+                reason("probe_internal_error")
+            )
+        );
+        assert!(matches!(
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None),
+            Ok(None)
+        ));
+        assert_eq!(
+            std::fs::read(brain_state_path(journal.path())).unwrap(),
+            record
+        );
+
+        solstone_core_chatgpt_auth::bring_test_key_store_back(journal.path());
+        assert_eq!(seen(), ready);
+
+        solstone_core_chatgpt_auth::write_unreadable_test_credential(journal.path()).unwrap();
+        let damaged = seen();
+        assert_eq!(damaged.1, reason("configuration_invalid"));
+        assert_eq!(damaged.2, reason("chatgpt_sign_in_required"));
+    }
+
+    #[test]
+    fn a_switched_choice_shows_nothing_of_the_last_check() {
+        let journal = tempfile::tempdir().unwrap();
+        let settings = journal.path().join("config/journal.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        let cloud = json!({
+            "env": {"ANTHROPIC_API_KEY": "synthetic"},
+            "providers": {"active": {"provider": "anthropic", "model": "claude-example"}},
+        });
+        std::fs::write(&settings, cloud.to_string()).unwrap();
+        let now = Timestamp::now();
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": utc_rfc3339(now),
+            "expires_at": utc_rfc3339(now + SignedDuration::from_hours(1)),
+        });
+        let failed = json!({
+            "status": "failed",
+            "observed_at": utc_rfc3339(now),
+            "reason_code": "provider_response_invalid",
+        });
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": failed}),
+            now,
+            None,
+        )
+        .unwrap();
+        let view = |config: &Value| owner_view(journal.path(), config.as_object().unwrap(), now);
+        let own = view(&cloud);
+        assert_eq!(own.failing_component.as_deref(), Some("generate"));
+        assert!(own.observed_at.is_some());
+
+        for (config, lane, state) in [
+            (json!({"providers": {}}), "none", "blocked"),
+            (
+                json!({"providers": {"active": {"provider": "local"}}}),
+                "bundled",
+                "blocked",
+            ),
+        ] {
+            let switched = view(&config);
+            assert_eq!(switched.lane.as_deref(), Some(lane));
+            assert_eq!(switched.aggregate_state, state);
+            assert_ne!(switched.model.as_deref(), Some("claude-example"));
+            assert_eq!(switched.failing_component, None);
+            assert_eq!(switched.observed_at, None);
+            assert_eq!(switched.expires_at, None);
+            assert_eq!(switched.checked_age, None);
+            // Callers compare this with the record, whichever choice it was of.
+            assert_eq!(switched.fingerprint_sha256, own.fingerprint_sha256);
+        }
+    }
+
+    #[test]
+    fn a_renewal_moves_the_age_and_not_the_replys_time_or_expiry() {
+        let journal = tempfile::tempdir().unwrap();
+        let settings = journal.path().join("config/journal.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        let config = json!({
+            "providers": {
+                "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+                "local": {
+                    "endpoint_url": "https://example.invalid/v1",
+                    "served_model_id": "model",
+                    "credential": "secret",
+                },
+            },
+            "services": {"confidential": {
+                "endpoint_url": "https://example.invalid/v1",
+                "served_model_id": "model",
+                "credential_fingerprint_sha256":
+                    "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+            }},
+        });
+        std::fs::write(&settings, config.to_string()).unwrap();
+        let config = config.as_object().unwrap();
+        let first = "2026-01-01T00:00:00Z".parse::<Timestamp>().unwrap();
+        let renewed = first + SignedDuration::from_hours(3);
+        let passed = |at: Timestamp, hours: i64| {
+            json!({
+                "status": "ok",
+                "observed_at": utc_rfc3339(at),
+                "expires_at": utc_rfc3339(at + SignedDuration::from_hours(hours)),
+            })
+        };
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), first, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({
+                "configuration": passed(first, 24),
+                "lane_prerequisites": passed(first, 12),
+                "generate": passed(first, 12),
+            }),
+            first,
+            None,
+        )
+        .unwrap();
+        let before = owner_view(journal.path(), config, renewed);
+        assert_eq!(before.aggregate_state, "ready");
+        assert_eq!(before.checked_age.as_deref(), Some("3h"));
+
+        let BeginPrerequisiteRenewal::Started(permit) =
+            solstone_core_brain::begin_prerequisite_renewal(
+                journal.path(),
+                renewed,
+                None,
+                before.fingerprint_sha256.as_deref(),
+                None,
+            )
+        else {
+            panic!("a renewal starts");
+        };
+        solstone_core_brain::finish_prerequisite_renewal(
+            journal.path(),
+            permit,
+            passed(renewed, 12),
+            renewed,
+            None,
+        )
+        .unwrap();
+
+        let now = renewed + SignedDuration::from_secs(5);
+        let after = owner_view(journal.path(), config, now);
+        assert_eq!(after.aggregate_state, "ready");
+        assert_eq!(after.checked_age.as_deref(), Some("5s"));
+        assert!(human_text(&after).contains("5s"));
+        // Both are still those of the settings part.
+        assert_eq!(after.observed_at, Some(utc_rfc3339(first)));
+        assert_eq!(
+            after.expires_at,
+            Some(utc_rfc3339(first + SignedDuration::from_hours(24)))
+        );
+        assert_eq!(json_text(&after), json_text(&before));
     }
 
     #[test]

@@ -1911,13 +1911,13 @@ journal.cli.journal.indexer.query.unreadable = el índice del diario no se puede
 
 journal.cli.journal.indexer.receipt.absent = último escaneo: no registrado
 
-journal.cli.journal.indexer.receipt.full.finished = último escaneo: completo ({ $time } ms). indexados: { $indexed }, quitados: { $removed }, con errores: { $failed }
+journal.cli.journal.indexer.receipt.full.finished = último escaneo: completo ({ $time }). indexados: { $indexed }, quitados: { $removed }, fallidos: { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = último escaneo: el escaneo completo se detuvo ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.full.stopped = último escaneo: completo ({ $time }), se detuvo: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = último escaneo: ligero ({ $time } ms). indexados: { $indexed }, quitados: { $removed }, con errores: { $failed }
+journal.cli.journal.indexer.receipt.light.finished = último escaneo: ligero ({ $time }). indexados: { $indexed }, quitados: { $removed }, fallidos: { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = último escaneo: el escaneo ligero se detuvo ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.light.stopped = último escaneo: ligero ({ $time }), se detuvo: { $error }
 
 journal.cli.journal.indexer.rel.absolute = ruta { $rel } no válida: usa una ruta relativa al diario para { $rel }
 
@@ -1973,7 +1973,7 @@ journal.cli.journal.indexer.speaker.missing = falta la transcripción de arista 
 
 journal.cli.journal.indexer.speaker.unresolved = transcripción de arista de hablante sin resolver para { $composite_id }
 
-journal.cli.journal.indexer.status.check = última revisión de búsqueda ({ $time } ms): indexados { $indexed }, quitados { $removed }
+journal.cli.journal.indexer.status.check = última revisión de búsqueda ({ $time }): indexados { $indexed }, quitados { $removed }
 
 journal.cli.journal.indexer.status.check.absent = última revisión de búsqueda: no registrada
 

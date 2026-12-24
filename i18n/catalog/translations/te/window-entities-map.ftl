@@ -5272,3 +5272,99 @@ journal.window.map.place.recorded.range.today = { $first } నుండి ఈ �
 journal.window.map.visible.text.a.night.counts = { $from }, { $to } మధ్య ఒక ప్రదేశంలో కనీసం రెండు గంటలు గడిపితే అది ఒక రాత్రిగా లెక్కించబడుతుంది.
 
 journal.window.map.visible.text.one.stop.one.row = మీ పరికరాలలో ఒకటి కంటే ఎక్కువ ఒకే స్టాప్ వద్ద ఉన్నప్పుడు, అది ఒకే వరుసగా కనిపిస్తుంది. అప్పుడు అక్కడ తీసిన కొలతలు దానితోనే లెక్కిస్తారు.
+
+journal.window.entities.delete.erases.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+        [today] మీరు వీటిని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడతాయి.
+        [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడతాయి.
+       *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడతాయి.
+    }
+
+journal.window.entities.faces.self.chosen.alt = మీ ప్రొఫైల్ చిత్రం
+
+journal.window.entities.faces.self.confirmed.lede = దీన్ని మీ ప్రొఫైల్ చిత్రంగా ఎంచుకున్నారు.
+
+journal.window.entities.faces.self.dismissed.lede = మీ కోసం ప్రొఫైల్ చిత్రమేదీ ఎంచుకోలేదు. మీరు కాగల ఇతర ప్రొఫైల్ చిత్రాలు దొరికితే, అవి ఇక్కడ కనిపించవచ్చు.
+
+journal.window.entities.faces.self.done.chosen = మీ ప్రొఫైల్ చిత్రం సేవ్ అయింది.
+
+journal.window.entities.faces.self.done.dismissed = మీ కోసం ప్రొఫైల్ చిత్రమేదీ సేవ్ కాలేదు.
+
+journal.window.entities.faces.self.done.rejected = సరే, అది మీరు కాదు.
+
+journal.window.entities.faces.self.facet.hint = మీ ప్రొఫైల్ చిత్రాన్ని ఎంచుకోండి
+
+journal.window.entities.faces.self.meeting.alt = { $day } నాటి సమావేశం నుండి, మీరు కాగల ప్రొఫైల్ చిత్రం
+
+journal.window.entities.faces.self.not.them = నేను కాదు
+
+journal.window.entities.faces.self.photo.alt = { $day } నాటి ఫోటో నుండి, మీరు కాగల ప్రొఫైల్ చిత్రం
+
+journal.window.entities.faces.self.possible.lede = మీ సమావేశాలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
+
+journal.window.entities.faces.self.possible.lede.photos = మీ సమావేశాలు లేదా ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
+
+journal.window.entities.faces.self.possible.lede.photos.only = మీ ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
+
+journal.window.entities.faces.self.possible.title = మీ ప్రొఫైల్ చిత్రాన్ని ఎంచుకోండి
+
+journal.window.entities.faces.self.source.anchored = మీ పేరు పక్కన
+
+journal.window.entities.faces.self.source.box = మీ వీడియో టైల్‌లో
+
+journal.window.entities.faces.self.suggested.title = ఇది మీరా?
+
+journal.window.facets.activities.place.device.then = { $device_name } అప్పుడు: { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+        [one] కార్యకలాపాన్ని చూడండి
+       *[other] కార్యకలాపాలను చూడండి
+    }
+
+journal.window.facets.experiences.hide.activities.none = ఈ అనుభవం దాచి ఉంది.
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+        [one] ఈ అనుభవం దాచి ఉంది. ఇందులోని 1 కార్యకలాపం ఇంకా సెర్చ్‌లోనూ, కనెక్ట్ అయిన ఏజెంట్‌లకూ కనిపిస్తోంది. దాన్నీ దాచవచ్చు.
+       *[other] ఈ అనుభవం దాచి ఉంది. ఇందులోని { $count } కార్యకలాపాలు ఇంకా సెర్చ్‌లోనూ, కనెక్ట్ అయిన ఏజెంట్‌లకూ కనిపిస్తున్నాయి. వాటినీ దాచవచ్చు.
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+        [one] మీరు { $sent } పంచుకున్నారు · { $got_quantity ->
+        [one] వారి నుండి { $got }
+       *[other] వారి నుండి { $got }
+    }
+       *[other] మీరు { $sent } పంచుకున్నారు · { $got_quantity ->
+        [one] వారి నుండి { $got }
+       *[other] వారి నుండి { $got }
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+        [one] { $people } వ్యక్తి · { $sent_quantity ->
+        [one] మీరు { $sent } పంచుకున్నారు
+       *[other] మీరు { $sent } పంచుకున్నారు
+    }
+       *[other] { $people } వ్యక్తులు · { $sent_quantity ->
+        [one] మీరు { $sent } పంచుకున్నారు
+       *[other] మీరు { $sent } పంచుకున్నారు
+    }
+    }
+
+journal.window.facets.experiences.story.none = ఇక్కడ కథ ఏదీ లేదు.
+
+journal.window.facets.experiences.story.waiting = మీ జర్నల్ ఈ కథను ఇంకా రాయలేదు.
+
+journal.window.map.month.choice.trip.dates = ప్రయాణంలో ({ $date })
+
+journal.window.map.month.live.zoomed.in = జూమ్ ఇన్ అయింది
+
+journal.window.map.month.live.zoomed.out = జూమ్ అవుట్ అయింది
+
+journal.window.map.time.since.day = { $start } నుండి
+
+journal.window.map.time.until.day = { $end } వరకు

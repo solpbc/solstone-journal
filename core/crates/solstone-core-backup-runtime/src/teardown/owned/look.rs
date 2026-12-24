@@ -12,7 +12,7 @@ use serde_json::Value;
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
 
 use super::own_storage::{Repository, resolve_restic, succeeded};
-use super::{TeardownOperation, TeardownRemoteRefusal, s3_credentials};
+use super::{Cause, TeardownOperation, TeardownRemoteRefusal, s3_credentials};
 use crate::hosted_runtime::{
     HostedCredsReason, decode_hosted_credentials, hosted_credentials_request, operated_destination,
 };
@@ -20,13 +20,13 @@ use crate::restore_catalog::{SnapshotKind, is_full_lower_hex_id as is_id, snapsh
 
 /// How long the listing of what every snapshot is may take. Without it the owner
 /// is asked or refused, so waiting longer only makes them wait.
-pub const LISTING_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+const LISTING_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 /// A backup's snapshots by name, as the delete will list them.
 pub struct BackupLook {
     pub names: BTreeSet<String>,
-    /// None when restic or the key is missing.
-    repository: Option<Repository>,
+    /// Which of restic and the key is missing, when one is.
+    repository: Result<Repository, &'static str>,
 }
 
 pub enum LookRefusal {
@@ -114,29 +114,26 @@ fn stored_files(tree: &Value) -> Option<StoredFiles> {
 impl TeardownOperation {
     /// List the snapshots of the backup this would delete. Hosted storage lists
     /// them itself, as the delete does, so this needs neither restic nor the key.
-    /// `limit` is how long an owner's own storage may take to list them.
     pub fn look(
         &self,
         configuration: &TeardownConfiguration,
         version: &str,
-        limit: Option<Duration>,
     ) -> Result<BackupLook, LookRefusal> {
         let unreached = LookRefusal::Unreached;
         let repository = |destination: &solstone_core_backup::Destination| {
-            let restic = resolve_restic(&destination.repository)?;
-            Repository::of(destination, configuration.keys()?, &restic)
+            let restic = resolve_restic(&destination.repository).ok_or("restic_unavailable")?;
+            let keys = configuration.keys().ok_or("keys_unavailable")?;
+            Repository::of(destination, keys, &restic).ok_or("destination_unavailable")
         };
         let Some(binding) = configuration.binding() else {
             let repository = configuration
                 .destination()
-                .and_then(repository)
+                .and_then(|destination| repository(destination).ok())
                 .ok_or(unreached(TeardownRemoteRefusal::DestinationUnavailable))?;
-            let ids = repository
-                .list(self, "snapshots", limit)
-                .map_err(unreached)?;
+            let ids = repository.list(self, "snapshots").map_err(unreached)?;
             return Ok(BackupLook {
                 names: ids.into_iter().collect(),
-                repository: Some(repository),
+                repository: Ok(repository),
             });
         };
         let request = hosted_credentials_request(binding, "maintenance", version);
@@ -155,50 +152,29 @@ impl TeardownOperation {
         Ok(BackupLook { names, repository })
     }
 
-    /// What each of those snapshots is, or `None` when that couldn't be read.
-    pub fn snapshots(&self, look: &BackupLook) -> Option<Vec<Snapshot>> {
+    /// What each of those snapshots is. Refused unless restic described them and no
+    /// other. It says nothing about one it couldn't read, and exits 0.
+    pub fn snapshots(&self, look: &BackupLook) -> Result<Vec<Snapshot>, Cause> {
         // Restic passes over a file there that isn't named by an id.
         if !look.names.iter().any(|name| is_id(name)) {
-            return Some(Vec::new());
+            return Ok(Vec::new());
         }
-        self.described(look)
-    }
-
-    /// Whether the backup was read, and holds nothing but backups of the journal.
-    pub fn holds_only_backups(&self, look: &BackupLook, hosted: bool) -> bool {
-        match self.described(look) {
-            Some(all) => all.iter().all(|one| one.kind == SnapshotKind::Journal),
-            // A hosted delete that was cut short can leave what nothing opens.
-            None => {
-                hosted
-                    && look.names.is_empty()
-                    && look.repository.as_ref().is_some_and(|repository| {
-                        let ids = repository.list(self, "snapshots", Some(LISTING_TIMEOUT));
-                        ids.is_err()
-                    })
-            }
-        }
-    }
-
-    /// `None` unless restic described those snapshots and no other. It says nothing
-    /// about one it couldn't read, and exits 0.
-    fn described(&self, look: &BackupLook) -> Option<Vec<Snapshot>> {
         let args = ["snapshots".into(), "--no-lock".into()];
-        let listing = look
-            .repository
-            .as_ref()?
-            .run(self, &args, true, Some(LISTING_TIMEOUT));
-        let listing = succeeded(listing.ok()?).ok()?;
-        let rows: Vec<_> = listing
-            .json
-            .as_ref()?
-            .as_array()?
-            .iter()
-            .map(Snapshot::read)
-            .collect::<Option<_>>()?;
+        let repository = look.repository.as_ref().map_err(|missing| *missing)?;
+        let listing = repository
+            .run(self, &args, true, Some(LISTING_TIMEOUT))
+            .and_then(succeeded)
+            .map_err(|refusal| refusal.cause())?;
+        let rows = listing.json.as_ref().and_then(Value::as_array);
+        let rows: Vec<_> = rows
+            .and_then(|rows| rows.iter().map(Snapshot::read).collect())
+            .ok_or("malformed")?;
         let described: BTreeSet<&str> = rows.iter().map(|row| row.id.as_str()).collect();
         let named = look.names.iter().map(String::as_str);
-        (named.filter(|name| is_id(name)).collect::<BTreeSet<_>>() == described).then_some(rows)
+        if named.filter(|name| is_id(name)).collect::<BTreeSet<_>>() != described {
+            return Err("listing_incomplete".into());
+        }
+        Ok(rows)
     }
 
     /// The files in a snapshot's one folder. This reads only what the backup says
@@ -217,7 +193,8 @@ impl TeardownOperation {
         ];
         let tree = look
             .repository
-            .as_ref()?
+            .as_ref()
+            .ok()?
             .run(self, &args, true, Some(limit));
         stored_files(succeeded(tree.ok()?).ok()?.json.as_ref()?)
     }

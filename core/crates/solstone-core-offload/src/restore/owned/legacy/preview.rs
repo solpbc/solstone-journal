@@ -266,8 +266,14 @@ impl LegacyRestoreReview {
         let media = match self.operation.read_exact(exact, target) {
             Ok(media) => media,
             Err(error) => {
+                let mut refusal = read_refusal(error.reason());
+                refusal.only_this_upload = error.only_this_file();
+                refusal.file = Some(exact.name.clone());
+                if error.differs() {
+                    refusal.reason = "legacy_verification_failed";
+                }
                 self.probe_owner = Some(ProbeOwner::Readback(error));
-                return Err(refuse("legacy_verification_failed"));
+                return Err(refusal);
             }
         };
         self.probe_owner = Some(ProbeOwner::Prepared(media));

@@ -151,6 +151,7 @@ const ORIGINALS_ENGLISH = Object.freeze(Object.fromEntries(Object.entries({
   "operation.stop": "stop deleting",
   "operation.held": "deleting hasn't fully finished.",
   "operation.completed": "deletion finished.",
+  "operation.refused": "deletion didn't start.",
   "operation.unknown": "it's unclear what was deleted and what wasn't.",
   "row.origin_policy_one": "1 original marked by your retention settings. this part of the list rebuilds every day.",
   "row.origin_policy_many": "{n} originals marked by your retention settings. this part of the list rebuilds every day.",
@@ -1126,6 +1127,7 @@ async function main() {
   await groupRuns(source);
   await runningElsewhere(source);
   await heldElsewhere(source);
+  await saysWhatItCameTo(source);
 }
 
 // Each row says what its original holds. Silence, an original nothing has read,
@@ -1609,6 +1611,8 @@ async function groupRuns(source) {
     refused: { keeps: true, status(status) { status.state = 'refused'; status.report = null; } },
     held: { status(status) { status.state = 'held'; }, after(journal) { journal.running = '2'; } },
     unknown: { status(status) { status.state = 'unknown'; }, after(journal) { journal.running = '2'; } },
+    'held, and let go': { status(status) { status.state = 'held'; status.let_go = true; } },
+    'unknown, and let go': { status(status) { status.state = 'unknown'; status.let_go = true; } },
     'a start refused': { start: { state: 'approve.refused_before_start' } },
     stale: { receive: STALE }
   };
@@ -1905,18 +1909,71 @@ async function runningElsewhere(source) {
   }
 }
 
-// A deletion that ended without finishing still keeps the journal from taking
-// another, so nothing is offered and the page says so.
+// A deletion that ended without finishing may still keep the journal from
+// taking another. Then nothing is offered and the page says so. One that let go
+// of the journal says how it ended, and the next can be asked for.
 async function heldElsewhere(source) {
-  const j = standInJournal();
-  j.running = '7';
-  j.responses.receive = () => ({ generation: '7', state: 'held', worker_settled: true, cancellation_requested: false, actor_phase: 'degraded', reason_code: 'failed', report: null });
-  const card = await boot(source, j.list, j.responses);
-  await settle(); await settle();
-  assert.strictEqual(card.timerCount(), 0);
-  assert(choices(card).length > 4 && choices(card).every(item => item.disabled));
-  assert(card.innerHTML.includes('removals-card-running'), 'it says why');
-  assert.strictEqual(card.calls.filter(item => item.url.includes('/approve/7')).length, 1, 'asked once, not in a loop');
+  for (const state of ['held', 'unknown']) for (const letGo of [false, true]) {
+    const j = standInJournal();
+    j.running = '7';
+    j.responses.receive = () => {
+      if (letGo) j.running = null;
+      return { generation: '7', state, worker_settled: true, cancellation_requested: false, let_go: letGo, actor_phase: 'degraded', reason_code: 'failed', report: null };
+    };
+    const card = await boot(source, j.list, j.responses);
+    await settle(); await settle();
+    assert.strictEqual(card.timerCount(), 0);
+    assert(choices(card).length > 4 && choices(card).every(item => !item.disabled === letGo), `${state}, let go: ${letGo}`);
+    assert.strictEqual(card.innerHTML.includes('removals-card-running'), !letGo, 'it says why');
+    assert(card.innerHTML.includes(ORIGINALS_ENGLISH[`operation.${state}`]), 'and how it ended');
+    assert.strictEqual(card.calls.filter(item => item.url.includes('/approve/7')).length, 1, 'asked once, not in a loop');
+  }
+}
+
+// The first sentence about a deletion that ended says what became of what was
+// chosen. It's the same whether the backup was asked first (what goes is
+// deleted) or not (it goes to the trash).
+async function saysWhatItCameTo(source) {
+  const copy = ORIGINALS_ENGLISH;
+  const first = ['operation.completed', 'operation.held', 'operation.refused', 'operation.unknown', 'done.refused_none_one', 'done.refused_none_many'];
+  const rows = {
+    'all of it went': { went: 2, says: 'operation.completed' },
+    'one had gone already': { went: 1, gone: 1, says: 'operation.completed' },
+    'all had gone already': { gone: 2, says: 'operation.completed' },
+    'some went, some stayed': { went: 1, kept: 1, says: 'operation.held', more: 1 },
+    'some went, one stayed, one had gone': { went: 1, kept: 1, gone: 1, says: 'operation.held', more: 2 },
+    'one stayed': { kept: 1, says: 'done.refused_none_one' },
+    'all stayed': { kept: 2, says: 'done.refused_none_many' },
+    'one stayed, the other had gone': { kept: 1, gone: 1, says: 'done.refused_none_many' },
+    'it refused before it chose any': { says: 'operation.refused' },
+    'something is uncertain': { state: 'held', went: 1, kept: 1, says: 'operation.held', more: 1 },
+    'something is uncertain, and all went': { state: 'held', went: 2, says: 'operation.held' },
+    'nobody knows': { state: 'unknown', went: 1, says: 'operation.unknown' }
+  };
+  for (const origin of ['offload', 'policy']) for (const [name, row] of Object.entries(rows)) {
+    const names = (what, count = 0) => Array.from({ length: count }, (_, index) => `chronicle/${what}-${index}.flac`);
+    const went = names('went', row.went), gone = names('gone', row.gone), kept = names('kept', row.kept);
+    const targets = went.length + gone.length + kept.length === 0 ? [] : [{
+      removed: origin === 'offload' ? went : [], trashed: origin === 'policy' ? went : [],
+      not_removed: [...kept.map(entry => ({ entry, reason: 'kept for a reason' })), ...gone.map(entry => ({ entry, reason: 'no longer there' }))]
+    }];
+    const report = { outcome: { targets, halted: null }, trash: { count: 1, erase_at: null }, ...(gone.length ? { already_gone: gone } : {}) };
+    const state = row.state || 'completed';
+    const card = await boot(source, { state: 'list.ready', removals: [marked('mine', origin, 2, 'mic'), marked('next', origin, 1, 'mic')] }, {
+      approve: { state: 'approve.started', generation: '1' },
+      receive: () => ({ generation: '1', state, worker_settled: true, cancellation_requested: false, let_go: state !== 'completed', actor_phase: 'degraded', reason_code: 'failed', report })
+    });
+    await approve(card, 'mine'); await settle();
+    const said = card.innerHTML.match(/<section class="[^"]*" data-removal-operation>[\s\S]*?<\/section>/)?.[0] || '';
+    const why = `${origin}, ${name}: ${said}`;
+    assert(said.includes(`data-removal-operation><p>${copy[row.says]}</p>`), why);
+    assert.deepStrictEqual(first.filter(key => said.includes(copy[key])), [row.says], why);
+    assert.deepStrictEqual(said.match(/\d+ more couldn/g), row.more ? [`${row.more} more couldn`] : null, why);
+    for (const entry of kept) assert(said.includes(rendered(copy, 'done.refused_item', { name: entry, reason: 'kept for a reason' })), why);
+    for (const entry of gone) assert(said.includes(rendered(copy, 'done.refused_item', { name: entry, reason: 'no longer there' })), why);
+    assert.strictEqual(/deleted \d|moved \d/.test(said), went.length > 0, why);
+    assert(card.controls.filter(item => item.dataset.removalAction === 'approve').every(item => !item.disabled), `${why}: the next can be asked for`);
+  }
 }
 
 async function asyncReceiving(source) {
@@ -2004,7 +2061,7 @@ async function asyncReceiving(source) {
     if (reject) stop.reject(Error('late cancel')); else stop.resolve(status('running', false, false));
     await settle();
     assert.strictEqual(card.innerHTML, before, 'late cancel cannot downgrade settled report');
-    assert(card.innerHTML.includes(copy['operation.completed']));
+    assert(card.innerHTML.includes(copy['operation.held']), 'one of its two files is still there');
     assert.strictEqual(card.timerCount(), 0);
   }
   // Held/Unknown before closure settlement continues observation. Malformed

@@ -1399,7 +1399,7 @@ fn native_backup_grammar_never_reaches_a_poisoned_interpreter() {
         (["recovery-key", "show"].as_slice(), 1),
         (["recovery-key", "rotate"].as_slice(), 0),
         (["restore"].as_slice(), 1),
-        (["off", "--yes"].as_slice(), 1),
+        (["off", "--yes"].as_slice(), 0),
     ] {
         let output = run_dispatcher_with_bounded_output(&context, "backup", argv, PROBE_TIMEOUT)
             .expect("run native backup grammar through dispatcher")
@@ -1416,34 +1416,47 @@ fn native_backup_grammar_never_reaches_a_poisoned_interpreter() {
                 "empty configuration must retain the actual offload refusal"
             );
         }
-        if argv == ["off", "--yes"] {
-            // This journal has no backup configuration for teardown to admit.
-            let reason = if cfg!(any(
-                target_os = "linux",
-                target_os = "macos",
-                target_os = "android",
-                windows
-            )) {
-                "admission_refused"
-            } else {
-                "platform_unavailable"
-            };
-            assert!(
-                String::from_utf8_lossy(&output.stdout).contains(reason),
-                "teardown must refuse before effects without a backup: {}",
-                String::from_utf8_lossy(&output.stdout)
-            );
-            assert!(
-                String::from_utf8_lossy(&output.stderr).contains("no backup changes were made."),
-                "teardown refusal must say nothing changed: {}",
-                String::from_utf8_lossy(&output.stderr)
-            );
-        }
         assert!(
             !context.poison_marker.exists(),
             "backup {argv:?} reached a poisoned interpreter"
         );
     }
+
+    // What a turn-off that stopped partway leaves has no backup configuration
+    // for teardown to admit.
+    let note = context.journal.join("backup/teardown-recovery.json");
+    fs::create_dir_all(note.parent().expect("teardown note parent")).expect("create note parent");
+    fs::write(&note, b"{}").expect("write teardown note");
+    let output =
+        run_dispatcher_with_bounded_output(&context, "backup", &["off", "--yes"], PROBE_TIMEOUT)
+            .expect("run native backup teardown")
+            .expect("backup teardown did not time out");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
+    let reason = if cfg!(any(
+        target_os = "linux",
+        target_os = "macos",
+        target_os = "android",
+        windows
+    )) {
+        "admission_refused"
+    } else {
+        "platform_unavailable"
+    };
+    assert!(
+        stdout.contains(reason),
+        "teardown must refuse before effects without a backup: {stdout}"
+    );
+    assert!(
+        stderr.contains("no backup changes were made."),
+        "teardown refusal must say nothing changed: {stderr}"
+    );
+    assert!(
+        !context.poison_marker.exists(),
+        "backup teardown reached a poisoned interpreter"
+    );
+    fs::remove_file(note).expect("remove teardown note");
 
     // The representative success body receives a release-shaped restic JSON
     // fixture. It proves the native runner boundary without a live repository.

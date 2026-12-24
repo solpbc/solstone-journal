@@ -259,17 +259,17 @@ async fn status_shape_preserves_backup_phase_discrimination() {
         assert_eq!(status, 200);
         assert_eq!(
             body.as_object().expect("object").len(),
-            22 + usize::from(cfg!(windows))
+            26 + usize::from(cfg!(windows))
         );
         assert_eq!(body["recovery_key_revocation_pending"], false);
         assert_eq!(body["recovery_key_revocation_unresolved"], false);
         #[cfg(windows)]
         assert_eq!(body["cleanup_admission"], "ready");
-        assert!(
-            body["last_backup_current_setup"].is_null(),
+        assert_eq!(
+            body.get("last_success_current_setup"),
+            Some(&Value::Null),
             "historical fixtures have no setup provenance"
         );
-        assert_eq!(body.get("last_success_current_setup"), Some(&Value::Null));
         if phase == "broken" {
             assert_eq!(body["last_backup"]["error_reason"], "locked");
             assert_eq!(body["last_verification"]["reason"], "read_data_mismatch");
@@ -1782,6 +1782,28 @@ async fn engine_routes_return_running_while_restic_is_held() {
 }
 
 #[cfg(feature = "full-tests")]
+// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_key_change_that_failed_reaches_the_page_with_the_error_and_which_key_is_left() {
+    let root = crate::test_support::root("healthy");
+    let refused = ToolOutput {
+        returncode: 1,
+        stdout: vec![],
+        stderr: b"Fatal: unable to open config file: Stat: Access Denied\n".to_vec(),
+    };
+    let runner = Arc::new(ScriptRunner::with_outputs(vec![refused]));
+    let (deps, _restic) = prepared(root.path().to_path_buf(), runner);
+    let (status, _) = post_json(&deps, "/app/backup/recovery-key/rotate", None).await;
+    assert_eq!(status, 200);
+    let ended = wait_terminal(&deps).await;
+    assert_eq!(ended["operation"]["reason_code"], "access");
+    assert_eq!(ended["operation"]["detail"], "recovery_key_unchanged");
+    let said = ended["operation"]["error_text"].as_str().unwrap();
+    assert!(said.contains("Access Denied"), "{said}");
+}
+
+#[cfg(feature = "full-tests")]
 #[tokio::test]
 async fn engine_route_missing_package_reports_terminal_before_hold_start() {
     let root = crate::test_support::root("healthy");
@@ -2521,6 +2543,43 @@ async fn pause_refuses_destination_work_and_resume_restores_the_same_settings() 
     assert!(runner.calls.lock().unwrap().is_empty());
 }
 
+// A request the settings file stops says which part of it failed, never what the
+// file holds.
+#[tokio::test]
+async fn unusable_settings_are_named_without_what_they_hold() {
+    let (keys, destination) = ("/app/backup/keys/generate", "/app/backup/destination");
+    for (settings, said, paths) in [
+        (
+            &br#"{"backup": {"recovery_key": "MADEUPSECRET""#[..],
+            "the settings file isn't valid",
+            &[keys, destination][..],
+        ),
+        // Making keys never reads this one.
+        (
+            &br#"{"backup": {"enabled": "MADEUPSECRET", "paused_at": "MADEUPSECRET"}}"#[..],
+            "a backup setting isn't valid: ",
+            &[destination],
+        ),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("config")).unwrap();
+        fs::write(root.path().join("config/journal.json"), settings).unwrap();
+        let runner = Arc::new(ScriptRunner::with_outputs(vec![]));
+        let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+        for path in paths {
+            let sent = json!({"repository":"s3:s3.example.invalid/bucket","backend":"s3",
+                "credentials":{"access_key_id":"id","secret_access_key":"MADEUPSECRET"}});
+            let (status, body) = post_json(&deps, path, Some(sent)).await;
+            assert_eq!(status, 500, "{path}: {body}");
+            assert_eq!(body["reason_code"], "internal_error", "{path}: {body}");
+            let text = body["error_text"].as_str().expect("which part failed");
+            assert!(text.starts_with(said), "{path}: {text}");
+            assert!(!body.to_string().contains("MADEUPSECRET"), "{path}: {body}");
+        }
+        assert!(runner.calls.lock().unwrap().is_empty());
+    }
+}
+
 // With backup on, a destination save is an edit, checked before it saves.
 #[cfg(unix)]
 #[tokio::test]
@@ -2553,7 +2612,12 @@ async fn an_edit_with_backup_on_saves_only_a_usable_destination() {
         "credentials":{"access_key_id":"NEWKEY","secret_access_key":"new-secret"}});
     let (status, body) = post_json(&deps, "/app/backup/destination", Some(rotated.clone())).await;
     assert_eq!(status, 400);
-    assert_eq!(body["reason_code"], "auth_failed");
+    let own_key = if cfg!(target_os = "ios") {
+        "auth_failed"
+    } else {
+        "backup_key_refused"
+    };
+    assert_eq!(body["reason_code"], own_key);
     assert!(saved() == current);
 
     // ...and ones that open the same backup are, with nothing else changed.
@@ -2903,6 +2967,42 @@ fn reconnecting_an_existing_repository_never_initializes_or_reinstates_keys() {
                 .iter()
                 .all(|(_, argv)| argv.windows(2).any(|pair| pair == ["cat", "config"]))
         );
+    }
+}
+
+#[cfg(all(unix, feature = "full-tests"))]
+#[test]
+fn turning_on_hosted_backup_keeps_what_the_storage_said() {
+    // A new one is refused at its first look, a reconnected one at its check.
+    for again in [false, true] {
+        let root = crate::test_support::root("healthy");
+        disable_backup(root.path());
+        let restic = tempfile::tempdir().unwrap();
+        crate::test_support::write_ready_restic(restic.path());
+        let mut credentials = credentials_response();
+        let mut body: Value = serde_json::from_slice(&credentials.body).unwrap();
+        body["reconnected_repository"] = json!(again);
+        credentials.body = serde_json::to_vec(&body).unwrap();
+        let refused = ToolOutput {
+            returncode: 1,
+            stdout: vec![],
+            stderr: b"Fatal: unable to open config file: Stat: Access Denied\n".to_vec(),
+        };
+        let deps = engine_deps(
+            root.path().to_owned(),
+            Arc::new(ScriptRunner::with_outputs(vec![refused.clone(), refused])),
+            Arc::new(HttpScript::with_responses(vec![Ok(credentials)])),
+            Some(restic.path().to_owned()),
+        );
+        let ended = crate::consume_hosted(
+            &deps,
+            "enable_hosted".into(),
+            crate::test_support::hosted_binding(),
+            None,
+        );
+        assert_eq!(ended.reason_code.as_deref(), Some("access"), "{again}");
+        let said = ended.error_text.unwrap();
+        assert!(said.contains("Access Denied"), "{again}: {said}");
     }
 }
 
@@ -4241,7 +4341,7 @@ async fn refused_handoff_validation_is_shared_by_poll_and_local_transport() {
         let _ = activate_unbound_restore(&deps, &capability).await;
         let done = wait_terminal(&deps).await;
         assert_eq!(done["operation"]["phase"], "error");
-        assert_eq!(done["operation"]["reason_code"], "failed");
+        assert_eq!(done["operation"]["reason_code"], "portal_error");
         assert_handoff_state_cleared(&deps);
         assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
         assert_eq!(credentials_posts(&http), 0);
@@ -4316,7 +4416,7 @@ async fn refused_handoff_validation_is_shared_by_poll_and_local_transport() {
     assert_eq!(body["reason_code"], "invalid_request_value");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_handoff_state_cleared(&deps);
 }
 
@@ -4434,7 +4534,7 @@ async fn restore_handoff_needs_subscription_can_retry_with_a_new_generation() {
     let _ = activate_unbound_restore(&malformed_deps, &capability).await;
     let malformed_done = wait_terminal(&malformed_deps).await;
     assert_eq!(malformed_done["operation"]["phase"], "error");
-    assert_eq!(malformed_done["operation"]["reason_code"], "failed");
+    assert_eq!(malformed_done["operation"]["reason_code"], "portal_error");
     assert_handoff_state_cleared(&malformed_deps);
     assert!(solstone_core_backup::load_hosted_binding(malformed_root.path()).is_none());
     assert_eq!(credentials_posts(&malformed_http), 0);
@@ -5250,7 +5350,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("unreachable"),
+            reason: Some("network_error"),
         },
         Case {
             name: "http other".into(),
@@ -5258,7 +5358,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "http 410".into(),
@@ -5282,7 +5382,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "http 500".into(),
@@ -5294,7 +5394,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "malformed json".into(),
@@ -5306,7 +5406,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
         Case {
             name: "unknown status".into(),
@@ -5314,7 +5414,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             credentials: false,
             init: false,
             phase: "error",
-            reason: Some("failed"),
+            reason: Some("portal_error"),
         },
     ];
     let binding = crate::test_support::hosted_binding();
@@ -5348,7 +5448,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
                 credentials: false,
                 init: false,
                 phase: "error",
-                reason: Some("failed"),
+                reason: Some("portal_error"),
             });
         }
     }
@@ -5378,12 +5478,35 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             http.clone(),
             Some(restic.path().to_path_buf()),
         );
-        let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
+        let (_, started) = post_json(&deps, "/app/backup/enable-hosted", None).await;
         let done = wait_terminal(&deps).await;
         assert_eq!(done["operation"]["phase"], case.phase, "{}", case.name);
         match case.reason {
             Some(reason) => assert_eq!(done["operation"]["reason_code"], reason, "{}", case.name),
             None => assert!(done["operation"]["reason_code"].is_null(), "{}", case.name),
+        }
+        // What the portal did is there to open, and only for the portal's own
+        // failures. The one-time code and the answer are in no part of it.
+        let said = done["operation"]["error_text"].as_str();
+        match case.reason {
+            Some("network_error" | "portal_error") => {
+                let said = said.unwrap_or_else(|| panic!("{}: nothing was said", case.name));
+                if let Some(status) = case
+                    .name
+                    .strip_prefix("http ")
+                    .filter(|status| status.parse::<u16>().is_ok())
+                {
+                    assert!(said.contains(status), "{}: {said}", case.name);
+                }
+                let operation = done["operation"].to_string();
+                assert!(
+                    !operation.contains(&portal_nonce(&started)),
+                    "{}",
+                    case.name
+                );
+                assert!(!operation.contains(&binding.broker_token), "{}", case.name);
+            }
+            _ => assert_eq!(said, None, "{}", case.name),
         }
         assert!(
             !crate::operation::is_busy(&deps.operations),
@@ -5469,7 +5592,7 @@ async fn hosted_poll_needs_subscription_rejects_non_https_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_eq!(done["hosted"]["bound"], false);
 }
 
@@ -6095,7 +6218,7 @@ async fn handoff_needs_subscription_missing_field_is_failed() {
     assert_eq!(body["reason_code"], "missing_required_field");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
 }
 
@@ -6116,7 +6239,7 @@ async fn hosted_poll_approved_wrong_origin_is_failed() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
     assert_eq!(credentials_posts(&http), 0);
 }
@@ -6151,7 +6274,7 @@ async fn handoff_approved_wrong_origin_is_rejected() {
     assert_json_hides_secrets(&body, None);
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert!(solstone_core_backup::load_hosted_binding(root.path()).is_none());
     assert_eq!(credentials_posts(&http), 0);
     assert_eq!(runner.calls.lock().unwrap().len(), 0);
@@ -6205,7 +6328,7 @@ async fn hosted_poll_wrong_origin_matches_local_wrong_origin_contract() {
         ("local", &local, local_binding, local_creds),
     ] {
         assert_eq!(body["operation"]["phase"], "error", "{label}");
-        assert_eq!(body["operation"]["reason_code"], "failed", "{label}");
+        assert_eq!(body["operation"]["reason_code"], "portal_error", "{label}");
         assert_eq!(binding, None, "{label}");
         assert_eq!(creds, 0, "{label}");
         assert!(!body.to_string().contains("broker-token-secret"), "{label}");
@@ -6230,7 +6353,7 @@ async fn hosted_poll_needs_subscription_rejects_wrong_origin_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
     assert_eq!(done["hosted"]["bound"], false);
 }
 
@@ -6252,7 +6375,7 @@ async fn hosted_poll_needs_subscription_rejects_userinfo_subscribe_url() {
     let _ = post_json(&deps, "/app/backup/enable-hosted", None).await;
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -6272,7 +6395,7 @@ async fn handoff_needs_subscription_rejects_non_https_subscribe_url() {
     assert_eq!(body["reason_code"], "invalid_request_value");
     let done = wait_terminal(&deps).await;
     assert_eq!(done["operation"]["phase"], "error");
-    assert_eq!(done["operation"]["reason_code"], "failed");
+    assert_eq!(done["operation"]["reason_code"], "portal_error");
 }
 
 #[cfg(feature = "full-tests")]

@@ -36,82 +36,6 @@ journal.window.backup.age.backup.failed.week =
        *[other] బ్యాకప్ ప్రయత్నం { $count } వారాల క్రితం విఫలమైంది
     }
 
-journal.window.backup.age.check.failed.clock = నమూనా తనిఖీ విఫలమైంది · { $recorded_at }
-
-journal.window.backup.age.check.failed.day =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } రోజు క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.hour =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } గంట క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.minute =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.month =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నెల క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.second =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } సెకను క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.week =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } వారం క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.skipped.clock = నమూనా తనిఖీ నడవలేకపోయింది · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } రోజు క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.hour =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } గంట క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.minute =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.month =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నెల క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.second =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } సెకను క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.week =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } వారం క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం నడవలేదు
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -204,7 +128,7 @@ journal.window.backup.copy.action.labels.rotate.key = రికవరీ కీ�
 
 journal.window.backup.copy.action.labels.save.destination = గమ్యం సేవ్ చేయండి
 
-journal.window.backup.copy.action.labels.save.retention = నిలుపుదల సేవ్ చేయండి
+journal.window.backup.copy.action.labels.save.retention = ఈ సంఖ్యలను సేవ్ చేయండి
 
 journal.window.backup.copy.action.labels.start = మొదలుపెట్టండి
 
@@ -364,7 +288,7 @@ journal.window.backup.copy.management.paused.hosted.note = పాజ్ చే�
 
 journal.window.backup.copy.management.paused.title = బ్యాకప్ పాజ్ అయి ఉంది
 
-journal.window.backup.copy.management.retention.hint = ప్రతి విరామంలో ఇటీవలి కాపీలు ఎన్ని ఉంచాలి.
+journal.window.backup.copy.management.retention.hint = ప్రతి గంట, రోజు, వారం, నెల నుండి తాజా కాపీని ఈ సంఖ్యల వరకు మీ జర్నల్ ఉంచుతుంది. మిగిలిన వాటిని క్లీనప్ తీసివేయగలదు.
 
 journal.window.backup.copy.management.retention.labels.daily = రోజువారీ
 
@@ -404,13 +328,13 @@ journal.window.backup.copy.management.status.labels.last.prune = చివరి
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = చివరి విజయవంతమైన బ్యాకప్
 
-journal.window.backup.copy.management.status.labels.last.verification = చివరి ధృవీకరణ
+journal.window.backup.copy.management.status.labels.last.verification = చివరి నమూనా తనిఖీ
 
 journal.window.backup.copy.management.status.labels.not.available = ఇంకా అందుబాటులో లేదు
 
 journal.window.backup.copy.management.status.labels.not.yet = ఇంకా కాదు
 
-journal.window.backup.copy.management.status.labels.retention = నిలుపుదల
+journal.window.backup.copy.management.status.labels.retention = ఎన్ని కాపీలు ఉంచాలి
 
 journal.window.backup.copy.management.status.labels.setup = మీ రికవరీ కీ సెటప్ చేయండి
 
@@ -420,11 +344,11 @@ journal.window.backup.copy.management.teardown.confirm.action = బ్యాక�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ తనిఖీ చేస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ తనిఖీ చేయలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది, కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. ఏదైనా తొలగించే ముందు మళ్ళీ తనిఖీ చేస్తుంది; అక్కడ మాత్రమే ఉండే అవకాశం ఉన్నవి దొరికినా లేదా అప్పటికీ తనిఖీ చేయలేకపోయినా ఆగుతుంది. లేకపోతే ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది, కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ తనిఖీ చేస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ తనిఖీ చేయలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది, ఇక కొత్త బ్యాకప్‌లు తయారు కావు. అయితే పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ నిల్వ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. తొలగించే ముందు మళ్ళీ తనిఖీ చేస్తుంది; అక్కడ మాత్రమే ఉండే అవకాశం ఉన్నవి దొరికినా లేదా అప్పటికీ తనిఖీ చేయలేకపోయినా ఆగుతుంది. లేకపోతే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది, కొత్త బ్యాకప్‌లు ఆగుతాయి. అయితే మీరు అక్కడ తీసివేసే వరకు పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీ నిల్వ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్ అలాగే ఉంటుంది.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
 
@@ -452,7 +376,7 @@ journal.window.backup.copy.offload.backup.only.label = బ్యాకప్‌�
 
 journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే మీ బ్యాకప్‌లో మాత్రమే ఉన్న పాత అసలు ప్రతులు అక్కడే ఎన్‌క్రిప్ట్ అయి ఉంటాయి. వాటిని ఎప్పుడైనా రీస్టోర్ చేయవచ్చు.
 
-journal.window.backup.copy.offload.enable.hint = బ్యాకప్ ధృవీకరణ తర్వాత ఎంత పాత మీడియా మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
+journal.window.backup.copy.offload.enable.hint = బ్యాకప్ నమూనా తనిఖీ విజయవంతమయ్యాక, పాత మీడియాలో ఎంత మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
 journal.window.backup.copy.offload.help.budget.gb = బ్యాకప్ అయిన పాత అసలు ప్రతులను తీసివేయడానికి జాబితాలో చేర్చే ముందు, మీ జర్నల్ కంప్యూటర్‌లో అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు) కోసం ఉండే గరిష్ఠ చోటు.
 
@@ -470,8 +394,6 @@ journal.window.backup.copy.offload.labels.device.free = ఖాళీ చోట�
 
 journal.window.backup.copy.offload.labels.device.total = మొత్తం చోటు
 
-journal.window.backup.copy.offload.labels.eligible = మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళడానికి సిద్ధం
-
 journal.window.backup.copy.offload.labels.floor.gb = కనిష్ఠ ఖాళీ చోటు
 
 journal.window.backup.copy.offload.labels.floor.short = కనిష్ఠం
@@ -484,11 +406,7 @@ journal.window.backup.copy.offload.labels.last.offload = చివరి బయ�
 
 journal.window.backup.copy.offload.labels.last.restore = చివరి రీస్టోర్
 
-journal.window.backup.copy.offload.labels.last.verify = చివరి ధృవీకరణ
-
-journal.window.backup.copy.offload.labels.projected = తీసివేసిన తర్వాత మీ జర్నల్ కంప్యూటర్‌లో
-
-journal.window.backup.copy.offload.labels.proposed = మీ జర్నల్ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
+journal.window.backup.copy.offload.labels.last.verify = చివరి నమూనా తనిఖీ
 
 journal.window.backup.copy.offload.labels.raw.media = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అసలు మీడియా
 
@@ -590,7 +508,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ఫలితం అ�
 
 journal.window.backup.copy.offload.stakes = ఇది తర్వాత, మీ పాత రోజుల ఏకైక కాపీ మీ బ్యాకప్‌లో ఉంటుంది. రికవరీ కీ పోతే వాటిని ఎవరూ రీస్టోర్ చేయలేరు. { $slot1 } కూడా కాదు.
 
-journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల వీక్షణలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
+journal.window.backup.copy.offload.stakes.v2 = మీడియా బయటికి తరలింపు ఆపై అసలు ప్రతుల వీక్షణలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లోనే ఉంటుంది, దాన్ని మీ రికవరీ కీతో మాత్రమే తెరవగలరు.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = మీడియా బయటికి తరలింపు పాత మీడియాను ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు చేర్చలేకపోయింది.
 
@@ -606,11 +524,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = మీడియ�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = మీడియా బయటికి తరలింపు అనుకోకుండా ఆగింది. బ్యాకప్ నిర్వహణ నడిచిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = బ్యాకప్ ధృవీకరణ విఫలమైంది. అది విజయవంతమయ్యే వరకు మీడియాను బయటికి తరలించదు.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = చివరి బ్యాకప్ నమూనా తనిఖీ విఫలమైంది. మరొకటి విజయవంతమయ్యే వరకు మీడియా బయటికి తరలింపు ఆగి ఉంటుంది.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = మీడియా బయటికి తరలింపు స్టార్ట్ కావడానికి ముందు బ్యాకప్ ధృవీకరణ నడవాలి.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = మీడియా బయటికి తరలింపు మొదలవ్వడానికి ముందు బ్యాకప్ నమూనా తనిఖీ విజయవంతం కావాలి.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = బ్యాకప్ ధృవీకరణ గడువు దాటింది. మీడియా బయటికి తరలింపు కొత్త ధృవీకరణ కోసం వేచి ఉంటుంది.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = బ్యాకప్ నమూనా తనిఖీ గడువు దాటింది. మీడియా బయటికి తరలింపు కొత్త దాని కోసం వేచి ఉంటుంది.
 
 journal.window.backup.copy.offload.stalled.lead = బయటికి తరలింపు పూర్తి కాలేదు.
 
@@ -716,7 +634,7 @@ journal.window.backup.copy.phase.labels.rotating = కొత్త రికవ�
 
 journal.window.backup.copy.phase.labels.setting.up = మీ బ్యాకప్ సెటప్ చేస్తోంది…
 
-journal.window.backup.copy.phase.labels.tearing.down = ఆఫ్ అవుతోంది…
+journal.window.backup.copy.phase.labels.tearing.down = ముందు తనిఖీ చేస్తోంది, తర్వాత ఆఫ్ చేస్తుంది…
 
 journal.window.backup.copy.restore.expectation = పెద్ద రీస్టోర్ కొంత సేపు పట్టవచ్చు. అది నడుస్తున్నప్పుడు ఈ పేజీ తెరిచి ఉంచవచ్చు.
 
@@ -1173,7 +1091,7 @@ journal.window.backup.status.fact.on = ఆన్
 
 journal.window.backup.status.fact.operation = ఆపరేషన్
 
-journal.window.backup.status.last.attempt.completed.date = ఇటీవలి బ్యాకప్ ప్రయత్నం పూర్తయింది, { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = మీ చివరి బ్యాకప్ { $completed_at } వద్ద పూర్తయింది.
 
 journal.window.backup.status.outcome.unknown = తెలియదు
 
@@ -1202,7 +1120,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు కనెక్ట్ కాలేకపోయింది.
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఉపయోగించగల సెట్టింగ్‌లు ఇవ్వలేదు.
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = బ్యాకప్ కోసం అవసరమైన సెట్టింగ్‌లను మీ జర్నల్ పొందలేకపోయింది.
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు.
 
@@ -1214,7 +1132,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = బ్యాకప్ కీ గమ్యం తెరవలేకపోయింది.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = బ్యాకప్ లాక్ ఇప్పటికే ఉంది.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = మరో బ్యాకప్ పని, లేదా మధ్యలో ఆగిపోయిన పని మీ బ్యాకప్‌ను లాక్ చేసింది.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = బ్యాకప్ టూల్, చెప్పని కారణంతో ఆగింది.
 
@@ -1230,7 +1148,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = క
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ దాని backendకు సరిపోయేలా { $slot1 } లేదా { $slot2 } తో మొదలవ్వదు, కాబట్టి బ్యాకప్ ఆగింది. { $slot3 } లేదా { $slot4 } తో మొదలయ్యే రిపోజిటరీకి గమ్యం మార్చండి
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ఇవి నమోదు అయిన ఫలితాలు. ఇప్పటి గమ్యంలో ఏముందో, అది ధృవీకరించబడిందో లేదో ఇవి నిర్ధారించవు.
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ఇది మీ జర్నల్ నమోదు చేసినదే, మీ బ్యాకప్‌పై కొత్త తనిఖీ కాదు.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ఈ కంప్యూటర్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేయలేరు లేదా రీస్టోర్ చేయలేరు.
 
@@ -1251,8 +1169,6 @@ journal.window.backup.verification.parts.checked =
 journal.window.backup.verification.parts.checked.all = ఈ వారం మీ బ్యాకప్ అంతా తనిఖీ చేయబడింది.
 
 journal.window.backup.visible.text.checking.backup.status = బ్యాకప్ స్థితిని తనిఖీ చేస్తోంది…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = బ్యాకప్ సెట్టింగ్‌లు లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 
 journal.window.backup.visible.text.loading.backup.settings = బ్యాకప్ సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
 
@@ -1416,7 +1332,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } ఫైళ్లు
     }
 
-journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
+journal.window.export.measuring.initial = మీ జర్నల్‌ను లెక్కిస్తోంది. పెద్దదైతే కొంత సమయం పట్టవచ్చు.
 
 journal.window.export.mode.full.label = పూర్తి కాపీ
 
@@ -2430,7 +2346,7 @@ journal.window.import.guide.facebook.encrypted = ఎండ్-టు-ఎండ�
 
 journal.window.import.guide.facebook.format = ఫార్మాట్‌గా { $slot1 }, తేదీ పరిధిగా మొత్తం సమయం ఎంచుకోండి. అక్కడ ముందే వేరేవి ఎంచుకుని ఉండవచ్చు.
 
-journal.window.import.guide.facebook.left = మీ జర్నల్ మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను, మీరు ఎంచుకుంటే చాట్‌లలోని చిత్రాల చిన్న కాపీలను ఉంచుతుంది. ఈ దిగుమతి వీడియోలు, { $slot1 } వాయిస్ సందేశాలు లేదా పూర్తి పరిమాణ చిత్రాలను తీసుకురాదు.
+journal.window.import.guide.facebook.left = మీ జర్నల్ మీ పోస్ట్‌లు, ఆల్బమ్‌లలోని చిత్రాల చిన్న కాపీలను, మీరు ఎంచుకుంటే చాట్‌లలోని చిత్రాల చిన్న కాపీలను ఉంచుతుంది. ఈ దిగుమతి వీడియోలు, { $slot1 } వాయిస్ సందేశాలు లేదా పూర్తి పరిమాణ చిత్రాలను తీసుకురాదు.
 
 journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
 
@@ -5142,3 +5058,156 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base }, { $days } నాడు
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, దాన్ని పూర్తి చేయలేము. అందుకే ఏదీ సేవ్ కాలేదు. మీ bucket లో ఖాళీ ఫోల్డర్‌ను వాడండి.
+
+journal.window.backup.copy.destination.existing.action = ఈ బ్యాకప్ వాడండి
+
+journal.window.backup.copy.destination.existing.back = వేరే గమ్యం నమోదు చేయండి
+
+journal.window.backup.copy.destination.existing.lead = మీ జర్నల్‌కు అక్కడ ఇప్పటికే బ్యాకప్ ఉంది. దీన్ని వాడితే, కొత్త కాపీలు అందులో ఉన్న వాటికి చేరతాయి.
+
+journal.window.backup.copy.destination.existing.saved = సేవ్ అయింది. మీ జర్నల్‌కు అక్కడ ఇప్పటికే బ్యాకప్ ఉంది, కాబట్టి మీరు బ్యాకప్ ఆన్ చేసినప్పుడు దాని గురించి మిమ్మల్ని అడుగుతుంది.
+
+journal.window.backup.copy.destination.existing.shared = మరో కంప్యూటర్‌లోని మీ జర్నల్ కాపీ కూడా అక్కడే బ్యాకప్ చేస్తే, రెండు కంప్యూటర్‌లూ ఒకే బ్యాకప్‌ను పంచుకుంటాయి: రెండింటిలో దేనిపైనైనా బ్యాకప్ ఆఫ్ చేసి తొలగిస్తే రెండింటికీ తొలగిపోతుంది.
+
+journal.window.backup.copy.destination.existing.title = అక్కడ ఇప్పటికే ఉన్న బ్యాకప్ వాడాలా?
+
+journal.window.backup.copy.destination.in.use.saved = బ్యాకప్ ఆన్ చేస్తే మీరు సేవ్ చేసిన గమ్యాన్ని వాడుతుంది:
+
+journal.window.backup.copy.destination.in.use.unsaved = బ్యాకప్ ఆన్ చేసే ముందు ఈ గమ్యాన్ని సేవ్ చేయండి, లేదా మీరు సేవ్ చేసిన దాన్ని వాడటానికి ఈ ఫీల్డ్‌లను ఖాళీ చేయండి:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = బ్యాకప్ ఆన్ చేసే ముందు ఈ గమ్యాన్ని సేవ్ చేయండి.
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = అక్కడ ఇప్పటికే మీ రికవరీ కీతో తెరవలేని బ్యాకప్ ఉంది. వేరే గమ్యం ఎంచుకోండి.
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, దాన్ని పూర్తి చేయలేము. మీ bucket లో ఖాళీ ఫోల్డర్‌ను వాడండి.
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = ఇది నడుస్తున్నప్పుడు మీ బ్యాకప్ లేదా జర్నల్‌లో ఏదో మారింది, కాబట్టి ఈ ప్రయత్నం ఏమీ తొలగించలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = మీడియా బయటికి తరలింపు బ్యాకప్‌లోకి ఏం తరలించిందో మీ జర్నల్ తన నమోదు నుండి తెలుసుకోలేకపోయింది, తెలుసుకోవడానికి బ్యాకప్‌ను పరిశీలించలేకపోయింది, కాబట్టి ఈ ప్రయత్నం ఏమీ తొలగించలేదు. మళ్ళీ ప్రయత్నించండి; ఇదే ఆగుతూ ఉంటే మీ కనెక్షన్, బ్యాకప్ నిల్వను సరిచూడండి.
+
+journal.window.backup.copy.operation.reason.labels.portal.error = మీ జర్నల్ వాడగల సమాధానాన్ని సేవల పోర్టల్ ఇవ్వలేదు. కొద్ది సేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = మీ జర్నల్ రీస్టోర్ అయింది, కానీ దాని బ్యాకప్ సెట్టింగ్‌లను నిర్ధారించలేకపోయింది. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్‌లో ఉందో సరిచూడండి.
+
+journal.window.backup.offload.restore.unreadable.file = మీ బ్యాకప్ నుండి చదవలేకపోయింది
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+        [one] మీ బ్యాకప్ నుండి { $files } ఫైల్‌ను చదవలేకపోయింది.
+       *[other] మీ బ్యాకప్ నుండి { $files } ఫైళ్లను చదవలేకపోయింది.
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = అన్నీ రీస్టోర్ చేయడం సాధ్యం కాలేదు
+
+journal.window.backup.offload.restore.unreadable.step = మళ్ళీ ప్రయత్నించడానికి "ఈ రోజు రీస్టోర్ చేయండి" ఎంచుకోండి. దానితో అన్నీ తిరిగి రాకపోతే సహాయం పొందండి. అన్నీ తిరిగి వచ్చే వరకు మీ బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, గమ్యం మార్చవద్దు. తిరిగి రాని వాటి ఏకైక కాపీ అందులో ఉండవచ్చు.
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = మిమ్మల్ని అడిగిన తర్వాత మీ బ్యాకప్ గమ్యం మారింది, కాబట్టి ఏదీ ఆన్ కాలేదు, సేవ్ కాలేదు.
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = సేవ్ అయింది, కానీ తనిఖీ కాలేదు: బ్యాకప్ ప్రోగ్రామ్ స్టార్ట్ కాలేదు
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = మీ జర్నల్‌కు అక్కడ ఇప్పటికే బ్యాకప్ ఉంది
+
+journal.window.backup.status.check.unfinished.date.known = పూర్తి కాలేదు, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = పూర్తి కాలేదు, తేదీ తెలియదు
+
+journal.window.backup.status.check.unfinished.weekly.date.known = పూర్తి కాలేదు, { $recorded_at }. మీ జర్నల్ ప్రతి వారం మళ్ళీ తనిఖీ చేస్తుంది.
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = పూర్తి కాలేదు, తేదీ తెలియదు. మీ జర్నల్ ప్రతి వారం మళ్ళీ తనిఖీ చేస్తుంది.
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] మీ చివరి బ్యాకప్ { $completed_at } వద్ద పూర్తయింది. తదుపరిది { $due_at } సమయానికి జరగాల్సింది, కానీ ఇంకా పూర్తి కాలేదు.
+   *[ahead] మీ చివరి బ్యాకప్ { $completed_at } వద్ద పూర్తయింది. తదుపరిది { $due_at } సమయానికి జరగాలి.
+    }
+
+journal.window.backup.status.no.message = దీనితో పాటు లోపం సందేశమేదీ సేవ్ కాలేదు.
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] తదుపరి బ్యాకప్ { $due_at } సమయానికి జరగాల్సింది, కానీ ఇంకా పూర్తి కాలేదు.
+   *[ahead] తదుపరి బ్యాకప్ { $due_at } సమయానికి జరగాలి.
+    }
+
+journal.window.backup.status.step.check.cannot.finish = తనిఖీ పూర్తి కాలేకపోయింది. అంటే మీ బ్యాకప్ పాడైందని కాదు, కానీ దీని కోసం సహాయం పొందండి.
+
+journal.window.backup.status.step.check.computer.online = మీ జర్నల్ కంప్యూటర్ ఆన్‌లైన్‌లో ఉందో సరిచూడండి. అలాగే ఉంటే సహాయం పొందండి.
+
+journal.window.backup.status.step.check.not.explained = ఈ తనిఖీ ఎందుకు విఫలమైందో మీ జర్నల్ పాత వెర్షన్ సేవ్ చేయలేదు, కాబట్టి మీ బ్యాకప్ పాడైందో లేదో ఇది చెప్పదు. తదుపరి వారపు తనిఖీ విజయవంతమైతే ఈ హెచ్చరిక పోతుంది. ఆ తర్వాత కూడా కనిపిస్తే సహాయం పొందండి.
+
+journal.window.backup.status.step.check.storage = మీ నిల్వ లేదా దాని క్రెడెన్షియల్స్ మారి ఉంటే, బ్యాకప్‌లో "గమ్యం మార్చండి" ఎంచుకోండి. మిగతా దేనికైనా సహాయం పొందండి.
+
+journal.window.backup.status.step.find.storage = మీ bucket, ఫోల్డర్ ఇంకా అక్కడే ఉన్నాయో సరిచూడండి. అవి వేరే చోటుకు తరలి ఉంటే, బ్యాకప్‌లో "గమ్యం మార్చండి" ఎంచుకోండి. అవి పోయుంటే, కొత్తది సెటప్ చేసే ముందు సహాయం పొందండి.
+
+journal.window.backup.status.step.get.help = దీని కోసం సహాయం పొందండి.
+
+journal.window.backup.status.step.key.is.kept = ఈ కీని మీ జర్నల్ తానే ఉంచుకుంటుంది. ఇది మీ రికవరీ కీ కాదు, కాబట్టి మీరు సరిచూడాల్సింది లేదా భర్తీ చేయాల్సింది ఏమీ లేదు. దీని కోసం సహాయం పొందండి.
+
+journal.window.backup.status.step.leave.damaged = తనిఖీలో బ్యాకప్ కాపీ పాడైనట్లు తేలింది. దీని కోసం సహాయం పొందండి, అప్పటి వరకు బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, గమ్యం మార్చవద్దు. మీ జర్నల్‌లో ఇంకా ఉన్నదాని వేరే కాపీ కోసం, జర్నల్ నుంచి కాపీని ఎగుమతి చేయండి.
+
+journal.window.backup.status.step.leave.replaced.storage = ఈ తనిఖీ మీరు ముందు వాడిన నిల్వపై జరిగింది. కొన్ని పాత అసలు ప్రతులు అక్కడ మాత్రమే ఉండవచ్చు, కాబట్టి దాన్ని అలాగే ఉంచి దీని కోసం సహాయం పొందండి.
+
+journal.window.backup.status.step.link.again = బ్యాకప్‌లో మళ్ళీ లింక్ చేయడానికి "బ్యాకప్ సెటప్ చేయండి" ఎంచుకోండి. sol pbc వద్ద మీ పాత కాపీ ఇక లేకపోతే ఇది కొత్తది స్టార్ట్ చేస్తుంది. లింక్ మళ్ళీ తిరస్కరణకు గురైతే సహాయం పొందండి.
+
+journal.window.backup.status.step.moved.computer = మీ జర్నల్‌ను మరో కంప్యూటర్‌కు తరలించి ఉంటే, ఇక్కడ చేయాల్సిందేమీ లేదు. దీని నుండే బ్యాకప్ చేయాలనుకున్నా లేదా మరో కాపీ గురించి తెలియకపోయినా, బ్యాకప్‌ను మళ్ళీ సెటప్ చేసే ముందు సహాయం పొందండి.
+
+journal.window.backup.status.step.reload = మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి. ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.window.backup.status.step.restart.computer = మీ జర్నల్ కంప్యూటర్‌ను రీస్టార్ట్ చేయండి. ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.window.backup.status.step.stay.online = బ్యాకప్ పూర్తయ్యే వరకు మీ జర్నల్‌ను ఆన్‌లైన్‌లో ఉంచండి. అప్పటికీ సమయం మించిపోతే సహాయం పొందండి.
+
+journal.window.backup.status.step.try.by.hand = మళ్ళీ ప్రయత్నించడానికి బ్యాకప్‌లో "ఇప్పుడే బ్యాకప్ చేయండి" ఎంచుకోండి. ఇదే మళ్ళీ జరిగితే సహాయం పొందండి.
+
+journal.window.backup.status.step.turn.on.in.portal = అక్కడ దీన్ని ఆన్ చేస్తే బ్యాకప్ తనంతట తానే మళ్ళీ మొదలవుతుంది. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆగిపోయిన 30 రోజులకు sol pbc తన వద్ద ఉన్న బ్యాకప్‌ను తొలగిస్తుంది.
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = అక్కడ ఆన్ చేసి, బ్యాకప్‌లో "ఇప్పుడే బ్యాకప్ చేయండి" ఎంచుకోండి. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆగిపోయిన 30 రోజులకు sol pbc తన వద్ద ఉన్న బ్యాకప్‌ను తొలగిస్తుంది.
+
+journal.window.backup.status.step.wait = మీ జర్నల్ తనంతట తానే మళ్ళీ ప్రయత్నిస్తుంది. ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.window.backup.teardown.question.again = మీ జర్నల్ కనుగొన్నది మీరు నిర్ధారించిన దానితో సరిపోలడం లేదు, కాబట్టి దీన్ని మళ్ళీ సరిచూడండి. మీ బ్యాకప్‌లో ఉన్న వాటిలో కొన్ని ఇంకెక్కడా ఉండకపోవచ్చు. ఈ ప్రయత్నం ఏమీ తొలగించలేదు.
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+        [one] మీడియా బయటికి తరలింపు { $files } పాత అసలు ప్రతిని ({ $details }) మీ బ్యాకప్‌కు కాపీ చేసింది, కానీ దాన్ని తన వద్ద ఉన్న రికార్డింగ్‌తో మీ జర్నల్ సరిపోల్చలేకపోయింది.
+       *[other] మీడియా బయటికి తరలింపు { $files } పాత అసలు ప్రతులను ({ $details }) మీ బ్యాకప్‌కు కాపీ చేసింది, కానీ వాటిని తన వద్ద ఉన్న రికార్డింగ్‌లతో మీ జర్నల్ సరిపోల్చలేకపోయింది.
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, { $date } నాడు అప్‌లోడ్ అయింది
+
+journal.window.backup.teardown.question.details.range = { $size }, { $first } నుండి { $last } వరకు అప్‌లోడ్ అయింది
+
+journal.window.backup.teardown.question.details.undated = { $size }, అప్‌లోడ్ తేదీ తెలియదు
+
+journal.window.backup.teardown.question.keep = మీ బ్యాకప్ తొలగిస్తే ఇదంతా కూడా తొలగిపోతుంది. దీన్ని మీ బ్యాకప్ నుండి మీ జర్నల్ రీస్టోర్ చేయలేకపోతుంది, కాబట్టి ముందు అన్నీ రీస్టోర్ చేసినా ఇది సేవ్ కాదు. దీన్ని ఉంచుకోవాలంటే మీ బ్యాకప్‌ను ఉంచండి. ఏమీ తొలగించకుండా కొత్త బ్యాకప్‌లు ఆపాలంటే, బదులుగా బ్యాకప్‌ను పాజ్ చేయండి.
+
+journal.window.backup.teardown.question.lead = మీ బ్యాకప్‌లో ఉన్న వాటిలో కొన్ని ఇంకెక్కడా ఉండకపోవచ్చు, కాబట్టి మిమ్మల్ని అడగడానికి మీ జర్నల్ ఆగింది. ఈ ప్రయత్నం ఏమీ తొలగించలేదు.
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+        [one] మీ జర్నల్ గుర్తించని { $backups } బ్యాకప్ ({ $details }) కూడా మీ బ్యాకప్ నిల్వలో ఉంది.
+       *[other] మీ జర్నల్ గుర్తించని { $backups } బ్యాకప్‌లు ({ $details }) కూడా మీ బ్యాకప్ నిల్వలో ఉన్నాయి.
+    }
+
+journal.window.backup.teardown.question.size.unknown = పరిమాణం తెలియదు
+
+journal.window.backup.teardown.question.unlooked = మీ జర్నల్ మీ బ్యాకప్ మొత్తాన్ని చూడలేకపోయింది, కాబట్టి దానికి తెలియని అంశాలు అక్కడ ఉండవచ్చు.
+
+journal.window.export.offload.unconfirmed.body = బయటికి తరలించిన { $size } రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIP లోనూ రావు. మీ బ్యాకప్ వాటిని రీస్టోర్ చేయగలదో మీ జర్నల్ నిర్ధారించలేకపోతోంది. ఈ జర్నల్‌ను నిలిపివేసే ముందు బ్యాకప్ తెరిచి రీస్టోర్ ప్రయత్నించండి.
+
+journal.window.export.offload.unconfirmed.title = పాత రికార్డింగ్‌లు ({ $days }) రీస్టోర్ అవుతాయో నిర్ధారించలేకపోయింది
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · { $day } { $time } వద్ద సిద్ధం అయింది
+
+journal.window.export.sized.counting.again = { $measured_at } వద్ద లెక్కించింది · { $days } · { $files }. ఇప్పుడు మళ్ళీ లెక్కిస్తోంది.
+
+journal.window.export.sized.on.date = { $measured_at } వద్ద లెక్కించింది · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+        [today] మీరు వీటిని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడతాయి.
+        [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడతాయి.
+       *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడతాయి.
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
+    }

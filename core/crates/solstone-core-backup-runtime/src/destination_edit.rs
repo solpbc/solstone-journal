@@ -50,7 +50,10 @@ pub enum DestinationEditRefusal {
     /// to use. Nothing was saved.
     Unusable(DestinationStatus),
     /// Starting a backup at the new repository failed. Nothing was saved.
-    SetupFailed(&'static str),
+    SetupFailed {
+        reason: &'static str,
+        error_text: Option<String>,
+    },
     Config(BackupError),
 }
 
@@ -102,9 +105,14 @@ pub fn edit_destination<'invocation>(
     }
     let status = match change {
         DestinationChange::Credentials => {
-            let status =
+            let mut status =
                 validate_destination(runner, next, &keys.daily_key, restic, Some(LOOK_LIMIT))
                     .map_err(DestinationEditRefusal::Config)?;
+            // The storage took them. It's this journal's own key that didn't open
+            // the backup. (On iPhone storage that refuses them answers the same.)
+            if status.reason_code == "auth_failed" && !cfg!(target_os = "ios") {
+                status.reason_code = "backup_key_refused";
+            }
             if status.reason_code != "repo_exists" {
                 return Err(DestinationEditRefusal::Unusable(status));
             }
@@ -120,7 +128,10 @@ pub fn edit_destination<'invocation>(
         )
         .map_err(|refusal| match refusal {
             OwnSetupRefusal::Found(status) => DestinationEditRefusal::Unusable(status),
-            refusal => DestinationEditRefusal::SetupFailed(refusal.reason_code()),
+            refusal => DestinationEditRefusal::SetupFailed {
+                reason: refusal.reason_code(),
+                error_text: refusal.error_text().map(str::to_owned),
+            },
         })?
         .status(),
     };
@@ -241,7 +252,7 @@ mod tests {
         assert!(matches!(
             edit(journal.path(), &refused, &rotated, false),
             Err(DestinationEditRefusal::Unusable(DestinationStatus {
-                reason_code: "auth_failed",
+                reason_code: "backup_key_refused",
                 ..
             }))
         ));

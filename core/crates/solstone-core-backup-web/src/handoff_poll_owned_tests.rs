@@ -23,6 +23,7 @@ fn full_terminal() -> Terminal {
         phase: "degraded".into(),
         reason_code: Some("partial".into()),
         detail: Some("detail".into()),
+        error_text: Some("said by the tool".into()),
         guidance: Some("guidance".into()),
         recording_failure: Some("recording".into()),
         report: Some(serde_json::json!({"files_restored":1, "bytes_restored":7})),
@@ -101,6 +102,7 @@ async fn late_poll_failures_preserve_callback_admission_and_complete_worker_term
                     assert_eq!(current.phase, expected.phase);
                     assert_eq!(current.reason_code, expected.reason_code);
                     assert_eq!(current.detail, expected.detail);
+                    assert_eq!(current.error_text, expected.error_text);
                     assert_eq!(current.guidance, expected.guidance);
                     assert_eq!(current.recording_failure, expected.recording_failure);
                     assert_eq!(current.report, expected.report);
@@ -112,7 +114,7 @@ async fn late_poll_failures_preserve_callback_admission_and_complete_worker_term
                         &deps.operations,
                         generation,
                         "owned-nonce",
-                        "expired",
+                        operation::Terminal::error("expired"),
                     );
                     assert_eq!(operation::generation_of(&deps.operations), Some(next));
                     assert!(
@@ -316,7 +318,12 @@ async fn failed_poll_start_panic_and_unsupported_transport_release_owned_generat
                 }
                 let generation = begin_poll(&deps);
                 let done = wait_terminal(&deps).await;
-                assert_eq!(done["operation"]["reason_code"], "failed");
+                let reason = if failure == "unsupported" {
+                    "portal_error"
+                } else {
+                    "failed"
+                };
+                assert_eq!(done["operation"]["reason_code"], reason, "{failure}");
                 assert_eq!(http.request_count(), 0);
                 assert!(!deps.handoff_poll_lease.load(Ordering::Acquire));
                 assert!(!operation::handoff_poll_active(&deps.operations));

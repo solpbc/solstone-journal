@@ -1013,7 +1013,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = n
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = sauvegarde
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = vérification de la sauvegarde
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = vérification ponctuelle de la sauvegarde
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = vérification des médias d’origine
 
@@ -5649,3 +5649,193 @@ journal.window.transcripts.social.row.like.author = tu as aimé une publication 
 journal.window.transcripts.social.row.repost = tu as republié une publication
 
 journal.window.transcripts.social.row.repost.author = tu as republié une publication de { $author }
+
+journal.window.health.device.capture.offline.adding = { $device } ajoute des éléments à ton journal.
+
+journal.window.health.device.capture.offline.last.added = { $device } a ajouté des éléments à ton journal pour la dernière fois { $age }.
+
+journal.window.health.disclosure.label.review.items.on.hold = examiner les éléments mis de côté
+
+journal.window.health.history.left.excluded = les importations, les éléments mis de côté et la semaine écoulée ne sont pas comptés.
+
+journal.window.health.history.left.outputs = { $quantity ->
+    [one] { $count } résultat quotidien restant
+    [many] { $count } de résultats quotidiens restants
+   *[other] { $count } résultats quotidiens restants
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    [one] { $count } segment restant
+    [many] { $count } de segments restants
+   *[other] { $count } segments restants
+    }
+
+journal.window.health.history.summary.current = jours jusqu’à { $through_day } : { $metrics }.
+
+journal.window.health.history.summary.stale = lors de la dernière vérification, jours jusqu’à { $through_day } : { $metrics }.
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    [one] { $count } activité
+    [many] { $count } d’activités
+   *[other] { $count } activités
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    [one] ton journal l’a créé lorsqu’il n’a pas pu classer une activité dans l’une de tes facettes. tu peux le laisser tel quel. le placer dans la corbeille y déplace aussi tout son contenu, et tu peux le récupérer jusqu’à sa date d’effacement.
+    [many] ton journal les a créés lorsqu’il n’a pas pu classer une activité dans l’une de tes facettes. tu peux les laisser tels quels. en placer un dans la corbeille y déplace aussi tout son contenu, et tu peux le récupérer jusqu’à sa date d’effacement.
+   *[other] ton journal les a créés lorsqu’il n’a pas pu classer une activité dans l’une de tes facettes. tu peux les laisser tels quels. en placer un dans la corbeille y déplace aussi tout son contenu, et tu peux le récupérer jusqu’à sa date d’effacement.
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = cela place le dossier "{ $facet }" et tout son contenu dans la corbeille. tes transcriptions quotidiennes et tes fichiers d’origine restent intacts, et tu peux récupérer le dossier jusqu’à sa date d’effacement.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    [one] tout sélectionner ({ $count } activité)
+    [many] tout sélectionner ({ $count } d’activités)
+   *[other] tout sélectionner ({ $count } activités)
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" a été modifiée ou mise en pause, donc rien n’a bougé. choisis de nouveau une facette.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = déplacer vers "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = le dossier et ses autres fichiers restent à leur place. tout agent autorisé à lire "{ $facet }" pourra lire ce que tu y déplaces. les agents n’obtiennent aucun nouvel accès à tes transcriptions. tu ne pourras plus déplacer ces activités vers une autre facette ensuite.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = laisser tel quel
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    [one] déplacer { $count } activité vers "{ $facet }" ?
+    [many] déplacer { $count } d’activités vers "{ $facet }" ?
+   *[other] déplacer { $count } activités vers "{ $facet }" ?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    [one] { $count } activité est restée dans le dossier, généralement parce que "{ $facet }" en contient déjà une du même type à la même heure. tu peux l’y laisser.
+    [many] { $count } d’activités sont restées dans le dossier, généralement parce que "{ $facet }" en contient déjà du même type aux mêmes heures. tu peux les y laisser.
+   *[other] { $count } activités sont restées dans le dossier, généralement parce que "{ $facet }" en contient déjà du même type aux mêmes heures. tu peux les y laisser.
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    [one] { $count } activité déplacée vers "{ $facet }". le dossier et ses autres fichiers sont toujours là.
+    [many] { $count } d’activités déplacées vers "{ $facet }". le dossier et ses autres fichiers sont toujours là.
+   *[other] { $count } activités déplacées vers "{ $facet }". le dossier et ses autres fichiers sont toujours là.
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = choisir une facette
+
+journal.window.health.integrity.facets.leftover.move.facet.label = déplacer vers
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = choisis d’abord une facette.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = aucune de tes facettes ne peut recevoir d’activités. ajoute une facette ou réactives-en une dans les paramètres.
+
+journal.window.health.integrity.facets.leftover.move.gone = ce dossier a changé depuis la dernière vérification. vérifie de nouveau pour voir ce qu’il contient maintenant.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · masquée
+
+journal.window.health.integrity.facets.leftover.move.load.failed = impossible de lister les activités de ce dossier. réessaie, et si le problème persiste, demande de l’aide.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = choisis d’abord au moins une activité.
+
+journal.window.health.integrity.facets.leftover.move.none.left = il ne reste plus d’activités dans ce dossier.
+
+journal.window.health.integrity.facets.leftover.move.open = déplacer des activités vers une facette
+
+journal.window.health.integrity.facets.leftover.move.submit = déplacer les activités
+
+journal.window.health.integrity.facets.leftover.move.unfinished = impossible de terminer le déplacement, et certaines activités se trouvent peut-être aux deux endroits. déplace de nouveau ce qui reste vers "{ $facet }". si le problème persiste, demande de l’aide.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    [one] { $count } jour de ce dossier contient un élément endommagé : ses activités ne peuvent pas être déplacées.
+    [many] { $count } de jours de ce dossier contiennent un élément endommagé : leurs activités ne peuvent pas être déplacées.
+   *[other] { $count } jours de ce dossier contiennent un élément endommagé : leurs activités ne peuvent pas être déplacées.
+    }
+
+journal.window.health.integrity.facets.leftover.name = dossier "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    [one] ton journal contient { $count } dossier résiduel
+    [many] ton journal contient { $count } de dossiers résiduels
+   *[other] ton journal contient { $count } dossiers résiduels
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    [one] dernière vérification il y a { $count } heure
+    [many] dernière vérification il y a { $count } d’heures
+   *[other] dernière vérification il y a { $count } heures
+    }
+
+journal.window.health.search.checked.recent = dernière vérification il y a moins d’une heure
+
+journal.window.health.search.checked.removed = { $quantity ->
+    [one] { $count } retirée de la recherche
+    [many] { $count } retirées de la recherche
+   *[other] { $count } retirées de la recherche
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    [one] { $count } mise à jour dans la recherche
+    [many] { $count } mises à jour dans la recherche
+   *[other] { $count } mises à jour dans la recherche
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    [one] { $count } fichier ne peut pas être traité, et réessayer n’y changera rien.
+    [many] { $days_quantity ->
+        [one] { $count } de fichiers provenant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
+        [many] { $count } de fichiers répartis sur { $days } de jours ne peuvent pas être traités, et réessayer n’y changera rien.
+       *[other] { $count } de fichiers répartis sur { $days } jours ne peuvent pas être traités, et réessayer n’y changera rien.
+    }
+   *[other] { $days_quantity ->
+        [one] { $count } fichiers provenant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
+        [many] { $count } fichiers répartis sur { $days } de jours ne peuvent pas être traités, et réessayer n’y changera rien.
+       *[other] { $count } fichiers répartis sur { $days } jours ne peuvent pas être traités, et réessayer n’y changera rien.
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    [one] { $total } élément mis de côté dans tout ton journal.
+    [many] { $total } d’éléments mis de côté dans tout ton journal.
+   *[other] { $total } éléments mis de côté dans tout ton journal.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } élément mis de côté dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+    [many] { $total } d’éléments mis de côté dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+   *[other] { $total } éléments mis de côté dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+    }
+
+journal.window.speakers.who.voice.changed = la liste des voix a changé depuis que tu as ouvert cette voix. cherche-la sous "voix sans nom".
+
+journal.window.transcripts.browse.absent = rien de cette source ce jour-là
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] cela s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] cela s’efface demain sauf si tu le récupères.
+   *[date] cela s’efface le { $erase_day } sauf si tu le récupères.
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] il s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] il s’efface demain sauf si tu le récupères.
+   *[date] il s’efface le { $erase_day } sauf si tu le récupères.
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface demain sauf si tu le récupères.
+   *[date] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface le { $erase_day } sauf si tu le récupères.
+    }
+
+journal.window.transcripts.terminal.empty = cette entrée de terminal n’a aucun texte.
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] s’efface demain sauf si tu le récupères.
+   *[date] s’efface le { $erase_day } sauf si tu le récupères.
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] ils s’effacent aujourd’hui sauf si tu les récupères.
+    [tomorrow] ils s’effacent demain sauf si tu les récupères.
+   *[date] ils s’effacent le { $erase_day } sauf si tu les récupères.
+    }

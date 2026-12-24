@@ -18,6 +18,35 @@ pub const REFRESH_MARKERS_ENV: &str = "SOLSTONE_CHATGPT_AUTH_REFRESH_MARKERS";
 
 thread_local! {
     static FAIL_NEXT_GRANT_WRITE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static FAIL_NEXT_CHANGE: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::RefCell::new(None) };
+    static BEFORE_REFRESH_LOCK: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Fail this thread's next save of a changed sign-in, as a full disk would, after running
+/// `action` in its place.
+pub fn fail_next_change_after(action: impl FnOnce() + 'static) {
+    FAIL_NEXT_CHANGE.with(|slot| *slot.borrow_mut() = Some(Box::new(action)));
+}
+
+pub(crate) fn take_fail_next_change() -> bool {
+    let action = FAIL_NEXT_CHANGE.with(|slot| slot.borrow_mut().take());
+    action.map(|action| action()).is_some()
+}
+
+/// Run `action` once on this thread, after a token is found stale and before the credential
+/// lock is taken to refresh it.
+pub fn before_next_refresh_lock(action: impl FnOnce() + 'static) {
+    BEFORE_REFRESH_LOCK.with(|slot| *slot.borrow_mut() = Some(Box::new(action)));
+}
+
+pub(crate) fn before_refresh_lock() {
+    record_refresh_marker_if_configured();
+    let action = BEFORE_REFRESH_LOCK.with(|slot| slot.borrow_mut().take());
+    if let Some(action) = action {
+        action();
+    }
 }
 
 pub fn set_fail_next_grant_write(fail: bool) {
@@ -118,6 +147,43 @@ pub fn write_unreadable_test_credential(journal: &Path) -> Result<(), std::io::E
         fs::create_dir_all(parent)?;
     }
     fs::write(path, b"not valid json")
+}
+
+const KEY_FILE_ASIDE: &str = "test-key-store.held";
+
+/// Make this journal's key store unreachable, as it is before a keyring is unlocked. The saved
+/// key can't be read, which the sign-in store answers as a store that is down, on every
+/// platform and without touching the computer's own.
+pub fn take_test_key_store_down(journal: &Path) {
+    let key = journal.join(solstone_core_sign_in_custody::KEY_FILE);
+    if key.is_file() {
+        fs::rename(&key, journal.join(KEY_FILE_ASIDE)).expect("key file is held");
+    }
+    fs::create_dir_all(&key).expect("key store goes down");
+}
+
+/// Undo [`take_test_key_store_down`].
+pub fn bring_test_key_store_back(journal: &Path) {
+    let key = journal.join(solstone_core_sign_in_custody::KEY_FILE);
+    fs::remove_dir(&key).expect("key store comes back");
+    let held = journal.join(KEY_FILE_ASIDE);
+    if held.is_file() {
+        fs::rename(held, key).expect("key file is put back");
+    }
+}
+
+/// A sealed sign-in whose key store is down. Its contents are made up, so it never opens.
+pub fn write_unreachable_test_credential(journal: &Path) -> Result<(), std::io::Error> {
+    let path = crate::store::credential_path(journal);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(
+        path,
+        br#"{"solstone_sealed":1,"key_id":"aa","nonce":"aa","ciphertext":"aa"}"#,
+    )?;
+    take_test_key_store_down(journal);
+    Ok(())
 }
 
 pub fn write_test_credential_with_identity(

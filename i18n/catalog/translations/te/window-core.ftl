@@ -4907,7 +4907,7 @@ journal.setup.recovery.secret.hide = సీక్రెట్‌ను దాచ
 journal.setup.recovery.secret.show = సీక్రెట్‌ను చూపించండి
 journal.setup.recovery.stop = రీస్టోర్ ఆపండి
 journal.setup.recovery.stop.unread = ఆపే ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని తనిఖీ చేయండి.
-journal.setup.recovery.unavailable = రీస్టోర్ నమోదును చదవడం సాధ్యం కాదు. మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు.
+journal.setup.recovery.unavailable = రీస్టోర్ నమోదును వాడటం సాధ్యం కాదు, కాబట్టి మీ జర్నల్ సిద్ధంగా లేదు. సహాయం పొందండి, అప్పటి వరకు మీ బ్యాకప్‌ను అలాగే ఉంచండి: మీ జర్నల్ ఏకైక కాపీ అందులో ఉండవచ్చు.
 journal.setup.recovery.unfinished = రీస్టోర్ పూర్తి కాలేదు. కొనసాగించడానికి మీ రికవరీ కీని నమోదు చేయండి.
 journal.setup.restore.application.key.id = అప్లికేషన్ కీ ఐడి
 journal.setup.restore.back = బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి
@@ -5087,3 +5087,33 @@ journal.window.items.screenshot.untitled = స్క్రీన్‌షాట�
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.year.thread.group.seen.once = ఒకసారి కనబడింది
+
+journal.setup.restore.reason.configuration.unconfirmed = మీ జర్నల్ రీస్టోర్ అయింది, కానీ దాని బ్యాకప్ సెట్టింగ్‌లను నిర్ధారించలేకపోయింది. మీ జర్నల్ తెరిచి, ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్‌లో ఉందో సరిచూడండి.
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
+    }
+
+journal.window.shared.day.grid.range.first = కాల పరిధి { $start_day } నాడు మొదలవుతుంది. చివరి రోజును ఎంచుకోండి.
+
+journal.window.shared.day.grid.range.last = { $start_day } నుండి కాల పరిధిని ముగిస్తుంది
+
+journal.window.shared.day.grid.range.shown = { $first_day } నుండి { $last_day } వరకు చూపిస్తోంది
+
+journal.window.shared.diagnostic.console.context = సందర్భం
+
+journal.window.shared.diagnostic.console.reference = రిఫరెన్స్
+
+journal.window.shared.diagnostic.console.time = సమయం
+
+journal.window.shared.gate.drawer.not.measured = అందుబాటులో లేదు
+
+journal.window.shared.gate.drawer.seconds = { $seconds } సె
+
+journal.window.shared.gate.drawer.statements = మాటలు
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = అప్‌డేట్ ఉందో తెలియదు
+
+journal.window.shell.connection.details = కనెక్షన్ వివరాలు

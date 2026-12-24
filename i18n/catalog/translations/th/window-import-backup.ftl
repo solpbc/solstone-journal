@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
     }
 
-journal.window.backup.age.check.failed.clock = สุ่มตรวจไม่สำเร็จ · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วันที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } ชั่วโมงที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } นาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } เดือนที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วินาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.clock = สุ่มตรวจไม่ได้ · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วันที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } ชั่วโมงที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } นาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } เดือนที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วินาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } สัปดาห์ที่แล้ว
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -158,7 +106,7 @@ journal.window.backup.copy.action.labels.rotate.key = เปลี่ยนค�
 
 journal.window.backup.copy.action.labels.save.destination = บันทึกปลายทาง
 
-journal.window.backup.copy.action.labels.save.retention = บันทึกระยะเวลาเก็บรักษา
+journal.window.backup.copy.action.labels.save.retention = บันทึกจำนวนเหล่านี้
 
 journal.window.backup.copy.action.labels.start = เริ่มต้นใช้งาน
 
@@ -318,7 +266,7 @@ journal.window.backup.copy.management.paused.hosted.note = การพักไ
 
 journal.window.backup.copy.management.paused.title = พักการสำรองข้อมูลแล้ว
 
-journal.window.backup.copy.management.retention.hint = จำนวนสำเนาล่าสุดที่จะเก็บไว้ในแต่ละช่วง
+journal.window.backup.copy.management.retention.hint = journal จะเก็บสำเนาล่าสุดจากแต่ละชั่วโมง แต่ละวัน แต่ละสัปดาห์ และแต่ละเดือนไว้ไม่เกินจำนวนเหล่านี้ การล้างข้อมูลสำรองนำส่วนที่เหลือออกได้
 
 journal.window.backup.copy.management.retention.labels.daily = รายวัน
 
@@ -358,13 +306,13 @@ journal.window.backup.copy.management.status.labels.last.prune = การล้
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = การสำรองข้อมูลที่สำเร็จครั้งล่าสุด
 
-journal.window.backup.copy.management.status.labels.last.verification = การตรวจสอบครั้งล่าสุด
+journal.window.backup.copy.management.status.labels.last.verification = สุ่มตรวจล่าสุด
 
 journal.window.backup.copy.management.status.labels.not.available = ยังไม่มีข้อมูล
 
 journal.window.backup.copy.management.status.labels.not.yet = ยังไม่มี
 
-journal.window.backup.copy.management.status.labels.retention = การเก็บรักษา
+journal.window.backup.copy.management.status.labels.retention = จำนวนสำเนาที่จะเก็บ
 
 journal.window.backup.copy.management.status.labels.setup = ตั้งค่าคีย์กู้คืนของคุณ
 
@@ -374,11 +322,11 @@ journal.window.backup.copy.management.teardown.confirm.action = ลบข้อ�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ delete เพื่อยืนยัน
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบสิ่งใด และจะหยุดหากมีไฟล์ใดที่เก็บไว้ในข้อมูลสำรองนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้น การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ journal ของคุณจะไม่มีการเปลี่ยนแปลง การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ในข้อมูลสำรองชุดนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองใหม่ โดยไม่เปลี่ยน journal ของคุณหรือหน้าบริการ
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบสิ่งใด และจะหยุดหากมีไฟล์ใดที่เก็บไว้ในข้อมูลสำรองนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้น การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น journal ของคุณจะไม่มีการเปลี่ยนแปลง
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ในข้อมูลสำรองชุดนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองใหม่ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะล้างออกที่นั่น ส่วน journal ของคุณจะไม่มีการเปลี่ยนแปลง
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
 
@@ -406,7 +354,7 @@ journal.window.backup.copy.offload.backup.only.label = เก็บไว้ใ�
 
 journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟล์ต้นฉบับเก่าให้เลือกนำออก ไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองเท่านั้นจะยังเก็บแบบเข้ารหัสอยู่ที่นั่นและกู้คืนได้ทุกเมื่อ
 
-journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่จะย้ายออกจากคอมพิวเตอร์ของ journal คุณได้หลังตรวจสอบข้อมูลสำรองแล้ว
+journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่ย้ายออกจากคอมพิวเตอร์ของ journal ได้หลังจากสุ่มตรวจข้อมูลสำรองผ่านแล้ว
 
 journal.window.backup.copy.offload.help.budget.gb = พื้นที่สูงสุดบนคอมพิวเตอร์ของ journal คุณสำหรับสื่อต้นฉบับ (เสียง วิดีโอ และเฟรมภาพหน้าจอ) ก่อนที่ไฟล์ต้นฉบับที่เก่ากว่าซึ่งสำรองข้อมูลไว้แล้วจะแสดงในรายการเพื่อนำออก
 
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = พื้นที่ว
 
 journal.window.backup.copy.offload.labels.device.total = พื้นที่ทั้งหมด
 
-journal.window.backup.copy.offload.labels.eligible = พร้อมย้ายออกจากคอมพิวเตอร์ของ journal คุณ
-
 journal.window.backup.copy.offload.labels.floor.gb = พื้นที่ว่างขั้นต่ำ
 
 journal.window.backup.copy.offload.labels.floor.short = ขั้นต่ำ
@@ -438,11 +384,7 @@ journal.window.backup.copy.offload.labels.last.offload = ย้ายออก�
 
 journal.window.backup.copy.offload.labels.last.restore = กู้คืนครั้งล่าสุด
 
-journal.window.backup.copy.offload.labels.last.verify = การตรวจสอบครั้งล่าสุด
-
-journal.window.backup.copy.offload.labels.projected = บนคอมพิวเตอร์ของ journal คุณหลังนำออก
-
-journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากคอมพิวเตอร์ของ journal คุณ
+journal.window.backup.copy.offload.labels.last.verify = สุ่มตรวจล่าสุด
 
 journal.window.backup.copy.offload.labels.raw.media = สื่อต้นฉบับบนคอมพิวเตอร์ของ journal คุณ
 
@@ -544,7 +486,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ไม่มีข้
 
 journal.window.backup.copy.offload.stakes = หลังจากนี้ ข้อมูลสำรองจะเก็บสำเนาของวันเก่าไว้เพียงชุดเดียว หากทำคีย์กู้คืนหาย จะไม่มีใครกู้คืนได้ แม้แต่ { $slot1 }
 
-journal.window.backup.copy.offload.stakes.v2 = การย้ายสื่อออกจากเครื่องจะตรวจสอบข้อมูลสำรอง แล้วแสดงไฟล์ต้นฉบับเก่าในมุมมองไฟล์ต้นฉบับ คอมพิวเตอร์ของ journal คุณจะยังเก็บทุกอย่างไว้จนกว่าคุณจะอนุมัติที่นั่น หลังจากนั้นสำเนาเดียวจะอยู่ในข้อมูลสำรองที่เข้ารหัสและเปิดได้ด้วยคีย์กู้คืนของคุณเท่านั้น
+journal.window.backup.copy.offload.stakes.v2 = การย้ายสื่อออกจากเครื่องจะแสดงไฟล์ต้นฉบับเก่าในหน้าไฟล์ต้นฉบับ คอมพิวเตอร์ของ journal จะยังเก็บทุกอย่างไว้จนกว่าคุณจะอนุมัติที่นั่น หลังจากนั้นสำเนาเดียวจะอยู่ในข้อมูลสำรองที่เข้ารหัส และเปิดได้ด้วยคีย์กู้คืนของคุณเท่านั้น
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = เพิ่มสื่อเก่าลงในข้อมูลสำรองที่เข้ารหัสไม่ได้
 
@@ -560,11 +502,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = การย้�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = การย้ายสื่อออกจากเครื่องหยุดกะทันหัน ลองอีกครั้งหลังการดูแลข้อมูลสำรอง
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = ตรวจสอบข้อมูลสำรองไม่สำเร็จ การย้ายสื่อออกจากเครื่องจะรอจนกว่าการตรวจสอบจะผ่าน
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = การสุ่มตรวจข้อมูลสำรองครั้งล่าสุดไม่สำเร็จ การย้ายสื่อออกจากเครื่องจะรอจนกว่าการสุ่มตรวจจะผ่าน
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = ต้องตรวจสอบข้อมูลสำรองก่อนเริ่มย้ายสื่อออก
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = ต้องสุ่มตรวจข้อมูลสำรองให้ผ่านก่อนเริ่มย้ายสื่อออกจากเครื่อง
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = เลยกำหนดตรวจสอบข้อมูลสำรองแล้ว การย้ายสื่อออกจากเครื่องจะรอผลตรวจครั้งใหม่
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = เลยกำหนดสุ่มตรวจข้อมูลสำรองแล้ว การย้ายสื่อออกจากเครื่องจะรอผลสุ่มตรวจครั้งใหม่
 
 journal.window.backup.copy.offload.stalled.lead = ย้ายออกไม่สำเร็จ
 
@@ -670,7 +612,7 @@ journal.window.backup.copy.phase.labels.rotating = กำลังสร้า�
 
 journal.window.backup.copy.phase.labels.setting.up = กำลังตั้งค่าข้อมูลสำรองของคุณ…
 
-journal.window.backup.copy.phase.labels.tearing.down = กำลังปิด…
+journal.window.backup.copy.phase.labels.tearing.down = กำลังตรวจสอบก่อนปิด…
 
 journal.window.backup.copy.restore.expectation = การกู้คืนข้อมูลจำนวนมากอาจใช้เวลาสักพัก คุณเปิดหน้านี้ทิ้งไว้ได้ขณะกู้คืน
 
@@ -694,7 +636,7 @@ journal.window.backup.copy.restore.hosted.primary = ลงชื่อเข้�
 
 journal.window.backup.copy.restore.hosted.state.b = กำลังรอให้คุณอนุมัติการกู้คืนในหน้าบริการ…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ลบสำเนานั้นเมื่อครบ 30 วันหลังหยุดใช้ข้อมูลสำรองที่เข้ารหัส
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ลบสำเนานั้นเมื่อครบ 30 วันหลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } ไม่มีสำเนาที่เข้ารหัสสำหรับข้อมูลการลงชื่อเข้าใช้ที่คุณใช้
 
@@ -1097,7 +1039,7 @@ journal.window.backup.status.fact.on = เปิด
 
 journal.window.backup.status.fact.operation = การดำเนินการ
 
-journal.window.backup.status.last.attempt.completed.date = การสำรองข้อมูลครั้งล่าสุดเสร็จแล้วเมื่อ { $completed_at }
+journal.window.backup.status.last.attempt.completed.date = การสำรองข้อมูลครั้งล่าสุดเสร็จเมื่อ { $completed_at }
 
 journal.window.backup.status.outcome.unknown = ไม่ทราบ
 
@@ -1125,7 +1067,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = เชื่อมต่อกับข้อมูลสำรองที่เข้ารหัสไม่ได้
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ข้อมูลสำรองที่เข้ารหัสไม่ได้ส่งการตั้งค่าที่ใช้ได้กลับมา
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = journal ของคุณรับการตั้งค่าที่จำเป็นสำหรับการสำรองข้อมูลไม่ได้
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
 
@@ -1137,7 +1079,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ล็อกการสำรองข้อมูลถูกใช้งานอยู่แล้ว
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ข้อมูลสำรองล็อกอยู่จากงานสำรองข้อมูลอื่น หรืองานที่หยุดกลางคัน
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = เครื่องมือสำรองข้อมูลหยุดโดยไม่ระบุสาเหตุ
 
@@ -1153,7 +1095,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = ไ
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = ที่เก็บในการตั้งค่าสำรองข้อมูลของคุณไม่ได้ขึ้นต้นด้วย { $slot1 } หรือ { $slot2 } ให้ตรงกับประเภทพื้นที่จัดเก็บ การสำรองข้อมูลจึงหยุด เปลี่ยนปลายทางเป็นที่เก็บที่ขึ้นต้นด้วย { $slot3 } หรือ { $slot4 }
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = นี่เป็นผลที่บันทึกไว้ จึงยืนยันไม่ได้ว่าปลายทางปัจจุบันมีอะไรอยู่หรือตรวจสอบแล้วหรือยัง
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = นี่คือผลที่ journal บันทึกไว้ ไม่ใช่การตรวจสอบข้อมูลสำรองครั้งใหม่
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = เครื่องนี้ตั้งค่าหรือกู้คืนข้อมูลสำรองที่เข้ารหัสไม่ได้
 
@@ -1172,8 +1114,6 @@ journal.window.backup.verification.parts.checked = { $parts_quantity ->
 journal.window.backup.verification.parts.checked.all = ตรวจสอบข้อมูลสำรองทั้งหมดแล้วในสัปดาห์นี้
 
 journal.window.backup.visible.text.checking.backup.status = กำลังตรวจสอบสถานะการสำรองข้อมูล…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = โหลดการตั้งค่าข้อมูลสำรองไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง
 
 journal.window.backup.visible.text.loading.backup.settings = กำลังโหลดการตั้งค่าข้อมูลสำรอง…
 
@@ -1331,7 +1271,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] ไฟล์ { $count } ไฟล์
     }
 
-journal.window.export.measuring.initial = กำลังวัดขนาด journal ของคุณ…
+journal.window.export.measuring.initial = กำลังนับขนาด journal ของคุณ หากข้อมูลมีขนาดใหญ่อาจใช้เวลาสักครู่
 
 journal.window.export.mode.full.label = สำเนาแบบเต็ม
 
@@ -2277,7 +2217,7 @@ journal.window.import.guide.facebook.encrypted = แชท { $slot1 } ที่�
 
 journal.window.import.guide.facebook.format = เลือก { $slot1 } เป็นรูปแบบ และเลือกช่วงวันที่เป็นทั้งหมด ค่าที่ตั้งไว้อาจเป็นอย่างอื่น
 
-journal.window.import.guide.facebook.left = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ และในแชทด้วยหากคุณเลือก การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพขนาดเต็ม
+journal.window.import.guide.facebook.left = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์และอัลบั้ม และในแชทด้วยหากคุณเลือก การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพขนาดเต็ม
 
 journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
 
@@ -4683,3 +4623,153 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base } ใน{ $days }
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = การตั้งค่าก่อนหน้านี้ถูกขัดจังหวะและทำต่อให้เสร็จไม่ได้ จึงไม่ได้บันทึกสิ่งใด ให้ใช้โฟลเดอร์ว่างในบักเก็ตของคุณ
+
+journal.window.backup.copy.destination.existing.action = ใช้ข้อมูลสำรองนี้
+
+journal.window.backup.copy.destination.existing.back = ป้อนปลายทางอื่น
+
+journal.window.backup.copy.destination.existing.lead = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว หากเลือกใช้ สำเนาใหม่จะเพิ่มรวมเข้าไปในชุดเดิม
+
+journal.window.backup.copy.destination.existing.saved = บันทึกแล้ว journal มีข้อมูลสำรองอยู่ที่นั่นแล้ว จึงจะถามคุณเมื่อเปิดการสำรองข้อมูล
+
+journal.window.backup.copy.destination.existing.shared = หากสำเนาของ journal ของคุณบนคอมพิวเตอร์อีกเครื่องสำรองข้อมูลไปที่นั่นด้วย ทั้งสองเครื่องจะใช้ข้อมูลสำรองร่วมกัน การปิดและลบข้อมูลสำรองจากเครื่องใดเครื่องหนึ่งจะลบให้ทั้งสองเครื่อง
+
+journal.window.backup.copy.destination.existing.title = ใช้ข้อมูลสำรองที่มีอยู่แล้วไหม?
+
+journal.window.backup.copy.destination.in.use.saved = การเปิดสำรองข้อมูลจะใช้ปลายทางที่คุณบันทึกไว้:
+
+journal.window.backup.copy.destination.in.use.unsaved = บันทึกปลายทางนี้ก่อนเปิดสำรองข้อมูล หรือล้างช่องเหล่านี้เพื่อใช้ปลายทางที่บันทึกไว้:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = บันทึกปลายทางนี้ก่อนเปิดการสำรองข้อมูล
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = มีข้อมูลสำรองอยู่ที่นั่นแล้วซึ่งคีย์กู้คืนของคุณเปิดไม่ได้ เลือกปลายทางอื่น
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = การตั้งค่าก่อนหน้านี้ถูกขัดจังหวะและทำต่อให้เสร็จไม่ได้ ให้ใช้โฟลเดอร์ว่างในบักเก็ตของคุณ
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = ข้อมูลสำรองหรือ journal ของคุณเปลี่ยนไปขณะกำลังดำเนินการ การลองครั้งนี้จึงไม่ได้ลบสิ่งใด ลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = journal ระบุจากบันทึกของตัวเองไม่ได้ว่าย้ายสื่อใดเข้าข้อมูลสำรองบ้าง และอ่านตรวจดูข้อมูลสำรองไม่ได้ การลองครั้งนี้จึงไม่ได้ลบสิ่งใด ลองอีกครั้ง หากยังหยุดอยู่ ให้ตรวจสอบการเชื่อมต่อและพื้นที่จัดเก็บข้อมูลสำรอง
+
+journal.window.backup.copy.operation.reason.labels.portal.error = หน้าบริการส่งคำตอบที่ journal ใช้ไม่ได้กลับมา ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = กู้คืน journal ของคุณแล้ว แต่ยืนยันการตั้งค่าข้อมูลสำรองไม่ได้ ตรวจสอบว่าข้อมูลสำรองที่เข้ารหัสเปิดอยู่
+
+journal.window.backup.offload.restore.unreadable.file = อ่านจากข้อมูลสำรองไม่ได้
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+   *[other] อ่านไฟล์ { $files } ไฟล์จากข้อมูลสำรองไม่ได้
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = กู้คืนได้ไม่ครบทั้งหมด
+
+journal.window.backup.offload.restore.unreadable.step = เลือก "กู้คืนวันนั้น" เพื่อลองอีกครั้ง หากยังกู้กลับมาไม่ครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = ปลายทางข้อมูลสำรองของคุณเปลี่ยนไปหลังจากที่คุณเห็นคำถาม จึงไม่ได้เปิดใช้หรือบันทึกสิ่งใด
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = บันทึกแล้ว แต่ยังไม่ได้ตรวจสอบ เพราะโปรแกรมสำรองข้อมูลไม่เริ่มทำงาน
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว
+
+journal.window.backup.status.check.unfinished.date.known = ตรวจสอบไม่เสร็จ · { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = ตรวจสอบไม่เสร็จ ไม่ทราบวันที่
+
+journal.window.backup.status.check.unfinished.weekly.date.known = ตรวจสอบไม่เสร็จ · { $recorded_at } journal จะตรวจสอบอีกครั้งทุกสัปดาห์
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = ตรวจสอบไม่เสร็จ ไม่ทราบวันที่ journal จะตรวจสอบอีกครั้งทุกสัปดาห์
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] การสำรองข้อมูลครั้งล่าสุดเสร็จเมื่อ { $completed_at } ครั้งถัดไปมีกำหนดเมื่อ { $due_at } และยังไม่เสร็จ
+   *[ahead] การสำรองข้อมูลครั้งล่าสุดเสร็จเมื่อ { $completed_at } ครั้งถัดไปมีกำหนดเมื่อ { $due_at }
+    }
+
+journal.window.backup.status.no.message = ไม่ได้บันทึกข้อความข้อผิดพลาดไว้สำหรับรายการนี้
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] การสำรองข้อมูลครั้งถัดไปมีกำหนดเมื่อ { $due_at } และยังไม่เสร็จ
+   *[ahead] การสำรองข้อมูลครั้งถัดไปมีกำหนดเมื่อ { $due_at }
+    }
+
+journal.window.backup.status.step.check.cannot.finish = การตรวจสอบยังทำให้เสร็จไม่ได้ นั่นไม่ได้หมายความว่าข้อมูลสำรองเสียหาย แต่ให้ขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.window.backup.status.step.check.computer.online = ตรวจสอบว่าคอมพิวเตอร์ของ journal ออนไลน์อยู่หรือไม่ หากออนไลน์อยู่ ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.check.not.explained = journal รุ่นเก่าไม่ได้บันทึกสาเหตุที่การสุ่มตรวจนี้ไม่สำเร็จ จึงบอกไม่ได้ว่าข้อมูลสำรองเสียหายหรือไม่ หากการสุ่มตรวจสัปดาห์ถัดไปผ่าน คำเตือนนี้จะหายไป หากยังอยู่หลังตรวจสอบแล้ว ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.check.storage = หากพื้นที่จัดเก็บหรือข้อมูลยืนยันตัวตนเปลี่ยนไป ให้เลือก "เปลี่ยนปลายทาง" ในหน้าสำรองข้อมูล หากเป็นเรื่องอื่น ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.find.storage = ตรวจสอบว่าบักเก็ตและโฟลเดอร์ยังอยู่หรือไม่ หากย้ายไปแล้ว ให้เลือก "เปลี่ยนปลายทาง" ในหน้าสำรองข้อมูล หากหายไปแล้ว ให้ขอความช่วยเหลือก่อนตั้งค่าใหม่
+
+journal.window.backup.status.step.get.help = ขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.window.backup.status.step.key.is.kept = journal เก็บคีย์นี้ไว้เอง ไม่ใช่คีย์กู้คืนของคุณ จึงไม่มีอะไรให้คุณตรวจสอบหรือเปลี่ยน ขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.window.backup.status.step.leave.damaged = การสุ่มตรวจพบความเสียหายในสำเนาข้อมูลสำรอง ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมระหว่างนั้น อย่าปิดหรือเปลี่ยนปลายทาง หากต้องการสำเนาแยกของสิ่งที่ยังอยู่ใน journal ให้ส่งออกข้อมูล
+
+journal.window.backup.status.step.leave.replaced.storage = การสุ่มตรวจนี้เป็นของพื้นที่จัดเก็บที่คุณใช้ก่อนหน้า ไฟล์ต้นฉบับเก่าบางส่วนอาจอยู่ที่นั่นเท่านั้น ให้คงพื้นที่จัดเก็บนั้นไว้ตามเดิม และขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.window.backup.status.step.link.again = ในหน้าสำรองข้อมูล ให้เลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บสำเนาเก่าของคุณไว้แล้ว จะเริ่มสำเนาชุดใหม่ หากถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.moved.computer = หากคุณย้าย journal ไปคอมพิวเตอร์เครื่องอื่นแล้ว ไม่ต้องทำอะไรที่นี่ หากต้องการสำรองข้อมูลจากเครื่องนี้หรือไม่ทราบว่ามีสำเนาอื่น ให้ขอความช่วยเหลือก่อนตั้งค่าข้อมูลสำรองอีกครั้ง
+
+journal.window.backup.status.step.reload = โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.restart.computer = เริ่มคอมพิวเตอร์ของ journal ใหม่ หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.stay.online = เปิด journal ให้เชื่อมต่ออินเทอร์เน็ตไว้จนกว่าการสำรองข้อมูลจะเสร็จ หากยังหมดเวลารออีก ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.try.by.hand = เลือก "สำรองข้อมูลตอนนี้" ในหน้าสำรองข้อมูลเพื่อลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
+
+journal.window.backup.status.step.turn.on.in.portal = เปิดใช้ที่นั่น แล้วการสำรองข้อมูลจะทำงานต่อเอง หลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = เปิดใช้ที่นั่น แล้วเลือก "สำรองข้อมูลตอนนี้" ในหน้าสำรองข้อมูล หลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
+
+journal.window.backup.status.step.wait = journal จะลองอีกครั้งเอง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+
+journal.window.backup.teardown.question.again = สิ่งที่ journal พบไม่ตรงกับที่คุณยืนยันไว้ จึงให้ตรวจสอบอีกครั้ง บางส่วนในข้อมูลสำรองอาจไม่มีอยู่ที่อื่นอีกเลย การลองครั้งนี้ไม่ได้ลบสิ่งใด
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+   *[other] การย้ายสื่อออกจากเครื่องได้คัดลอกไฟล์ต้นฉบับเก่า { $files } ไฟล์ ({ $details }) ไปยังข้อมูลสำรอง และ journal จับคู่ไฟล์เหล่านั้นกับไฟล์ที่บันทึกไว้ซึ่งยังมีอยู่ไม่ได้
+    }
+
+journal.window.backup.teardown.question.details.day = { $size } อัปโหลดเมื่อ { $date }
+
+journal.window.backup.teardown.question.details.range = { $size } อัปโหลดตั้งแต่ { $first } ถึง { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size } ไม่ทราบวันที่อัปโหลด
+
+journal.window.backup.teardown.question.keep = การลบข้อมูลสำรองจะลบทั้งหมดนี้ไปด้วย journal กู้คืนสิ่งเหล่านี้จากข้อมูลสำรองไม่ได้ ดังนั้นการกู้คืนทั้งหมดก่อนจึงช่วยไม่ได้ หากต้องการเก็บไว้ ให้คงข้อมูลสำรองไว้ หากต้องการหยุดการสำรองใหม่โดยไม่ลบอะไร ให้พักการสำรองข้อมูลแทน
+
+journal.window.backup.teardown.question.lead = บางส่วนในข้อมูลสำรองอาจไม่มีอยู่ที่อื่นอีกเลย journal จึงหยุดถามคุณก่อน การลองครั้งนี้ไม่ได้ลบสิ่งใด
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+   *[other] พื้นที่จัดเก็บข้อมูลสำรองยังมีข้อมูลสำรองอีก { $backups } ชุด ({ $details }) ที่ journal ไม่รู้จัก
+    }
+
+journal.window.backup.teardown.question.size.unknown = ไม่ทราบขนาด
+
+journal.window.backup.teardown.question.unlooked = journal ตรวจดูข้อมูลสำรองทั้งหมดไม่ได้ จึงอาจมีสิ่งอื่นที่ journal ไม่ทราบอยู่ข้างใน
+
+journal.window.export.offload.unconfirmed.body = ไฟล์ที่บันทึกไว้ขนาด { $size } ซึ่งย้ายออกจากเครื่องแล้ว ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ journal ยืนยันไม่ได้ว่าข้อมูลสำรองจะกู้คืนไฟล์เหล่านี้ได้หรือไม่ ก่อนเลิกใช้ journal นี้ ให้เปิดหน้าสำรองข้อมูลและลองกู้คืนไฟล์เหล่านี้
+
+journal.window.export.offload.unconfirmed.title = ยืนยันไม่ได้ว่ากู้คืนไฟล์เก่าที่บันทึกไว้ในช่วง { $days } ได้
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · เตรียมเมื่อ { $day } เวลา { $time }
+
+journal.window.export.sized.counting.again = นับเมื่อ { $measured_at } · { $days } · { $files } กำลังนับใหม่อีกครั้ง
+
+journal.window.export.sized.on.date = นับเมื่อ { $measured_at } · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] รายการเหล่านี้จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] รายการเหล่านี้จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] รายการเหล่านี้จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
+    }

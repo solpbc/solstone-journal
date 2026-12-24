@@ -13,6 +13,7 @@ pub mod archive_admission;
 pub mod archive_readback;
 #[cfg(unix)]
 pub mod bounded_child;
+mod check;
 mod defaults;
 mod destination;
 mod exit_reason;
@@ -51,20 +52,27 @@ pub mod owned_dns;
 #[cfg(target_os = "macos")]
 mod parent_watch;
 mod rotation_binding;
+mod settings_error;
 mod state;
+mod step;
 pub mod teardown_configuration;
 pub mod teardown_recovery;
+mod tool_message;
 
 pub use answer::{
-    BackupAnswer, BackupState, LatestTry, PERSISTENT_BACKUP_REASONS, TrySetup, WeeklyCheck,
-    backup_answer, current_backup_setup,
+    BackupAnswer, BackupState, LatestTry, PERSISTENT_BACKUP_REASONS, TrySetup, backup_answer,
 };
 pub use archive_readback::SUPPORTED_RESTIC_VERSION;
+pub use check::{
+    Check, CheckedStorage, SetupInUse, VERIFICATION_INTEGRITY_REASONS,
+    VERIFICATION_MAX_AGE_SECONDS, WeeklyCheck, check_offload_reads, check_shown, hosted_storage,
+    own_storage, part_to_read_again, read_setup_in_use, setup_in_use,
+};
 pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
 pub use exit_reason::reason_for_returncode;
 pub use hosted::{
-    delete_hosted_binding, delete_hosted_binding_if, load_hosted_binding,
+    delete_hosted_binding, delete_hosted_binding_if, hosted_binding_read_path, load_hosted_binding,
     load_hosted_binding_at_root, save_hosted_binding,
 };
 pub use keys::{
@@ -73,20 +81,24 @@ pub use keys::{
 };
 pub use merge::{DamagedSetting, damaged_backup_setting, merge_backup_config};
 pub use rotation_binding::{RotationBindingExclusion, hold_rotation_binding_at_root};
+pub use settings_error::settings_error;
 pub use state::{
-    EarlierOffload, FAILED_ATTEMPTS, FAILING_SINCE, PendingExecution, PendingKeyRevocation,
-    VERIFICATION_INTEGRITY_REASONS, backup_paused_at, backup_set_up, backup_setup_fingerprint,
+    ERROR_TEXT, EarlierOffload, FAILED_ATTEMPTS, FAILING_SINCE, FilesUntold, PendingExecution,
+    PendingKeyRevocation, backup_paused_at, backup_set_up, backup_setup_fingerprint,
     candidate_binding, clear_backup_config, clear_backup_config_at_root,
     clear_backup_config_if_unchanged, clear_pending_key_revocation_at_root, credential_binding,
     destination_from_config, destination_identity, destination_in_use, generate_and_store_keys,
     get_backup_config, get_destination, get_keys, journal_recovery_key, offload_marked,
-    prepare_daily_key, record_backup_result, record_earlier_offload, record_offload_result,
-    record_prune_result, record_restore_result, record_verification_result, set_backup_paused,
-    set_destination, set_enabled, set_first_destination, set_mode, set_mode_at_root_checked,
-    set_offload, set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root,
-    status_view, with_backup_task_checkpoint,
+    prepare_daily_key, record_backup_attempt, record_backup_result, record_checks,
+    record_earlier_offload, record_files_untold, record_offload_result, record_prune_result,
+    record_restore_result, record_verification_result, set_backup_paused, set_destination,
+    set_enabled, set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
+    set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root, status_view,
+    with_backup_task_checkpoint,
 };
+pub use step::{Scheduled, Step, WayOut, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};
+pub use tool_message::{public_setting, shortened, tool_message, without_a_path};
 
 pub(crate) const OFFLOAD_STATUSES: [&str; 4] = ["ok", "skipped", "stalled", "error"];
 pub(crate) const VERIFICATION_STATUSES: [&str; 3] = ["ok", "skipped", "error"];

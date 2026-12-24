@@ -9,7 +9,7 @@
 //! Already-set-up journals are refused non-zero without starting a restore.
 
 use std::io::{self, BufRead, IsTerminal, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde_json::{Map, Value, json};
@@ -54,7 +54,7 @@ pub(crate) fn is_hosted_restore_invocation(args: &[String]) -> bool {
 /// Streams the `services.solstone.app` approval URL (and optional QR) directly and flushes
 /// before polling so interactive and SSH owners see it immediately without duplication in
 /// the returned `CliRun`.
-pub(crate) fn run(args: &[String]) -> CliRun {
+pub(crate) fn run(args: &[String], journal: &Path) -> CliRun {
     let normalized = super::normalize_global_flags(args);
     let rest = normalized.get(1..).unwrap_or(&[]);
     let locale = if rest.iter().any(|arg| arg == "--json") {
@@ -73,7 +73,10 @@ pub(crate) fn run(args: &[String]) -> CliRun {
         };
     }
     let options = match parse_options(rest, locale) {
-        Ok(options) => options,
+        Ok(options) => HostedRestoreOptions {
+            journal: Some(journal.to_owned()),
+            ..options
+        },
         Err(run) => return run,
     };
     let port = match resolve_convey_port(locale) {
@@ -131,6 +134,8 @@ impl PollClock for SystemPollClock {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct HostedRestoreOptions {
+    /// The journal that is restored, to say what the restore left in it.
+    journal: Option<PathBuf>,
     key_source: SecretSource,
     snapshot_id: Option<String>,
     subtree: Option<String>,
@@ -260,6 +265,7 @@ fn parse_options(args: &[String], locale: &str) -> Result<HostedRestoreOptions, 
     };
 
     Ok(HostedRestoreOptions {
+        journal: None,
         key_source,
         snapshot_id,
         subtree,
@@ -269,6 +275,14 @@ fn parse_options(args: &[String], locale: &str) -> Result<HostedRestoreOptions, 
         qr_ascii,
         json,
     })
+}
+
+/// The journal came back: say too what the restore left for its owner to settle.
+fn with_what_is_left(mut run: CliRun, journal: &Option<PathBuf>) -> CliRun {
+    if let Some(journal) = journal {
+        run.stdout += &super::way_out::left_by_a_restore(journal);
+    }
+    run
 }
 
 fn next_non_empty(
@@ -559,15 +573,12 @@ where
                         "portal_url": portal_url,
                     }));
                 }
-                return ok_text(render_for(
-                    locale,
-                    "journal.cli.backup.restore.hosted.done",
-                    &[],
-                ));
+                let done = render_for(locale, "journal.cli.backup.restore.hosted.done", &[]);
+                return with_what_is_left(ok_text(done), &options.journal);
             }
             "choose_backup" => break,
             "degraded" => {
-                return operation_failure_run(
+                let run = operation_failure_run(
                     locale,
                     options.json,
                     "degraded",
@@ -575,6 +586,10 @@ where
                     operation,
                     &secrets,
                 );
+                if options.json {
+                    return run;
+                }
+                return with_what_is_left(run, &options.journal);
             }
             "needs_subscription" => {
                 return operation_failure_run(
@@ -694,11 +709,12 @@ where
             "portal_url": portal_url,
         }));
     }
-    ok_text(display_for(
+    let done = display_for(
         locale,
         "journal.cli.backup.restore.hosted.done.snapshot",
         [("snapshot", &chosen.id)],
-    ))
+    );
+    with_what_is_left(ok_text(done), &options.journal)
 }
 
 fn classify_init_state(
@@ -1142,6 +1158,14 @@ const HOSTED_REASON_HINTS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.network.error",
     ),
     (
+        "portal_error",
+        "journal.window.backup.copy.operation.reason.labels.portal.error",
+    ),
+    (
+        "configuration_unconfirmed",
+        "journal.setup.restore.reason.configuration.unconfirmed",
+    ),
+    (
         "restore_prepare_expired",
         "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
     ),
@@ -1244,6 +1268,13 @@ fn format_reason_message(
     clean_base
 }
 
+/// Whether the line printed for `reason` is the whole cause, with the step in it.
+fn says_it_all(reason: &str) -> bool {
+    let reason = reason.trim();
+    super::plain_restore_reason(reason)
+        && HOSTED_REASON_HINTS.iter().any(|(code, _)| *code == reason)
+}
+
 fn operation_failure_run(
     locale: &str,
     json_out: bool,
@@ -1270,6 +1301,10 @@ fn operation_failure_run(
         DetailStyle::Parens,
         secrets,
     );
+    let error_text = operation
+        .get("error_text")
+        .and_then(Value::as_str)
+        .map(|said| redact_secrets(said, secrets));
     if json_out {
         return CliRun {
             stdout: format!(
@@ -1280,13 +1315,39 @@ fn operation_failure_run(
                     "reason": reason.unwrap_or_else(|| phase.to_owned()),
                     "error": message,
                     "detail": detail,
+                    "error_text": error_text,
                 })
             ),
             stderr: String::new(),
             exit_code: EXIT_FAILED,
         };
     }
-    err_run(message, EXIT_FAILED)
+    // A portal that answered "no" said why. Only a failure has more to open.
+    if !matches!(phase, "error" | "degraded") || raw_reason.is_some_and(says_it_all) {
+        return err_run(message, EXIT_FAILED);
+    }
+    err_run(with_way_out(locale, message, error_text, None), EXIT_FAILED)
+}
+
+/// The message, what was said underneath it, the step it gives, and where to
+/// get help.
+fn with_way_out(
+    locale: &str,
+    message: String,
+    error_text: Option<String>,
+    guidance: Option<String>,
+) -> String {
+    [
+        Some(message),
+        error_text,
+        guidance,
+        Some(render_for(locale, "journal.cli.backup.step.support", &[])),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|line| !line.trim().is_empty())
+    .collect::<Vec<_>>()
+    .join("\n")
 }
 
 fn key_error_run(locale: &str, json_out: bool, err: SecretInputError) -> CliRun {
@@ -1354,7 +1415,42 @@ fn client_error_run(locale: &str, json_out: bool, error: ClientError, secrets: &
         }
         _ => redact_secrets(&error.message_for(locale), secrets),
     };
-    failure_run(json_out, &reason, message)
+    let payload = match &error {
+        ClientError::ReasonRejected { payload, .. } => payload.as_object(),
+        _ => None,
+    };
+    let field = |name: &str| {
+        payload?
+            .get(name)?
+            .as_str()
+            .map(|said| redact_secrets(said, secrets))
+    };
+    let (error_text, guidance) = (field("error_text"), field("guidance"));
+    if payload.is_none()
+        || (json_out && error_text.is_none())
+        || (guidance.is_none() && says_it_all(&reason))
+    {
+        return failure_run(json_out, &reason, message);
+    }
+    if json_out {
+        return CliRun {
+            stdout: format!(
+                "{}\n",
+                json!({
+                    "status": "error",
+                    "reason": reason,
+                    "error": message,
+                    "error_text": error_text,
+                })
+            ),
+            stderr: String::new(),
+            exit_code: EXIT_FAILED,
+        };
+    }
+    err_run(
+        with_way_out(locale, message, error_text, guidance),
+        EXIT_FAILED,
+    )
 }
 
 fn failure_run_with_backups(
@@ -1552,8 +1648,19 @@ mod tests {
         stdin_text: &str,
         tty: bool,
     ) -> (CliRun, Vec<Trace>) {
+        run_in(None, argv, transport, stdin_text, tty)
+    }
+
+    fn run_in(
+        journal: Option<PathBuf>,
+        argv: &[&str],
+        transport: &ScriptedHttpTransport,
+        stdin_text: &str,
+        tty: bool,
+    ) -> (CliRun, Vec<Trace>) {
         let owned: Vec<String> = argv.iter().map(|s| (*s).to_owned()).collect();
-        let options = parse_options(&owned, ENGLISH).expect("valid options");
+        let mut options = parse_options(&owned, ENGLISH).expect("valid options");
+        options.journal = journal;
         let trace = Rc::new(RefCell::new(Vec::new()));
         let mut stdin = Cursor::new(stdin_text.as_bytes());
         let mut out = TracingWriter {
@@ -1702,7 +1809,9 @@ mod tests {
                 json!({"accepted": true}),
             ),
         ]);
-        let (run, trace) = run_with(
+        let (journal, place) = with_one_aside();
+        let (run, trace) = run_in(
+            Some(journal.path().to_owned()),
             &["--hosted", "--poll-interval", "1"],
             &transport,
             "2\n",
@@ -1710,6 +1819,7 @@ mod tests {
         );
         assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
         assert!(run.stdout.contains("snap-old"), "{}", run.stdout);
+        assert!(run.stdout.contains(&place), "{}", run.stdout);
         assert!(
             !run.stdout.contains(PORTAL_URL),
             "must not duplicate flushed portal_url"
@@ -1870,6 +1980,30 @@ mod tests {
         assert_eq!(run.exit_code, 1);
         assert!(!run.stdout.contains(PORTAL_URL));
         transport.assert_done();
+    }
+
+    /// A journal whose restore set one file aside, and where it is.
+    fn with_one_aside() -> (tempfile::TempDir, String) {
+        let journal = tempfile::tempdir().unwrap();
+        let id = "0123456789abcdef".repeat(2);
+        let place = format!("health/offload/20260101.laptop.tmp-offload-{id}.wedged-1770000000-1");
+        std::fs::create_dir_all(journal.path().join(&place)).unwrap();
+        std::fs::write(journal.path().join(&place).join("audio.flac"), b"raw").unwrap();
+        (journal, place)
+    }
+
+    #[test]
+    fn a_journal_that_came_back_says_which_files_the_restore_set_aside() {
+        let (journal, place) = with_one_aside();
+        let done = || ok_text("done".to_owned());
+        let told = with_what_is_left(done(), &Some(journal.path().to_owned()));
+        assert!(told.stdout.starts_with("done\n"));
+        assert!(
+            told.stdout.contains(&format!("{place}/audio.flac")),
+            "{}",
+            told.stdout
+        );
+        assert!(with_what_is_left(done(), &None) == done());
     }
 
     #[test]
@@ -2245,6 +2379,10 @@ mod tests {
         }
     }
 
+    fn first_line(run: &CliRun) -> &str {
+        run.stderr.lines().next().unwrap_or_default().trim()
+    }
+
     #[test]
     fn client_error_run_renders_every_mapped_hosted_reason_hint_without_panicking() {
         let generic = "the restore didn't complete";
@@ -2258,8 +2396,14 @@ mod tests {
                 &[],
             );
             assert_eq!(human.exit_code, EXIT_FAILED);
-            let line = human.stderr.trim();
+            let line = first_line(&human);
             assert_eq!(line, expected, "code={code}");
+            // Every failure but one whose words are the whole cause leads to help.
+            assert_eq!(
+                human.stderr.contains("https://support.solstone.app/"),
+                !super::super::plain_restore_reason(code),
+                "code={code}"
+            );
             assert_ne!(line, generic, "code={code} fell back to generic");
             assert_ne!(line, *code, "code={code} printed raw code");
 
@@ -2362,6 +2506,54 @@ mod tests {
     }
 
     #[test]
+    fn a_failure_shows_what_was_said_and_where_to_get_help() {
+        let help = "get help: https://support.solstone.app/\n";
+        let said = format!("synthetic refusal of {SECRET_KEY}");
+        let portal = window::text(
+            ENGLISH,
+            "journal.window.backup.copy.operation.reason.labels.portal.error",
+        );
+        let op = json!({"phase": "error", "reason_code": "portal_error", "error_text": said})
+            .as_object()
+            .expect("object")
+            .clone();
+        let run = |json_out| {
+            operation_failure_run(
+                ENGLISH,
+                json_out,
+                "error",
+                "journal.cli.backup.restore.hosted.error.failed",
+                &op,
+                &[SECRET_KEY],
+            )
+        };
+        assert_eq!(
+            run(false).stderr,
+            format!("{portal}\nsynthetic refusal of <redacted>\n{help}")
+        );
+        let parsed: Value = serde_json::from_str(&run(true).stdout).expect("valid json");
+        assert_eq!(parsed["error"], portal);
+        assert_eq!(parsed["error_text"], "synthetic refusal of <redacted>");
+
+        let refused = |json_out| {
+            let error = ClientError::ReasonRejected {
+                status: 409,
+                error: "synthetic".into(),
+                reason_code: Some("portal_error".into()),
+                detail: None,
+                payload: Box::new(json!({"error_text": said, "guidance": "synthetic step"})),
+            };
+            client_error_run(ENGLISH, json_out, error, &[SECRET_KEY])
+        };
+        assert_eq!(
+            refused(false).stderr,
+            format!("{portal}\nsynthetic refusal of <redacted>\nsynthetic step\n{help}")
+        );
+        let parsed: Value = serde_json::from_str(&refused(true).stdout).expect("valid json");
+        assert_eq!(parsed["error_text"], "synthetic refusal of <redacted>");
+    }
+
+    #[test]
     fn unmapped_codes_and_integrity_codes_append_suffix_in_human_mode_only() {
         let generic = "the restore didn't complete";
         for code in [
@@ -2377,8 +2569,9 @@ mod tests {
                 reason_rejected(generic, Some(code), Some("")),
                 &[],
             );
-            let line = human.stderr.trim();
+            let line = first_line(&human);
             assert_eq!(line, format!("{generic} ({code})"));
+            assert!(human.stderr.contains("https://support.solstone.app/"));
             assert!(
                 !line.contains("was restored"),
                 "{code} must not claim journal was restored: {line}"
@@ -2426,7 +2619,7 @@ mod tests {
         );
         assert_eq!(
             ansi.stderr.trim_end_matches('\n').matches('\n').count(),
-            0,
+            1,
             "raw newline leaked: {:?}",
             ansi.stderr
         );
@@ -2448,7 +2641,7 @@ mod tests {
             reason_rejected(generic, Some(" invalid_key "), None),
             &[],
         );
-        assert_eq!(padded.stderr.trim(), invalid_key_copy);
+        assert_eq!(first_line(&padded), invalid_key_copy);
 
         // Whitespace-only reason code leaves bare base (no empty parens).
         let blank = client_error_run(
@@ -2457,7 +2650,7 @@ mod tests {
             reason_rejected(generic, Some("   "), None),
             &[],
         );
-        assert_eq!(blank.stderr.trim(), generic);
+        assert_eq!(first_line(&blank), generic);
         assert!(!blank.stderr.contains("()"));
 
         // Whitespace-only detail and detail == base both fall through to reason_code.
@@ -2468,7 +2661,7 @@ mod tests {
                 reason_rejected(generic, Some("invalid_key"), Some(redundant_detail)),
                 &[],
             );
-            assert_eq!(run.stderr.trim(), invalid_key_copy);
+            assert_eq!(first_line(&run), invalid_key_copy);
         }
 
         // Distinct non-empty detail wins over reason_code.
@@ -2478,7 +2671,7 @@ mod tests {
             reason_rejected(generic, Some("invalid_key"), Some("specific cause")),
             &[],
         );
-        assert_eq!(distinct.stderr.trim(), format!("{generic}: specific cause"));
+        assert_eq!(first_line(&distinct), format!("{generic}: specific cause"));
 
         // Exact trimmed compare keeps `(failed)` against `"restore failed"`.
         let substr = client_error_run(
@@ -2487,6 +2680,6 @@ mod tests {
             reason_rejected("restore failed", Some("failed"), None),
             &[],
         );
-        assert_eq!(substr.stderr.trim(), "restore failed (failed)");
+        assert_eq!(first_line(&substr), "restore failed (failed)");
     }
 }

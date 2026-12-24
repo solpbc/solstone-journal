@@ -4850,7 +4850,7 @@ journal.window.sources.email.steady.fact.sent = တွေ့ရှိသည့�
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } မှ ယနေ့အထိ
 
-journal.window.sources.email.switch.banner = လက်ရှိ စာတိုက်ပုံး : { $account }။ စာတိုက်ပုံးအသစ် ချိတ်ဆက်ပြီးမှသာ ၎င်းကို အစားထိုးမည်။
+journal.window.sources.email.switch.banner = လက်ရှိ စာတိုက်ပုံး: { $account }။ စာတိုက်ပုံးအသစ် ချိတ်ဆက်ပြီးမှသာ ၎င်းကို အစားထိုးမည်။
 
 journal.window.sources.email.switch.banner.back = { $account } ကို ဆက်ထား
 
@@ -7446,3 +7446,83 @@ journal.window.settings.vision.category.ignored = ဤမျက်နှာပြ
 journal.window.settings.vision.category.instruction = { $label } အတွက် ညွှန်ကြားချက်
 
 journal.window.settings.vision.category.level = { $label } မည်မျှအရေးပါသည်
+
+journal.window.network.device.sources.recent = အသံ၊ မျက်နှာပြင်နှင့် တည်နေရာတို့တွင် လတ်တလော အပ်လုဒ်များကိုသာ ပြသသည်။
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = အပ်ဒိတ်ကြောင့် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    *[other] ဂျာနယ် ပေါင်းစည်းမှုမှ ZIP ဖိုင် { $count } ဖိုင်
+    }
+
+journal.window.settings.removal.kind.merged.zip = ဂျာနယ် ပေါင်းစည်းမှုမှ ZIP ဖိုင်
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] ယနေ့ အပြီးဖျက်မည်
+    [tomorrow] မနက်ဖြန် အပြီးဖျက်မည်
+   *[date] { $erase_day } တွင် အပြီးဖျက်မည်
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ဂျာနယ် ပေါင်းစည်းမှုမှ ZIP ဖိုင်
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    *[other] အကောင့် ထည့်ပြီး အရာ { $count } ခု ထည့်သွင်း
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    *[other] အပိုင်း { $count } ပိုင်း
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    *[other] စဉ်းစားချက် { $count } ခု
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    *[other] အရာ { $count } ခု (နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်ဝင်လာမည် မဟုတ်ပါ)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    *[other] အရာ { $target } ခုအနက် { $fetched } ခု ထည့်သွင်းနေသည်
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    *[other] { $account } · သင့်ဂျာနယ်ထဲတွင် အရာ { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    *[other] အကောင့် { $accounts } ခု · သင့်ဂျာနယ်ထဲတွင် အရာ { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    *[other] { $account }: လက်ရှိအထိ အရာ { $count } ခု ထည့်သွင်းနေသည်။
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    *[other] { $account }: အရာ { $total } ခုအနက် { $done } ခု ထည့်သွင်းနေသည်။
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    *[other] အကောင့် လက်ခံစက်မှ မီဒီယာ ပူးတွဲဖိုင် { $count } ဖိုင်ကို ရယူ၍မရခဲ့ပါ။ ယင်းတို့၏ ပို့စ်များသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    *[other] မီဒီယာ ပူးတွဲဖိုင် { $count } ဖိုင် ရောက်ရှိနေဆဲ သို့မဟုတ် စီမံလုပ်ဆောင်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    *[other] သိမ်းထားသည့် အချက်အလက် { $count } ခုကို ဖတ်၍မရသဖြင့် ကျော်လိုက်သည်။
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google အက်ပ်သုံး စကားဝှက်များကို ဖွင့်{ $link_end }ပြီး သင့် Google အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။

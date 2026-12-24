@@ -42,6 +42,7 @@ const SOURCES: &[(&str, &str)] = &[
     ("archive_catalog", include_str!("../src/archive_catalog.rs")),
     ("archive_offer", include_str!("../src/archive_offer.rs")),
     ("archive_proof", include_str!("../src/archive_proof.rs")),
+    ("brought_back", include_str!("../src/brought_back.rs")),
     ("class", include_str!("../src/class.rs")),
     ("content", include_str!("../src/content.rs")),
     ("door", include_str!("../src/door.rs")),
@@ -88,6 +89,10 @@ const CHILD_SOURCES: &[(&str, &str)] = &[
     (
         "archive_offer/reconciliation",
         include_str!("../src/archive_offer/reconciliation.rs"),
+    ),
+    (
+        "brought_back::relist",
+        include_str!("../src/brought_back/relist.rs"),
     ),
     (
         "remove_marked::archive_finish",

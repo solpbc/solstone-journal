@@ -24,14 +24,18 @@ mod full_tests;
 #[cfg(test)]
 mod seam_tests;
 
+#[cfg(test)]
+mod store_outage_tests;
+
 #[cfg(all(test, feature = "full-tests"))]
 mod full_seam_tests;
 
 pub use attempt::{
     AttemptState, AttemptStatus, ChatGptStatus, SignInAttempt, SignInResult, SignInState,
     SignOutResult, account_identity, active_attempt_named, attempt_status, begin_brokered_sign_in,
-    begin_sign_in, finish_active_sign_in, finish_sign_in, finish_sign_in_with_copy,
-    get_active_attempt, get_status, registration, set_active_attempt, sign_out,
+    begin_sign_in, finish_active_sign_in, finish_sign_in, finish_sign_in_noting,
+    finish_sign_in_with_copy, get_active_attempt, get_status, registration, set_active_attempt,
+    sign_out,
 };
 pub use authorize::{
     API_RESOURCE, AUTHORIZE_PATH, AuthorizeParams, DEFAULT_SCOPE, DYNAMIC_CLIENT_ID,
@@ -68,7 +72,9 @@ pub use overrides::{set_test_api_base_url_override, set_test_auth_base_url_overr
 
 #[cfg(any(test, feature = "test-hooks"))]
 pub use test_support::{
-    REFRESH_MARKERS_ENV, record_refresh_marker_if_configured, set_fail_next_grant_write,
-    take_fail_next_grant_write, write_expired_test_credential, write_test_credential,
-    write_test_credential_with_identity, write_unreadable_test_credential,
+    REFRESH_MARKERS_ENV, before_next_refresh_lock, bring_test_key_store_back,
+    fail_next_change_after, record_refresh_marker_if_configured, set_fail_next_grant_write,
+    take_fail_next_grant_write, take_test_key_store_down, write_expired_test_credential,
+    write_test_credential, write_test_credential_with_identity, write_unreachable_test_credential,
+    write_unreadable_test_credential,
 };

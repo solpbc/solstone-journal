@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = ตัดข้อมูลสำ
 
 journal.cli.maintenance.backup.skipped = สำรองข้อมูล: ข้าม
 
-journal.cli.maintenance.backup.superseded = สำรองข้อมูล: อุปกรณ์อื่นรับช่วงแล้ว ล้างการตั้งค่าบนเครื่องนี้แล้ว เรียกใช้ `{ $enable }` เพื่อตั้งค่าการสำรองข้อมูลใหม่ที่นี่
 
 journal.cli.maintenance.backup.unavailable = บริการบำรุงรักษาข้อมูลสำรองไม่พร้อมใช้งาน
 
@@ -3035,3 +3034,17 @@ journal.cli.top.waiting.services = (กำลังรอบริการ)
 journal.cli.top.waiting.status = (กำลังรอสถานะ)
 
 journal.cli.top.waiting.think = (กำลังรอการคิด)
+
+journal.cli.maintenance.backup.prune.skipped.reason = ล้างข้อมูลสำรอง: ข้าม { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = สำรองข้อมูล: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว ที่นี่จึงปิดอยู่ ขอความช่วยเหลือก่อนตั้งค่าข้อมูลสำรองอีกครั้ง: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = หยุดการย้ายออกจากเครื่อง: การตั้งค่าข้อมูลสำรองของ journal ใช้ไม่ได้แล้ว
+
+journal.cli.offload.stopped.binding.superseded = หยุดการย้ายออกจากเครื่อง: การตั้งค่าข้อมูลสำรองชุดใหม่มาแทนที่แล้ว
+
+journal.cli.offload.stopped.broker.error = หยุดการย้ายออกจากเครื่อง: บริการสำรองข้อมูลที่ดำเนินการโดย { $company } ทำตามคำขอไม่สำเร็จ
+
+journal.cli.offload.stopped.broker.unreachable = หยุดการย้ายออกจากเครื่อง: เชื่อมต่อกับบริการสำรองข้อมูลที่ดำเนินการโดย { $company } ไม่ได้
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = หยุดการย้ายออกจากเครื่อง: { $company } ไม่ได้สำรองข้อมูลให้คุณอยู่

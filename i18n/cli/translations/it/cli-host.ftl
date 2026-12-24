@@ -382,8 +382,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = data sconosciuta
 
-journal.cli.doctor.backup.details = per i dettagli, apri backup o stato nel tuo diario
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] ultima copia riuscita (storica): istantanea { $snapshot } il { $date }, età { $seconds } secondo; copia incompleta, alcuni file non sono stati copiati; copertura e verifica attuali sconosciute
     [many] ultima copia riuscita (storica): istantanea { $snapshot } il { $date }, età { $seconds } di secondi; copia incompleta, alcuni file non sono stati copiati; copertura e verifica attuali sconosciute
@@ -613,15 +611,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
-    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
-   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
+   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
-    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
-   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+    [one] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } ammissione, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+    [many] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } di ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
+   *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } ({ $time }): { $total } ammissioni, già terminate: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
 }
 
 journal.cli.doctor.durability.heading.aside = file interni messi da parte ({ $count }):
@@ -3657,3 +3655,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` non è stato esegui
 journal.cli.host.service.unchecked.file = `{ $command }` non ha potuto controllare il file di servizio in { $path }: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` non ha potuto controllare la registrazione del servizio: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); trovati danni
+    [refused] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); chiave di backup rifiutata
+    [missing] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); nessun backup alla destinazione
+   *[unrecorded] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date })
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); trovati danni; configurazione sostituita, che potrebbe contenere l'unica copia dei contenuti multimediali trasferiti
+    [refused] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); chiave di backup rifiutata; configurazione sostituita, che potrebbe contenere l'unica copia dei contenuti multimediali trasferiti
+   *[missing] backup attivo; ultimo controllo a campione registrato: non riuscito ({ $date }); nessun backup alla destinazione; configurazione sostituita, che potrebbe contenere l'unica copia dei contenuti multimediali trasferiti
+}
+
+journal.cli.doctor.backup.see.status = esegui `{ $command_status }` per vedere l'errore
+
+journal.cli.doctor.backup.status.taken.over = backup disattivato; un'altra copia del diario ha preso in carico il backup cifrato
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = controllo { $literal_1 } non riuscito: il registro di installazione del modello vocale manca, non può essere letto o non corrisponde al file in { $path }. esegui `{ $install_command }` per ripararlo.

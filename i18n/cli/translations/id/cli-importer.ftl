@@ -206,8 +206,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = tanggal tidak diketahui
 
-journal.cli.doctor.backup.details = buka cadangan atau status di jurnal Anda untuk detailnya
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] penyalinan berhasil terakhir (riwayat): snapshot { $snapshot } pada { $date }, usia { $seconds } detik; penyalinan tidak lengkap, beberapa file tidak disalin; cakupan dan verifikasi saat ini tidak diketahui
 }
@@ -2196,7 +2194,6 @@ journal.cli.maintenance.backup.prune.skipped = pemangkasan cadangan: dilewati
 
 journal.cli.maintenance.backup.skipped = pencadangan: dilewati
 
-journal.cli.maintenance.backup.superseded = pencadangan: diklaim oleh perangkat lain; pengaturan lokal dibersihkan. jalankan `{ $enable }` untuk menyiapkan pencadangan baru di sini.
 
 journal.cli.maintenance.backup.unavailable = layanan pemeliharaan cadangan tidak tersedia.
 
@@ -2802,7 +2799,7 @@ journal.cli.setup.identity.guard.missing = kolom pengaman identitas tidak lengka
 
 journal.cli.setup.identity.guard.root.mismatch = pengaman artefak tidak cocok dengan direktori root yang lolos admisi
 
-journal.cli.setup.identity.guarded.no.record = artefak wrapper atau layanan yang ada berpengaman, tetapi tidak ada item instalasi yang cocok di penyimpanan identitas
+journal.cli.setup.identity.guarded.no.record = artefak wrapper atau layanan yang ada berpengaman, tetapi tidak ada catatan instalasi yang cocok di penyimpanan identitas
 
 journal.cli.setup.identity.home.unset = HOME belum diatur
 

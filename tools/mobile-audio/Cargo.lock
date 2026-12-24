@@ -2388,6 +2388,7 @@ dependencies = [
  "hmac",
  "log",
  "nix 0.30.1",
+ "regex",
  "rustix",
  "serde",
  "serde_json",

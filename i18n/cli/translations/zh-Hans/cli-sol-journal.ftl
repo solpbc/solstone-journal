@@ -1315,13 +1315,13 @@ journal.cli.journal.indexer.query.unreadable = journal 索引无法读取（{ $p
 
 journal.cli.journal.indexer.receipt.absent = 上次扫描：未保存
 
-journal.cli.journal.indexer.receipt.full.finished = 上次扫描：完整扫描于时间戳 { $time } 毫秒，已索引 { $indexed }，已移除 { $removed }，失败 { $failed }
+journal.cli.journal.indexer.receipt.full.finished = 上次扫描：完整扫描于 { $time }，已索引 { $indexed }，已移除 { $removed }，失败 { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = 上次扫描：完整扫描于时间戳 { $time } 毫秒停止：{ $error }
+journal.cli.journal.indexer.receipt.full.stopped = 上次扫描：完整扫描于 { $time } 停止：{ $error }
 
-journal.cli.journal.indexer.receipt.light.finished = 上次扫描：轻量扫描于时间戳 { $time } 毫秒，已索引 { $indexed }，已移除 { $removed }，失败 { $failed }
+journal.cli.journal.indexer.receipt.light.finished = 上次扫描：轻量扫描于 { $time }，已索引 { $indexed }，已移除 { $removed }，失败 { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = 上次扫描：轻量扫描于时间戳 { $time } 毫秒停止：{ $error }
+journal.cli.journal.indexer.receipt.light.stopped = 上次扫描：轻量扫描于 { $time } 停止：{ $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } 必须是相对于 journal 的 { $rel } 路径
 
@@ -1369,7 +1369,7 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id } 缺少说话人�
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id } 的说话人边转写尚未确定
 
-journal.cli.journal.indexer.status.check = 上次搜索检查：时间戳为 { $time } 毫秒，已索引 { $indexed }，已移除 { $removed }
+journal.cli.journal.indexer.status.check = 上次搜索检查：{ $time }，已索引 { $indexed }，已移除 { $removed }
 
 journal.cli.journal.indexer.status.check.absent = 上次搜索检查：未保存
 

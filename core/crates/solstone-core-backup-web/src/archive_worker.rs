@@ -24,7 +24,7 @@ use solstone_core_backup::archive_activity::{
 use solstone_core_backup::archive_admission::{ArchiveBudget, ArchiveCancellation, Clock};
 use solstone_core_backup::archive_readback::{OwnedDirectReadHold, OwnedReadOperation};
 use solstone_core_backup_runtime::{
-    DirectReadFinishOwner, DirectReadFinishState, OwnedArchiveAdmissionFailure,
+    ArchiveError, DirectReadFinishOwner, DirectReadFinishState, OwnedArchiveAdmissionFailure,
     OwnedDirectReadFinish, UreqHttpTransport, admit_prepared_archive_owned_current_read_installed,
     admit_prepared_archive_owned_read_installed,
 };
@@ -298,6 +298,30 @@ impl ArchivePayload {
                 Err(local)
             }
             other => Err(other),
+        }
+    }
+
+    /// Whether an approval that ended uncertain may let go: no thread or child
+    /// of it is running, so nothing it owns can still change the journal. A
+    /// restart leaves no more than dropping it does, and the next job clears or
+    /// refuses what it finds. An unwound actor proves nothing, so it holds.
+    fn approval_at_rest(&self) -> bool {
+        match self {
+            Self::ProofHeld { proof, .. } => proof.quiescent(),
+            Self::ReadHeld { read, .. } => read.quiescent(),
+            Self::AdmissionFailure(failure) => failure.quiescent(),
+            // Only a read whose every child was reaped reaches a finish; what
+            // is left is the local carrier.
+            Self::ProofFinished { runtime, .. }
+            | Self::Unknown {
+                runtime,
+                report: None,
+            } => runtime.state() == DirectReadFinishState::Held,
+            // Neither ever starts a child. A local one hands back no custody
+            // to look at its lock by.
+            Self::OrdinaryHeld(held) => held.revalidate_activity().is_ok(),
+            Self::UnusedRetirement(_) => true,
+            _ => false,
         }
     }
 
@@ -589,6 +613,8 @@ pub fn handoff(
         // this same admission mutex excludes a successor.
         drop(returned);
         state.archive.reservation = None;
+    } else if let_go(&mut state, &returned) {
+        drop(returned);
     } else {
         let current = state.current.as_mut().expect("checked current");
         current.worker_active = false;
@@ -598,6 +624,49 @@ pub fn handoff(
         state.archive.retained.push(*returned);
     }
     Ok(())
+}
+
+/// End an approval's own uncertain return once nothing of it runs. Its answer
+/// stays what it was. The caller drops the return, and the journal with it,
+/// under this same mutex. One whose lock isn't the one it took still holds.
+fn let_go(state: &mut operation::OperationState, returned: &RejectedArchiveReturn) -> bool {
+    if state.archive.approval.generation != Some(returned.generation())
+        || !state.archive.matches(&returned.ticket)
+        || returned
+            .custody
+            .as_ref()
+            .is_some_and(|custody| custody.revalidate().is_err())
+        || !returned.payload.approval_at_rest()
+    {
+        return false;
+    }
+    let Some(current) = state
+        .current
+        .as_mut()
+        .filter(|current| current.generation == returned.generation())
+    else {
+        return false;
+    };
+    current.worker_active = false;
+    let mut terminal = returned.terminal.clone();
+    // Everything may have been removed, but how it ended isn't certain.
+    if terminal.phase == "done" {
+        terminal.phase = "degraded".into();
+        terminal.reason_code = Some("failed".into());
+    }
+    operation::apply_terminal(current, terminal);
+    state
+        .archive
+        .approval
+        .let_go(removal::state_of(&returned.payload));
+    state.archive.reservation = None;
+    true
+}
+
+/// Stands in for `removal::start`, which only takes a reviewed selection.
+#[cfg(all(test, windows, feature = "full-tests"))]
+pub(crate) fn own_as_approval(slot: &SharedOperationSlot, generation: u64) {
+    slot.lock().unwrap().archive.approval.generation = Some(generation);
 }
 
 /// A released return owns nothing, so it is never retained. Its own reservation
@@ -635,6 +704,9 @@ pub(crate) fn observe_retained(state: &mut operation::OperationState) {
                     continue;
                 }
                 Err(payload) => returned.payload = payload,
+            }
+            if let_go(state, &returned) {
+                continue;
             }
         }
         state.archive.retained.push(returned);
@@ -680,6 +752,8 @@ pub(crate) fn settle_closed(slot: &SharedOperationSlot) {
         };
         if released && state.archive.matches(&returned.ticket) {
             discharge_released(&mut state, &returned);
+        } else if let_go(&mut state, &returned) {
+            drop(returned);
         } else {
             state.archive.retained.push(returned);
         }
@@ -841,7 +915,6 @@ pub struct PreparedArchiveWorker {
     outside: DirectReadFinishOwner,
 }
 
-/// Consume one original admission; every refusal is parked before returning.
 pub(super) fn preparation_refused_report(
     failure: &solstone_core_backup::archive_activity::OwnedArchivePreparationFailure,
 ) -> serde_json::Value {
@@ -856,22 +929,38 @@ pub(super) fn preparation_refused_report(
     json!({"preparation": preparation})
 }
 
+fn preparation_refused(
+    terminal: &mut Terminal,
+    failure: &solstone_core_backup::archive_activity::OwnedArchivePreparationFailure,
+    unopened: fn(&ArchiveError) -> &'static str,
+) {
+    // It never got to the backup. Another job here has the journal, and that
+    // passes by itself.
+    if failure.reason() == solstone_core_backup::archive_admission::AdmissionError::ActivityBusy {
+        terminal.reason_code = Some(unopened(&ArchiveError::ActivityBusy).into());
+    }
+    terminal.error_text = Some(failure.words());
+    terminal.report = Some(preparation_refused_report(failure));
+}
+
+/// Consume one original admission; every refusal is parked before returning.
 pub fn prepare_read<'a>(
     slot: &SharedOperationSlot,
     begin: OwnedArchiveBegin,
     repository_id: String,
     restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
 ) -> Option<PreparedArchiveWorker> {
-    prepare_read_in(slot, begin, Some(repository_id), restic)
+    prepare_read_in(slot, begin, Some(repository_id), restic, |_| "failed")
 }
 
 /// Without an expected identity, the read binds to the configured repository
-/// as observed at admission.
+/// as observed at admission. `unopened` names why the backup couldn't be opened.
 pub(crate) fn prepare_read_in<'a>(
     slot: &SharedOperationSlot,
     begin: OwnedArchiveBegin,
     repository_id: Option<String>,
     restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
+    unopened: fn(&ArchiveError) -> &'static str,
 ) -> Option<PreparedArchiveWorker> {
     let restic = restic.into();
     if !start_owned_worker(slot, &begin.ticket) {
@@ -889,12 +978,14 @@ pub(crate) fn prepare_read_in<'a>(
     // A removal or restore interrupted by a crash would refuse this admission.
     // An unqualified phone container refuses before any archive work.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&begin.ticket.0.root))
-        && let Err(_error) = recover_interrupted_removals(&activity)
+        && let Err(error) = recover_interrupted_removals(&activity)
             .and_then(|_| recover_abandoned_restores(&activity).map(|_| ()))
     {
         let mut terminal = Terminal::error("failed");
+        terminal.error_text = solstone_core_backup::without_a_path(&error);
         terminal.report = Some(json!({
-            "preparation": {"state": "refused", "reason": "recovery_unavailable"}
+            "preparation": {"state": "refused", "reason": "recovery_unavailable",
+                "detail": error.to_string()}
         }));
         let ticket = ArchiveTicket(Arc::clone(&begin.ticket.0));
         return_owned(
@@ -911,7 +1002,7 @@ pub(crate) fn prepare_read_in<'a>(
         Ok(pair) => pair,
         Err(failure) => {
             let mut terminal = Terminal::error("failed");
-            terminal.report = Some(preparation_refused_report(&failure));
+            preparation_refused(&mut terminal, &failure, unopened);
             return_owned(
                 slot,
                 ticket,
@@ -926,7 +1017,7 @@ pub(crate) fn prepare_read_in<'a>(
     let mut phase = "preparation";
     let admitted = catch_unwind(AssertUnwindSafe(|| {
         let prepared = input.prepare().map_err(|failure| {
-            terminal.report = Some(preparation_refused_report(&failure));
+            preparation_refused(&mut terminal, &failure, unopened);
             ArchivePayload::PreparationFailure(Box::new(failure))
         })?;
         phase = "admission";
@@ -946,6 +1037,10 @@ pub(crate) fn prepare_read_in<'a>(
             ),
         }
         .map_err(|failure| {
+            let error = failure.error();
+            terminal.reason_code = Some(unopened(&error).into());
+            let said = failure.last_words().map(str::to_owned);
+            terminal.error_text = said.or_else(|| Some(error.to_string()));
             terminal.report = Some(
                 json!({"admission":{"state":"refused","reason":failure.error().to_string(),
                     "broker_requested":failure.effects().broker_requested,

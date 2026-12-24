@@ -272,8 +272,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = ရက်စွဲ မသိရပါ
 
-journal.cli.doctor.backup.details = အသေးစိတ်အတွက် ဂျာနယ်တွင် အရန်သိမ်းခြင်း သို့မဟုတ် အခြေအနေကို ဖွင့်ပါ။
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] နောက်ဆုံး အောင်မြင်စွာ ကူးထားသည့် မိတ္တူ (ယခင်မှတ်တမ်း)။ { $date } တွင် snapshot { $snapshot }၊ { $seconds } စက္ကန့် ကြာခဲ့ပြီ။ မိတ္တူ မပြည့်စုံပါ၊ ဖိုင်အချို့ မကူးခဲ့ပါ။ ယခု မည်မျှ ပါဝင်ပြီး အတည်ပြုထားသည်ကို မသိရပါ။
 }
@@ -489,11 +487,11 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] မျိုးဆက် { $successor } ဖြစ်လာသော စတင်မှုက မျိုးဆက် { $generation } ကို ပိတ်ခဲ့သည် (unix { $time })။ ခွင့်ပြုချက် { $total } ခု၊ ထွက်ပြီး { $exited } ခု၊ ဂျာနယ်က ရပ်ခဲ့သည် { $retired } ခု၊ ခွင့်မပြုခဲ့သည် { $never } ခု
+    *[other] မျိုးဆက် { $successor } ဖြစ်လာသော စတင်မှုက မျိုးဆက် { $generation } ကို ပိတ်ခဲ့သည် ({ $time }): ခွင့်ပြုချက် { $total } ခု၊ ထွက်ပြီး { $exited } ခု၊ ဂျာနယ်က ရပ်ခဲ့သည် { $retired } ခု၊ ခွင့်မပြုခဲ့သည် { $never } ခု
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] မျိုးဆက် { $successor } ဖြစ်လာသော စတင်မှုက မျိုးဆက် { $generation } ကို ပိတ်ခဲ့သည် (unix { $time })။ ခွင့်ပြုချက် { $total } ခု၊ ထွက်ပြီး { $exited } ခု၊ ဂျာနယ်က ရပ်ခဲ့သည် { $retired } ခု၊ ခွင့်မပြုခဲ့သည် { $never } ခု။ ထို့နောက် ကွန်ပျူတာကို ပြန်စထားသည်။
+    *[other] မျိုးဆက် { $successor } ဖြစ်လာသော စတင်မှုက မျိုးဆက် { $generation } ကို ပိတ်ခဲ့သည် ({ $time }): ခွင့်ပြုချက် { $total } ခု၊ ထွက်ပြီး { $exited } ခု၊ ဂျာနယ်က ရပ်ခဲ့သည် { $retired } ခု၊ ခွင့်မပြုခဲ့သည် { $never } ခု။ ထို့နောက် ကွန်ပျူတာကို ပြန်စထားသည်။
 }
 
 journal.cli.doctor.durability.heading.aside = သီးသန့်ဖယ်ထားသော အတွင်းပိုင်းဖိုင်များ ({ $count })
@@ -1748,7 +1746,7 @@ journal.cli.host.mcp.connect.pairing.other.door = တွဲချိတ်နိ
 
 journal.cli.host.mcp.connect.pairing.unavailable = တွဲချိတ်နိုင်သည့် ကာလ: မရနိုင်ပါ ({ $oauth_term } သိုလှောင်ရာကို ဖတ်၍မရပါ)
 
-journal.cli.host.mcp.connect.remote.heading = အသက်ဝင်နေသည့် အခြား { $term } ချိတ်ဆက်ရာလမ်းကြောင်းများ :
+journal.cli.host.mcp.connect.remote.heading = အသက်ဝင်နေသည့် အခြား { $term } ချိတ်ဆက်ရာလမ်းကြောင်းများ:
 
 journal.cli.host.mcp.connect.uninitialized = ဤကွန်ပျူတာတွင် သင့်ဂျာနယ်ကို မစီစဉ်သတ်မှတ်ရသေးပါ။ { $setup_cmd } ကို ဦးစွာ လုပ်ဆောင်ပါ။
 
@@ -1808,7 +1806,7 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }လက်ရှိ တွဲချိတ်ကုဒ်ကို ရုပ်သိမ်းပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
-journal.cli.host.mcp.permission.categories = အမျိုးအစားများ : { $categories }
+journal.cli.host.mcp.permission.categories = အမျိုးအစားများ: { $categories }
 
 journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }ချိတ်ဆက်မှုတစ်ခု၏ ခွင့်ပြုချက်များကို ဖယ်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer တိုကင် ချိတ်ဆက်မှုကို အမည်ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } ချိတ်ဆက်မှုကို ချိတ်ဆက်ပရိုဂရမ် ID ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } နှင့်အတူ၊ ID တစ်ခုတွင် ခွင့်ပြုချက် အများအပြားရှိလျှင် တစ်ခုရွေးသည်{ $line_break }
 
@@ -3409,3 +3407,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` မအောင်�
 journal.cli.host.service.unchecked.file = `{ $command }` သည် { $path } ရှိ ဝန်ဆောင်မှုဖိုင်ကို စစ်ဆေးမရပါ: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` သည် ဝန်ဆောင်မှု မှတ်ပုံတင်မှုကို စစ်ဆေးမရပါ: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; ပျက်စီးမှု တွေ့ရှိခဲ့သည်
+    [refused] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; အရန်သိမ်းကီး ငြင်းပယ်ခံရသည်
+    [missing] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိပါ
+   *[unrecorded] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; ပျက်စီးမှု တွေ့ရှိခဲ့သည်; အစားထိုးပြီးသား စီစဉ်သတ်မှတ်မှု ဖြစ်သော်လည်း ရွှေ့သိမ်းထားသည့် မီဒီယာ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်
+    [refused] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; အရန်သိမ်းကီး ငြင်းပယ်ခံရသည်; အစားထိုးပြီးသား စီစဉ်သတ်မှတ်မှု ဖြစ်သော်လည်း ရွှေ့သိမ်းထားသည့် မီဒီယာ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်
+   *[missing] အရန်သိမ်းမှု ဖွင့်ထားသည်; နောက်ဆုံး မှတ်ထားသည့် နမူနာရွေးစစ်မှု: { $date } တွင် မအောင်မြင်ပါ; သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိပါ; အစားထိုးပြီးသား စီစဉ်သတ်မှတ်မှု ဖြစ်သော်လည်း ရွှေ့သိမ်းထားသည့် မီဒီယာ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်
+}
+
+journal.cli.doctor.backup.see.status = အမှားကို ကြည့်ရန် `{ $command_status }` ကို လုပ်ဆောင်ပါ
+
+journal.cli.doctor.backup.status.taken.over = အရန်သိမ်းမှု ပိတ်ထားသည်; သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } စစ်ဆေးမှု မအောင်မြင်ပါ: စကားသံ မော်ဒယ်၏ ထည့်သွင်းမှု အချက်အလက် ပျောက်နေသည်၊ ဖတ်မရပါ သို့မဟုတ် { $path } ရှိ ဖိုင်နှင့် မကိုက်ညီပါ။ ပြုပြင်ရန် `{ $install_command }` ကို လုပ်ဆောင်ပါ။

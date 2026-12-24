@@ -316,8 +316,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = data desconhecida
 
-journal.cli.doctor.backup.details = abra a página de backup ou de estado no seu diário para ver detalhes
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] última cópia bem-sucedida (histórico): instantâneo { $snapshot } em { $date }, idade de { $seconds } segundo; cópia incompleta, alguns arquivos não foram copiados; cobertura e verificação atuais desconhecidas
     [many] última cópia bem-sucedida (histórico): instantâneo { $snapshot } em { $date }, idade de { $seconds } de segundos; cópia incompleta, alguns arquivos não foram copiados; cobertura e verificação atuais desconhecidas
@@ -436,9 +434,9 @@ journal.cli.doctor.config.dir.readable.home.missing = o diretório pessoal não 
 
 journal.cli.doctor.config.dir.readable.home.unusable = não é possível ler e gravar no diretório pessoal: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível localizar a base do usuário: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível encontrar seu diretório pessoal: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = a base do usuário do Windows só pode ser lida no Windows
+journal.cli.doctor.config.dir.readable.owner.windows = um diretório pessoal do Windows só pode ser lido no Windows
 
 journal.cli.doctor.config.restore = repare { $config_file } ou restaure-o a partir de um backup
 
@@ -547,18 +545,18 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
 }
 
-journal.cli.doctor.durability.heading.aside = registros de controle separados ({ $count }):
+journal.cli.doctor.durability.heading.aside = arquivos internos separados ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = execuções encerradas por uma inicialização posterior ({ $count }):
 
@@ -1138,7 +1136,7 @@ journal.cli.doctor.sync.reason.oversized = o arquivo comum tem { $size } bytes; 
 
 journal.cli.doctor.sync.reason.read = não foi possível ler o arquivo observado
 
-journal.cli.doctor.sync.size = a entrada do diretório plano passa do limite de leitura observada: { $path } é { $kind }, { $size } bytes passam de { $limit }
+journal.cli.doctor.sync.size = grande demais para verificar: { $path } ({ $kind }) tem { $size } bytes, acima do limite de { $limit }
 
 journal.cli.doctor.sync.symlink = um item dentro do diretório plano é um link simbólico: { $path }
 
@@ -1382,11 +1380,11 @@ journal.cli.importer.blog.originals = manter cópias da mídia anexada
 
 journal.cli.importer.blog.orphans = respostas sem uma publicação correspondente nesta exportação: { $value }
 
-journal.cli.importer.blog.other = outro site de diários
+journal.cli.importer.blog.other = outro site de blogs
 
 journal.cli.importer.blog.partial = continuar sem os itens listados acima?
 
-journal.cli.importer.blog.platform = de onde veio este diário?
+journal.cli.importer.blog.platform = de onde veio este blog?
 
 journal.cli.importer.blog.reply = resposta
 
@@ -1668,7 +1666,13 @@ journal.cli.importer.error.unknown.source = fonte de importação desconhecida: 
 
 journal.cli.importer.error.zone.changed.preview = o fuso horário mudou depois da prévia; veja a prévia novamente antes de importar
 
-journal.cli.importer.facebook.added = publicações, comentários e eventos adicionados: { $value }
+journal.cli.importer.facebook.added = itens adicionados: { $value }
+
+journal.cli.importer.facebook.album = imagens adicionadas ao Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = imagens incluídas que estão só nos seus álbuns, cada uma registrada no seu diário com a data em que foi adicionada ao Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = imagens dos seus álbuns deixadas de fora porque seu diário não conseguiu identificar quais também estão nas suas publicações: { $value }
 
 journal.cli.importer.facebook.already = já importados antes: { $value }
 
@@ -1722,6 +1726,8 @@ journal.cli.importer.facebook.hosted = você organizou este evento
 
 journal.cli.importer.facebook.html = esta exportação está em formato HTML. exporte suas informações novamente e escolha JSON como formato.
 
+journal.cli.importer.facebook.inalbum = álbum: { $value }
+
 journal.cli.importer.facebook.media = imagens, vídeos e arquivos de som, não importados: { $value }
 
 journal.cli.importer.facebook.mediaonly = este ZIP só tem imagens e vídeos. na tela de importações, comece pelo ZIP que tem suas publicações ou conversas e adicione este antes de iniciar a importação.
@@ -1748,7 +1754,7 @@ journal.cli.importer.facebook.otherpeople = publicações que outras pessoas esc
 
 journal.cli.importer.facebook.partial = continuar sem os arquivos que não puderam ser lidos
 
-journal.cli.importer.facebook.picturechoice = imagens nas suas publicações
+journal.cli.importer.facebook.picturechoice = imagens nas suas publicações e nos seus álbuns
 
 journal.cli.importer.facebook.picturechoicechats = imagens nesta exportação
 
@@ -1760,7 +1766,7 @@ journal.cli.importer.facebook.pictureselsewhere = imagens que não foram encontr
 
 journal.cli.importer.facebook.picturesheld = imagens não adicionadas porque as publicações delas já tinham sido importadas: { $value }
 
-journal.cli.importer.facebook.picturesinchats = importar cópias pequenas das que estão nas suas publicações e nas conversas que você importar
+journal.cli.importer.facebook.picturesinchats = importar cópias pequenas das que estão nas suas publicações, nos seus álbuns e nas conversas que você importar
 
 journal.cli.importer.facebook.picturesmissing = imagens deixadas de fora porque não foram encontradas: { $value }
 
@@ -1768,7 +1774,7 @@ journal.cli.importer.facebook.picturesnone = deixar de fora
 
 journal.cli.importer.facebook.picturesnoroom = não há espaço livre suficiente no computador em que seu diário roda para estas imagens. libere espaço ou deixe as imagens de fora.
 
-journal.cli.importer.facebook.picturesonposts = importar cópias pequenas das que estão nas suas publicações
+journal.cli.importer.facebook.picturesonposts = importar cópias pequenas das que estão nas suas publicações e nos seus álbuns
 
 journal.cli.importer.facebook.picturesover = imagens deixadas de fora porque só 20 podem entrar a cada cinco minutos de publicações: { $value }
 
@@ -2422,7 +2428,6 @@ journal.cli.maintenance.backup.prune.skipped = backup prune: pulado
 
 journal.cli.maintenance.backup.skipped = backup: pulado
 
-journal.cli.maintenance.backup.superseded = backup: reivindicado por outro dispositivo; as configurações locais foram limpas. execute `{ $enable }` para configurar um novo backup aqui.
 
 journal.cli.maintenance.backup.unavailable = os serviços de manutenção do backup estão indisponíveis.
 
@@ -2462,9 +2467,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = nomear os falante
 
 journal.cli.maintenance.description.speakers.backfill.pool = pôr em dia a lista de vozes com o áudio já transcrito e depois procurar a sua voz.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encontrar pares densos de possíveis falantes para Sugestões.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = encontrar pares de vozes que podem ser a mesma pessoa, para a página de sugestões.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolidar possíveis falantes densos.
+journal.cli.maintenance.description.speakers.consolidate.pool = mesclar vozes sem nome que parecem ser da mesma pessoa.
 
 journal.cli.maintenance.description.speakers.discover.voices = Atualizar o cache de descoberta de vozes recorrentes.
 
@@ -4153,3 +4158,52 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } exige uma solic
 journal.cli.think.wait.cortex = falha na espera pelo cortex: { $error }
 
 journal.cli.think.wait.failed = falha na espera: { $error }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave de backup recusada
+    [missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino
+   *[unrecorded] backup ativado; última verificação por amostra registrada: falha em { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave de backup recusada; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+   *[missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+}
+
+journal.cli.doctor.backup.see.status = execute `{ $command_status }` para ver o erro
+
+journal.cli.doctor.backup.status.taken.over = backup desativado; outra cópia do seu diário assumiu o backup criptografado
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] nova execução do acervo de áudio: { $run_id }
+    [resume] execução do acervo de áudio retomada: { $run_id }
+   *[unchanged] execução do acervo de áudio, nada mais para salvar: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] não foi possível usar o arquivo
+    [unreadable] não foi possível ler o arquivo
+    [unsupported] danificado, ou não é um tipo de arquivo que esta importação aceita
+    [changed] o arquivo mudou depois da primeira leitura
+    [bad_duration] a gravação está vazia
+    [unsettled_time] o horário de início não é conhecido
+    [nonexistent_local_time] o horário de início foi pulado por uma mudança de horário
+    [conflicting_evidence] os horários de início não coincidem
+    [interval_conflict] se sobrepõe a outra gravação
+    [held_by_existing_run] já está em outra execução
+    [duplicate_member] a mesma gravação já está nesta execução
+    [published_tile] já há algo salvo para esse horário
+   *[other] outro motivo
+}
+
+journal.cli.importer.audio.archive.members.included = incluída
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
+
+journal.cli.maintenance.backup.prune.skipped.reason = backup prune: pulado { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = backup: outra cópia do seu diário assumiu o backup criptografado, então ele está desativado aqui. procure ajuda antes de configurar o backup de novo: { $support_link }

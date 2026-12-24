@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the card on the export view when a copy can't be prepared because another one is being prepared or downloaded.",
+  "context": "Heading of the card on the export view when a copy can't be prepared because another one is being prepared or downloaded.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "564ef323c10f22280bf247fffbd0a0c666cf2a1a66c0e1f44b63f91571e80b9c",
+  "max_length": 43,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

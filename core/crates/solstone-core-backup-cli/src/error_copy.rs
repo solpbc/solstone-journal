@@ -95,9 +95,10 @@ pub(super) fn backup_error(error: BackupError) -> String {
     }
 }
 
-pub(super) fn tool_error(error: ClosedToolError) -> String {
+/// What to do about a tool that is missing, in the terminal's language.
+pub(super) fn tool_guidance(advice: &str) -> String {
     use solstone_core_installed_payload::guidance;
-    let id = match error.guidance() {
+    let id = match advice {
         guidance::RESTART_UPDATE => Some("journal.window.backup.response.tool.restart.update"),
         guidance::MANIFEST_MISSING => Some("journal.window.backup.response.tool.manifest.missing"),
         guidance::MANIFEST_INVALID => Some("journal.window.backup.response.tool.manifest.invalid"),
@@ -113,10 +114,14 @@ pub(super) fn tool_error(error: ClosedToolError) -> String {
         guidance::PACKAGE_MISMATCH => Some("journal.window.backup.response.tool.package.mismatch"),
         _ => None,
     };
-    let guidance = id.map_or_else(
-        || error.guidance().to_owned(),
+    id.map_or_else(
+        || advice.to_owned(),
         |id| window::text(copy::cli_locale(), id),
-    );
+    )
+}
+
+pub(super) fn tool_error(error: ClosedToolError) -> String {
+    let guidance = tool_guidance(error.guidance());
     format!("{error} detail={} {guidance}", error.detail())
 }
 

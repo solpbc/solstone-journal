@@ -14,7 +14,7 @@ pub mod body_segments;
 pub mod call;
 pub mod cli_argv;
 pub mod daylio_entries;
-pub mod email_sync;
+mod email_sync;
 pub mod garmin_sync;
 pub mod import_publication;
 mod oura_app_question;

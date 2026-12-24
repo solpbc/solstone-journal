@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the backup storage refuses access.",
+  "context": "Journal window, backup page. The credentials exist, but may not do this in that bucket, or the bucket is somebody else's.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cfa1a060738456eb1d89a3d3196f10d521221eab6ac7dd29f9fb445dc6042298",
+  "max_length": 159,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

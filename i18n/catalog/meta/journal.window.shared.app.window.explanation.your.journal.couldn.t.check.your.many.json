@@ -1,0 +1,16 @@
+{
+  "description": "In a confirm that erases several things now, when the journal couldn't read whether backup is set up.",
+  "context": "In a confirm that erases several things now, when the journal couldn't read whether backup is set up.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5eb49485c988547fe1e040f362908aee817154d89aa3be073af5bf3b6000251",
+  "max_length": 238,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1369,13 +1369,13 @@ journal.cli.journal.indexer.query.unreadable = जर्नल का इंड�
 
 journal.cli.journal.indexer.receipt.absent = पिछला स्कैन: दर्ज नहीं है
 
-journal.cli.journal.indexer.receipt.full.finished = पिछला स्कैन: पूरा स्कैन { $time } ms पर, { $indexed } इंडेक्स में जुड़े, { $removed } हटे, { $failed } विफल
+journal.cli.journal.indexer.receipt.full.finished = पिछला स्कैन: पूरा ({ $time }), इंडेक्स में जुड़े: { $indexed }, हटे: { $removed }, विफल: { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = पिछला स्कैन: पूरा स्कैन { $time } ms पर रुका: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = पिछला स्कैन: पूरा ({ $time }) रुका: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = पिछला स्कैन: हल्का स्कैन { $time } ms पर, { $indexed } इंडेक्स में जुड़े, { $removed } हटे, { $failed } विफल
+journal.cli.journal.indexer.receipt.light.finished = पिछला स्कैन: हल्का ({ $time }), इंडेक्स में जुड़े: { $indexed }, हटे: { $removed }, विफल: { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = पिछला स्कैन: हल्का स्कैन { $time } ms पर रुका: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = पिछला स्कैन: हल्का ({ $time }) रुका: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } का पाथ जर्नल के सापेक्ष होना चाहिए ({ $rel })
 
@@ -1431,7 +1431,7 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id } के वक्
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id } के वक्ता के लिंक वाली बातचीत का टेक्स्ट अभी तय नहीं है
 
-journal.cli.journal.indexer.status.check = पिछली खोज जाँच: { $time } ms पर, { $indexed } इंडेक्स में जुड़े, { $removed } हटे
+journal.cli.journal.indexer.status.check = पिछली खोज जाँच: { $time }, इंडेक्स में जुड़े: { $indexed }, हटे: { $removed }
 
 journal.cli.journal.indexer.status.check.absent = पिछली खोज जाँच: दर्ज नहीं है
 

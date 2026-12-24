@@ -29,11 +29,8 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use solstone_core_backup::archive_readback::{OwnedSettledDirectRead, RefusedDirectRead};
-use solstone_core_offload::restore::RestoreResult;
-use solstone_core_offload::restore::owned::{
-    self, OwnedRestoreFinishHold, OwnedRestoreRunOutcome, RestoreFinishRefusal,
-    SettledRestoreReport,
-};
+use solstone_core_offload::restore::owned::{self, RestoreFinishRefusal, SettledRestoreReport};
+use solstone_core_offload::restore::{RestoreResult, why_unopened};
 use solstone_core_offload::run_record::record_bring_back;
 
 use super::{ArchivePayload, PreparedArchiveWorker, entry, return_owned, runtime_facts};
@@ -429,7 +426,9 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
         time,
         ..
     } = input;
-    if let Some(worker) = prepare_read_in(slot, begin, repository, restic.invocation()) {
+    if let Some(worker) =
+        prepare_read_in(slot, begin, repository, restic.invocation(), why_unopened)
+    {
         match selection {
             Some(selection) => day(slot, worker, &selection, time),
             None => all(slot, worker, time),
@@ -463,7 +462,7 @@ pub(crate) fn response(
     {
         let mut state = match deps.operations.lock() {
             Ok(state) => state,
-            Err(_) => return Some(crate::internal_error()),
+            Err(_) => return Some(crate::internal_error("the state of a restore wasn't read")),
         };
         let pending = &state.archive.restore;
         if expected.is_none() && pending.unused.is_empty() {
@@ -471,19 +470,19 @@ pub(crate) fn response(
         }
         let ticket = match &pending.ticket {
             Some(ticket) => ticket,
-            None => return Some(crate::internal_error()),
+            None => return Some(crate::internal_error("the state of a restore wasn't read")),
         };
         let Some(current) = state.current.as_ref().filter(|current| {
             current.generation == ticket.generation()
                 && expected.is_none_or(|id| id == current.generation)
                 && current.view.kind == "offload_restore"
         }) else {
-            return Some(crate::internal_error());
+            return Some(crate::internal_error("the state of a restore wasn't read"));
         };
         if !Arc::ptr_eq(&ticket.0.clock, &deps.clock)
             || ticket.0.root.revalidate_canonical_binding().is_err()
         {
-            return Some(crate::internal_error());
+            return Some(crate::internal_error("the state of a restore wasn't read"));
         }
         let mut view = current.view.clone();
         let discharge = !pending.unused.is_empty()
@@ -503,7 +502,7 @@ pub(crate) fn response(
                 || !state.archive.retained.is_empty()
                 || !Arc::ptr_eq(&pending.unused[0].input.begin.ticket.0, &ticket.0)
             {
-                return Some(crate::internal_error());
+                return Some(crate::internal_error("the state of a restore wasn't read"));
             }
             let unused = &pending.unused[0];
             view.phase = "refused".into();
@@ -532,7 +531,7 @@ pub(crate) fn response(
                 }
                 Some(response)
             }
-            _ => Some(crate::internal_error()),
+            _ => Some(crate::internal_error("the state of a restore wasn't read")),
         }
     }
 }
@@ -648,13 +647,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             native.report(),
             restore_report::active(&native),
         );
-        #[cfg(all(
-            test,
-            feature = "full-tests",
-            any(target_os = "linux", target_os = "macos", target_os = "windows")
-        ))]
-        tests::after_actor(&native);
-        match settle(native) {
+        match native.settle_direct() {
             Err(native) => {
                 project(
                     &mut terminal,
@@ -787,23 +780,6 @@ enum Actor {
     Refused(Box<RefusedDirectRead>, SettledRestoreReport),
 }
 
-fn settle(
-    native: OwnedRestoreRunOutcome,
-) -> Result<(OwnedSettledDirectRead, SettledRestoreReport), Box<OwnedRestoreFinishHold>> {
-    #[cfg(all(
-        test,
-        feature = "full-tests",
-        any(target_os = "linux", target_os = "macos", target_os = "windows")
-    ))]
-    return tests::settle(native);
-    #[cfg(not(all(
-        test,
-        feature = "full-tests",
-        any(target_os = "linux", target_os = "macos", target_os = "windows")
-    )))]
-    native.settle_direct()
-}
-
 fn project(
     terminal: &mut Terminal,
     ended: &mut Option<RestoreResult>,
@@ -818,6 +794,7 @@ fn project(
         _ => "error",
     };
     *terminal = Terminal::phase(phase, result.reason.clone());
+    terminal.error_text.clone_from(&result.error_text);
     terminal.report = Some(report);
 }
 

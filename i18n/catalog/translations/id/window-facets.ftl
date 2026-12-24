@@ -1944,6 +1944,16 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     *[other] menampilkan { $count } yang tersembunyi
 }
 
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+   *[other] lihat aktivitas tersebut
+}
+
+journal.window.facets.experiences.hide.activities.none = pengalaman ini disembunyikan.
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+   *[other] pengalaman ini disembunyikan. { $count } aktivitas di dalamnya masih tampil di pencarian dan untuk agen yang terhubung. Anda juga dapat menyembunyikannya.
+}
+
 journal.window.facets.experiences.hide.error = tidak dapat menyembunyikan pengalaman ini. tidak ada yang berubah.
 
 journal.window.facets.experiences.hold.kept = tetap sesuai tulisan Anda
@@ -2424,6 +2434,10 @@ journal.window.facets.experiences.social.error = tidak dapat terhubung ke akun A
 
 journal.window.facets.experiences.source.unknown = sumber tidak diketahui
 
+journal.window.facets.experiences.story.none = tidak ada cerita di sini.
+
+journal.window.facets.experiences.story.waiting = jurnal Anda belum menulis cerita ini.
+
 journal.window.facets.experiences.tab.people = orang dan grup
 
 journal.window.facets.experiences.tab.received = dibagikan dengan Anda
@@ -2571,6 +2585,8 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya.
+
+journal.window.shared.change.not.saved = tindakan itu tidak terkirim. lakukan lagi setelah jurnal Anda terhubung.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     *[other] pesan sistem ({ $count })
@@ -2892,6 +2908,18 @@ journal.window.shared.mount.workspace.button.label.try.again = coba lagi
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = tidak dapat memuat bagian ini
 
+journal.window.shared.move.failed.place = tidak dapat membuka { $place }
+
+journal.window.shared.move.failed.view = tidak dapat membuka tampilan { $view }
+
+journal.window.shared.move.opening.place = membuka { $place }…
+
+journal.window.shared.move.opening.view = membuka tampilan { $view }…
+
+journal.window.shared.move.reload.action = buka
+
+journal.window.shared.move.reload.question = jurnal Anda diperbarui, jadi membuka tampilan ini akan memuat ulang halaman. apa pun di sini yang belum disimpan akan hilang. tetap buka?
+
 journal.window.shared.question.visible.text.cancel = batal
 
 journal.window.shared.question.visible.text.name = nama
@@ -3120,7 +3148,7 @@ journal.window.shared.status.pane.visible.text.under.a.minute = kurang dari satu
 
 journal.window.shared.status.pane.visible.text.unknown = tidak diketahui
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = status pembaruan tidak diketahui
+journal.window.shared.status.pane.visible.text.update.status.unknown = tidak dapat memastikan apakah ada pembaruan
 
 journal.window.shared.status.pane.visible.text.view.device.health = lihat kesehatan perangkat →
 
@@ -3201,6 +3229,14 @@ journal.window.shared.websocket.reconnect.failed.no.history = upaya koneksi ulan
 journal.window.shared.websocket.title.connection.lost = koneksi terputus
 
 journal.window.shared.websocket.title.reconnected = terhubung kembali
+
+journal.window.shared.write.again.action = lakukan perubahan baru
+
+journal.window.shared.write.again.question = perubahan sebelumnya di sini mungkin sudah terjadi, atau masih dapat terjadi. tetap lakukan perubahan baru?
+
+journal.window.shared.write.not.sent = perubahan yang Anda buat tidak tersimpan. coba lagi.
+
+journal.window.shared.write.unconfirmed = tidak dapat mengonfirmasi perubahan yang Anda buat. perubahan itu mungkin sudah selesai, jadi periksa terlebih dahulu sebelum mencoba lagi.
 
 journal.window.year.copy.days.days = hari
 

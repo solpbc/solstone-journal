@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = बैकअप की छँट�
 
 journal.cli.maintenance.backup.skipped = बैकअप: छोड़ा गया
 
-journal.cli.maintenance.backup.superseded = बैकअप: किसी दूसरे डिवाइस ने इसे अपने लिए ले लिया। स्थानीय सेटिंग साफ़ कर दी गईं। यहाँ नया बैकअप सेट अप करने के लिए `{ $enable }` चलाएँ।
 
 journal.cli.maintenance.backup.unavailable = बैकअप रखरखाव की सेवाएँ उपलब्ध नहीं हैं।
 
@@ -3158,3 +3157,17 @@ journal.cli.top.waiting.services = (सेवाओं की प्रतीक
 journal.cli.top.waiting.status = (स्थिति की प्रतीक्षा)
 
 journal.cli.top.waiting.think = (विश्लेषण की प्रतीक्षा)
+
+journal.cli.maintenance.backup.prune.skipped.reason = बैकअप की छँटाई: छोड़ा गया { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = बैकअप: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया, इसलिए यह यहाँ बंद है। फिर से बैकअप सेट अप करने से पहले मदद लें: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की बैकअप सेटिंग्स अब मान्य नहीं हैं।
+
+journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: इनकी जगह नई बैकअप सेटिंग्स लागू हैं।
+
+journal.cli.offload.stopped.broker.error = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
+
+journal.cli.offload.stopped.broker.unreachable = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा तक नहीं पहुँचा जा सका।
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = मीडिया दूसरी जगह ले जाना रुका: { $company } आपका बैकअप नहीं चला रहा।

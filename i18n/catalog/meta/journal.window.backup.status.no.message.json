@@ -1,0 +1,16 @@
+{
+  "description": "Said when no error text was saved for a failed backup or check.",
+  "context": "Journal window, status and backup views, under technical details. Stands where the backup tool's own error text would be.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bee3cd568828939de811ceb4c7c808f4e6aa5395d7b4a861d9d8497a4bccb4d7",
+  "max_length": 81,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

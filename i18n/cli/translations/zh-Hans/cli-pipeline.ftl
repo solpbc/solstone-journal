@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = 清理失败：{ $r
 
 journal.cli.backup.prune.failure.access = 清理失败：目的地拒绝了此次写入
 
-journal.cli.backup.prune.failure.auth.failed = 清理失败：目的地拒绝了凭据
+journal.cli.backup.prune.failure.auth.failed = 清理失败：备份密钥无法打开目的地。
 
 journal.cli.backup.prune.failure.binding.invalid = 清理失败：你的 journal 的备份设置已不再有效
 
@@ -227,8 +227,6 @@ journal.cli.backup.prune.failure.broker.unreachable = 清理失败：无法连�
 journal.cli.backup.prune.failure.bucket.not.found = 清理失败：你的凭据无法打开备份库所指定的存储桶
 
 journal.cli.backup.prune.failure.failed = 清理失败：未给出原因
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = 清理失败：{ $company } 没有为你运营备份服务
 
 journal.cli.backup.prune.failure.journal.path.unresolved = 清理失败：无法找到你的 journal
 
@@ -444,8 +442,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = 轮换失败：你的凭�
 
 journal.cli.backup.rotation.failure.failed = 轮换失败：未给出原因
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = 轮换失败：{ $company } 没有为你运营备份服务
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = 轮换失败：无法找到你的 journal
 
 journal.cli.backup.rotation.failure.locked = 轮换失败：目的地的备份已锁定，通常是因为有一次运行仍在进行，或有一次运行已中断
@@ -474,11 +470,11 @@ journal.cli.backup.run.complete = 备份已完成（数据快照 { $snapshot }�
 
 journal.cli.backup.run.failure.access = 备份失败：目的地拒绝了此次写入
 
-journal.cli.backup.run.failure.auth.failed = 备份失败：目的地拒绝了凭据
+journal.cli.backup.run.failure.auth.failed = 备份失败：备份密钥无法打开目的地。
 
-journal.cli.backup.run.failure.binding.invalid = 备份失败：你的 journal 的备份设置已不再有效
+journal.cli.backup.run.failure.binding.invalid = 备份失败：这台电脑与加密备份的连接被拒绝。
 
-journal.cli.backup.run.failure.binding.superseded = 备份失败：较新的备份设置已替换这些设置
+journal.cli.backup.run.failure.binding.superseded = 备份失败：你的 journal 的另一个副本接管了加密备份。
 
 journal.cli.backup.run.failure.broker.error = 备份失败：{ $company } 运营的备份服务无法完成该请求
 
@@ -488,7 +484,6 @@ journal.cli.backup.run.failure.bucket.not.found = 备份失败：你的凭据无
 
 journal.cli.backup.run.failure.failed = 备份失败：未给出原因
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = 备份失败：{ $company } 没有为你运营备份服务
 
 journal.cli.backup.run.failure.journal.path.unresolved = 备份失败：无法找到你的 journal
 
@@ -498,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = 备份失败：{ $rclone_pro
 
 journal.cli.backup.run.failure.repo.exists = 备份失败：那里已经有备份
 
-journal.cli.backup.run.failure.repo.missing = 备份失败：目的地还没有备份
+journal.cli.backup.run.failure.repo.missing = 备份失败：找不到你的备份目的地。
 
 journal.cli.backup.run.failure.repository.unsupported = 备份失败：你的备份设置中的备份库不以 { $s3_backend } 或 { $b2_backend } 开头，无法匹配其存储类型
 
@@ -536,10 +531,6 @@ journal.cli.backup.teardown.backup.only.held = 你的备份留着你的部分媒
 
 journal.cli.backup.teardown.confirm = 拒绝在没有 { $yes_flag } 的情况下删除备份。这会删除所有数据快照。
 
-journal.cli.backup.teardown.not.started = 无法开始关闭并删除你的备份。没有对备份做任何更改。
-
-journal.cli.backup.teardown.partial = 备份删除没有完成。重试前保留恢复文件，并检查已记下的影响。
-
 journal.cli.backup.teardown.prelaunch.held = 关闭并删除你的备份在这里不可用。没有对备份做任何更改。
 
 journal.cli.backup.usage.destination = { $command }: error: 无法识别的参数：{ $arguments }
@@ -569,8 +560,6 @@ journal.cli.client.erase.backups.missing = 错误：还没有设置备份，所�
 journal.cli.client.erase.backups.next = 接下来会从你的备份中移除它。
 
 journal.cli.client.erase.backups.resume = 继续备份后，会从你的备份中移除它。
-
-journal.cli.client.erase.backups.unavailable = 错误：这个 journal 还不能从你的备份中移除内容。
 
 journal.cli.client.erase.backups.unchecked = 错误：你的 journal 刚刚无法检查你的备份。重试，或传入 { $skip_backups } 来抹掉，同时不从你的备份中移除它。
 
@@ -1126,7 +1115,13 @@ journal.cli.importer.error.unknown.source = 未知的导入器来源：{ $source
 
 journal.cli.importer.error.zone.changed.preview = 时区在预览后已改变；导入前再预览一次
 
-journal.cli.importer.facebook.added = 已添加的帖子、评论和活动：{ $value }
+journal.cli.importer.facebook.added = 已添加的项：{ $value }
+
+journal.cli.importer.facebook.album = 添加到 Facebook 的照片
+
+journal.cli.importer.facebook.albumpicturesadded = 仅出现在你的相册中且已导入的照片（每张都按添加到 Facebook 的日期归档）：{ $value }
+
+journal.cli.importer.facebook.albumpicturesleft = 因你的 journal 无法判断哪些也在你的帖子中而略过的相册照片：{ $value }
 
 journal.cli.importer.facebook.already = 之前已导入：{ $value }
 
@@ -1180,6 +1175,8 @@ journal.cli.importer.facebook.hosted = 你主办了这个活动
 
 journal.cli.importer.facebook.html = 这份导出是 HTML 格式。重新导出你的信息，并选择 JSON 作为格式。
 
+journal.cli.importer.facebook.inalbum = 相册：{ $value }
+
 journal.cli.importer.facebook.media = 未导入的照片、视频和音频文件：{ $value }
 
 journal.cli.importer.facebook.mediaonly = 这个 ZIP 里只有照片和视频。在导入视图中，先选择包含你的帖子或聊天记录的 ZIP，开始导入前再把这个 ZIP 添加进去。
@@ -1206,7 +1203,7 @@ journal.cli.importer.facebook.otherpeople = 其他人在你的时间线上发布
 
 journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
 
-journal.cli.importer.facebook.picturechoice = 你帖子中的照片
+journal.cli.importer.facebook.picturechoice = 你帖子和相册中的照片
 
 journal.cli.importer.facebook.picturechoicechats = 这份导出中的照片
 
@@ -1218,7 +1215,7 @@ journal.cli.importer.facebook.pictureselsewhere = 未找到的照片（可能在
 
 journal.cli.importer.facebook.picturesheld = 因帖子以前已导入而未添加的照片：{ $value }
 
-journal.cli.importer.facebook.picturesinchats = 导入你帖子中以及所导入聊天中照片的小尺寸副本
+journal.cli.importer.facebook.picturesinchats = 从你的帖子、相册以及你导入的聊天中导入照片的小尺寸副本
 
 journal.cli.importer.facebook.picturesmissing = 因未找到而略过的照片：{ $value }
 
@@ -1226,7 +1223,7 @@ journal.cli.importer.facebook.picturesnone = 不导入
 
 journal.cli.importer.facebook.picturesnoroom = 运行你的 journal 的电脑没有足够的可用空间来存放这些照片。腾出一些空间，或不导入照片。
 
-journal.cli.importer.facebook.picturesonposts = 导入你帖子中照片的小尺寸副本
+journal.cli.importer.facebook.picturesonposts = 导入你帖子和相册中照片的小尺寸副本
 
 journal.cli.importer.facebook.picturesover = 因任意五分钟内的帖子最多只能导入 20 张而略过的照片：{ $value }
 
@@ -3610,3 +3607,113 @@ journal.cli.client.error.port.closed = 此端口的本地访问已关闭。使�
 journal.cli.backup.restore.begun.backup.not.found = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者新建一个 journal，并在首次设置时选择恢复。
 
 journal.cli.backup.skipped.turning.off = 你的备份正在关闭并删除，因此未运行此操作。
+
+journal.cli.backup.destination.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。没有保存任何内容。
+
+journal.cli.backup.enable.refused.auth.failed = 目的地拒绝了凭据。什么都没有开启。
+
+journal.cli.backup.enable.refused.bucket.not.found = 这些凭据无法按该名称打开存储桶。检查备份库中的存储桶名称。什么都没有开启。
+
+journal.cli.backup.enable.refused.locked = 那里的备份正忙。稍后重试。什么都没有开启。
+
+journal.cli.backup.enable.refused.other = 无法打开目的地。检查备份库和凭据，然后重试。什么都没有开启。
+
+journal.cli.backup.enable.refused.repository.key.refused = 那里已经有备份，你的恢复密钥无法打开它。选择另一个目的地。什么都没有开启。
+
+journal.cli.backup.enable.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。什么都没有开启。
+
+journal.cli.backup.enable.refused.timeout = 目的地没有及时响应。检查备份库和凭据，然后重试。什么都没有开启。
+
+journal.cli.backup.existing.enable = 备份仍处于关闭状态。要使用那份备份，运行 { $command_enable } { $use_existing_backup_flag }。
+
+journal.cli.backup.existing.lead = 你的 journal 在那里已有一份备份。如果使用它，新副本会添加到其中的现有副本里。如果另一台电脑上的 journal 副本也备份到那里，两台电脑会共享同一份备份：在任意一台上关闭并删除备份，都会把两台的备份一并删除。
+
+journal.cli.backup.existing.switch = 没有保存任何内容。要使用那份备份，带上 { $confirm_new_repository_flag } { $use_existing_backup_flag } 再运行一次。
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+   *[other] { $count } 个录制文件无法从你的备份读取
+}
+
+journal.cli.backup.offload.restore.step.unreadable = 再次运行相同的恢复命令。如果仍未能全部恢复，获取帮助。在全部恢复前，让备份保持原样：不要关闭它或更改目的地。它可能留着未恢复内容的唯一副本。
+
+journal.cli.backup.paused = 备份已暂停，因此什么都没有运行。运行 `{ $resume }` 即可重新开始。
+
+journal.cli.backup.prune.busy = 正在运行备份检查或其他清理，因此本次未运行。稍后重试。
+
+journal.cli.backup.prune.damaged = 检查发现你的备份已损坏，因此清理已暂留。针对此问题获取帮助，并在此之前让备份保持原样：不要关闭它或更改目的地。
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = 备份失败：加密备份未在服务门户中打开。
+
+journal.cli.backup.run.taken.over = 备份失败：你的 journal 的另一个副本接管了加密备份，因此这里已关闭。
+
+journal.cli.backup.step.check.storage = 如果你的存储或凭据已更改，在你的 journal 中选择“更改目的地”。其他情况获取帮助。
+
+journal.cli.backup.step.find.storage = 检查你的存储桶和文件夹是否还在。如果已移动，在你的 journal 中选择“更改目的地”。如果已消失，先获取帮助，再设置新的备份。
+
+journal.cli.backup.step.if.this.stays = 如果问题仍在，获取帮助。
+
+journal.cli.backup.step.link.again = 在你的 journal 中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+
+journal.cli.backup.step.support = 获取帮助：{ $support_link }
+
+journal.cli.backup.step.try.by.hand = 运行 `{ $command_run }` 重试。如果再次出现，获取帮助。
+
+journal.cli.backup.step.turn.on.in.portal.then.try = 在那里打开它，然后在你的 journal 中选择“立即备份”。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
+
+journal.cli.backup.teardown.question.command = 要关闭备份并一并删除以上全部内容，运行：{ $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] 新的音频存档运行：{ $run_id }
+    [resume] 已继续音频存档运行：{ $run_id }
+   *[unchanged] 音频存档运行，没有剩余内容需要保存：{ $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }：{ $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] 无法使用该文件
+    [unreadable] 无法读取该文件
+    [unsupported] 已损坏，或不是本次导入可用的文件类型
+    [changed] 首次读取后文件已更改
+    [bad_duration] 录音为空
+    [unsettled_time] 开始时间未知
+    [nonexistent_local_time] 开始时间被时钟调整跳过
+    [conflicting_evidence] 开始时间不一致
+    [interval_conflict] 与另一段录音重叠
+    [held_by_existing_run] 已在另一次运行中
+    [duplicate_member] 同一段录音已在本次运行中
+    [published_tile] 该时间点已有保存的内容
+   *[other] 其他原因
+}
+
+journal.cli.importer.audio.archive.members.included = 已纳入
+
+journal.cli.importer.audio.archive.members.row = { $name }（{ $bytes } 字节，{ $duration } 毫秒）：{ $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] 持久锁条目必须是普通文件，但它是目录：{ $path }
+    [symlink] 持久锁条目必须是普通文件，但它是符号链接：{ $path }
+    [fifo] 持久锁条目必须是普通文件，但它是命名管道：{ $path }
+    [socket] 持久锁条目必须是普通文件，但它是套接字：{ $path }
+    [reparse_point] 持久锁条目必须是普通文件，但它是 reparse point：{ $path }
+   *[other] 持久锁条目不是普通文件：{ $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] 持久锁的父路径必须是目录，但它是普通文件：{ $path }
+    [symlink] 持久锁的父路径必须是目录，但它是符号链接：{ $path }
+    [fifo] 持久锁的父路径必须是目录，但它是命名管道：{ $path }
+    [socket] 持久锁的父路径必须是目录，但它是套接字：{ $path }
+    [reparse_point] 持久锁的父路径必须是目录，但它是 reparse point：{ $path }
+   *[other] 持久锁的父路径不是目录：{ $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced 辅助程序已退出，退出码 { $code }：{ $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced 辅助程序在完成前被停止：{ $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced 辅助程序未在 { $seconds } 秒内退出
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced 探测辅助程序已退出，退出码 { $code }：{ $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced 探测辅助程序在完成前被停止：{ $stderr }

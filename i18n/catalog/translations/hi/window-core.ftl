@@ -4874,7 +4874,7 @@ journal.setup.recovery.secret.hide = सीक्रेट छिपाएँ
 journal.setup.recovery.secret.show = सीक्रेट दिखाएँ
 journal.setup.recovery.stop = रीस्टोर रोकें
 journal.setup.recovery.stop.unread = रोकने का नतीजा पढ़ा नहीं जा सका। रीस्टोर की स्थिति जाँचें।
-journal.setup.recovery.unavailable = रीस्टोर का रिकॉर्ड पढ़ा नहीं जा सकता। आपका जर्नल इस्तेमाल के लिए तैयार नहीं है।
+journal.setup.recovery.unavailable = रीस्टोर का रिकॉर्ड इस्तेमाल नहीं हो सकता, इसलिए आपका जर्नल तैयार नहीं है। मदद लें और तब तक अपना बैकअप जैसा है वैसा रहने दें: उसमें आपके जर्नल की इकलौती कॉपी हो सकती है।
 journal.setup.recovery.unfinished = रीस्टोर पूरा नहीं हुआ है। जारी रखने के लिए अपनी रिकवरी कुंजी दर्ज करें।
 journal.setup.restore.application.key.id = ऐप्लिकेशन कुंजी ID
 journal.setup.restore.back = इसके बजाय नया जर्नल शुरू करें
@@ -5054,3 +5054,33 @@ journal.window.items.screenshot.untitled = स्क्रीनशॉट
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.year.thread.group.seen.once = एक बार दिखा
+
+journal.setup.restore.reason.configuration.unconfirmed = आपका जर्नल रीस्टोर हो गया, पर उसकी बैकअप सेटिंग्स की पुष्टि नहीं हो सकी। जर्नल खोलकर जाँचें कि एन्क्रिप्टेड बैकअप चालू है।
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगी।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगी।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगी।
+    }
+
+journal.window.shared.day.grid.range.first = सीमा शुरू होती है: { $start_day }। आखिरी दिन चुनें।
+
+journal.window.shared.day.grid.range.last = { $start_day } से सीमा पूरी करता है
+
+journal.window.shared.day.grid.range.shown = { $first_day } से { $last_day } तक दिख रहा है
+
+journal.window.shared.diagnostic.console.context = संदर्भ
+
+journal.window.shared.diagnostic.console.reference = संदर्भ कोड
+
+journal.window.shared.diagnostic.console.time = समय
+
+journal.window.shared.gate.drawer.not.measured = उपलब्ध नहीं
+
+journal.window.shared.gate.drawer.seconds = { $seconds } सेकंड
+
+journal.window.shared.gate.drawer.statements = कही गई बातें
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = अपडेट की स्थिति पता नहीं
+
+journal.window.shell.connection.details = कनेक्शन का विवरण

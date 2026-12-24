@@ -393,6 +393,20 @@ pub struct OwnedOffloadCreationHold {
 }
 
 impl OwnedOffloadCreationHold {
+    /// What stopped it, in the words of the backup tool or of the system: a failed
+    /// upload first, then a failed read, then a file that couldn't be copied.
+    pub fn last_words(&self) -> Option<String> {
+        let uploads = self.archives().iter().rev();
+        uploads
+            .filter_map(|archive| Some(archive.as_ref().err()?.diagnostic.as_ref()?.text()))
+            .next()
+            .or_else(|| self.offers()?.last_words())
+            .or_else(|| self.read()?.last_words())
+            .or_else(|| self.admission_failure()?.last_words())
+            .map(str::to_owned)
+            .or_else(|| self.native_error().map(ToString::to_string))
+    }
+
     fn refuse(mut self, refusal: OwnedOffloadCreationFinishRefusal) -> Self {
         self.refusal = Some(Box::new(refusal));
         self

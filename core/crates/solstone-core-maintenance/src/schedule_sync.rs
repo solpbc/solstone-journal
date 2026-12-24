@@ -26,6 +26,11 @@ const RETIRED_ENTRIES: &[&str] = &[
     "sync:obsidian",
 ];
 
+/// Limits that were raised, and what they shipped as before. The limit is saved
+/// in each journal, so an update has to raise it there too. One the owner set
+/// stays.
+const RAISED_LIMITS: &[(&str, &str)] = &[("backup:verify", "90m")];
+
 /// A routine's relationship to its generated schedule entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScheduleStatus {
@@ -410,6 +415,18 @@ fn plan_sync(
         }
     });
 
+    for (id, before) in RAISED_LIMITS {
+        let raised = routines.iter().find(|routine| routine.id == *id);
+        if let Some(limit) = raw
+            .get_mut(&schedule_name(id))
+            .and_then(|entry| entry.get_mut("max_runtime"))
+            && *limit == *before
+            && let Some(raised) = raised.and_then(|routine| routine.max_runtime)
+        {
+            *limit = raised.into();
+        }
+    }
+
     let classified = classify(routines, raw, unscheduled)
         .into_iter()
         .filter(|item| !is_retired_schedule_entry(item.descriptor.id));
@@ -743,6 +760,28 @@ mod tests {
         let raw: Value =
             serde_json::from_slice(&std::fs::read(config).expect("schedule config")).expect("json");
         assert_eq!(raw["maintenance:app:capped"]["cmd"][0], "solstone");
+    }
+
+    #[test]
+    fn a_raised_limit_reaches_a_journal_that_saved_the_old_one() {
+        let name = schedule_name("backup:verify");
+        let now = routines()
+            .iter()
+            .find(|routine| routine.id == "backup:verify")
+            .unwrap();
+        for (saved, enabled, limit) in [
+            ("90m", true, now.max_runtime.unwrap()),
+            ("90m", false, now.max_runtime.unwrap()),
+            ("45m", true, "45m"),
+        ] {
+            let mut entry = expected_entry(now);
+            entry["max_runtime"] = json!(saved);
+            entry["enabled"] = json!(enabled);
+            let mut raw = serde_json::Map::from_iter([(name.clone(), entry)]);
+            plan_sync(&mut raw, routines(), &[]);
+            assert_eq!(raw[&name]["max_runtime"], limit, "{saved}");
+            assert_eq!(raw[&name]["enabled"], enabled);
+        }
     }
 
     #[test]

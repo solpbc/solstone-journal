@@ -1,0 +1,16 @@
+{
+  "description": "What `backup prune` prints when it didn't run because the backup is damaged.",
+  "context": "Journal command line. Cleanup deletes old backups by the owner's rules. A line with where to get help follows. Match journal.window.backup.status.step.leave.damaged.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c3b519069e221d4e2c1f58562de35ca57085d2afc1e11973e1339862570eb04",
+  "max_length": 340,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the card on the export view when the prepared ZIP is gone or can't be read.",
+  "context": "Heading of the card on the export view when the prepared ZIP is gone or can't be read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a27aafd04d28e2f2a3ca846c5fc71dd990b7e88b27cf256e54ecbf53d62ef285",
+  "max_length": 43,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

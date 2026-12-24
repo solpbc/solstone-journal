@@ -1371,7 +1371,7 @@ impl Kind for Imports<'_> {
             };
             crate::made_from::suppress_segment_photo_receipts(journal, &coord, Some(&held))?;
         }
-        Ok(())
+        solstone_core_retention::restore_intent::erase_set_aside(journal, item)
     }
 
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {

@@ -1386,13 +1386,13 @@ journal.cli.journal.indexer.query.unreadable = l'indice del diario non è leggib
 
 journal.cli.journal.indexer.receipt.absent = ultima scansione: non registrata
 
-journal.cli.journal.indexer.receipt.full.finished = ultima scansione: completa a { $time } ms, indicizzati { $indexed }, rimossi { $removed }, falliti { $failed }
+journal.cli.journal.indexer.receipt.full.finished = ultima scansione: completa ({ $time }), indicizzati { $indexed }, rimossi { $removed }, falliti { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = ultima scansione: scansione completa interrotta ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.full.stopped = ultima scansione: completa interrotta ({ $time }): { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = ultima scansione: leggera a { $time } ms, indicizzati { $indexed }, rimossi { $removed }, falliti { $failed }
+journal.cli.journal.indexer.receipt.light.finished = ultima scansione: leggera ({ $time }), indicizzati { $indexed }, rimossi { $removed }, falliti { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = ultima scansione: scansione leggera interrotta ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.light.stopped = ultima scansione: leggera interrotta ({ $time }): { $error }
 
 journal.cli.journal.indexer.rel.absolute = percorso { $rel } non valido: usa un percorso relativo al diario per { $rel }
 
@@ -1448,7 +1448,7 @@ journal.cli.journal.indexer.speaker.missing = trascrizione dell'arco del parlant
 
 journal.cli.journal.indexer.speaker.unresolved = trascrizione dell'arco del parlante non risolta per { $composite_id }
 
-journal.cli.journal.indexer.status.check = ultimo controllo della ricerca: a { $time } ms, indicizzati { $indexed }, rimossi { $removed }
+journal.cli.journal.indexer.status.check = ultimo controllo della ricerca: { $time }, indicizzati { $indexed }, rimossi { $removed }
 
 journal.cli.journal.indexer.status.check.absent = ultimo controllo della ricerca: non registrato
 

@@ -55,7 +55,7 @@ fn device_geometry(journal_root: &Path) -> DeviceGeometry {
     // escape the lint through their expression shape, which is luck rather
     // than a pattern to copy.
     #[allow(clippy::unnecessary_cast)]
-    let free_blocks = stats.blocks_free() as u64;
+    let free_blocks = stats.blocks_available() as u64;
     #[allow(clippy::unnecessary_cast)]
     let total_blocks = stats.blocks() as u64;
     DeviceGeometry {

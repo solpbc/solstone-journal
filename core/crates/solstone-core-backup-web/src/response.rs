@@ -50,6 +50,7 @@ struct Refusal {
     reason: String,
     detail: Wording,
     guidance: Option<Wording>,
+    error_text: Option<String>,
 }
 
 impl Refusal {
@@ -61,6 +62,9 @@ impl Refusal {
         });
         if let Some(guidance) = &self.guidance {
             payload["guidance"] = json!(guidance.render(locale));
+        }
+        if let Some(said) = &self.error_text {
+            payload["error_text"] = json!(said);
         }
         payload
     }
@@ -112,6 +116,7 @@ const KNOWN_RESULT_IDS: &[&str] = &[
     "journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly",
     "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
     "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
+    "journal.window.backup.response.destination.result.message.the.destination.refused.access",
     "journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open",
     "journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup",
     "journal.window.backup.response.destination.result.message.saved.without.being.checked",
@@ -121,7 +126,9 @@ const KNOWN_RESULT_IDS: &[&str] = &[
     "journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether",
 ];
 
-fn result_message(value: &str) -> Option<&'static str> {
+/// The window message for a result this crate gives back, or for the installed
+/// tools' own advice.
+pub fn result_message(value: &str) -> Option<&'static str> {
     use solstone_core_installed_payload::guidance;
     match value {
         guidance::PACKAGE_MISMATCH => Some("journal.window.backup.response.tool.package.mismatch"),
@@ -154,6 +161,7 @@ pub(crate) fn payload(status: StatusCode, value: Value) -> Response {
         "/destination_status/message",
         "/destination_status/guidance",
         "/operation/guidance",
+        "/next/guidance",
     ]
     .into_iter()
     .filter_map(|path| Some((path, result_message(value.pointer(path)?.as_str()?)?)))
@@ -176,12 +184,47 @@ pub fn error(
     error_with_guidance(status, message, reason_code, detail, None)
 }
 
+/// A refusal with what the owner can open: what the backup tool said, already
+/// through its cleaner, or which step of the journal's own failed.
+pub(crate) fn error_said(
+    status: StatusCode,
+    message: impl Into<Wording>,
+    reason_code: &str,
+    detail: impl Into<Wording>,
+    error_text: Option<String>,
+) -> Response {
+    refuse(status, message, reason_code, detail, None, error_text)
+}
+
 pub fn error_with_guidance(
     status: StatusCode,
     message: impl Into<Wording>,
     reason_code: &str,
     detail: impl Into<Wording>,
     guidance: Option<&str>,
+) -> Response {
+    refuse(status, message, reason_code, detail, guidance, None)
+}
+
+/// A restore that didn't go through, with what the owner can open.
+pub(crate) fn restore_refused(refusal: crate::RestoreRefusal, detail: &str) -> Response {
+    refuse(
+        StatusCode::CONFLICT,
+        "the restore didn't complete",
+        &refusal.reason,
+        detail,
+        refusal.guidance.as_deref(),
+        refusal.error_text,
+    )
+}
+
+fn refuse(
+    status: StatusCode,
+    message: impl Into<Wording>,
+    reason_code: &str,
+    detail: impl Into<Wording>,
+    guidance: Option<&str>,
+    error_text: Option<String>,
 ) -> Response {
     let copy = Refusal {
         message: message.into(),
@@ -190,6 +233,7 @@ pub fn error_with_guidance(
         guidance: guidance.map(|value| {
             result_message(value).map_or_else(|| Wording::from(value), Wording::Catalog)
         }),
+        error_text,
     };
     let mut response = (status, Json(copy.payload(ENGLISH))).into_response();
     response.extensions_mut().insert(copy);

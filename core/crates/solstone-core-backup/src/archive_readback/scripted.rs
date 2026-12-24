@@ -58,7 +58,8 @@ backup)
     done
     printf '{"message_type":"summary","snapshot_id":"%s"}\n' "$id"
     ;;
-ls) cat "$here/$3.ls" ;;
+# An old record names only the start of the id.
+ls) cat "$here/$3"*.ls ;;
 dump)
     # dump --target FILE SNAPSHOT PATH
     [ "$2" = --target ] || exit 2

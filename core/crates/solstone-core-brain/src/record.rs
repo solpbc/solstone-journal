@@ -359,6 +359,16 @@ pub fn validate_brain_state_record(
     Ok(record)
 }
 
+/// Why the answer check was skipped: the reason of the first check before it
+/// that didn't pass. A skipped answer check always repeats this reason.
+pub(crate) fn skipped_generate_reason(evidence: &Map<String, Value>) -> Option<&str> {
+    ["configuration", "lane_prerequisites"]
+        .into_iter()
+        .filter_map(|name| evidence.get(name))
+        .filter(|check| check.get("status").and_then(Value::as_str) != Some("ok"))
+        .find_map(|check| check.get("reason_code").and_then(Value::as_str))
+}
+
 pub(crate) fn parse_evidence(
     value: Option<&Value>,
     now: Timestamp,
@@ -376,15 +386,7 @@ pub(crate) fn parse_evidence(
         };
         result.insert(component.clone(), parsed);
     }
-    let causal_reason = ["configuration", "lane_prerequisites"]
-        .into_iter()
-        .find_map(|name| {
-            result
-                .get(name)
-                .and_then(Option::as_ref)
-                .filter(|component| component.status != "ok")
-                .and_then(|component| component.reason.as_deref())
-        });
+    let causal_reason = skipped_generate_reason(object);
     for name in ["generate"] {
         if let Some(component) = result.get(name).and_then(Option::as_ref)
             && component.status == "not_attempted"
@@ -516,6 +518,28 @@ fn spp_reason(raw: &str) -> &'static str {
         | "status_deadline_passed"
         | "unexpected_error" => "attestation_rejected",
         _ => "attestation_rejected",
+    }
+}
+
+/// A passing check counts until the moment it expires.
+fn pass_ran_out(expires_at: Timestamp, now: Timestamp) -> bool {
+    expires_at <= now
+}
+
+/// What one saved check says at `now`. A pass that ran out, or whose expiry
+/// can't be read, is `brain_record_stale`. Any other check gives its own reason.
+pub fn saved_check_at(check: &Value, now: Timestamp) -> Result<(), Option<&str>> {
+    let text = |key: &str| check.get(key).and_then(Value::as_str);
+    if text("status") != Some("ok") {
+        return Err(text("reason_code"));
+    }
+    let stands = text("expires_at")
+        .and_then(|value| solstone_core_time::parse_rfc3339(value).ok())
+        .is_some_and(|expires_at| !pass_ran_out(expires_at.timestamp(), now));
+    if stands {
+        Ok(())
+    } else {
+        Err(Some("brain_record_stale"))
     }
 }
 
@@ -748,7 +772,7 @@ pub(crate) fn reduce_evidence_with_runtime(
         let reason = match component_record.status.as_str() {
             "ok" if component_record
                 .expires_at
-                .is_some_and(|expires| expires <= now) =>
+                .is_some_and(|expires| pass_ran_out(expires, now)) =>
             {
                 Some((4, "brain_record_stale"))
             }

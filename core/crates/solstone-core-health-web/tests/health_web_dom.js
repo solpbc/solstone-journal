@@ -7,6 +7,7 @@ const path = require('path');
 const vm = require('vm');
 const { webcrypto } = require('crypto');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { served, standings } = require('../../solstone-core-backup-web/tests/served_status.js');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
@@ -1771,7 +1772,11 @@ function createBackupEnvironment() {
   summary.setAttribute('data-backup-summary', '');
   const facts = doc.createElement('div');
   facts.setAttribute('data-backup-facts', '');
-  section.append(summary, facts);
+  const wayOut = doc.createElement('div');
+  wayOut.setAttribute('data-backup-way-out', '');
+  const manage = doc.createElement('a');
+  manage.setAttribute('data-backup-manage', '');
+  section.append(summary, wayOut, facts, manage);
   doc.body.appendChild(section);
   Object.assign(context, { AbortController, setTimeout, clearTimeout, logHealthError() {} });
   vm.runInContext(fs.readFileSync(path.resolve(crateDir, '..', 'solstone-core-backup-web', 'assets', 'backup-status.js'), 'utf8'), context);
@@ -1780,11 +1785,11 @@ function createBackupEnvironment() {
     context.getJson = async path => {
       assert.strictEqual(path, '/app/backup/status');
       if (payload instanceof Error) throw payload;
-      return payload;
+      return served(payload);
     };
     await vm.runInContext('loadBackupStatus()', context);
   };
-  return { ...env, section, summary, facts, read };
+  return { ...env, section, summary, facts, wayOut, manage, read };
 }
 
 const successfulBackup = { status: 'ok', time: 1770000000, snapshot_id: 'copy-a' };
@@ -1803,26 +1808,66 @@ test('backup producer facts survive failed refresh and recover without a mislead
   assert.ok(rows.at(-2).textContent.includes(fmtBackupDate(successfulBackup.time)));
   assert.ok(rows.at(-1).textContent.includes('1 of 52 parts'));
   assert.ok(!rows.at(-1).textContent.includes('1/52'), 'the raw part selector never reaches the owner');
-  assert.strictEqual(env.facts.querySelector('details').hasAttribute('open'), false);
-  env.facts.querySelector('details').open = true;
-  env.facts.querySelector('summary').focus();
+  assert.strictEqual(env.wayOut.querySelector('details').open, false);
+  env.wayOut.querySelector('details').open = true;
+  env.wayOut.querySelector('summary').focus();
   await env.read(backupSnapshot(failed));
-  assert.strictEqual(env.facts.querySelector('details').open, true);
-  assert.strictEqual(env.doc.activeElement, env.facts.querySelector('summary'));
+  assert.strictEqual(env.wayOut.querySelector('details').open, true);
+  assert.strictEqual(env.doc.activeElement, env.wayOut.querySelector('summary'));
   await env.read(new Error('failed read'));
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
   assert.strictEqual(env.facts.querySelectorAll('dd').length, rows.length, 'the dated facts stay under it');
-  assert.ok(env.doc.activeElement === env.facts.querySelector('summary'), 'and focus with them');
+  assert.strictEqual(env.wayOut.querySelector('pre').textContent, '/app/backup/status: no answer');
+  assert.strictEqual(env.doc.activeElement, env.wayOut.querySelector('summary'));
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_BACKUP');
   await env.read(backupSnapshot(successfulBackup));
   assert.strictEqual(env.state.backupView.tone, 'neutral');
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
   await env.read(backupSnapshot(failed));
-  env.facts.querySelector('summary').focus();
+  env.wayOut.querySelector('summary').focus();
   await env.read(backupSnapshot(successfulBackup));
-  assert.strictEqual(env.facts.querySelector('details'), null);
+  assert.strictEqual(env.wayOut.querySelector('details'), null);
   assert.strictEqual(env.doc.activeElement, env.summary,
     'removing resolved technical details keeps keyboard focus at the backup status');
+});
+
+test('the backup card has its own link beside the way out, and last without one', async () => {
+  const env = createBackupEnvironment();
+  const failed = { ...backupSnapshot({ status: 'error', time: 1770000200, error_reason: 'timeout' }),
+    next: { reason: 'timeout', step: 'wait', guidance: null } };
+  await env.read(failed);
+  const help = env.wayOut.querySelector('.backup-way-out-help');
+  assert.deepStrictEqual([...help.parentNode.children], [env.manage, help]);
+  env.manage.focus();
+  await env.read({ ...failed, last_backup: { ...failed.last_backup, error_text: 'said by the tool' } });
+  assert.strictEqual(env.doc.activeElement, env.manage);
+  await env.read(backupSnapshot(successfulBackup));
+  assert.strictEqual(env.wayOut.hidden, true);
+  assert.strictEqual(env.section.children.at(-1), env.manage);
+  await env.read(Object.assign(new Error('unreadable'), { status: 500 }));
+  assert.strictEqual(env.wayOut.querySelector('pre').textContent, '/app/backup/status: HTTP 500');
+});
+
+test('a check that could not finish says another comes only while one does', async () => {
+  const env = createBackupEnvironment();
+  const said = async (extra) => {
+    await env.read({ ...backupSnapshot(successfulBackup), checks_scheduled: true,
+      last_verification: { status: 'error', time: 1770000100, reason: 'timeout', finished: false }, ...extra });
+    return env.facts.querySelectorAll('dd').at(-1).textContent;
+  };
+  const again = await said({});
+  assert.ok(again.includes('every week'));
+  for (const extra of [{ checks_scheduled: false }, { paused_at: 1770000000 }, { enabled: false }]) {
+    assert.ok(!(await said(extra)).includes('every week'));
+  }
+});
+
+test('every operation the journal can send is one Health knows', async () => {
+  const env = createBackupEnvironment();
+  for (const { phase, reason_code, standing, tone } of standings) {
+    await env.read({ ...backupSnapshot(successfulBackup), operation: { kind: 'restore', phase, reason_code, standing } });
+    assert.strictEqual(env.state.backupView.tone, tone, `${phase} ${reason_code}`);
+  }
 });
 
 test('Health backup verification describes one checked part and rejects invalid selectors', async () => {
@@ -1853,8 +1898,8 @@ test('backup off, unknown, incomplete, active and changed-destination history st
   const incomplete = { ...successfulBackup, error_reason: 'incomplete', detail: '<img src=x onerror=evil()>' };
   await env.read(backupSnapshot(incomplete));
   assert.strictEqual(env.state.backupView.tone, 'attention');
-  assert.strictEqual(env.facts.querySelectorAll('img').length, 0);
-  assert.ok(env.facts.querySelector('details').textContent.includes(incomplete.detail));
+  assert.strictEqual(env.wayOut.querySelectorAll('img').length, 0);
+  assert.ok(env.wayOut.querySelector('details').textContent.includes(incomplete.detail));
   const failure = { status: 'error', time: 1770000200, last_success: incomplete };
   const active = { ...backupSnapshot(failure), operation: { kind: 'restore', phase: 'restoring' }, destination: { repository: 'changed' } };
   await env.read(active);
@@ -1880,10 +1925,9 @@ test('backup off, unknown, incomplete, active and changed-destination history st
 
 test('backup history qualifies the saved copy independently of the latest attempt', async () => {
   const env = createBackupEnvironment();
-  const read = async (attemptMatches, copyMatches, schedule) => {
+  const read = async (copyMatches, schedule) => {
     await env.read({
       ...backupSnapshot({ ...successfulBackup, last_success: successfulBackup }),
-      last_backup_current_setup: attemptMatches,
       last_success_current_setup: copyMatches,
       schedule,
     });
@@ -1892,9 +1936,9 @@ test('backup history qualifies the saved copy independently of the latest attemp
       schedule: env.facts.querySelector('p').textContent,
     };
   };
-  const earlier = await read(true, false, { enabled: false });
-  const current = await read(true, true, { enabled: true });
-  const unknown = await read(true, null, null);
+  const earlier = await read(false, { enabled: false });
+  const current = await read(true, { enabled: true });
+  const unknown = await read(null, null);
   assert.notStrictEqual(earlier.copy, current.copy);
   assert.notStrictEqual(unknown.copy, current.copy);
   assert.notStrictEqual(earlier.copy, unknown.copy);
@@ -1903,7 +1947,7 @@ test('backup history qualifies the saved copy independently of the latest attemp
 
   await env.read({
     ...backupSnapshot({ status: 'error', time: successfulBackup.time, last_success: successfulBackup }),
-    last_backup_current_setup: false,
+    answer: 'earlier_setup',
     last_success_current_setup: false,
   });
   assert.strictEqual(env.state.backupView.tone, 'neutral');
@@ -1938,14 +1982,14 @@ test('backup read cannot repaint a replacement workspace and the deep link reach
   const pending = vm.runInContext('loadBackupStatus()', env.context);
   env.doc.body.removeChild(env.section);
   const before = env.state.backupView;
-  finish(backupSnapshot(successfulBackup));
+  finish(served(backupSnapshot(successfulBackup)));
   await pending;
   assert.strictEqual(env.state.backupView, before);
   const replacement = env.doc.createElement('section');
   replacement.id = 'backup';
   env.doc.body.appendChild(replacement);
   let reads = 0;
-  env.context.getJson = async () => { reads++; return backupSnapshot(successfulBackup); };
+  env.context.getJson = async () => { reads++; return served(backupSnapshot(successfulBackup)); };
   await vm.runInContext('loadBackupStatus()', env.context);
   assert.strictEqual(reads, 0, 'a detached consumer cannot start reads against a replacement');
   env.doc.body.removeChild(replacement);
@@ -4000,7 +4044,19 @@ async function runAsyncCases() {
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
-runAsyncCases().catch((error) => {
+// Health's own step for each status another crate's test recorded.
+async function recordedSteps(file) {
+  const steps = [];
+  for (const { status } of JSON.parse(fs.readFileSync(file, 'utf8'))) {
+    const env = createBackupEnvironment();
+    await env.read(status);
+    steps.push([...env.wayOut.children].find((line) => line.tagName === 'P')?.textContent ?? '');
+  }
+  console.log(JSON.stringify(steps));
+}
+
+const recordedStatuses = process.env.BACKUP_RECORDED_STATUSES;
+(recordedStatuses ? recordedSteps(recordedStatuses) : runAsyncCases()).catch((error) => {
   console.error(error.stack || error);
   process.exitCode = 1;
 });
@@ -5817,7 +5873,7 @@ async function openHealth(reads = {}) {
 }
 
 const BACKUP_READ = '/app/backup/status';
-const okBackup = () => ({ ...backupSnapshot(successfulBackup) });
+const okBackup = () => served(backupSnapshot(successfulBackup));
 // Everything the live stream can draw, as the journal reports it.
 function sayRunning(page) {
   page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], crashed: [],

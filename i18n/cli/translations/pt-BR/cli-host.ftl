@@ -762,7 +762,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: admissão de identidade recusada: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: usuário da identidade recusado: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: não foi possível usar seu diretório pessoal: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: raiz de identidade recusada: { $error }
 
@@ -2354,7 +2354,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = não foi
 
 journal.cli.host.windows.service.could.not.load.installation.binding = não foi possível carregar o vínculo da instalação: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = não foi possível localizar a base do usuário: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = não foi possível encontrar seu diretório pessoal: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = não foi possível preparar a retomada ao entrar no { $literal_windows }: { $error }
 
@@ -2512,7 +2512,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = a solicita�
 
 journal.cli.host.windows.service.task.xml.readback.missing = falta a leitura de confirmação do XML da tarefa
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = a fachada solstone.exe instalada está indisponível
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = o solstone.exe instalado está ausente
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = a tarefa registrada não tem uma definição legível
 
@@ -3393,3 +3393,29 @@ journal.cli.host.service.refused.unit.state = `{ $command }` não foi executado:
 journal.cli.host.service.unchecked.file = `{ $command }` não conseguiu verificar o arquivo de serviço em { $path }: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` não conseguiu verificar o registro do serviço: { $cause }
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falha na verificação do { $literal_1 }: o registro de instalação do modelo de fala está ausente, não pode ser lido ou não corresponde ao arquivo em { $path }. execute `{ $install_command }` para repará-lo.
+
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+    [paused] { $connection }{ $tab }geração: { $generation }{ $tab }estado: em pausa{ $tab }leitura: facetas ({ $facets })
+    [active] { $connection }{ $tab }geração: { $generation }{ $tab }estado: ativo{ $tab }leitura: facetas ({ $facets })
+   *[unknown] { $connection }{ $tab }geração: { $generation }{ $tab }estado: desconhecido{ $tab }leitura: facetas ({ $facets })
+}
+
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+    [paused] { $connection }{ $tab }geração: { $generation }{ $tab }estado: em pausa{ $tab }sem permissão de leitura
+    [active] { $connection }{ $tab }geração: { $generation }{ $tab }estado: ativo{ $tab }sem permissão de leitura
+   *[unknown] { $connection }{ $tab }geração: { $generation }{ $tab }estado: desconhecido{ $tab }sem permissão de leitura
+}
+
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+    [paused] { $connection }{ $tab }geração: { $generation }{ $tab }estado: em pausa{ $tab }leitura: { $literal_whole_journal }
+    [active] { $connection }{ $tab }geração: { $generation }{ $tab }estado: ativo{ $tab }leitura: { $literal_whole_journal }
+   *[unknown] { $connection }{ $tab }geração: { $generation }{ $tab }estado: desconhecido{ $tab }leitura: { $literal_whole_journal }
+}
+
+journal.cli.host.mcp.permission.status = { $state ->
+    [paused] Estado: em pausa
+    [active] Estado: ativo
+   *[unknown] Estado: desconhecido
+}

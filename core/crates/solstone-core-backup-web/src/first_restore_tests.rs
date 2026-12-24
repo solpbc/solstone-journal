@@ -4,6 +4,7 @@
 #![cfg(all(test, feature = "full-tests"))]
 
 use super::*;
+use crate::test_support::RECOVERY_KEY;
 use solstone_core_convey_shell::recovery_drain::{
     PausedRecovery, RecoveryHooks, pause_admitted_work, register_recovery_hooks,
 };
@@ -114,7 +115,7 @@ pub(super) async fn approve_hosted_restore(
     deps: &crate::BackupWebDeps,
     binding: solstone_core_backup::HostedBinding,
 ) -> crate::operation::Operation {
-    let key = Some(crate::test_support::RECOVERY_KEY.to_owned());
+    let key = Some(RECOVERY_KEY.to_owned());
     let kind = "restore_hosted";
     let generation = crate::operation::begin(&deps.operations, kind, None, None, key.clone())
         .unwrap()
@@ -144,6 +145,8 @@ pub(super) struct CopyRunner {
     listings: AtomicUsize,
     saw_record: AtomicBool,
     partial_once: AtomicBool,
+    /// How a partial copy ends by itself, instead of being cut off.
+    partial_says: Mutex<Option<String>>,
     wrong_key: bool,
     check_exit: i32,
     after_copy: Mutex<Option<CopyHold>>,
@@ -209,7 +212,10 @@ impl ToolRunner for CopyRunner {
                     NATIVE_TLS.with(|slot| *slot.borrow_mut() = Some(hold));
                 }
                 Ok(if self.wrong_key {
-                    output(12, "")
+                    ToolOutput {
+                        stderr: format!("synthetic refusal of {RECOVERY_KEY}").into(),
+                        ..output(12, "")
+                    }
                 } else {
                     output(
                         0,
@@ -238,6 +244,12 @@ impl ToolRunner for CopyRunner {
                 let target = Path::new(&target[1]);
                 fs::write(target.join("restored-original"), b"original bytes")?;
                 if self.partial_once.swap(false, Ordering::SeqCst) {
+                    if let Some(said) = self.partial_says.lock().unwrap().take() {
+                        return Ok(ToolOutput {
+                            stderr: said.into_bytes(),
+                            ..output(1, "")
+                        });
+                    }
                     return Err(io::Error::new(
                         io::ErrorKind::Interrupted,
                         "partial fixture copy",
@@ -256,7 +268,14 @@ impl ToolRunner for CopyRunner {
                 }
                 Ok(output(0, restore_summary()))
             }
-            Some("check") => Ok(output(self.check_exit, "")),
+            Some("check") => Ok(ToolOutput {
+                stderr: if self.check_exit == 0 {
+                    vec![]
+                } else {
+                    b"synthetic damage".to_vec()
+                },
+                ..output(self.check_exit, "")
+            }),
             Some("tag" | "unlock") => Ok(output(0, "")),
             other => Err(io::Error::other(format!(
                 "unexpected fixture command {other:?}"
@@ -399,6 +418,7 @@ impl Fixture {
             listings: AtomicUsize::new(0),
             saw_record: AtomicBool::new(false),
             partial_once: AtomicBool::new(partial),
+            partial_says: Mutex::default(),
             wrong_key,
             check_exit,
             after_copy: Mutex::new(None),
@@ -555,10 +575,16 @@ async fn wrong_key_cannot_publish_selection_pause_consumer_or_copy() {
         let (status, answer) = setup(&fixture.deps, op, chosen_backup(), drain).await;
         assert_eq!(status, 409, "{op}: {answer}");
         assert_eq!(answer["reason_code"], "auth_failed", "{op}: {answer}");
+        let said = answer["error_text"].as_str().unwrap_or_default();
+        assert!(said.contains("synthetic refusal"), "{op}: {answer}");
+        assert!(!answer.to_string().contains(RECOVERY_KEY), "{op}");
     }
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(done["operation"]["reason_code"], "auth_failed", "{done}");
+    let said = done["operation"]["error_text"].as_str().unwrap_or_default();
+    assert!(said.contains("synthetic refusal"), "{done}");
+    assert!(!done.to_string().contains(RECOVERY_KEY));
     assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
     assert_eq!(fixture.pauses.load(Ordering::SeqCst), 0);
     assert_eq!(fixture.resumes.load(Ordering::SeqCst), 0);
@@ -575,10 +601,14 @@ async fn wrong_key_cannot_publish_selection_pause_consumer_or_copy() {
 #[tokio::test]
 async fn partial_initial_copy_is_recorded_and_reconstructed_retry_resumes_after_completion() {
     let fixture = Fixture::new(true, false, 0);
-    assert_eq!(start(&fixture).await.0, 409);
+    let (status, answer) = start(&fixture).await;
+    assert_eq!(status, 409);
+    let cut_off = "the backup tool didn't run to its end: operation interrupted";
+    assert_eq!(answer["error_text"], cut_off, "{answer}");
     let failed = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(failed["operation"]["phase"], "error");
+    assert_eq!(failed["operation"]["error_text"], cut_off, "{failed}");
     assert!(matches!(
         read_whole_journal_restore(fixture.root.path()),
         WholeJournalRestoreReadiness::Pending(_)
@@ -617,12 +647,57 @@ async fn partial_initial_copy_is_recorded_and_reconstructed_retry_resumes_after_
 }
 
 #[tokio::test]
+async fn a_copy_that_failed_says_what_the_backup_tool_said_without_the_key() {
+    for (said, kept) in [
+        (
+            "Fatal: synthetic: no space left".to_owned(),
+            Some("Fatal: synthetic: no space left"),
+        ),
+        (format!("synthetic {RECOVERY_KEY}"), None),
+    ] {
+        let fixture = Fixture::new(true, false, 0);
+        *fixture.runner.partial_says.lock().unwrap() = Some(said);
+        let (status, answer) = start(&fixture).await;
+        assert_eq!(status, 409, "{answer}");
+        let failed = wait_terminal(&fixture.deps).await;
+        fixture.stop().await;
+        for said in [&answer["error_text"], &failed["operation"]["error_text"]] {
+            match kept {
+                Some(kept) => assert_eq!(said, kept, "{answer}"),
+                None => assert!(!said.to_string().contains(RECOVERY_KEY), "{answer}"),
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_hosted_choice_whose_credentials_were_refused_is_kept_for_a_later_page() {
+    let mut fixture = Fixture::new(false, false, 0);
+    hold_a_hosted_choice(&mut fixture);
+    fixture.deps.http = Arc::new(HttpScript::with_responses(vec![Err(HttpError::Timeout)]));
+    let body = json!({"snapshot_id": JOURNAL_SNAPSHOT_ID});
+    let (status, answer) = running(&fixture, "hosted/choose", body).await.unwrap();
+    assert_eq!(status, 409, "{answer}");
+    assert_eq!(answer["reason_code"], "broker_unreachable", "{answer}");
+    assert_eq!(answer["error_text"], "timed out", "{answer}");
+    let kept = wait_terminal(&fixture.deps).await;
+    fixture.stop().await;
+    assert_eq!(kept["operation"]["phase"], "error", "{kept}");
+    assert_eq!(kept["operation"]["reason_code"], "broker_unreachable");
+    assert_eq!(kept["operation"]["error_text"], "timed out");
+    assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
 async fn failed_integrity_does_not_publish_mobile_readiness_or_resume() {
     let fixture = Fixture::new(false, false, 1);
-    assert_eq!(start(&fixture).await.0, 409);
+    let (status, answer) = start(&fixture).await;
+    assert_eq!(status, 409);
+    assert_eq!(answer["error_text"], "synthetic damage", "{answer}");
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(done["operation"]["phase"], "error", "{done}");
+    assert_eq!(done["operation"]["error_text"], "synthetic damage");
     assert!(matches!(
         read_whole_journal_restore(fixture.root.path()),
         WholeJournalRestoreReadiness::Pending(_)
@@ -934,7 +1009,7 @@ async fn sign_in(deps: &crate::BackupWebDeps) -> Value {
     assert_eq!(status, 200, "{body}");
     let capability = json!({"capability": body["capability"]});
     let mut keyed = capability.clone();
-    keyed["recovery_key"] = json!(crate::test_support::RECOVERY_KEY);
+    keyed["recovery_key"] = json!(RECOVERY_KEY);
     for (op, body) in [
         ("hosted/key", &keyed),
         ("hosted/arm", &capability),
@@ -952,7 +1027,7 @@ fn hold_a_hosted_choice(fixture: &mut Fixture) {
     solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
     *fixture.deps.init_hosted_choice.lock().unwrap() = Some(crate::init_restore::HostedChoice {
         binding: crate::test_support::hosted_binding(),
-        recovery_key: crate::test_support::RECOVERY_KEY.into(),
+        recovery_key: RECOVERY_KEY.into(),
         backups: vec![solstone_core_backup_runtime::restore::JournalBackup {
             id: JOURNAL_SNAPSHOT_ID.into(),
             time: "2026-01-01T00:00:00+00:00".into(),
@@ -1057,7 +1132,7 @@ async fn an_approved_hosted_sign_in_lists_only_for_setup_or_a_recorded_restore()
                     &deps,
                     "restore_hosted".into(),
                     approved,
-                    Some(crate::test_support::RECOVERY_KEY.into()),
+                    Some(RECOVERY_KEY.into()),
                 )
             })
             .await
@@ -1112,7 +1187,7 @@ async fn a_refused_hosted_restore_leaves_no_saved_sign_in_of_its_own() {
     crate::save_hosted_binding(fixture.root.path(), &other).unwrap();
     let deps = fixture.deps.clone();
     let terminal = tokio::task::spawn_blocking(move || {
-        let key = Some(crate::test_support::RECOVERY_KEY.into());
+        let key = Some(RECOVERY_KEY.into());
         crate::consume_hosted(&deps, "restore_hosted".into(), saved, key)
     })
     .await
@@ -1121,6 +1196,55 @@ async fn a_refused_hosted_restore_leaves_no_saved_sign_in_of_its_own() {
     assert!(solstone_core_backup::load_hosted_binding(fixture.root.path()) == Some(other));
     assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
     fixture.stop().await;
+}
+
+#[tokio::test]
+async fn a_failed_credentials_answer_keeps_its_status_and_none_of_what_it_held() {
+    let refused = || {
+        Ok(HttpResponse {
+            status: 503,
+            headers: vec![],
+            body: br#"{"session_token":"synthetic-reply"}"#.to_vec(),
+        })
+    };
+    let said_only_the_status = |said: Option<&str>, whole: &str| {
+        assert_eq!(said, Some("HTTP 503"), "{whole}");
+        let binding = crate::test_support::hosted_binding();
+        for secret in ["synthetic-reply", &binding.broker_token, RECOVERY_KEY] {
+            assert!(!whole.contains(secret), "{whole}");
+        }
+    };
+    for choosing in [false, true] {
+        let mut fixture = Fixture::new(false, false, 0);
+        let responses = if choosing {
+            vec![Ok(credentials_response()), refused()]
+        } else {
+            vec![refused()]
+        };
+        fixture.deps.http = Arc::new(HttpScript::with_responses(responses));
+        solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path())
+            .unwrap();
+        let [grant, _] = both_kinds_of_binding();
+        let view = approve_hosted_restore(&fixture.deps, grant).await;
+        if choosing {
+            assert_eq!(view.phase, "choose_backup");
+            let (status, answer) = setup(
+                &fixture.deps,
+                "hosted/choose",
+                json!({"snapshot_id": JOURNAL_SNAPSHOT_ID}),
+                setup_drain(&fixture.retained),
+            )
+            .await;
+            assert_eq!(status, 409, "{answer}");
+            assert_eq!(answer["reason_code"], "broker_error");
+            said_only_the_status(answer["error_text"].as_str(), &answer.to_string());
+        } else {
+            assert_eq!(view.reason_code.as_deref(), Some("broker_error"));
+            said_only_the_status(view.error_text.as_deref(), &format!("{view:?}"));
+        }
+        assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
+        fixture.stop().await;
+    }
 }
 
 #[tokio::test]
@@ -1216,7 +1340,7 @@ async fn setup_hosted_choose_retries_after_missing_and_duplicate_snapshot_refusa
     solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
     *fixture.deps.init_hosted_choice.lock().unwrap() = Some(crate::init_restore::HostedChoice {
         binding: crate::test_support::hosted_binding(),
-        recovery_key: crate::test_support::RECOVERY_KEY.into(),
+        recovery_key: RECOVERY_KEY.into(),
         backups: vec![
             solstone_core_backup_runtime::restore::JournalBackup {
                 id: "dup-snapshot".into(),
@@ -1327,7 +1451,7 @@ async fn choosing_a_provisional_hosted_backup_confirms_only_after_integrity_and_
         *fixture.deps.init_hosted_choice.lock().unwrap() =
             Some(crate::init_restore::HostedChoice {
                 binding: grant,
-                recovery_key: crate::test_support::RECOVERY_KEY.into(),
+                recovery_key: RECOVERY_KEY.into(),
                 backups: vec![solstone_core_backup_runtime::restore::JournalBackup {
                     id: JOURNAL_SNAPSHOT_ID.into(),
                     time: "2026-01-01T00:00:00Z".into(),
@@ -1416,7 +1540,7 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
         retagged,
     ]
     .into();
-    let key = crate::test_support::RECOVERY_KEY;
+    let key = RECOVERY_KEY;
     let script = Arc::new(HttpScript::with_responses(vec![
         Ok(credentials_response()),
         Ok(credentials_response()),
@@ -1492,7 +1616,7 @@ async fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
     let fixture = Fixture::new(false, false, 0);
     let (status, answer) = start(&fixture).await;
     assert_eq!(status, 200, "{answer}");
-    let terminal = crate::operation::Terminal::restore("done", None, None);
+    let terminal = crate::operation::Terminal::restore("done", None, None, None);
     assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
     let before = solstone_core_journal_config::read_journal_config(fixture.root.path())
         .unwrap()
@@ -1585,6 +1709,17 @@ async fn hosted_retry_uses_the_configured_services_transport_for_the_recorded_ba
     )
     .unwrap();
     let payload = json!({"broker_endpoint": fixture.deps.portal_base});
+    let mut refusing = fixture.deps.clone();
+    refusing.http = Arc::new(HttpScript::with_responses(vec![Ok(HttpResponse {
+        status: 503,
+        headers: vec![],
+        body: b"synthetic reply".to_vec(),
+    })]));
+    let refusal = crate::retry_destination(&refusing, &record, payload.as_object().unwrap())
+        .err()
+        .unwrap();
+    assert_eq!(refusal.reason, "broker_error");
+    assert_eq!(refusal.error_text.as_deref(), Some("HTTP 503"));
     let (_, destination) =
         crate::retry_destination(&fixture.deps, &record, payload.as_object().unwrap()).unwrap();
     assert!(destination.repository.contains(&binding.bucket));
@@ -1631,7 +1766,7 @@ async fn a_restore_without_saved_storage_asks_for_it_and_never_guesses() {
         Err("restore_source_mismatch".into())
     );
     for (repository, expected) in [
-        ("s3:another", Err("restore_storage_needed".to_owned())),
+        ("s3:another", Err("restore_storage_needed".into())),
         ("s3:begun", Ok("s3:begun".to_owned())),
     ] {
         let saved = crate::destination_from_payload(storage(repository).as_object().unwrap());

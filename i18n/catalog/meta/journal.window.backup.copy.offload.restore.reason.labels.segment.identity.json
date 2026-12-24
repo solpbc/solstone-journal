@@ -1,0 +1,16 @@
+{
+  "description": "Why some files did not come back: they match no recording in the journal.",
+  "context": "Journal window, backup view. The one line that says why bringing recordings back from the backup stopped. What to do follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b261a492089f8aba503c79b6c0168f58256a129d03e4df98d48fbc946c0366a",
+  "max_length": 145,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

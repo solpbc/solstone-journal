@@ -1,0 +1,16 @@
+{
+  "description": "Shown after the reason a recovery key change failed, when the new key is already the one that opens the backup, or when nobody has confirmed that they have the current one.",
+  "context": "Shown after the reason a recovery key change failed, when the new key is already the one that opens the backup, or when nobody has confirmed that they have the current one.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "024c581aa750d78ce7bd8d8de0aafc672425aac1f38df41f405844399ddbefe1",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

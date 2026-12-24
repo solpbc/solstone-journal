@@ -25,6 +25,7 @@ use solstone_core_journal_io::media::{
 };
 
 use crate::marks::{Mark, MarkState, Register, RemovalClass, validate};
+use crate::remove_marked::ReviewedArchiveReadReport;
 
 /// The leaf of an approval or offer readback stage at the journal root, which
 /// holds only bytes read back from the backup. No other producer creates it,
@@ -42,6 +43,9 @@ pub(crate) enum ArchiveApprovalError {
     Cleanup(Cleanup),
 }
 
+/// One whose copy couldn't be removed again, with all it owns. The others
+/// become a [`ReviewedArchiveReadReport`] right after their read, so reading
+/// many files back opens no more than reading one.
 struct PreparedRead {
     file: ExactArchiveFile,
     target_identity: MediaIdentity,
@@ -60,6 +64,7 @@ enum HeldResource {
     Stage(Option<MediaStage>),
     Target(OwnedMediaTarget),
     Prepared(Box<PreparedRead>),
+    Read(ReviewedArchiveReadReport),
     Readback(Box<FailedRead>),
 }
 
@@ -84,8 +89,14 @@ impl<'a> Iterator for ArchiveReadStates<'a> {
             HeldResource::Prepared(prepared) => ArchiveReadState::Prepared {
                 file: &prepared.file,
                 target_identity: &prepared.target_identity,
-                media: &prepared.media,
+                digest: prepared.media.digest(),
                 cleanup: prepared.cleanup,
+            },
+            HeldResource::Read(read) => ArchiveReadState::Prepared {
+                file: read.file(),
+                target_identity: read.target_identity(),
+                digest: read.digest(),
+                cleanup: read.cleanup(),
             },
             HeldResource::Readback(failed) => ArchiveReadState::Readback {
                 file: &failed.file,
@@ -117,6 +128,10 @@ impl ApprovalResources {
         }
         read.revalidate_admission()
             .map_err(ArchiveApprovalError::Readback)?;
+        self.revalidate_custody()
+    }
+
+    fn revalidate_custody(&self) -> Result<(), ArchiveApprovalError> {
         self.carrier
             .journal_root()
             .revalidate_canonical_binding()
@@ -130,9 +145,11 @@ impl ApprovalResources {
             .map_err(ArchiveApprovalError::Native)
     }
     fn ready_for_finish(&self) -> bool {
-        !self.held.is_empty() && self.held.iter().all(|held| {
-            matches!(held, HeldResource::Prepared(read) if read.cleanup == Some(Cleanup::Complete))
-        })
+        !self.held.is_empty()
+            && self
+                .held
+                .iter()
+                .all(|held| matches!(held, HeldResource::Read(_)))
     }
 }
 
@@ -170,8 +187,20 @@ impl OwnedArchiveApproval {
     pub(crate) fn reason(&self) -> Option<&ArchiveApprovalError> {
         self.reason.as_ref()
     }
+    pub(crate) fn last_words(&self) -> Option<&str> {
+        match &self.read {
+            ClosedApprovalRead::Read(read) => read.last_words(),
+            ClosedApprovalRead::Held(read) => read.last_words(),
+        }
+    }
     pub(crate) fn expected_marks(&self) -> &[Mark] {
         &self.expected
+    }
+    pub(crate) fn quiescent(&self) -> bool {
+        match &self.read {
+            ClosedApprovalRead::Read(read) => read.quiescent(),
+            ClosedApprovalRead::Held(read) => read.quiescent(),
+        }
     }
     pub(crate) fn readback_error(&self) -> Option<ReadbackError> {
         match &self.read {
@@ -184,8 +213,8 @@ impl OwnedArchiveApproval {
     pub(crate) fn release_refused(self) -> Result<RefusedDirectRead, Box<Self>> {
         let removed = self.held.iter().all(|held| match held {
             HeldResource::Stage(stage) => stage.is_none(),
-            HeldResource::Target(_) => false,
-            HeldResource::Prepared(read) => read.cleanup == Some(Cleanup::Complete),
+            HeldResource::Target(_) | HeldResource::Prepared(_) => false,
+            HeldResource::Read(_) => true,
             HeldResource::Readback(read) => read.cleanup == Cleanup::Complete,
         });
         if !removed {
@@ -348,10 +377,19 @@ fn fill_approval(
         }
         let cleanup = prepared.media.cleanup();
         prepared.cleanup = Some(cleanup);
-        resources.held.push(HeldResource::Prepared(prepared));
         if cleanup != Cleanup::Complete {
+            resources.held.push(HeldResource::Prepared(prepared));
             return Err(ArchiveApprovalError::Cleanup(cleanup));
         }
+        let digest = prepared.media.digest().clone();
+        resources
+            .held
+            .push(HeldResource::Read(ReviewedArchiveReadReport::from_actual(
+                prepared.file,
+                prepared.target_identity,
+                digest,
+                prepared.cleanup,
+            )));
         resources.revalidate_admission(read.as_read())?;
     }
     Ok(())
@@ -411,6 +449,11 @@ impl OwnedArchiveApprovalBatch {
         self.owner
             .resources
             .revalidate_admission(self.owner.read.as_read())
+    }
+    /// The journal and its lock are still the ones taken, whether or not the
+    /// approval may still go on.
+    pub(crate) fn revalidate_custody(&self) -> Result<(), ArchiveApprovalError> {
+        self.owner.resources.revalidate_custody()
     }
     pub(crate) fn read_states(&self) -> ArchiveReadStates<'_> {
         ArchiveReadStates {
@@ -484,13 +527,7 @@ impl OwnedArchiveApprovalFinishing {
     }
     pub(crate) fn release(
         self,
-    ) -> Result<
-        (
-            OwnedSettledDirectRead,
-            Vec<crate::remove_marked::ReviewedArchiveReadReport>,
-        ),
-        Self,
-    > {
+    ) -> Result<(OwnedSettledDirectRead, Vec<ReviewedArchiveReadReport>), Self> {
         if !self.resources.ready_for_finish() {
             return Err(self);
         }
@@ -501,19 +538,9 @@ impl OwnedArchiveApprovalFinishing {
             .resources
             .held
             .into_iter()
-            .filter_map(|resource| {
-                if let HeldResource::Prepared(prepared) = resource {
-                    Some(
-                        crate::remove_marked::ReviewedArchiveReadReport::from_actual(
-                            prepared.file,
-                            prepared.target_identity,
-                            prepared.media.digest().clone(),
-                            prepared.cleanup,
-                        ),
-                    )
-                } else {
-                    None
-                }
+            .filter_map(|resource| match resource {
+                HeldResource::Read(read) => Some(read),
+                _ => None,
             })
             .collect();
         Ok((*read, reports))

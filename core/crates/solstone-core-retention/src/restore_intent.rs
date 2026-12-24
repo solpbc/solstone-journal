@@ -28,9 +28,40 @@ use crate::archive_catalog::{
 };
 
 mod abandoned;
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+mod carried;
 pub use abandoned::{
     AbandonedRestore, AbandonedRestoreHold, AbandonedRestoreRelease, recover_abandoned_restores,
+    recover_abandoned_restores_while,
 };
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+pub use carried::{CarriedLeftover, CarriedOutcome, leftovers_here, settle_carried_leftovers};
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+pub(crate) use carried::{erased_from_backups, lost_a_line, replaced_by_a_recover};
+mod kept;
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+pub(crate) use kept::{Recording, recording, within};
+pub use kept::{erase_set_aside, set_aside_here};
 
 const INTENT_VERSION: u32 = 1;
 
@@ -1400,7 +1431,7 @@ pub(super) mod tests {
         inspect_recovery(intent, &intent.destination, catalog, register, content)
     }
 
-    fn receipt(
+    pub fn receipt(
         intent: &RestoreIntent,
         effect: PublicationEffect,
         confirmation: Confirmation,

@@ -679,6 +679,7 @@
       selectedProvider: 'gmail',
       emailInput: '',
       passwordInput: '',
+      passwordHost: '',
       showPassword: false,
       hostInput: '',
       portInput: '993',
@@ -692,6 +693,7 @@
       switchMode: false,
       // Discovery & open-OAuth state
       discovering: false,
+      discoverySeq: 0,
       discovery: null,
       discoveryError: '',
       promptPrimaryUsername: false,
@@ -805,7 +807,7 @@
 
     function emailDraftKey(snap) {
       const acct = (snap && snap.account) ? String(snap.account) : '';
-      return 'solstone.email.chooseDraft.' + acct;
+      return 'solstone.email.chooseDraft.' + acct + (snap && snap.connection ? '.' + snap.connection : '');
     }
 
     function readChooseDraft(snap) {
@@ -935,12 +937,15 @@
 
     async function fetchPreview() {
       const seq = ++state.previewSeq;
+      state.preview = null;
       state.previewError = '';
       const qs = '?range=' + encodeURIComponent(state.selectedRange) +
-        '&types=' + encodeURIComponent(state.selectedTypes.join(','));
+        '&types=' + encodeURIComponent(state.selectedTypes.join(',')) +
+        (state.status.connection ? '&connection=' + encodeURIComponent(state.status.connection) : '');
       const res = await apiRequest(CHOICE_PREVIEW_API + qs, 'GET');
       if (ended() || !res || seq !== state.previewSeq) return;
-      if (res.ok && res.body && typeof res.body === 'object') {
+      if (res.ok && res.body && [res.body.selected_messages, res.body.delta_messages]
+        .every((n) => Number.isSafeInteger(n) && n >= 0)) {
         state.preview = res.body;
         state.previewError = '';
       } else {
@@ -954,6 +959,14 @@
     }
 
     function applyStatus(snap, fromPoll) {
+      const replaced = mailboxOf(state.status) !== mailboxOf(snap);
+      if (replaced) {
+        state.previewSeq++;
+        state.runReceipt = null;
+        state.preview = null;
+        state.previewError = '';
+        state.widenMode = false;
+      }
       const prevPhase = state.status ? state.status.phase : null;
       const prevState = state.status ? state.status.state : null;
       const prevSyncing = isSyncing(state.status);
@@ -961,6 +974,11 @@
       const nextKey = JSON.stringify(snap);
       const changed = nextKey !== state.lastStatusKey || state.loadFailed;
       if (snap.attention_reason !== 'keyring_locked') keyringSeen = false;
+      if (state.status && (mailboxOf(state.status) !== mailboxOf(snap)
+          || state.status.connection !== snap.connection || state.status.host !== snap.host
+          || state.status.connected !== snap.connected)) {
+        clearReplacementPassword();
+      }
       state.status = snap;
       state.lastStatusKey = nextKey;
       state.loadFailed = false;
@@ -976,7 +994,7 @@
       ) {
         state.gmailSwitchReceiptAccount = '';
       }
-      if (snap && snap.account && !state.emailInput) {
+      if (snap && snap.account && !prevPhase && !state.emailInput) {
         state.emailInput = snap.account;
       }
       if (snap && snap.provider && !prevPhase) {
@@ -986,7 +1004,8 @@
           state.selectedProvider = isImapProvider(snap.provider) ? 'imap' : 'gmail';
         }
       }
-      if (snap && isImapProvider(snap.provider) && !state.hostInput) {
+      if (snap && isImapProvider(snap.provider) && !state.hostInput && !prevPhase
+          && state.selectedProvider === 'imap' && state.emailInput.trim() === snap.account) {
         if (snap.host) state.hostInput = snap.host;
         if (snap.tls_mode) state.tlsModeInput = snap.tls_mode;
         if (snap.port) state.portInput = String(snap.port);
@@ -996,7 +1015,7 @@
           state.aliasesInput = snap.extra_owner_aliases.join(', ');
         }
       }
-      if (snap && snap.phase === 'awaiting_choice' && prevPhase !== 'awaiting_choice') {
+      if (snap && snap.phase === 'awaiting_choice' && (replaced || prevPhase !== 'awaiting_choice')) {
         const draft = readChooseDraft(snap);
         state.selectedRange = (draft && draft.range) || '30d';
         state.selectedTypes = (draft && draft.types) || ['replies', 'new_messages', 'forwards'];
@@ -1093,7 +1112,7 @@
     }
 
     // Whose mailbox a change is about.
-    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account].join(' ');
+    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account, snap && snap.connection].join(' ');
 
     // Takes the page's one turn. Answers what ends it.
     function begin(busy, close) {
@@ -1408,8 +1427,7 @@
         inUse: connected,
         refusedLater,
         later() {
-          state.passwordInput = '';
-          state.showPassword = false;
+          clearSetupPassword();
         },
       });
     }
@@ -1432,8 +1450,63 @@
       });
     }
 
+    function clearReplacementPassword() {
+      state.newPasswordInput = '';
+      state.showNewPassword = false;
+      state.replacePwOpen = false;
+    }
+
+    function clearSetupPassword() {
+      state.passwordInput = '';
+      state.showPassword = false;
+      state.passwordHost = '';
+    }
+
+    function clearConnectionFields() {
+      clearReplacementPassword();
+      state.discoverySeq += 1;
+      state.discovering = false;
+      clearSetupPassword();
+      state.hostInput = '';
+      state.portInput = '993';
+      state.portTouched = false;
+      state.tlsModeInput = 'implicit_tls';
+      state.usernameInput = '';
+      state.sentFolderInput = '';
+      state.aliasesInput = '';
+      state.advancedOpen = false;
+      state.discovery = null;
+      state.discoveryError = '';
+      state.promptPrimaryUsername = false;
+      state.pendingCertFingerprint = '';
+      state.errorMsg = '';
+      state.oauthError = '';
+    }
+
+    async function chooseProvider(provider) {
+      if (state.oauthAttemptId) {
+        if (!await cancelEmailOAuth(false)) return;
+      } else cancelEmailOAuth(true);
+      clearConnectionFields();
+      state.selectedProvider = provider;
+      paint();
+    }
+
+    function stopDiscovery() {
+      state.discoverySeq += 1;
+      if (!state.discovering) return;
+      state.discovering = false;
+      const button = root.querySelector('[data-email-action="discover"]');
+      if (button) {
+        button.disabled = false;
+        button.textContent = t('journal.window.sources.email.discover.action');
+      }
+    }
+
     function applyImapSuggestion(imap) {
       if (!imap || typeof imap !== 'object') return;
+      const previous = connectForm();
+      const hadHost = Boolean(state.hostInput.trim());
       if (imap.host) state.hostInput = imap.host;
       state.tlsModeInput = imap.tls_mode === 'starttls' ? 'starttls' : 'implicit_tls';
       if (imap.port) {
@@ -1442,6 +1515,8 @@
       } else {
         state.portInput = state.tlsModeInput === 'starttls' ? '143' : '993';
       }
+      if (hadHost && previous !== connectForm()) clearSetupPassword();
+      if (state.passwordInput) state.passwordHost = state.hostInput.trim();
       state.pendingCertFingerprint = '';
       if (imap.username_required_override) {
         state.promptPrimaryUsername = true;
@@ -1465,14 +1540,17 @@
         paint();
         return;
       }
+      const seq = ++state.discoverySeq;
       state.discovering = true;
       state.discoveryError = '';
       state.errorMsg = '';
       state.oauthError = '';
       paint();
       const res = await apiRequest(DISCOVER_API, 'POST', { email });
-      if (ended() || !res) return;
+      if (ended() || seq !== state.discoverySeq || state.selectedProvider !== 'imap'
+          || email !== state.emailInput.trim()) return;
       state.discovering = false;
+      if (!res) { paint(); return; }
       if (!res.ok || !res.body || typeof res.body.kind !== 'string') {
         state.discovery = null;
         state.discoveryError = t('journal.window.sources.email.discover.error');
@@ -1553,24 +1631,23 @@
       const attemptId = state.oauthAttemptId;
       let seen = null;
       const cancelUrl = signInEndpoints().cancel;
-      const cancelPayload = state.oauthKind === 'microsoft'
-        ? { attempt_id: attemptId }
-        : {};
+      const seq = state.oauthSeq;
+      const cancelPayload = { attempt_id: attemptId };
       if (!silent && attemptId) {
         state.oauthBusy = true;
         state.oauthError = '';
         paint();
         const res = await cancelStep(attemptId, cancelUrl, cancelPayload);
-        if (!res || state.oauthAttemptId !== attemptId) return;
-        if (!res || (!res.ok && res.status !== 404 && res.status !== 410)) {
+        if (ended() || seq !== state.oauthSeq || attemptId !== state.oauthAttemptId) return;
+        if (!res || !res.ok) {
           state.oauthBusy = false;
           const code = (res && res.body && (res.body.reason_code || res.body.code)) || 'unavailable';
           signInFailed(code, res && res.body, false);
           paint();
-          // Nothing else looks at an attempt that waits for its address.
-          if (!res.body || !res.body.unsure || !state.oauthPasteResolver) return;
+          // A paste fallback has no other poll if the listener has won.
+          if (!state.oauthPasteResolver || !(res && (res.status === 409 || (res.body && res.body.unsure)))) return;
           seen = await pollEmailOAuthStatus(attemptId);
-          if (ended() || state.oauthAttemptId !== attemptId) return;
+          if (ended() || seq !== state.oauthSeq || state.oauthAttemptId !== attemptId) return;
         }
       }
       state.oauthSeq += 1;
@@ -1602,6 +1679,7 @@
         schedulePollIfNeeded();
         if (attemptId && signIn.handed === attemptId) fetchStatus(true);
       }
+      return true;
     }
 
     function deviceCodeRemainingSeconds(dc) {
@@ -1723,7 +1801,8 @@
       }
       state.statusSeq += 1;
       clearPoll();
-      applyStatus(status, false);
+      if (status && typeof status.phase === 'string') applyStatus(status, false);
+      else fetchStatus(false);
     }
 
     async function submitOAuthPaste() {
@@ -1750,7 +1829,7 @@
       });
       if (ended() || !res || seq !== state.oauthSeq) return;
       const finishedSnap = res.body && (res.body.snapshot || res.body.status);
-      if (res.ok && finishedSnap) {
+      if (res.ok && (finishedSnap || (res.body && (res.body.success || res.body.state === 'completed')))) {
         finishSignIn(finishedSnap);
         return;
       }
@@ -1866,7 +1945,9 @@
     // Sign in with Google (`gmail`), or Sign in with Microsoft (`microsoft`,
     // with automatic RFC 8628 device-code fallback via Strategy 4).
     async function runBrowserSignIn(opts) {
-      cancelEmailOAuth(true);
+      if (state.oauthAttemptId) {
+        if (!await cancelEmailOAuth(false)) return;
+      } else cancelEmailOAuth(true);
       const seq = ++state.oauthSeq;
       state.oauthKind = opts.kind;
       state.gmailPurpose = opts.kind === 'gmail' ? opts.purpose : '';
@@ -1907,7 +1988,12 @@
         }
         if (!still()) return lockedOut();
         const res = await startStep(endpoints.start, opts.buildPayload(brokerRedirectUri));
-        if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
+        if (ended() || seq !== state.oauthSeq || !res) {
+          if (still() && res && res.ok && res.body && res.body.attempt_id) {
+            apiRequest(endpoints.cancel, 'POST', { attempt_id: res.body.attempt_id });
+          }
+          return { available: false, reason: 'cancelled' };
+        }
         if (opts.kind === 'microsoft' && !res.ok) {
           const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
           if (code === 'mailbox_switch_confirmation_required') {
@@ -1945,7 +2031,12 @@
         state.oauthCodeStarting = true;
         paint();
         const res = await startStep(endpoints.start, opts.buildDeviceCodePayload());
-        if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
+        if (ended() || seq !== state.oauthSeq || !res) {
+          if (still() && res && res.ok && res.body && res.body.attempt_id) {
+            apiRequest(endpoints.cancel, 'POST', { attempt_id: res.body.attempt_id });
+          }
+          return { available: false, reason: 'cancelled' };
+        }
         state.oauthCodeStarting = false;
         if (opts.kind === 'microsoft' && !res.ok) {
           const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
@@ -1974,13 +2065,25 @@
         };
       } : null;
 
-      const releaseServerAttempt = (attemptId) => {
-        if (!attemptId || !still()) return;
-        apiRequest(
-          endpoints.cancel,
-          'POST',
-          opts.kind === 'microsoft' ? { attempt_id: attemptId } : {}
-        ).catch(() => {});
+      const releaseServerAttempt = async (attemptId) => {
+        if (!still()) return true;
+        const res = await apiRequest(endpoints.cancel, 'POST', { attempt_id: attemptId });
+        if (ended() || seq !== state.oauthSeq || attemptId !== state.oauthAttemptId) return false;
+        if (res && res.ok) return true;
+        // The server may already have admitted the installation.
+        state.oauthBusy = false;
+        state.oauthWaiting = true;
+        paint();
+        const final = await pollEmailOAuthStatus(attemptId);
+        if (ended() || seq !== state.oauthSeq || attemptId !== state.oauthAttemptId) return false;
+        if (final.ok && final.status) finishSignIn(final.status);
+        else {
+          resetOAuthUi(false);
+          if (final.reason !== 'cancelled') signInFailed(final.reason, final.detail, false);
+          paint();
+          schedulePollIfNeeded();
+        }
+        return false;
       };
 
       const broker = global.solstoneOAuthBroker;
@@ -2049,8 +2152,8 @@
           if (ended() || seq !== state.oauthSeq) return;
           if (switchPrompted) return;
           const attemptId = state.oauthAttemptId;
+          if (attemptId && !finishReached && !await releaseServerAttempt(attemptId)) return;
           resetOAuthUi(true);
-          if (attemptId && !finishReached) releaseServerAttempt(attemptId);
           if (terminalStartError) {
             signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
           } else {
@@ -2087,10 +2190,8 @@
           if (errCode === 'cancelled') {
             const attemptId = state.oauthAttemptId;
             const alreadyCancelledOnServer = Boolean(out && out.result && out.result.reason === 'cancelled');
+            if (attemptId && !alreadyCancelledOnServer && !await releaseServerAttempt(attemptId)) return;
             resetOAuthUi(false);
-            if (attemptId && !alreadyCancelledOnServer) {
-              releaseServerAttempt(attemptId);
-            }
             paint();
             schedulePollIfNeeded();
           }
@@ -2108,8 +2209,8 @@
         }
         const prevErr = state.oauthError;
         const nativeAttemptId = (out && out.strategy === 'native_broker' && !finishReached) ? state.oauthAttemptId : '';
+        if (nativeAttemptId && !await releaseServerAttempt(nativeAttemptId)) return;
         resetOAuthUi(true);
-        if (nativeAttemptId) releaseServerAttempt(nativeAttemptId);
         if (errCode) {
           signInFailed(errCode, detail, wasDeviceCode);
         } else {
@@ -2161,7 +2262,9 @@
     // Direct RFC 8628 short-code sign-in for Microsoft (another device,
     // headless journal, retry after expiry, or switch from browser wait).
     async function startMicrosoftDeviceCodeSignIn(purpose, opts) {
-      cancelEmailOAuth(true);
+      if (state.oauthAttemptId) {
+        if (!await cancelEmailOAuth(false)) return;
+      } else cancelEmailOAuth(true);
       const seq = ++state.oauthSeq;
       state.oauthKind = 'microsoft';
       state.microsoftPurpose = purpose;
@@ -2173,11 +2276,17 @@
       state.oauthProviderName = MICROSOFT_PROVIDER_NAME;
       paint();
 
+      const still = global.solContinuity.visit();
       const res = await startStep(
         MICROSOFT_ENDPOINTS.start,
         buildMicrosoftStartPayload(purpose, 'device_code', null, opts)
       );
-      if (ended() || !res || seq !== state.oauthSeq) return;
+      if (ended() || !res || seq !== state.oauthSeq) {
+        if (still() && res && res.ok && res.body && res.body.attempt_id) {
+          apiRequest(MICROSOFT_ENDPOINTS.cancel, 'POST', { attempt_id: res.body.attempt_id });
+        }
+        return;
+      }
       state.oauthCodeStarting = false;
       if (!res.ok && handleMicrosoftStartFailure(purpose, 'device_code', res)) return;
       if (!res.ok || !res.body || !res.body.attempt_id || !res.body.user_code) {
@@ -2251,28 +2360,14 @@
       });
     }
 
-    function enterSwitchMode() {
-      cancelEmailOAuth(true);
+    async function enterSwitchMode() {
+      if (state.oauthAttemptId) {
+        if (!await cancelEmailOAuth(false)) return;
+      } else cancelEmailOAuth(true);
       state.switchMode = true;
-      state.replacePwOpen = false;
       state.selectedProvider = 'microsoft';
       state.emailInput = '';
-      state.passwordInput = '';
-      state.showPassword = false;
-      state.hostInput = '';
-      state.portInput = '993';
-      state.portTouched = false;
-      state.tlsModeInput = 'implicit_tls';
-      state.usernameInput = '';
-      state.sentFolderInput = '';
-      state.aliasesInput = '';
-      state.advancedOpen = false;
-      state.discovery = null;
-      state.discoveryError = '';
-      state.promptPrimaryUsername = false;
-      state.pendingCertFingerprint = '';
-      state.errorMsg = '';
-      state.oauthError = '';
+      clearConnectionFields();
       paint();
     }
 
@@ -2430,6 +2525,7 @@
             .map((s) => s.trim())
             .filter(Boolean);
         }
+        state.passwordHost = payload.host;
         if (pinnedFingerprint) payload.cert_sha256 = pinnedFingerprint;
       }
       state.statusSeq += 1;
@@ -2439,10 +2535,11 @@
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
+      const submittedForm = state.discoverySeq;
       const form = connectForm();
       const failed = (answer, draw) => {
         const code = codeOf(answer.body);
-        if (!code || form === connectForm()) connectFailed(answer, imapMode, draw);
+        if (!code || (submittedForm === state.discoverySeq && form === connectForm())) connectFailed(answer, imapMode, draw);
         // Only the form it is for can ask about a certificate.
         else tellAside(mapErrorCode(code === 'tls_untrusted_cert' ? '' : code, imapMode), email);
       };
@@ -2450,8 +2547,7 @@
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
-        state.passwordInput = '';
-        state.showPassword = false;
+        clearSetupPassword();
         state.pendingCertFingerprint = '';
         state.reconnectMode = false;
         state.switchMode = false;
@@ -2521,13 +2617,14 @@
     }
 
     async function submitChoice() {
-      if (state.busy || state.selectedTypes.length === 0) return;
+      if (!state.preview || state.busy || state.selectedTypes.length === 0) return;
       const choice = {
         range: state.selectedRange,
         types: state.selectedTypes.slice(),
         attachments: state.selectedFiles,
         keep_originals: state.keepOriginals,
       };
+      if (state.status.connection) choice.connection = state.status.connection;
       const before = state.status && state.status.choice && state.status.choice.updated_at;
       const listed = (types) => (Array.isArray(types) ? types.slice().sort().join() : '');
       const picks = () => [state.selectedRange, listed(state.selectedTypes), state.selectedFiles, state.keepOriginals].join(' ');
@@ -2539,7 +2636,8 @@
         url: CHOICE_API,
         body: choice,
         refused: refusedFor(['invalid_input', 'not_connected', 'busy']),
-        shown: ({ choice: saved }) => Boolean(saved)
+        shown: ({ choice: saved, connection }) => Boolean(saved)
+          && connection === choice.connection
           && saved.updated_at !== before
           && saved.range === choice.range
           && listed(saved.types) === listed(choice.types)
@@ -2591,6 +2689,7 @@
       state.errorMsg = '';
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
+      if (state.status.connection) payload.connection = state.status.connection;
       const at = typed;
       const { account } = state.status;
       const mailbox = mailboxOf(state.status);
@@ -2687,7 +2786,7 @@
               if (state.oauthSeq !== signIns) return;
               if (still()) cancelEmailOAuth(true);
               state.widenMode = false;
-              state.replacePwOpen = false;
+              clearReplacementPassword();
               state.reconnectMode = false;
               state.switchMode = false;
               state.microsoftReplaceExisting = false;
@@ -2755,6 +2854,7 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
+          state.runReceipt = null;
           await changes.send({
             ends: begin('trash', close),
             subject: 'email run ' + run.id,
@@ -2767,11 +2867,17 @@
             shown: (status) => !listedRun(status, run.id) && !listIsFull(status),
             async saved(answer, { newest, read }) {
               if (newest) state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
-              if (answer.moved_segments !== 0 && (newest || !state.runReceipt)) {
-                const moved = Number(answer.moved_messages || msgCount);
+              const moved = answer.moved_messages;
+              const showReceipt = newest || !state.runReceipt;
+              if (Array.isArray(answer.runs) && !listedRun(answer, run.id) && !listIsFull(answer)) {
+                // Only a deletion reply can supply a count and recovery IDs.
+                if (showReceipt) state.runReceipt = { messages: null, trashIds: [], runId: run.id };
+              } else if (!Number.isSafeInteger(moved) || moved < 0) {
+                if (newest) state.errorMsg = t('journal.window.sources.email.error.action');
+              } else if (showReceipt && answer.moved_segments !== 0 && (answer.moved_segments > 0 || moved > 0)) {
                 state.runReceipt = {
                   messages: moved,
-                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids : [],
+                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids.filter((id) => typeof id === 'string' && id) : [],
                   runId: run.id,
                   recovered: false,
                   recoverError: false,
@@ -3016,6 +3122,16 @@
       body.appendChild(band);
     }
 
+    function choiceRangeLabel(preset, saved) {
+      if (preset !== 'none' || !saved) return rangeLabel(preset);
+      const ms = saved.confirmed_at_ms;
+      if (!Number.isSafeInteger(ms) || !Number.isFinite(new Date(ms).getTime())) {
+        return t('journal.window.sources.photos.fact.range.today');
+      }
+      const date = frame.formatShortDate(new Date(ms).toISOString(), timeZone);
+      return t('journal.window.sources.selective.range.all.since', [['month', date]]);
+    }
+
     function renderChoiceControls(body, isWiden) {
       const snap = state.status;
       const preview = state.preview;
@@ -3028,6 +3144,14 @@
 
       if (state.previewError) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.previewError }));
+        const retry = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), {
+          type: 'button', 'data-email-action': 'retry-preview',
+        });
+        retry.addEventListener('click', () => {
+          fetchPreview();
+          paint();
+        });
+        body.appendChild(retry);
       }
 
       const rangeOptions = RANGE_ORDER.map((preset) => {
@@ -3040,7 +3164,16 @@
         let rightPrimary = '';
         let rightSub = '';
         let rightDelta = false;
-        if (preset === 'none') {
+        if (preset === 'none' && isWiden) {
+          const delta = preview && (state.selectedRange === preset
+            ? preview.delta_messages : preview.range_deltas && preview.range_deltas.none);
+          if (Number.isSafeInteger(delta) && delta >= 0) {
+            rightDelta = delta > 0;
+            rightPrimary = rightDelta
+              ? t('journal.window.sources.email.choose.range.delta', [['quantity', delta], ['count', frame.formatCount(delta)]])
+              : t('journal.window.sources.email.choose.range.count', [['quantity', delta], ['count', frame.formatCount(delta)]]);
+          }
+        } else if (preset === 'none') {
           rightPrimary = t('journal.window.sources.email.choose.range.none.count');
         } else if (isCovered) {
           rightPrimary = t('journal.window.sources.selective.range.already.brought.in');
@@ -3058,10 +3191,10 @@
         }
         return {
           value: preset,
-          label: rangeLabel(preset),
+          label: choiceRangeLabel(preset, isWiden && snap && snap.choice),
           subLabel,
-          covered: isCovered,
-          rightPrimary,
+          covered: !!preview && isCovered,
+          rightPrimary: preview ? rightPrimary : '',
           rightSub,
           rightDelta,
         };
@@ -3076,8 +3209,8 @@
         onChange: (nextRange) => {
           state.selectedRange = nextRange;
           saveChooseDraft();
-          paint();
           fetchPreview();
+          paint();
         },
       }));
 
@@ -3099,8 +3232,8 @@
           if (idx === -1) state.selectedTypes = state.selectedTypes.concat([mt]);
           else state.selectedTypes = state.selectedTypes.filter((x) => x !== mt);
           saveChooseDraft();
-          paint();
           fetchPreview();
+          paint();
         });
         left.appendChild(cb);
         const textWrap = frame.el(doc, 'span', null);
@@ -3108,7 +3241,7 @@
         textWrap.appendChild(frame.text(doc, 'span', 'ss-choice-row-d', typeDesc(mt)));
         left.appendChild(textWrap);
         row.appendChild(left);
-        row.appendChild(frame.text(doc, 'span', 'ss-choice-row-r', frame.formatCount(typeCounts[mt] || 0)));
+        if (preview) row.appendChild(frame.text(doc, 'span', 'ss-choice-row-r', frame.formatCount(typeCounts[mt] || 0)));
         typeList.appendChild(row);
       });
       typeSec.appendChild(typeList);
@@ -3157,7 +3290,7 @@
           t('journal.window.sources.selective.estimate.thoughts', [['quantity', est.thoughts], ['count', frame.formatCount(est.thoughts)]]),
         ];
 
-      body.appendChild(frame.renderEstimateBand(doc, {
+      if (preview) body.appendChild(frame.renderEstimateBand(doc, {
         heading: isWiden
           ? t('journal.window.sources.selective.estimate.delta.heading')
           : t('journal.window.sources.selective.estimate.heading'),
@@ -3167,7 +3300,7 @@
         glossNodes,
       }));
 
-      renderFileEstimate(body, files);
+      if (preview) renderFileEstimate(body, files);
 
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
@@ -3175,7 +3308,10 @@
 
       const actions = frame.el(doc, 'div', 'ss-act-row');
       let primaryLabel;
-      if (isWiden) {
+      if (!preview) {
+        primaryLabel = state.previewError ? t('journal.window.sources.selective.action.save.choice')
+          : t('journal.window.sources.email.discover.checking');
+      } else if (isWiden) {
         if (effectiveCount > 0) {
           primaryLabel = t('journal.window.sources.email.widen.confirm', [['quantity', effectiveCount], ['count', frame.formatCount(effectiveCount)]]);
         } else if (files.newFiles > 0) {
@@ -3192,7 +3328,7 @@
         type: 'button',
         'data-email-action': 'confirm-choice',
       });
-      if (noTypes || state.busy) {
+      if (!preview || noTypes || state.busy) {
         confirmBtn.disabled = true;
         confirmBtn.setAttribute('disabled', 'disabled');
       }
@@ -3621,8 +3757,10 @@
             t('journal.window.sources.email.switch.banner.back', [['account', String(state.status.account)]]),
             { type: 'button', 'data-email-action': 'switch-cancel-inline' }
           );
-          keepBtn.addEventListener('click', () => {
-            cancelEmailOAuth(true);
+          keepBtn.addEventListener('click', async () => {
+            if (state.oauthAttemptId) {
+              if (!await cancelEmailOAuth(false)) return;
+            } else cancelEmailOAuth(true);
             state.switchMode = false;
             paint();
             schedulePollIfNeeded();
@@ -3860,13 +3998,7 @@
           'data-email-action': 'switch-to-gmail',
         });
         switchBtn.addEventListener('click', () => {
-          cancelEmailOAuth(true);
-          state.selectedProvider = 'gmail';
-          state.discovery = null;
-          state.discoveryError = '';
-          state.promptPrimaryUsername = false;
-          state.errorMsg = '';
-          paint();
+          chooseProvider('gmail');
         });
         act.appendChild(switchBtn);
         card.appendChild(act);
@@ -3885,13 +4017,7 @@
           'data-email-action': 'switch-to-microsoft',
         });
         switchBtn.addEventListener('click', () => {
-          cancelEmailOAuth(true);
-          state.selectedProvider = 'microsoft';
-          state.discovery = null;
-          state.discoveryError = '';
-          state.promptPrimaryUsername = false;
-          state.errorMsg = '';
-          paint();
+          chooseProvider('microsoft');
         });
         act.appendChild(switchBtn);
         card.appendChild(act);
@@ -4062,8 +4188,10 @@
           t('journal.window.sources.email.switch.banner.back', [['account', String(snap.account)]]),
           { type: 'button', 'data-email-action': 'switch-cancel' }
         );
-        keepBtn.addEventListener('click', () => {
-          cancelEmailOAuth(true);
+        keepBtn.addEventListener('click', async () => {
+          if (state.oauthAttemptId) {
+            if (!await cancelEmailOAuth(false)) return;
+          } else cancelEmailOAuth(true);
           state.switchMode = false;
           paint();
           schedulePollIfNeeded();
@@ -4116,14 +4244,7 @@
         btn.appendChild(provText);
         btn.addEventListener('click', () => {
           if (state.selectedProvider === opt.id) return;
-          cancelEmailOAuth(true);
-          state.selectedProvider = opt.id;
-          state.discovery = null;
-          state.discoveryError = '';
-          state.promptPrimaryUsername = false;
-          state.errorMsg = '';
-          state.pendingCertFingerprint = '';
-          paint();
+          chooseProvider(opt.id);
         });
         provRow.appendChild(btn);
       });
@@ -4285,8 +4406,25 @@
           : 'journal.window.sources.email.connect.placeholder.email'),
       });
       emailInput.value = state.emailInput;
-      emailInput.addEventListener('input', (e) => {
-        state.emailInput = e.target ? e.target.value : emailInput.value;
+      emailInput.addEventListener('input', async (e) => {
+        const previous = state.emailInput.trim();
+        const next = e.target ? e.target.value : emailInput.value;
+        if (next.trim() === previous) return;
+        if (state.oauthAttemptId && !await cancelEmailOAuth(false)) return;
+        if (state.oauthBusy) cancelEmailOAuth(true);
+        state.emailInput = next;
+        if (state.discovery || state.discovering || state.discoveryError || state.passwordInput || state.newPasswordInput
+            || state.hostInput || state.usernameInput || state.pendingCertFingerprint
+            || state.sentFolderInput || state.aliasesInput || state.portTouched || state.oauthAttemptId) {
+          const caret = emailInput.selectionStart;
+          clearConnectionFields();
+          paint();
+          const field = root.querySelector('#email-address');
+          if (field) {
+            field.focus();
+            if (caret != null && field.setSelectionRange) field.setSelectionRange(caret, caret);
+          }
+        }
       });
       if (imapMode) {
         const emailRow = frame.el(doc, 'div', 'ss-pw-wrap');
@@ -4329,6 +4467,7 @@
       pwInput.value = state.passwordInput;
       pwInput.addEventListener('input', (e) => {
         state.passwordInput = e.target ? e.target.value : pwInput.value;
+        state.passwordHost = state.hostInput.trim();
         typed += 1;
       });
       pwWrap.appendChild(pwInput);
@@ -4361,8 +4500,21 @@
         });
         hostInput.value = state.hostInput;
         hostInput.addEventListener('input', (e) => {
+          stopDiscovery();
           state.hostInput = e.target ? e.target.value : hostInput.value;
           state.pendingCertFingerprint = '';
+          // The password field precedes the host. Allow typing a first host,
+          // but never carry a password entered or submitted for another one.
+          if (state.passwordInput && state.passwordHost && state.passwordHost !== state.hostInput.trim()) {
+            const caret = hostInput.selectionStart;
+            clearSetupPassword();
+            paint();
+            const field = root.querySelector('#email-imap-host');
+            if (field) {
+              field.focus();
+              if (caret != null && field.setSelectionRange) field.setSelectionRange(caret, caret);
+            }
+          }
         });
         hostField.appendChild(hostInput);
         grid.appendChild(hostField);
@@ -4380,6 +4532,7 @@
         });
         tlsSelect.value = state.tlsModeInput;
         tlsSelect.addEventListener('change', (e) => {
+          stopDiscovery();
           const nextMode = e.target ? e.target.value : tlsSelect.value;
           state.tlsModeInput = nextMode === 'starttls' ? 'starttls' : 'implicit_tls';
           if (!state.portTouched || state.portInput === '993' || state.portInput === '143') {
@@ -4402,6 +4555,7 @@
         });
         portInput.value = state.portInput;
         portInput.addEventListener('input', (e) => {
+          stopDiscovery();
           state.portInput = e.target ? e.target.value : portInput.value;
           state.portTouched = true;
           state.pendingCertFingerprint = '';
@@ -4442,6 +4596,7 @@
         });
         userInput.value = state.usernameInput;
         userInput.addEventListener('input', (e) => {
+          stopDiscovery();
           state.usernameInput = e.target ? e.target.value : userInput.value;
         });
         userField.appendChild(userInput);
@@ -4769,7 +4924,7 @@
           actSpan.appendChild(frame.link(doc, 'ss-action-link', t('journal.window.sources.email.runs.receipt.open.trash'), TRASH_HREF));
           body.appendChild(frame.renderNotice(doc, {
             tone: 'ok',
-            children: [
+            children: movedCount === null ? [actSpan] : [
               frame.text(doc, 'span', null, t('journal.window.sources.email.runs.receipt.moved', [
                 ['quantity', movedCount],
                 ['count', frame.formatCount(movedCount)],
@@ -4854,7 +5009,7 @@
         facts.push({
           key: 'choice',
           label: t('journal.window.sources.email.steady.fact.choice'),
-          value: rangeLabel(choice.range) + (typesStr ? ' \u00b7 ' + typesStr : ''),
+          value: choiceRangeLabel(choice.range, choice) + (typesStr ? ' \u00b7 ' + typesStr : ''),
         });
       }
       if (choice) {
@@ -4945,8 +5100,8 @@
           : ['replies', 'new_messages', 'forwards'];
         state.selectedFiles = normalizeFiles(choice && choice.attachments);
         state.keepOriginals = !!(choice && choice.keep_originals);
-        paint();
         fetchPreview();
+        paint();
       });
       actions.appendChild(widenBtn);
 
@@ -5068,7 +5223,9 @@
         runs.forEach((run) => {
           const row = frame.el(doc, 'div', 'ss-batch-row', { 'data-run-id': run.id });
           const datePart = frame.formatShortDate(run.synced_at, timeZone);
-          const rangePart = run.range_label ? rangeLabel(run.range_label) : '';
+          // Older runs only carry the preset. The present connection's
+          // confirmation date cannot establish an earlier run's cutoff.
+          const rangePart = run.range_label ? choiceRangeLabel(run.range_label, run) : '';
           const msgCount = Number(run.live_messages != null ? run.live_messages : run.messages || 0);
           const msgPart = t('journal.window.sources.email.choose.range.count', [
             ['quantity', msgCount],
@@ -5365,6 +5522,8 @@
         'data-email-action': 'reconnect',
       });
       reconnectBtn.addEventListener('click', () => {
+        clearConnectionFields();
+        state.emailInput = snap.account || '';
         if (msMode && msOffered) {
           state.selectedProvider = 'microsoft';
         } else {

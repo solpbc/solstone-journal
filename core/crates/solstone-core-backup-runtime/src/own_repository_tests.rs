@@ -254,9 +254,47 @@ fn credentials_the_storage_refuses_are_not_a_refused_key() {
     let status = look(&storage, Some("daily"), Some("recovery")).status();
     assert_eq!(
         (status.reason_code, status.repo_exists),
-        ("auth_failed", false)
+        ("credentials_refused", false)
     );
+    assert!(status.error_text.unwrap().contains("b2_authorize_account"));
     assert_eq!(storage.asked(), ["cat config"]);
+}
+
+/// Storage that says no after the first look, while a key is being added, hasn't
+/// refused a key: nothing more is tried, and what it said is kept without the key.
+#[test]
+fn credentials_refused_partway_are_not_a_refused_key_either() {
+    for (stderr, reason) in [
+        (
+            "Stat: The Access Key Id you provided does not exist in our records.\n",
+            "credentials_refused",
+        ),
+        ("Fatal: Stat: Access Denied\n", "access"),
+    ] {
+        let mut storage = Storage::with(&["recovery"], &[]);
+        storage.instead = Some(("key", 1, "", stderr));
+        let refused = turn_on(&storage, false).unwrap_err();
+        assert_eq!(refused.reason_code(), reason);
+        assert_eq!(refused.error_text(), Some(stderr.trim()));
+        assert_eq!(
+            storage
+                .asked()
+                .iter()
+                .filter(|call| *call == "key add")
+                .count(),
+            1
+        );
+    }
+    let mut storage = Storage::with(&["recovery"], &[]);
+    storage.instead = Some(("key", 1, "", "Fatal: no such key: new-daily\n"));
+    let refused = turn_on(&storage, false).unwrap_err();
+    assert!(
+        refused
+            .error_text()
+            .is_none_or(|text| !text.contains("new-daily")),
+        "{:?}",
+        refused.error_text()
+    );
 }
 
 #[test]
@@ -311,6 +349,7 @@ fn a_catalog_is_empty_only_when_it_was_read() {
         stderr: String::new(),
         json,
         argv: vec![],
+        error_text: None,
     };
     for (returncode, json, any) in [
         (0, Some(json!([])), Some(false)),
@@ -428,6 +467,8 @@ fn first_setup_saves_only_a_destination_that_can_be_used() {
         "unreachable",
         "timeout",
         "bucket_not_found",
+        "credentials_refused",
+        "access",
         "auth_failed",
         "repository_key_refused",
     ] {

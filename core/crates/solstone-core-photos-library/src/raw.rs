@@ -50,12 +50,14 @@ use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 
 mod corroboration;
 mod sense;
+#[cfg(test)]
+pub(crate) use sense::{
+    STOP_AFTER_RESULT, STOP_BEFORE_RESULT, process_with, restore_direct_preview,
+};
 pub use sense::{
     process_raw_photo, process_raw_photo_batch, process_raw_photo_batch_with,
     process_raw_photo_batch_with_admission, process_raw_photo_with,
 };
-#[cfg(test)]
-pub(crate) use sense::{process_with, restore_direct_preview};
 
 const FILE_MODE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const MAX_JPEG_BYTES: u64 = PREVIEW_512_MAX_BYTES;
@@ -628,6 +630,40 @@ fn rebuilt_kept_disposition(
     }
 }
 
+// The ingest event names the sender of the pixels. For a cloud copy,
+// only a matching device alias ties that sender to the scanner's local ID.
+// Check the same evidence before and during repair of a missing result.
+fn supplied_by_cloud_peer(
+    journal: &Path,
+    receipt: &PhotoReceipt,
+    cid: &str,
+    asset: &str,
+) -> Result<bool, RebuildError> {
+    if receipt.receipt_id.is_none() {
+        return Ok(false);
+    }
+    let scoped = ReceiptAliasKey::LibraryInventoryAsset {
+        collection_id: solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+            .to_owned(),
+        submitter_cid: cid.to_owned(),
+        local_id: asset.to_owned(),
+    };
+    let records = JournalPhotoReceiptStore::new(journal)
+        .lookup_segment_receipts(&PhotoSegmentCoordinate {
+            day: receipt.day.clone(),
+            stream: receipt.stream.clone(),
+            segment: receipt.segment.clone(),
+        })
+        .map_err(|e| RebuildError::Transient(e.to_string()))?;
+    let scoped_hash = scoped.alias_key_hash();
+    let mut refs = records
+        .iter()
+        .filter(|r| r.receipt_id == receipt.receipt_id)
+        .flat_map(|r| &r.source_refs);
+    Ok(refs.clone().any(|r| r.alias_namespace == "cloud")
+        && !refs.any(|r| r.alias_hash == scoped_hash))
+}
+
 pub(super) fn rebuild_kept_result_if_absent(
     journal: &Path,
     dir: &Path,
@@ -693,6 +729,11 @@ pub(super) fn rebuild_kept_result_if_absent(
         serde_json::to_value(&disposition).map_err(|e| RebuildError::Transient(e.to_string()))?;
     proof["receipt_id"] = serde_json::json!(receipt.receipt_id);
     proof["ingest_cid"] = serde_json::Value::String(cid.clone());
+    if let Some(asset) = obs.source.asset_id.as_deref()
+        && supplied_by_cloud_peer(journal, receipt, &cid, asset)?
+    {
+        proof["cloud_peer_supply"] = serde_json::Value::Bool(true);
+    }
     proof["artifact_selector"] = serde_json::Value::String(selector);
     proof["original_file"] =
         serde_json::to_value(stamp).map_err(|e| RebuildError::Transient(e.to_string()))?;
@@ -1524,7 +1565,7 @@ pub(crate) fn reconcile_revision(
         if let Some(ref cloud) = input.cloud_id {
             let already = crate::received::lookup_cloud_only(journal, cloud)
                 .map_err(|e| e.to_string())?
-                .is_some()
+                .is_some_and(|other| !other.same_receipt(&receipt))
                 || matches!(wanted.status(asset, Some(cloud)), Some(WantedAssetStatus::Received { receipt: owner, .. }) if !owner.same_receipt(&receipt) && owner.received_at <= receipt.received_at);
             if already {
                 cancel_revision(journal, asset, &receipt, "duplicate")?;
@@ -1545,7 +1586,7 @@ pub(crate) fn reconcile_revision(
             state.had_unpaired_scanner,
         )
         .map_err(|e| e.to_string())?
-        .is_some()
+        .is_some_and(|other| !other.same_receipt(&receipt))
             || (resolved_canonical != asset
                 && crate::received::lookup_received_for_device(
                     journal,
@@ -1556,7 +1597,7 @@ pub(crate) fn reconcile_revision(
                     state.had_unpaired_scanner,
                 )
                 .map_err(|e| e.to_string())?
-                .is_some())
+                .is_some_and(|other| !other.same_receipt(&receipt)))
             || matches!(wanted.status(asset,Some(cloud)),Some(WantedAssetStatus::Received{receipt:owner,..}) if !owner.same_receipt(&receipt) && owner.received_at<=receipt.received_at);
         if already {
             cancel_revision(journal, asset, &receipt, "duplicate")?;
@@ -1595,6 +1636,39 @@ pub(crate) fn reconcile_revision(
             cloud_id: cloud,
         },
     );
+    Ok(())
+}
+
+// A face check applied only to the previous conditional selection. Only
+// reopen a proven negative receipt for this asset, never legacy exclusions.
+pub(crate) fn reopen_face_check(
+    journal: &Path,
+    wanted: &mut WantedStateFile,
+    asset: &str,
+    cloud: Option<&str>,
+) -> Result<(), String> {
+    let asset = wanted.stored_asset(asset, cloud);
+    let Some(WantedAssetStatus::OthersNoFaceMatch {
+        receipt: Some(receipt),
+        reason: None,
+        cloud_id,
+        ..
+    }) = wanted.assets.get(asset)
+    else {
+        return Ok(());
+    };
+    if matches!((cloud_id.as_deref(),cloud),(Some(old),Some(new)) if old!=new)
+        || removed_by_owner(journal, receipt)
+        || !custody_present(journal, receipt, CustodyMode::CachedStrict)?
+    {
+        return Ok(());
+    }
+    let dir = segment_dir(journal, receipt)?;
+    if matches!(read_json::<Disposition>(&dir,LIBRARY_PHOTO_RESULT)?,Some(Disposition::LeftOut{reason}) if reason=="others_no_face_match")
+    {
+        let key = asset.to_owned();
+        wanted.remove(&key);
+    }
     Ok(())
 }
 
@@ -1649,6 +1723,18 @@ pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Optio
     {
         return (!input.cloud_peer_supply).then_some(input.cid);
     }
+    // Old retry results can also be missing the peer flag.
+    let owner = |cid: String| {
+        if receipt.receipt_id.is_some()
+            && let Some(obs) =
+                solstone_core_segment::photo_observation::read_photo_observation(&dir)
+            && let Some(asset) = obs.source.asset_id.as_deref()
+            && supplied_by_cloud_peer(journal, receipt, &cid, asset).ok()?
+        {
+            return None;
+        }
+        Some(cid)
+    };
     if let Ok(Some(proof)) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) {
         let proof_matches = receipt.receipt_id.is_none()
             || proof.get("receipt_id").and_then(|v| v.as_str()) == receipt.receipt_id.as_deref();
@@ -1662,11 +1748,16 @@ pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Optio
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
             {
-                return Some(cid.to_owned());
+                return if proof["status"] == "kept" {
+                    owner(cid.to_owned())
+                } else {
+                    Some(cid.to_owned())
+                };
             }
         }
     }
-    matching_ingest_cid(&dir, receipt).ok().flatten()
+    let cid = matching_ingest_cid(&dir, receipt).ok().flatten()?;
+    owner(cid)
 }
 
 fn format_prior_receipt(
@@ -1983,6 +2074,12 @@ pub fn receive_photo_copy_with_advisory_original(
                 .is_none_or(|owner| owner == cid));
     let mut wanted = load_wanted_state(journal)?;
     if lookup_pair.is_some() {
+        if metadata
+            .as_ref()
+            .is_some_and(|m| m.decision == Some(crate::types::DecisionKind::Keep))
+        {
+            reopen_face_check(journal, &mut wanted, canonical, cloud.as_deref())?;
+        }
         if let Some(receipt) = crate::received::lookup_received_for_device(
             journal,
             cid,

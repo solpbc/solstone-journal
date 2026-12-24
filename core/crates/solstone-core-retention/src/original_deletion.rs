@@ -120,71 +120,67 @@ pub fn recorded_original_deletions(segment_dir: &Path) -> BTreeMap<String, RawRe
 /// Refuses symlinked leaves and directory collisions without following links.
 #[must_use]
 pub fn original_deletions(segment_dir: &Path) -> BTreeMap<String, OriginalDeletion> {
+    read_original_deletions(segment_dir).0
+}
+
+/// The same, or `None` when anything in the log can't be read: for a caller to
+/// whom a deletion it wasn't told about matters more than one it was.
+#[must_use]
+pub fn whole_original_deletions(segment_dir: &Path) -> Option<BTreeMap<String, OriginalDeletion>> {
+    let (map, whole) = read_original_deletions(segment_dir);
+    whole.then_some(map)
+}
+
+/// The deletions, and whether every row was understood.
+fn read_original_deletions(segment_dir: &Path) -> (BTreeMap<String, OriginalDeletion>, bool) {
     let mut map = BTreeMap::new();
-    let entries = match list_dir_entries(segment_dir) {
-        Ok(entries) => entries,
-        Err(_) => return map,
+    let Ok(entries) = list_dir_entries(segment_dir) else {
+        return (map, false);
     };
-
-    let has_regular_events_file = entries.iter().any(|entry| {
-        entry.name.as_os_str() == std::ffi::OsStr::new(EVENTS_FILE)
-            && entry.kind == DirEntryKind::File
-    });
-    if !has_regular_events_file {
-        return map;
-    }
-
-    let path = segment_dir.join(EVENTS_FILE);
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(_) => return map,
+    let Some(events) = entries
+        .iter()
+        .find(|entry| entry.name.as_os_str() == std::ffi::OsStr::new(EVENTS_FILE))
+    else {
+        return (map, true);
     };
-
-    for raw_line in bytes.split(|&b| b == b'\n') {
-        let trimmed = match std::str::from_utf8(raw_line) {
-            Ok(s) => s.trim(),
-            Err(_) => continue,
-        };
-        if trimmed.is_empty() {
-            continue;
-        }
-        let parsed: Value = match serde_json::from_str(trimmed) {
-            Ok(value) => value,
-            Err(_) => continue,
-        };
-        let Some(obj) = parsed.as_object() else {
-            continue;
-        };
-        let Some(tract) = obj.get("tract").and_then(Value::as_str) else {
-            continue;
-        };
-        if tract != RETENTION_TRACT {
-            continue;
-        }
-        let Some(event) = obj.get("event").and_then(Value::as_str) else {
-            continue;
-        };
-        if event != ORIGINAL_DELETED_EVENT && event != ORIGINAL_RECOVERED_EVENT {
-            continue;
-        }
-        let Some(name) = obj.get("name").and_then(Value::as_str) else {
-            continue;
-        };
-        if event == ORIGINAL_RECOVERED_EVENT {
-            map.remove(name);
-            continue;
-        }
-        let Some(class_str) = obj.get("class").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(class) = RawReleaseClass::from_tag(class_str) else {
-            continue;
-        };
-        let at_ms = obj.get("ts").and_then(Value::as_i64);
-        map.insert(name.to_owned(), OriginalDeletion { class, at_ms });
+    if events.kind != DirEntryKind::File {
+        return (map, false);
     }
+    let Ok(bytes) = fs::read(segment_dir.join(EVENTS_FILE)) else {
+        return (map, false);
+    };
+    let mut whole = true;
+    for row in bytes.split(|&byte| byte == b'\n') {
+        whole &= read_row(row, &mut map).is_some();
+    }
+    (map, whole)
+}
 
-    map
+/// Take one row into account. `None` when it can't be read, or is about a
+/// deletion and doesn't say which.
+fn read_row(row: &[u8], map: &mut BTreeMap<String, OriginalDeletion>) -> Option<()> {
+    let row = std::str::from_utf8(row).ok()?.trim();
+    if row.is_empty() {
+        return Some(());
+    }
+    let parsed: Value = serde_json::from_str(row).ok()?;
+    let row = parsed.as_object()?;
+    let field = |name| row.get(name).and_then(Value::as_str);
+    if field("tract") != Some(RETENTION_TRACT) {
+        return Some(());
+    }
+    match field("event") {
+        Some(ORIGINAL_RECOVERED_EVENT) => {
+            map.remove(field("name")?);
+        }
+        Some(ORIGINAL_DELETED_EVENT) => {
+            let class = RawReleaseClass::from_tag(field("class")?)?;
+            let at_ms = row.get("ts").and_then(Value::as_i64);
+            map.insert(field("name")?.to_owned(), OriginalDeletion { class, at_ms });
+        }
+        _ => {}
+    }
+    Some(())
 }
 
 /// Read all owner-acknowledged missing-original names from a segment's event log.

@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] 备份尝试在 { $count } 周前失败
     }
 
-journal.window.backup.age.check.failed.clock = 抽查失败 · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-       *[other] 抽查在 { $count } 天前失败
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-       *[other] 抽查在 { $count } 小时前失败
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-       *[other] 抽查在 { $count } 分钟前失败
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-       *[other] 抽查在 { $count } 个月前失败
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-       *[other] 抽查在 { $count } 秒前失败
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-       *[other] 抽查在 { $count } 周前失败
-    }
-
-journal.window.backup.age.check.skipped.clock = 抽查未能运行 · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-       *[other] 抽查在 { $count } 天前未能运行
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-       *[other] 抽查在 { $count } 小时前未能运行
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-       *[other] 抽查在 { $count } 分钟前未能运行
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-       *[other] 抽查在 { $count } 个月前未能运行
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-       *[other] 抽查在 { $count } 秒前未能运行
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-       *[other] 抽查在 { $count } 周前未能运行
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -158,7 +106,7 @@ journal.window.backup.copy.action.labels.rotate.key = 替换恢复密钥
 
 journal.window.backup.copy.action.labels.save.destination = 保存目的地
 
-journal.window.backup.copy.action.labels.save.retention = 保存保留设置
+journal.window.backup.copy.action.labels.save.retention = 保存这些数量
 
 journal.window.backup.copy.action.labels.start = 开始使用
 
@@ -318,7 +266,7 @@ journal.window.backup.copy.management.paused.hosted.note = 暂停不会关闭服
 
 journal.window.backup.copy.management.paused.title = 备份已暂停
 
-journal.window.backup.copy.management.retention.hint = 每个间隔保留多少份最近的备份副本。
+journal.window.backup.copy.management.retention.hint = 你的 journal 会保留每小时、每天、每周和每月最新的一份副本，上限为这些数量。清理可以移除其余副本。
 
 journal.window.backup.copy.management.retention.labels.daily = 每天
 
@@ -358,13 +306,13 @@ journal.window.backup.copy.management.status.labels.last.prune = 上次清理
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = 上次成功的备份
 
-journal.window.backup.copy.management.status.labels.last.verification = 上次验证
+journal.window.backup.copy.management.status.labels.last.verification = 上次抽查
 
 journal.window.backup.copy.management.status.labels.not.available = 还不可用
 
 journal.window.backup.copy.management.status.labels.not.yet = 还没有
 
-journal.window.backup.copy.management.status.labels.retention = 保留设置
+journal.window.backup.copy.management.status.labels.retention = 保留多少份副本
 
 journal.window.backup.copy.management.status.labels.setup = 设置你的恢复密钥
 
@@ -374,11 +322,11 @@ journal.window.backup.copy.management.teardown.confirm.action = 删除备份
 
 journal.window.backup.copy.management.teardown.confirm.prompt = 输入 delete 以确认
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果有原始文件只保存在这份备份里，或者仍然无法检查，它就会停止。否则，这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果发现可能只存在于这份备份里的原始文件，或者仍然无法检查，它就会停止。否则，这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = 这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果有原始文件只保存在这份备份里，或者仍然无法检查，它就会停止。否则，这会删除你的加密备份，并停止新的备份，不过旧版本或锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果发现可能只存在于这份备份里的原始文件，或者仍然无法检查，它就会停止。否则，这会删除你的加密备份，并停止新的备份，不过旧版本或锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = 这会删除你的加密备份，并停止新的备份，但较早的版本或已锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
 
@@ -406,7 +354,7 @@ journal.window.backup.copy.offload.backup.only.label = 只保存在备份里
 
 journal.window.backup.copy.offload.disable.note = 停止列出可供移除的较早原始文件。已经只保存在你的备份里的较早原始文件会留在那里，已加密，且随时可以恢复。
 
-journal.window.backup.copy.offload.enable.hint = 选择在备份验证之后，有多少较早的媒体可以离开你的 journal 所在电脑。
+journal.window.backup.copy.offload.enable.hint = 选择在备份抽查通过后，允许有多少较早的媒体移出你的 journal 所在电脑。
 
 journal.window.backup.copy.offload.help.budget.gb = 在较早的已备份原始文件列入待移除列表前，你的 journal 所在电脑上用于原始媒体（音频、视频和屏幕帧）的最大空间。
 
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = 可用空间
 
 journal.window.backup.copy.offload.labels.device.total = 总空间
 
-journal.window.backup.copy.offload.labels.eligible = 可以从你的 journal 所在电脑移出
-
 journal.window.backup.copy.offload.labels.floor.gb = 可用空间下限
 
 journal.window.backup.copy.offload.labels.floor.short = 下限
@@ -438,11 +384,7 @@ journal.window.backup.copy.offload.labels.last.offload = 上次移出本机
 
 journal.window.backup.copy.offload.labels.last.restore = 上次恢复
 
-journal.window.backup.copy.offload.labels.last.verify = 上次验证
-
-journal.window.backup.copy.offload.labels.projected = 移除后你的 journal 所在电脑上的用量
-
-journal.window.backup.copy.offload.labels.proposed = 建议从你的 journal 所在电脑移出
+journal.window.backup.copy.offload.labels.last.verify = 上次抽查
 
 journal.window.backup.copy.offload.labels.raw.media = 你的 journal 所在电脑上的原始媒体
 
@@ -544,7 +486,7 @@ journal.window.backup.copy.offload.result.labels.unknown = 结果不可用
 
 journal.window.backup.copy.offload.stakes = 在此之后，你的备份留着较早那些天的唯一副本。如果丢失恢复密钥，没有人能恢复它们。就连 { $slot1 } 也不能。
 
-journal.window.backup.copy.offload.stakes.v2 = 媒体移出本机会先验证你的备份，然后在原始文件视图中列出较早的原始文件。直到你在那里批准，不会从你的 journal 所在电脑移除任何内容。在那之后，你的加密备份留着唯一的副本，而且只有你的恢复密钥能打开它。
+journal.window.backup.copy.offload.stakes.v2 = 媒体移出本机会在原始文件视图中列出较早的原始文件。在你在那里批准前，不会从你的 journal 所在电脑移除任何内容。在那之后，你的加密备份留着唯一的副本，而且只有你的恢复密钥能打开它。
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = 媒体移出本机未能把较早的媒体加入加密备份。
 
@@ -560,11 +502,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = 媒体移出本�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = 媒体移出本机意外停止。等备份维护运行后重试。
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = 备份验证失败。媒体移出本机会等待一次通过的验证。
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = 上次备份抽查失败。媒体移出本机会等待一次通过的抽查。
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = 备份验证需要先运行，媒体移出本机才能开始。
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = 备份抽查需要先通过，媒体移出本机才能开始。
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = 备份验证已逾期。媒体移出本机会等待一次新的验证。
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = 备份抽查已逾期。媒体移出本机会等待一次新的抽查。
 
 journal.window.backup.copy.offload.stalled.lead = 移出本机未能完成。
 
@@ -670,7 +612,7 @@ journal.window.backup.copy.phase.labels.rotating = 正在生成新的恢复密�
 
 journal.window.backup.copy.phase.labels.setting.up = 正在设置你的备份…
 
-journal.window.backup.copy.phase.labels.tearing.down = 正在关闭…
+journal.window.backup.copy.phase.labels.tearing.down = 正在先检查，然后关闭…
 
 journal.window.backup.copy.restore.expectation = 大规模恢复可能需要一段时间。恢复进行时，你可以让这个页面保持打开。
 
@@ -1097,7 +1039,7 @@ journal.window.backup.status.fact.on = 开
 
 journal.window.backup.status.fact.operation = 操作
 
-journal.window.backup.status.last.attempt.completed.date = 最近一次备份尝试已完成，{ $completed_at }。
+journal.window.backup.status.last.attempt.completed.date = 你上次备份完成于 { $completed_at }。
 
 journal.window.backup.status.outcome.unknown = 未知
 
@@ -1125,7 +1067,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = 连不上加密备份。
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = 加密备份没有返回可用的设置。
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = 你的 journal 无法获取备份所需的设置。
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = 加密备份未在服务门户中打开。
 
@@ -1137,7 +1079,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = 备份密钥无法打开目的地中的备份。
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = 备份锁已被占用。
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = 你的备份被另一个备份任务或中途中断的备份任务锁定了。
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 备份工具停止了，但没有给出原因。
 
@@ -1153,7 +1095,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = 没
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = 你的备份设置中的备份库不是以 { $slot1 } 或 { $slot2 } 开头来匹配它的存储类型，所以备份已停止。把目的地改为以 { $slot3 } 或 { $slot4 } 开头的备份库
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = 这些是有记录的结果。它们不能确认你当前目的地里有什么，也不能确认它是否已验证。
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = 这是你的 journal 记录的内容，并不是对备份的新检查。
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = 这台电脑无法设置或恢复加密备份。
 
@@ -1172,8 +1114,6 @@ journal.window.backup.verification.parts.checked = { $parts_quantity ->
 journal.window.backup.verification.parts.checked.all = 本周已检查你的全部备份。
 
 journal.window.backup.visible.text.checking.backup.status = 正在检查备份状态…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = 未能加载备份设置。重新加载此页面以重试。
 
 journal.window.backup.visible.text.loading.backup.settings = 正在加载备份设置…
 
@@ -1331,7 +1271,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } 个文件
     }
 
-journal.window.export.measuring.initial = 正在统计你的 journal 所占空间…
+journal.window.export.measuring.initial = 正在统计你的 journal。规模较大时可能需要一段时间。
 
 journal.window.export.mode.full.label = 完整副本
 
@@ -2277,7 +2217,7 @@ journal.window.import.guide.facebook.encrypted = 端到端加密的 { $slot1 } �
 
 journal.window.import.guide.facebook.format = 格式选择 { $slot1 }，日期范围选择所有时间。它们可能预设为其他选项。
 
-journal.window.import.guide.facebook.left = 你的 journal 会保留帖子中照片的小尺寸副本；如果你选择，也会保留聊天中照片的小尺寸副本。这项导入不包括视频、{ $slot1 } 语音消息或原尺寸照片。
+journal.window.import.guide.facebook.left = 你的 journal 会保留帖子和相册中照片的小尺寸副本；如果你愿意，也会保留聊天中照片的小尺寸副本。这项导入不包括视频、{ $slot1 } 语音消息或原尺寸照片。
 
 journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
 
@@ -4683,3 +4623,153 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base }，在{ $days }
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = 那里之前的设置中途中断，无法完成，因此没有保存任何内容。改用存储桶里的空文件夹。
+
+journal.window.backup.copy.destination.existing.action = 使用这份备份
+
+journal.window.backup.copy.destination.existing.back = 输入其他目的地
+
+journal.window.backup.copy.destination.existing.lead = 你的 journal 在那里已有一份备份。如果使用它，新副本会添加到其中的现有副本里。
+
+journal.window.backup.copy.destination.existing.saved = 已保存。你的 journal 在那里已有一份备份，因此打开备份时会向你确认。
+
+journal.window.backup.copy.destination.existing.shared = 如果另一台电脑上的 journal 副本也备份到那里，两台电脑会共享同一份备份：在任意一台上关闭并删除备份，都会把两台的备份一并删除。
+
+journal.window.backup.copy.destination.existing.title = 使用那里已有的备份？
+
+journal.window.backup.copy.destination.in.use.saved = 打开备份会使用你已保存的目的地：
+
+journal.window.backup.copy.destination.in.use.unsaved = 打开备份前先保存此目的地，或清空这些字段以使用你已保存的目的地：
+
+journal.window.backup.copy.destination.in.use.unsaved.first = 打开备份前先保存此目的地。
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = 那里已经有备份，你的恢复密钥无法打开它。选择另一个目的地。
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = 运行期间你的备份或 journal 发生了变化，因此这次尝试没有删除任何内容。再试一次。
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = 你的 journal 无法从自身记录判断媒体移出本机把哪些内容移到了备份中，也无法查看你的备份来确认，因此这次尝试没有删除任何内容。再试一次；如果仍这样停止，检查网络连接和备份存储。
+
+journal.window.backup.copy.operation.reason.labels.portal.error = 服务门户未返回你的 journal 可用的结果。稍后重试。
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = 你的 journal 已恢复，但无法确认备份设置。检查加密备份是否已开启。
+
+journal.window.backup.offload.restore.unreadable.file = 无法从你的备份读取
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+   *[other] 有 { $files } 个录制文件无法从你的备份读取。
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = 未能恢复全部内容
+
+journal.window.backup.offload.restore.unreadable.step = 选择“恢复这一天”重试。如果仍未能全部恢复，获取帮助。在全部恢复前，让备份保持原样：不要关闭它或更改目的地。它可能留着未恢复内容的唯一副本。
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = 自从向你确认以来，你的备份目的地已更改，因此没有开启，也没有保存。
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = 已保存，但未检查：备份程序未能启动
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = 你的 journal 在那里已有一份备份
+
+journal.window.backup.status.check.unfinished.date.known = 未能完成，{ $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = 未能完成，日期未知
+
+journal.window.backup.status.check.unfinished.weekly.date.known = 未能完成，{ $recorded_at }。你的 journal 每周会再检查一次。
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = 未能完成，日期未知。你的 journal 每周会再检查一次。
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] 你上次备份完成于 { $completed_at }。下一次原定于 { $due_at }，目前尚未完成。
+   *[ahead] 你上次备份完成于 { $completed_at }。下一次计划于 { $due_at }。
+    }
+
+journal.window.backup.status.no.message = 这一次没有保存错误消息。
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] 下一次备份原定于 { $due_at }，目前尚未完成。
+   *[ahead] 下一次备份计划于 { $due_at }。
+    }
+
+journal.window.backup.status.step.check.cannot.finish = 抽查一直未能完成。这不代表你的备份已损坏，但还是针对此问题获取帮助。
+
+journal.window.backup.status.step.check.computer.online = 检查你的 journal 所在电脑是否在线。如果在线，获取帮助。
+
+journal.window.backup.status.step.check.not.explained = 较早版本的 journal 没有保存这次抽查失败的原因，因此无法说明你的备份是否损坏。如果下一次每周抽查通过，这条警告就会消失。如果之后仍在，获取帮助。
+
+journal.window.backup.status.step.check.storage = 如果你的存储或凭据已更改，在备份中选择“更改目的地”。其他情况获取帮助。
+
+journal.window.backup.status.step.find.storage = 检查你的存储桶和文件夹是否还在。如果已移动，在备份中选择“更改目的地”。如果已消失，先获取帮助，再设置新的备份。
+
+journal.window.backup.status.step.get.help = 针对此问题获取帮助。
+
+journal.window.backup.status.step.key.is.kept = 这个密钥由你的 journal 自行保存。它不是你的恢复密钥，因此你无需检查或更换。针对此问题获取帮助。
+
+journal.window.backup.status.step.leave.damaged = 抽查发现备份副本已损坏。针对此问题获取帮助，并在此之前让备份保持原样：不要关闭它或更改目的地。如需单独保存 journal 中仍在的内容，可以导出。
+
+journal.window.backup.status.step.leave.replaced.storage = 这次抽查针对的是你之前使用的存储。一些较早的原始文件可能只留在那里，因此让它保持原样，并针对此问题获取帮助。
+
+journal.window.backup.status.step.link.again = 在备份中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+
+journal.window.backup.status.step.moved.computer = 如果你已把 journal 移到另一台电脑，这里无需处理。如果你想从这台电脑备份，或者不知道还有另一个副本，重新设置备份前先获取帮助。
+
+journal.window.backup.status.step.reload = 重新加载此页面重试。如果问题仍在，获取帮助。
+
+journal.window.backup.status.step.restart.computer = 重启你的 journal 所在电脑。如果问题仍在，获取帮助。
+
+journal.window.backup.status.step.stay.online = 在备份完成前让你的 journal 保持在线。如果仍超时，获取帮助。
+
+journal.window.backup.status.step.try.by.hand = 在备份中选择“立即备份”重试。如果再次出现，获取帮助。
+
+journal.window.backup.status.step.turn.on.in.portal = 在那里打开它，备份就会自行继续。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = 在那里打开它，然后在备份中选择“立即备份”。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
+
+journal.window.backup.status.step.wait = 你的 journal 会自行重试。如果问题仍在，获取帮助。
+
+journal.window.backup.teardown.question.again = 你的 journal 发现的内容与你先前确认的不一致，因此请再核对一次。备份里有些内容可能在别处都没有。这次尝试没有删除任何内容。
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+   *[other] 媒体移出本机已将 { $files } 个较早的原始文件（{ $details }）复制到你的备份中，你的 journal 无法将其与仍有的录制文件对应起来。
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }，上传于 { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }，上传于 { $first } 至 { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size }，上传日期未知
+
+journal.window.backup.teardown.question.keep = 删除备份也会把这些内容一并删除。你的 journal 无法从备份中恢复它们，因此先全部恢复也保不住。要保留它们，就保留备份。如果只是想停止新的备份而不删除任何内容，改为暂停备份。
+
+journal.window.backup.teardown.question.lead = 备份里有些内容可能在别处都没有，因此你的 journal 停下来向你确认。这次尝试没有删除任何内容。
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+   *[other] 你的备份存储里还有 { $backups } 份你的 journal 无法识别的备份（{ $details }）。
+    }
+
+journal.window.backup.teardown.question.size.unknown = 大小未知
+
+journal.window.backup.teardown.question.unlooked = 你的 journal 无法查看你的整个备份，因此那里可能还有它不知道的内容。
+
+journal.window.export.offload.unconfirmed.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的 journal 无法确认备份能否恢复它们。在退役这个 journal 之前，先打开备份并尝试恢复它们。
+
+journal.window.export.offload.unconfirmed.title = 无法确认 { $days }的较早录制文件能否恢复
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · 准备于 { $day } { $time }
+
+journal.window.export.sized.counting.again = 统计于 { $measured_at } · { $days } · { $files }。正在重新统计。
+
+journal.window.export.sized.on.date = 统计于 { $measured_at } · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] 除非你恢复，否则它们将在今天抹掉。
+    [tomorrow] 除非你恢复，否则它们将在明天抹掉。
+   *[date] 除非你恢复，否则它们将于 { $erase_day } 抹掉。
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }

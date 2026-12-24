@@ -94,6 +94,10 @@ pub async fn list(locale: &'static str, journal_root: PathBuf) -> Response {
             "erase_after_days": solstone_core_trash::erase_after_days(&journal_root),
             "backups": backups_view(&journal_root).ok(),
             "unfinished": unfinished,
+            // What an erase can leave behind: a copy a restore set aside, which
+            // it couldn't match, and what the trash can't read.
+            "set_aside": set_aside_here(&journal_root),
+            "unread": solstone_core_trash::unread_items(&journal_root).unwrap_or(0),
             "items": shown,
             "stopped": stopped_rows,
         }))
@@ -104,6 +108,12 @@ pub async fn list(locale: &'static str, journal_root: PathBuf) -> Response {
         Ok(Err(detail)) => unreadable(locale, detail),
         Err(error) => unreadable(locale, error.to_string()),
     }
+}
+
+fn set_aside_here(journal_root: &Path) -> usize {
+    solstone_core_retention::restore_intent::set_aside_here(journal_root)
+        .inspect_err(|error| log::warn!("what a restore set aside: {error}"))
+        .map_or(0, |files| files.len())
 }
 
 /// A row of the trash page: one item, or a stretch of time, which is one thing
@@ -669,6 +679,8 @@ pub fn backups_view(journal_root: &Path) -> Result<Value, String> {
         "setting": setting,
         "state": status.state,
         "reason": status.reason,
+        "error_code": status.error_code,
+        "error_text": status.error_text,
         "pending": status.pending,
         "staying": status.staying,
         "partly": status.partly,
@@ -1281,6 +1293,37 @@ mod tests {
         fs::write(root.path().join(SEGMENT).join("audio.flac"), b"again").unwrap();
         let (_, body) = call(root.path(), Method::GET, "/app/settings/api/trash", "").await;
         assert_eq!(body["items"][0]["replaces"], true);
+    }
+
+    #[tokio::test]
+    async fn the_trash_says_what_an_erase_cant_reach() {
+        let root = journal();
+        let list = || call(root.path(), Method::GET, "/app/settings/api/trash", "");
+        let (_, body) = list().await;
+        assert_eq!(
+            (&body["set_aside"], &body["unread"]),
+            (&json!(0), &json!(0))
+        );
+        let id = trash_one(root.path());
+        let record = root
+            .path()
+            .join(solstone_core_trash::TRASH_DIR)
+            .join(&id)
+            .join("item.json");
+        fs::write(&record, b"{").unwrap();
+        let aside = format!(
+            "health/offload/tmp-offload-{}.wedged-1770000000-1",
+            "0123456789abcdef".repeat(2)
+        );
+        fs::create_dir_all(root.path().join(&aside)).unwrap();
+        fs::write(root.path().join(&aside).join("audio.flac"), b"raw").unwrap();
+        let (status, body) = list().await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            (&body["set_aside"], &body["unread"]),
+            (&json!(1), &json!(1))
+        );
+        assert_eq!(body["items"], json!([]));
     }
 
     #[tokio::test]

@@ -5220,7 +5220,7 @@ journal.setup.recovery.secret.hide = masquer le secret
 journal.setup.recovery.secret.show = afficher le secret
 journal.setup.recovery.stop = arrêter la restauration
 journal.setup.recovery.stop.unread = impossible de lire le résultat de l’arrêt. vérifie l’état de la restauration.
-journal.setup.recovery.unavailable = impossible de lire l’état enregistré de la restauration. ton journal n’est pas prêt à l’emploi.
+journal.setup.recovery.unavailable = impossible d’utiliser l’état enregistré de la restauration, ton journal n’est donc pas prêt. demande de l’aide et laisse ta sauvegarde telle quelle d’ici là : elle contient peut-être la seule copie de ton journal.
 journal.setup.recovery.unfinished = la restauration n’est pas terminée. saisis ta clé de récupération pour continuer.
 journal.setup.restore.application.key.id = identifiant de clé d’application
 journal.setup.restore.back = démarrer plutôt un nouveau journal
@@ -5405,3 +5405,33 @@ journal.window.shared.list.next = { $items }, { $next }
 journal.window.tiles.lede.browser = les tuiles s’ouvrent dans l’app solstone. tu peux les ajouter, les épingler et les retirer ici.
 
 journal.window.year.thread.group.seen.once = vu une seule fois
+
+journal.setup.restore.reason.configuration.unconfirmed = ton journal a été restauré, mais ses paramètres de sauvegarde n’ont pas pu être confirmés. ouvre ton journal et vérifie que la sauvegarde chiffrée est activée.
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] s’efface demain sauf si tu le récupères.
+   *[date] s’efface le { $erase_day } sauf si tu le récupères.
+    }
+
+journal.window.shared.day.grid.range.first = la plage de dates commence le { $start_day }. choisis le dernier jour.
+
+journal.window.shared.day.grid.range.last = termine la plage de dates commencée le { $start_day }
+
+journal.window.shared.day.grid.range.shown = affichage du { $first_day } au { $last_day }
+
+journal.window.shared.diagnostic.console.context = contexte
+
+journal.window.shared.diagnostic.console.reference = référence
+
+journal.window.shared.diagnostic.console.time = heure
+
+journal.window.shared.gate.drawer.not.measured = n/d
+
+journal.window.shared.gate.drawer.seconds = { $seconds } s
+
+journal.window.shared.gate.drawer.statements = propos
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = impossible de savoir s’il y a une mise à jour
+
+journal.window.shell.connection.details = détails de connexion

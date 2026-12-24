@@ -9,22 +9,24 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    BackupKeys, Destination, HostedBinding, assemble_backend_env, clear_backup_config,
-    delete_hosted_binding, format_recovery_key_display, get_backup_config, record_backup_result,
-    record_prune_result, record_restore_result, record_verification_result,
+    BackupKeys, Check, Destination, FilesUntold, HostedBinding, VERIFICATION_INTEGRITY_REASONS,
+    assemble_backend_env, clear_backup_config, delete_hosted_binding, format_recovery_key_display,
+    get_backup_config, hosted_storage, own_storage, part_to_read_again, read_setup_in_use,
+    record_backup_attempt, record_checks, record_files_untold, record_prune_result,
+    record_restore_result,
 };
 use solstone_core_journal_io::{JournalRoot, media::ArchiveSource};
 
 use crate::hosted_runtime::{
-    HostedCredsReason, HttpTransport, RuntimeResolution, UreqHttpTransport,
+    HostedCredsReason, HostedCredsUnavailable, HttpTransport, RuntimeResolution, UreqHttpTransport,
     fetch_hosted_credentials, hosted_append_only_session, hosted_session, resolve_runtime,
 };
 use crate::runner::{ToolRunner, reason_for_returncode, run_restic, select_summary};
-use crate::storage_use::{self, StorageUse, StorageUseRefusal, TURNING_OFF};
+use crate::storage_use::{self, CHECKING, DAMAGED, StorageUse, StorageUseRefusal, TURNING_OFF};
 
 pub const ARCHIVE_TAG: &str = "solstone-archive";
 /// A restore during setup puts this on every backup newer than the one it
@@ -49,6 +51,10 @@ use solstone_core_backup::lock_wait::retry_lock;
 pub const BACKUP_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 pub const INITIAL_BACKUP_TIMEOUT_SECONDS: u64 = 48 * 60 * 60;
 pub const PRUNE_TIMEOUT_SECONDS: u64 = 2 * 60 * 60;
+/// Its schedule stops clean-up after three hours. This leaves time to save.
+const PRUNE_AND_CHECK: Duration = Duration::from_secs(175 * 60);
+/// Less than this isn't worth starting a check for.
+const SHORTEST_CHECK: Duration = Duration::from_secs(5 * 60);
 pub const PRUNE_MAX_REPACK_SIZE: &str = "1G";
 pub const KEY_LABEL_TIMEOUT_SECONDS: u64 = 5 * 60;
 pub const UNLOCK_TIMEOUT_SECONDS: u64 = 5 * 60;
@@ -72,6 +78,15 @@ pub trait RestoreRecorder {
         bytes_expected: Value,
         bytes_restored: Value,
     ) -> Result<(), solstone_core_backup::BackupError>;
+
+    /// What that restore couldn't tell, beside its result.
+    fn record_untold(
+        &self,
+        journal: &Path,
+        untold: &FilesUntold,
+    ) -> Result<(), solstone_core_backup::BackupError> {
+        record_files_untold(journal, untold)
+    }
 }
 
 /// Production restore-attempt writer. Backup remains the sole state owner.
@@ -105,6 +120,8 @@ impl RestoreRecorder for NativeRestoreRecorder {
             files_restored,
             bytes_expected,
             bytes_restored,
+            0,
+            None,
         )
     }
 }
@@ -181,6 +198,9 @@ pub struct BackupResult {
     /// mode problem all land here and only one of them is a permission problem.
     pub unreadable: Option<UnreadableSources>,
     pub detail: Option<String>,
+    /// What the tool or the service said went wrong. Kept with the result for
+    /// the owner to open, and never printed by a scheduled run.
+    pub error_text: Option<String>,
 }
 
 /// The source-read failures behind a partial backup, as restic reported them.
@@ -195,12 +215,56 @@ pub struct UnreadableSources {
 pub struct PruneResult {
     pub status: String,
     pub error_reason: Option<String>,
+    /// As in [`BackupResult`].
+    pub error_text: Option<String>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VerificationResult {
     pub status: String,
     pub reason: Option<String>,
     pub checked_subset: Option<String>,
+    /// As in [`BackupResult`].
+    pub error_text: Option<String>,
+}
+
+impl VerificationResult {
+    /// Whether it says how the backup is, good or bad.
+    fn finished(&self) -> bool {
+        self.reason
+            .as_deref()
+            .is_none_or(|reason| VERIFICATION_INTEGRITY_REASONS.contains(&reason))
+    }
+}
+
+/// Why there is no storage to use, and what it or its service said.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Unreached {
+    pub reason: String,
+    pub error_text: Option<String>,
+}
+
+impl From<String> for Unreached {
+    fn from(reason: String) -> Self {
+        Self {
+            reason,
+            error_text: None,
+        }
+    }
+}
+
+impl From<&str> for Unreached {
+    fn from(reason: &str) -> Self {
+        reason.to_owned().into()
+    }
+}
+
+impl From<HostedCredsUnavailable> for Unreached {
+    fn from(refused: HostedCredsUnavailable) -> Self {
+        Self {
+            reason: refused.reason_code().to_owned(),
+            error_text: refused.error_text,
+        }
+    }
 }
 
 pub(crate) struct Runtime {
@@ -475,6 +539,7 @@ enum BackupAdmissionTerminal {
     Error {
         record_journal: PathBuf,
         reason: &'static str,
+        error_text: String,
     },
 }
 
@@ -486,59 +551,69 @@ pub(crate) fn value_env(destination: &Destination) -> Option<BTreeMap<String, Op
     })
 }
 
-pub(crate) fn runtime(
+/// The runtime, and the name of the storage it is for, from one read of the
+/// settings. The name is there also when that storage can't be reached.
+pub(crate) fn runtime_and_storage(
     journal: &Path,
     services: &BackupServices<'_>,
     scope: &str,
-) -> Result<Option<Runtime>, String> {
-    match resolve_runtime(
-        services.http,
-        journal,
-        if scope == "backup" { "operated" } else { scope },
-        services.version,
-    ) {
-        Ok(RuntimeResolution::Skip) => Ok(None),
-        Ok(RuntimeResolution::Byo { destination, keys }) => value_env(&destination)
-            .map(|backend_env| {
-                Some(Runtime {
-                    verifier_binding: None,
-                    destination,
-                    password: keys.daily_key,
-                    backend_env,
-                    global_options: vec![],
+) -> (Result<Option<Runtime>, Unreached>, Option<String>) {
+    match resolve_runtime(journal) {
+        Ok(RuntimeResolution::Skip) => (Ok(None), None),
+        Ok(RuntimeResolution::Byo { destination, keys }) => {
+            let storage = own_storage(&destination.repository);
+            let runtime = value_env(&destination)
+                .map(|backend_env| {
+                    Some(Runtime {
+                        verifier_binding: None,
+                        destination,
+                        password: keys.daily_key,
+                        backend_env,
+                        global_options: vec![],
+                    })
                 })
-            })
-            .ok_or_else(|| "failed".into()),
-        Ok(RuntimeResolution::Operated {
-            binding,
-            credentials,
-        }) => {
-            let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
-            let runtime = Runtime {
-                verifier_binding: (credentials.supports_recovery_verifier
-                    && scope == "maintenance")
-                    .then_some(binding),
-                destination: session.destination,
-                password: resolve_keys(journal)?,
-                backend_env: session
-                    .backend_env
-                    .into_iter()
-                    .map(|(key, value)| (key, Some(value)))
-                    .collect(),
-                global_options: session.global_options,
-            };
-            // Only the operated maintenance credential response supplies this
-            // writable session. A BYO destination's append-only intent stays intact.
-            #[cfg(target_os = "ios")]
-            let runtime = if scope == "maintenance" {
-                without_ios_append_only(runtime)
-            } else {
-                runtime
-            };
-            Ok(Some(runtime))
+                .ok_or_else(|| "failed".into());
+            (runtime, Some(storage))
         }
-        Err(error) => Err(error.reason_code().to_owned()),
+        Ok(RuntimeResolution::Operated { binding }) => {
+            let storage = hosted_storage(&binding);
+            let runtime = hosted_runtime(journal, services, scope, binding);
+            (runtime.map(Some), Some(storage))
+        }
+        Err(error) => (Err(error.into()), None),
     }
+}
+
+fn hosted_runtime(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    scope: &str,
+    binding: HostedBinding,
+) -> Result<Runtime, Unreached> {
+    let granted = if scope == "backup" { "operated" } else { scope };
+    let credentials = fetch_hosted_credentials(services.http, &binding, granted, services.version)?;
+    let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
+    let runtime = Runtime {
+        verifier_binding: (credentials.supports_recovery_verifier && scope == "maintenance")
+            .then_some(binding),
+        destination: session.destination,
+        password: resolve_keys(journal)?,
+        backend_env: session
+            .backend_env
+            .into_iter()
+            .map(|(key, value)| (key, Some(value)))
+            .collect(),
+        global_options: session.global_options,
+    };
+    // Only the operated maintenance credential response supplies this
+    // writable session. A BYO destination's append-only intent stays intact.
+    #[cfg(target_os = "ios")]
+    let runtime = if scope == "maintenance" {
+        without_ios_append_only(runtime)
+    } else {
+        runtime
+    };
+    Ok(runtime)
 }
 
 fn resolve_keys(journal: &Path) -> Result<String, String> {
@@ -992,12 +1067,14 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         StorageUseRefusal::Unavailable => BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
             reason: "failed",
+            error_text: "the lock that keeps two backup jobs apart wasn't taken".into(),
         },
     })?;
     let config =
-        get_backup_config(&resolved_journal).map_err(|_| BackupAdmissionTerminal::Error {
+        get_backup_config(&resolved_journal).map_err(|error| BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
-            reason: "broker_error",
+            reason: "failed",
+            error_text: solstone_core_backup::settings_error(&error),
         })?;
     if config.get("enabled") != Some(&Value::Bool(true)) {
         return Err(BackupAdmissionTerminal::Skip);
@@ -1008,7 +1085,8 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
     let Some(keys) =
         keys_from_backup_config(&config).map_err(|_| BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
-            reason: "broker_error",
+            reason: "failed",
+            error_text: "the backup's keys in the settings file aren't usable".into(),
         })?
     else {
         return Err(BackupAdmissionTerminal::Skip);
@@ -1350,7 +1428,7 @@ pub(crate) fn record_backup(
             .filter(|value| value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit()))
             .map(str::to_owned)
     });
-    let recorded = record_backup_result(
+    let recorded = record_backup_attempt(
         journal,
         &result.status,
         json!(clock.now_unix()),
@@ -1364,6 +1442,7 @@ pub(crate) fn record_backup(
             .map_or(Value::Null, Value::String),
         result.detail.as_deref(),
         setup_fingerprint,
+        result.error_text.as_deref(),
     );
     if recorded.is_ok() {
         crate::owner_notice::observe_attempt(journal, prior_setup.as_deref(), setup_fingerprint);
@@ -1384,13 +1463,19 @@ pub fn backup_paused(journal: &Path) -> bool {
 }
 
 /// Persist a backup-run failure that happened before `run_backup` was invoked.
-pub fn record_backup_error(journal: &Path, clock: &dyn Clock, reason: &str) -> BackupResult {
+pub fn record_backup_error(
+    journal: &Path,
+    clock: &dyn Clock,
+    reason: &str,
+    error_text: Option<String>,
+) -> BackupResult {
     let result = BackupResult {
         status: "error".into(),
         snapshot_id: None,
         error_reason: Some(reason.to_owned()),
         unreadable: None,
         detail: None,
+        error_text,
     };
     record_backup(journal, clock, &result, None);
     result
@@ -1429,6 +1514,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             error_reason: None,
             unreadable: None,
             detail: None,
+            error_text: None,
         }),
         Err(BackupAdmissionTerminal::TurningOff) => Err(BackupResult {
             status: "skipped".into(),
@@ -1436,6 +1522,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             error_reason: None,
             unreadable: None,
             detail: Some(TURNING_OFF.into()),
+            error_text: None,
         }),
         Err(BackupAdmissionTerminal::Paused) => Err({
             // Paused work is never an attempt; it only ends a failure notice.
@@ -1446,6 +1533,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
                 error_reason: None,
                 unreadable: None,
                 detail: Some("paused".into()),
+                error_text: None,
             }
         }),
         Err(BackupAdmissionTerminal::Unresolved) => Err(BackupResult {
@@ -1454,11 +1542,18 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             error_reason: Some("journal_path_unresolved".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         }),
         Err(BackupAdmissionTerminal::Error {
             record_journal,
             reason,
-        }) => Err(record_backup_error(&record_journal, clock, reason)),
+            error_text,
+        }) => Err(record_backup_error(
+            &record_journal,
+            clock,
+            reason,
+            Some(error_text),
+        )),
     }
 }
 
@@ -1471,19 +1566,24 @@ fn record_prune(journal: &Path, clock: &dyn Clock, result: &PruneResult) {
             .error_reason
             .clone()
             .map_or(Value::Null, Value::String),
+        result.error_text.as_deref(),
     );
 }
-fn record_verify(journal: &Path, clock: &dyn Clock, result: &VerificationResult) {
-    let _ = record_verification_result(
-        journal,
-        &result.status,
-        json!(clock.now_unix()),
-        result.reason.clone().map_or(Value::Null, Value::String),
-        result
-            .checked_subset
-            .clone()
-            .map_or(Value::Null, Value::String),
-    );
+fn record_verify(
+    journal: &Path,
+    clock: &dyn Clock,
+    storage: Option<&str>,
+    results: &[(&VerificationResult, Option<&str>)],
+) {
+    let checks = results.iter().map(|(result, part)| Check {
+        status: &result.status,
+        time: json!(clock.now_unix()),
+        reason: result.reason.clone().map_or(Value::Null, Value::String),
+        checked_subset: json!(part),
+        storage,
+        error_text: result.error_text.as_deref(),
+    });
+    let _ = record_checks(journal, checks.collect());
 }
 
 // Restic saves links as links even on exit 0. Read through the held
@@ -1558,6 +1658,10 @@ impl AdmittedCapability {
                     error_reason: Some("failed".into()),
                     unreadable: None,
                     detail: Some(error.to_string()),
+                    error_text: Some(format!(
+                        "the list of what a backup leaves out wasn't made: {}",
+                        error.kind()
+                    )),
                 };
                 record_backup(
                     &resolved_journal,
@@ -1577,13 +1681,17 @@ impl AdmittedCapability {
                 error_reason: Some("failed".into()),
                 unreadable: None,
                 detail: None,
+                error_text: Some(
+                    "the settings file didn't hold this backup's recovery key when it was read again"
+                        .into(),
+                ),
             };
         }
         let runtime = match mode {
             AdmittedBackupMode::Byo { destination }
                 if !solstone_core_backup::repository_names_backend(&destination) =>
             {
-                Err("repository_unsupported".to_owned())
+                Err(Unreached::from("repository_unsupported"))
             }
             AdmittedBackupMode::Byo { destination } => value_env(&destination)
                 .map(|backend_env| Runtime {
@@ -1593,19 +1701,20 @@ impl AdmittedCapability {
                     backend_env,
                     global_options: vec![],
                 })
-                .ok_or_else(|| "failed".to_owned()),
+                .ok_or_else(|| "failed".into()),
             AdmittedBackupMode::Operated { binding } => (|| {
-                let credentials =
-                    fetch_hosted_credentials(services.http, &binding, "operated", services.version)
-                        .map_err(|error| error.reason_code().to_owned())?;
+                let credentials = fetch_hosted_credentials(
+                    services.http,
+                    &binding,
+                    "operated",
+                    services.version,
+                )?;
                 // iOS's operated destination is itself create-only.
                 #[cfg(target_os = "ios")]
                 let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
                 #[cfg(not(target_os = "ios"))]
                 let session = {
-                    let rclone = services
-                        .rclone_path
-                        .ok_or_else(|| "rclone_unavailable".to_owned())?;
+                    let rclone = services.rclone_path.ok_or("rclone_unavailable")?;
                     hosted_append_only_session(&binding, &credentials, rclone)
                         .map_err(|_| "rclone_unavailable")?
                 };
@@ -1655,6 +1764,7 @@ impl AdmittedCapability {
                                 error_reason: None,
                                 unreadable: None,
                                 detail: None,
+                                error_text: None,
                             },
                             // 🔴 restic exit 3 means a snapshot WAS written and
                             // some source files could not be read. That is a
@@ -1676,6 +1786,7 @@ impl AdmittedCapability {
                                 error_reason: Some("incomplete".into()),
                                 unreadable: unreadable_sources(&output),
                                 detail: None,
+                                error_text: output.error_text,
                             },
                             // ⛔ No snapshot means no backup, whatever the code.
                             // ⛔ Reaching here on code 3 means the summary did
@@ -1696,6 +1807,7 @@ impl AdmittedCapability {
                                     .then(|| unreadable_sources(&output))
                                     .flatten(),
                                 detail: None,
+                                error_text: output.error_text,
                             },
                         }
                     }
@@ -1705,15 +1817,17 @@ impl AdmittedCapability {
                         error_reason: Some(reason),
                         unreadable: None,
                         detail: None,
+                        error_text: None,
                     },
                 }
             }
-            Err(reason) => BackupResult {
+            Err(unreached) => BackupResult {
                 status: "error".into(),
                 snapshot_id: None,
-                error_reason: Some(reason),
+                error_reason: Some(unreached.reason),
                 unreadable: None,
                 detail: None,
+                error_text: unreached.error_text,
             },
         };
         // 🔴 `binding_superseded` can only reach this branch through the
@@ -1738,6 +1852,7 @@ impl AdmittedCapability {
                     error_reason: Some("binding_superseded".into()),
                     unreadable: None,
                     detail: None,
+                    error_text: None,
                 },
                 // Clearing failed -- keep the original error so the run is
                 // retried rather than silently going quiet on a state we
@@ -1768,6 +1883,7 @@ impl AdmittedCapability {
             error_reason: Some(reason.into()),
             unreadable: None,
             detail: Some(detail),
+            error_text: None,
         };
         record_backup(
             &self.resolved_journal,
@@ -1792,43 +1908,53 @@ fn without_ios_append_only(mut runtime: Runtime) -> Runtime {
     runtime
 }
 
+/// Deletes old backups by the owner's rules, and then the data only they used.
+///
+/// It stops before it touches the backup while the check has found damage there:
+/// it would delete backups, fail at the damaged file before it frees any space,
+/// and do the same again the next day.
 pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
+    let started = Instant::now();
+    let skipped = |reason: Option<&str>| PruneResult {
+        status: "skipped".into(),
+        error_reason: reason.map(str::to_owned),
+        error_text: None,
+    };
+    let failed = |unreached: Unreached| {
+        let result = PruneResult {
+            status: "error".into(),
+            error_reason: Some(unreached.reason),
+            error_text: unreached.error_text,
+        };
+        record_prune(journal, services.clock, &result);
+        result
+    };
+    let _turn = match storage_use::clean_up_turn(journal) {
+        Ok(turn) => turn,
+        Err(StorageUseRefusal::Held) => return skipped(Some(CHECKING)),
+        Err(StorageUseRefusal::Unavailable) => return failed("failed".into()),
+    };
     let _storage = match storage_use::share(journal) {
         Ok(storage) => storage,
-        Err(StorageUseRefusal::Held) => {
-            return PruneResult {
-                status: "skipped".into(),
-                error_reason: Some(TURNING_OFF.into()),
-            };
-        }
-        Err(StorageUseRefusal::Unavailable) => {
-            let result = PruneResult {
-                status: "error".into(),
-                error_reason: Some("failed".into()),
-            };
-            record_prune(journal, services.clock, &result);
-            return result;
-        }
+        Err(StorageUseRefusal::Held) => return skipped(Some(TURNING_OFF)),
+        Err(StorageUseRefusal::Unavailable) => return failed("failed".into()),
     };
-    let runtime = match runtime(journal, services, "maintenance") {
-        Ok(None) => {
-            return PruneResult {
-                status: "skipped".into(),
-                error_reason: None,
-            };
-        }
+    let Ok(config) = get_backup_config(journal) else {
+        return failed("failed".into());
+    };
+    let in_use = read_setup_in_use(journal, &config).storage;
+    if part_to_read_again(&config, in_use.as_deref()).is_some()
+        && !matches!(resolve_runtime(journal), Ok(RuntimeResolution::Skip))
+    {
+        return skipped(Some(DAMAGED));
+    }
+    let (runtime, storage) = runtime_and_storage(journal, services, "maintenance");
+    let runtime = match runtime {
+        Ok(None) => return skipped(None),
         Ok(Some(runtime)) => runtime,
-        Err(reason) => {
-            let result = PruneResult {
-                status: "error".into(),
-                error_reason: Some(reason),
-            };
-            record_prune(journal, services.clock, &result);
-            return result;
-        }
+        Err(unreached) => return failed(unreached),
     };
     unlock(services, &runtime);
-    let config = get_backup_config(journal).unwrap_or_default();
     if config.get("mode") == Some(&Value::String("operated".into())) {
         neutralize_operated_key_labels(journal, services, &runtime, &config);
     }
@@ -1882,7 +2008,7 @@ pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
         "tags".into(),
         "--prune".into(),
     ]);
-    let result = match restic(
+    let output = match restic(
         services,
         &runtime,
         args,
@@ -1890,21 +2016,52 @@ pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
         PRUNE_TIMEOUT_SECONDS,
         Some(PRUNE_MAX_REPACK_SIZE),
     ) {
-        Ok(output) if output.returncode == 0 => PruneResult {
-            status: "ok".into(),
-            error_reason: None,
-        },
-        Ok(output) => PruneResult {
-            status: "error".into(),
-            error_reason: Some(reason_for_returncode(output.returncode).into()),
-        },
-        Err(reason) => PruneResult {
-            status: "error".into(),
-            error_reason: Some(reason),
-        },
+        Ok(output) => output,
+        Err(reason) => return failed(reason.as_str().into()),
+    };
+    if output.returncode != 0 {
+        let result = failed(Unreached {
+            reason: reason_for_returncode(output.returncode).into(),
+            error_text: output.error_text,
+        });
+        if let Some(part) = crate::check_verdict::part_to_look_at(&output.stderr) {
+            let left = PRUNE_AND_CHECK.saturating_sub(started.elapsed());
+            check_after_prune(journal, services, &runtime, storage.as_deref(), &part, left);
+        }
+        return result;
+    }
+    let result = PruneResult {
+        status: "ok".into(),
+        error_reason: None,
+        error_text: None,
     };
     record_prune(journal, services.clock, &result);
     result
+}
+
+/// Clean-up failed at a file in `part`. If the check finds damage there too, that
+/// goes on record, and the next clean-up stops for it. Anything else the check
+/// says is dropped: it isn't the weekly one.
+fn check_after_prune(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    runtime: &Runtime,
+    storage: Option<&str>,
+    part: &str,
+    left: Duration,
+) {
+    if left < SHORTEST_CHECK {
+        return;
+    }
+    let found = check_part(
+        services,
+        runtime,
+        part,
+        left.as_secs().min(VERIFY_TIMEOUT_SECONDS),
+    );
+    if found.reason.as_deref() == Some("integrity_failed") {
+        record_verify(journal, services.clock, storage, &[(&found, Some(part))]);
+    }
 }
 
 /// Prune holds the one credential that can delete, so it carries every operated
@@ -1962,11 +2119,57 @@ fn verify_reason(output: &crate::runner::ResticResult) -> String {
     }
     .into()
 }
+
+/// Reads one part of the backup's data, and everything that says where it is.
+fn check_part(
+    services: &BackupServices<'_>,
+    runtime: &Runtime,
+    part: &str,
+    timeout: u64,
+) -> VerificationResult {
+    let args = vec!["check".into(), "--read-data-subset".into(), part.into()];
+    let (reason, error_text) = match restic(services, runtime, args, false, timeout, None) {
+        Ok(output) if output.returncode == 0 => (None, None),
+        Ok(output) => (Some(verify_reason(&output)), output.error_text),
+        Err(reason) => (Some(reason), None),
+    };
+    VerificationResult {
+        status: if reason.is_none() { "ok" } else { "error" }.into(),
+        checked_subset: reason.is_none().then(|| part.to_owned()),
+        reason,
+        error_text,
+    }
+}
+
+/// A check that didn't get its turn, at the storage it was for. A clean-up that
+/// runs that long is to the owner what the repository's own lock is.
+fn without_a_turn(
+    journal: &Path,
+    refused: StorageUseRefusal,
+) -> (Result<Option<Runtime>, Unreached>, Option<String>) {
+    if matches!(resolve_runtime(journal), Ok(RuntimeResolution::Skip)) {
+        return (Ok(None), None);
+    }
+    let reason = match refused {
+        StorageUseRefusal::Held => "locked",
+        StorageUseRefusal::Unavailable => "failed",
+    };
+    let storage = get_backup_config(journal)
+        .ok()
+        .and_then(|config| read_setup_in_use(journal, &config).storage);
+    (Err(reason.into()), storage)
+}
+
 pub fn run_verification(
     journal: &Path,
     services: &BackupServices<'_>,
     clock: &dyn Clock,
 ) -> VerificationResult {
+    let stopped = || {
+        let cancellation = services.runner.cancellation();
+        cancellation.is_some_and(ArchiveCancellation::is_cancelled)
+    };
+    let turn = storage_use::check_turn(journal, &stopped);
     let _storage = match storage_use::share(journal) {
         Ok(storage) => storage,
         Err(StorageUseRefusal::Held) => {
@@ -1974,6 +2177,7 @@ pub fn run_verification(
                 status: "skipped".into(),
                 reason: Some(TURNING_OFF.into()),
                 checked_subset: None,
+                error_text: None,
             };
         }
         Err(StorageUseRefusal::Unavailable) => {
@@ -1981,56 +2185,66 @@ pub fn run_verification(
                 status: "error".into(),
                 reason: Some("failed".into()),
                 checked_subset: None,
+                error_text: None,
             };
-            record_verify(journal, clock, &result);
+            record_verify(journal, clock, None, &[(&result, None)]);
             return result;
         }
     };
-    let runtime = match runtime(journal, services, "backup") {
+    let (runtime, storage) = match &turn {
+        Ok(_) => runtime_and_storage(journal, services, "backup"),
+        Err(refused) => without_a_turn(journal, *refused),
+    };
+    let runtime = match runtime {
         Ok(None) => {
             return VerificationResult {
                 status: "skipped".into(),
                 reason: None,
                 checked_subset: None,
+                error_text: None,
             };
         }
         Ok(Some(runtime)) => runtime,
-        Err(reason) => {
+        Err(unreached) => {
             let result = VerificationResult {
                 status: "error".into(),
-                reason: Some(reason),
+                reason: Some(unreached.reason),
                 checked_subset: None,
+                error_text: unreached.error_text,
             };
-            record_verify(journal, clock, &result);
+            record_verify(journal, clock, storage.as_deref(), &[(&result, None)]);
             return result;
         }
     };
-    let subset = verification_subset_for_week(clock.iso_week());
-    let result = match restic(
-        services,
-        &runtime,
-        vec!["check".into(), "--read-data-subset".into(), subset.clone()],
-        false,
-        VERIFY_TIMEOUT_SECONDS,
-        None,
-    ) {
-        Ok(output) if output.returncode == 0 => VerificationResult {
-            status: "ok".into(),
-            reason: None,
-            checked_subset: Some(subset),
-        },
-        Ok(output) => VerificationResult {
-            status: "error".into(),
-            reason: Some(verify_reason(&output)),
-            checked_subset: None,
-        },
-        Err(reason) => VerificationResult {
-            status: "error".into(),
-            reason: Some(reason),
-            checked_subset: None,
-        },
+    let read = |part: &str| check_part(services, &runtime, part, VERIFY_TIMEOUT_SECONDS);
+    let record = |results: &[(&VerificationResult, Option<&str>)]| {
+        record_verify(journal, clock, storage.as_deref(), results);
     };
-    record_verify(journal, clock, &result);
+    let this_week = verification_subset_for_week(clock.iso_week());
+    // Another part passing says nothing about the damaged one.
+    let damaged = get_backup_config(journal)
+        .ok()
+        .and_then(|config| part_to_read_again(&config, storage.as_deref()).map(str::to_owned))
+        .filter(|part| *part != this_week);
+    if let Some(part) = damaged {
+        let again = read(&part);
+        if again.status != "ok" {
+            record(&[(&again, Some(&part))]);
+            return again;
+        }
+        // Nor does the damaged one say anything about this week's, which may be
+        // damaged too. Until that one is read, the damage stays on record.
+        let result = read(&this_week);
+        let this_week = (&result, Some(this_week.as_str()));
+        if result.finished() {
+            record(&[(&again, Some(&part)), this_week]);
+        } else {
+            record(&[this_week]);
+        }
+        return result;
+    }
+    let result = read(&this_week);
+    record(&[(&result, Some(&this_week))]);
     result
 }
 
@@ -2279,6 +2493,13 @@ impl OwnedArchiveAdmissionFailure {
     pub fn error(&self) -> ArchiveError {
         self.inner.error
     }
+    /// What the backup tool said, when it was the one that refused.
+    pub fn last_words(&self) -> Option<&str> {
+        match &self.inner.owned {
+            ClosedArchiveAdmissionOwner::Readback(readback) => readback.last_words(),
+            _ => None,
+        }
+    }
     pub fn effects(&self) -> &ArchiveAdmissionEffects {
         &self.inner.effects
     }
@@ -2303,6 +2524,16 @@ impl OwnedArchiveAdmissionFailure {
             ClosedArchiveAdmissionOwner::Retired(retirement) => Some(retirement.owned_clock()),
         }
     }
+    /// Nothing of this admission is running and it wrote no archive.
+    pub fn quiescent(&self) -> bool {
+        match &self.inner.owned {
+            ClosedArchiveAdmissionOwner::Prepared(_) | ClosedArchiveAdmissionOwner::Retired(_) => {
+                true
+            }
+            ClosedArchiveAdmissionOwner::Readback(readback) => readback.quiescent(),
+        }
+    }
+
     /// End a refused admission that leaves nothing running or written. Its
     /// broker request already returned; a read whose children are not all
     /// known reaped still holds.
@@ -4872,7 +5103,7 @@ mod tests {
     }
 
     #[test]
-    fn corrupt_or_unreadable_config_returns_broker_error_without_runner() {
+    fn corrupt_or_unreadable_config_says_so_without_runner() {
         let journal = tempfile::tempdir().expect("test journal creates");
         let config = journal.path().join("config/journal.json");
         fs::create_dir_all(config.parent().expect("config parent")).expect("config parent creates");
@@ -4885,7 +5116,11 @@ mod tests {
         let result = prepare_error(prepare(journal.path(), &clock));
 
         assert_eq!(result.status, "error");
-        assert_eq!(result.error_reason.as_deref(), Some("broker_error"));
+        assert_eq!(result.error_reason.as_deref(), Some("failed"));
+        assert_eq!(
+            result.error_text.as_deref(),
+            Some("the settings file isn't valid")
+        );
         assert_one_resolution_attempt();
         assert_eq!(fs::read(&config).expect("config rereads"), before_bytes);
         let after_metadata = fs::metadata(&config).expect("metadata rereads");
@@ -4901,12 +5136,17 @@ mod tests {
         reset_backup_path_resolution_attempts();
         let result = prepare_error(prepare(unreadable.path(), &clock));
         assert_eq!(result.status, "error");
-        assert_eq!(result.error_reason.as_deref(), Some("broker_error"));
+        assert_eq!(result.error_reason.as_deref(), Some("failed"));
+        let said = result.error_text.expect("what went wrong");
+        assert!(
+            said.starts_with("the settings file wasn't read: "),
+            "{said}"
+        );
         assert_one_resolution_attempt();
     }
 
     #[test]
-    fn malformed_keys_return_broker_error_and_record_at_the_resolved_journal() {
+    fn malformed_keys_say_so_and_record_at_the_resolved_journal() {
         let cases = [
             (
                 "daily_type",
@@ -4943,16 +5183,17 @@ mod tests {
             let result = prepare_error(prepare(journal.path(), &clock));
 
             assert_eq!(result.status, "error", "{name}");
+            assert_eq!(result.error_reason.as_deref(), Some("failed"), "{name}");
             assert_eq!(
-                result.error_reason.as_deref(),
-                Some("broker_error"),
+                result.error_text.as_deref(),
+                Some("the backup's keys in the settings file aren't usable"),
                 "{name}"
             );
             assert_one_resolution_attempt();
             assert_eq!(
                 solstone_core_backup::get_backup_config(journal.path()).expect("state reads")["last_backup"]
                     ["error_reason"],
-                "broker_error",
+                "failed",
                 "{name}"
             );
         }
@@ -5384,6 +5625,7 @@ mod tests {
             error_reason: Some("restic_unavailable".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         };
 
         record_backup(journal.path(), &clock, &result, None);
@@ -5405,6 +5647,7 @@ mod tests {
             error_reason: Some("restic_unavailable".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         };
         arm_backup_record_failure_hook(expected.path().to_path_buf());
 
@@ -5439,6 +5682,7 @@ mod tests {
             error_reason: Some("restic_unavailable".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         };
         reset_backup_record_failure_hook();
         install_backup_record_failure_hook(journal.path().to_path_buf());
@@ -5792,6 +6036,7 @@ mod tests {
             serde_json::json!(999),
             Value::Null,
             serde_json::json!("old"),
+            None,
         )
         .unwrap();
         let runner = Script {
@@ -5822,6 +6067,710 @@ mod tests {
         let state = solstone_core_backup::get_backup_config(journal.path()).unwrap();
         assert_eq!(state["last_verification"]["last_ok_time"], 50);
         assert!(state["last_verification"]["checked_subset"].is_null());
+    }
+
+    #[test]
+    fn a_failure_keeps_what_the_tool_said_without_a_key_or_what_it_read() {
+        let journal = configured_journal();
+        let recorded = |name: &str| {
+            let state = get_backup_config(journal.path()).unwrap();
+            state[name]["error_text"].as_str().map(str::to_owned)
+        };
+        let key = get_backup_config(journal.path()).unwrap()["daily_key"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let failed = |code| ToolOutput {
+            returncode: code,
+            stdout: b"what a file in the journal says".to_vec(),
+            stderr: format!("Fatal: the key {key} doesn't open it\n").into_bytes(),
+        };
+        let (http, clock, maintenance) = (Http, FixedClock, Maintenance);
+        let run = |outputs: Vec<ToolOutput>, what: &dyn Fn(&BackupServices<'_>)| {
+            let runner = Script {
+                outputs: RefCell::new(outputs.into()),
+                commands: RefCell::new(vec![]),
+            };
+            what(&services(&runner, &http, &clock, &maintenance));
+            assert!(runner.outputs.borrow().is_empty());
+        };
+        let back_up = |services: &BackupServices<'_>| {
+            run_backup(journal.path(), services);
+        };
+        let check = |services: &BackupServices<'_>| {
+            run_verification(journal.path(), services, &clock);
+        };
+        let clean_up = |services: &BackupServices<'_>| {
+            run_prune(journal.path(), services);
+        };
+        run(vec![output(0, ""), failed(12)], &back_up);
+        run(vec![failed(12)], &check);
+        run(vec![output(0, ""), failed(12)], &clean_up);
+        for record in ["last_backup", "last_verification", "last_prune"] {
+            assert_eq!(
+                recorded(record).as_deref(),
+                Some("Fatal: the key [redacted] doesn't open it"),
+                "{record}"
+            );
+        }
+        // Partly copied: it worked, and still says which file it couldn't read.
+        let summary = r#"{"message_type":"summary","snapshot_id":"snap"}"#;
+        let mut partly = output(3, summary);
+        partly.stderr =
+            br#"{"message_type":"error","error":{"message":"open /b: denied"},"item":"/b"}"#
+                .to_vec();
+        run(vec![output(0, ""), partly], &back_up);
+        assert_eq!(recorded("last_backup").as_deref(), Some("open /b: denied"));
+        run(vec![output(0, ""), output(0, summary)], &back_up);
+        assert_eq!(recorded("last_backup"), None);
+        let settings = std::fs::read_to_string(journal.path().join("config/journal.json"));
+        assert!(
+            !settings
+                .unwrap()
+                .contains("what a file in the journal says")
+        );
+    }
+
+    #[test]
+    fn a_failure_says_what_the_hosted_service_or_its_storage_answered() {
+        let refused = Ok(HttpResponse {
+            status: 503,
+            headers: vec![],
+            body: b"what the service said".to_vec(),
+        });
+        for (response, outputs, reason, said) in [
+            (refused, vec![], "broker_error", "HTTP 503"),
+            (
+                Ok(credentials_response()),
+                vec![output(0, ""), {
+                    let mut failed = output(1, "");
+                    failed.stderr = b"Fatal: unexpected HTTP response (500)".to_vec();
+                    failed
+                }],
+                "failed",
+                "Fatal: unexpected HTTP response (500)",
+            ),
+        ] {
+            let journal = hosted_journal(&hosted_binding("https://broker"));
+            let runner = Script {
+                outputs: RefCell::new(outputs.into()),
+                commands: RefCell::new(vec![]),
+            };
+            let http = ScriptedHttp {
+                responses: RefCell::new(VecDeque::from([response])),
+                requests: RefCell::new(vec![]),
+            };
+            let (clock, maintenance) = (FixedClock, Maintenance);
+            let mut services = services(&runner, &http, &clock, &maintenance);
+            services.rclone_path = Some(Path::new("/fixture/bin/rclone"));
+            run_backup(journal.path(), &services);
+            let record = &get_backup_config(journal.path()).unwrap()["last_backup"];
+            assert_eq!(record["error_reason"], reason);
+            assert_eq!(record["error_text"], said);
+        }
+    }
+
+    #[test]
+    fn a_damaged_part_is_read_every_week_until_it_passes() {
+        struct Week(u8);
+        impl Clock for Week {
+            fn now_unix(&self) -> i64 {
+                i64::from(self.0)
+            }
+            fn iso_week(&self) -> u8 {
+                self.0
+            }
+        }
+        let journal = configured_journal();
+        let mut damaged = output(1, "");
+        damaged.stderr = b"unexpected pack id 0123456789abcdef".to_vec();
+        let (passed, unsure) = (output(0, ""), output(1, ""));
+        // What each week's reads answered, which parts they read, and where the
+        // damage on record is after them.
+        for (week, answers, read, damage) in [
+            (10, vec![&damaged], vec!["10/52"], Some("10/52")),
+            (11, vec![&damaged], vec!["10/52"], Some("10/52")),
+            (12, vec![&unsure], vec!["10/52"], Some("10/52")),
+            // Repaired, but this week's part couldn't be read. Then it's damaged too.
+            (
+                13,
+                vec![&passed, &unsure],
+                vec!["10/52", "13/52"],
+                Some("10/52"),
+            ),
+            (
+                14,
+                vec![&passed, &damaged],
+                vec!["10/52", "14/52"],
+                Some("14/52"),
+            ),
+            // Its own week again, a year on: read once.
+            (14, vec![&damaged], vec!["14/52"], Some("14/52")),
+            (15, vec![&passed, &passed], vec!["14/52", "15/52"], None),
+            (16, vec![&passed], vec!["16/52"], None),
+        ] {
+            let runner = Script {
+                outputs: RefCell::new(answers.into_iter().cloned().collect()),
+                commands: RefCell::new(vec![]),
+            };
+            let (http, clock, maintenance) = (Http, Week(week), Maintenance);
+            let services = services(&runner, &http, &clock, &maintenance);
+            let result = run_verification(journal.path(), &services, &clock);
+            let commands = runner.commands.borrow();
+            let parts = commands
+                .iter()
+                .map(|words| words.iter().find(|word| word.ends_with("/52")).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(parts, read, "week {week}");
+            let state = solstone_core_backup::get_backup_config(journal.path()).unwrap();
+            let record = &state["last_verification"];
+            assert_eq!(record["damaged_part"].as_str(), damage, "week {week}");
+            assert_eq!(record["status"] == "ok", damage.is_none(), "week {week}");
+            assert_eq!(result.status == "ok", damage.is_none(), "week {week}");
+        }
+    }
+
+    const CLEAN_UP_AT_DAMAGE: &str = include_str!("../fixtures/restic-cleanup/flipped-data.txt");
+    /// The file named there starts with bd.
+    const ITS_PART: &str = "34/52";
+
+    fn said(returncode: i32, stderr: &str) -> ToolOutput {
+        ToolOutput {
+            stderr: stderr.as_bytes().to_vec(),
+            ..output(returncode, "")
+        }
+    }
+
+    /// Runs clean-up against these answers. Returns what it says and what it ran.
+    fn clean_up(journal: &Path, answers: &[ToolOutput]) -> (String, Option<String>, Vec<String>) {
+        let runner = Script {
+            outputs: RefCell::new(answers.iter().cloned().collect()),
+            commands: RefCell::new(vec![]),
+        };
+        let services = services(&runner, &Http, &FixedClock, &Maintenance);
+        let result = run_prune(journal, &services);
+        let commands = runner.commands.into_inner();
+        let ran = commands.iter().map(|words| {
+            let known = |word: &&String| ["unlock", "forget", "check"].contains(&word.as_str());
+            let command = words.iter().find(known).expect("a known command");
+            match words.iter().find(|word| word.ends_with("/52")) {
+                Some(part) => format!("{command} {part}"),
+                None => command.clone(),
+            }
+        });
+        (result.status, result.error_reason, ran.collect())
+    }
+
+    /// A result on record, or null when there is none.
+    fn saved(journal: &Path, name: &str) -> Value {
+        let record = get_backup_config(journal).unwrap()[name].take();
+        if record["status"].is_null() {
+            Value::Null
+        } else {
+            record
+        }
+    }
+
+    fn save_check(journal: &Path, record: Value) {
+        let path = journal.join("config/journal.json");
+        let mut settings: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        settings["backup"]["last_verification"] = record;
+        fs::write(&path, settings.to_string()).unwrap();
+    }
+
+    fn damage_here() -> Value {
+        json!({"status": "error", "reason": "integrity_failed", "time": 40,
+            "storage": own_storage("s3:repo"), "damaged_part": "7/52"})
+    }
+
+    #[test]
+    fn damage_that_clean_up_meets_stops_the_next_one() {
+        let journal = configured_journal();
+        let damage = include_str!("../fixtures/restic-check/flipped-data.txt");
+        let answers = [output(0, ""), said(1, CLEAN_UP_AT_DAMAGE), said(1, damage)];
+        let (status, reason, ran) = clean_up(journal.path(), &answers);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("error", Some("failed"))
+        );
+        assert_eq!(ran, ["unlock", "forget", &format!("check {ITS_PART}")]);
+        let found = saved(journal.path(), "last_verification");
+        assert_eq!(found["reason"], "integrity_failed");
+        assert_eq!(found["damaged_part"], ITS_PART);
+        assert_eq!(found["storage"], own_storage("s3:repo"));
+        // Its own result is what it was.
+        let before = saved(journal.path(), "last_prune");
+        assert_eq!(before["error_reason"], "failed");
+        assert!(
+            before["error_text"]
+                .as_str()
+                .unwrap()
+                .contains("ciphertext")
+        );
+
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("skipped", Some(DAMAGED))
+        );
+        assert!(ran.is_empty());
+        assert_eq!(saved(journal.path(), "last_prune"), before);
+    }
+
+    #[test]
+    fn clean_up_that_failed_for_another_reason_checks_nothing() {
+        let journal = configured_journal();
+        for stderr in [
+            "Fatal: unable to create lock in backend: repository is already locked\n",
+            "List(data) returned error, retrying after 1s: connection refused\n",
+            "",
+        ] {
+            let (_, _, ran) = clean_up(journal.path(), &[output(0, ""), said(1, stderr)]);
+            assert_eq!(ran, ["unlock", "forget"], "{stderr}");
+            assert!(saved(journal.path(), "last_verification").is_null());
+        }
+    }
+
+    #[test]
+    fn a_check_after_clean_up_that_proves_nothing_leaves_no_trace() {
+        let outage = include_str!("../fixtures/restic-check/outage-mid-check.txt");
+        for (check, what) in [
+            (said(1, outage), "storage went away"),
+            (said(11, ""), "locked"),
+            (said(12, ""), "a refused key"),
+            (output(0, ""), "it read clean"),
+        ] {
+            let journal = configured_journal();
+            let answers = [output(0, ""), said(1, CLEAN_UP_AT_DAMAGE), check];
+            let (status, reason, _) = clean_up(journal.path(), &answers);
+            assert_eq!(
+                (status.as_str(), reason.as_deref()),
+                ("error", Some("failed"))
+            );
+            assert!(
+                saved(journal.path(), "last_verification").is_null(),
+                "{what}"
+            );
+            assert_eq!(
+                saved(journal.path(), "last_prune")["error_reason"],
+                "failed"
+            );
+        }
+    }
+
+    #[test]
+    fn a_check_after_clean_up_fits_in_the_time_that_is_left() {
+        let journal = configured_journal();
+        let runtime = runtime_and_storage(
+            journal.path(),
+            &services(&PanicRunner, &Http, &FixedClock, &Maintenance),
+            "maintenance",
+        )
+        .0
+        .ok()
+        .flatten()
+        .unwrap();
+        for (left, given) in [
+            (Duration::from_secs(4 * 60), None),
+            (Duration::from_secs(20 * 60), Some(20 * 60)),
+            (PRUNE_AND_CHECK, Some(60 * 60)),
+        ] {
+            let runner = ObservedScript {
+                outputs: RefCell::new(VecDeque::from([output(0, "")])),
+                requests: RefCell::new(Vec::new()),
+                after_unlock: RefCell::new(None),
+            };
+            let services = services(&runner, &Http, &FixedClock, &Maintenance);
+            check_after_prune(journal.path(), &services, &runtime, None, "1/52", left);
+            let requests = runner.requests.borrow();
+            let timeout = requests
+                .first()
+                .map(|request| request.timeout.unwrap().as_secs());
+            assert_eq!(timeout, given);
+        }
+        // Its longest run and the longest check fit in the schedule's three hours.
+        assert!(PRUNE_AND_CHECK < Duration::from_secs(3 * 60 * 60));
+        assert!(Duration::from_secs(PRUNE_TIMEOUT_SECONDS) + SHORTEST_CHECK < PRUNE_AND_CHECK);
+    }
+
+    #[test]
+    fn only_damage_proved_at_the_storage_in_use_stops_clean_up() {
+        let here = own_storage("s3:repo");
+        let damage = damage_here();
+        let but = |field: &str, value: Value| {
+            let mut record = damage.clone();
+            record[field] = value;
+            record
+        };
+        for (record, runs, what) in [
+            (damage.clone(), false, "damage"),
+            (
+                but(
+                    "unfinished",
+                    json!({"storage": here, "since": 41, "time": 45, "reason": "timeout"}),
+                ),
+                false,
+                "damage, and a later check that couldn't finish",
+            ),
+            (
+                json!({"status": "error", "reason": "integrity_failed", "time": 40}),
+                true,
+                "an older version's record",
+            ),
+            (
+                but("storage", json!(own_storage("s3:before"))),
+                true,
+                "damage at storage since replaced",
+            ),
+            (but("reason", json!("auth_failed")), true, "a refused key"),
+            (
+                but("reason", json!("repo_missing")),
+                true,
+                "no backup there",
+            ),
+            (
+                but("reason", json!("timeout")),
+                true,
+                "a check that couldn't finish",
+            ),
+            (but("status", json!("ok")), true, "a check that passed"),
+        ] {
+            let journal = configured_journal();
+            save_check(journal.path(), record);
+            let answers = [output(0, ""), output(0, "")];
+            let (status, reason, ran) = clean_up(journal.path(), &answers);
+            assert_eq!(ran.is_empty(), !runs, "{what}");
+            assert_eq!(status == "ok", runs, "{what}");
+            assert_eq!(reason.as_deref(), (!runs).then_some(DAMAGED), "{what}");
+            assert_eq!(
+                saved(journal.path(), "last_prune").is_null(),
+                !runs,
+                "{what}"
+            );
+        }
+    }
+
+    #[test]
+    fn clean_up_goes_on_once_the_damaged_part_reads_clean() {
+        let journal = configured_journal();
+        save_check(journal.path(), but_part(damage_here(), "3/52"));
+        let check = |answers: Vec<ToolOutput>| {
+            let runner = Script {
+                outputs: RefCell::new(answers.into()),
+                commands: RefCell::new(vec![]),
+            };
+            let services = services(&runner, &Http, &FixedClock, &Maintenance);
+            let _ = run_verification(journal.path(), &services, &FixedClock);
+        };
+        // Repaired, but this week's part couldn't be read, so it isn't known to be fine.
+        check(vec![output(0, ""), output(1, "")]);
+        assert_eq!(clean_up(journal.path(), &[]).1.as_deref(), Some(DAMAGED));
+        check(vec![output(0, ""), output(0, "")]);
+        assert_eq!(
+            clean_up(journal.path(), &[output(0, ""), output(0, "")]).0,
+            "ok"
+        );
+    }
+
+    fn but_part(mut record: Value, part: &str) -> Value {
+        record["damaged_part"] = part.into();
+        record
+    }
+
+    #[test]
+    fn a_backup_that_is_off_has_nothing_to_clean_up_whatever_is_on_record() {
+        let journal = configured_journal();
+        save_check(journal.path(), damage_here());
+        solstone_core_backup::set_enabled(journal.path(), false).unwrap();
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!((status.as_str(), reason, ran.len()), ("skipped", None, 0));
+    }
+
+    #[test]
+    fn clean_up_runs_no_tool_when_the_settings_cannot_be_read() {
+        let journal = configured_journal();
+        fs::write(journal.path().join("config/journal.json"), "{").unwrap();
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("error", Some("failed"))
+        );
+        assert!(ran.is_empty());
+    }
+
+    #[test]
+    fn clean_up_leaves_it_for_its_next_run_while_a_check_has_the_turn() {
+        let journal = configured_journal();
+        // The check finds damage, and only then would clean-up read the record.
+        let turn = storage_use::check_turn(journal.path(), &|| false)
+            .ok()
+            .unwrap();
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("skipped", Some(CHECKING))
+        );
+        assert!(ran.is_empty() && saved(journal.path(), "last_prune").is_null());
+        save_check(journal.path(), damage_here());
+        drop(turn);
+        assert_eq!(clean_up(journal.path(), &[]).1.as_deref(), Some(DAMAGED));
+        save_check(journal.path(), Value::Null);
+        assert_eq!(
+            clean_up(journal.path(), &[output(0, ""), output(0, "")]).0,
+            "ok"
+        );
+    }
+
+    /// Hosted backup, set up with this link.
+    fn hosted_journal(binding: &HostedBinding) -> tempfile::TempDir {
+        let journal = tempfile::tempdir().unwrap();
+        let mut backup = valid_backup_section(valid_destination());
+        backup["mode"] = "operated".into();
+        write_backup_section(journal.path(), backup);
+        solstone_core_backup::save_hosted_binding(journal.path(), binding).unwrap();
+        journal
+    }
+
+    #[test]
+    fn a_check_names_the_storage_it_read_when_that_is_replaced_meanwhile() {
+        struct Meanwhile<'a>(&'a dyn Fn());
+        impl ToolRunner for Meanwhile<'_> {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                if let Some(settings) = crate::test_support::dumped_settings(request) {
+                    return Ok(settings);
+                }
+                (self.0)();
+                let damage = include_str!("../fixtures/restic-check/flipped-data.txt");
+                Ok(said(1, damage))
+            }
+        }
+        let check = |journal: &Path, replace: &dyn Fn(), http: &dyn HttpTransport| {
+            let runner = Meanwhile(replace);
+            let (clock, maintenance) = (FixedClock, Maintenance);
+            let mut services = services(&runner, http, &clock, &maintenance);
+            services.rclone_path = Some(Path::new("/fixture/bin/rclone"));
+            run_verification(journal, &services, &clock);
+            let record = saved(journal, "last_verification");
+            assert_eq!(record["reason"], "integrity_failed", "{record}");
+            record["storage"].clone()
+        };
+
+        let own = configured_journal();
+        let replace = || {
+            let mut elsewhere = valid_destination();
+            elsewhere["repository"] = "s3:elsewhere".into();
+            write_backup_section(own.path(), valid_backup_section(elsewhere));
+        };
+        assert_eq!(check(own.path(), &replace, &Http), own_storage("s3:repo"));
+
+        let binding = hosted_binding("https://broker");
+        let hosted = hosted_journal(&binding);
+        let replace = || {
+            let mut elsewhere = binding.clone();
+            elsewhere.prefix = "elsewhere".into();
+            solstone_core_backup::save_hosted_binding(hosted.path(), &elsewhere).unwrap();
+        };
+        let http = ScriptedHttp {
+            responses: RefCell::new(VecDeque::from([Ok(credentials_response())])),
+            requests: RefCell::new(vec![]),
+        };
+        assert_eq!(
+            check(hosted.path(), &replace, &http),
+            hosted_storage(&binding)
+        );
+    }
+
+    #[test]
+    fn a_hosted_check_that_gets_no_credentials_names_its_storage() {
+        let binding = hosted_binding("https://broker");
+        let journal = hosted_journal(&binding);
+        let refused = HttpResponse {
+            status: 503,
+            headers: vec![],
+            body: vec![],
+        };
+        let http = ScriptedHttp {
+            responses: RefCell::new(VecDeque::from([Ok(refused)])),
+            requests: RefCell::new(vec![]),
+        };
+        let services = services(&PanicRunner, &http, &FixedClock, &Maintenance);
+        run_verification(journal.path(), &services, &FixedClock);
+        let record = saved(journal.path(), "last_verification");
+        assert_eq!(record["reason"], "broker_error");
+        assert_eq!(record["storage"], hosted_storage(&binding));
+        assert_eq!(record["unfinished"]["storage"], hosted_storage(&binding));
+    }
+
+    #[test]
+    fn damage_at_hosted_storage_stops_clean_up_and_never_an_erase() {
+        let binding = hosted_binding("https://broker");
+        let journal = hosted_journal(&binding);
+        let mut damage = damage_here();
+        damage["storage"] = hosted_storage(&binding).into();
+        save_check(journal.path(), damage.clone());
+        // This service refuses to be asked for credentials.
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("skipped", Some(DAMAGED))
+        );
+        assert!(ran.is_empty());
+
+        let http = ScriptedHttp {
+            responses: RefCell::new(VecDeque::from([Ok(credentials_response())])),
+            requests: RefCell::new(vec![]),
+        };
+        let mut hosted = services(&PanicRunner, &http, &FixedClock, &Maintenance);
+        hosted.rclone_path = Some(Path::new("/fixture/bin/rclone"));
+        let opened = crate::erase_paths::open(journal.path(), &hosted).unwrap();
+        assert!(opened.is_some_and(|backup| backup.operated()));
+
+        let own = configured_journal();
+        save_check(own.path(), damage_here());
+        let to_own = services(&PanicRunner, &Http, &FixedClock, &Maintenance);
+        let opened = crate::erase_paths::open(own.path(), &to_own).unwrap();
+        assert!(opened.is_some());
+    }
+
+    /// Anywhere but at the storage, what the helper says can name what was erased.
+    #[test]
+    fn an_erase_keeps_what_the_storage_said_and_nothing_that_can_name_a_file() {
+        const FORGETTING: &str =
+            "snapshot 0a1b2c3d: forgetting a replaced one: client.RemoveObject: Access Denied";
+        struct Helper(i32, &'static str, &'static str);
+        impl ToolRunner for Helper {
+            fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                Ok(ToolOutput {
+                    returncode: self.0,
+                    stdout: self.1.as_bytes().to_vec(),
+                    stderr: self.2.as_bytes().to_vec(),
+                })
+            }
+        }
+        let journal = configured_journal();
+        let nowhere = Path::new("/nowhere");
+        let erase = |code, answer, said| {
+            let runner = Helper(code, answer, said);
+            let services = services(&runner, &Http, &FixedClock, &Maintenance);
+            let backup = crate::erase_paths::open(journal.path(), &services).unwrap();
+            let erased = backup.unwrap().erase(&services, nowhere, nowhere, nowhere);
+            match erased {
+                Ok(erased) => erased.stopped_by,
+                Err(unreached) => Some(unreached),
+            }
+        };
+        let kept = |reason: &str, said: Option<&str>| {
+            Some(crate::erase_paths::Unreached {
+                reason: reason.to_owned(),
+                error_text: said.map(str::to_owned),
+            })
+        };
+        let said = "Fatal: 20260101/_default/110000_001/audio.flac: Access Denied";
+        for phase in ["open", "delete_refused", "residue"] {
+            let answer: &'static str = format!(r#"{{"ok":false,"reason":"{phase}"}}"#).leak();
+            assert_eq!(
+                erase(1, answer, said),
+                kept("access", Some(said)),
+                "{phase}"
+            );
+        }
+        for phase in ["find", "rewrite", "list", "lock", "something new"] {
+            let answer: &'static str = format!(r#"{{"ok":false,"reason":"{phase}"}}"#).leak();
+            assert_eq!(erase(1, answer, said), kept("access", None), "{phase}");
+        }
+        // Refused while it lets go of a backup it replaced: that one is still there.
+        let runner = Helper(1, r#"{"ok":false,"reason":"rewrite"}"#, FORGETTING);
+        let services = services(&runner, &Http, &FixedClock, &Maintenance);
+        let backup = crate::erase_paths::open(journal.path(), &services).unwrap();
+        let erased = backup
+            .unwrap()
+            .erase(&services, nowhere, nowhere, nowhere)
+            .unwrap();
+        assert_eq!(erased.result["reason"], crate::erase_paths::FORGET_REFUSED);
+        assert_eq!(erased.stopped_by, kept("access", Some(FORGETTING)));
+        // Storage it never reached isn't storage that can't be used.
+        let away = "Fatal: unable to open config file: dial tcp: connect: no route to host";
+        let open = r#"{"ok":false,"reason":"open"}"#;
+        assert_eq!(erase(1, open, away), kept("unreachable", Some(away)));
+        assert_eq!(
+            erase(12, open, "wrong password"),
+            kept("auth_failed", Some("wrong password"))
+        );
+        assert_eq!(erase(0, r#"{"ok":true}"#, "a warning"), None);
+        // It never said where it was.
+        assert_eq!(erase(1, "", said), kept("access", None));
+        assert_eq!(erase(124, "", ""), kept("timeout", None));
+    }
+
+    #[test]
+    fn a_check_that_gets_no_turn_could_not_tell() {
+        struct Stopped(ArchiveCancellation);
+        impl ToolRunner for Stopped {
+            fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                panic!("no tool runs")
+            }
+            fn cancellation(&self) -> Option<&ArchiveCancellation> {
+                Some(&self.0)
+            }
+        }
+        let runner = Stopped(ArchiveCancellation::new());
+        runner.0.cancel();
+        let journal = configured_journal();
+        let run = || {
+            let services = services(&runner, &Http, &FixedClock, &Maintenance);
+            run_verification(journal.path(), &services, &FixedClock)
+        };
+        let _turn = storage_use::clean_up_turn(journal.path()).ok().unwrap();
+        let result = run();
+        assert_eq!(
+            (result.status.as_str(), result.reason.as_deref()),
+            ("error", Some("locked"))
+        );
+        let record = saved(journal.path(), "last_verification");
+        assert_eq!(record["unfinished"]["storage"], own_storage("s3:repo"));
+        // Turned off meanwhile: nothing to say.
+        solstone_core_backup::set_enabled(journal.path(), false).unwrap();
+        assert_eq!(run().status, "skipped");
+        assert_eq!(saved(journal.path(), "last_verification"), record);
+    }
+
+    #[test]
+    fn a_turn_that_cannot_be_taken_is_a_failed_clean_up() {
+        let journal = configured_journal();
+        let health = journal.path().join("health");
+        let _ = fs::remove_dir_all(&health);
+        fs::write(&health, "not a folder").unwrap();
+        let (status, reason, ran) = clean_up(journal.path(), &[]);
+        assert_eq!(
+            (status.as_str(), reason.as_deref()),
+            ("error", Some("failed"))
+        );
+        assert!(ran.is_empty());
+        assert_eq!(
+            saved(journal.path(), "last_prune")["error_reason"],
+            "failed"
+        );
+    }
+
+    #[test]
+    fn damage_on_record_does_not_stop_a_backup() {
+        let journal = configured_journal();
+        save_check(journal.path(), damage_here());
+        let settings = fs::read_to_string(journal.path().join("config/journal.json")).unwrap();
+        let summary = r#"{"message_type":"summary","snapshot_id":"snap"}"#;
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, summary),
+                output(0, &settings),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let services = services(&runner, &Http, &FixedClock, &Maintenance);
+        let result = prepare(journal.path(), &FixedClock)
+            .unwrap()
+            .execute(&services);
+        assert_eq!(result.status, "ok");
     }
 }
 

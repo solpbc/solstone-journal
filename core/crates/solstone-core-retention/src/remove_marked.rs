@@ -272,7 +272,9 @@ fn remove_one(
         });
         (row, complete, staged)
     };
-    // Segment lock, then register lock, always: marks owns the second lock internally.
+    // Segment lock, then register lock: marks owns the second lock internally.
+    // Only a reviewed run takes them the other way round, and it never waits
+    // for a segment.
     #[cfg(all(test, unix, feature = "full-tests"))]
     crate::door::cooperation_tests::checkpoint(
         crate::door::cooperation_tests::Phase::BeforeRawCas,
@@ -447,11 +449,47 @@ impl From<crate::mark_mutation::BoundMutationRefusal> for ReviewedRemovalRefusal
     }
 }
 
+/// What a removal still owns: its files and folders while anything about it is
+/// unsettled, only its receipt once it is.
+pub enum ReviewedNative {
+    Open(Box<solstone_core_journal_io::media::MediaRemoval>),
+    Settled(Box<solstone_core_journal_io::media::RemovalReceipt>),
+}
+
+impl ReviewedNative {
+    pub fn receipt(&self) -> &solstone_core_journal_io::media::RemovalReceipt {
+        match self {
+            Self::Open(removal) => removal.receipt(),
+            Self::Settled(receipt) => receipt,
+        }
+    }
+    pub fn stage_observation(&self) -> Option<&solstone_core_journal_io::media::StageObservation> {
+        match self {
+            Self::Open(removal) => removal.stage_observation(),
+            Self::Settled(_) => None,
+        }
+    }
+    #[cfg(any(unix, windows))]
+    fn cleanup(&mut self) -> solstone_core_journal_io::media::Cleanup {
+        match self {
+            Self::Open(removal) => removal.cleanup(),
+            Self::Settled(receipt) => receipt.cleanup,
+        }
+    }
+    #[cfg(any(unix, windows))]
+    fn into_receipt(self) -> solstone_core_journal_io::media::RemovalReceipt {
+        match self {
+            Self::Open(removal) => removal.into_receipt(),
+            Self::Settled(receipt) => *receipt,
+        }
+    }
+}
+
 /// Actual per-file owners and bookkeeping. Drop never repairs an uncertain claim.
 pub struct ReviewedFileRemoval {
     relative: String,
     class: RemovalClass,
-    native: solstone_core_journal_io::media::MediaRemoval,
+    native: ReviewedNative,
     #[cfg(unix)]
     append: Option<solstone_core_journal_io::append::BoundAppendReceipt>,
     #[cfg(unix)]
@@ -473,7 +511,7 @@ impl ReviewedFileRemoval {
     pub fn class(&self) -> RemovalClass {
         self.class
     }
-    pub fn native(&self) -> &solstone_core_journal_io::media::MediaRemoval {
+    pub fn native(&self) -> &ReviewedNative {
         &self.native
     }
     #[cfg(unix)]
@@ -498,6 +536,8 @@ impl ReviewedFileRemoval {
 
 struct ReviewedExecution {
     outcome: Outcome,
+    /// The selected originals that were already gone, by their journal path.
+    already_gone: Vec<String>,
     refusal: Option<ReviewedRemovalRefusal>,
     carrier: Option<solstone_core_journal_io::media::RootActivityCarrier>,
     carrier_failure: Option<solstone_core_journal_io::media::ActivityCarrierPreparationFailure>,
@@ -522,6 +562,7 @@ impl ReviewedExecution {
                 targets: Vec::new(),
                 halted: None,
             },
+            already_gone: Vec::new(),
             refusal: None,
             carrier: None,
             carrier_failure: None,
@@ -628,7 +669,9 @@ pub use archive_finish::{
     ReviewedArchiveReport, ReviewedRemovalFileReport, remove_reviewed_with_owned_archive,
 };
 mod interrupted;
-pub use interrupted::{InterruptedRemoval, recover_interrupted_removals};
+pub use interrupted::{
+    InterruptedRemoval, recover_interrupted_removals, recover_interrupted_removals_while,
+};
 mod ordinary_finish;
 pub use ordinary_finish::{
     OwnedReviewedRemoval, ReviewedRemovalFinish, ReviewedRemovalFinishRefusal,
@@ -642,7 +685,7 @@ pub enum ArchiveReadState<'a> {
     Prepared {
         file: &'a solstone_core_backup::archive_readback::ExactArchiveFile,
         target_identity: &'a solstone_core_journal_io::media::MediaIdentity,
-        media: &'a solstone_core_journal_io::media::PreparedMedia,
+        digest: &'a solstone_core_journal_io::media::MediaDigest,
         cleanup: Option<solstone_core_journal_io::media::Cleanup>,
     },
     Readback {
@@ -768,12 +811,16 @@ fn finish_archive_execution(
 
 fn reviewed_mark_unsaved_deletions(outcome: &mut Outcome) {
     for row in &mut outcome.targets {
-        if let Some(removed) = row.removed.first() {
-            row.post_commit_failure = Some(crate::receipt::PostCommitFailure {
-                entry: removed.as_str().to_owned(),
-                reason: REVIEW_POST_COMMIT.to_owned(),
-            });
-        }
+        reviewed_mark_unsaved(row);
+    }
+}
+
+fn reviewed_mark_unsaved(row: &mut TargetOutcome) {
+    if let Some(removed) = row.removed.first() {
+        row.post_commit_failure = Some(crate::receipt::PostCommitFailure {
+            entry: removed.as_str().to_owned(),
+            reason: REVIEW_POST_COMMIT.to_owned(),
+        });
     }
 }
 
@@ -806,6 +853,9 @@ fn open_windows_directory_path(
 const REVIEW_MAX_ENTRIES: usize = 65_536;
 #[cfg(any(unix, windows))]
 const REVIEW_MAX_CONFIG: usize = 1024 * 1024;
+/// Other writers touch the day's marker for a moment at a time.
+#[cfg(any(unix, windows))]
+const REVIEW_MARKER_WAIT: std::time::Duration = std::time::Duration::from_secs(1);
 
 #[cfg(any(unix, windows))]
 pub(crate) struct ReviewedPolicy {
@@ -942,26 +992,18 @@ impl ReviewedPolicy {
     }
 }
 
+/// One recording as it was checked: what was found, with nothing open. It must
+/// still be exactly this when its turn comes.
 #[cfg(any(unix, windows))]
 struct ReviewedGroup {
     target: crate::Target,
     layout: solstone_core_journal_io::paths::SegmentLayout,
-    directory: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
-    parent: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
-    #[cfg(unix)]
-    events: solstone_core_journal_io::FlatDirectory,
-    #[cfg(unix)]
-    health: solstone_core_journal_io::FlatDirectory,
-    #[cfg(windows)]
-    events: solstone_core_journal_io::WindowsFlatDirectory,
-    #[cfg(windows)]
-    health: solstone_core_journal_io::WindowsFlatDirectory,
+    folders: [solstone_core_journal_io::ObjectIdentity; 3],
     scan: crate::scan::CheckedSegment,
     files: BTreeMap<String, (ProvenRaw, solstone_core_journal_io::media::MediaObservation)>,
     refusals: BTreeMap<String, String>,
     archive_refusals: BTreeMap<String, String>,
     policy_names: BTreeSet<String>,
-    owner_deletion: solstone_core_segment::RetainedOwnerDeletion,
     deleted: BTreeSet<String>,
 }
 
@@ -975,6 +1017,178 @@ impl ReviewedGroup {
             self.layout,
         )
     }
+
+    fn holds(&self, mark: &Mark) -> bool {
+        self.target == mark.target && self.layout == reviewed_layout(mark)
+    }
+
+    fn found(&self, name: &str) -> bool {
+        self.scan
+            .files()
+            .iter()
+            .any(|file| file.name.as_str() == name)
+    }
+
+    /// The original `mark` may remove under `name`, or why it stays.
+    fn removable(
+        &self,
+        mark: &Mark,
+        name: &str,
+    ) -> Result<&(ProvenRaw, solstone_core_journal_io::media::MediaObservation), &str> {
+        if !self.found(name) {
+            return Err(NO_LONGER_PRESENT);
+        }
+        let refusals = if mark.offload.is_some() {
+            &self.archive_refusals
+        } else {
+            &self.refusals
+        };
+        if (mark.offload.is_none() && !self.policy_names.contains(name))
+            || refusals.contains_key(name)
+        {
+            return Err(refusals.get(name).map_or(REVIEW_REFUSED, String::as_str));
+        }
+        self.files.get(name).ok_or_else(|| {
+            self.refusals
+                .get(name)
+                .map_or(REVIEW_REFUSED, String::as_str)
+        })
+    }
+}
+
+/// The folders of the one recording that's being checked or worked on. The
+/// others are closed, so approving many opens no more files than approving one.
+#[cfg(any(unix, windows))]
+struct OpenRecording {
+    directory: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
+    parent: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
+    #[cfg(unix)]
+    events: solstone_core_journal_io::FlatDirectory,
+    #[cfg(unix)]
+    health: solstone_core_journal_io::FlatDirectory,
+    #[cfg(windows)]
+    events: solstone_core_journal_io::WindowsFlatDirectory,
+    #[cfg(windows)]
+    health: solstone_core_journal_io::WindowsFlatDirectory,
+    owner_deletion: solstone_core_segment::RetainedOwnerDeletion,
+}
+
+#[cfg(any(unix, windows))]
+impl OpenRecording {
+    fn open(
+        root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+        target: &crate::Target,
+        layout: solstone_core_journal_io::paths::SegmentLayout,
+    ) -> Result<Self, ReviewedRemovalRefusal> {
+        use solstone_core_journal_io::media::MediaDirectory;
+        let relative = crate::layout::segment_rel_with_layout(
+            &target.day,
+            &target.stream,
+            &target.dir,
+            layout,
+        );
+        let relative = Path::new(&relative);
+        let health = crate::layout::day_health_rel(&target.day);
+        let health = Path::new(&health);
+        let directory = MediaDirectory::open(std::sync::Arc::clone(root), relative)?;
+        let parent = MediaDirectory::open(
+            std::sync::Arc::clone(root),
+            Path::new(&crate::layout::stream_rel_with_layout(
+                &target.day,
+                &target.stream,
+                layout,
+            )),
+        )?;
+        #[cfg(unix)]
+        let (events, health) = (
+            solstone_core_journal_io::FlatDirectory::open(root, relative)?,
+            solstone_core_journal_io::FlatDirectory::open(root, health)?,
+        );
+        #[cfg(windows)]
+        let (events, health) = (
+            open_windows_directory_path(root, relative)?,
+            open_windows_directory_path(root, health)?,
+        );
+        // Every release, policy or archive, refuses a segment the owner deleted.
+        let owner_deletion = solstone_core_segment::RetainedOwnerDeletion::open(
+            std::sync::Arc::clone(&parent),
+            std::ffi::OsStr::new(&target.dir),
+            Some(&directory),
+            REVIEW_MAX_ENTRIES,
+        )
+        .map_err(|e| ReviewedRemovalRefusal::Io(std::io::Error::other(e)))?;
+        let open = Self {
+            directory,
+            parent,
+            events,
+            health,
+            owner_deletion,
+        };
+        if open.events_identity() != open.directory.object_identity() {
+            return Err(ReviewedRemovalRefusal::Changed);
+        }
+        Ok(open)
+    }
+
+    #[cfg(unix)]
+    fn events_identity(&self) -> solstone_core_journal_io::ObjectIdentity {
+        self.events.identity()
+    }
+
+    #[cfg(windows)]
+    fn events_identity(&self) -> solstone_core_journal_io::ObjectIdentity {
+        self.events.object_identity()
+    }
+
+    fn folders(&self) -> [solstone_core_journal_io::ObjectIdentity; 3] {
+        #[cfg(unix)]
+        let health = self.health.identity();
+        #[cfg(windows)]
+        let health = self.health.object_identity();
+        [
+            self.directory.object_identity(),
+            self.parent.object_identity(),
+            health,
+        ]
+    }
+}
+
+/// Claim one recording, open it for `work` and close it again.
+#[cfg(any(unix, windows))]
+fn with_recording<T>(
+    root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+    target: &crate::Target,
+    layout: solstone_core_journal_io::paths::SegmentLayout,
+    work: impl FnOnce(
+        &OpenRecording,
+        &solstone_core_segment::output_attempt::SegmentCommit<'_>,
+    ) -> Result<T, ReviewedRemovalRefusal>,
+) -> Result<T, ReviewedRemovalRefusal> {
+    let path = root
+        .canonical_path()
+        .join(crate::layout::segment_rel_with_layout(
+            &target.day,
+            &target.stream,
+            &target.dir,
+            layout,
+        ))
+        .components()
+        .collect::<std::path::PathBuf>();
+    let claims = solstone_core_segment::output_attempt::OutputClaims::discover(
+        &path,
+        // Never waits: the register's lock may be held already, and others
+        // take that one second.
+        LockOptions {
+            timeout: std::time::Duration::ZERO,
+            ..LockOptions::default()
+        },
+    )?;
+    let commit = claims.commit(&path)?;
+    let open = OpenRecording::open(root, target, layout)?;
+    if claims.segment_identity(&path)? != open.directory.object_identity() {
+        return Err(ReviewedRemovalRefusal::Changed);
+    }
+    work(&open, &commit)
 }
 
 /// The journal-relative path of each file `mark` names, in its own order: what
@@ -1028,10 +1242,13 @@ fn reviewed_scan(
 }
 
 #[cfg(any(unix, windows))]
-fn revalidate_reviewed_group(group: &ReviewedGroup) -> Result<(), ReviewedRemovalRefusal> {
-    group.directory.revalidate()?;
-    group.parent.revalidate()?;
-    if group
+fn revalidate_reviewed_group(
+    group: &ReviewedGroup,
+    open: &OpenRecording,
+) -> Result<(), ReviewedRemovalRefusal> {
+    open.directory.revalidate()?;
+    open.parent.revalidate()?;
+    if open
         .owner_deletion
         .state()
         .map_err(|e| ReviewedRemovalRefusal::Io(std::io::Error::other(e)))?
@@ -1039,7 +1256,7 @@ fn revalidate_reviewed_group(group: &ReviewedGroup) -> Result<(), ReviewedRemova
     {
         return Err(ReviewedRemovalRefusal::Changed);
     }
-    let current = reviewed_scan(&group.directory)?;
+    let current = reviewed_scan(&open.directory)?;
     let expected = group
         .scan
         .files()
@@ -1145,11 +1362,27 @@ fn reviewed_admission(
     }
 }
 
+/// The same after something was removed, when only its books are left to write:
+/// a stop or the time limit no longer refuses.
+#[cfg(any(unix, windows))]
+fn reviewed_custody(
+    archive: Option<&crate::archive_approval::OwnedArchiveApprovalBatch>,
+    execution: &ReviewedExecution,
+) -> Result<(), ReviewedRemovalRefusal> {
+    match archive {
+        Some(archive) => archive
+            .revalidate_custody()
+            .map_err(|_| ReviewedRemovalRefusal::ArchiveApproval),
+        None => reviewed_admission(None, execution),
+    }
+}
+
 #[cfg(any(unix, windows))]
 fn reviewed_archive_processing<'a>(
     archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     mark: &'a Mark,
     group: &ReviewedGroup,
+    open: &OpenRecording,
     name: &str,
 ) -> Result<&'a crate::archive_proof::ArchiveFileProof, ReviewedRemovalRefusal> {
     if !archive.expected_marks().contains(mark) {
@@ -1158,7 +1391,7 @@ fn reviewed_archive_processing<'a>(
     archive
         .revalidate_admission()
         .map_err(|_| ReviewedRemovalRefusal::ArchiveApproval)?;
-    revalidate_reviewed_group(group)?;
+    revalidate_reviewed_group(group, open)?;
     let offer = mark
         .offload
         .as_ref()
@@ -1199,9 +1432,10 @@ fn reviewed_archive_file(
     archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     mark: &Mark,
     group: &ReviewedGroup,
+    open: &OpenRecording,
     name: &str,
 ) -> Result<(), ReviewedRemovalRefusal> {
-    let file = reviewed_archive_processing(archive, mark, group, name)?;
+    let file = reviewed_archive_processing(archive, mark, group, open, name)?;
     let (proven, observed) = group
         .files
         .get(name)
@@ -1231,6 +1465,7 @@ pub(crate) struct ArchiveRelease<'a> {
     register: &'a crate::mark_mutation::CheckedMarkGuard<'a>,
     policy: &'a ReviewedPolicy,
     group: &'a ReviewedGroup,
+    open: &'a OpenRecording,
     mark: &'a Mark,
     name: &'a str,
     today: Date,
@@ -1242,8 +1477,8 @@ impl ArchiveRelease<'_> {
     pub(crate) fn revalidate(&self) -> Result<(), ReviewedRemovalRefusal> {
         self.register.revalidate()?;
         self.policy.revalidate()?;
-        reviewed_archive_file(self.archive, self.mark, self.group, self.name)?;
-        let current = reviewed_scan(&self.group.directory)?;
+        reviewed_archive_file(self.archive, self.mark, self.group, self.open, self.name)?;
+        let current = reviewed_scan(&self.open.directory)?;
         let (ready, _) = reviewed_candidates(
             &current,
             &self.policy.policy,
@@ -1275,7 +1510,7 @@ impl ArchiveRelease<'_> {
             .cloned()
             .ok_or(ReviewedRemovalRefusal::Changed)?;
         Ok((
-            self.group.directory.clone(),
+            self.open.directory.clone(),
             proven,
             observed,
             reviewed_relative(self.mark, self.name),
@@ -1347,13 +1582,10 @@ fn execute_reviewed_mode(
     use crate::mark_mutation::CheckedMarkGuard;
     use solstone_core_journal_io::activity::ActivityLease;
     use solstone_core_journal_io::media::{
-        Cleanup, Confirmation, MediaDirectory, MediaStage, OriginalName, RemovalEffect,
-        RootActivityCarrier,
+        Cleanup, Confirmation, MediaStage, OriginalName, RemovalEffect, RootActivityCarrier,
     };
-    use solstone_core_segment::output_attempt::OutputClaims;
     use std::ffi::OsStr;
     use std::sync::Arc;
-    use std::time::Duration;
 
     if !valid_reviewed_coordinates(checked.marks())
         || (archive.is_none() && !valid_reviewed_selection(checked.marks()))
@@ -1398,552 +1630,460 @@ fn execute_reviewed_mode(
         }
         activity
     };
-    let acquire_register = || {
-        if let Some(archive) = archive {
-            CheckedMarkGuard::acquire_archive(checked, archive)
-        } else {
-            CheckedMarkGuard::acquire(checked)
+    let mut targets = Vec::new();
+    for mark in checked.marks() {
+        let target = (mark.target.clone(), reviewed_layout(mark));
+        if !targets.contains(&target) {
+            targets.push(target);
         }
-    };
-    let mut targets = checked
-        .marks()
-        .iter()
-        .map(|m| (m.target.clone(), reviewed_layout(m)))
-        .collect::<Vec<_>>();
-    targets.sort_by_key(|(t, layout)| {
-        crate::layout::segment_rel_with_layout(&t.day, &t.stream, &t.dir, *layout)
-    });
-    targets.dedup();
-    let options = LockOptions {
-        timeout: Duration::ZERO,
-        ..LockOptions::default()
-    };
-    let mut claims = Vec::new();
-    let mut directories = Vec::new();
-    for (target, layout) in &targets {
-        let relative = crate::layout::segment_rel_with_layout(
-            &target.day,
-            &target.stream,
-            &target.dir,
-            *layout,
-        );
-        let directory = MediaDirectory::open(Arc::clone(&root), Path::new(&relative))?;
-        let path = root
-            .canonical_path()
-            .join(&relative)
-            .components()
-            .collect::<std::path::PathBuf>();
-        let claim = OutputClaims::discover(&path, options)?;
-        if claim.segment_identity(&path)? != directory.object_identity() {
-            return Err(ReviewedRemovalRefusal::Changed);
-        }
-        claims.push(claim);
-        directories.push(directory);
-    }
-    let mut commits = Vec::new();
-    for ((target, layout), claim) in targets.iter().zip(&claims) {
-        let relative = crate::layout::segment_rel_with_layout(
-            &target.day,
-            &target.stream,
-            &target.dir,
-            *layout,
-        );
-        let path = root
-            .canonical_path()
-            .join(relative)
-            .components()
-            .collect::<std::path::PathBuf>();
-        commits.push(claim.commit(&path)?);
     }
     let policy = ReviewedPolicy::capture(&root)?;
+    // First every recording is checked, before anything is removed. Then each
+    // is worked on by itself, and has to be what was checked.
     let mut groups = Vec::new();
-    for ((target, layout), directory) in targets.into_iter().zip(directories) {
-        let parent = MediaDirectory::open(
-            Arc::clone(&root),
-            Path::new(&crate::layout::stream_rel_with_layout(
-                &target.day,
-                &target.stream,
-                layout,
-            )),
-        )?;
-        #[cfg(unix)]
-        let events = solstone_core_journal_io::FlatDirectory::open(
-            &root,
-            Path::new(&crate::layout::segment_rel_with_layout(
-                &target.day,
-                &target.stream,
-                &target.dir,
-                layout,
-            )),
-        )?;
-        #[cfg(windows)]
-        let events = open_windows_directory_path(
-            &root,
-            Path::new(&crate::layout::segment_rel_with_layout(
-                &target.day,
-                &target.stream,
-                &target.dir,
-                layout,
-            )),
-        )?;
-        #[cfg(unix)]
-        let health = solstone_core_journal_io::FlatDirectory::open(
-            &root,
-            Path::new(&crate::layout::day_health_rel(&target.day)),
-        )?;
-        #[cfg(windows)]
-        let health = open_windows_directory_path(
-            &root,
-            Path::new(&crate::layout::day_health_rel(&target.day)),
-        )?;
-        #[cfg(unix)]
-        if events.identity() != directory.object_identity() {
-            return Err(ReviewedRemovalRefusal::Changed);
-        }
-        #[cfg(windows)]
-        if events.object_identity() != directory.object_identity() {
-            return Err(ReviewedRemovalRefusal::Changed);
-        }
-        let scan = reviewed_scan(&directory)?;
-        let (mut ready, refusals) = reviewed_candidates(
-            &scan,
-            &policy.policy,
-            &target,
-            today,
-            now,
-            DecisionPurpose::PolicyRelease,
-        );
-        let policy_names = ready
-            .iter()
-            .map(|file| file.name().to_owned())
-            .collect::<BTreeSet<_>>();
-        let typed_names = checked
-            .marks()
-            .iter()
-            .filter(|m| m.target == target && reviewed_layout(m) == layout && m.offload.is_some())
-            .flat_map(|m| m.proposal.names.iter().cloned())
-            .collect::<BTreeSet<_>>();
-        let (archive_ready, archive_refusals) = if archive.is_some() {
-            reviewed_candidates(
+    for (target, layout) in targets {
+        groups.push(with_recording(&root, &target, layout, |open, commit| {
+            let scan = reviewed_scan(&open.directory)?;
+            let (mut ready, refusals) = reviewed_candidates(
                 &scan,
                 &policy.policy,
                 &target,
                 today,
                 now,
-                DecisionPurpose::OffloadProposal,
-            )
-        } else {
-            (Vec::new(), BTreeMap::new())
-        };
-        for file in archive_ready
-            .into_iter()
-            .filter(|file| typed_names.contains(file.name()))
-        {
-            if !ready.iter().any(|prior| prior.name() == file.name()) {
-                ready.push(file);
-            }
-        }
-        // Every release, policy or archive, refuses a segment the owner deleted.
-        let owner_deletion = solstone_core_segment::RetainedOwnerDeletion::open(
-            Arc::clone(&parent),
-            OsStr::new(&target.dir),
-            Some(&directory),
-            REVIEW_MAX_ENTRIES,
-        )
-        .map_err(|e| ReviewedRemovalRefusal::Io(std::io::Error::other(e)))?;
-        let desired = checked
-            .marks()
-            .iter()
-            .filter(|m| m.target == target && reviewed_layout(m) == layout)
-            .flat_map(|m| m.proposal.names.iter().cloned())
-            .collect::<BTreeSet<_>>();
-        let mut files = BTreeMap::new();
-        for proven in ready.into_iter().filter(|p| desired.contains(p.name())) {
-            let name = crate::content::ContentName::new(proven.name())
-                .ok_or(ReviewedRemovalRefusal::InvalidSelection)?;
-            let entry = scan
-                .bound_entry(&name)
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            let before = directory
-                .read_prefix(OsStr::new(proven.name()), 0)?
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            if before.entry != *entry {
-                return Err(ReviewedRemovalRefusal::Changed);
-            }
-            let observed = directory
-                .observe_file(OsStr::new(proven.name()))?
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            let after = directory
-                .read_prefix(OsStr::new(proven.name()), 0)?
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            if after.entry != *entry
-                || observed.identity != entry.identity
-                || observed.digest.size != proven.size()
-            {
-                return Err(ReviewedRemovalRefusal::Changed);
-            }
-            checkpoint(
-                ReviewedCheckpoint::Hashed,
-                &directory.diagnostic_path().join(proven.name()),
+                DecisionPurpose::PolicyRelease,
             );
-            files.insert(proven.name().to_owned(), (proven, observed));
-        }
-        let group = ReviewedGroup {
-            target,
-            layout,
-            directory,
-            parent,
-            events,
-            health,
-            scan,
-            files,
-            refusals,
-            archive_refusals,
-            policy_names,
-            owner_deletion,
-            deleted: BTreeSet::new(),
-        };
-        revalidate_reviewed_group(&group)?;
-        if let Some(archive) = archive {
-            for mark in checked.marks().iter().filter(|m| {
-                m.offload.is_some()
-                    && m.target == group.target
-                    && reviewed_layout(m) == group.layout
-            }) {
-                for name in &mark.proposal.names {
-                    if group
-                        .scan
-                        .files()
-                        .iter()
-                        .any(|file| file.name.as_str() == name)
-                    {
-                        reviewed_archive_processing(archive, mark, &group, name)?;
-                    }
-                    if group.files.contains_key(name) && !group.archive_refusals.contains_key(name)
-                    {
-                        reviewed_archive_file(archive, mark, &group, name)?;
+            let policy_names = ready
+                .iter()
+                .map(|file| file.name().to_owned())
+                .collect::<BTreeSet<_>>();
+            let typed_names = checked
+                .marks()
+                .iter()
+                .filter(|m| {
+                    m.target == target && reviewed_layout(m) == layout && m.offload.is_some()
+                })
+                .flat_map(|m| m.proposal.names.iter().cloned())
+                .collect::<BTreeSet<_>>();
+            let (archive_ready, archive_refusals) = if archive.is_some() {
+                reviewed_candidates(
+                    &scan,
+                    &policy.policy,
+                    &target,
+                    today,
+                    now,
+                    DecisionPurpose::OffloadProposal,
+                )
+            } else {
+                (Vec::new(), BTreeMap::new())
+            };
+            for file in archive_ready
+                .into_iter()
+                .filter(|file| typed_names.contains(file.name()))
+            {
+                if !ready.iter().any(|prior| prior.name() == file.name()) {
+                    ready.push(file);
+                }
+            }
+            let desired = checked
+                .marks()
+                .iter()
+                .filter(|m| m.target == target && reviewed_layout(m) == layout)
+                .flat_map(|m| m.proposal.names.iter().cloned())
+                .collect::<BTreeSet<_>>();
+            let mut files = BTreeMap::new();
+            for proven in ready.into_iter().filter(|p| desired.contains(p.name())) {
+                let name = crate::content::ContentName::new(proven.name())
+                    .ok_or(ReviewedRemovalRefusal::InvalidSelection)?;
+                let entry = scan
+                    .bound_entry(&name)
+                    .ok_or(ReviewedRemovalRefusal::Changed)?;
+                let before = open
+                    .directory
+                    .read_prefix(OsStr::new(proven.name()), 0)?
+                    .ok_or(ReviewedRemovalRefusal::Changed)?;
+                if before.entry != *entry {
+                    return Err(ReviewedRemovalRefusal::Changed);
+                }
+                let observed = open
+                    .directory
+                    .observe_file(OsStr::new(proven.name()))?
+                    .ok_or(ReviewedRemovalRefusal::Changed)?;
+                let after = open
+                    .directory
+                    .read_prefix(OsStr::new(proven.name()), 0)?
+                    .ok_or(ReviewedRemovalRefusal::Changed)?;
+                if after.entry != *entry
+                    || observed.identity != entry.identity
+                    || observed.digest.size != proven.size()
+                {
+                    return Err(ReviewedRemovalRefusal::Changed);
+                }
+                checkpoint(
+                    ReviewedCheckpoint::Hashed,
+                    &open.directory.diagnostic_path().join(proven.name()),
+                );
+                files.insert(proven.name().to_owned(), (proven, observed));
+            }
+            let group = ReviewedGroup {
+                target: target.clone(),
+                layout,
+                folders: open.folders(),
+                scan,
+                files,
+                refusals,
+                archive_refusals,
+                policy_names,
+                deleted: BTreeSet::new(),
+            };
+            revalidate_reviewed_group(&group, open)?;
+            if let Some(archive) = archive {
+                for mark in checked
+                    .marks()
+                    .iter()
+                    .filter(|m| m.offload.is_some() && group.holds(m))
+                {
+                    for name in &mark.proposal.names {
+                        if group.found(name) {
+                            reviewed_archive_processing(archive, mark, &group, open, name)?;
+                        }
+                        if group.files.contains_key(name)
+                            && !group.archive_refusals.contains_key(name)
+                        {
+                            reviewed_archive_file(archive, mark, &group, open, name)?;
+                        }
                     }
                 }
             }
-        }
-        groups.push(group);
-    }
-    for commit in &commits {
-        commit.revalidate()?;
+            commit.revalidate()?;
+            Ok(group)
+        })?);
     }
     policy.revalidate()?;
     reviewed_admission(archive, execution)?;
-    let mut attempted: BTreeMap<(usize, String), usize> = BTreeMap::new();
-    let mut stage_failed: BTreeMap<(usize, String), usize> = BTreeMap::new();
+    // The register's lock is held from here to the final write, so no answer
+    // of the owner's lands between two recordings, or before what was removed
+    // is off the list. Nothing waits for another lock meanwhile, except
+    // shortly for a day's marker.
+    let register = if let Some(archive) = archive {
+        CheckedMarkGuard::acquire_archive(checked, archive)
+    } else {
+        CheckedMarkGuard::acquire(checked)
+    }?;
+    // From here on nothing leaves early: what was removed is always recorded.
+    let mut rows = checked
+        .marks()
+        .iter()
+        .map(|mark| TargetOutcome {
+            target: mark.target.clone(),
+            removed: Vec::new(),
+            not_removed: Vec::new(),
+            post_commit_failure: None,
+        })
+        .collect::<Vec<_>>();
+    let mut tried: BTreeMap<(usize, String), Tried> = BTreeMap::new();
     let mut stop = false;
-    // This guard ends before any event/marker bookkeeping or final reacquisition.
-    {
-        let register = acquire_register()?;
-        for mark in checked.marks() {
-            let group_index = groups
-                .iter()
-                .position(|g| g.target == mark.target && g.layout == reviewed_layout(mark))
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            let group = groups
-                .get_mut(group_index)
-                .ok_or(ReviewedRemovalRefusal::Changed)?;
-            let mut row = TargetOutcome {
-                target: mark.target.clone(),
-                removed: Vec::new(),
-                not_removed: Vec::new(),
-                post_commit_failure: None,
+    // It stopped at one that's known to be gone or kept, so it only counts as
+    // cut short when something was left behind it.
+    let mut only_unrecorded = false;
+    for (at, group) in groups.iter_mut().enumerate() {
+        let asked = checked
+            .marks()
+            .iter()
+            .enumerate()
+            .filter(|(_, mark)| group.holds(mark))
+            .collect::<Vec<_>>();
+        let mut refused = false;
+        if !stop
+            && asked.iter().any(|(_, mark)| {
+                mark.proposal
+                    .names
+                    .iter()
+                    .any(|name| group.removable(mark, name).is_ok())
+            })
+        {
+            let (target, layout) = (group.target.clone(), group.layout);
+            let worked = with_recording(&root, &target, layout, |open, _commit| {
+                if open.folders() != group.folders {
+                    return Err(ReviewedRemovalRefusal::Changed);
+                }
+                for (row, mark) in &asked {
+                    for name in &mark.proposal.names {
+                        let key = (at, name.clone());
+                        if tried.contains_key(&key) {
+                            continue;
+                        }
+                        let Ok((proven, observed)) = group.removable(mark, name) else {
+                            continue;
+                        };
+                        let path = open.directory.diagnostic_path().join(name);
+                        checkpoint(ReviewedCheckpoint::BeforeRaw, &path);
+                        register.revalidate()?;
+                        policy.revalidate()?;
+                        reviewed_admission(archive, execution)?;
+                        revalidate_reviewed_group(group, open)?;
+                        let release = if mark.offload.is_some() {
+                            let release = ArchiveRelease {
+                                archive: archive.ok_or(ReviewedRemovalRefusal::InvalidSelection)?,
+                                register: &register,
+                                policy: &policy,
+                                group,
+                                open,
+                                mark,
+                                name,
+                                today,
+                                now,
+                            };
+                            release.revalidate()?;
+                            Some(release)
+                        } else {
+                            None
+                        };
+                        let stage = match MediaStage::create(
+                            Arc::clone(&open.parent),
+                            Arc::clone(&activity),
+                        ) {
+                            Ok(stage) => stage,
+                            Err(failure) => {
+                                let staged = failure
+                                    .owned
+                                    .as_ref()
+                                    .map(|stage| reviewed_stage_rel(&root, stage));
+                                tried.insert(
+                                    key,
+                                    Tried {
+                                        row: *row,
+                                        attempt: Attempt::Folder(execution.stage_failures.len()),
+                                        outcome: Some(Err(reviewed_not_removed(
+                                            mark,
+                                            name,
+                                            &review_uncertain(),
+                                            staged,
+                                        ))),
+                                    },
+                                );
+                                execution.stage_failures.push(failure);
+                                stop = true;
+                                return Ok(());
+                            }
+                        };
+                        let released = match release {
+                            Some(release) => {
+                                match crate::door::release_reviewed_archive(release, stage) {
+                                    Ok(released) => released,
+                                    Err(failure) => {
+                                        tried.insert(
+                                            key,
+                                            Tried {
+                                                row: *row,
+                                                attempt: Attempt::Folder(
+                                                    execution.stage_failures.len(),
+                                                ),
+                                                outcome: Some(Err(reviewed_not_removed(
+                                                    mark,
+                                                    name,
+                                                    REVIEW_REFUSED,
+                                                    None,
+                                                ))),
+                                            },
+                                        );
+                                        execution.refusal = Some(failure.reason);
+                                        execution.stage_failures.push(
+                                            solstone_core_journal_io::media::OwnedMediaFailure {
+                                                error: std::io::Error::other(REVIEW_REFUSED),
+                                                owned: Some(failure.stage),
+                                            },
+                                        );
+                                        stop = true;
+                                        return Ok(());
+                                    }
+                                }
+                            }
+                            None => crate::door::release_reviewed_ordinary(
+                                OrdinaryRelease {
+                                    source: Arc::clone(&open.directory),
+                                    proven: proven.clone(),
+                                    observation: observed.clone(),
+                                },
+                                stage,
+                            ),
+                        };
+                        let mut attempt = ReviewedFileRemoval {
+                            relative: reviewed_relative(mark, name),
+                            class: mark.class,
+                            native: ReviewedNative::Open(Box::new(released.native)),
+                            #[cfg(unix)]
+                            append: None,
+                            #[cfg(unix)]
+                            marker: None,
+                            binding: None,
+                            settled: false,
+                        };
+                        if released.removed.is_some() {
+                            group.deleted.insert(name.clone());
+                        }
+                        let receipt = attempt.native.receipt();
+                        let staged = (receipt.cleanup != Cleanup::Complete)
+                            .then(|| reviewed_stage_path(&attempt.native))
+                            .flatten();
+                        checkpoint(ReviewedCheckpoint::AfterRaw, &path);
+                        checkpoint(ReviewedCheckpoint::BeforeBookkeeping, root.canonical_path());
+                        if receipt.effect == RemovalEffect::Deleted
+                            && receipt.original_name == OriginalName::Absent
+                            && receipt.claim_confirmation == Confirmation::Confirmed
+                        {
+                            reviewed_bookkeeping(&root, group, open, name, now, &mut attempt);
+                        }
+                        // One that's over keeps its receipt only. Anything
+                        // else keeps all it owns, and is the last one tried.
+                        if attempt.settled && attempt.native.receipt().cleanup == Cleanup::Complete
+                        {
+                            attempt.native =
+                                ReviewedNative::Settled(Box::new(attempt.native.into_receipt()));
+                        } else {
+                            let receipt = attempt.native.receipt();
+                            only_unrecorded = receipt.cleanup == Cleanup::Complete
+                                && match receipt.effect {
+                                    RemovalEffect::NotClaimed => {
+                                        receipt.original_name != OriginalName::Unverified
+                                    }
+                                    RemovalEffect::Deleted => released.removed.is_some(),
+                                    _ => false,
+                                };
+                            stop = true;
+                        }
+                        tried.insert(
+                            key,
+                            Tried {
+                                row: *row,
+                                attempt: Attempt::Removal(execution.attempts.len()),
+                                outcome: Some(released.removed.ok_or_else(|| {
+                                    reviewed_not_removed(mark, name, &review_uncertain(), staged)
+                                })),
+                            },
+                        );
+                        execution.attempts.push(attempt);
+                        if stop {
+                            return Ok(());
+                        }
+                    }
+                }
+                Ok(())
+            });
+            if let Err(error) = worked {
+                execution.refusal = Some(error);
+                refused = true;
+                stop = true;
+            }
+        }
+        // Rows that share a recording share its one removal, and each still
+        // says what became of every file it names.
+        for (index, mark) in &asked {
+            let Some(row) = rows.get_mut(*index) else {
+                continue;
             };
             for name in &mark.proposal.names {
-                if stop {
-                    row.not_removed
-                        .push(reviewed_not_removed(mark, name, REVIEW_HALTED, None));
-                    continue;
-                }
-                if attempted.contains_key(&(group_index, name.clone()))
-                    || stage_failed.contains_key(&(group_index, name.clone()))
-                {
-                    continue;
-                }
-                if !group.scan.files().iter().any(|f| f.name.as_str() == name) {
-                    row.not_removed
-                        .push(reviewed_not_removed(mark, name, NO_LONGER_PRESENT, None));
-                    continue;
-                }
-                let refusals = if mark.offload.is_some() {
-                    &group.archive_refusals
-                } else {
-                    &group.refusals
-                };
-                if (mark.offload.is_none() && !group.policy_names.contains(name))
-                    || refusals.contains_key(name)
-                {
-                    row.not_removed.push(reviewed_not_removed(
-                        mark,
-                        name,
-                        refusals.get(name).map_or(REVIEW_REFUSED, String::as_str),
-                        None,
-                    ));
-                    continue;
-                }
-                let Some((proven, observed)) = group.files.get(name).cloned() else {
-                    row.not_removed.push(reviewed_not_removed(
-                        mark,
-                        name,
-                        group
-                            .refusals
-                            .get(name)
-                            .map_or(REVIEW_REFUSED, String::as_str),
-                        None,
-                    ));
-                    continue;
-                };
-                checkpoint(
-                    ReviewedCheckpoint::BeforeRaw,
-                    &group.directory.diagnostic_path().join(name),
-                );
-                let recheck = (|| {
-                    register.revalidate()?;
-                    policy.revalidate()?;
-                    reviewed_admission(archive, execution)?;
-                    revalidate_reviewed_group(group)
-                })();
-                if let Err(error) = recheck {
-                    execution.refusal = Some(error);
-                    stop = true;
-                    row.not_removed
-                        .push(reviewed_not_removed(mark, name, REVIEW_REFUSED, None));
-                    continue;
-                }
-                let archive_release = if mark.offload.is_some() {
-                    let archive = archive.ok_or(ReviewedRemovalRefusal::InvalidSelection)?;
-                    let release = ArchiveRelease {
-                        archive,
-                        register: &register,
-                        policy: &policy,
-                        group,
-                        mark,
-                        name,
-                        today,
-                        now,
-                    };
-                    if let Err(error) = release.revalidate() {
-                        execution.refusal = Some(error);
-                        row.not_removed.push(reviewed_not_removed(
-                            mark,
-                            name,
-                            REVIEW_REFUSED,
-                            None,
-                        ));
-                        stop = true;
-                        continue;
-                    }
-                    Some(release)
-                } else {
-                    None
-                };
-                let stage =
-                    match MediaStage::create(Arc::clone(&group.parent), Arc::clone(&activity)) {
-                        Ok(stage) => stage,
-                        Err(failure) => {
-                            let staged = failure.owned.as_ref().map(|stage| {
-                                journal_rel(
-                                    stage
-                                        .diagnostic_path()
-                                        .strip_prefix(root.canonical_path())
-                                        .unwrap_or_else(|_| Path::new("")),
-                                )
-                            });
-                            let index = execution.stage_failures.len();
-                            execution.stage_failures.push(failure);
-                            stage_failed.insert((group_index, name.clone()), index);
-                            row.not_removed.push(reviewed_not_removed(
-                                mark,
-                                name,
-                                &review_uncertain(),
-                                staged,
-                            ));
-                            stop = true;
-                            continue;
-                        }
-                    };
-                let released = if let Some(release) = archive_release {
-                    match crate::door::release_reviewed_archive(release, stage) {
-                        Ok(released) => released,
-                        Err(failure) => {
-                            execution.refusal = Some(failure.reason);
-                            execution.stage_failures.push(
-                                solstone_core_journal_io::media::OwnedMediaFailure {
-                                    error: std::io::Error::other(REVIEW_REFUSED),
-                                    owned: Some(failure.stage),
-                                },
-                            );
-                            stage_failed.insert(
-                                (group_index, name.clone()),
-                                execution.stage_failures.len().saturating_sub(1),
-                            );
-                            row.not_removed.push(reviewed_not_removed(
-                                mark,
-                                name,
-                                REVIEW_REFUSED,
-                                None,
-                            ));
-                            stop = true;
-                            continue;
+                if let Some(tried) = tried.get_mut(&(at, name.clone())) {
+                    if tried.row == *index {
+                        match tried.outcome.take() {
+                            Some(Ok(removed)) => row.removed.push(removed),
+                            Some(Err(left)) => row.not_removed.push(left),
+                            None => {}
                         }
                     }
-                } else {
-                    crate::door::release_reviewed_ordinary(
-                        OrdinaryRelease {
-                            source: Arc::clone(&group.directory),
-                            proven,
-                            observation: observed,
-                        },
-                        stage,
-                    )
+                    continue;
+                }
+                if !group.found(name) {
+                    execution.already_gone.push(reviewed_relative(mark, name));
+                }
+                let reason = match group.removable(mark, name) {
+                    Err(reason) => reason,
+                    // The one the run stopped at, then the ones after it.
+                    Ok(_) if std::mem::take(&mut refused) => REVIEW_REFUSED,
+                    Ok(_) => {
+                        only_unrecorded = false;
+                        REVIEW_HALTED
+                    }
                 };
-                let confirmed = released.removed.is_some();
-                if let Some(removed) = released.removed {
-                    row.removed.push(removed);
-                    group.deleted.insert(name.clone());
-                }
-                let receipt = released.native.receipt();
-                let unresolved = !matches!(
-                    receipt.effect,
-                    RemovalEffect::NotClaimed | RemovalEffect::Deleted
-                ) || receipt.cleanup != Cleanup::Complete
-                    || (receipt.effect == RemovalEffect::Deleted && !confirmed)
-                    || receipt.original_name == OriginalName::Unverified;
-                let staged = if receipt.cleanup != Cleanup::Complete {
-                    reviewed_stage_path(&released.native)
-                } else {
-                    None
-                };
-                if !confirmed {
-                    row.not_removed.push(reviewed_not_removed(
-                        mark,
-                        name,
-                        &review_uncertain(),
-                        staged,
-                    ));
-                }
-                let index = execution.attempts.len();
-                execution.attempts.push(ReviewedFileRemoval {
-                    relative: reviewed_relative(mark, name),
-                    class: mark.class,
-                    native: released.native,
-                    #[cfg(unix)]
-                    append: None,
-                    #[cfg(unix)]
-                    marker: None,
-                    binding: None,
-                    settled: false,
-                });
-                attempted.insert((group_index, name.clone()), index);
-                checkpoint(
-                    ReviewedCheckpoint::AfterRaw,
-                    &group.directory.diagnostic_path().join(name),
-                );
-                if unresolved {
-                    stop = true;
-                }
+                row.not_removed
+                    .push(reviewed_not_removed(mark, name, reason, None));
             }
-            execution.outcome.targets.push(row);
-        }
-    }
-    checkpoint(ReviewedCheckpoint::BeforeBookkeeping, root.canonical_path());
-    for ((group_index, name), index) in &attempted {
-        let group = groups
-            .get(*group_index)
-            .ok_or(ReviewedRemovalRefusal::Changed)?;
-        let attempt = execution
-            .attempts
-            .get_mut(*index)
-            .ok_or(ReviewedRemovalRefusal::Changed)?;
-        let native = attempt.native.receipt();
-        if native.effect == RemovalEffect::Deleted
-            && native.original_name == OriginalName::Absent
-            && native.claim_confirmation == Confirmation::Confirmed
-        {
-            reviewed_bookkeeping(&root, group, name, now, attempt);
         }
     }
     // All overlapping rows share the single physical operation's settlement facts.
     let mut plans = Vec::new();
-    for (mark, row) in checked.marks().iter().zip(&mut execution.outcome.targets) {
-        let group_index = groups
+    for (mark, row) in checked.marks().iter().zip(&mut rows) {
+        let Some((at, group)) = groups
             .iter()
-            .position(|g| g.target == mark.target && g.layout == reviewed_layout(mark))
-            .ok_or(ReviewedRemovalRefusal::Changed)?;
-        let group = groups
-            .get(group_index)
-            .ok_or(ReviewedRemovalRefusal::Changed)?;
+            .enumerate()
+            .find(|(_, group)| group.holds(mark))
+        else {
+            continue;
+        };
         let mut complete = true;
         let mut failed = false;
         let mut staged = None;
         let mut remaining = Vec::new();
         for name in &mark.proposal.names {
-            if let Some(index) = attempted.get(&(group_index, name.clone())) {
-                let attempt = execution
-                    .attempts
-                    .get(*index)
-                    .ok_or(ReviewedRemovalRefusal::Changed)?;
-                let receipt = attempt.native.receipt();
-                if staged.is_none() && receipt.cleanup != Cleanup::Complete {
+            let attempt = match tried.get(&(at, name.clone())).map(|tried| tried.attempt) {
+                Some(Attempt::Removal(index)) => execution.attempts.get(index),
+                Some(Attempt::Folder(index)) => {
+                    complete = false;
+                    remaining.push(name.clone());
+                    failed = true;
+                    staged = execution
+                        .stage_failures
+                        .get(index)
+                        .and_then(|f| f.owned.as_ref())
+                        .map(|stage| reviewed_stage_rel(&root, stage));
+                    continue;
+                }
+                None => {
+                    if group.found(name) {
+                        complete = false;
+                        remaining.push(name.clone());
+                    }
+                    continue;
+                }
+            };
+            if let Some(attempt) = attempt
+                && attempt.settled
+                && attempt.native.receipt().cleanup == Cleanup::Complete
+            {
+                continue;
+            }
+            complete = false;
+            remaining.push(name.clone());
+            let Some(attempt) = attempt else {
+                continue;
+            };
+            let receipt = attempt.native.receipt();
+            if receipt.cleanup != Cleanup::Complete {
+                failed = true;
+                if staged.is_none() {
                     staged = reviewed_stage_path(&attempt.native);
                 }
-                if receipt.cleanup != Cleanup::Complete {
-                    complete = false;
-                    if !remaining.contains(name) {
-                        remaining.push(name.clone());
-                    }
+            }
+            if !attempt.settled {
+                if receipt.effect != RemovalEffect::NotClaimed {
                     failed = true;
                 }
-                if !attempt.settled {
-                    complete = false;
-                    if !remaining.contains(name) {
-                        remaining.push(name.clone());
-                    }
-                    if receipt.effect != RemovalEffect::NotClaimed
-                        || receipt.cleanup != Cleanup::Complete
-                    {
-                        failed = true;
-                    }
-                    if receipt.effect == RemovalEffect::Deleted {
-                        row.post_commit_failure = Some(crate::receipt::PostCommitFailure {
-                            entry: attempt.relative.clone(),
-                            reason: REVIEW_POST_COMMIT.to_owned(),
-                        });
-                    } else if !row
-                        .not_removed
-                        .iter()
-                        .any(|item| item.entry == attempt.relative)
-                    {
-                        row.not_removed.push(reviewed_not_removed(
-                            mark,
-                            name,
-                            &review_uncertain(),
-                            reviewed_stage_path(&attempt.native),
-                        ));
-                    }
-                }
-            } else if let Some(index) = stage_failed.get(&(group_index, name.clone())) {
-                complete = false;
-                remaining.push(name.clone());
-                failed = true;
-                staged = execution
-                    .stage_failures
-                    .get(*index)
-                    .and_then(|f| f.owned.as_ref())
-                    .map(|s| {
-                        journal_rel(
-                            s.diagnostic_path()
-                                .strip_prefix(root.canonical_path())
-                                .unwrap_or_else(|_| Path::new("")),
-                        )
+                if receipt.effect == RemovalEffect::Deleted {
+                    row.post_commit_failure = Some(crate::receipt::PostCommitFailure {
+                        entry: attempt.relative.clone(),
+                        reason: REVIEW_POST_COMMIT.to_owned(),
                     });
-            } else if group.scan.files().iter().any(|f| f.name.as_str() == name) {
-                complete = false;
-                remaining.push(name.clone());
+                } else if !row
+                    .not_removed
+                    .iter()
+                    .any(|item| item.entry == attempt.relative)
+                {
+                    row.not_removed.push(reviewed_not_removed(
+                        mark,
+                        name,
+                        &review_uncertain(),
+                        reviewed_stage_path(&attempt.native),
+                    ));
+                }
             }
         }
         let plan = if failed {
@@ -1962,27 +2102,38 @@ fn execute_reviewed_mode(
         } else {
             None
         };
-        if let Some(plan) = plan {
-            plans.push(plan.map_err(|e| {
-                ReviewedRemovalRefusal::Mutation(
+        match plan {
+            Some(Ok(plan)) => plans.push(plan),
+            // Its row stays on the list, and the others are still written.
+            Some(Err(error)) => {
+                reviewed_mark_unsaved(row);
+                execution.refusal = Some(ReviewedRemovalRefusal::Mutation(
                     crate::mark_mutation::BoundMutationRefusal::Review(
-                        crate::review_context::ReviewRefusal::Register(e),
+                        crate::review_context::ReviewRefusal::Register(error),
                     ),
-                )
-            })?);
+                ));
+            }
+            None => {}
         }
     }
+    execution.outcome.targets = rows;
     checkpoint(ReviewedCheckpoint::BeforeFinalCas, root.canonical_path());
-    let final_check = (|| {
-        policy.revalidate()?;
-        reviewed_admission(archive, execution)?;
-        Ok::<(), ReviewedRemovalRefusal>(())
-    })();
+    let final_check = policy.revalidate().and_then(|()| {
+        if tried.is_empty() {
+            reviewed_admission(archive, execution)
+        } else {
+            reviewed_custody(archive, execution)
+        }
+    });
     if let Err(error) = final_check {
         reviewed_mark_unsaved_deletions(&mut execution.outcome);
         return Err(error);
     }
-    execution.mutation = Some(acquire_register().and_then(|guard| guard.publish(&plans)));
+    execution.mutation = Some(if tried.is_empty() {
+        register.publish(&plans)
+    } else {
+        register.publish_removed(&plans)
+    });
     if !matches!(
         execution.mutation.as_ref(),
         Some(Ok(crate::mark_mutation::BoundMutationOutcome::Published(_)
@@ -1990,12 +2141,42 @@ fn execute_reviewed_mode(
     ) {
         reviewed_mark_unsaved_deletions(&mut execution.outcome);
     }
-    if stop {
+    if stop && !only_unrecorded {
         execution.outcome.halted = Some(RunHalt {
             reason: REVIEW_HALTED.to_owned(),
         });
     }
     Ok(())
+}
+
+/// An original the run tried to remove: for which row, and what came of it.
+#[cfg(any(unix, windows))]
+struct Tried {
+    row: usize,
+    attempt: Attempt,
+    outcome: Option<Result<crate::receipt::RemovedPath, NotRemoved>>,
+}
+
+/// Where the run keeps what it knows about one: among its attempts, or among
+/// the folders that failed before one.
+#[cfg(any(unix, windows))]
+#[derive(Clone, Copy)]
+enum Attempt {
+    Removal(usize),
+    Folder(usize),
+}
+
+#[cfg(any(unix, windows))]
+fn reviewed_stage_rel(
+    root: &solstone_core_journal_io::JournalRoot,
+    stage: &solstone_core_journal_io::media::MediaStage,
+) -> String {
+    journal_rel(
+        stage
+            .diagnostic_path()
+            .strip_prefix(root.canonical_path())
+            .unwrap_or_else(|_| Path::new("")),
+    )
 }
 
 #[cfg(any(unix, windows))]
@@ -2013,7 +2194,7 @@ fn reviewed_not_removed(
 }
 
 #[cfg(any(unix, windows))]
-fn reviewed_stage_path(removal: &solstone_core_journal_io::media::MediaRemoval) -> Option<String> {
+fn reviewed_stage_path(removal: &ReviewedNative) -> Option<String> {
     let stage = removal.stage_observation()?;
     let mut parts = stage.parent_relative.clone();
     parts.push(stage.directory_name.clone());
@@ -2035,28 +2216,29 @@ fn journal_rel(path: &Path) -> String {
 fn reviewed_bookkeeping(
     root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
     group: &ReviewedGroup,
+    open: &OpenRecording,
     name: &str,
     now: Timestamp,
     attempt: &mut ReviewedFileRemoval,
 ) {
     use solstone_core_journal_io::media::Durability;
     use std::ffi::OsStr;
+    let relative = group.relative();
     let bindings = || -> std::io::Result<()> {
         root.revalidate_canonical_binding()
             .map_err(std::io::Error::other)?;
-        group.directory.revalidate()?;
-        group.events.revalidate().map_err(std::io::Error::other)?;
-        group.health.revalidate().map_err(std::io::Error::other)?;
-        let events =
-            solstone_core_journal_io::FlatDirectory::open(root, Path::new(&group.relative()))
-                .map_err(std::io::Error::other)?;
+        open.directory.revalidate()?;
+        open.events.revalidate().map_err(std::io::Error::other)?;
+        open.health.revalidate().map_err(std::io::Error::other)?;
+        let events = solstone_core_journal_io::FlatDirectory::open(root, Path::new(&relative))
+            .map_err(std::io::Error::other)?;
         let health = solstone_core_journal_io::FlatDirectory::open(
             root,
             Path::new(&crate::layout::day_health_rel(&group.target.day)),
         )
         .map_err(std::io::Error::other)?;
-        if events.identity() != group.events.identity()
-            || health.identity() != group.health.identity()
+        if events.identity() != open.events.identity()
+            || health.identity() != open.health.identity()
         {
             return Err(std::io::Error::other("removal bookkeeping binding changed"));
         }
@@ -2086,15 +2268,15 @@ fn reviewed_bookkeeping(
         extra,
     };
     attempt.append = Some(solstone_core_journal_io::append::append_jsonl_bound(
-        &group.events,
+        &open.events,
         OsStr::new("events.jsonl"),
         &event,
     ));
     attempt.marker = Some(
         solstone_core_journal_io::health_marker::bump_stream_marker_bound(
-            &group.health,
+            &open.health,
             LockOptions {
-                timeout: std::time::Duration::ZERO,
+                timeout: REVIEW_MARKER_WAIT,
                 ..LockOptions::default()
             },
         ),
@@ -2164,6 +2346,7 @@ fn append_windows_removal_event(
 fn reviewed_bookkeeping(
     root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
     group: &ReviewedGroup,
+    open: &OpenRecording,
     name: &str,
     now: Timestamp,
     attempt: &mut ReviewedFileRemoval,
@@ -2176,29 +2359,27 @@ fn reviewed_bookkeeping(
         atomic_replace_detailed_bound, read_windows_observed_file_bounded,
     };
     use std::ffi::OsStr;
-    use std::time::Duration;
 
+    let relative = group.relative();
     let bindings = || -> std::io::Result<()> {
         root.revalidate_canonical_binding()
             .map_err(std::io::Error::other)?;
-        group.directory.revalidate()?;
-        group
-            .events
+        open.directory.revalidate()?;
+        open.events
             .revalidate_bound()
             .map_err(std::io::Error::other)?;
-        group
-            .health
+        open.health
             .revalidate_bound()
             .map_err(std::io::Error::other)?;
-        let events = open_windows_directory_path(root, Path::new(&group.relative()))
+        let events = open_windows_directory_path(root, Path::new(&relative))
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         let health = open_windows_directory_path(
             root,
             Path::new(&crate::layout::day_health_rel(&group.target.day)),
         )
         .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
-        if events.object_identity() != group.events.object_identity()
-            || health.object_identity() != group.health.object_identity()
+        if events.object_identity() != open.events.object_identity()
+            || health.object_identity() != open.health.object_identity()
         {
             return Err(std::io::Error::other("removal bookkeeping binding changed"));
         }
@@ -2230,30 +2411,26 @@ fn reviewed_bookkeeping(
         extra,
     };
 
-    let append_result = append_windows_removal_event(
-        &group.events,
-        &root.canonical_path().join(group.relative()),
-        &event,
-    );
+    let append_result =
+        append_windows_removal_event(&open.events, &root.canonical_path().join(&relative), &event);
 
     let bump_marker = || -> Result<bool, std::io::Error> {
         let lock_name = OsStr::new("stream.updated.lock");
         let lock = acquire_existing_parent_lock_bound(
-            &group.health,
+            &open.health,
             lock_name,
-            Duration::ZERO,
-            Duration::ZERO,
+            REVIEW_MARKER_WAIT,
+            LockOptions::default().poll_interval,
         )
         .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
-        group
-            .health
+        open.health
             .revalidate_bound()
             .map_err(std::io::Error::other)?;
-        lock.revalidate_bound(&group.health, lock_name)
+        lock.revalidate_bound(&open.health, lock_name)
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
 
         let observed = read_windows_observed_file_bounded(
-            &group.health,
+            &open.health,
             OsStr::new("stream.updated"),
             1024 * 1024,
         )
@@ -2279,23 +2456,22 @@ fn reviewed_bookkeeping(
             fingerprint,
         };
         let contents = serde_json::to_vec(&marker).map_err(std::io::Error::other)?;
-        group
-            .health
+        open.health
             .revalidate_bound()
             .map_err(std::io::Error::other)?;
-        lock.revalidate_bound(&group.health, lock_name)
+        lock.revalidate_bound(&open.health, lock_name)
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
 
         let publication = atomic_replace_detailed_bound(
-            &group.health,
+            &open.health,
             &lock,
             OsStr::new("stream.updated"),
             &contents,
             0o600,
         );
         let confirmed = matches!(publication, Ok(DetailedAtomicOutcome::Published));
-        let bound = group.health.revalidate_bound().is_ok()
-            && lock.revalidate_bound(&group.health, lock_name).is_ok();
+        let bound = open.health.revalidate_bound().is_ok()
+            && lock.revalidate_bound(&open.health, lock_name).is_ok();
         Ok(confirmed && bound)
     };
 
@@ -2321,7 +2497,7 @@ fn reviewed_bookkeeping(
 
 #[cfg(all(test, unix, feature = "full-tests"))]
 #[path = "../tests/support/reviewed_removal.rs"]
-mod reviewed_tests;
+pub(crate) mod reviewed_tests;
 
 #[cfg(test)]
 #[allow(

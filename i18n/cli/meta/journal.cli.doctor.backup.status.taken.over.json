@@ -1,0 +1,16 @@
+{
+  "description": "Journal command-line text for backup turned off by another copy of the journal.",
+  "context": "Journal command-line text for backup turned off by another copy of the journal. Encrypted backup is the hosted service.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "425bda525be542f15fccbf787cae82508b702e01d1f751be133bcd851059be7c",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = လိုတာခ�
 
 journal.cli.backup.prune.failure.access = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သိမ်းရာနေရာက ဤရေးသားမှုကို ခွင့်မပြုပါ။
 
-journal.cli.backup.prune.failure.auth.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ။
+journal.cli.backup.prune.failure.auth.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
 journal.cli.backup.prune.failure.binding.invalid = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဂျာနယ်၏ အရန်သိမ်းဆက်တင်များ အကျုံးမဝင်တော့ပါ။
 
@@ -227,8 +227,6 @@ journal.cli.backup.prune.failure.broker.unreachable = လိုတာချန�
 journal.cli.backup.prune.failure.bucket.not.found = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
 journal.cli.backup.prune.failure.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
 
 journal.cli.backup.prune.failure.journal.path.unresolved = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
@@ -388,8 +386,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = ကီးအသစ်ပ�
 
 journal.cli.backup.rotation.failure.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = ကီးအသစ်ပြောင်း၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = ကီးအသစ်ပြောင်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
 journal.cli.backup.rotation.failure.locked = ကီးအသစ်ပြောင်း၍ မရပါ: သိမ်းရာနေရာရှိ အရန်မိတ္တူကို သော့ခတ်ထားသည်။ လုပ်ငန်းတစ်ခု လည်ပတ်နေဆဲ သို့မဟုတ် ပြတ်တောက်ခဲ့ခြင်းကြောင့် ဖြစ်တတ်သည်။
@@ -418,11 +414,11 @@ journal.cli.backup.run.complete = အရန်သိမ်းပြီးပါ�
 
 journal.cli.backup.run.failure.access = အရန်သိမ်း၍ မရပါ: သိမ်းရာနေရာက ဤရေးသားမှုကို ခွင့်မပြုပါ။
 
-journal.cli.backup.run.failure.auth.failed = အရန်သိမ်း၍ မရပါ: သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ။
+journal.cli.backup.run.failure.auth.failed = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.run.failure.binding.invalid = အရန်သိမ်း၍ မရပါ: ဂျာနယ်၏ အရန်သိမ်းဆက်တင်များ အကျုံးမဝင်တော့ပါ။
+journal.cli.backup.run.failure.binding.invalid = အရန်သိမ်း၍ မရပါ: ဤကွန်ပျူတာနှင့် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ၏ ချိတ်ဆက်မှုကို ငြင်းပယ်ခံရသည်။
 
-journal.cli.backup.run.failure.binding.superseded = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းဆက်တင်အသစ်များက ယင်းတို့ကို အစားထိုးထားသည်။
+journal.cli.backup.run.failure.binding.superseded = အရန်သိမ်း၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်။
 
 journal.cli.backup.run.failure.broker.error = အရန်သိမ်း၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုက တောင်းဆိုချက်ကို မပြီးမြောက်နိုင်ပါ။
 
@@ -432,7 +428,6 @@ journal.cli.backup.run.failure.bucket.not.found = အရန်သိမ်း၍
 
 journal.cli.backup.run.failure.failed = အရန်သိမ်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = အရန်သိမ်း၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
 
 journal.cli.backup.run.failure.journal.path.unresolved = အရန်သိမ်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
@@ -442,7 +437,7 @@ journal.cli.backup.run.failure.rclone.unavailable = အရန်သိမ်း�
 
 journal.cli.backup.run.failure.repo.exists = အရန်သိမ်း၍ မရပါ: ထိုနေရာတွင် အရန်မိတ္တူ ရှိပြီးသား ဖြစ်သည်။
 
-journal.cli.backup.run.failure.repo.missing = အရန်သိမ်း၍ မရပါ: သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိသေးပါ။
+journal.cli.backup.run.failure.repo.missing = အရန်သိမ်း၍ မရပါ: သင့်အရန်မိတ္တူ သိမ်းရာနေရာကို မတွေ့ပါ။
 
 journal.cli.backup.run.failure.repository.unsupported = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းဆက်တင်ထဲရှိ အရန်သိမ်းရာသည် အမျိုးအစားနှင့် ကိုက်ညီသည့် { $s3_backend } သို့မဟုတ် { $b2_backend } ဖြင့် မစပါ။
 
@@ -480,10 +475,6 @@ journal.cli.backup.teardown.backup.only.held = မီဒီယာအချို
 
 journal.cli.backup.teardown.confirm = { $yes_flag } မပါဘဲ အရန်သိမ်းခြင်းကို ပိတ်၍ မဖျက်ပါ။ ဤလုပ်ဆောင်ချက်က အခြေအနေမိတ္တူအားလုံးကို ဖျက်ပစ်မည်။
 
-journal.cli.backup.teardown.not.started = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်ရန် မစနိုင်ပါ။ အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။
-
-journal.cli.backup.teardown.partial = အရန်သိမ်းခြင်းကို ပိတ်ပြီး ဖျက်သည့် အလုပ် မပြီးပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်တမ်းတင်ထားသည့် သက်ရောက်မှုများကို ပြန်စစ်ပြီးမှ ထပ်စမ်းပါ။
-
 journal.cli.backup.teardown.prelaunch.held = ဤနေရာမှ အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်၍မရပါ။ အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။
 
 journal.cli.backup.usage.destination = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
@@ -513,8 +504,6 @@ journal.cli.client.erase.backups.missing = အမှား: အရန်သိ�
 journal.cli.client.erase.backups.next = အရန်မိတ္တူများမှ ဆက်၍ ဖယ်ရှားမည်။
 
 journal.cli.client.erase.backups.resume = အရန်သိမ်းခြင်း ဆက်လုပ်သည့်အခါ အရန်မိတ္တူများမှ ဖယ်ရှားမည်။
-
-journal.cli.client.erase.backups.unavailable = အမှား: ဤဂျာနယ်က အရန်မိတ္တူများမှ ဖယ်ရှား၍ မရသေးပါ။
 
 journal.cli.client.erase.backups.unchecked = အမှား: ဂျာနယ်က အရန်မိတ္တူများကို ယခု စစ်၍မရပါ။ ထပ်စမ်းပါ သို့မဟုတ် အရန်မိတ္တူများမှ မဖယ်ရှားဘဲ ဖျက်ရန် { $skip_backups } ထည့်ပါ။
 
@@ -993,7 +982,13 @@ journal.cli.importer.error.unknown.source = ထည့်သွင်းကိရ
 
 journal.cli.importer.error.zone.changed.preview = အစမ်းကြည့်ပြီးနောက် စံတော်ချိန်ဇုန် ပြောင်းသွားသည်။ မထည့်သွင်းမီ ထပ်မံ အစမ်းကြည့်ပါ
 
-journal.cli.importer.facebook.added = ထည့်သွင်းပြီးသည့် ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ: { $value }
+journal.cli.importer.facebook.added = ထည့်သွင်းပြီးသည့် အရာများ: { $value }
+
+journal.cli.importer.facebook.album = Facebook သို့ ထည့်ခဲ့သည့် ပုံများ
+
+journal.cli.importer.facebook.albumpicturesadded = သင့်အယ်လ်ဘမ်များတွင်သာ ရှိပြီး ဤတွင် ပါဝင်သည့် ပုံများ (ပုံတစ်ပုံစီကို Facebook သို့ ထည့်ခဲ့သည့် ရက်စွဲဖြင့် ဂျာနယ်တွင် မှတ်တမ်းတင်ထားသည်): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = မည်သည့်ပုံများ သင့်ပို့စ်များတွင်လည်း ပါသည်ကို သင့်ဂျာနယ်က မခွဲခြားနိုင်၍ ချန်ထားသည့် သင့်အယ်လ်ဘမ်များရှိ ပုံများ: { $value }
 
 journal.cli.importer.facebook.already = ယခင်က ထည့်သွင်းပြီးသား: { $value }
 
@@ -1047,6 +1042,8 @@ journal.cli.importer.facebook.hosted = ဤအစီအစဉ်ကို သင�
 
 journal.cli.importer.facebook.html = ဤထုတ်ယူဖိုင်သည် HTML ဖော်မတ်ဖြစ်သည်။ အချက်အလက်များကို ထပ်ထုတ်ယူပြီး ဖော်မတ်အဖြစ် JSON ကို ရွေးပါ။
 
+journal.cli.importer.facebook.inalbum = အယ်လ်ဘမ်: { $value }
+
 journal.cli.importer.facebook.media = မထည့်သွင်းထားသည့် ပုံ၊ ဗီဒီယိုနှင့် အသံဖိုင်များ: { $value }
 
 journal.cli.importer.facebook.mediaonly = ဤ ZIP ထဲတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် သင့်ပို့စ်များ သို့မဟုတ် ချတ်များ ပါသည့် ZIP ဖြင့် စတင်ပါ။ ထို့နောက် ထည့်သွင်းမှုကို မစတင်မီ ဤ ZIP ကို ထိုထည့်သွင်းမှုတွင် ထပ်ထည့်ပါ။
@@ -1073,7 +1070,7 @@ journal.cli.importer.facebook.otherpeople = သင့် တိုင်မ်�
 
 journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
 
-journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များရှိ ပုံများ
+journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များနှင့် အယ်လ်ဘမ်များရှိ ပုံများ
 
 journal.cli.importer.facebook.picturechoicechats = ဤထုတ်ယူဖိုင်ထဲရှိ ပုံများ
 
@@ -1085,7 +1082,7 @@ journal.cli.importer.facebook.pictureselsewhere = ရှာမတွေ့သည
 
 journal.cli.importer.facebook.picturesheld = ပို့စ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ပုံများ: { $value }
 
-journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
+journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များ၊ အယ်လ်ဘမ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.picturesmissing = ရှာမတွေ့၍ ချန်ထားသည့် ပုံများ: { $value }
 
@@ -1093,7 +1090,7 @@ journal.cli.importer.facebook.picturesnone = ချန်ထားပါ
 
 journal.cli.importer.facebook.picturesnoroom = သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာတွင် ဤပုံများအတွက် နေရာမလောက်ပါ။ နေရာလွတ်လုပ်ပါ သို့မဟုတ် ပုံများကို ချန်ထားပါ။
 
-journal.cli.importer.facebook.picturesonposts = သင့်ပို့စ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
+journal.cli.importer.facebook.picturesonposts = သင့်ပို့စ်များနှင့် အယ်လ်ဘမ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.picturesover = ငါးမိနစ်စာ ပို့စ်များမှ ပုံ 20 သာ ထည့်နိုင်၍ ချန်ထားသည့် ပုံများ: { $value }
 
@@ -3613,3 +3610,113 @@ journal.cli.client.error.port.closed = ဒီပေါ့တ်ကနေ စက�
 journal.cli.backup.restore.begun.backup.not.found = ပြန်ယူမှု မအောင်မြင်ပါ: ယခင် ပြန်ယူမှုတစ်ခု တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားပြီး မိတ္တူကူးနေသည့် အရန်မိတ္တူသည် ထည့်ထားသည့် သိုလှောင်ရာတွင် မရှိပါ။ ပထမအကြိမ်က သိုလှောင်ရာ အသေးစိတ် ထည့်ခဲ့ပါက ထိုအချက်အလက်များကိုပင် ထည့်ပါ။ မထည့်ခဲ့ပါက `solstone journal recovery retry` ကို လုပ်ဆောင်ပါ။ သို့မဟုတ် ဂျာနယ်အသစ် စတင်ပြီး ကနဦး စီစဉ်သတ်မှတ်မှုအတွင်း ပြန်ယူရန် ရွေးပါ။
 
 journal.cli.backup.skipped.turning.off = အရန်မိတ္တူကို ပိတ်ပြီး ဖျက်နေသဖြင့် ဤအလုပ် မလည်ပတ်ခဲ့ပါ။
+
+journal.cli.backup.destination.refused.setup.cut.short = ထိုနေရာရှိ ယခင် ကနဦး စီစဉ်သတ်မှတ်မှုသည် ကြားတွင် ရပ်သွားပြီး အပြီးမသတ်နိုင်ပါ။ သင့်ဘတ်ကတ်ထဲမှ ဗလာ ဖိုင်တွဲတစ်ခုကို သုံးပါ။ မည်သည့်အရာမျှ မသိမ်းခဲ့ပါ။
+
+journal.cli.backup.enable.refused.auth.failed = သိမ်းရာနေရာက အထောက်အထားများကို ငြင်းပယ်ခဲ့သည်။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်ပါ။ သိုလှောင်ရာထဲရှိ ဘတ်ကတ်အမည်ကို စစ်ဆေးပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.locked = ထိုနေရာရှိ အရန်မိတ္တူသည် အလုပ်များနေသည်။ ခဏအကြာတွင် ထပ်စမ်းပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.other = သိမ်းရာနေရာကို ဖွင့်၍မရခဲ့ပါ။ သိုလှောင်ရာနှင့် အထောက်အထားများကို စစ်ဆေးပြီး ထပ်စမ်းပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.repository.key.refused = ထိုနေရာတွင် သင့်ပြန်ရယူကီးဖြင့် ဖွင့်မရသည့် အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ အခြား သိမ်းရာနေရာတစ်ခု ရွေးပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.setup.cut.short = ထိုနေရာရှိ ယခင် ကနဦး စီစဉ်သတ်မှတ်မှုသည် ကြားတွင် ရပ်သွားပြီး အပြီးမသတ်နိုင်ပါ။ သင့်ဘတ်ကတ်ထဲမှ ဗလာ ဖိုင်တွဲတစ်ခုကို သုံးပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.enable.refused.timeout = သိမ်းရာနေရာက အချိန်မီ မတုံ့ပြန်ခဲ့ပါ။ သိုလှောင်ရာနှင့် အထောက်အထားများကို စစ်ဆေးပြီး ထပ်စမ်းပါ။ မည်သည့်အရာမျှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.existing.enable = အရန်သိမ်းမှု ပိတ်ထားဆဲ ဖြစ်သည်။ ထိုအရန်မိတ္တူကို သုံးရန် { $command_enable } { $use_existing_backup_flag } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.backup.existing.lead = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ ၎င်းကို သုံးလျှင် မိတ္တူအသစ်များကို ထိုထဲရှိ မိတ္တူများတွင် ထပ်ထည့်မည်။ အခြား ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ် မိတ္တူတစ်ခုကလည်း ထိုနေရာသို့ အရန်သိမ်းနေပါက ကွန်ပျူတာနှစ်လုံးလုံးသည် အရန်မိတ္တူ တစ်ခုတည်းကို မျှသုံးနေသည်: တစ်လုံးတွင် အရန်သိမ်းမှုကို ပိတ်ပြီး ဖျက်လိုက်လျှင် နှစ်လုံးလုံးအတွက် ဖျက်မည်။
+
+journal.cli.backup.existing.switch = မည်သည့်အရာမျှ မသိမ်းခဲ့ပါ။ ထိုအရန်မိတ္တူကို သုံးရန် { $confirm_new_repository_flag } { $use_existing_backup_flag } ဖြင့် ထပ်မံ လုပ်ဆောင်ပါ။
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    *[other] ဖိုင် { $count } ဖိုင်ကို သင့်အရန်မိတ္တူမှ ဖတ်မရခဲ့ပါ
+}
+
+journal.cli.backup.offload.restore.step.unreadable = တူညီသည့် ပြန်ယူမှုကို ထပ်မံ လုပ်ဆောင်ပါ။ ထိုသို့ လုပ်သော်လည်း အားလုံး ပြန်မရပါက အကူအညီ ရယူပါ။ အားလုံး ပြန်မရမချင်း သင့်အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ပိတ်ခြင်း သို့မဟုတ် သိမ်းရာနေရာ ပြောင်းခြင်း မပြုပါနှင့်။ ၎င်းတွင် ပြန်မရသေးသည့် အရာများ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်။
+
+journal.cli.backup.paused = အရန်သိမ်းမှုကို ခဏရပ်ထားသဖြင့် မည်သည့်အရာမျှ မလုပ်ဆောင်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
+
+journal.cli.backup.prune.busy = အရန်မိတ္တူ စစ်ဆေးမှု သို့မဟုတ် အခြား ရှင်းလင်းမှုတစ်ခု လည်ပတ်နေသဖြင့် ဤအလုပ် မလည်ပတ်ခဲ့ပါ။ နောက်မှ ထပ်စမ်းပါ။
+
+journal.cli.backup.prune.damaged = စစ်ဆေးမှုတစ်ခုက သင့်အရန်မိတ္တူတွင် ပျက်စီးမှု တွေ့ရှိခဲ့သဖြင့် ရှင်းလင်းမှုကို ဆိုင်းထားသည်။ ဤကိစ္စအတွက် အကူအညီ ရယူပြီး ထိုအချိန်အထိ အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ပိတ်ခြင်း သို့မဟုတ် သိမ်းရာနေရာ ပြောင်းခြင်း မပြုပါနှင့်။
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = အရန်သိမ်း၍ မရပါ: ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။
+
+journal.cli.backup.run.taken.over = အရန်သိမ်း၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သဖြင့် ဤနေရာတွင် ပိတ်ထားသည်။
+
+journal.cli.backup.step.check.storage = သင့်သိုလှောင်မှု သို့မဟုတ် ၎င်း၏ အထောက်အထားများ ပြောင်းလဲသွားပါက သင့်ဂျာနယ်တွင် "သိုလှောင်ရာ ပြောင်း" ကို ရွေးပါ။ အခြားမည်သည့်ကိစ္စမဆို အကူအညီ ရယူပါ။
+
+journal.cli.backup.step.find.storage = သင့်ဘတ်ကတ်နှင့် ဖိုင်တွဲ ရှိနေသေးခြင်း ရှိမရှိ စစ်ဆေးပါ။ ရွှေ့သွားပါက သင့်ဂျာနယ်တွင် "သိုလှောင်ရာ ပြောင်း" ကို ရွေးပါ။ မရှိတော့ပါက အသစ်တစ်ခု မစီစဉ်သတ်မှတ်မီ အကူအညီ ရယူပါ။
+
+journal.cli.backup.step.if.this.stays = ဤအခြေအနေ ဆက်ရှိနေပါက အကူအညီ ရယူပါ။
+
+journal.cli.backup.step.link.again = ပြန်ချိတ်ဆက်ရန် သင့်ဂျာနယ်တွင် "အရန်သိမ်းရန် ပြင်ဆင်" ကို ရွေးပါ။ sol pbc ထံတွင် သင့်မိတ္တူအဟောင်း မရှိတော့ပါက ဤသည်မှာ အသစ်တစ်ခု စတင်မည်။ ချိတ်ဆက်မှုကို ထပ်မံ ငြင်းပယ်ခံရပါက အကူအညီ ရယူပါ။
+
+journal.cli.backup.step.support = အကူအညီ ရယူရန်: { $support_link }
+
+journal.cli.backup.step.try.by.hand = ထပ်စမ်းရန် `{ $command_run }` ကို လုပ်ဆောင်ပါ။ ဤသို့ ထပ်မံ ဖြစ်ပွားပါက အကူအညီ ရယူပါ။
+
+journal.cli.backup.step.turn.on.in.portal.then.try = ထိုနေရာတွင် ဖွင့်ပြီးနောက် သင့်ဂျာနယ်တွင် "ယခု အရန်သိမ်း" ကို ရွေးပါ။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ရပ်သွားပြီး ရက် 30 အကြာတွင် sol pbc သည် ၎င်းထံရှိ အရန်မိတ္တူကို ဖျက်သည်။
+
+journal.cli.backup.teardown.question.command = သင့်အရန်မိတ္တူကို ပိတ်ပြီး ဤအရာအားလုံးကိုပါ ဖျက်ရန် လုပ်ဆောင်ပါ: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] အသံမှတ်တမ်းစု လုပ်ဆောင်မှုအသစ်: { $run_id }
+    [resume] အသံမှတ်တမ်းစု လုပ်ဆောင်မှု ဆက်လုပ်ပြီး: { $run_id }
+   *[unchanged] အသံမှတ်တမ်းစု လုပ်ဆောင်မှု၊ ထပ်သိမ်းစရာ မကျန်ပါ: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] ဖိုင်ကို သုံး၍မရပါ
+    [unreadable] ဖိုင်ကို ဖတ်၍မရပါ
+    [unsupported] ပျက်စီးနေသည် သို့မဟုတ် ဤထည့်သွင်းမှုတွင် သုံးနိုင်သည့် ဖိုင်အမျိုးအစား မဟုတ်ပါ
+    [changed] ပထမအကြိမ် ဖတ်ပြီးနောက် ဖိုင် ပြောင်းလဲသွားသည်
+    [bad_duration] အသံဖိုင်သည် ဗလာ ဖြစ်သည်
+    [unsettled_time] စတင်ချိန်ကို မသိရသေးပါ
+    [nonexistent_local_time] နာရီ ပြောင်းလဲမှုကြောင့် စတင်ချိန် ကျော်သွားခဲ့သည်
+    [conflicting_evidence] စတင်ချိန်များ မကိုက်ညီပါ
+    [interval_conflict] အခြား အသံဖိုင်နှင့် အချိန်ထပ်နေသည်
+    [held_by_existing_run] အခြား လုပ်ဆောင်မှုတစ်ခုတွင် ရှိနှင့်ပြီးဖြစ်သည်
+    [duplicate_member] တူညီသည့် အသံဖိုင်သည် ဤလုပ်ဆောင်မှုတွင် ရှိနှင့်ပြီးဖြစ်သည်
+    [published_tile] ထိုအချိန်အတွက် သိမ်းထားပြီးသား အချက်အလက် ရှိသည်
+   *[other] အခြား အကြောင်းရင်း
+}
+
+journal.cli.importer.audio.archive.members.included = ပါဝင်သည်
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } ဘိုက်, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း ဖိုင်လမ်းညွှန် ဖြစ်နေသည်: { $path }
+    [symlink] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း သင်္ကေတလင့်ခ် ဖြစ်နေသည်: { $path }
+    [fifo] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း အမည်ပေးထားသည့် pipe ဖြစ်နေသည်: { $path }
+    [socket] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း socket ဖြစ်နေသည်: { $path }
+    [reparse_point] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း reparse point ဖြစ်နေသည်: { $path }
+   *[other] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် မဟုတ်ပါ: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် ဖြစ်ရမည်ဖြစ်သော်လည်း သာမန်ဖိုင် ဖြစ်နေသည်: { $path }
+    [symlink] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် ဖြစ်ရမည်ဖြစ်သော်လည်း သင်္ကေတလင့်ခ် ဖြစ်နေသည်: { $path }
+    [fifo] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် ဖြစ်ရမည်ဖြစ်သော်လည်း အမည်ပေးထားသည့် pipe ဖြစ်နေသည်: { $path }
+    [socket] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် ဖြစ်ရမည်ဖြစ်သော်လည်း socket ဖြစ်နေသည်: { $path }
+    [reparse_point] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် ဖြစ်ရမည်ဖြစ်သော်လည်း reparse point ဖြစ်နေသည်: { $path }
+   *[other] အမြဲတမ်း သော့ခတ်ဖိုင်၏ အထက်လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် မဟုတ်ပါ: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced အကူပရိုဂရမ်သည် ထွက်ကုဒ် { $code } ဖြင့် ရပ်သွားသည်: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced အကူပရိုဂရမ်သည် မပြီးမီ ရပ်တန့်ခံရသည်: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced အကူပရိုဂရမ်သည် { $seconds } စက္ကန့်အတွင်း မထွက်ခဲ့ပါ
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်သည် ထွက်ကုဒ် { $code } ဖြင့် ရပ်သွားသည်: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်သည် မပြီးမီ ရပ်တန့်ခံရသည်: { $stderr }

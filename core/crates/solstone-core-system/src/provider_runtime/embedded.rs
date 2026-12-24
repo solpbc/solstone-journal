@@ -18,6 +18,7 @@ use solstone_core_local::install::{
 use crate::process::{LaunchAuthority, LaunchError};
 
 use super::launch::{LocalLaunchCommon, LocalLaunchConfig, WarmupHealth};
+use super::local_install_blocker::{EngineSource, local_install_blocker};
 use super::model::{
     LaunchOutcomeStatus, ManagedProcess, ProviderFence, ProviderLaunchOutcome, ProviderName,
     ProviderRuntimeState, ProviderTruthObservation, ReasonCode, RuntimePhase,
@@ -466,42 +467,9 @@ pub(super) fn observe_truth(
         ("model_id".into(), json!(model_id)),
         ("artifact_key".into(), json!(artifact_key)),
     ]));
-    if readiness["install"]["install_state"]
-        .as_str()
-        .is_some_and(|state| {
-            matches!(
-                state,
-                "resolving" | "downloading" | "verifying" | "installing"
-            )
-        })
+    if let Some((phase, reason_code)) = local_install_blocker(&readiness, EngineSource::AppPackage)
     {
-        return truth(
-            RuntimePhase::ArtifactNotReady,
-            "install-in-progress",
-            None,
-            Some(&identity),
-            false,
-        );
-    }
-    if readiness["ready"] != true {
-        let reason = readiness["reason_code"].as_str().unwrap_or("");
-        let (phase, code) = match reason {
-            "platform_unsupported" | "unsupported_platform" => {
-                (RuntimePhase::HostBlocked, "platform-unsupported")
-            }
-            "package_unavailable" => (RuntimePhase::HostBlocked, "package-unavailable"),
-            "package_invalid" => (RuntimePhase::HostBlocked, "package-invalid"),
-            "manifest_pin_mismatch"
-            | "sha256_mismatch"
-            | "inventory_member_missing"
-            | "inventory_size_mismatch" => (RuntimePhase::ArtifactNotReady, "artifact-stale"),
-            "manifest_missing" => (RuntimePhase::ArtifactNotReady, "manifest-missing"),
-            _ if readiness["status"] == "proof-unavailable" => {
-                (RuntimePhase::ArtifactNotReady, "artifact-proof-failed")
-            }
-            _ => (RuntimePhase::ArtifactNotReady, "artifact-missing"),
-        };
-        return truth(phase, code, None, Some(&identity), false);
+        return truth(phase, reason_code, None, Some(&identity), false);
     }
     let (Some(model_path), Some(projector), Some(target)) = (
         readiness["artifacts"]["model_path"].as_str(),

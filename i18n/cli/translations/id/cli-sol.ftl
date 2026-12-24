@@ -250,8 +250,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Pemangkasan gagal: kredensia
 
 journal.cli.backup.prune.failure.failed = Pemangkasan gagal: tidak ada alasan yang diberikan.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Pemangkasan gagal: { $company } tidak menjalankan pencadangan untuk Anda.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Pemangkasan gagal: tidak dapat menemukan jurnal Anda.
 
 journal.cli.backup.prune.failure.locked = Pemangkasan gagal: cadangan di tujuan sedang terkunci, biasanya oleh proses yang masih berlangsung atau yang terputus.
@@ -468,8 +466,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = Rotasi kunci gagal: krede
 
 journal.cli.backup.rotation.failure.failed = Rotasi kunci gagal: tidak ada alasan yang diberikan.
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Rotasi kunci gagal: { $company } tidak menjalankan pencadangan untuk Anda.
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = Rotasi kunci gagal: tidak dapat menemukan jurnal Anda.
 
 journal.cli.backup.rotation.failure.locked = Rotasi kunci gagal: cadangan di tujuan sedang terkunci, biasanya oleh proses yang masih berlangsung atau yang terputus.
@@ -512,7 +508,6 @@ journal.cli.backup.run.failure.bucket.not.found = Pencadangan gagal: kredensial 
 
 journal.cli.backup.run.failure.failed = Pencadangan gagal: tidak ada alasan yang diberikan.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Pencadangan gagal: { $company } tidak menjalankan pencadangan untuk Anda.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Pencadangan gagal: tidak dapat menemukan jurnal Anda.
 
@@ -562,11 +557,9 @@ journal.cli.backup.teardown.backup.only.held = cadangan Anda menyimpan satu-satu
 
 journal.cli.backup.teardown.confirm = Menolak menonaktifkan dan menghapus cadangan tanpa { $yes_flag }. Tindakan ini melupakan semua snapshot.
 
-journal.cli.backup.teardown.not.started = penonaktifan dan penghapusan cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
-
-journal.cli.backup.teardown.partial = penonaktifan dan penghapusan cadangan tidak selesai. simpan file pemulihan dan tinjau dampak yang tercatat sebelum mencoba lagi.
-
 journal.cli.backup.teardown.prelaunch.held = penonaktifan dan penghapusan cadangan Anda tidak tersedia di sini. tidak ada perubahan cadangan yang dilakukan.
+
+journal.cli.backup.teardown.question.command = untuk menonaktifkan cadangan Anda dan juga menghapus semua ini, jalankan: { $command }
 
 journal.cli.backup.usage.destination = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 

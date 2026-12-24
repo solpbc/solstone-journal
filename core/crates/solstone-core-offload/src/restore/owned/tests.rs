@@ -5,6 +5,9 @@
 
 use super::*;
 
+#[cfg(target_os = "linux")]
+mod passed_over;
+
 fn selected() -> SegmentCatalog {
     let intent = crate::test_restore_intent::fixture(false);
     SegmentCatalog {
@@ -30,6 +33,10 @@ fn records(segment: &SegmentCatalog) -> Vec<FileRecord> {
             reason: Some("restore_held"),
             files: 0,
             bytes: 0,
+            passed_over: false,
+            stopped: false,
+            said: None,
+            unsettled: None,
             owner: FileOwner::None,
         })
         .collect()
@@ -96,8 +103,52 @@ fn unattempted_tail_and_already_present_do_not_earn_bytes() {
     assert_eq!(report.reason.as_deref(), Some("restore_held"));
 }
 
+#[test]
+fn what_was_said_names_twenty_files_counts_the_rest_and_stays_short() {
+    let mut segment = selected();
+    segment.active = vec![segment.active[0].clone(); 23];
+    let mut files = records(&segment);
+    for file in &mut files {
+        file.said = Some("no answer".into());
+    }
+    let text = what_was_said(&files).unwrap();
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 21);
+    assert!(
+        lines[..20]
+            .iter()
+            .all(|line| line.ends_with("a.flac: no answer"))
+    );
+    assert_eq!(lines[20], "(+3)");
+    // As long as what an owner can send, with both ends kept.
+    for file in &mut files {
+        file.said = Some("no answer".repeat(200));
+    }
+    let long = what_was_said(&files).unwrap();
+    assert!(long.chars().count() <= 4_000);
+    assert!(long.starts_with(&lines[0][..40]) && long.ends_with("(+3)"));
+}
+
+/// The way the backup tool opens a file: nobody may delete it meanwhile.
+pub(crate) fn read_like_a_backup(file: &std::path::Path) -> Vec<u8> {
+    let mut open = std::fs::OpenOptions::new();
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        // FILE_SHARE_READ and FILE_SHARE_WRITE.
+        open.share_mode(1 | 2);
+    }
+    let mut bytes = Vec::new();
+    let mut file = open.read(true).open(file).unwrap();
+    std::io::Read::read_to_end(&mut file, &mut bytes).unwrap();
+    bytes
+}
+
+/// `back` is what the outcomes published.
 pub(crate) fn check_actual_accounting(
-    outcomes: Vec<DetachedTransaction>,
+    outcomes: Vec<(ArchiveWitness, DetachedTransaction)>,
+    carrier: &Arc<RootActivityCarrier>,
+    back: &[std::path::PathBuf],
     expected_files: u64,
     expected_bytes: u64,
     held: bool,
@@ -109,11 +160,15 @@ pub(crate) fn check_actual_accounting(
     segment.active.push(second);
     let mut files = records(&segment);
     let mut stopped = false;
-    for (file, outcome) in files.iter_mut().zip(outcomes) {
+    for (file, (witness, outcome)) in files.iter_mut().zip(outcomes) {
         assert!(!stopped, "a held outcome must stop before the next read");
-        stopped = file.accept(outcome);
+        file.witness = witness;
+        stopped = file.accept(outcome, carrier);
     }
     assert_eq!(stopped, held);
+    for file in back {
+        read_like_a_backup(file);
+    }
     let mut report = refused_selection("all", None, vec![segment]).unwrap();
     if held {
         report.reason_detail = Some("earlier discovery failure".into());
@@ -239,4 +294,78 @@ fn restore_this_day_takes_only_what_the_owner_kept_out_of_a_shared_archive() {
     let (_, files) = select(&root, "day", Some(day)).unwrap();
     let segments: Vec<&str> = files.iter().map(|file| file.segment.as_str()).collect();
     assert_eq!(segments, ["091000_300"]);
+}
+
+/// A restored journal's record can say a file came back that its backup never
+/// held. Once a restore lists it again it counts, and is there to bring back.
+#[test]
+fn what_a_restore_lists_again_counts_and_can_be_brought_back() {
+    use solstone_core_journal_io::activity::ActivityLease;
+    use solstone_core_retention::brought_back::{CopiedBackup, list_again};
+
+    let (snapshot, sha256) = ("a".repeat(64), "b".repeat(64));
+    let file = serde_json::json!({"name": "a.flac", "bytes": 7, "sha256": sha256});
+    let mut stored = file.clone();
+    stored["witness_id"] = "witness-a".into();
+    stored["archive_path"] = "/stage/a.flac".into();
+    stored["processing"] = serde_json::json!({"record": null, "has_analysis_row": true});
+    let of = |mut line: serde_json::Value| {
+        line["day"] = "20260101".into();
+        line["stream"] = "camera".into();
+        line["segment"] = "010000_001".into();
+        format!("{line}\n")
+    };
+    let newer = [
+        of(serde_json::json!({
+            "event_kind": "offload_archive_v2", "schema_version": 2, "time": 1,
+            "segment_dir": "010000_001", "layout": "named",
+            "journal_id": "native-root-v1:unix:0000000000000001:0000000000000063",
+            "manifest_id": "manifest-a", "repository_id": "c".repeat(64),
+            "snapshot_id": snapshot, "files": [stored],
+        })),
+        of(serde_json::json!({
+            "event_kind": "offload_restore_v2", "schema_version": 2, "time": 2,
+            "operation_id": "operation-a",
+            "files": [{"witness_id": "witness-a", "name": "a.flac", "disposition": "published"}],
+        })),
+    ];
+    let older = [
+        of(serde_json::json!({
+            "event_kind": "offload", "time": 1, "snapshot_id": snapshot[..8], "files": [file],
+        })),
+        of(serde_json::json!({"event_kind": "restore", "time": 2})),
+    ];
+    for lines in [newer, older] {
+        let journal = tempfile::tempdir().unwrap();
+        let recording = journal.path().join("chronicle/20260101/camera/010000_001");
+        std::fs::create_dir_all(recording).unwrap();
+        let record = crate::ledger::ledger_path_for_day(journal.path(), "20260101").unwrap();
+        std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+        std::fs::write(record, lines.concat()).unwrap();
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let before = crate::ledger::earlier_offload(journal.path()).unwrap();
+        assert_eq!((before.files, before.bytes), (0, 0));
+        assert!(select(&root, "all", None).unwrap().1.is_empty());
+
+        let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
+        let backup = CopiedBackup {
+            began: 2,
+            listed: [snapshot.clone()].into(),
+        };
+        assert_eq!(list_again(&activity, &backup).unwrap().listed, 1);
+        drop(activity);
+
+        let after = crate::ledger::earlier_offload(journal.path()).unwrap();
+        assert_eq!((after.files, after.bytes), (1, 7));
+        let files = select(&root, "all", None).unwrap().1;
+        let [file] = &files[..] else {
+            panic!("{}", files.len());
+        };
+        assert!(snapshot.starts_with(&file.witness.snapshot_id));
+        assert_eq!(file.witness.file.sha256, sha256);
+        // A restore uploads nothing. An older line can't be told from an exact
+        // repeat unless its time moves.
+        let moved = i64::from(file.witness.repository_id.is_none());
+        assert_eq!(after.time, before.time + moved);
+    }
 }

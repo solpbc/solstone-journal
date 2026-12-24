@@ -7,7 +7,6 @@ use std::fmt;
 use std::path::Path;
 
 use crate::engine::BackupServices;
-use crate::runner::reason_for_returncode;
 
 pub const ROTATION_TIMEOUT_SECONDS: u64 = 5 * 60;
 
@@ -17,7 +16,71 @@ pub struct RotationResult {
     pub reason_code: Option<String>,
     pub recovery_key: Option<String>,
     pub recovery_key_display: Option<String>,
+    /// For the owner to open: the step that failed and the kind of error, or what
+    /// restic said, already through its cleaner.
+    pub error_text: Option<String>,
+    /// With an error: which key the owner needs now. Nothing when the settings
+    /// couldn't be read.
+    pub keys: Option<KeysLeft>,
 }
+
+/// The recovery keys after a change that didn't finish.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeysLeft {
+    /// The one from before this try is still the journal's.
+    Unchanged,
+    /// A new one is saved, and the old one may still open the backup.
+    Changing,
+    /// A new one is saved, and the old one is out of the backup.
+    Replaced,
+}
+
+impl KeysLeft {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Unchanged => "recovery_key_unchanged",
+            Self::Changing => "recovery_key_changing",
+            Self::Replaced => "recovery_key_replaced",
+        }
+    }
+
+    /// For a change that never started.
+    pub fn untouched(journal: &Path) -> Option<Self> {
+        SavedKey::read(journal).map(|saved| saved.left(&saved))
+    }
+}
+
+#[derive(PartialEq, Eq)]
+struct SavedKey {
+    recovery_key: Option<String>,
+    changing: bool,
+}
+
+impl SavedKey {
+    fn read(journal: &Path) -> Option<Self> {
+        let backup = solstone_core_backup::get_backup_config(journal).ok()?;
+        Some(Self {
+            recovery_key: backup
+                .get("recovery_key")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned),
+            changing: backup.contains_key("pending_key_revocation"),
+        })
+    }
+
+    /// The note of a change goes away only once the old key is out of the backup,
+    /// so a missing one doesn't mean that nothing changed.
+    fn left(&self, after: &Self) -> KeysLeft {
+        if after.changing {
+            KeysLeft::Changing
+        } else if self == after {
+            KeysLeft::Unchanged
+        } else {
+            KeysLeft::Replaced
+        }
+    }
+}
+
 impl fmt::Debug for RotationResult {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
@@ -32,6 +95,8 @@ impl fmt::Debug for RotationResult {
                 "recovery_key_display",
                 &self.recovery_key_display.as_ref().map(|_| "<redacted>"),
             )
+            .field("error_text", &self.error_text)
+            .field("keys", &self.keys)
             .finish()
     }
 }
@@ -42,12 +107,61 @@ fn error(reason: impl Into<String>) -> RotationResult {
         reason_code: Some(reason.into()),
         recovery_key: None,
         recovery_key_display: None,
+        error_text: None,
+        keys: None,
     }
 }
 
-fn map_error(repo_error: crate::repo::RepoError) -> RotationResult {
+impl RotationResult {
+    /// Nothing to change: backup isn't set up here.
+    fn skipped() -> Self {
+        Self {
+            status: "skipped".into(),
+            reason_code: None,
+            ..error("")
+        }
+    }
+
+    fn said(mut self, text: impl Into<String>) -> Self {
+        self.error_text = Some(text.into());
+        self
+    }
+}
+
+/// A step of this journal's own that failed, by name and never by its error's
+/// text, which can hold what a file says.
+fn stopped(step: &str) -> RotationResult {
+    error("failed").said(step)
+}
+
+/// A key change under way is tied to the storage and credentials it began with,
+/// so no later try can finish it once those are others.
+fn setup_changed() -> RotationResult {
+    error("backup_setup_changed").said("the backup's setup changed since an earlier try")
+}
+
+/// The new key was added and then didn't open the backup. That isn't this
+/// journal's own key, which is what `auth_failed` means.
+fn new_key_refused(found: crate::destination::DestinationStatus) -> RotationResult {
+    if found.reason_code == "auth_failed" {
+        return RotationResult {
+            error_text: found.error_text,
+            ..stopped("the new key doesn't open the backup")
+        };
+    }
+    map_error(
+        crate::repo::RepoError::Unusable(found),
+        "checking the new key",
+    )
+}
+
+/// `step` is for an error that came without any words of its own.
+fn map_error(repo_error: crate::repo::RepoError, step: &str) -> RotationResult {
     match repo_error {
-        crate::repo::RepoError::Key(key) => error(reason_for_returncode(key.returncode)),
+        crate::repo::RepoError::Key(key) => RotationResult {
+            error_text: key.error_text.clone().or_else(|| Some(step.into())),
+            ..error(key.reason_code)
+        },
         #[cfg(target_os = "ios")]
         crate::repo::RepoError::Callable(failure) => {
             let reason = match failure.diagnostic.as_str() {
@@ -57,9 +171,20 @@ fn map_error(repo_error: crate::repo::RepoError) -> RotationResult {
                 "CANCELLED" if failure.deadline_requested => "timeout",
                 _ => "failed",
             };
-            error(reason)
+            error(reason).said(step)
         }
-        _ => error("failed"),
+        // Credentials the storage refused have their own code there already.
+        crate::repo::RepoError::Unusable(found) => RotationResult {
+            error_text: found.error_text,
+            ..error(found.reason_code)
+        },
+        other => RotationResult {
+            error_text: other
+                .error_text()
+                .map(str::to_owned)
+                .or_else(|| Some(step.into())),
+            ..error("failed")
+        },
     }
 }
 
@@ -95,5 +220,12 @@ pub use transaction::{arm_rotation_parent_sync_fault, rotation_parent_sync_fault
 
 /// Publish and confirm replacement material before revoking the recorded original.
 pub fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> RotationResult {
-    transaction::rotate_recovery_key(journal, services)
+    let before = SavedKey::read(journal);
+    let mut result = transaction::rotate_recovery_key(journal, services);
+    if result.status == "error" {
+        result.keys = before
+            .zip(SavedKey::read(journal))
+            .map(|(before, after)| before.left(&after));
+    }
+    result
 }

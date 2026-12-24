@@ -147,14 +147,22 @@ impl OwnStorage {
         self.assert_off(self.turn_off());
     }
 
-    /// Stopped with nothing deleted, because what it looked at has changed.
-    fn stops(&self, answer: Option<&str>) {
+    /// Stopped with nothing deleted, because what it looked at has changed: the
+    /// side the owner is told about, and the counts.
+    fn stops(&self, answer: Option<&str>) -> (String, Vec<usize>) {
         let settings = self.settings();
         let outcome = self.turn_off_with(answer);
         self.assert_kept(&outcome, "backup_changed", &settings);
         assert_eq!(outcome.remote().unwrap().delete_attempts(), 0);
         assert!(!self.storage.asked().iter().any(|call| call == "forget"));
         assert!(*self.storage.data.lock().unwrap());
+        let detail = cause(&outcome).unwrap().said.unwrap();
+        let (side, counts) = detail.split_once(':').unwrap();
+        let counts = counts.split(|c: char| !c.is_ascii_digit());
+        (
+            side.to_owned(),
+            counts.filter_map(|count| count.parse().ok()).collect(),
+        )
     }
 }
 
@@ -182,7 +190,7 @@ fn an_upload_the_record_does_not_name_is_asked_about() {
         let journal = one_upload(tag);
         journal.holds("b2", tag, LONGER);
         let question = journal.asks_then_finishes();
-        assert!(question.looked);
+        assert!(question.unread.is_none());
         assert_eq!(question.copies, copies(1, LONGER.len()));
         assert_eq!(question.others, Amount::default());
     }
@@ -321,6 +329,30 @@ fn a_copy_that_was_brought_back_is_asked_about_once_its_recording_is_not_here() 
             .pop();
         journal.finishes_unasked();
     }
+}
+
+/// A restore can list a copy again, and it can come back again.
+#[test]
+fn a_copy_listed_twice_is_asked_about_once() {
+    let journal = one_upload(TAGS[0]);
+    let line = |upload: &str, at| {
+        let line = uploaded(&journal, FIRST, upload, RECORDING, at);
+        let mut line: serde_json::Value = serde_json::from_slice(&line).unwrap();
+        line["snapshot_id"] = json!(id("a1"));
+        record_line(line)
+    };
+    journal.record(&[
+        line("a1", 1),
+        restored(FIRST, "a1", 2),
+        line("a2", 1),
+        restored(FIRST, "a2", 3),
+    ]);
+    journal.lost(FIRST);
+    let question = journal.asks_then_finishes();
+    assert_eq!(
+        (question.copies.count, question.copies.bytes),
+        (1, Some(RECORDING.len() as u64))
+    );
 }
 
 /// An older line doesn't say which folder it means, and two could be meant.
@@ -463,7 +495,7 @@ fn a_yes_to_more_is_a_yes_to_less() {
     let narrow = journal.asks(None);
     journal.storage.fail("snapshots", 1);
     let blind = journal.asks(Some(&narrow.code));
-    assert!(narrow.looked && !blind.looked);
+    assert!(narrow.unread.is_none() && blind.unread.is_some());
     journal.storage.works_again();
     journal.assert_off(journal.turn_off_with(Some(&blind.code)));
 }
@@ -501,9 +533,10 @@ fn nothing_is_deleted_when_the_backup_or_the_journal_changes_after_the_look() {
         }
         None
     });
-    journal.stops(None);
+    // The journal's own backup, the upload, and then the other computer's.
+    assert_eq!(journal.stops(None), ("backup".to_owned(), vec![2, 3]));
     journal.storage.works_again();
-    assert!(!journal.asks(None).looked);
+    assert!(journal.asks(None).unread.is_some());
 
     // The recording that says an upload can go is lost: while its copy is
     // compared, and after the look is over. Or the owner deletes it, and then
@@ -522,11 +555,47 @@ fn nothing_is_deleted_when_the_backup_or_the_journal_changes_after_the_look() {
             }
             None
         });
-        journal.stops(None);
+        let counts = if by_owner { vec![1, 0] } else { vec![1] };
+        assert_eq!(journal.stops(None), ("journal".to_owned(), counts));
         journal.storage.works_again();
         let left = if by_owner { 1 } else { 2 };
         assert_eq!(journal.asks(None).copies.count, left);
     }
+}
+
+#[test]
+fn nothing_is_deleted_when_the_record_is_lost_after_the_look() {
+    for cut in [false, true] {
+        let journal = one_upload(TAGS[0]);
+        if cut {
+            let line = uploaded(&journal, FIRST, "a1", RECORDING, 1);
+            journal.record(&[line.clone(), line[..40].to_vec()]);
+        }
+        let record = journal.path().join("health/offload");
+        journal.storage.step(move |call| {
+            if call[0] == "unlock" {
+                let _ = fs::remove_dir_all(&record);
+            }
+            None
+        });
+        assert_eq!(journal.stops(None), ("journal".to_owned(), vec![1, 0]));
+    }
+
+    // Only one of its lines, and every recording is still here.
+    let journal = one_upload(TAGS[0]);
+    journal.has(SECOND, LONGER);
+    journal.holds("b2", TAGS[0], LONGER);
+    let first = uploaded(&journal, FIRST, "a1", RECORDING, 1);
+    let second = uploaded(&journal, SECOND, "b2", LONGER, 1);
+    journal.record(&[first.clone(), second]);
+    let ledger = crate::ledger::ledger_path_for_day(journal.path(), "20260101").unwrap();
+    journal.storage.step(move |call| {
+        if call[0] == "unlock" {
+            fs::write(&ledger, &first).unwrap();
+        }
+        None
+    });
+    assert_eq!(journal.stops(None), ("journal".to_owned(), vec![2, 1]));
 }
 
 #[test]
@@ -631,16 +700,46 @@ fn no_answer_gets_past_a_refusal() {
             assert!(journal.storage.asked().is_empty());
         }
     }
-    // A record that is short, and its own question's code.
+}
+
+/// A line was cut from the record, which says nothing of what the line named.
+#[test]
+fn a_cut_record_goes_by_what_the_backup_holds() {
+    let cut = |journal: &OwnStorage| {
+        let line = uploaded(journal, FIRST, "a1", RECORDING, 1);
+        journal.record(&[line.clone(), line[..40].to_vec()]);
+    };
+    // With every upload named and every recording here, nothing is asked.
+    let journal = one_upload(TAGS[0]);
+    cut(&journal);
+    journal.finishes_unasked();
+    // An upload that holds just what a named one does is no reason to ask.
+    let journal = one_upload(TAGS[0]);
+    journal.holds("b2", TAGS[0], RECORDING);
+    cut(&journal);
+    journal.finishes_unasked();
     let journal = one_upload(TAGS[0]);
     journal.holds("b2", TAGS[0], LONGER);
-    let code = journal.asks(None).code;
-    let line = uploaded(&journal, FIRST, "a1", RECORDING, 1);
-    journal.record(&[line.clone(), line[..40].to_vec()]);
+    cut(&journal);
+    assert_eq!(journal.asks_then_finishes().copies.count, 1);
+    // What the record says is only in the backup is brought back first.
+    let journal = one_upload(TAGS[0]);
+    cut(&journal);
+    journal.lost(FIRST);
     let settings = journal.settings();
+    let outcome = journal.turn_off();
+    journal.assert_kept(&outcome, "backup_only_held", &settings);
+    drop(outcome);
+    // A yes to a backup that couldn't be looked into is none here.
+    let journal = one_upload(TAGS[0]);
+    journal.storage.fail("snapshots", 1);
+    let code = journal.asks(None).code;
+    cut(&journal);
     for answer in [None, Some(code.as_str())] {
+        let settings = journal.settings();
         let outcome = journal.turn_off_with(answer);
-        journal.assert_kept(&outcome, "offload_record_unavailable", &settings);
+        journal.assert_kept(&outcome, "backup_unread", &settings);
+        assert_eq!(cause(&outcome).unwrap().code, "failed");
         assert!(outcome.refused_before_effects());
     }
 }
@@ -649,7 +748,7 @@ fn no_answer_gets_past_a_refusal() {
 fn a_backup_that_cannot_be_looked_into_is_asked_about_as_that() {
     type Change = fn(&Storage);
     let changes: [(&str, Change); 4] = [
-        ("one is missing from the listing", |storage| {
+        ("listing_incomplete", |storage| {
             storage
                 .catalog
                 .lock()
@@ -658,17 +757,21 @@ fn a_backup_that_cannot_be_looked_into_is_asked_about_as_that() {
                 .unwrap()
                 .pop();
         }),
-        ("not a listing", |storage| {
+        ("malformed", |storage| {
             *storage.catalog.lock().unwrap() = json!({})
         }),
-        ("it failed", |storage| storage.fail("snapshots", 1)),
-        ("it took too long", |storage| storage.fail("snapshots", 124)),
+        ("failed", |storage| storage.fail("snapshots", 1)),
+        ("timeout", |storage| storage.fail("snapshots", 124)),
     ];
-    for (case, change) in changes {
-        println!("{case}");
+    for (code, change) in changes {
         for journal in [one_upload(TAGS[0]), OwnStorage::new(Storage::holding(1))] {
             change(&journal.storage);
-            assert!(!journal.asks_then_finishes().looked);
+            let cause = journal.asks_then_finishes().unread.unwrap();
+            assert_eq!(cause.code, code);
+            // Restic says nothing about one it left out, or in a listing it finished.
+            let said =
+                matches!(code, "failed" | "timeout").then(|| "Fatal: snapshots stopped".into());
+            assert_eq!(cause.said, said);
         }
     }
 }

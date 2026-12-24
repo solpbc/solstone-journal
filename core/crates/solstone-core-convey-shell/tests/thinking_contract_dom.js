@@ -1019,13 +1019,20 @@ const isProviders = (call) => call.method === 'GET' && call.url.startsWith('/app
 // What a full load of thinking's states needs, on top of the recorded answers.
 function installing(answers) {
   const status = clone(answers.get('/app/thinking/api/local/bootstrap/status'));
-  return Object.assign(status || {}, { install_state: 'downloading' });
+  return Object.assign(status || {}, { install_state: 'downloading', attempt_id: 'attempt-1' });
 }
 
 function confidentialTurningOn(answers) {
   const providers = clone(answers.get('/app/thinking/api/providers'));
   providers.active_lane = Object.assign({}, providers.active_lane, { confidential_operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } });
   return providers;
+}
+
+// The page's first read while the journal asks about the subscription.
+function accessAsked(env, state = 'unknown') {
+  const answer = clone(env.answers('confidential').get('/app/thinking/api/state'));
+  const link = state === 'ended' ? 'https://services.solstone.app/confidential-processing' : null;
+  return Object.assign(answer, { access: { state, subscribe_url: link, checking: true } });
 }
 
 // Local chosen and installed, with processing yet to confirm it.
@@ -1130,7 +1137,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     ['local runtime', '/app/thinking/#local-setup', { overrides: { 'GET /app/thinking/api/local/runtime': Object.assign(clone(local.get('/app/thinking/api/local/runtime') || {}), { poll: true }) } }, '/app/thinking/api/local/runtime'],
     ['confidential turn-on', '/app/thinking/', { overrides: { 'GET /app/thinking/api/providers': confidentialTurningOn(local) } }, '/app/thinking/api/providers'],
     ['local confirmation', '/app/thinking/#main', { overrides: { 'GET /app/thinking/api/providers': awaitingConfirmation(local), 'GET /app/thinking/api/local/availability': { available: true, reason_code: 'ready' } } }, '/app/thinking/api/providers'],
-    ['the access re-read', '/app/thinking/', { phase: 'confidential' }, '/app/thinking/api/state'],
+    ['access', '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': accessAsked(env) } }, '/app/thinking/api/state'],
     ['ChatGPT sign-in', '/app/thinking/#byo-setup', { storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, overrides: { 'GET /app/thinking/api/chatgpt/sign-in/attempt-1': { state: 'pending' } } }, '/app/thinking/api/chatgpt/sign-in/attempt-1'],
   ];
   for (const [name, address, options, prefix] of polls) {
@@ -1138,15 +1145,9 @@ module.exports = async function thinkingContractCases(crateDir) {
       for (const when of ['sleeping', 'reading']) {
         const p = await boot(env, address, options);
         const before = p.reads(prefix).length;
-        const oneShot = name === 'the access re-read';
         if (when === 'reading') p.holds.push((call) => call.url.startsWith(prefix));
-        if (oneShot && when === 'sleeping') {
-          // Its one timer is set; leave before it fires.
-          assert.ok(p.clock.live() > 0, `${name}: its timer is set`);
-        } else {
-          await run(p, 4000);
-          assert.ok(p.reads(prefix).length > before, `${name}: it polls while thinking is up (${before} → ${p.reads(prefix).length})`);
-        }
+        await run(p, 4000);
+        assert.ok(p.reads(prefix).length > before, `${name}: it polls while thinking is up (${before} → ${p.reads(prefix).length})`);
         if (when === 'reading') assert.ok(p.held().some((call) => call.url.startsWith(prefix)), `${name}: a read is out`);
         const out = p.held().filter((call) => call.method === 'GET');
         p.leave();
@@ -1661,8 +1662,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     ['confidential turn-on', '/app/thinking/#confidential-setup', { overrides: { 'GET /app/thinking/api/providers': confidentialTurningOn(local) } }, '/app/thinking/api/providers', 'confidentialLaneOperationLink'],
     ['ChatGPT sign-in', '/app/thinking/#byo-setup', { storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, overrides: { 'GET /app/thinking/api/chatgpt/sign-in/attempt-1': { state: 'pending' } } }, '/app/thinking/api/chatgpt/sign-in/attempt-1', 'chatgptFinish'],
     ['brain follow', '/app/thinking/', { overrides: { 'GET /app/thinking/api/providers': brainChecking, 'POST /app/thinking/api/brain/check': { brain: brainChecking.brain } } }, '/app/thinking/api/providers', 'brainCheckAction'],
-    ['access re-read', '/app/thinking/', { phase: 'confidential' }, '/app/thinking/api/state', 'thinkingRunsTab'],
-    ['access re-read, local blocked', '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': Object.assign(clone(env.answers('confidential').get('/app/thinking/api/state')), { local_capability: { overall: 'blocked', reason_code: 'gpu', detail: 'this computer has no GPU local thinking can use.' } }) } }, '/app/thinking/api/state', 'thinkingRunsTab'],
+    ['access', '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': accessAsked(env) } }, '/app/thinking/api/state', 'thinkingRunsTab'],
+    ['access, local blocked', '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': Object.assign(accessAsked(env), { local_capability: { overall: 'blocked', reason_code: 'gpu', detail: 'this computer has no GPU local thinking can use.' } }) } }, '/app/thinking/api/state', 'thinkingRunsTab'],
   ];
   for (const [name, address, options, prefix, focusId] of quietPolls) {
     await test(`the ${name} poll, answering what the page already shows, writes nothing and keeps the focused node`, async () => {
@@ -1673,7 +1674,7 @@ module.exports = async function thinkingContractCases(crateDir) {
       }
       // Each poll's first answer can still differ from the first read; the
       // ones after it say the same thing.
-      if (!name.startsWith('access re-read')) await run(p, 3000);
+      await run(p, 3000);
       const control = p.byId(focusId);
       control.focus();
       assert.ok(focusOn(p) === `${control.tagName}#${focusId}`, `${name}: focus is on ${focusId} (${focusOn(p)})`);
@@ -1685,6 +1686,145 @@ module.exports = async function thinkingContractCases(crateDir) {
       assert.ok(p.doc.activeElement === control, `${name}: the same node keeps focus (${focusOn(p)})`);
     });
   }
+
+  // What the journal says of a subscription, and the link that shows once its
+  // access has ended.
+  const accessSays = (state, checking = false) => Object.assign(accessAsked(env, state).access, { checking });
+  const accessPage = async (says, overrides = {}) => {
+    const p = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: Object.assign({
+      'GET /app/thinking/api/state': () => Object.assign(accessAsked(env), { access: says() }),
+    }, overrides) });
+    return {
+      p,
+      linked: () => !p.byId('confidentialLaneOperationLink').hidden && p.byId('confidentialLaneOperationLink').href.includes('confidential-processing'),
+      reads: () => p.reads('/app/thinking/api/state').length,
+      back: async () => {
+        p.hide(true);
+        p.hide(false);
+        await run(p, 1500, 100);
+      },
+    };
+  };
+
+  await test('a renewed subscription shows on a return to the page, also after a check that failed', async () => {
+    let now = accessSays('ended');
+    const { p, linked, reads, back } = await accessPage(() => clone(now));
+    await run(p, 20000);
+    assert.strictEqual(reads(), 1, 'an answer that is in is not asked for again');
+    assert.ok(linked(), 'the purchase link shows');
+    now = accessSays('ended', true);
+    await back();
+    assert.ok(linked(), 'it stays while the journal asks');
+    now = accessSays('unknown');
+    await run(p, 10000);
+    assert.ok(!linked(), 'nothing is claimed after a check that failed');
+    now = accessSays('ended');
+    await back();
+    assert.ok(linked(), 'the next return asks again');
+    now = accessSays('active');
+    await back();
+    assert.ok(!linked(), 'the link goes once the journal knows');
+  });
+
+  await test('a subscription is read when confidential processing starts thinking here, wherever that was done', async () => {
+    const on = clone(env.answers('confidential').get('/app/thinking/api/providers'));
+    const off = clone(local.get('/app/thinking/api/providers'));
+    for (const [then, name] of [['active', 'ended, then renewed'], ['ended', 'not known here before']]) {
+      let thinks = then === 'active' ? on : off;
+      let now = accessSays(then === 'active' ? 'ended' : 'active');
+      const p = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: {
+        'GET /app/thinking/api/providers': () => clone(thinks),
+        'GET /app/thinking/api/state': () => {
+          const answer = Object.assign(accessAsked(env), { providers: clone(thinks), access: clone(now) });
+          if (thinks === off) delete answer.access;
+          return answer;
+        },
+      } });
+      const card = () => p.byId('confidentialLaneDescription').textContent;
+      const says = [];
+      says.push(card());
+      if (then === 'active') {
+        // This page sees it stop, and somewhere else it starts again.
+        thinks = off;
+        p.hide(true);
+        p.hide(false);
+        await run(p, 1500, 100);
+      }
+      p.hide(true);
+      thinks = on;
+      now = accessSays(then);
+      p.hide(false);
+      await run(p, 1500, 100);
+      says.push(card());
+      const plain = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: {
+        'GET /app/thinking/api/providers': on,
+        'GET /app/thinking/api/state': Object.assign(accessAsked(env), { providers: on, access: accessSays(then) }),
+      } });
+      await run(plain, 1500, 100);
+      assert.strictEqual(says[1], plain.byId('confidentialLaneDescription').textContent, `${name}: the card says what a fresh page says`);
+      assert.notStrictEqual(says[0], says[1], `${name}: which is not what it said`);
+    }
+  });
+
+  await test('a read of the subscription is its own, not one that was out before the owner left', async () => {
+    let now = accessSays('ended', true);
+    const { p, linked } = await accessPage(() => clone(now));
+    p.holds.push((call) => call.url === '/app/thinking/api/state');
+    await run(p, 1500);
+    const first = p.held().filter((call) => call.url === '/app/thinking/api/state');
+    assert.strictEqual(first.length, 1, 'a read is out');
+    p.holds.length = 0;
+    now = accessSays('active');
+    p.hide(true);
+    p.hide(false);
+    await run(p, 1500, 100);
+    assert.ok(!linked(), 'the new read is what shows');
+    if (!first[0].settled) first[0].answer(Object.assign(accessAsked(env), { access: accessSays('ended') }));
+    await run(p, 1500, 100);
+    assert.ok(!linked(), 'and the late one is not drawn');
+  });
+
+  await test('following a subscription leaves every other message on the page', async () => {
+    let now = accessSays('ended', true);
+    const { p, linked, reads } = await accessPage(() => clone(now));
+    const messages = ['switchStatus', 'thinkingActiveDetail'].map((id) => p.byId(id));
+    messages.forEach((node) => { node.textContent = 'that could not be changed'; });
+    const before = reads();
+    now = accessSays('active');
+    await run(p, 1500);
+    assert.ok(reads() > before && !linked(), 'the new answer shows');
+    messages.forEach((node) => assert.strictEqual(node.textContent, 'that could not be changed', node.id));
+  });
+
+  await test('a press of recheck reads the subscription, also when thinking cannot be checked', async () => {
+    let now = accessSays('ended');
+    const providers = clone(env.answers('confidential').get('/app/thinking/api/providers'));
+    providers.active_lane.confidential_attestation = { state: 'stale' };
+    providers.brain.identity = Object.assign({}, providers.brain.identity, { lane: 'spp' });
+    const { p, linked } = await accessPage(() => clone(now), {
+      'GET /app/thinking/api/providers': providers,
+      'GET /app/thinking/api/state': () => Object.assign(accessAsked(env), { providers, access: clone(now) }),
+      'POST /app/thinking/api/brain/check': { ok: false, error: 'check_not_started', brain: providers.brain },
+    });
+    const recheck = p.byId('confidentialRecheck');
+    assert.ok(!recheck.hidden && linked(), 'its recheck and the purchase link show');
+    now = accessSays('active');
+    p.press(recheck);
+    await run(p, 1500, 100);
+    assert.ok(!linked(), 'the link goes');
+  });
+
+  await test('a subscription is not asked about while the page is out of use', async () => {
+    const { p, reads } = await accessPage(() => accessSays('unknown', true));
+    await run(p, 1500);
+    p.hide(true);
+    const before = reads();
+    await run(p, 60000);
+    assert.strictEqual(reads(), before, 'no read while it is hidden');
+    p.hide(false);
+    await run(p, 1500);
+    assert.ok(reads() > before, 'it goes on after the return');
+  });
 
   await test('a poll that changes something draws it, and focus stays on the same control', async () => {
     const one = installing(local);
@@ -1989,8 +2129,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     const p = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: {
       'POST /app/thinking/api/confidential/disable': { ok: true },
       'GET /app/thinking/api/providers': () => (disabled ? confOff : confProviders),
-      // The access re-read reads the whole state; it says the same.
-      'GET /app/thinking/api/state': () => Object.assign(clone(env.answers('confidential').get('/app/thinking/api/state')), { providers: disabled ? confOff : confProviders }),
+      // Following access reads the whole state; it says the same.
+      'GET /app/thinking/api/state': () => Object.assign(accessAsked(env), { providers: disabled ? confOff : confProviders }),
     } });
     disabled = false;
     p.holds.push((call) => call.url.startsWith('/app/thinking/api/keys'));
@@ -3639,8 +3779,11 @@ module.exports = async function thinkingContractCases(crateDir) {
   readyLocal.active_lane = Object.assign({}, readyLocal.active_lane, { lane: 'none' });
   readyLocal.provider_status = Object.assign({}, readyLocal.provider_status, { local: { generate_ready: true, issues: [], selected: false } });
   const failedRuntime = Object.assign(clone(local.get(at('local/runtime')) || {}), {
-    status: 'failed', phase: 'failed', reason_code: 'start-failed', health_revision: 4, retry_revision: 1, retry_pending: false, can_retry: true, poll: false, desired_fingerprint_sha256: 'print',
+    status: 'failed', phase: 'failed', reason_code: 'launch-budget-exhausted', health_revision: 4, retry_revision: 1, retry_pending: false, can_retry: true, poll: false, desired_fingerprint_sha256: 'print',
   });
+  // What the journal says from the press until its supervisor takes the request:
+  // the failure is still the last thing that was written down.
+  const retryAsked = (from = failedRuntime) => Object.assign(clone(from), { retry_revision: from.retry_revision + 1, retry_pending: true, can_retry: false, poll: true });
   const savedSchedule = {
     mode: 'deferred',
     gate: { time_window: { enabled: true, start: '02:00', end: '06:00' }, display_powersave: { enabled: false } },
@@ -3837,7 +3980,7 @@ module.exports = async function thinkingContractCases(crateDir) {
         [`GET ${at('providers')}`]: (j) => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: j.runtime }),
         [`GET ${at('local/availability')}`]: () => ({ available: true, reason_code: 'ready' }), [`GET ${at('local/bootstrap/status')}`]: () => setupStatus('installed'),
       },
-      commit: (j) => { j.runtime = Object.assign(clone(failedRuntime), { status: 'starting', phase: 'starting', retry_revision: 2, retry_pending: true, can_retry: false, poll: true }); },
+      commit: (j) => { j.runtime = retryAsked(); },
       reply: (j) => j.runtime,
       control: 'localRuntimeRetry',
       done: (p) => !shows(p, 'localRuntimeRetry') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
@@ -3897,7 +4040,7 @@ module.exports = async function thinkingContractCases(crateDir) {
   };
 
   // The sentences a ChatGPT notice picks from, each saying which it is.
-  const spoken = Object.fromEntries(['sign_out_failed', 'sign_in_failed', 'model_not_found', 'save_refused', 'finish_refused', 'poll_failed', 'pending_status', 'revoke_unconfirmed', 'plan_usage_not_granted', 'unfinished']
+  const spoken = Object.fromEntries(['sign_out_failed', 'sign_in_failed', 'model_not_found', 'save_refused', 'finish_refused', 'poll_failed', 'pending_status', 'revoke_unconfirmed', 'plan_usage_not_granted', 'unfinished', 'saved_unlogged']
     .map((key) => [key, `says ${key}`]));
 
   // Thinking on a journal that saves what it is told. `mode` is what becomes of
@@ -4512,8 +4655,12 @@ module.exports = async function thinkingContractCases(crateDir) {
       says: (p) => shows(p, 'confidentialRecheck'), again: (p) => pressFrom(p, 'confidentialRecheck', 1000),
     },
     'a ChatGPT account that is forgotten, then signed in to': {
-      open: ofLossy('start over with ChatGPT', { unlogged: true }), held: `GET ${at('keys')}`, answer: noKeys, next: `POST ${at('chatgpt/sign-in')}`,
-      says: (p) => changes['start over with ChatGPT'].line(p) === spoken.sign_in_failed && p.reserved.every((w) => w.href === 'about:blank'),
+      open: async () => {
+        const one = await ofLossy('start over with ChatGPT')();
+        return { ...one, press: async () => { await one.press(); one.j.status = { signed_in: false }; } };
+      },
+      held: `POST ${at('chatgpt/sign-out')}`, answer: { revoked: true }, next: `POST ${at('chatgpt/sign-in')}`,
+      says: (p) => changes['start over with ChatGPT'].seen(p) && changes['start over with ChatGPT'].line(p) === '',
       again: (p) => pressFrom(p, 'chatgptCardContinue', 1000),
     },
   };
@@ -4544,6 +4691,21 @@ module.exports = async function thinkingContractCases(crateDir) {
         assert.strictEqual(went(), before + 1);
       });
     }
+  }
+
+  for (const [name, reply, where] of [
+    ['sign out', { revoked: false, saved_unlogged: true }, 'chatgptCardStatus'],
+    ['finish signing in', { reason: 'signed_in', saved_unlogged: true }, 'chatgptModelStatus'],
+    ['start over with ChatGPT', { revoked: false, saved_unlogged: true }, 'chatgptPendingNotice'],
+  ]) {
+    await test(`${name}: saved, and not logged, shows as done and says so`, async () => {
+      const change = Object.assign({}, changes[name], { reply: () => reply });
+      const { p, t } = await lossy(change);
+      await t.press();
+      assert.ok(t.sent === 1 && change.done(p), `done with one request (${t.sent})`);
+      const says = [reply.revoked === false && spoken.revoke_unconfirmed, spoken.saved_unlogged].filter(Boolean).join(' ');
+      assert.strictEqual(p.byId(where).textContent, says);
+    });
   }
 
   // The solstone app opens the sign-in and hands back the address it came to.
@@ -5415,6 +5577,162 @@ module.exports = async function thinkingContractCases(crateDir) {
       });
     }
   }
+
+  // ---- trying the local model again, and stopping its setup
+
+  // The setup page of a bundled model that is installed and is what thinks.
+  // `says.runtime` and `says.setup` are what the journal answers from then on.
+  const localSetupPage = async (says, overrides = {}) => {
+    says.setup = says.setup || setupStatus('installed');
+    const p = await boot(env, '/app/thinking/#local-setup', { phase: 'bundled_local', overrides: {
+      [`GET ${at('local/runtime')}`]: () => clone(says.runtime),
+      [`GET ${at('providers')}`]: () => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: clone(says.runtime) }),
+      [`GET ${at('local/availability')}`]: { available: true, reason_code: 'ready' },
+      [`GET ${at('local/bootstrap/status')}`]: () => clone(says.setup),
+      [`POST ${at('local/runtime/retry')}`]: () => { says.runtime = retryAsked(says.runtime); return clone(says.runtime); },
+      ...overrides,
+    } });
+    await run(p, 2000);
+    return p;
+  };
+  const verdict = (p, state) => p.byId('localSetupSub').textContent === p.window.JournalI18n.render({
+    retrying: 'journal.window.thinking.copy.trying.local.thinking.again',
+    failed: 'journal.window.thinking.copy.local.thinking.couldn.t.start',
+    memory: 'journal.window.thinking.copy.local.thinking.ran.out.of.memory',
+    starting: 'journal.window.thinking.copy.starting.local.thinking',
+  }[state]);
+  const retriesOf = (p) => p.calls.filter((call) => call.method === 'POST' && call.url === at('local/runtime/retry'));
+  const phase = (from, name, more = {}) => Object.assign(clone(from), { status: 'ok', phase: name, reason_code: name, health_revision: from.health_revision + 1, retry_pending: false, can_retry: false, poll: true }, more);
+
+  await test('one press to try local again is followed until the model runs', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    assert.ok(verdict(p, 'failed') && shows(p, 'localRuntimeRetry'), 'it failed, and can be tried again');
+    await pressFrom(p, 'localRuntimeRetry', 9000);
+    assert.ok(verdict(p, 'retrying') && !shows(p, 'localRuntimeRetry'), `it says it is trying, for as long as nobody has taken it (${p.byId('localSetupSub').textContent})`);
+    // Its supervisor takes it at last.
+    says.runtime = phase(says.runtime, 'observing', { retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(!verdict(p, 'retrying') && !verdict(p, 'failed'), 'it has moved on');
+    says.runtime = phase(says.runtime, 'starting');
+    await run(p, 3000);
+    assert.ok(verdict(p, 'starting'), 'it is starting');
+    says.runtime = phase(says.runtime, 'ready', { poll: false });
+    await run(p, 3000);
+    assert.ok(!verdict(p, 'starting') && !shows(p, 'localRuntimeRetry'), 'it runs');
+    const asked = p.reads(at('local/runtime')).length;
+    await run(p, 9000);
+    assert.ok(p.reads(at('local/runtime')).length === asked, 'and nothing more is asked');
+    assert.ok(retriesOf(p).length === 1, 'all from one press');
+  });
+
+  await test('a model that fails again can be tried again, for what it is now', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    says.runtime = phase(says.runtime, 'backoff', { retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(!shows(p, 'localRuntimeRetry'), 'not while it is still trying');
+    says.runtime = Object.assign(clone(failedRuntime), { health_revision: 9, retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'failed') && shows(p, 'localRuntimeRetry'), 'it failed again, and the button is back');
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    assert.ok(verdict(p, 'retrying'), 'the second press is followed too');
+    const sent = retriesOf(p).map((call) => JSON.parse(call.body));
+    assert.deepStrictEqual(sent.map((body) => [body.health_revision, body.retry_revision]), [[4, 1], [9, 3]], 'each names what it was pressed on');
+  });
+
+  await test('a request nothing takes stops being asked about, and the failure stands with no dead button', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    await pressFrom(p, 'localRuntimeRetry', 6000);
+    assert.ok(verdict(p, 'retrying'), 'followed at first');
+    says.runtime = Object.assign(clone(says.runtime), { poll: false });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'failed') && !shows(p, 'localRuntimeRetry'), 'then the failure, without a button the journal would refuse');
+    const asked = p.reads(at('local/runtime')).length;
+    await run(p, 30000);
+    assert.ok(p.reads(at('local/runtime')).length === asked, 'and no more reads');
+    // Asking again picks it up from wherever it is by then.
+    says.runtime = phase(says.runtime, 'starting', { retry_revision: 3 });
+    await pressFrom(p, 'localRefresh', 3000);
+    assert.ok(verdict(p, 'starting'), '"check again" does');
+  });
+
+  await test('a model out of graphics memory offers a retry only when the journal would take one', async () => {
+    const says = { runtime: Object.assign(clone(failedRuntime), { reason_code: 'gpu-allocation-failed' }) };
+    const p = await localSetupPage(says);
+    assert.ok(verdict(p, 'memory') && shows(p, 'localRuntimeRetry'), 'it can be tried again');
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    assert.ok(retriesOf(p).length === 1, 'the press is sent');
+    assert.ok(verdict(p, 'retrying') && !shows(p, 'localRuntimeRetry'), 'and followed');
+    says.runtime = Object.assign(clone(says.runtime), { poll: false });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'memory') && !shows(p, 'localRuntimeRetry'), 'no button that does nothing');
+  });
+
+  // An install in flight that ends as installed, and what the journal says of
+  // the model before and after.
+  const installEnding = async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { reason_code: 'install-in-progress', status: 'blocked', poll: false }), setup: setupStatus('verifying', { attempt_id: 'attempt-9' }), installed: false };
+    const end = () => { says.installed = true; says.setup = setupStatus('installed', { revision: 6 }); };
+    const p = await localSetupPage(says, {
+      [`GET ${at('providers')}`]: () => Object.assign(clone(says.installed ? readyLocal : missingProviders), { local_runtime: clone(says.runtime) }),
+      [`GET ${at('local/availability')}`]: () => (says.installed ? { available: true, reason_code: 'ready' } : { available: false, reason_code: 'model_missing', reason: 'the model is not installed' }),
+      // The record as it is written down, which keeps the attempt it was.
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { end(); return Object.assign(clone(says.setup), { attempt_id: 'attempt-9' }); },
+    });
+    assert.ok(shows(p, 'localCancel') && !shows(p, 'localActivate'), 'it is still being set up');
+    return { p, end };
+  };
+  const showsInstalled = (p) => {
+    assert.ok(!shows(p, 'localCancel') && !shows(p, 'localBootstrap'), 'nothing left to cancel or install');
+    assert.ok(shows(p, 'localActivate'), 'it can be used');
+    assert.ok(p.byId('localSetupMessage').getAttribute('data-tone') !== 'error', 'and nothing is called failed');
+  };
+
+  await test('an install that finishes by itself shows the installed model', async () => {
+    const { p, end } = await installEnding();
+    end();
+    await run(p, 4000);
+    showsInstalled(p);
+  });
+
+  await test('a cancel that comes after the install finished shows the installed model', async () => {
+    const { p } = await installEnding();
+    const asked = p.reads(at('local/runtime')).length;
+    await pressFrom(p, 'localCancel', 4000);
+    showsInstalled(p);
+    assert.ok(p.reads(at('local/runtime')).length > asked, 'and how it runs is read again');
+  });
+
+  await test('a cancel that comes after the install failed leaves only trying again', async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { status: 'blocked', poll: false }), setup: setupStatus('downloading', { attempt_id: 'attempt-9' }) };
+    const p = await localSetupPage(says, {
+      ...notInstalled,
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { says.setup = setupStatus('failed', { revision: 6, error_code: 'install_interrupted' }); return Object.assign(clone(says.setup), { attempt_id: 'attempt-9' }); },
+    });
+    await pressFrom(p, 'localCancel', 4000);
+    assert.ok(!shows(p, 'localCancel') && shows(p, 'localBootstrap'), 'try again, and no cancel');
+    assert.ok(p.doc.activeElement === p.byId('localBootstrap'), `focus is on it (${focusOn(p)})`);
+    assert.strictEqual(p.byId('localSetupMessage').textContent, '', 'the cancel itself is not called a failure');
+  });
+
+  await test('a cancel stops only the install it was pressed on, and the one that took over is followed', async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { status: 'blocked', poll: false }), setup: setupStatus('downloading', { attempt_id: 'attempt-9' }) };
+    const p = await localSetupPage(says, {
+      ...notInstalled,
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { says.setup = setupStatus('downloading', { revision: 8, attempt_id: 'attempt-10' }); return { error: 'those settings couldn\'t be saved.', reason_code: 'settings_operation_failed', detail: 'setup changed.' }; },
+    });
+    p.statuses.push([(call) => call.method === 'POST' && call.url.startsWith(at('local/bootstrap/cancel')), 500]);
+    await pressFrom(p, 'localCancel', 4000);
+    const cancels = p.calls.filter((call) => call.method === 'POST' && call.url.startsWith(at('local/bootstrap/cancel')));
+    assert.deepStrictEqual(cancels.map((call) => new URL(call.url, ORIGIN).searchParams.get('attempt_id')), ['attempt-9'], 'only the old one is named');
+    assert.ok(shows(p, 'localCancel') && !shows(p, 'localBootstrap'), 'the new install is shown');
+    says.setup = setupStatus('failed', { revision: 9, error_code: 'install_interrupted' });
+    await run(p, 4000);
+    assert.ok(!shows(p, 'localCancel') && shows(p, 'localBootstrap'), 'and followed to its end');
+  });
 
   await test('a ChatGPT sign-in isn\'t asked about without a link, and its poll goes on when it is back', async () => {
     const { p } = await lossy(changes['finish signing in']);

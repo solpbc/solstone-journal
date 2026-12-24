@@ -1,0 +1,23 @@
+{
+  "description": "What an owner can do about a backup problem, in the terminal.",
+  "context": "Journal command line, after a backup failed or in its status. What the owner can do, right after what went wrong. A backup failed, and backups don't run by themselves here.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5d84ea8c537439b892f29a02e7f1c17da184b71d5b235c9ffac02e4a9d40acf3",
+  "max_length": 123,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_run",
+      "kind": "command",
+      "value": "solstone journal backup run"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ pub mod embedded;
 pub mod endpoint;
 mod fixture;
 pub mod generate;
+mod idle_wake;
 pub mod install;
 pub mod nvidia;
 pub mod plan;
@@ -33,10 +34,10 @@ pub use generate::{
     GenerateResult, GenerateSuccess, GenerateTransport, HttpResponse, Inference, InputBudget,
     PreparedRequest, RequestBudget, ServerInference, UreqTransport, Usage, build_messages,
     build_request_body, count_image_parts, count_input_tokens, fit_contents,
-    fit_contents_with_overflow, generate, generate_with, generate_with_authority,
-    generate_with_authority_control, inspect_exact_text_admission, normalize_finish_reason,
-    parse_response, prepare_bundled_request, prepare_exact_text_request, prepare_local_schema,
-    serialized_message_text,
+    fit_contents_with_overflow, generate, generate_through_idle_wake, generate_with,
+    generate_with_authority, generate_with_authority_control, inspect_exact_text_admission,
+    normalize_finish_reason, parse_response, prepare_bundled_request, prepare_exact_text_request,
+    prepare_local_schema, serialized_message_text,
 };
 pub use install::apple_memory::{
     APPLE_SILICON_TOTAL_MEMORY_MIN_BYTES, AppleTotalMemoryVerdict, apple_physical_memory_bytes,

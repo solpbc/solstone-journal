@@ -2478,7 +2478,6 @@ journal.cli.maintenance.backup.prune.skipped = depuración de la copia de seguri
 
 journal.cli.maintenance.backup.skipped = copia de seguridad: omitida
 
-journal.cli.maintenance.backup.superseded = copia de seguridad: la reclamó otro dispositivo; se borró la configuración local. ejecuta `{ $enable }` para configurar una nueva aquí.
 
 journal.cli.maintenance.backup.unavailable = no hay servicios de mantenimiento de la copia de seguridad disponibles.
 
@@ -3265,3 +3264,17 @@ journal.cli.reprocess.submitted.from.scratch = reproceso (from-scratch) enviado 
 journal.cli.reprocess.submitted.mark.updated = reproceso (mark-updated) enviado para { $day }
 
 journal.cli.reprocess.submitted.process.now = reproceso (process-now) enviado para { $day }
+
+journal.cli.maintenance.backup.prune.skipped.reason = limpieza de la copia de seguridad: omitida { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = copia de seguridad: otra copia de tu diario se hizo cargo de la copia de seguridad cifrada, así que aquí está desactivada. busca ayuda antes de configurarla de nuevo: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = el traslado se detuvo: la configuración de copia de seguridad de tu diario ya no es válida.
+
+journal.cli.offload.stopped.binding.superseded = el traslado se detuvo: una configuración de copia de seguridad más reciente reemplazó esta.
+
+journal.cli.offload.stopped.broker.error = el traslado se detuvo: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
+
+journal.cli.offload.stopped.broker.unreachable = el traslado se detuvo: no se pudo conectar con el servicio de copia de seguridad que opera { $company }.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = el traslado se detuvo: { $company } no está operando tu copia de seguridad.

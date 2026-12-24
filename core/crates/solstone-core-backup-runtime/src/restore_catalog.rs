@@ -67,6 +67,15 @@ pub(crate) fn snapshot_kind(entry: &Map<String, Value>) -> SnapshotKind {
     }
 }
 
+/// The id of everything a catalog lists.
+#[cfg(not(target_os = "ios"))]
+pub(crate) fn listed_ids(catalog: Option<&Value>) -> std::collections::BTreeSet<String> {
+    let entries = catalog.and_then(Value::as_array).into_iter().flatten();
+    entries
+        .filter_map(|entry| entry.get("id")?.as_str().map(str::to_owned))
+        .collect()
+}
+
 pub(crate) fn select_journal_snapshot(
     catalog: Option<&Value>,
 ) -> Result<JournalSnapshot, CatalogError> {
@@ -248,6 +257,21 @@ mod tests {
 
     fn snapshot(id: &str, time: &str) -> Value {
         json!({"id": id, "time": time, "paths": ["/journal"]})
+    }
+
+    /// An upload an erase wrote again has a new id, and may no longer hold the
+    /// file, so its old one isn't listed.
+    #[test]
+    fn a_rewritten_upload_is_listed_by_its_new_id_only() {
+        let mut rewritten = snapshot(SECOND_ID, "2026-02-01T00:00:00Z");
+        rewritten["original"] = json!(THIRD_ID);
+        let catalog = json!([snapshot(FIRST_ID, "2026-01-01T00:00:00Z"), rewritten]);
+        let listed = listed_ids(Some(&catalog));
+        assert_eq!(
+            listed.into_iter().collect::<Vec<_>>(),
+            [FIRST_ID, SECOND_ID]
+        );
+        assert!(listed_ids(None).is_empty());
     }
 
     #[test]

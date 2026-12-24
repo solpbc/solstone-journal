@@ -1115,7 +1115,7 @@ journal.window.settings.garmin.expires.label = หมดอายุวันท
 
 journal.window.settings.garmin.expires.note = หากป้อนวันที่ที่คุณเลือกใน { $garmin_connect } journal ของคุณจะแจ้งที่นี่และในแหล่งข้อมูลล่วงหน้า 1 สัปดาห์ หากไม่ป้อน จะยังแจ้งในช่วง 24 ชั่วโมงสุดท้าย
 
-journal.window.settings.garmin.expiring.on = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุวันที่ { $date } สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
+journal.window.settings.garmin.expiring.on = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุ { $date } สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
 
 journal.window.settings.garmin.expiring.soon = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุเร็ว ๆ นี้ สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
 
@@ -7359,7 +7359,7 @@ journal.window.sources.lunchmoney.inactive = ไม่ได้ใช้งา�
 journal.window.sources.lunchmoney.syncing = กำลังนำเข้าธุรกรรม…
 journal.window.sources.lunchmoney.syncing.checking = กำลังตรวจสอบการเปลี่ยนแปลงล่าสุด…
 journal.window.sources.lunchmoney.syncing.year = { $quantity ->
-    *[other] กำลังนำเข้าปี { $year } (ตอนนี้ { $count } รายการ)…
+    *[other] กำลังนำเข้าปี { $year } (ตอนนี้ { $count } ธุรกรรม)…
 }
 journal.window.sources.photos.estimate.gloss2 = วันที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากวันล่าสุด คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้าสถานะ
 journal.window.sources.source.or.date.unit.label.other = แหล่งข้อมูลอื่น
@@ -7413,3 +7413,83 @@ journal.window.settings.vision.category.ignored = ระบบละเว้น
 journal.window.settings.vision.category.instruction = คำแนะนำสำหรับ{ $label }
 
 journal.window.settings.vision.category.level = ความสำคัญของ{ $label }
+
+journal.window.network.device.sources.recent = เสียง หน้าจอ และตำแหน่งจะแสดงเฉพาะรายการที่อัปโหลดล่าสุดเท่านั้น
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = ย้ายไปถังขยะแล้วโดยการอัปเดต
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+   *[other] ไฟล์ ZIP { $count } ไฟล์จากการรวม journal
+    }
+
+journal.window.settings.removal.kind.merged.zip = ไฟล์ ZIP จากการรวม journal
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] จะลบถาวรวันนี้
+    [tomorrow] จะลบถาวรพรุ่งนี้
+   *[date] จะลบถาวรวัน{ $erase_day }
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ไฟล์ ZIP จากการรวม journal
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+   *[other] เพิ่มบัญชีและนำเข้า { $count } รายการ
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+   *[other] { $count } ช่วง
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+   *[other] { $count } งานคิด
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+   *[other] { $count } รายการ (จะไม่กลับมาในการซิงก์ภายหลัง)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+   *[other] กำลังนำเข้า { $fetched } จาก { $target } รายการ
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+   *[other] { $account } · { $count } รายการใน journal · ตรวจสอบล่าสุด { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+   *[other] { $accounts } บัญชี · { $count } รายการใน journal · ตรวจสอบล่าสุด { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+   *[other] { $account }: กำลังนำเข้า (ตอนนี้ { $count } รายการ)
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+   *[other] { $account }: กำลังนำเข้า { $done } จาก { $total } รายการ
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+   *[other] ดึงไฟล์สื่อที่แนบ { $count } รายการจากโฮสต์ของบัญชีไม่ได้ โพสต์ยังอยู่ใน journal ของคุณ
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+   *[other] ไฟล์สื่อที่แนบ { $count } รายการยังกำลังส่งเข้ามาหรือกำลังประมวลผล
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+   *[other] อ่านรายการข้อมูล { $count } รายการไม่ได้และข้ามไปแล้ว
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }เปิดหน้ารหัสผ่านแอปของ Google{ $link_end } และลงชื่อเข้าใช้บัญชี Google ของคุณ

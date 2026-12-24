@@ -37,19 +37,33 @@
     degraded: 'degraded', refused: 'refused', needs_subscription: 'subscription',
   };
 
-  function operationWasCancelled(operation) {
-    return operation.phase === 'error' && operation.reason_code === 'cancelled';
+  // The journal decides both of these. 'standing' is what the operation means to
+  // the owner, 'answer' what is recorded; here they only pick words.
+  const standings = ['running', 'stuck', 'trouble', 'subscription', 'question', 'cancelled', 'done'];
+  const answers = {
+    taken_over: ['journal.window.backup.status.backup.off.superseded', 'attention'],
+    off: ['journal.window.backup.status.backup.off', 'neutral'],
+    check_failed: ['journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check', 'attention'],
+    partly_copied: ['journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is', 'attention'],
+    earlier_setup: ['journal.window.backup.status.attempt.earlier.setup', 'neutral'],
+    never_ran: ['journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt', 'unavailable'],
+    paused: null,
+    working: null,
+  };
+  answers.check_overdue = answers.check_failed;
+  answers.cannot_tell = answers.never_ran;
+  for (const failed of ['needs_owner', 'failing_for_a_while', 'try_failed', 'try_failed_somewhere']) {
+    answers[failed] = ['journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed', 'attention'];
   }
 
   // Turning on or off that stopped to ask the owner something. The Backup page
   // asks it; nothing went wrong.
   function operationAsks(operation) {
-    return operation?.phase === 'error'
-      && ['existing_backup', 'backup_unaccounted'].includes(operation.reason_code);
+    return operation?.standing === 'question';
   }
 
   function operationText(operation, form) {
-    const phase = operationWasCancelled(operation) ? 'cancelled' : operationPhases[operation.phase];
+    const phase = operation.standing === 'cancelled' ? 'cancelled' : operationPhases[operation.phase];
     return window.JournalI18n.render(`journal.window.backup.status.activity.${phase}.${form}`, [
       ['operation_kind', operationKinds[operation.kind]],
     ]);
@@ -100,6 +114,10 @@
     }
     const combinedDetail = [detail, extraDetail].filter(Boolean).join(' ');
     const at = date(result.time);
+    if (result.finished === false) {
+      return window.JournalI18n.render(`journal.window.backup.status.check.unfinished.date.${at ? 'known' : 'unknown'}`,
+        at ? [['recorded_at', at]] : undefined);
+    }
     const args = [['outcome', outcomes[result.status]]];
     if (at) args.push(['recorded_at', at]);
     const message = window.JournalI18n.render(
@@ -146,7 +164,7 @@
   }
 
   function select(snapshot) {
-    if (!record(snapshot) || typeof snapshot.enabled !== 'boolean'
+    if (!record(snapshot) || typeof snapshot.enabled !== 'boolean' || !Object.hasOwn(answers, snapshot.answer)
         || !['last_backup', 'last_verification', 'operation'].every(key => Object.hasOwn(snapshot, key))
         || !optionalRecord(snapshot.last_backup) || !optionalRecord(snapshot.last_verification)
         || !optionalRecord(snapshot.operation)) {
@@ -154,81 +172,217 @@
     }
     const operation = snapshot.operation;
     if (operation && (!Object.hasOwn(operationKinds, operation.kind)
-        || !Object.hasOwn(operationPhases, operation.phase))) {
+        || !Object.hasOwn(operationPhases, operation.phase) || !standings.includes(operation.standing))) {
       return { text: unavailable, tone: 'unavailable', snapshot: null };
     }
     const attempt = snapshot.last_backup;
-    const verification = snapshot.last_verification;
-    const earlierAttempt = snapshot.last_backup_current_setup === false;
-    let text, tone = 'neutral', saysFinished = false, saysNext = false;
-    // A pause is the owner's choice: neutral, and never read as failing or stale.
-    const paused = snapshot.enabled && Number.isInteger(snapshot.paused_at);
-    if (!snapshot.enabled && attempt?.status === 'cleared_superseded') {
-      text = window.JournalI18n.render('journal.window.backup.status.backup.off.superseded');
-      tone = 'attention';
-    } else if (!snapshot.enabled) text = window.JournalI18n.render('journal.window.backup.status.backup.off');
-    else if (paused) {
-      text = date(snapshot.paused_at) ? window.JournalI18n.render('journal.window.backup.status.paused.on.date', [['paused_at', date(snapshot.paused_at)]])
-        : window.JournalI18n.render('journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn');
-    }
-    else if (!earlierAttempt && attempt?.status === 'error') {
-      text = window.JournalI18n.render('journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed');
-      tone = 'attention';
-    } else if (!earlierAttempt && attempt?.status === 'ok' && attempt.error_reason === 'incomplete') {
-      text = window.JournalI18n.render('journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is');
-      tone = 'attention';
-    } else if (verification?.status === 'error') {
-      text = window.JournalI18n.render('journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check');
-      tone = 'attention';
-    } else if (earlierAttempt) {
-      text = window.JournalI18n.render('journal.window.backup.status.attempt.earlier.setup');
-    } else if (attempt?.status === 'ok' && date(attempt.time)) {
+    let [message, tone] = answers[snapshot.answer] ?? [];
+    let args, saysFinished = false, saysNext = false;
+    if (snapshot.answer === 'paused') {
+      // A pause is the owner's choice: neutral, and never read as failing or stale.
+      const paused = date(snapshot.paused_at);
+      tone = 'neutral';
+      message = paused ? 'journal.window.backup.status.paused.on.date'
+        : 'journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn';
+      args = paused ? [['paused_at', paused]] : undefined;
+    } else if (snapshot.answer === 'working' && date(attempt?.time)) {
       const next = nextBackup(snapshot);
-      const finished = [['completed_at', date(attempt.time)]];
-      text = next
-        ? window.JournalI18n.render('journal.window.backup.status.last.attempt.completed.next.due', [...finished, ...next])
-        : window.JournalI18n.render('journal.window.backup.status.last.attempt.completed.date', finished);
+      tone = 'neutral';
+      message = `journal.window.backup.status.last.attempt.completed.${next ? 'next.due' : 'date'}`;
+      args = [['completed_at', date(attempt.time)], ...(next ?? [])];
       saysFinished = true;
       saysNext = Boolean(next);
-    } else {
-      text = window.JournalI18n.render('journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt');
-      tone = 'unavailable';
+    } else if (!message) {
+      [message, tone] = answers.never_ran;
     }
+    let text = window.JournalI18n.render(message, args);
     // An operation is activity, never proof that the next copy succeeded. A
     // prior failed/incomplete result stays visible even while work is active.
-    if (operation && operation.phase !== 'done' && !operationAsks(operation)) {
-      const cancelled = operationWasCancelled(operation);
+    if (operation && !['done', 'question'].includes(operation.standing)) {
       text = `${operationText(operation, 'sentence')} ${text}`;
-      if (operation.phase === 'cleanup_pending'
-          || (!cancelled && ['error', 'degraded', 'refused'].includes(operation.phase))) tone = 'attention';
+      if (['stuck', 'trouble'].includes(operation.standing)) tone = 'attention';
     }
     return { text, tone, snapshot, saysFinished, saysNext };
   }
 
-  function renderSummary(element, snapshot) {
+  // 'status' is what the read came back with when it gave no backup status: an
+  // HTTP status, or 0 when nothing answered.
+  function renderSummary(element, snapshot, status = 200) {
     const view = select(snapshot);
     if (element) {
       element.textContent = view.text;
       element.dataset.tone = view.tone;
+      renderWayOut(element, view, status);
     }
     return view;
   }
 
+  const SUPPORT_URL = 'https://support.solstone.app/';
+  // Our words are the whole cause of these, so no message is missing.
+  const explained = ['hosted_entitlement_inactive', 'binding_superseded', 'repository_unsupported',
+    'backup_only_held', 'backup_only_unplaced', 'backup_running', 'backup_busy'];
+
+  const stepText = step => window.JournalI18n.render(`journal.window.backup.status.step.${step.replaceAll('_', '.')}`);
+
+  function failedOperation(snapshot) {
+    return ['stuck', 'trouble'].includes(snapshot?.operation?.standing) ? snapshot.operation : null;
+  }
+
+  // Every result the two pages show that failed or stored only a part, with what
+  // was saved about it. The latest attempt and the last check are the ones a
+  // summary can be about.
+  function troubles(snapshot) {
+    const attempt = snapshot.last_backup;
+    const success = lastSuccessfulCopy(attempt);
+    const check = snapshot.last_verification;
+    const operation = failedOperation(snapshot);
+    const partial = result => result?.status === 'ok' && result.error_reason === 'incomplete';
+    const found = [];
+    const add = (fact, result, code) => found.push({
+      fact, code, detail: result.detail, message: result.error_text,
+      label: window.JournalI18n.render(`journal.window.backup.status.fact.${fact}`),
+    });
+    if (partial(attempt) || ['error', 'cleared_superseded'].includes(attempt?.status)) {
+      add('latest.attempt', attempt, attempt.error_reason);
+    }
+    // A partial copy that is also the latest attempt is said once.
+    if (partial(success) && !partial(attempt)) add('last.success', success, success.error_reason);
+    // An older version saved any failed check as damage, so its code says too much.
+    if (check?.status === 'error') add('last.check', check, check.proven === false ? null : check.reason);
+    if (operation) add('operation', operation, operation.reason_code);
+    return found;
+  }
+
+  function wayOut(view, status) {
+    if (!view.snapshot) {
+      // Never what came back: a page about unreadable settings can quote them.
+      const answer = !status ? 'no answer' : `HTTP ${status}${status < 400 ? ', not a backup status' : ''}`;
+      const message = `/app/backup/status: ${answer}`;
+      return { says: stepText('reload'), help: { message }, results: [{ message }] };
+    }
+    const { next, answer } = view.snapshot;
+    const results = troubles(view.snapshot);
+    const about = !next ? 'operation' : ['check_failed', 'check_overdue'].includes(answer) ? 'last.check' : 'latest.attempt';
+    const result = results.find(({ fact }) => fact === about);
+    const reason = next?.reason && (Object.hasOwn(BACKUP_ERROR_REASONS, next.reason)
+      ? BACKUP_ERROR_REASONS[next.reason] : BACKUP_ERROR_REASONS._missing);
+    return {
+      says: [reason, next?.guidance, next?.step && stepText(next.step)].filter(Boolean).join(' '),
+      help: next || failedOperation(view.snapshot)
+        ? { code: result?.code, message: result?.message || view.text } : null,
+      results,
+    };
+  }
+
+  function helpAction(help, heading) {
+    const reports = window.CONVEY_SETTINGS?.reportingEnabled !== false && window.convey?.reportError;
+    const action = document.createElement(reports ? 'button' : 'a');
+    action.className = 'backup-way-out-help';
+    action.textContent = window.JournalI18n.render('journal.window.health.link.label.get.help');
+    if (reports) {
+      action.type = 'button';
+      action.addEventListener('click', () => window.convey.reportError({
+        app: 'backup', heading, apiError: { reasonCode: help.code, message: help.message },
+      }));
+    } else {
+      action.href = SUPPORT_URL;
+      action.target = '_blank';
+      action.rel = 'noopener noreferrer';
+      action.setAttribute('data-solstone-outside', '');
+    }
+    return action;
+  }
+
+  function errorDetails(results) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = window.JournalI18n.render('journal.window.backup.status.visible.text.technical.details');
+    details.appendChild(summary);
+    const line = (tag, text) => {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      details.appendChild(element);
+      return element;
+    };
+    for (const { label, code, detail, message } of results) {
+      const codes = [code, detail].filter(value => typeof value === 'string' && value).join(', ');
+      if (label) line('p', codes ? `${label}: ${codes}` : label);
+      if (message) {
+        const said = line('pre', message);
+        said.setAttribute('dir', 'ltr');
+        said.setAttribute('lang', 'en');
+      } else if (!explained.includes(code)) {
+        line('p', window.JournalI18n.render('journal.window.backup.status.no.message')).className = 'backup-way-out-none';
+      }
+    }
+    return details;
+  }
+
+  const drawn = new WeakMap();
+
+  // The reason and the step, a way to get help, and the error itself. The page
+  // reads its status every few seconds, so this is drawn again only when what it
+  // says has changed: a new drawing drops the focus and any selected text.
+  function renderWayOut(summary, view, status) {
+    const section = summary.closest('section');
+    const block = section?.querySelector('[data-backup-way-out]');
+    if (!block) return;
+    const { says, help, results } = wayOut(view, status);
+    const content = JSON.stringify([says, help, results, view.text]);
+    if (drawn.get(block) === content) return;
+    drawn.set(block, content);
+
+    const manage = section.querySelector('[data-backup-manage]');
+    const focused = document.activeElement;
+    const fold = block.querySelector('details');
+    const wasOpen = Boolean(fold?.open);
+    const wasIn = !focused ? '' : focused === manage ? 'manage'
+      : focused === fold?.querySelector('summary') ? 'summary'
+      : focused === block.querySelector('.backup-way-out-help') ? '.backup-way-out-help' : '';
+
+    // Health's own link stands beside the way out, and last on its card without one.
+    if (manage && !help) section.appendChild(manage);
+    block.replaceChildren();
+    if (says) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = says;
+      block.appendChild(paragraph);
+    }
+    if (help) {
+      const actions = document.createElement('div');
+      actions.className = 'backup-way-out-actions';
+      if (manage) actions.appendChild(manage);
+      actions.appendChild(helpAction(help, view.text));
+      block.appendChild(actions);
+    }
+    if (results.length) {
+      const details = errorDetails(results);
+      details.open = wasOpen;
+      block.appendChild(details);
+    }
+    block.hidden = !block.children.length;
+
+    if (!wasIn) return;
+    const target = wasIn === 'manage' ? manage : block.querySelector(wasIn);
+    if (!target) summary.setAttribute('tabindex', '-1');
+    (target || summary).focus();
+  }
+
+  // One check that couldn't finish is made up for by the next, while there is one.
+  function checkText(snapshot) {
+    const check = snapshot.last_verification;
+    if (check?.status == null) return window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.yet');
+    if (check.status !== 'error' || check.finished !== false || !snapshot.enabled
+        || Number.isInteger(snapshot.paused_at) || snapshot.checks_scheduled !== true) return resultText(check, true);
+    const at = date(check.time);
+    return window.JournalI18n.render(`journal.window.backup.status.check.unfinished.weekly.date.${at ? 'known' : 'unknown'}`,
+      at ? [['recorded_at', at]] : undefined);
+  }
+
   function renderFacts(element, snapshot) {
     if (!element) return;
-    const previous = element.querySelector('details');
-    const wasOpen = Boolean(previous?.open);
-    const restoreFocus = document.activeElement === previous?.querySelector('summary');
     element.replaceChildren();
-    const view = select(snapshot);
-    if (!view.snapshot) {
-      if (restoreFocus) {
-        const status = element.closest('section')?.querySelector('[data-backup-summary]');
-        status?.setAttribute('tabindex', '-1');
-        status?.focus();
-      }
-      return;
-    }
+    if (!select(snapshot).snapshot) return;
     const attempt = snapshot.last_backup;
     const success = lastSuccessfulCopy(attempt);
     const operation = operationAsks(snapshot.operation) ? null : snapshot.operation;
@@ -242,7 +396,7 @@
       [window.JournalI18n.render('journal.window.backup.status.fact.last.success'), success
         ? resultText(success, false, copySetupNote(snapshot.last_success_current_setup))
         : window.JournalI18n.render('journal.window.backup.status.outcome.unknown')],
-      [window.JournalI18n.render('journal.window.backup.status.fact.last.check'), resultText(snapshot.last_verification, true)],
+      [window.JournalI18n.render('journal.window.backup.status.fact.last.check'), checkText(snapshot)],
     ];
     const list = document.createElement('dl');
     for (const [label, value] of facts) {
@@ -265,30 +419,6 @@
     note.className = 'backup-history-note';
     note.textContent = qualification;
     element.appendChild(note);
-    const reasons = [
-      [window.JournalI18n.render('journal.window.backup.status.fact.latest.attempt'), attempt?.error_reason, attempt?.detail],
-      [window.JournalI18n.render('journal.window.backup.status.fact.last.success'), success?.error_reason, success?.detail],
-      [window.JournalI18n.render('journal.window.backup.status.fact.last.check'), snapshot.last_verification?.reason, snapshot.last_verification?.detail],
-      [window.JournalI18n.render('journal.window.backup.status.fact.operation'), operation?.reason_code, operation?.detail],
-    ].filter(([, reason, detail]) => typeof reason === 'string' || typeof detail === 'string');
-    if (reasons.length) {
-      const details = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.textContent = window.JournalI18n.render('journal.window.backup.status.visible.text.technical.details');
-      details.appendChild(summary);
-      for (const [label, reason, detail] of reasons) {
-        const line = document.createElement('p');
-        line.textContent = `${label}: ${[reason, detail].filter(value => typeof value === 'string' && value).join(', ')}`;
-        details.appendChild(line);
-      }
-      details.open = wasOpen;
-      element.appendChild(details);
-      if (restoreFocus) summary.focus();
-    } else if (restoreFocus) {
-      const status = element.closest('section')?.querySelector('[data-backup-summary]');
-      status?.setAttribute('tabindex', '-1');
-      status?.focus();
-    }
   }
 
   const terminalPhases = new Set(['done', 'error', 'needs_subscription', 'degraded', 'refused']);
@@ -328,6 +458,9 @@
     errorReasons: BACKUP_ERROR_REASONS,
     operationActive,
     operationAsks,
+    failedOperation,
+    helpAction,
+    errorDetails,
     cleanupRequired,
     managedMode,
     initialPanel,

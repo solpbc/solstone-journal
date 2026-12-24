@@ -103,7 +103,8 @@
             "status": "error",
             "time": 1770003600
           },
-          "last_backup_current_setup": null,
+          "answer": "try_failed_somewhere",
+          "offer_hosted_reconnect": false,
           "last_success_current_setup": null,
           "last_offload": {
             "bytes_marked": 0,
@@ -134,6 +135,7 @@
           },
           "last_verification": {
             "checked_subset": null,
+            "finished": false,
             "last_ok_time": 1769990000,
             "reason": "read_data_mismatch",
             "status": "error",
@@ -160,7 +162,17 @@
             "enabled": false,
             "every": null
           },
-          "success": true
+          "success": true,
+          "next": {
+            "reason": "locked",
+            "step": "try_by_hand",
+            "guidance": null
+          },
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -218,6 +230,7 @@
           },
           "last_verification": {
             "checked_subset": null,
+            "finished": false,
             "last_ok_time": 1769990000,
             "reason": "read_data_mismatch",
             "status": "error",
@@ -550,7 +563,8 @@
             "status": null,
             "time": null
           },
-          "last_backup_current_setup": null,
+          "answer": "never_ran",
+          "offer_hosted_reconnect": false,
           "last_success_current_setup": null,
           "last_offload": {
             "bytes_marked": 0,
@@ -607,7 +621,13 @@
             "enabled": false,
             "every": null
           },
-          "success": true
+          "success": true,
+          "next": null,
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -843,7 +863,8 @@
             "status": null,
             "time": null
           },
-          "last_backup_current_setup": null,
+          "answer": "off",
+          "offer_hosted_reconnect": false,
           "last_success_current_setup": null,
           "last_offload": {
             "bytes_marked": 0,
@@ -900,7 +921,13 @@
             "enabled": false,
             "every": null
           },
-          "success": true
+          "success": true,
+          "next": null,
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -1136,7 +1163,8 @@
             "status": "ok",
             "time": 1770000000
           },
-          "last_backup_current_setup": null,
+          "answer": "working",
+          "offer_hosted_reconnect": false,
           "last_success_current_setup": null,
           "last_offload": {
             "bytes_marked": 0,
@@ -1193,7 +1221,13 @@
             "enabled": false,
             "every": null
           },
-          "success": true
+          "success": true,
+          "next": null,
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",

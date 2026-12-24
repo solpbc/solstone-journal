@@ -16,6 +16,8 @@ pub struct DestinationStatus {
     pub repo_exists: bool,
     pub reason_code: &'static str,
     pub message_id: &'static str,
+    /// What restic said, already through its cleaner.
+    pub error_text: Option<String>,
 }
 impl DestinationStatus {
     pub fn message(&self) -> String {
@@ -32,7 +34,7 @@ pub fn validate_destination<'invocation>(
 ) -> Result<DestinationStatus, BackupError> {
     let result = open_repository(runner, destination, password, restic_path.into(), timeout)?
         .map_err(|_| BackupError::InvalidDestinationShape)?;
-    Ok(status_for(destination, result.returncode, &result.stderr))
+    Ok(status_of(destination, &result))
 }
 
 /// The smallest call that has to open the repository.
@@ -70,7 +72,15 @@ pub(crate) fn open_repository(
     ))
 }
 
-/// What a call that only had to open the repository says about it.
+/// What a call that only had to open the repository says about it, with restic's
+/// own words when it went wrong.
+pub(crate) fn status_of(destination: &Destination, result: &ResticResult) -> DestinationStatus {
+    DestinationStatus {
+        error_text: result.error_text.clone(),
+        ..status_for(destination, result.returncode, &result.stderr)
+    }
+}
+
 pub(crate) fn status_for(
     destination: &Destination,
     returncode: i32,
@@ -82,6 +92,7 @@ pub(crate) fn status_for(
             repo_exists: true,
             reason_code: "repo_exists",
             message_id: "journal.window.backup.response.destination.result.message.backup.repository.is.reachable",
+            error_text: None,
         },
         // restic reports a B2 bucket that doesn't exist as no repository too,
         // and `init` would then create a bucket named after a typo. Only a
@@ -94,28 +105,35 @@ pub(crate) fn status_for(
             repo_exists: false,
             reason_code: "repo_missing",
             message_id: "journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs",
+            error_text: None,
         },
         12 => DestinationStatus {
             reachable: true,
             repo_exists: true,
             reason_code: "auth_failed",
             message_id: "journal.window.backup.response.destination.result.message.repository.password.was.rejected",
+            error_text: None,
         },
         11 => DestinationStatus {
             reachable: true,
             repo_exists: true,
             reason_code: "locked",
             message_id: "journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly",
+            error_text: None,
         },
         // restic goes on trying a bucket that isn't there, so its words say so
         // before its exit does.
         124 if missing_s3_bucket(stderr) => bucket_not_found(),
-        124 => DestinationStatus {
-            reachable: false,
-            repo_exists: false,
-            reason_code: "timeout",
-            message_id: "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
-        },
+        124 => storage_refusal(stderr).map_or(
+            DestinationStatus {
+                reachable: false,
+                repo_exists: false,
+                reason_code: "timeout",
+                message_id: "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
+                error_text: None,
+            },
+            refused,
+        ),
         _ => {
             let _ = reason_for_returncode(returncode);
             open_failure_status(stderr)
@@ -129,12 +147,55 @@ fn missing_s3_bucket(stderr: &str) -> bool {
     stderr.contains("The specified bucket does not exist") || stderr.contains("NoSuchBucket")
 }
 
+/// What storage said no to, in Backblaze's words or S3's: the credentials
+/// themselves, or what they may do there. restic prints S3's sentence and not the
+/// name of its error, and goes on trying refused credentials until our limit.
+fn storage_refusal(stderr: &str) -> Option<&'static str> {
+    let said = |words: &[&str]| words.iter().any(|word| stderr.contains(word));
+    if said(&[
+        "b2_authorize_account: 401",
+        "Access Key Id you provided does not exist",
+        "request signature we calculated does not match",
+    ]) {
+        Some("credentials_refused")
+    } else if said(&["Access Denied"]) {
+        Some("access")
+    } else {
+        None
+    }
+}
+
+/// Why a call on an existing backup failed. restic has no exit of its own for
+/// storage that refused it.
+pub(crate) fn failure_reason(returncode: i32, stderr: &str) -> &'static str {
+    match returncode {
+        1 | 124 if missing_s3_bucket(stderr) => "bucket_not_found",
+        1 | 124 => storage_refusal(stderr).unwrap_or_else(|| reason_for_returncode(returncode)),
+        code => reason_for_returncode(code),
+    }
+}
+
+fn refused(reason_code: &'static str) -> DestinationStatus {
+    DestinationStatus {
+        reachable: true,
+        repo_exists: false,
+        reason_code,
+        message_id: if reason_code == "access" {
+            "journal.window.backup.response.destination.result.message.the.destination.refused.access"
+        } else {
+            "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials"
+        },
+        error_text: None,
+    }
+}
+
 fn bucket_not_found() -> DestinationStatus {
     DestinationStatus {
         reachable: true,
         repo_exists: false,
         reason_code: "bucket_not_found",
         message_id: "journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a",
+        error_text: None,
     }
 }
 
@@ -146,22 +207,18 @@ fn bucket_not_found() -> DestinationStatus {
 // a missing bucket as no repository (10), handled above. Rejected B2
 // credentials are refused one step earlier.
 fn open_failure_status(stderr: &str) -> DestinationStatus {
-    if stderr.contains("b2_authorize_account: 401") {
-        return DestinationStatus {
-            reachable: true,
-            repo_exists: false,
-            reason_code: "auth_failed",
-            message_id: "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
-        };
-    }
     if stderr.contains("b2_list_buckets: 401") || missing_s3_bucket(stderr) {
         return bucket_not_found();
+    }
+    if let Some(reason) = storage_refusal(stderr) {
+        return refused(reason);
     }
     DestinationStatus {
         reachable: false,
         repo_exists: false,
         reason_code: "unreachable",
         message_id: "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
+        error_text: None,
     }
 }
 
@@ -270,6 +327,22 @@ mod tests {
                 "bucket_not_found",
             ),
             (124, "", "timeout"),
+            // Credentials the storage doesn't know, or may not use here.
+            (
+                124,
+                "Stat(<config/>) returned error, retrying after 1.3s: Stat: The Access Key Id you provided does not exist in our records.\n",
+                "credentials_refused",
+            ),
+            (
+                124,
+                "Stat(<config/>) returned error, retrying after 1.3s: Stat: The request signature we calculated does not match the signature you provided. Check your key and signing method.\n",
+                "credentials_refused",
+            ),
+            (
+                1,
+                "Fatal: unable to open config file: Stat: Access Denied\n",
+                "access",
+            ),
             (
                 10,
                 "Fatal: repository does not exist: unable to open config file: Stat: The specified key does not exist.\nIs there a repository at the following location?\n",
@@ -298,7 +371,7 @@ mod tests {
             ),
             (
                 "Fatal: unable to open repository at b2:no-such-bucket:journal: b2.NewClient: b2_authorize_account: 401:\n",
-                "auth_failed",
+                "credentials_refused",
                 true,
             ),
             (

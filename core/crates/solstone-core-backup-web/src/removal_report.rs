@@ -107,6 +107,9 @@ struct SettledOrdinaryView<'a>(&'a ReviewedRemovalReport);
 #[derive(Serialize)]
 struct Common<'a> {
     outcome: &'a solstone_core_retention::Outcome,
+    /// Entries of `not_removed` that were gone before the run reached them.
+    #[serde(skip_serializing_if = "<[String]>::is_empty")]
+    already_gone: &'a [String],
     refusal: Option<Value>,
     attempts: Vec<Value>,
     stage_failures: Vec<Value>,
@@ -124,6 +127,7 @@ fn common<'a>(
 ) -> Common<'a> {
     Common {
         outcome,
+        already_gone: &[],
         refusal: refusal.map(refusal_facts),
         attempts: attempts.iter().map(attempt_facts).collect(),
         stage_failures: stages
@@ -209,6 +213,7 @@ impl Serialize for SettledOrdinaryView<'_> {
         View {
             common: Common {
                 outcome: report.outcome(),
+                already_gone: report.already_gone(),
                 refusal: report.refusal().map(refusal_facts),
                 attempts: report
                     .attempts()
@@ -295,7 +300,8 @@ impl Serialize for SettledArchiveView<'_> {
         ArchiveFacts {
             common: Common {
                 outcome: report.outcome(),
-                refusal: None,
+                already_gone: report.already_gone(),
+                refusal: report.refusal().map(refusal_facts),
                 attempts: report
                     .attempts()
                     .iter()

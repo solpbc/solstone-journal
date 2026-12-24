@@ -1,0 +1,89 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (c) 2026 sol pbc */
+
+/* the way out under a backup summary, drawn by backup-status.js on the backup
+   page and on the backup card in status */
+.backup-way-out {
+  margin: 0 0 0.75rem;
+}
+
+.backup-way-out[hidden] {
+  display: none;
+}
+
+.backup-way-out p {
+  margin: 0 0 0.5rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.backup-way-out-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.backup-way-out-help {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange-text-aa);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.backup-way-out summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  list-style: none;
+}
+
+.backup-way-out summary::-webkit-details-marker {
+  display: none;
+}
+
+.backup-way-out summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+}
+
+.backup-way-out details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.backup-way-out-help:focus-visible,
+.backup-way-out summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* what the backup tool said, as it said it */
+.backup-way-out pre {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.backup-way-out-none {
+  color: var(--ink-soft);
+}

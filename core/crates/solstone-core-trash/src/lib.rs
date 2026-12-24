@@ -355,8 +355,10 @@ pub trait Kind {
         unit.clone()
     }
 
-    /// Preserve information needed to honor the erasure on future arrivals.
-    /// Unlike cleanup of derived artifacts, this must succeed before unlink.
+    /// What must be done before anything is unlinked: keep what honors the
+    /// erasure when the thing arrives again, and take its own copies elsewhere in
+    /// the journal into the item ([`set_aside`]). Unlike [`Kind::erasing`], a
+    /// failure leaves the item erasing, and a sweep tries again.
     fn prepare_erase(&self, _journal: &Path, _item: &Item) -> Result<(), String> {
         Ok(())
     }
@@ -1239,7 +1241,7 @@ pub fn stopped(journal: &Path) -> Result<Vec<Item>, TrashError> {
 /// of them moves waits for it.
 pub fn moving(journal: &Path) -> Result<Vec<Item>, TrashError> {
     // An item whose record can't be read could be one of them.
-    Ok(every_item(journal, true)?
+    Ok(every_item(journal)?
         .into_iter()
         .filter(|item| matches!(item.state, State::Detaching | State::Attaching))
         .collect())
@@ -1263,7 +1265,7 @@ fn maybe_settle_erasure(journal: &Path) {
     let Ok(_lock) = hold_lock(root.join(LOCK_STEM), LockOptions::default()) else {
         return;
     };
-    if every_item(journal, true)
+    if every_item(journal)
         .is_ok_and(|items| !items.into_iter().any(|item| item.state == State::Erasing))
     {
         let _ = erasure_epoch::settle_erasure(journal);
@@ -1298,7 +1300,7 @@ impl PayloadScrub<'_> {
     /// trash walks and removes its payloads, including displaced recovery copies.
     pub fn remove_files(&self, accept: impl Fn(&str) -> bool) -> Result<usize, TrashError> {
         let mut removed = 0;
-        for item in every_item(self.journal, true)? {
+        for item in every_item(self.journal)? {
             for part in [FILES_DIR, DISPLACED_DIR] {
                 let base = format!("{}/{part}", item.id);
                 let mut pending = vec![(base, String::new())];
@@ -1345,7 +1347,7 @@ impl PayloadScrub<'_> {
         transform: impl Fn(&[u8]) -> Result<Option<Vec<u8>>, String>,
     ) -> Result<usize, TrashError> {
         let mut rewritten = 0;
-        for item in every_item(self.journal, true)? {
+        for item in every_item(self.journal)? {
             for part in [FILES_DIR, DISPLACED_DIR] {
                 let base = format!("{}/{part}", item.id);
                 let mut pending = vec![(base, String::new())];
@@ -1410,11 +1412,12 @@ pub fn held_file(journal: &Path, id: &str, path: &str) -> Result<PathBuf, TrashE
     trash_entry(journal, &files_rel(id, path))
 }
 
-/// Set aside a live journal path into item `id`, as recovering it replaces
-/// what is there: for a kind that puts its things back itself, inside its own
-/// [`Kind::references`]. The item's removal takes it, and the recover records
-/// it erased. Nothing at `path` is a no-op, so a resumed recovery can ask
-/// again; something at `path` that was already set aside once is an error.
+/// Set aside a live journal path into item `id`, whose removal takes it. For a
+/// kind whose recover replaces what is there, inside its own
+/// [`Kind::references`], and then the recover records it erased. Or for one
+/// whose erase takes more than its files, inside its own
+/// [`Kind::prepare_erase`]. Nothing at `path` is a no-op, so a resumed call can
+/// ask again; something at `path` that was already set aside once is an error.
 pub fn set_aside(journal: &Path, item: &Item, path: &str) -> Result<(), TrashError> {
     let live = journal_entry(journal, path)?;
     if !path_lexists(&live)? {
@@ -1430,8 +1433,10 @@ pub fn set_aside(journal: &Path, item: &Item, path: &str) -> Result<(), TrashErr
         )));
     }
     // Recorded before it moves, so a stop between the two leaves no erase
-    // unrecorded.
-    record_pending(journal, item, Event::Erased);
+    // unrecorded. One that is being erased always finishes, and is recorded then.
+    if item.state != State::Erasing {
+        record_pending(journal, item, Event::Erased);
+    }
     move_entry(&live, &aside)?;
     sync_parent(journal, path);
     Ok(())
@@ -1510,7 +1515,7 @@ pub fn held_paths(journal: &Path) -> Result<Vec<String>, TrashError> {
 /// read of the trash, for an answer about many paths. An unreadable record is
 /// an error: without it, what it holds would look deleted.
 pub fn holding(journal: &Path) -> Result<Vec<Item>, TrashError> {
-    let mut items = every_item(journal, true)?;
+    let mut items = every_item(journal)?;
     items.retain(|item| item.state != State::Erasing);
     Ok(items)
 }
@@ -1540,7 +1545,7 @@ pub fn claimed_paths(
     journal: &Path,
     except: &str,
 ) -> Result<std::collections::BTreeSet<String>, TrashError> {
-    Ok(every_item(journal, true)?
+    Ok(every_item(journal)?
         .into_iter()
         .filter(|i| i.id != except)
         .flat_map(|i| i.paths)
@@ -2546,7 +2551,10 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
     if erasure_epoch::read_erasure_epoch(journal)?.epoch == 0 {
         erasure_epoch::begin_erasure(journal)?;
     }
-    let files = trash_root(journal).join(&item.id).join(FILES_DIR);
+    // What the kind set aside is erased with it, so it goes before the history
+    // says so.
+    let held = trash_root(journal).join(&item.id);
+    let (files, displaced) = (held.join(FILES_DIR), held.join(DISPLACED_DIR));
     removal(
         journal,
         item,
@@ -2556,6 +2564,7 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
         pending.surface,
     )
     .commit_event(Event::Erased, item.unit.clone(), |io| {
+        io.remove_contained_tree(&displaced)?;
         io.remove_contained_tree(&files)
     })
     .map_err(|error| TrashError::Io(error.to_string()))?;
@@ -2757,12 +2766,33 @@ fn read_item(journal: &Path, id: &str) -> Result<Option<Item>, TrashError> {
 }
 
 fn all_items(journal: &Path) -> Result<Vec<Item>, TrashError> {
-    every_item(journal, false)
+    items_read(journal, |error| {
+        log::warn!("trash: {error}");
+        Ok(())
+    })
 }
 
-/// Every item, an unreadable record an error when `strict`: for a reader whose
-/// answer must not miss one.
-fn every_item(journal: &Path, strict: bool) -> Result<Vec<Item>, TrashError> {
+/// Every item, for a reader whose answer must not miss one.
+fn every_item(journal: &Path) -> Result<Vec<Item>, TrashError> {
+    items_read(journal, Err)
+}
+
+/// How many items have a record that can't be read. Nothing lists them, brings
+/// them back or erases them.
+pub fn unread_items(journal: &Path) -> Result<usize, TrashError> {
+    let mut unread = 0;
+    items_read(journal, |_| {
+        unread += 1;
+        Ok(())
+    })?;
+    Ok(unread)
+}
+
+/// Every item whose record can be read, and `unread` for each one that can't.
+fn items_read(
+    journal: &Path,
+    mut unread: impl FnMut(TrashError) -> Result<(), TrashError>,
+) -> Result<Vec<Item>, TrashError> {
     let dir = trash_root(journal);
     let listing = match std::fs::read_dir(&dir) {
         Ok(listing) => listing,
@@ -2783,8 +2813,7 @@ fn every_item(journal: &Path, strict: bool) -> Result<Vec<Item>, TrashError> {
             // A folder with no record is a detach that stopped before its
             // record was published: nothing has moved into it.
             Ok(None) => {}
-            Err(error) if strict => return Err(error),
-            Err(error) => log::warn!("trash: {error}"),
+            Err(error) => unread(error)?,
         }
     }
     Ok(items)

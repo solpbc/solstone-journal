@@ -356,7 +356,9 @@ flate2.workspace = true
 brotli.workspace = true
 
 [dev-dependencies]
+solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 solstone-core-npy.workspace = true
+solstone-core-backup-cli.workspace = true
 solstone-core-backup-runtime = { workspace = true, features = ["test-support"] }
 solstone-core-doctor.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

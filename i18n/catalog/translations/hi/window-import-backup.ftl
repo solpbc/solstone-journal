@@ -30,70 +30,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
    *[other] { $count } हफ़्ते पहले बैकअप लेने की कोशिश विफल रही
     }
 
-journal.window.backup.age.check.failed.clock = नमूना जाँच विफल रही · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    [one] { $count } दिन पहले नमूना जाँच विफल रही
-   *[other] { $count } दिन पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    [one] { $count } घंटे पहले नमूना जाँच विफल रही
-   *[other] { $count } घंटे पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    [one] { $count } मिनट पहले नमूना जाँच विफल रही
-   *[other] { $count } मिनट पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    [one] { $count } महीने पहले नमूना जाँच विफल रही
-   *[other] { $count } महीने पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    [one] { $count } सेकंड पहले नमूना जाँच विफल रही
-   *[other] { $count } सेकंड पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    [one] { $count } हफ़्ते पहले नमूना जाँच विफल रही
-   *[other] { $count } हफ़्ते पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.skipped.clock = नमूना जाँच नहीं हो सकी · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    [one] { $count } दिन पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } दिन पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    [one] { $count } घंटे पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } घंटे पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    [one] { $count } मिनट पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } मिनट पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    [one] { $count } महीने पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } महीने पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    [one] { $count } सेकंड पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } सेकंड पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    [one] { $count } हफ़्ते पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } हफ़्ते पहले नमूना जाँच नहीं हो सकी
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -186,7 +122,7 @@ journal.window.backup.copy.action.labels.rotate.key = रिकवरी कु�
 
 journal.window.backup.copy.action.labels.save.destination = बैकअप की जगह सहेजें
 
-journal.window.backup.copy.action.labels.save.retention = बैकअप रखने की अवधि सहेजें
+journal.window.backup.copy.action.labels.save.retention = ये संख्याएँ सहेजें
 
 journal.window.backup.copy.action.labels.start = शुरू करें
 
@@ -346,7 +282,7 @@ journal.window.backup.copy.management.paused.hosted.note = रोकने स�
 
 journal.window.backup.copy.management.paused.title = बैकअप रुका है
 
-journal.window.backup.copy.management.retention.hint = हर अंतराल में हाल की कितनी कॉपियाँ रखनी हैं।
+journal.window.backup.copy.management.retention.hint = आपका जर्नल हर घंटे, दिन, हफ़्ते और महीने की सबसे नई कॉपी इन संख्याओं तक रखता है। सफ़ाई से बाकी कॉपियाँ हट सकती हैं।
 
 journal.window.backup.copy.management.retention.labels.daily = हर दिन
 
@@ -386,13 +322,13 @@ journal.window.backup.copy.management.status.labels.last.prune = आखिरी
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = आखिरी सफल बैकअप
 
-journal.window.backup.copy.management.status.labels.last.verification = आखिरी सत्यापन
+journal.window.backup.copy.management.status.labels.last.verification = आखिरी नमूना जाँच
 
 journal.window.backup.copy.management.status.labels.not.available = अभी उपलब्ध नहीं
 
 journal.window.backup.copy.management.status.labels.not.yet = अभी तक नहीं
 
-journal.window.backup.copy.management.status.labels.retention = डेटा रखने की अवधि
+journal.window.backup.copy.management.status.labels.retention = कितनी कॉपियाँ रखनी हैं
 
 journal.window.backup.copy.management.status.labels.setup = अपनी रिकवरी कुंजी सेट अप करें
 
@@ -402,11 +338,11 @@ journal.window.backup.copy.management.teardown.confirm.action = बैकअप 
 
 journal.window.backup.copy.management.teardown.confirm.prompt = पुष्टि करने के लिए delete टाइप करें
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। कुछ भी मिटाने से पहले वह फिर जाँचता है, और अगर कोई मूल प्रति सिर्फ़ वहीं हो, या वह तब भी जाँच न कर सके, तो रुक जाता है। नहीं तो, इससे आपका एन्क्रिप्टेड बैकअप हमेशा के लिए मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। कुछ भी मिटाने से पहले वह फिर जाँचता है, और अगर उसे ऐसी कोई प्रति दिखे जो शायद सिर्फ़ वहीं हो, या वह तब भी जाँच न सके, तो रुक जाता है। नहीं तो, इससे आपका एन्क्रिप्टेड बैकअप हमेशा के लिए मिट जाएगा और नए बैकअप बंद हो जाएँगे। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप हमेशा के लिए मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। कुछ भी मिटाने से पहले वह फिर जाँचता है, और अगर कोई मूल प्रति सिर्फ़ वहीं हो, या वह तब भी जाँच न कर सके, तो रुक जाता है। नहीं तो, इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप लेना बंद होगा, हालाँकि पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक आप उन्हें वहाँ से नहीं हटाते। आपका जर्नल जैसा है वैसा रहेगा।
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। कुछ भी मिटाने से पहले वह फिर जाँचता है, और अगर उसे ऐसी कोई प्रति दिखे जो शायद सिर्फ़ वहीं हो, या वह तब भी जाँच न सके, तो रुक जाता है। नहीं तो, इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप बंद हो जाएँगे, हालाँकि पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक उन्हें वहाँ से हटाया न जाए। आपका जर्नल जैसा है वैसा रहेगा।
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप लेना बंद होगा। पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक आप उन्हें वहाँ से नहीं हटाते। आपका जर्नल जैसा है वैसा रहेगा।
 
@@ -434,7 +370,7 @@ journal.window.backup.copy.offload.backup.only.label = सिर्फ़ बै
 
 journal.window.backup.copy.offload.disable.note = पुरानी मूल प्रतियों को हटाने के लिए सूचीबद्ध करना बंद हो जाता है। जो पुरानी मूल प्रतियाँ पहले से सिर्फ़ बैकअप में हैं, वे वहीं एन्क्रिप्टेड रहती हैं। उन्हें किसी भी समय रीस्टोर कर सकते हैं।
 
-journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप का सत्यापन होने के बाद कितना पुराना मीडिया आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
+journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप की नमूना जाँच सफल होने के बाद पुराने मीडिया में से कितना आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
 
 journal.window.backup.copy.offload.help.budget.gb = बैकअप हो चुकी पुरानी मूल प्रतियों को हटाने की सूची में रखने से पहले, आपके जर्नल के कंप्यूटर पर मूल मीडिया (ऑडियो, वीडियो और स्क्रीन फ़्रेम) के लिए अधिकतम जगह।
 
@@ -452,8 +388,6 @@ journal.window.backup.copy.offload.labels.device.free = खाली जगह
 
 journal.window.backup.copy.offload.labels.device.total = कुल जगह
 
-journal.window.backup.copy.offload.labels.eligible = आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने के लिए तैयार
-
 journal.window.backup.copy.offload.labels.floor.gb = कम से कम इतनी जगह खाली रखें
 
 journal.window.backup.copy.offload.labels.floor.short = न्यूनतम
@@ -466,11 +400,7 @@ journal.window.backup.copy.offload.labels.last.offload = आखिरी बा�
 
 journal.window.backup.copy.offload.labels.last.restore = आखिरी रीस्टोर
 
-journal.window.backup.copy.offload.labels.last.verify = आखिरी सत्यापन
-
-journal.window.backup.copy.offload.labels.projected = हटाने के बाद आपके जर्नल के कंप्यूटर पर
-
-journal.window.backup.copy.offload.labels.proposed = इन्हें आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
+journal.window.backup.copy.offload.labels.last.verify = आखिरी नमूना जाँच
 
 journal.window.backup.copy.offload.labels.raw.media = आपके जर्नल के कंप्यूटर पर मूल मीडिया
 
@@ -572,7 +502,7 @@ journal.window.backup.copy.offload.result.labels.unknown = नतीजा उ�
 
 journal.window.backup.copy.offload.stakes = इसके बाद पुराने दिनों का डेटा सिर्फ़ बैकअप में रहेगा। रिकवरी कुंजी खो गई तो कोई उसे वापस नहीं ला पाएगा, { $slot1 } भी नहीं।
 
-journal.window.backup.copy.offload.stakes.v2 = मीडिया दूसरी जगह ले जाने से पहले बैकअप का सत्यापन होता है। फिर पुरानी मूल प्रतियाँ मूल प्रतियाँ दृश्य में दिखाई जाती हैं। वहाँ आपकी अनुमति मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी एन्क्रिप्टेड बैकअप में रहती है और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
+journal.window.backup.copy.offload.stakes.v2 = इसके बाद मीडिया दूसरी जगह ले जाने की सुविधा पुरानी मूल प्रतियों को मूल प्रतियों वाले पेज पर दिखाती है। वहाँ आपकी मंज़ूरी मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी आपके एन्क्रिप्टेड बैकअप में रहती है, और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = पुराने मीडिया को एन्क्रिप्टेड बैकअप में नहीं जोड़ा जा सका।
 
@@ -588,11 +518,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = मीडिय�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = मीडिया दूसरी जगह ले जाने का काम अचानक रुक गया। बैकअप के रखरखाव के बाद फिर कोशिश करें।
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = बैकअप का सत्यापन विफल रहा। मीडिया दूसरी जगह ले जाने का काम सफल सत्यापन की प्रतीक्षा करेगा।
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = बैकअप की पिछली नमूना जाँच विफल रही। मीडिया दूसरी जगह ले जाने का काम सफल जाँच की प्रतीक्षा करेगा।
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = मीडिया दूसरी जगह ले जाने से पहले बैकअप का सत्यापन होना ज़रूरी है।
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = मीडिया दूसरी जगह ले जाने से पहले बैकअप की नमूना जाँच सफल होना ज़रूरी है।
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बैकअप का सत्यापन समय पर नहीं हुआ। मीडिया दूसरी जगह ले जाने का काम नए सत्यापन की प्रतीक्षा करेगा।
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बैकअप की नमूना जाँच समय पर नहीं हुई। मीडिया दूसरी जगह ले जाने का काम नई जाँच की प्रतीक्षा करेगा।
 
 journal.window.backup.copy.offload.stalled.lead = दूसरी जगह ले जाने का काम पूरा नहीं हो सका।
 
@@ -698,7 +628,7 @@ journal.window.backup.copy.phase.labels.rotating = नई रिकवरी क
 
 journal.window.backup.copy.phase.labels.setting.up = आपके बैकअप का सेटअप जारी है…
 
-journal.window.backup.copy.phase.labels.tearing.down = बंद हो रहा है…
+journal.window.backup.copy.phase.labels.tearing.down = पहले जाँच जारी है, फिर बंद किया जाएगा…
 
 journal.window.backup.copy.restore.expectation = ज़्यादा डेटा रीस्टोर करने में समय लग सकता है। इस दौरान यह पेज खुला छोड़ सकते हैं।
 
@@ -1131,7 +1061,7 @@ journal.window.backup.status.fact.on = चालू
 
 journal.window.backup.status.fact.operation = कार्रवाई
 
-journal.window.backup.status.last.attempt.completed.date = बैकअप की सबसे हाल की कोशिश पूरी हुई, { $completed_at }।
+journal.window.backup.status.last.attempt.completed.date = आपका पिछला बैकअप पूरा हुआ: { $completed_at }।
 
 journal.window.backup.status.outcome.unknown = पता नहीं है
 
@@ -1159,7 +1089,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = एन्क्रिप्टेड बैकअप तक पहुँचा नहीं जा सका।
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = एन्क्रिप्टेड बैकअप से इस्तेमाल करने लायक सेटिंग्स नहीं मिलीं।
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = आपके जर्नल को बैकअप के लिए ज़रूरी सेटिंग्स नहीं मिल सकीं।
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।
 
@@ -1171,7 +1101,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = बैकअप की कुंजी से बैकअप की जगह नहीं खुली।
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = बैकअप का लॉक पहले से लगा था।
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = आपका बैकअप किसी दूसरे बैकअप के काम की वजह से, या बीच में रुके किसी काम की वजह से, लॉक था।
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बैकअप टूल रुक गया और उसने वजह नहीं बताई।
 
@@ -1187,7 +1117,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = क
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = बैकअप सेटिंग्स की रिपॉज़िटरी { $slot1 } या { $slot2 } से शुरू नहीं होती, इसलिए वह स्टोरेज के प्रकार से मेल नहीं खाती और बैकअप रुक गया। जगह बदलकर { $slot3 } या { $slot4 } से शुरू होने वाली रिपॉज़िटरी चुनें
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ये दर्ज नतीजे हैं। इनसे पुष्टि नहीं होती कि बैकअप की मौजूदा जगह पर क्या है या उसका सत्यापन हुआ है।
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = यह आपके जर्नल में दर्ज जानकारी है, बैकअप की नई जाँच नहीं।
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = यह कंप्यूटर एन्क्रिप्टेड बैकअप सेट अप नहीं कर सकता और उससे रीस्टोर भी नहीं कर सकता।
 
@@ -1207,8 +1137,6 @@ journal.window.backup.verification.parts.checked = { $parts_quantity ->
 journal.window.backup.verification.parts.checked.all = इस हफ़्ते आपके पूरे बैकअप की जाँच हुई।
 
 journal.window.backup.visible.text.checking.backup.status = बैकअप की स्थिति की जाँच जारी है…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = बैकअप की सेटिंग्स लोड नहीं हो सकीं। फिर कोशिश करने के लिए पेज दोबारा लोड करें।
 
 journal.window.backup.visible.text.loading.backup.settings = बैकअप की सेटिंग्स लोड हो रही हैं…
 
@@ -1370,7 +1298,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } फ़ाइलें
     }
 
-journal.window.export.measuring.initial = आपके जर्नल का आकार मापा जा रहा है…
+journal.window.export.measuring.initial = आपके जर्नल की गिनती हो रही है। बड़ा जर्नल होने पर समय लग सकता है।
 
 journal.window.export.mode.full.label = पूरी कॉपी
 
@@ -2365,7 +2293,7 @@ journal.window.import.guide.facebook.encrypted = एंड-टू-एंड ए�
 
 journal.window.import.guide.facebook.format = फ़ॉर्मैट में { $slot1 } और तारीख की सीमा में पूरा समय चुनें। हो सकता है कि वहाँ पहले से कुछ और चुना हो।
 
-journal.window.import.guide.facebook.left = आपका जर्नल आपकी पोस्ट की तस्वीरों की छोटी कॉपी रखता है, और आप चुनें तो चैट की तस्वीरों की भी। इस इंपोर्ट में वीडियो, { $slot1 } वॉइस संदेश या पूरे आकार की तस्वीरें नहीं लाई जातीं।
+journal.window.import.guide.facebook.left = आपका जर्नल आपकी पोस्ट और एल्बम की तस्वीरों की छोटी कॉपी रखता है, और आप चुनें तो चैट की तस्वीरों की भी। इस इंपोर्ट में वीडियो, { $slot1 } वॉइस संदेश या पूरे आकार की तस्वीरें नहीं लाई जातीं।
 
 journal.window.import.guide.facebook.open = { $slot1 } पर सेटिंग्स खोलें और अपनी जानकारी एक्सपोर्ट करने का विकल्प ढूँढें। इसे अपने डिवाइस पर एक्सपोर्ट करना चुनें।
 
@@ -4969,3 +4897,156 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base }, { $days } को
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = वहाँ पहले का सेटअप अधूरा रह गया था और उसे पूरा नहीं किया जा सकता, इसलिए कुछ नहीं सहेजा गया। अपने बकेट में कोई खाली फ़ोल्डर इस्तेमाल करें।
+
+journal.window.backup.copy.destination.existing.action = इस बैकअप का इस्तेमाल करें
+
+journal.window.backup.copy.destination.existing.back = दूसरी जगह डालें
+
+journal.window.backup.copy.destination.existing.lead = आपके जर्नल का बैकअप वहाँ पहले से है। इसे इस्तेमाल करने पर नई कॉपियाँ उसी में जुड़ जाएँगी।
+
+journal.window.backup.copy.destination.existing.saved = सहेज लिया गया। आपके जर्नल का बैकअप वहाँ पहले से है, इसलिए बैकअप चालू करते समय आपसे इसके बारे में पूछा जाएगा।
+
+journal.window.backup.copy.destination.existing.shared = अगर किसी दूसरे कंप्यूटर पर मौजूद आपके जर्नल की कॉपी भी वहीं बैकअप लेती है, तो दोनों कंप्यूटर एक ही बैकअप साझा करते हैं: किसी एक पर बैकअप बंद करके मिटाने से वह दोनों के लिए मिट जाएगा।
+
+journal.window.backup.copy.destination.existing.title = वहाँ पहले से मौजूद बैकअप इस्तेमाल करें?
+
+journal.window.backup.copy.destination.in.use.saved = बैकअप चालू करने पर सहेजी गई जगह इस्तेमाल होगी:
+
+journal.window.backup.copy.destination.in.use.unsaved = बैकअप चालू करने से पहले यह जगह सहेजें, या पहले से सहेजी गई जगह इस्तेमाल करने के लिए इन फ़ील्ड को खाली करें:
+
+journal.window.backup.copy.destination.in.use.unsaved.first = बैकअप चालू करने से पहले यह जगह सहेजें।
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = वहाँ पहले से एक बैकअप है जिसे आपकी रिकवरी कुंजी नहीं खोल सकती। कोई दूसरी जगह चुनें।
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = वहाँ पहले का सेटअप अधूरा रह गया था और उसे पूरा नहीं किया जा सकता। अपने बकेट में कोई खाली फ़ोल्डर इस्तेमाल करें।
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = यह काम चलते समय आपके बैकअप या जर्नल में कुछ बदल गया, इसलिए इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = आपका जर्नल अपने रिकॉर्ड से नहीं बता सकता कि मीडिया दूसरी जगह ले जाने की सुविधा ने बैकअप में क्या ले जाया, और वह बैकअप देख भी नहीं सका, इसलिए इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें, और समस्या बनी रहे तो कनेक्शन और बैकअप का स्टोरेज जाँचें।
+
+journal.window.backup.copy.operation.reason.labels.portal.error = सेवा पोर्टल से आपके जर्नल को काम का जवाब नहीं मिला। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = आपका जर्नल रीस्टोर हो गया, पर उसकी बैकअप सेटिंग्स की पुष्टि नहीं हो सकी। जाँचें कि एन्क्रिप्टेड बैकअप चालू है।
+
+journal.window.backup.offload.restore.unreadable.file = आपके बैकअप से पढ़ी नहीं जा सकी
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+    [one] आपके बैकअप से { $files } फ़ाइल पढ़ी नहीं जा सकी।
+   *[other] आपके बैकअप से { $files } फ़ाइलें पढ़ी नहीं जा सकीं।
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = सब कुछ रीस्टोर नहीं हो सका
+
+journal.window.backup.offload.restore.unreadable.step = फिर कोशिश करने के लिए "इस दिन का डेटा रीस्टोर करें" चुनें। अगर तब भी सब वापस न आए, तो मदद लें। जब तक सब वापस न आ जाए, अपना बैकअप जैसा है वैसा रहने दें: इसे बंद न करें और इसकी जगह न बदलें। जो वापस नहीं आया, उसकी इकलौती कॉपी उसमें हो सकती है।
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = आपसे पूछने के बाद आपके बैकअप की जगह बदल गई है, इसलिए कुछ भी चालू नहीं हुआ और कुछ सहेजा नहीं गया।
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = सहेजा गया, पर जाँच नहीं हुई: बैकअप प्रोग्राम शुरू नहीं हुआ
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = आपके जर्नल का बैकअप वहाँ पहले से है
+
+journal.window.backup.status.check.unfinished.date.known = पूरी नहीं हो सकी, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = पूरी नहीं हो सकी, तारीख मालूम नहीं
+
+journal.window.backup.status.check.unfinished.weekly.date.known = पूरी नहीं हो सकी, { $recorded_at }। आपका जर्नल हर हफ़्ते फिर जाँचता है।
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = पूरी नहीं हो सकी, तारीख मालूम नहीं। आपका जर्नल हर हफ़्ते फिर जाँचता है।
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] आपका पिछला बैकअप पूरा हुआ: { $completed_at }। अगला बैकअप तय था: { $due_at }, और अभी पूरा नहीं हुआ।
+   *[ahead] आपका पिछला बैकअप पूरा हुआ: { $completed_at }। अगला बैकअप तय है: { $due_at }।
+    }
+
+journal.window.backup.status.no.message = इसके साथ कोई त्रुटि संदेश सहेजा नहीं गया था।
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] अगला बैकअप तय था: { $due_at }, और अभी पूरा नहीं हुआ।
+   *[ahead] अगला बैकअप तय है: { $due_at }।
+    }
+
+journal.window.backup.status.step.check.cannot.finish = जाँच पूरी नहीं हो सकी है। इसका मतलब यह नहीं कि आपका बैकअप खराब है, पर इसके लिए मदद लें।
+
+journal.window.backup.status.step.check.computer.online = जाँचें कि आपके जर्नल का कंप्यूटर ऑनलाइन है। अगर है, तो मदद लें।
+
+journal.window.backup.status.step.check.not.explained = आपके जर्नल के पुराने वर्शन ने यह नहीं सहेजा था कि यह जाँच क्यों विफल हुई, इसलिए इससे पता नहीं चलता कि आपका बैकअप खराब है या नहीं। अगली साप्ताहिक जाँच सफल होने पर यह चेतावनी हट जाएगी। अगर उसके बाद भी यह रहे, तो मदद लें।
+
+journal.window.backup.status.step.check.storage = अगर आपका स्टोरेज या उसके क्रेडेंशियल बदल गए हैं, तो बैकअप में "बैकअप की जगह बदलें" चुनें। बाकी किसी भी कारण के लिए मदद लें।
+
+journal.window.backup.status.step.find.storage = जाँचें कि आपका बकेट और फ़ोल्डर अभी वहाँ हैं या नहीं। अगर वे दूसरी जगह चले गए हैं, तो बैकअप में "बैकअप की जगह बदलें" चुनें। अगर वे गायब हैं, तो नया सेट अप करने से पहले मदद लें।
+
+journal.window.backup.status.step.get.help = इसके लिए मदद लें।
+
+journal.window.backup.status.step.key.is.kept = आपका जर्नल यह कुंजी खुद रखता है। यह आपकी रिकवरी कुंजी नहीं है, इसलिए आपको कुछ जाँचने या बदलने की ज़रूरत नहीं है। इसके लिए मदद लें।
+
+journal.window.backup.status.step.leave.damaged = जाँच में बैकअप कॉपी खराब पाई गई। इसके लिए मदद लें और तब तक बैकअप जैसा है वैसा रहने दें: इसे बंद न करें और इसकी जगह न बदलें। जो कुछ अभी आपके जर्नल में है उसकी अलग कॉपी के लिए उसे एक्सपोर्ट करें।
+
+journal.window.backup.status.step.leave.replaced.storage = यह जाँच पहले इस्तेमाल होने वाले स्टोरेज की थी। कुछ पुरानी मूल प्रतियाँ शायद सिर्फ़ वहीं हों, इसलिए उसे जैसा है वैसा रहने दें और इसके लिए मदद लें।
+
+journal.window.backup.status.step.link.again = इसे फिर कनेक्ट करने के लिए बैकअप में "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर कनेक्शन फिर अस्वीकार हो, तो मदद लें।
+
+journal.window.backup.status.step.moved.computer = अगर आपने अपना जर्नल किसी दूसरे कंप्यूटर पर ले जाकर रखा है, तो यहाँ कुछ करने की ज़रूरत नहीं है। अगर इसी कंप्यूटर से बैकअप लेना हो, या आपको किसी दूसरी कॉपी की जानकारी न हो, तो फिर से बैकअप सेट अप करने से पहले मदद लें।
+
+journal.window.backup.status.step.reload = फिर कोशिश करने के लिए यह पेज दोबारा लोड करें। समस्या बनी रहे तो मदद लें।
+
+journal.window.backup.status.step.restart.computer = अपने जर्नल का कंप्यूटर रीस्टार्ट करें। समस्या बनी रहे तो मदद लें।
+
+journal.window.backup.status.step.stay.online = बैकअप पूरा होने तक अपना जर्नल ऑनलाइन रखें। अगर फिर भी समय सीमा पूरी हो जाए, तो मदद लें।
+
+journal.window.backup.status.step.try.by.hand = फिर कोशिश करने के लिए बैकअप में "अभी बैकअप लें" चुनें। अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.status.step.turn.on.in.portal = वहाँ इसे चालू करें और बैकअप अपने आप फिर चल पड़ेगा। एन्क्रिप्टेड बैकअप बंद होने के 30 दिन बाद sol pbc अपने पास मौजूद बैकअप मिटा देता है।
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = वहाँ इसे चालू करें, फिर बैकअप में "अभी बैकअप लें" चुनें। एन्क्रिप्टेड बैकअप बंद होने के 30 दिन बाद sol pbc अपने पास मौजूद बैकअप मिटा देता है।
+
+journal.window.backup.status.step.wait = आपका जर्नल अपने आप फिर कोशिश करेगा। समस्या बनी रहे तो मदद लें।
+
+journal.window.backup.teardown.question.again = आपके जर्नल को जो मिला वह आपकी पुष्टि की हुई चीज़ से मेल नहीं खाता, इसलिए इसे फिर जाँचें। आपके बैकअप में मौजूद कुछ डेटा शायद कहीं और न हो। इस कोशिश में कुछ नहीं मिटा।
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+    [one] मीडिया दूसरी जगह ले जाने की सुविधा ने { $files } पुरानी मूल प्रति ({ $details }) आपके बैकअप में कॉपी की, और आपका जर्नल उसका मिलान अपनी किसी मौजूदा रिकॉर्डिंग से नहीं कर पा रहा।
+   *[other] मीडिया दूसरी जगह ले जाने की सुविधा ने { $files } पुरानी मूल प्रतियाँ ({ $details }) आपके बैकअप में कॉपी कीं, और आपका जर्नल उनका मिलान अपनी किसी मौजूदा रिकॉर्डिंग से नहीं कर पा रहा।
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, अपलोड की तारीख: { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }, अपलोड की तारीखें: { $first } से { $last } तक
+
+journal.window.backup.teardown.question.details.undated = { $size }, अपलोड की तारीख मालूम नहीं
+
+journal.window.backup.teardown.question.keep = अपना बैकअप मिटाने से यह सब भी मिट जाएगा। आपका जर्नल इसे बैकअप से रीस्टोर नहीं कर सकता, इसलिए पहले सब कुछ रीस्टोर करने से भी यह नहीं बचेगा। इसे रखने के लिए अपना बैकअप बनाए रखें। कुछ भी मिटाए बिना नए बैकअप रोकने के लिए बैकअप रोकें।
+
+journal.window.backup.teardown.question.lead = आपके बैकअप में मौजूद कुछ डेटा शायद कहीं और न हो, इसलिए आपका जर्नल आपसे पूछने के लिए रुक गया। इस कोशिश में कुछ नहीं मिटा।
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+    [one] आपके बैकअप के स्टोरेज में { $backups } बैकअप ({ $details }) और है जिसे आपका जर्नल नहीं पहचानता।
+   *[other] आपके बैकअप के स्टोरेज में { $backups } बैकअप ({ $details }) और हैं जिन्हें आपका जर्नल नहीं पहचानता।
+    }
+
+journal.window.backup.teardown.question.size.unknown = आकार मालूम नहीं
+
+journal.window.backup.teardown.question.unlooked = आपका जर्नल पूरा बैकअप नहीं देख सका, इसलिए वहाँ ऐसी चीज़ें हो सकती हैं जिनकी उसे जानकारी नहीं है।
+
+journal.window.export.offload.unconfirmed.body = { $size } की दूसरी जगह भेजी गई रिकॉर्डिंग इस जर्नल में नहीं हैं और इस ZIP में नहीं होंगी। आपका जर्नल पुष्टि नहीं कर सकता कि आपका बैकअप उन्हें रीस्टोर कर सकता है। इस जर्नल का इस्तेमाल बंद करने से पहले बैकअप खोलकर उन्हें रीस्टोर करके देखें।
+
+journal.window.export.offload.unconfirmed.title = पुष्टि नहीं हो सकी कि { $days } की पुरानी रिकॉर्डिंग रीस्टोर हो सकती हैं
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · तैयार हुई { $day }, { $time } पर
+
+journal.window.export.sized.counting.again = गिनती: { $measured_at } · { $days } · { $files }। अभी फिर गिनती हो रही है।
+
+journal.window.export.sized.on.date = गिनती: { $measured_at } · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] वापस न लाने पर ये आज पूरी तरह मिट जाएँगे।
+    [tomorrow] वापस न लाने पर ये आने वाले कल पूरी तरह मिट जाएँगे।
+   *[date] वापस न लाने पर ये { $erase_day } को पूरी तरह मिट जाएँगे।
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }

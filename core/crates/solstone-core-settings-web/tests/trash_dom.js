@@ -35,7 +35,7 @@ class El {
   contains(node) { return node === this || this.children.some((child) => child.contains && child.contains(node)); }
   all(cls) { const out = []; for (const child of this.children) { if (child.className === cls) out.push(child); if (child.all) out.push(...child.all(cls)); } return out; }
 }
-const ids = ['section-trash', 'trashBar', 'trashBarIdle', 'trashBarSome', 'trashCount', 'trashSelectAll', 'trashSelectAllLabel', 'trashEmptyBtn', 'trashRecoverBtn', 'trashEraseBtn', 'trashResult', 'trashList', 'trashEraseAfterDays', 'trashHeading', 'trashConfirmHeading', 'trashConfirmBody', 'trashConfirmCancel', 'trashConfirmErase', 'trashConfirmModal', 'trashConfirmChoice', 'trashBackupsField', 'trashBackupsLine', 'trashBackupsSetting', 'trashBackupsNote', 'trashBackupsSettingLabel', 'trashBackupsMoreSummary', 'trashBackupsMoreList'];
+const ids = ['section-trash', 'trashBar', 'trashBarIdle', 'trashBarSome', 'trashCount', 'trashSelectAll', 'trashSelectAllLabel', 'trashEmptyBtn', 'trashRecoverBtn', 'trashEraseBtn', 'trashResult', 'trashList', 'trashEraseAfterDays', 'trashHeading', 'trashConfirmHeading', 'trashConfirmBody', 'trashConfirmCancel', 'trashConfirmErase', 'trashConfirmModal', 'trashConfirmChoice', 'trashBackupsField', 'trashBackupsLine', 'trashBackupsWayOut', 'trashLeft', 'trashBackupsSetting', 'trashBackupsNote', 'trashBackupsSettingLabel', 'trashBackupsMoreSummary', 'trashBackupsMoreList'];
 const TRASH_OPENER_IDS = ['trashRecoverBtn', 'trashEraseBtn', 'trashEmptyBtn'];
 const byId = Object.fromEntries(ids.map((id) => { const el = new El('div'); el.id = id; return [id, el]; }));
 const modal = byId.trashConfirmModal;
@@ -71,6 +71,11 @@ const window = {
     dayFull: (key) => `full:${key}`,
     eraseArgs: (key) => [['when', 'date'], ['erase_day', key]],
     stream: (stream) => `label:${stream}`,
+  },
+  // The backup view's own help and error, as it draws them.
+  BackupStatus: {
+    helpAction: (help, heading) => Object.assign(new El('button'), { help, heading }),
+    errorDetails: (errors) => Object.assign(new El('details'), { errors }),
   },
   SolWrites: { unsettledText: (state) => (state === 'unconfirmed' ? 'UNSETTLED' : '') },
   readOutcome: (error) => (error.status ? 'failed' : 'transient'),
@@ -114,7 +119,7 @@ const reads = ['leftTrash', 'drawnAlready'].map((name) => {
   assert.ok(at > 0, `${name} is sliced`);
   return html.slice(at, html.indexOf('\n}\n', at) + 3);
 }).join('');
-vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
+vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,renderTrashLeft,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
 const { api } = sandbox;
 const C = api.TRASH_COPY;
 const counted = (id, name, n) => window.JournalI18n.renderEnglish(
@@ -854,6 +859,85 @@ for (const lang of ['de', 'en']) {
     assert.ok(!line.classList.contains('trash-backups-warn'), 'a running removal does not warn');
     api.renderTrashBackups({ set_up: false });
     assert.ok(line.hidden && byId.trashBackupsField.hidden, 'nothing shows while backup is not set up');
+  }
+
+  // What went wrong opens under the line, with help. What waits its turn, and
+  // what the storage keeps by its own rules, has nothing to open.
+  cases += 1;
+  // What an erase can't reach is said for as long as it's there.
+  {
+    const block = byId.trashLeft;
+    const show = (left) => { api.renderTrashLeft(left); return block.hidden ? null : block.children; };
+    assert.strictEqual(show({}), null);
+    assert.strictEqual(show({ set_aside: 0, unread: 0 }), null);
+    const [aside, ...more] = show({ set_aside: 2, unread: 0 });
+    assert.ok(aside.textContent.includes('2') && more.length === 0);
+    assert.strictEqual(aside.children.at(-1).href, '/app/backup/#restored');
+    assert.strictEqual(show({ set_aside: 2, unread: 0 })[0], aside, 'the same news is not drawn again');
+    const [unread, help] = show({ set_aside: 0, unread: 1 });
+    assert.strictEqual(help.heading, unread.textContent);
+    assert.strictEqual(help.help.code, 'trash_unreadable');
+    assert.strictEqual(show({ set_aside: 1, unread: 3 }).length, 3);
+    assert.strictEqual(show({}), null);
+  }
+  {
+    const B = C.backups;
+    const line = byId.trashBackupsLine;
+    const block = byId.trashBackupsWayOut;
+    const show = (state, reason, more = {}) => {
+      api.renderTrashBackups({ set_up: true, available: true, setting: false, state, reason, pending: 1, staying: state === 'stays' ? 1 : 0, ...more });
+      return block.hidden ? null : { help: block.children[0], error: block.children[1].errors[0] };
+    };
+    const said = 'Access Denied.';
+    for (const [state, reason] of [['stays', 'refused'], ['stays', 'residue'], ['failed', 'refused'], ['failed', 'error'], ['stopped', 'stopped'], ['waiting', 'offline'], ['waiting', 'error']]) {
+      const shown = show(state, reason, { error_code: 'access', error_text: said });
+      assert.ok(shown, `${state}/${reason} can be opened`);
+      assert.deepStrictEqual([shown.error.code, shown.error.message, shown.help.help.message], ['access', said, said]);
+      assert.strictEqual(shown.help.heading, line.textContent, 'help is told what the line says');
+      const bare = show(state, reason);
+      assert.deepStrictEqual([bare.error.code, bare.error.message], [reason, undefined], 'with nothing saved, the block says so');
+      assert.strictEqual(bare.help.help.message, line.textContent);
+    }
+    for (const [state, reason, more] of [['running'], ['waiting', 'busy'], ['waiting', 'paused'], ['waiting', 'offline', { paused: true }],
+      ['stays', 'versions'], ['stays', 'elsewhere'], ['idle', null]]) {
+      assert.strictEqual(show(state, reason, more), null, `${state}/${reason} has nothing to open`);
+    }
+    const first = show('failed', 'error', { error_text: said }).help;
+    assert.strictEqual(show('failed', 'error', { error_text: said }).help, first, 'read again, an open error stays open');
+    assert.notStrictEqual(show('failed', 'error', { error_text: 'again' }).help, first);
+
+    // Refused before every backup let go of it, some can still restore it.
+    show('failed', 'refused', { error_code: 'access' });
+    const refused = window.JournalI18n.render('journal.window.settings.trash.backup.delete.refused');
+    assert.ok(line.textContent.startsWith(`${counted('trash.backup.failed.count', 'erased', 1)} ${refused} `), line.textContent);
+    assert.ok(!line.textContent.includes(counted('trash.backup.refused.count', 'remaining', 1)));
+    show('failed', 'error');
+    assert.ok(!line.textContent.includes(refused));
+    // Storage run for the owner has no key of theirs to change.
+    const step = window.JournalI18n.render('journal.window.settings.trash.backup.storage.refused');
+    for (const [state, said] of [['failed', refused], ['stays', step]]) {
+      show(state, 'refused');
+      assert.ok(line.textContent.includes(said), state);
+      show(state, 'refused', { operated: true });
+      assert.ok(!line.textContent.includes(said) && !line.textContent.includes('undefined'), state);
+    }
+
+    // Only no answer is "can't reach". Any other answer is on the backup view.
+    for (const code of [undefined, 'timeout', 'unreachable', 'broker_unreachable']) {
+      show('waiting', 'offline', { error_code: code });
+      assert.ok(line.textContent.includes(B.waitOffline), String(code));
+    }
+    for (const code of ['credentials_refused', 'access', 'auth_failed', 'repo_missing', 'hosted_entitlement_inactive', 'failed']) {
+      show('waiting', 'offline', { error_code: code });
+      assert.ok(line.textContent.includes(B.waitRefused) && !line.textContent.includes(B.waitOffline), code);
+      assert.strictEqual(line.children.at(-1).href, '/app/backup');
+    }
+    show('waiting', 'error');
+    assert.ok(line.textContent.includes(B.waitError));
+    show('stays', 'elsewhere');
+    assert.ok(line.textContent.includes(B.partHelp), 'what an older backup holds has a way out');
+    api.renderTrashBackups({ set_up: false });
+    assert.ok(block.hidden, 'the error goes with its line');
   }
 
   // A row from the backup half names backups in its action, so it adds no place word.

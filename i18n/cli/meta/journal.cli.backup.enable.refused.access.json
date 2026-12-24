@@ -1,0 +1,16 @@
+{
+  "description": "Printed when `backup enable` finds that storage refuses these credentials access to the bucket.",
+  "context": "The credentials exist, but may not do this in that bucket, or the bucket is somebody else's.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f5b05007ac6a20fd0f620e3ce55e7b3899463f6d202c51ff68e4da3b21db7891",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

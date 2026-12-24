@@ -54,12 +54,14 @@ completed check failures should compute `failed - errors`.
 | `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | On Linux (`x86_64` and `aarch64`), checks Parakeet bundled helper and library loader readiness, cached speech model, and running helper over local IPC; a missing `libgomp.so.1` is reported as "OpenMP runtime unavailable" with a prompt to install the runtime providing `libgomp.so.1`, before the supervisor can collapse it to a generic process exit. On Windows, verifies the signed package and resident supervisor phase; on macOS `arm64`, `default_stt_ready` checks the Core ML cache. |
 
 The backup row reports stored history only. A recorded failure or incomplete copy
-warns when it belongs to the selected backup setup. Unavailable observations warn;
-off, no-attempt, unbound and superseded history stay quiet unless `--verbose`,
-`--json` or `--jsonl` is requested. Past success does not establish present coverage
+warns when it belongs to the selected backup setup, and so does a weekly check that
+found the backup damaged, gone or impossible to open. Another copy of the journal
+taking the backup over warns too. Unavailable observations warn; off, no-attempt,
+unbound and superseded history stay quiet unless `--verbose`, `--json` or `--jsonl`
+is requested. Past success does not establish present coverage
 or verification, and age alone never warns. The check reads local settings and,
 when needed, the existing backup binding. It does not contact the destination, run
-a backup tool or change settings. For details, open backup or status in your journal.
+a backup tool or change settings. For details, run `solstone journal backup status`.
 
 `solstone journal doctor` is role-aware. If there is no local journal directory or no
 installed service, folder and service checks emit `skip` (`no local journal` or

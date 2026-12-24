@@ -190,13 +190,14 @@ fn configured(journal: &Path, operated: bool) {
         None,
     )
     .unwrap();
-    solstone_core_backup::record_prune_result(journal, "ok", json!(1), Value::Null).unwrap();
+    solstone_core_backup::record_prune_result(journal, "ok", json!(1), Value::Null, None).unwrap();
     solstone_core_backup::record_verification_result(
         journal,
         "ok",
         json!(1),
         Value::Null,
         json!("old-subset"),
+        None,
     )
     .unwrap();
 }
@@ -302,11 +303,8 @@ fn current_effect(routine: EmbeddedBackupRoutine, operated: bool, fail: bool) {
             );
             assert_eq!(
                 record["reason"],
-                if fail {
-                    json!("integrity_failed")
-                } else {
-                    Value::Null
-                }
+                // The tool named no damage, so the check only failed.
+                if fail { json!("failed") } else { Value::Null }
             );
             assert_eq!(
                 record["last_ok_time"],

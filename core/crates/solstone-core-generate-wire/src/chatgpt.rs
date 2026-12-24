@@ -388,7 +388,9 @@ fn classify_stream_error<C: ChatGptCredential>(
 fn failure_from_credential_error(err: CredentialError) -> ChatGptResult {
     let reason_code = err.generate_reason_code();
     let detail = match err {
-        CredentialError::SignInRequired | CredentialError::Storage(_) => Some(err.to_string()),
+        CredentialError::SignInRequired
+        | CredentialError::Storage(_)
+        | CredentialError::StoreUnavailable => Some(err.to_string()),
         CredentialError::NotEligible | CredentialError::Network | CredentialError::Unavailable => {
             None
         }
@@ -1511,6 +1513,8 @@ mod tests {
         let sign_out = storage.to_string();
         assert!(sign_out.contains("journal thinking chatgpt sign-out --forget"));
         let sign_in = CredentialError::SignInRequired.to_string();
+        let store_down = CredentialError::StoreUnavailable.to_string();
+        assert!(!store_down.contains("sign-out"));
         // `None` is deliberate: those replies carry the reason alone.
         for (error, reason_code, detail) in [
             (
@@ -1533,6 +1537,11 @@ mod tests {
                 Some("GrantNotSaved"),
             ),
             (storage, "pipeline_unavailable", Some(sign_out.as_str())),
+            (
+                CredentialError::StoreUnavailable,
+                "pipeline_unavailable",
+                Some(store_down.as_str()),
+            ),
             (
                 CredentialError::Refused(Some("subscription_sharing_v2_client_not_enabled".into())),
                 "chatgpt_not_eligible",

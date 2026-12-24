@@ -107,7 +107,7 @@ const DEFINITIONS: [Definition; 17] = [
         id: "backup:verify",
         description_id: "journal.cli.maintenance.description.backup.verify",
         cadence: Cadence::Weekly,
-        max_runtime: Some("90m"),
+        max_runtime: Some("3h"),
     },
     Definition {
         id: "backup:offload",
@@ -206,7 +206,7 @@ fn validate_census(routines: &[RoutineDescriptor]) -> Result<(), String> {
         ("backup:run", Cadence::Hourly, Some("49h")),
         ("backup:prune", Cadence::Daily, Some("3h")),
         ("backup:erase", Cadence::Hourly, Some("7h")),
-        ("backup:verify", Cadence::Weekly, Some("90m")),
+        ("backup:verify", Cadence::Weekly, Some("3h")),
         ("backup:offload", Cadence::Daily, Some("7h")),
         ("health:mark-raw", Cadence::Daily, Some("60m")),
         ("health:prune-logs", Cadence::Daily, Some("30m")),

@@ -164,7 +164,10 @@ fn retry_owned(deps: &BackupWebDeps, deadline: Instant) -> Response {
     };
     crate::response::payload(
         code,
-        json!({"operation": current, "cleanup_admission": state}),
+        json!({
+            "operation": crate::status::operation_value(&deps.journal_root, current.as_ref()),
+            "cleanup_admission": state,
+        }),
     )
 }
 

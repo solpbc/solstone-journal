@@ -1016,6 +1016,35 @@ pub fn set_aside(path: &Path) -> io::Result<PathBuf> {
     Ok(aside)
 }
 
+/// Move an artifact whole into `directory` as `<name>.wedged-<unix seconds>`,
+/// and return the new path. Never deletes, and never replaces what is already
+/// there. Windows refuses to move a folder while something reads a file in it,
+/// so there a short read is waited out, for up to ten seconds.
+pub fn set_aside_into(path: &Path, directory: &Path, name: &str) -> io::Result<PathBuf> {
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or_default();
+    let mut aside = directory.join(format!("{name}{SET_ASIDE_MARKER}{stamp}"));
+    let mut sequence = 1;
+    let mut waits = if cfg!(windows) { 400 } else { 0 };
+    loop {
+        // Not `exists`, which follows a link and says a broken one isn't there.
+        while fs::symlink_metadata(&aside).is_ok() {
+            aside = directory.join(format!("{name}{SET_ASIDE_MARKER}{stamp}-{sequence}"));
+            sequence += 1;
+        }
+        match fs::rename(path, &aside) {
+            Ok(()) => return Ok(aside),
+            Err(error) if waits > 0 && matches!(error.raw_os_error(), Some(5 | 32)) => {
+                waits -= 1;
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 /// Copy an artifact beside itself as `<stem>.wedged-<unix seconds><ext>`,
 /// leaving the original file in place (used for health markers).
 pub fn copy_aside(path: &Path) -> io::Result<PathBuf> {

@@ -8,7 +8,8 @@ use solstone_core_cli_copy as copy;
 use jiff::Timestamp;
 use serde_json::{Map, Value};
 use solstone_core_backup::{
-    DamagedSetting, current_backup_setup, damaged_backup_setting, merge_backup_config,
+    BackupState, CheckedStorage, DamagedSetting, WeeklyCheck, backup_answer,
+    damaged_backup_setting, merge_backup_config, read_setup_in_use,
 };
 use solstone_core_journal_config::read_journal_config;
 
@@ -62,6 +63,14 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         return Ok(row(Status::Warn, copy::text(invalid)));
     }
     let backup = merge_backup_config(&config);
+    let in_use = read_setup_in_use(&context.journal_path, &backup);
+    let answer = backup_answer(&backup, &in_use, context.now.as_second());
+    if answer.state == BackupState::TakenOver {
+        return Ok(row(
+            Status::Warn,
+            copy::text("journal.cli.doctor.backup.status.taken.over"),
+        ));
+    }
     if backup["enabled"] == false {
         return Ok(row(
             Status::Skip,
@@ -93,14 +102,21 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             ));
         }
     }
-    // Off deliberately avoids all unused history and identity inputs. Identity
-    // is needed only for a record that actually carries a valid fingerprint.
+    if answer.state == BackupState::CheckFailed
+        && let WeeklyCheck::Failed {
+            reason,
+            time,
+            storage,
+        } = answer.check
+    {
+        return Ok(row(Status::Warn, check_failed(reason, time, storage)));
+    }
     Ok(assess(
         check,
         latest,
         context.now,
         context.report_form,
-        || current_backup_setup(&context.journal_path, &backup),
+        || in_use.fingerprint.clone(),
     ))
 }
 
@@ -109,8 +125,24 @@ fn result(check: Check, status: Status, detail: String) -> CheckResult {
         check,
         status,
         detail,
-        (status == Status::Warn).then(|| copy::text("journal.cli.doctor.backup.details")),
+        (status == Status::Warn).then(|| copy::text("journal.cli.doctor.backup.see.status")),
     )
+}
+
+fn check_failed(reason: &str, time: Option<i64>, storage: CheckedStorage) -> String {
+    let found = match (reason, storage) {
+        (_, CheckedStorage::Unrecorded) => "unrecorded",
+        ("integrity_failed", _) => "damage",
+        ("auth_failed", _) => "refused",
+        _ => "missing",
+    };
+    let id = if storage == CheckedStorage::Replaced {
+        "journal.cli.doctor.backup.check.failed.elsewhere"
+    } else {
+        "journal.cli.doctor.backup.check.failed"
+    };
+    let date = date(time.map(Value::from).as_ref());
+    copy::display(id, [("found", &found), ("date", &date)])
 }
 
 struct Attempt<'a> {
@@ -138,6 +170,8 @@ fn attempt(value: &Value) -> Result<Option<Attempt<'_>>, ()> {
     let success = match status.and_then(Value::as_str) {
         Some("ok") => true,
         Some("error") => false,
+        // Another copy ended the setup before. Nothing has run since.
+        Some("cleared_superseded") => return Ok(None),
         _ => return Err(()),
     };
     for key in ["snapshot_id", "error_reason"] {

@@ -172,7 +172,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = ప్రూన్ 
 
 journal.cli.backup.prune.failure.access = ప్రూన్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
-journal.cli.backup.prune.failure.auth.failed = ప్రూన్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
+journal.cli.backup.prune.failure.auth.failed = ప్రూన్ విఫలమైంది: బ్యాకప్ కీతో గమ్యం తెరవలేకపోయింది.
 
 journal.cli.backup.prune.failure.binding.invalid = ప్రూన్ విఫలమైంది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
 
@@ -185,8 +185,6 @@ journal.cli.backup.prune.failure.broker.unreachable = ప్రూన్ వి�
 journal.cli.backup.prune.failure.bucket.not.found = ప్రూన్ విఫలమైంది: మీ క్రెడెన్షియల్స్ రిపోజిటరీ పేర్కొన్న bucket‌ను తెరవలేవు.
 
 journal.cli.backup.prune.failure.failed = ప్రూన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = ప్రూన్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = ప్రూన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
@@ -346,8 +344,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = రొటేషన్ వ
 
 journal.cli.backup.rotation.failure.failed = రొటేషన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = రొటేషన్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = రొటేషన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
 journal.cli.backup.rotation.failure.locked = రొటేషన్ విఫలమైంది: గమ్యంలోని బ్యాకప్ లాక్ అయి ఉంది, సాధారణంగా ఇంకా నడుస్తున్న రన్ వల్ల లేదా అంతరాయం కలిగిన రన్ వల్ల.
@@ -376,11 +372,11 @@ journal.cli.backup.run.complete = బ్యాకప్ పూర్తయిం
 
 journal.cli.backup.run.failure.access = బ్యాకప్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
-journal.cli.backup.run.failure.auth.failed = బ్యాకప్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
+journal.cli.backup.run.failure.auth.failed = బ్యాకప్ విఫలమైంది: బ్యాకప్ కీతో గమ్యం తెరవలేకపోయింది.
 
-journal.cli.backup.run.failure.binding.invalid = బ్యాకప్ విఫలమైంది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
+journal.cli.backup.run.failure.binding.invalid = బ్యాకప్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ తిరస్కరణకు గురైంది.
 
-journal.cli.backup.run.failure.binding.superseded = బ్యాకప్ విఫలమైంది: కొత్త బ్యాకప్ సెట్టింగ్‌లు వీటిని భర్తీ చేశాయి.
+journal.cli.backup.run.failure.binding.superseded = బ్యాకప్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది.
 
 journal.cli.backup.run.failure.broker.error = బ్యాకప్ విఫలమైంది: { $company } నడిపే బ్యాకప్ సేవ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
 
@@ -390,7 +386,6 @@ journal.cli.backup.run.failure.bucket.not.found = బ్యాకప్ వి�
 
 journal.cli.backup.run.failure.failed = బ్యాకప్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = బ్యాకప్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
 
 journal.cli.backup.run.failure.journal.path.unresolved = బ్యాకప్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
@@ -400,7 +395,7 @@ journal.cli.backup.run.failure.rclone.unavailable = బ్యాకప్ వి
 
 journal.cli.backup.run.failure.repo.exists = బ్యాకప్ విఫలమైంది: అక్కడ ఇప్పటికే బ్యాకప్ ఉంది.
 
-journal.cli.backup.run.failure.repo.missing = బ్యాకప్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
+journal.cli.backup.run.failure.repo.missing = బ్యాకప్ విఫలమైంది: మీ బ్యాకప్ గమ్యం కనబడలేదు.
 
 journal.cli.backup.run.failure.repository.unsupported = బ్యాకప్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
@@ -441,10 +436,6 @@ journal.cli.backup.run.skipped = బ్యాకప్ చేయలేదు (�
 journal.cli.backup.teardown.backup.only.held = మీ మీడియాలో కొన్నింటికి ఏకైక కాపీ మీ బ్యాకప్‌లోనే ఉంది, అందుకే బ్యాకప్ మార్పులు ఏవీ చేయలేదు. ముందు బ్యాకప్ పేజీ నుండి అన్నీ రీస్టోర్ చేసి, ఆపై మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.backup.teardown.confirm = { $yes_flag } లేకుండా బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం సాధ్యం కాదు. ఈ చర్య అన్ని స్నాప్‌షాట్‌లను తీసివేస్తుంది.
-
-journal.cli.backup.teardown.not.started = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం స్టార్ట్ చేయలేకపోయింది. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
-
-journal.cli.backup.teardown.partial = బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ పూర్తి కాలేదు. రికవరీ ఫైల్‌లను ఉంచుకోండి. మళ్ళీ ప్రయత్నించే ముందు నమోదైన ప్రభావాలను సమీక్షించండి.
 
 journal.cli.backup.teardown.prelaunch.held = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం ఇక్కడ అందుబాటులో లేదు. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
 
@@ -524,7 +515,13 @@ journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్
 
 journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
-journal.cli.importer.facebook.added = చేర్చిన పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు: { $value }
+journal.cli.importer.facebook.added = చేర్చిన అంశాలు: { $value }
+
+journal.cli.importer.facebook.album = Facebookకు జోడించిన చిత్రాలు
+
+journal.cli.importer.facebook.albumpicturesadded = మీ ఆల్బమ్‌లలో మాత్రమే ఉన్న చిత్రాల్లో మీ జర్నల్‌లో చేర్చినవి (ప్రతి చిత్రం దాన్ని Facebookకు జోడించిన తేదీతో కనిపిస్తుంది): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = మీ ఆల్బమ్‌ల నుంచి వదిలేసిన చిత్రాలు (వీటిలో ఏవి మీ పోస్ట్‌లలో కూడా ఉన్నాయో మీ జర్నల్ తేల్చలేకపోయింది): { $value }
 
 journal.cli.importer.facebook.already = ఇంతకు ముందే తీసుకువచ్చినవి: { $value }
 
@@ -578,6 +575,8 @@ journal.cli.importer.facebook.hosted = ఈ ఈవెంట్‌ను మీర
 
 journal.cli.importer.facebook.html = ఈ ఎగుమతి HTML ఫార్మాట్‌లో ఉంది. మీ సమాచారాన్ని మళ్ళీ ఎగుమతి చేసి, ఫార్మాట్‌గా JSON ఎంచుకోండి.
 
+journal.cli.importer.facebook.inalbum = ఆల్బమ్: { $value }
+
 journal.cli.importer.facebook.media = తీసుకురాని చిత్రాలు, వీడియోలు, ఆడియో ఫైల్‌లు: { $value }
 
 journal.cli.importer.facebook.mediaonly = ఈ ZIP లో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. దిగుమతుల వ్యూలో, మీ పోస్ట్‌లు లేదా చాట్‌లు ఉన్న ZIP తో ప్రారంభించండి. దిగుమతిని ప్రారంభించే ముందు దానికి ఈ ZIP ను జోడించండి.
@@ -604,7 +603,7 @@ journal.cli.importer.facebook.otherpeople = మీ టైమ్‌లైన్�
 
 journal.cli.importer.facebook.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
 
-journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లలోని చిత్రాలు
+journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లు, ఆల్బమ్‌లలోని చిత్రాలు
 
 journal.cli.importer.facebook.picturechoicechats = ఈ ఎగుమతిలోని చిత్రాలు
 
@@ -616,7 +615,7 @@ journal.cli.importer.facebook.pictureselsewhere = దొరకని చిత�
 
 journal.cli.importer.facebook.picturesheld = వాటి పోస్ట్‌లను ముందే తీసుకువచ్చినందున చేర్చని చిత్రాలు: { $value }
 
-journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లలో, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
+journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లు, ఆల్బమ్‌లు, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
 
 journal.cli.importer.facebook.picturesmissing = దొరకకపోవడంతో వదిలేసిన చిత్రాలు: { $value }
 
@@ -624,7 +623,7 @@ journal.cli.importer.facebook.picturesnone = వాటిని వదిలే�
 
 journal.cli.importer.facebook.picturesnoroom = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఈ చిత్రాలకు తగినంత ఖాళీ లేదు. ఖాళీ చేయండి లేదా చిత్రాలను వదిలేయండి.
 
-journal.cli.importer.facebook.picturesonposts = మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
+journal.cli.importer.facebook.picturesonposts = మీ పోస్ట్‌లు, ఆల్బమ్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
 journal.cli.importer.facebook.picturesover = ఐదు నిమిషాల పోస్ట్‌ల నుండి 20 మాత్రమే తేగలిగినందున వదిలేసిన చిత్రాలు: { $value }
 
@@ -2128,8 +2127,6 @@ journal.cli.client.erase.backups.missing = లోపం: బ్యాకప్ �
 journal.cli.client.erase.backups.next = తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
 
 journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌ను కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
-
-journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
 
 journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
 
@@ -3695,3 +3692,114 @@ journal.cli.client.error.port.closed = ఈ పోర్ట్ ద్వారా
 journal.cli.backup.restore.begun.backup.not.found = రీస్టోర్ విఫలమైంది: మునుపటి రీస్టోర్ మధ్యలోనే ఆగిపోయింది, అది కాపీ చేస్తున్న బ్యాకప్ మీరు నమోదు చేసిన నిల్వలో లేదు. మొదటిసారి మీరు నిల్వ వివరాలు నమోదు చేసి ఉంటే, అవే మళ్ళీ నమోదు చేయండి. చేయకపోతే `solstone journal recovery retry` నడపండి. లేదా కొత్త జర్నల్ స్టార్ట్ చేసి సెటప్ సమయంలో రీస్టోర్ ఎంచుకోండి.
 
 journal.cli.backup.skipped.turning.off = మీ బ్యాకప్ ఆఫ్ అయి తొలగించబడుతోంది, కాబట్టి ఇది నడవలేదు.
+
+journal.cli.backup.destination.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయడం సాధ్యం కాదు. మీ bucket‌లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ సేవ్ కాలేదు.
+
+journal.cli.backup.enable.refused.auth.failed = గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.bucket.not.found = ఈ క్రెడెన్షియల్స్ ఆ పేరుతో ఉన్న bucket‌ను తెరవలేవు. రిపోజిటరీలో bucket పేరు సరిచూడండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.locked = అక్కడి బ్యాకప్ బిజీగా ఉంది. కొద్ది సేపట్లో మళ్ళీ ప్రయత్నించండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.other = గమ్యం తెరవలేకపోయింది. రిపోజిటరీ, క్రెడెన్షియల్స్ సరిచూసి మళ్ళీ ప్రయత్నించండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.repository.key.refused = అక్కడ ఇప్పటికే మీ రికవరీ కీతో తెరవలేని బ్యాకప్ ఉంది. వేరే గమ్యం ఎంచుకోండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయడం సాధ్యం కాదు. మీ bucket‌లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.enable.refused.timeout = గమ్యం సమయానికి స్పందించలేదు. రిపోజిటరీ, క్రెడెన్షియల్స్ సరిచూసి మళ్ళీ ప్రయత్నించండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.existing.enable = బ్యాకప్ ఇంకా ఆఫ్‌లోనే ఉంది. ఆ బ్యాకప్ వాడటానికి { $command_enable } { $use_existing_backup_flag } రన్ చేయండి.
+
+journal.cli.backup.existing.lead = మీ జర్నల్‌కు అక్కడ ఇప్పటికే బ్యాకప్ ఉంది. దాన్ని వాడితే, కొత్త కాపీలు అందులోని వాటికి చేరతాయి. మరో కంప్యూటర్‌లోని మీ జర్నల్ కాపీ కూడా అక్కడే బ్యాకప్ చేస్తే, రెండు కంప్యూటర్‌లూ ఒకే బ్యాకప్‌ను పంచుకుంటాయి: రెండింటిలో దేనిపైనైనా బ్యాకప్ ఆఫ్ చేసి తొలగిస్తే రెండింటికీ తొలగిపోతుంది.
+
+journal.cli.backup.existing.switch = ఏదీ సేవ్ కాలేదు. ఆ బ్యాకప్ వాడటానికి { $confirm_new_repository_flag } { $use_existing_backup_flag } తో మళ్ళీ రన్ చేయండి.
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] మీ బ్యాకప్ నుండి { $count } ఫైల్‌ను చదవలేకపోయింది
+   *[other] మీ బ్యాకప్ నుండి { $count } ఫైళ్లను చదవలేకపోయింది
+}
+
+journal.cli.backup.offload.restore.step.unreadable = అదే రీస్టోర్‌ను మళ్ళీ రన్ చేయండి. దానితో అన్నీ తిరిగి రాకపోతే సహాయం పొందండి. అన్నీ తిరిగి వచ్చే వరకు మీ బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, గమ్యం మార్చవద్దు. తిరిగి రాని వాటి ఏకైక కాపీ అందులో ఉండవచ్చు.
+
+journal.cli.backup.paused = బ్యాకప్ పాజ్ అయి ఉంది, కాబట్టి ఏమీ నడవలేదు. మళ్ళీ స్టార్ట్ చేయడానికి `{ $resume }` రన్ చేయండి.
+
+journal.cli.backup.prune.busy = బ్యాకప్ తనిఖీ లేదా మరో క్లీనప్ నడుస్తోంది, కాబట్టి ఇది నడవలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.backup.prune.damaged = తనిఖీలో మీ బ్యాకప్‌లో పాడైనది తేలింది, కాబట్టి క్లీనప్ ఆగింది. దీని కోసం సహాయం పొందండి, అప్పటి వరకు బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, గమ్యం మార్చవద్దు.
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = బ్యాకప్ విఫలమైంది: సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు.
+
+journal.cli.backup.run.taken.over = బ్యాకప్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది, కాబట్టి ఇక్కడ ఆఫ్‌లో ఉంది.
+
+journal.cli.backup.step.check.storage = మీ నిల్వ లేదా దాని క్రెడెన్షియల్స్ మారి ఉంటే, మీ జర్నల్‌లో "గమ్యం మార్చండి" ఎంచుకోండి. మిగతా దేనికైనా సహాయం పొందండి.
+
+journal.cli.backup.step.find.storage = మీ bucket, ఫోల్డర్ ఇంకా అక్కడే ఉన్నాయో సరిచూడండి. అవి తరలి ఉంటే, మీ జర్నల్‌లో "గమ్యం మార్చండి" ఎంచుకోండి. అవి పోయుంటే, కొత్తది సెటప్ చేసే ముందు సహాయం పొందండి.
+
+journal.cli.backup.step.if.this.stays = ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.cli.backup.step.link.again = మీ జర్నల్‌లో మళ్ళీ లింక్ చేయడానికి "బ్యాకప్ సెటప్ చేయండి" ఎంచుకోండి. sol pbc వద్ద మీ పాత కాపీ ఇక లేకపోతే ఇది కొత్తది స్టార్ట్ చేస్తుంది. లింక్ మళ్ళీ తిరస్కరణకు గురైతే సహాయం పొందండి.
+
+journal.cli.backup.step.support = సహాయం పొందండి: { $support_link }
+
+journal.cli.backup.step.try.by.hand = మళ్ళీ ప్రయత్నించడానికి `{ $command_run }` రన్ చేయండి. ఇదే మళ్ళీ జరిగితే సహాయం పొందండి.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = అక్కడ ఆన్ చేసి, మీ జర్నల్‌లో "ఇప్పుడే బ్యాకప్ చేయండి" ఎంచుకోండి. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆగిపోయిన 30 రోజులకు sol pbc తన వద్ద ఉన్న బ్యాకప్‌ను తొలగిస్తుంది.
+
+journal.cli.backup.teardown.question.command = మీ బ్యాకప్ ఆఫ్ చేసి ఇదంతా కూడా తొలగించడానికి రన్ చేయండి: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] కొత్త ఆడియో ఆర్కైవ్ రన్: { $run_id }
+    [resume] ఆడియో ఆర్కైవ్ రన్ మళ్ళీ కొనసాగింది: { $run_id }
+   *[unchanged] ఆడియో ఆర్కైవ్ రన్, సేవ్ చేయడానికి ఏమీ మిగలలేదు: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] ఫైల్ వాడటం సాధ్యం కాలేదు
+    [unreadable] ఫైల్ చదవడం సాధ్యం కాలేదు
+    [unsupported] పాడైంది, లేదా ఈ దిగుమతి వాడలేని ఫైల్ రకం
+    [changed] ముందు చదివిన తర్వాత ఫైల్ మారింది
+    [bad_duration] రికార్డింగ్ ఖాళీగా ఉంది
+    [unsettled_time] ప్రారంభ సమయం తెలియదు
+    [nonexistent_local_time] గడియారం మార్పు ప్రారంభ సమయాన్ని దాటవేసింది
+    [conflicting_evidence] ప్రారంభ సమయాలు సరిపోలడం లేదు
+    [interval_conflict] మరో రికార్డింగ్‌తో ఓవర్‌ల్యాప్ అవుతోంది
+    [held_by_existing_run] ఇప్పటికే మరో రన్‌లో ఉంది
+    [duplicate_member] ఇదే రికార్డింగ్ ఇప్పటికే ఈ రన్‌లో ఉంది
+    [published_tile] ఆ సమయానికి ఇప్పటికే ఏదో సేవ్ అయింది
+   *[other] మరో కారణం
+}
+
+journal.cli.importer.audio.archive.members.included = చేరింది
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } బైట్‌లు, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ అయి ఉండాలి, కానీ ఇది డైరెక్టరీ: { $path }
+    [symlink] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ అయి ఉండాలి, కానీ ఇది సింలింక్: { $path }
+    [fifo] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ అయి ఉండాలి, కానీ ఇది నేమ్డ్ పైప్: { $path }
+    [socket] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ అయి ఉండాలి, కానీ ఇది సాకెట్: { $path }
+    [reparse_point] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ అయి ఉండాలి, కానీ ఇది రీపార్స్ పాయింట్: { $path }
+   *[other] శాశ్వత లాక్ ఎంట్రీ సాధారణ ఫైల్ కాదు: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] శాశ్వత లాక్ పేరెంట్ తప్పనిసరిగా డైరెక్టరీ అయి ఉండాలి, కానీ ఇది సాధారణ ఫైల్: { $path }
+    [symlink] శాశ్వత లాక్ పేరెంట్ తప్పనిసరిగా డైరెక్టరీ అయి ఉండాలి, కానీ ఇది సింలింక్: { $path }
+    [fifo] శాశ్వత లాక్ పేరెంట్ తప్పనిసరిగా డైరెక్టరీ అయి ఉండాలి, కానీ ఇది నేమ్డ్ పైప్: { $path }
+    [socket] శాశ్వత లాక్ పేరెంట్ తప్పనిసరిగా డైరెక్టరీ అయి ఉండాలి, కానీ ఇది సాకెట్: { $path }
+    [reparse_point] శాశ్వత లాక్ పేరెంట్ తప్పనిసరిగా డైరెక్టరీ అయి ఉండాలి, కానీ ఇది రీపార్స్ పాయింట్: { $path }
+   *[other] శాశ్వత లాక్ పేరెంట్ ఒక డైరెక్టరీ కాదు: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced సహాయకం { $code } కోడ్‌తో ముగిసింది: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced సహాయకం పూర్తి కాకముందే ఆగింది: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced సహాయకం { $seconds } సెకన్లలో ముగియలేదు
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced ప్రోబ్ సహాయకం { $code } కోడ్‌తో ముగిసింది: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced ప్రోబ్ సహాయకం పూర్తి కాకముందే ఆగింది: { $stderr }

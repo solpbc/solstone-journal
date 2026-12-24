@@ -152,6 +152,10 @@ impl KeyGuard for SystemdCreds {
         )?;
         key_from_slice(&key)
     }
+
+    fn sealed_tier(&self, blob: &[u8]) -> Tier {
+        classify(blob).unwrap_or(Tier::OsStore)
+    }
 }
 
 /// Which tier a sealed credential's header names, if any we know.
@@ -287,5 +291,18 @@ mod tests {
             Some(Tier::OsStore)
         );
         assert_eq!(classify(b"not a credential"), None);
+    }
+
+    #[test]
+    fn a_reopened_seal_reports_the_tier_in_its_header() {
+        let reopened = by_name(MECHANISM).expect("a guard for a saved seal");
+        for (seal, tier) in [
+            (&b"Kh+HekJ1Qxqz+e0fXY9mASAAAAABAAAA"[..], Tier::Hardware),
+            (b"VbntHThZTUOoMZ0uuzMqxiAAAAABAAAA", Tier::OsStore),
+            (b"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", Tier::OsStore),
+            (b"not a credential", Tier::OsStore),
+        ] {
+            assert_eq!(reopened.sealed_tier(seal), tier);
+        }
     }
 }

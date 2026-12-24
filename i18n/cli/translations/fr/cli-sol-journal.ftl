@@ -1386,13 +1386,13 @@ journal.cli.journal.indexer.query.unreadable = l’index du journal est illisibl
 
 journal.cli.journal.indexer.receipt.absent = dernière analyse : non consignée
 
-journal.cli.journal.indexer.receipt.full.finished = dernière analyse : complète à { $time } ms, indexés : { $indexed }, retirés : { $removed }, échecs : { $failed }
+journal.cli.journal.indexer.receipt.full.finished = dernière analyse : complète le { $time }, indexés : { $indexed }, retirés : { $removed }, échecs : { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = dernière analyse : complète à { $time } ms, puis arrêt : { $error }
+journal.cli.journal.indexer.receipt.full.stopped = dernière analyse : complète le { $time }, arrêtée : { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = dernière analyse : légère à { $time } ms, indexés : { $indexed }, retirés : { $removed }, échecs : { $failed }
+journal.cli.journal.indexer.receipt.light.finished = dernière analyse : légère le { $time }, indexés : { $indexed }, retirés : { $removed }, échecs : { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = dernière analyse : légère à { $time } ms, puis arrêt : { $error }
+journal.cli.journal.indexer.receipt.light.stopped = dernière analyse : légère le { $time }, arrêtée : { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } doit être { $rel }atif au journal
 
@@ -1448,7 +1448,7 @@ journal.cli.journal.indexer.speaker.missing = transcription du lien de la person
 
 journal.cli.journal.indexer.speaker.unresolved = transcription du lien de la personne qui parle non résolue pour { $composite_id }
 
-journal.cli.journal.indexer.status.check = dernière vérification de recherche : à { $time } ms, { $indexed } indexés, { $removed } retirés
+journal.cli.journal.indexer.status.check = dernière vérification de recherche : le { $time }, indexés : { $indexed }, retirés : { $removed }
 
 journal.cli.journal.indexer.status.check.absent = dernière vérification de recherche : non consignée
 

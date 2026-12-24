@@ -65,6 +65,19 @@ pub(super) const FILES: &[(&str, Shape)] = &[
     ("friends/friends", Shape::Friend),
 ];
 
+/// Files that list pictures rather than posts: one for each album, and one for
+/// pictures in no album.
+fn lists_pictures(stem: &str) -> bool {
+    stem.strip_prefix("posts/")
+        .or_else(|| stem.strip_prefix("photos_and_videos/"))
+        .is_some_and(|below| {
+            below == "your_uncategorized_photos"
+                || below.strip_prefix("album/").is_some_and(|number| {
+                    !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())
+                })
+        })
+}
+
 /// The owner's own name, which tells their messages from everyone else's.
 const PROFILES: [&str; 2] = [
     "personal_information/profile_information/profile_information",
@@ -132,6 +145,9 @@ pub struct Export {
     folder: String,
     members: BTreeMap<String, usize>,
     pub(super) files: Vec<Found>,
+    /// Lists of pictures. Alone they cannot say which pictures are also on a
+    /// post, so they do not make a ZIP an import of its own.
+    pub(super) albums: Vec<Found>,
     remaining: u64,
     pub(super) limit: u64,
     pub(super) chats: Vec<ChatFile>,
@@ -334,7 +350,7 @@ impl Export {
 
         let several = folders.len() > 1;
         let mut found: BTreeMap<String, Found> = BTreeMap::new();
-        let (mut chats, mut profile) = (Vec::new(), None);
+        let (mut albums, mut chats, mut profile) = (Vec::new(), Vec::new(), None);
         let (mut media, mut html) = (BTreeSet::new(), false);
         let mut members = BTreeMap::new();
         for (index, name) in names.iter().enumerate() {
@@ -382,6 +398,16 @@ impl Export {
                 profile = Some((index, entry.size()));
                 continue;
             }
+            if extension == "json" && lists_pictures(&stem) {
+                albums.push(Found {
+                    path: relative.to_owned(),
+                    shape: Shape::Album,
+                    numbered,
+                    index,
+                    size: entry.size(),
+                });
+                continue;
+            }
             let Some((_, shape)) = FILES.iter().find(|(known, _)| *known == stem) else {
                 html |= extension == "html" && relative.contains('/');
                 continue;
@@ -421,6 +447,7 @@ impl Export {
             folder,
             members,
             files: found.into_values().collect(),
+            albums,
             remaining: MAX_EXPANDED,
             limit: MAX_JSON,
             chats,

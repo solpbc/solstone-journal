@@ -74,7 +74,6 @@ use solstone_core_email::oauth::{
     self as email_oauth, BeginEmailOAuthRequest, CallbackCopy, EmailOAuthAttempt,
     EmailOAuthAttemptState, EmailOAuthBeginError, EmailOAuthOutcome,
 };
-use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPlan};
 use solstone_core_email::sign_in::{MICROSOFT_SIGN_IN_REL, MICROSOFT_SIGN_IN_RENEWAL_REL};
 use solstone_core_email::store::{
     self, AuthMode, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP,
@@ -84,18 +83,15 @@ use solstone_core_email::sync::{
     self, CreatedEmailSegment, MailboxConnection, SyncOptions, find_run, is_valid_run_id,
     run_day_bounds, run_live_message_count, run_live_segments,
 };
-use solstone_core_import::email_delete::{
-    EditedSegmentUpdate, EmailDeletionBatch, StripReplyToEdit, WholeSegmentDelete,
-    apply_email_deletions,
-};
-use solstone_core_import::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
 use solstone_core_indexer_store::RetentionIndex;
+use solstone_core_ingest::email::{
+    apply_mailbox_deletions, notify_relocated_raw_attachments, publish_email_batch,
+};
 use solstone_core_journal_io::whole_journal_restore::{TargetUse, TargetUseOwner};
 use solstone_core_oauth::oidc::JwksCache;
 use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::notify::IndexNotify;
-use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
 use solstone_core_sign_in_custody::{self as custody, Loaded};
 
 use crate::http::json_response;
@@ -181,15 +177,7 @@ impl EmailService {
 
     pub(crate) fn live_with_target_use(root: PathBuf, target_use: TargetUseOwner) -> Self {
         let opener_root = root.clone();
-        let opener: ImapOpener = Arc::new(move |cfg| {
-            if cfg.auth_mode.is_gmail_api() {
-                solstone_core_email::gmail::open_live(&opener_root, cfg)
-            } else if cfg.auth_mode.is_microsoft_graph() {
-                solstone_core_email::microsoft::open_live(&opener_root, cfg)
-            } else {
-                email_oauth::open_live_imap(&opener_root, cfg)
-            }
-        });
+        let opener: ImapOpener = Arc::new(move |cfg| sync::open_live(&opener_root, cfg));
         let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email_with_options);
         Self {
             target_use,
@@ -1156,11 +1144,31 @@ async fn gmail_finish_route(
     }
 }
 
-async fn gmail_cancel_route(Extension(basis): Extension<AccessBasis>) -> Response {
+fn cancel_target(body: Bytes) -> Result<Option<String>, EmailError> {
+    match json_body(body) {
+        JsonBody::Missing => Ok(None),
+        JsonBody::Value(Value::Object(map)) if !map.contains_key("attempt_id") => Ok(None),
+        JsonBody::Value(Value::Object(map)) => map
+            .get("attempt_id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| Some(s.to_owned()))
+            .ok_or_else(|| EmailError::InvalidInput("invalid attempt_id".into())),
+        _ => Err(EmailError::InvalidInput("expected a JSON body".into())),
+    }
+}
+
+async fn gmail_cancel_route(Extension(basis): Extension<AccessBasis>, body: Bytes) -> Response {
     let Some(owner_id) = gmail_owner(basis) else {
         return gmail_owner_required_response();
     };
-    match gmail_sign_in::cancel_active_attempt_for_owner(owner_id.as_deref()) {
+    let attempt_id = match cancel_target(body) {
+        Ok(id) => id,
+        Err(err) => return map_email_error(&err),
+    };
+    match gmail_sign_in::cancel_active_attempt_for_owner(owner_id.as_deref(), attempt_id.as_deref())
+    {
         Err(_) => gmail_owner_mismatch_response(),
         Ok(false) => map_email_error(&EmailError::Busy),
         Ok(true) => json_response(json!({ "success": true })),
@@ -1612,7 +1620,7 @@ fn finish_microsoft_browser_and_commit(
             "sign in with Microsoft is not offered",
         ))
     })?;
-    let granted = microsoft_sign_in::receive_and_exchange_browser(
+    microsoft_sign_in::receive_and_exchange_browser(
         svc.microsoft.http.as_ref(),
         svc.microsoft.jwks_cache.as_ref(),
         &client,
@@ -1620,11 +1628,13 @@ fn finish_microsoft_browser_and_commit(
         callback_input,
         timeout,
         copy,
-    )?;
-    keep_microsoft_sign_in(svc, attempt, granted).map_err(|err| match err {
-        CommitMicrosoftError::Cancelled => BrowserReceiveError::Cancelled,
-        CommitMicrosoftError::Failed(f) => BrowserReceiveError::Failed(f),
-    })
+        |granted| {
+            keep_microsoft_sign_in(svc, attempt, granted).map_err(|err| match err {
+                CommitMicrosoftError::Cancelled => BrowserReceiveError::Cancelled,
+                CommitMicrosoftError::Failed(f) => BrowserReceiveError::Failed(f),
+            })
+        },
+    )
 }
 
 /// Atomically commit a verified Microsoft sign-in under `sync.lock`, rolling back
@@ -1655,12 +1665,6 @@ fn keep_microsoft_sign_in(
             MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, other.to_string())
         }
     })?;
-
-    // Re-check cancellation under `_sync_lock` before touching custody or config so a
-    // `POST /cancel` or same-owner supersede racing with network verification can never commit.
-    if attempt.wake.is_signalled() {
-        return Err(CommitMicrosoftError::Cancelled);
-    }
 
     let live_creds = store::read_credentials(&svc.root).map_err(|e| {
         MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
@@ -1741,6 +1745,10 @@ fn keep_microsoft_sign_in(
         }
     };
 
+    if !microsoft_sign_in::begin_install(attempt) {
+        return Err(CommitMicrosoftError::Cancelled);
+    }
+
     // Step 5(c): Store new tokens in custody WITHOUT deleting `.renewal` yet.
     CustodyMicrosoftTokenStore::new(&svc.root)
         .store(&granted.tokens)
@@ -1806,27 +1814,38 @@ fn keep_microsoft_sign_in(
 
     // Step 5(e): Clear any stale `.renewal` sidecar only AFTER step 5(d) succeeded.
     let _ = custody::remove(&svc.root, MICROSOFT_SIGN_IN_RENEWAL_REL);
+    start_installed_mailbox(svc);
     drop(_sync_lock);
+    Ok(installed_snapshot(svc))
+}
 
-    // Step 6: Launch fresh background scan or sync (never carrying prior account's UidMap).
-    let has_choice = store::read_choice(&svc.root)
-        .map_err(|e| {
-            MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
-        })?
-        .is_some();
-    if has_choice {
-        if let Err(err) = update_email_schedule(&svc.root, true) {
-            log::warn!("could not enable email sync schedule after Microsoft sign-in: {err}");
+// Called under the installation sync lock. A schedule failure leaves the
+// verified sign-in in place and offers the existing storage retry.
+fn start_installed_mailbox(svc: &EmailService) -> bool {
+    let result = match store::read_choice(&svc.root) {
+        Ok(Some(_)) => {
+            if let Err(err) = update_email_schedule(&svc.root, true) {
+                log::warn!("could not enable email sync schedule after sign-in: {err}");
+                if let Err(write) = sync::record_sync_failure(&svc.root, &err) {
+                    log::warn!("could not save email sync failure: {write}");
+                }
+                return false;
+            }
+            spawn_background_sync_with_optional_source(svc, None)
         }
-        if let Err(err) = spawn_background_sync_with_optional_source(svc, None) {
-            log::warn!("could not start background email sync after Microsoft sign-in: {err}");
-        }
-    } else if let Err(err) = spawn_background_scan(svc) {
-        log::warn!("could not start background header scan after Microsoft sign-in: {err}");
-    }
+        Ok(None) => spawn_background_scan(svc),
+        Err(err) => Err(err),
+    };
+    result.unwrap_or_else(|err| {
+        log::warn!("could not start email after sign-in: {err}");
+        false
+    })
+}
 
-    snapshot_value(svc).map_err(|e| {
-        MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string()).into()
+fn installed_snapshot(svc: &EmailService) -> Value {
+    snapshot_value(svc).unwrap_or_else(|err| {
+        log::warn!("could not read email status after sign-in: {err}");
+        Value::Null
     })
 }
 
@@ -1961,23 +1980,29 @@ async fn microsoft_finish_route(
     let svc_bg = svc.clone();
     let attempt_bg = attempt.clone();
     match tokio::task::spawn_blocking(move || {
-        finish_microsoft_browser_and_commit(
+        let result = finish_microsoft_browser_and_commit(
             &svc_bg,
             &attempt_bg,
             Some(&callback_url),
             OAUTH_PASTE_TIMEOUT,
             &copy,
-        )
+        );
+        match &result {
+            Ok(_) => microsoft_sign_in::finish_completed(&attempt_bg),
+            Err(BrowserReceiveError::Cancelled) => microsoft_sign_in::finish_cancelled(&attempt_bg),
+            Err(BrowserReceiveError::Failed(f)) if !f.keep_active => {
+                microsoft_sign_in::finish_failed(&attempt_bg, f)
+            }
+            _ => {}
+        }
+        result
     })
     .await
     {
-        Ok(Ok(snapshot)) => {
-            microsoft_sign_in::finish_completed(&attempt);
-            json_response(json!({
-                "state": "completed",
-                "snapshot": snapshot,
-            }))
-        }
+        Ok(Ok(snapshot)) => json_response(json!({
+            "state": "completed",
+            "snapshot": snapshot,
+        })),
         Ok(Err(BrowserReceiveError::ClaimLost)) => {
             // Do NOT overwrite FINISHED_ATTEMPTS or clear ACTIVE_ATTEMPT: the winning
             // handler owns the attempt outcome.
@@ -1987,7 +2012,6 @@ async fn microsoft_finish_route(
             ))
         }
         Ok(Err(BrowserReceiveError::Cancelled)) => {
-            microsoft_sign_in::finish_cancelled(&attempt);
             microsoft_failure_response(&MicrosoftSignInFailure::new(
                 MicrosoftSignInReason::Expired,
                 "Microsoft sign-in was cancelled",
@@ -2005,7 +2029,6 @@ async fn microsoft_finish_route(
                 }
                 return microsoft_failure_response(&failure);
             }
-            microsoft_sign_in::finish_failed(&attempt, &failure);
             microsoft_failure_response(&failure)
         }
         Err(_) => microsoft_error_response(
@@ -2026,28 +2049,20 @@ async fn microsoft_cancel_route(Extension(basis): Extension<AccessBasis>, body: 
             None,
         );
     };
-    let attempt_id = if body.is_empty() {
-        None
-    } else if let JsonBody::Value(Value::Object(map)) = json_body(body) {
-        map.get("attempt_id")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-    } else {
-        None
+    let attempt_id = match cancel_target(body) {
+        Ok(id) => id,
+        Err(err) => return map_email_error(&err),
     };
-    if microsoft_sign_in::cancel_attempt_for_owner(owner_id.as_deref(), attempt_id.as_deref())
-        .is_err()
-    {
-        return microsoft_error_response(
+    match microsoft_sign_in::cancel_attempt_for_owner(owner_id.as_deref(), attempt_id.as_deref()) {
+        Err(_) => microsoft_error_response(
             StatusCode::FORBIDDEN,
             MicrosoftSignInReason::AttemptOwnerMismatch,
             "Microsoft sign-in belongs to another device",
             None,
-        );
+        ),
+        Ok(true) => json_response(json!({ "state": "cancelled" })),
+        Ok(false) => map_email_error(&EmailError::Busy),
     }
-    json_response(json!({ "state": "cancelled" }))
 }
 
 fn error_response(status: StatusCode, code: &str, message: &str) -> Response {
@@ -2095,181 +2110,16 @@ fn map_email_error(err: &EmailError) -> Response {
         EmailError::Busy | EmailError::SignInHeldByJournal => StatusCode::CONFLICT,
         EmailError::SignInStoreUnavailable => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
-        EmailError::Unreachable(_) | EmailError::Protocol(_) => StatusCode::SERVICE_UNAVAILABLE,
+        EmailError::Unreachable(_)
+        | EmailError::Protocol(_)
+        | EmailError::MessageTooLarge
+        | EmailError::MessageIncomplete => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::Cancelled => StatusCode::OK,
         EmailError::ReadOnlyGuard(_) | EmailError::Sqlite(_) | EmailError::Storage(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
         }
     };
     error_response(status, err.code(), &err.to_string())
-}
-
-fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) -> bool {
-    let mut files: Vec<String> = paths
-        .iter()
-        .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
-        .filter(|n| {
-            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
-        })
-        .map(str::to_owned)
-        .collect();
-    files.sort();
-    files.dedup();
-    if files.is_empty() {
-        return true;
-    }
-    if let Err(err) = solstone_core_ingest::notify_ingested_files(
-        root,
-        "",
-        "email",
-        day,
-        EMAIL_STREAM,
-        segment,
-        &files,
-    ) {
-        log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
-        return false;
-    }
-    true
-}
-
-fn notify_relocated_raw_attachments(root: &Path, pending_raw_files: &[(String, String, PathBuf)]) {
-    if pending_raw_files.is_empty() {
-        return;
-    }
-    let mut by_seg: std::collections::BTreeMap<(&str, &str), Vec<PathBuf>> =
-        std::collections::BTreeMap::new();
-    for (day, seg, path) in pending_raw_files {
-        by_seg
-            .entry((day.as_str(), seg.as_str()))
-            .or_default()
-            .push(path.clone());
-    }
-    for ((day, seg), paths) in by_seg {
-        notify_raw_attachments(root, day, seg, &paths);
-    }
-}
-
-fn publish_email_batch(
-    root: &Path,
-    run_id: &str,
-    created: &[CreatedEmailSegment],
-) -> solstone_core_email::error::Result<bool> {
-    if created.is_empty() {
-        return Ok(true);
-    }
-    let newly_created: Vec<&CreatedEmailSegment> = created
-        .iter()
-        .filter(|seg| seg.transcript_created)
-        .collect();
-    if !newly_created.is_empty() {
-        let segments: Vec<CreatedSegment> = newly_created
-            .iter()
-            .map(|seg| CreatedSegment {
-                day: seg.day.clone(),
-                segment: seg.segment.clone(),
-                stream: EMAIL_STREAM.to_owned(),
-                hints: StreamHints {
-                    kind: Some(SegmentKind::Imported(ImportSource::Named("email".into()))),
-                    host: None,
-                    platform: None,
-                },
-            })
-            .collect();
-        // Pass only transcript files to `publish()` so `NotContent` raw `att_*` files
-        // are not counted in `thinking_file_count`.
-        let files: Vec<PathBuf> = newly_created.iter().map(|seg| seg.file.clone()).collect();
-        match publish(PublicationInput {
-            journal: root,
-            import_dir: None,
-            import_id: run_id,
-            importer: "email",
-            revision: None,
-            segments: &segments,
-            files_created: &files,
-            index_only: &[],
-            may_write_record: None,
-        }) {
-            Ok(record) if record.status == PublicationStatus::Success => {}
-            Ok(_) => {
-                return Err(solstone_core_email::error::EmailError::Storage(
-                    "email batch publication incomplete".into(),
-                ));
-            }
-            Err(err) => {
-                return Err(solstone_core_email::error::EmailError::Storage(
-                    err.to_string(),
-                ));
-            }
-        }
-    }
-    let mut notified = true;
-    for seg in created {
-        if !seg.attachment_files.is_empty() {
-            notified &= notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
-        }
-    }
-    Ok(notified)
-}
-
-fn apply_mailbox_deletions(
-    root: &Path,
-    plan: &MailboxDeletionPlan,
-) -> solstone_core_email::error::Result<AppliedMailboxDeletions> {
-    let batch = EmailDeletionBatch {
-        whole_segments: plan
-            .whole_segments
-            .iter()
-            .map(|w| WholeSegmentDelete {
-                day: w.day.clone(),
-                segment: w.segment.clone(),
-                segment_rel: w.segment_rel.clone(),
-                sent_keys: w.sent_keys.clone(),
-                item_ids: w.item_ids.clone(),
-            })
-            .collect(),
-        edited_segments: plan
-            .edited_segments
-            .iter()
-            .map(|e| EditedSegmentUpdate {
-                day: e.day.clone(),
-                segment: e.segment.clone(),
-                segment_rel: e.segment_rel.clone(),
-                remove_sent_keys: e.remove_sent_keys.clone(),
-                strip_reply_to: e
-                    .strip_reply_to
-                    .iter()
-                    .map(|s| StripReplyToEdit {
-                        sent_key: s.sent_key.clone(),
-                        parent_key: s.parent_key.clone(),
-                    })
-                    .collect(),
-                remove_item_ids: e.remove_item_ids.clone(),
-                vacated_item_ids: e.vacated_item_ids.clone(),
-                refresh_digest: e.refresh_digest.clone(),
-            })
-            .collect(),
-        removed_before_restart: plan.removed_before_restart.clone(),
-        reindex_paths: plan.reindex_paths.clone(),
-    };
-    let applied = apply_email_deletions(
-        root,
-        &batch,
-        |root, day, segment, ids| {
-            solstone_core_email::attachment_sync::forget_removed_files(root, day, segment, ids)
-                .map_err(|e| e.to_string())
-        },
-        solstone_core_email::reconcile::confirm_whole,
-        solstone_core_email::reconcile::prepare_rewrite,
-    )
-    .map_err(EmailError::Storage)?;
-    notify_relocated_raw_attachments(root, &plan.pending_raw_files);
-    Ok(AppliedMailboxDeletions {
-        deleted_sent_keys: applied.deleted_sent_keys,
-        deleted_segments: applied.deleted_segments,
-        stripped_parent_links: applied.stripped_parent_links,
-        deleted_item_ids: applied.deleted_item_ids,
-    })
 }
 
 fn update_email_schedule(root: &Path, install: bool) -> Result<(), EmailError> {
@@ -2420,9 +2270,6 @@ fn spawn_for_connection(
                     let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
                         publish_email_batch(root, run_id, batch)
                     };
-                    let reconciler = |root: &Path, plan: &MailboxDeletionPlan| {
-                        apply_mailbox_deletions(root, plan)
-                    };
                     sync::run_sync_with_hooks(
                         root,
                         client,
@@ -2433,7 +2280,7 @@ fn spawn_for_connection(
                             ..Default::default()
                         },
                         Some(&publisher),
-                        Some(&reconciler),
+                        Some(&apply_mailbox_deletions),
                     )?;
                 }
                 Ok(())
@@ -2852,45 +2699,28 @@ fn finish_oauth_attempt_and_verify(
     timeout: Duration,
     copy: &CallbackCopy,
 ) -> Result<(bool, Value), (EmailOAuthOutcome, Option<String>)> {
-    let cfg =
-        email_oauth::exchange_and_store_tokens(&svc.root, attempt, callback_input, timeout, copy)
-            .map_err(|outcome| (outcome, None))?;
-
-    let mut source = match (svc.opener)(&cfg) {
-        Ok(src) => src,
-        Err(err) => {
-            let _ = email_oauth::sign_out(&svc.root);
-            return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
-        }
-    };
-    let installed = Timestamp::now();
-    if let Err(err) = sync::connect_and_verify_config_with_google(
+    let started = email_oauth::finish_sign_in(
         &svc.root,
-        &cfg,
-        source.as_mut(),
-        installed,
+        attempt,
+        callback_input,
+        timeout,
+        copy,
         svc.google.http.as_ref(),
-    ) {
-        let _ = source.logout();
-        let _ = email_oauth::sign_out(&svc.root);
-        return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
-    }
-    let connection = MailboxConnection::installed(cfg, installed);
-    let has_choice = store::read_choice(&svc.root)
-        .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
-        .is_some();
-    let started = if has_choice {
-        update_email_schedule(&svc.root, true)
-            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?;
-        spawn_background_sync_with_optional_source(svc, Some((source, connection)))
-            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
-    } else {
-        spawn_background_scan_with_source(svc, source, connection)
-            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
-    };
-    let status = snapshot_value(svc)
-        .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?;
-    Ok((started, status))
+        |cfg| {
+            let mut source = (svc.opener)(cfg)?;
+            let listed = source.list_mailboxes();
+            let _ = source.logout();
+            listed
+        },
+        || start_installed_mailbox(svc),
+    )
+    .map_err(|outcome| {
+        (
+            outcome,
+            email_oauth::attempt_status(&attempt.attempt_id).error_code,
+        )
+    })?;
+    Ok((started, installed_snapshot(svc)))
 }
 
 async fn oauth_start_route(svc: EmailService, locale: &str, body: Bytes) -> Response {
@@ -2908,42 +2738,44 @@ async fn oauth_start_route(svc: EmailService, locale: &str, body: Bytes) -> Resp
         Ok(req) => req,
         Err(err) => return map_email_error(&err),
     };
-    let attempt = match tokio::task::spawn_blocking(move || email_oauth::begin_sign_in(&req)).await
-    {
-        Ok(Ok(attempt)) => attempt,
-        Ok(Err(EmailOAuthBeginError::InvalidInput(msg))) => {
-            return error_response(StatusCode::BAD_REQUEST, "invalid_input", &msg);
-        }
-        Ok(Err(EmailOAuthBeginError::InvalidRedirectUri)) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_redirect_uri",
-                "invalid OAuth callback redirect URI",
-            );
-        }
-        Ok(Err(EmailOAuthBeginError::ResourceNotPermitted)) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "oauth_resource_refused",
-                "mail server hostname is not permitted by this authorization server",
-            );
-        }
-        Ok(Err(err)) => {
-            log::warn!("email OAuth sign-in begin failed: {err}");
-            return error_response(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "oauth_unavailable",
-                "could not start OAuth sign-in with this mail provider",
-            );
-        }
-        Err(_) => {
-            return error_response(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "oauth_unavailable",
-                "could not start OAuth sign-in with this mail provider",
-            );
-        }
-    };
+    let root = svc.root.clone();
+    let attempt =
+        match tokio::task::spawn_blocking(move || email_oauth::begin_sign_in(&root, &req)).await {
+            Ok(Ok(attempt)) => attempt,
+            Ok(Err(EmailOAuthBeginError::Busy)) => return map_email_error(&EmailError::Busy),
+            Ok(Err(EmailOAuthBeginError::InvalidInput(msg))) => {
+                return error_response(StatusCode::BAD_REQUEST, "invalid_input", &msg);
+            }
+            Ok(Err(EmailOAuthBeginError::InvalidRedirectUri)) => {
+                return error_response(
+                    StatusCode::BAD_REQUEST,
+                    "invalid_redirect_uri",
+                    "invalid OAuth callback redirect URI",
+                );
+            }
+            Ok(Err(EmailOAuthBeginError::ResourceNotPermitted)) => {
+                return error_response(
+                    StatusCode::BAD_REQUEST,
+                    "oauth_resource_refused",
+                    "mail server hostname is not permitted by this authorization server",
+                );
+            }
+            Ok(Err(err)) => {
+                log::warn!("email OAuth sign-in begin failed: {err}");
+                return error_response(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "oauth_unavailable",
+                    "could not start OAuth sign-in with this mail provider",
+                );
+            }
+            Err(_) => {
+                return error_response(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "oauth_unavailable",
+                    "could not start OAuth sign-in with this mail provider",
+                );
+            }
+        };
 
     if attempt.listener.is_some() {
         let bg_svc = svc;
@@ -2955,22 +2787,13 @@ async fn oauth_start_route(svc: EmailService, locale: &str, body: Bytes) -> Resp
         let handle = tokio::runtime::Handle::current();
         std::thread::spawn(move || {
             let _enter = handle.enter();
-            match finish_oauth_attempt_and_verify(
+            let _ = finish_oauth_attempt_and_verify(
                 &bg_svc,
                 &bg_attempt,
                 None,
                 OAUTH_LOOPBACK_TIMEOUT,
                 &copy,
-            ) {
-                Ok(_) => email_oauth::finish_and_clear_attempt(
-                    &bg_attempt,
-                    EmailOAuthOutcome::SignedIn,
-                    None,
-                ),
-                Err((outcome, code)) => {
-                    email_oauth::finish_and_clear_attempt(&bg_attempt, outcome, code);
-                }
-            }
+            );
         });
     }
 
@@ -2998,6 +2821,27 @@ async fn oauth_status_route(svc: EmailService, AxumPath(attempt_id): AxumPath<St
         }
     }
     json_response(payload)
+}
+
+fn ended_oauth_response(outcome: EmailOAuthOutcome) -> Response {
+    // The listener may already have installed this attempt before the paste
+    // arrived. Report its success without scheduling a second scan. The page
+    // reloads current status, which may now belong to a different mailbox.
+    let status = match outcome {
+        EmailOAuthOutcome::SignedIn => {
+            return json_response(json!({
+                "success": true, "scan_started": false, "status": null
+            }));
+        }
+        EmailOAuthOutcome::Expired | EmailOAuthOutcome::Cancelled => StatusCode::GONE,
+        EmailOAuthOutcome::Busy => StatusCode::CONFLICT,
+        _ => StatusCode::BAD_REQUEST,
+    };
+    error_response(
+        status,
+        outcome.as_str(),
+        "OAuth sign-in attempt is no longer active",
+    )
 }
 
 async fn oauth_finish_route(
@@ -3029,17 +2873,7 @@ async fn oauth_finish_route(
     };
     let attempt = match email_oauth::active_attempt_named(&attempt_id) {
         Ok(a) => a,
-        Err(outcome) => {
-            let status = match outcome {
-                EmailOAuthOutcome::Expired | EmailOAuthOutcome::Cancelled => StatusCode::GONE,
-                _ => StatusCode::BAD_REQUEST,
-            };
-            return error_response(
-                status,
-                outcome.as_str(),
-                "OAuth sign-in attempt is no longer active",
-            );
-        }
+        Err(outcome) => return ended_oauth_response(outcome),
     };
     let copy = CallbackCopy::english();
     let svc_bg = svc.clone();
@@ -3055,25 +2889,12 @@ async fn oauth_finish_route(
     })
     .await
     {
-        Ok(Ok((started, status))) => {
-            email_oauth::finish_and_clear_attempt(&attempt, EmailOAuthOutcome::SignedIn, None);
-            json_response(json!({
-                "success": true,
-                "scan_started": started,
-                "status": status,
-            }))
-        }
+        Ok(Ok((started, status))) => json_response(json!({
+            "success": true,
+            "scan_started": started,
+            "status": status,
+        })),
         Ok(Err((outcome, code))) => {
-            // Preserve ACTIVE_ATTEMPT when a pasted callback was ignored (wrong state/URL,
-            // never claimed) so the owner can re-paste the full callback link without restarting.
-            let keep_active = outcome == EmailOAuthOutcome::CallbackInvalid
-                && !attempt
-                    .gate
-                    .cancel_flag()
-                    .load(std::sync::atomic::Ordering::Acquire);
-            if !keep_active {
-                email_oauth::finish_and_clear_attempt(&attempt, outcome, code.clone());
-            }
             let status = match outcome {
                 EmailOAuthOutcome::Expired | EmailOAuthOutcome::Cancelled => StatusCode::GONE,
                 EmailOAuthOutcome::Busy => StatusCode::CONFLICT,
@@ -3091,8 +2912,14 @@ async fn oauth_finish_route(
     }
 }
 
-async fn oauth_cancel_route() -> Response {
-    email_oauth::cancel_active_attempt();
+async fn oauth_cancel_route(body: Bytes) -> Response {
+    let attempt_id = match cancel_target(body) {
+        Ok(id) => id,
+        Err(err) => return map_email_error(&err),
+    };
+    if !email_oauth::cancel_attempt(attempt_id.as_deref()) {
+        return map_email_error(&EmailError::Busy);
+    }
     json_response(json!({ "success": true }))
 }
 
@@ -3358,6 +3185,16 @@ async fn select_attachment(svc: EmailService, body: Bytes) -> Response {
 async fn trigger_sync(svc: EmailService) -> Response {
     let svc_bg = svc.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
+        let root = &svc_bg.root;
+        if store::read_state(root)?.attention_reason.as_deref() == Some("storage") {
+            let _lock = store::hold_sync_lock(root)?;
+            if store::read_state(root)?.attention_reason.as_deref() == Some("storage")
+                && store::read_credentials(root)?.is_some()
+                && store::read_choice(root)?.is_some()
+            {
+                update_email_schedule(root, true)?;
+            }
+        }
         let started = spawn_background_sync_with_optional_source(&svc_bg, None)?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
@@ -3401,6 +3238,15 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let lock = store::hold_sync_lock(&svc_bg.root)?;
         let meta = store::read_account(&svc_bg.root)?;
+        if let Some(connection) = value.get("connection") {
+            let current = meta
+                .as_ref()
+                .filter(|m| m.disconnected_at.is_none())
+                .ok_or(EmailError::Busy)?;
+            if connection.as_str() != Some(current.connected_at.as_str()) {
+                return Err(EmailError::Busy);
+            }
+        }
         let creds = store::read_credentials(&svc_bg.root)?;
         let mut cfg = if let Some(ref c) = creds {
             ImapConnectionConfig::from_credentials(c, meta.as_ref())?
@@ -4055,6 +3901,89 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_check_while_outlook_is_busy_asks_for_the_list_four_times() {
+        use solstone_core_email::microsoft::{
+            MemoryMicrosoftTokenStore, MicrosoftGraphSource, RetrySleeper, StoredMicrosoftTokens,
+        };
+        use std::sync::atomic::AtomicUsize;
+
+        struct NoWait;
+        impl RetrySleeper for NoWait {
+            fn sleep(&self, _: Duration) {}
+        }
+        #[derive(Clone, Default)]
+        struct BusyOutlook {
+            lists: Arc<AtomicUsize>,
+            busy: Arc<AtomicBool>,
+        }
+        impl OAuthHttpClient for BusyOutlook {
+            fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                let (status, body) = if request.url.contains("/mailFolders/") {
+                    (200, json!({"id": request.url}))
+                } else {
+                    assert!(request.url.contains("/me/messages?"), "{}", request.url);
+                    self.lists.fetch_add(1, Ordering::SeqCst);
+                    let busy = self.busy.load(Ordering::SeqCst);
+                    (if busy { 503 } else { 200 }, json!({"value": []}))
+                };
+                Ok(HttpResponse {
+                    status,
+                    headers: Vec::new(),
+                    body: body.to_string().into_bytes(),
+                })
+            }
+        }
+
+        let tmp = crate::test_support::established_root();
+        let root = tmp.path().to_path_buf();
+        let http = BusyOutlook::default();
+        let (reader_http, reader_root) = (http.clone(), root.clone());
+        let opened = Arc::new(AtomicUsize::new(0));
+        let opens = Arc::clone(&opened);
+        let opener: ImapOpener = Arc::new(move |_| {
+            opens.fetch_add(1, Ordering::SeqCst);
+            Ok(Box::new(MicrosoftGraphSource::with_dependencies(
+                reader_http.clone(),
+                MemoryMicrosoftTokenStore::new(Some(StoredMicrosoftTokens {
+                    access_token: "access".into(),
+                    refresh_token: Some("refresh".into()),
+                    expires_at_ms: Some(Timestamp::now().as_millisecond() + 3_600_000),
+                    account: "maya@outlook.com".into(),
+                    subject: "subject".into(),
+                })),
+                &reader_root,
+                "maya@outlook.com",
+                "subject",
+                MicrosoftClient {
+                    id: "client".into(),
+                },
+                Arc::new(JwksCache::new()),
+                Arc::new(NoWait),
+            )?))
+        });
+        let cfg = ImapConnectionConfig::microsoft_graph("maya@outlook.com", "subject").unwrap();
+        let mut source = opener(&cfg).unwrap();
+        sync::connect_and_verify_config(&root, &cfg, source.as_mut(), Timestamp::now()).unwrap();
+        let svc = EmailService::with_opener(root.clone(), opener);
+        http.busy.store(true, Ordering::SeqCst);
+
+        for scan_only in [true, false] {
+            for preopened in [true, false] {
+                let ready = preopened.then(|| {
+                    let connection = MailboxConnection::current(&root).unwrap();
+                    ((svc.opener)(&cfg).unwrap(), connection)
+                });
+                http.lists.store(0, Ordering::SeqCst);
+                opened.store(0, Ordering::SeqCst);
+                assert!(spawn_mailbox_work(&svc, ready, scan_only).unwrap());
+                wait_until_idle(&svc).await;
+                assert_eq!(http.lists.load(Ordering::SeqCst), 4);
+                assert_eq!(opened.load(Ordering::SeqCst), usize::from(!preopened));
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn run_deletion_counts_only_detached_segments() {
         for blocked in 0..=2 {
             let tmp = crate::test_support::established_root();
@@ -4063,6 +3992,8 @@ mod tests {
                 root.to_owned(),
                 Arc::new(|_| panic!("local trash only")),
             );
+            // A directory where the folder's lock belongs, so nothing can take it.
+            std::fs::create_dir_all(root.join("streams/.source-folder.mutation.lock")).unwrap();
             let id = "email-test";
             let mut records = Vec::new();
             for i in 0..2 {
@@ -4073,8 +4004,10 @@ mod tests {
                 std::fs::create_dir_all(&dir).unwrap();
                 std::fs::write(dir.join("conversation_transcript.jsonl"), "{}\n").unwrap();
                 if i < blocked {
-                    // The segment guard cannot inspect a file as a talents directory.
-                    std::fs::write(dir.join("talents"), "blocked").unwrap();
+                    // Moving a segment that holds this waits for the folder's lock.
+                    let talents = dir.join("talents");
+                    std::fs::create_dir(&talents).unwrap();
+                    std::fs::write(talents.join("folder_activity.json"), "{}").unwrap();
                 }
                 records.push(store::LandedRecord {
                     copy_digest: None,
@@ -5123,6 +5056,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn late_paste_reports_listener_success_without_restarting_scan() {
+        let (status, body) = read_json(ended_oauth_response(EmailOAuthOutcome::SignedIn)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["success"], true);
+        assert_eq!(body["scan_started"], false);
+        assert!(body["status"].is_null());
+        assert_eq!(
+            ended_oauth_response(EmailOAuthOutcome::Cancelled).status(),
+            StatusCode::GONE
+        );
+    }
+
+    #[tokio::test]
     async fn discover_and_oauth_cancel_routes_handle_presets_and_validation() {
         let dir = tempfile::TempDir::new().unwrap();
         let opener: ImapOpener = Arc::new(|_| Err(EmailError::NotConnected));
@@ -5508,6 +5454,37 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn mailbox_file_estimate_reports_unreadable_headers_on_first_and_changed_range() {
+        let mailbox = google_mailbox();
+        mailbox.connect_with_app_password().await;
+        let root = mailbox.path();
+        let token = store::read_account(root).unwrap().unwrap().connected_at;
+        let preview = |range: &str| {
+            mailbox.send(
+                Request::get(format!(
+                    "/app/sources/api/email/choice-preview?range={range}&connection={token}"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            )
+        };
+        let path = store::header_cache_path(root);
+        let saved = std::fs::read(&path).unwrap();
+        for range in ["all", "30d"] {
+            std::fs::write(&path, []).unwrap();
+            let (status, body) = preview(range).await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+            assert_eq!(body["code"], "storage");
+            assert!(body.get("files").is_none());
+            assert_eq!(std::fs::metadata(&path).unwrap().len(), 0);
+            std::fs::write(&path, &saved).unwrap();
+            let (status, body) = preview(range).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert!(body["selected_messages"].as_u64().unwrap() > 0);
+        }
+    }
+
+    #[tokio::test]
     async fn stale_dashboard_cannot_preview_save_or_schedule_a_replacement() {
         let mailbox = google_mailbox();
         mailbox.connect_with_app_password().await;
@@ -5543,6 +5520,52 @@ mod tests {
             "{preview} {save}"
         );
         assert_eq!(before, mailbox.choice_bytes());
+        assert_eq!(count, mailbox.modes.lock().unwrap().len());
+    }
+
+    #[tokio::test]
+    async fn installed_mailbox_can_retry_a_failed_schedule() {
+        let mailbox = google_mailbox();
+        mailbox.connect_with_app_password().await;
+        let root = mailbox.path();
+        let path = root.join("config/schedules.json");
+        if path.is_file() {
+            std::fs::remove_file(&path).unwrap();
+        }
+        std::fs::create_dir(&path).unwrap();
+        {
+            let _lock = store::hold_sync_lock(root).unwrap();
+            assert!(!start_installed_mailbox(&mailbox.svc));
+        }
+        let status = snapshot_value(&mailbox.svc).unwrap();
+        assert_eq!(status["connected"], true);
+        assert_eq!(status["attention_reason"], "storage");
+        // The durable reader set the unreadable schedule aside.
+        assert!(!path.exists());
+        let reply = trigger_sync(mailbox.svc.clone()).await;
+        assert_eq!(reply.status(), StatusCode::OK);
+        wait_until_idle(&mailbox.svc).await;
+        let schedule: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        assert_eq!(schedule["sync:email"]["every"], "hourly");
+        assert!(store::read_state(root).unwrap().attention_reason.is_none());
+    }
+
+    #[tokio::test]
+    async fn stale_password_never_opens_a_replacement_mailbox() {
+        let mailbox = google_mailbox();
+        mailbox.connect_with_app_password().await;
+        let count = mailbox.modes.lock().unwrap().len();
+        let (status, _) = mailbox
+            .send(
+                Request::put("/app/sources/api/email/password")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"app_password":APP_PASSWORD,"connection":"old"}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert!(!status.is_success());
         assert_eq!(count, mailbox.modes.lock().unwrap().len());
     }
 
@@ -6281,7 +6304,7 @@ mod tests {
         assert!(!recover_sign_in(&mailbox.svc, false).unwrap());
         mailbox.shared.lock().unwrap().messages.push(reply);
         assert!(matches!(
-            sync::sync_live_email(mailbox.path(), true, false),
+            sync::sync_live_email_with_hooks(mailbox.path(), true, None, None),
             Err(EmailError::SignInStoreUnavailable)
         ));
         assert!(recover_sign_in(&mailbox.svc, false).unwrap());
@@ -7517,6 +7540,43 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn microsoft_install_reservation_survives_late_cancel_and_supersession() {
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+        let start = || {
+            microsoft_sign_in::begin_browser_attempt(
+                &MicrosoftClient {
+                    id: "test-client".into(),
+                },
+                MicrosoftSignInPurpose::Connect,
+                false,
+                None,
+                None,
+                None,
+                false,
+                Some("http://localhost:49158/auth/callback"),
+                None,
+            )
+        };
+        let attempt = start().unwrap();
+        assert!(microsoft_sign_in::begin_install(&attempt));
+        let cancel = || {
+            microsoft_cancel_route(
+                Extension(AccessBasis::Localhost),
+                Bytes::from(json!({"attempt_id": attempt.attempt_id}).to_string()),
+            )
+        };
+        assert_eq!(cancel().await.status(), StatusCode::CONFLICT);
+        assert!(!attempt.wake.is_signalled());
+        assert!(start().is_err());
+        microsoft_sign_in::finish_completed(&attempt);
+        assert_eq!(cancel().await.status(), StatusCode::CONFLICT);
+        let next = start().unwrap();
+        assert!(microsoft_sign_in::cancel_attempt_for_owner(None, Some(&next.attempt_id)).unwrap());
+        assert!(!microsoft_sign_in::begin_install(&next));
+    }
+
+    #[tokio::test]
     async fn microsoft_routes_offer_gate_auth_owner_scoping_wire_contract_and_password_refusal() {
         let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
         microsoft_sign_in::cancel_active_attempt();
@@ -7767,7 +7827,7 @@ mod tests {
             .unwrap();
         req.extensions_mut().insert(dev_a.clone());
         let (st, _) = read_json(router.clone().oneshot(req).await.unwrap()).await;
-        assert_eq!(st, StatusCode::OK);
+        assert_eq!(st, StatusCode::CONFLICT);
 
         let mut req = Request::get(format!(
             "/app/sources/api/email/microsoft/status/{attempt_id}"
@@ -8440,29 +8500,32 @@ mod tests {
 
         // Desktop non-brokered loopback (`broker_redirect_uri: None`): post-claim `no_mailbox`
         // must record `failed / no_mailbox` and clear ACTIVE_ATTEMPT (never stuck in `pending`).
-        http.no_mailbox.store(true, Ordering::SeqCst);
-        let mut req = Request::post("/app/sources/api/email/microsoft/start")
-            .header("content-type", "application/json")
-            .body(Body::from(json!({"purpose": "connect"}).to_string()))
-            .unwrap();
-        req.extensions_mut().insert(AccessBasis::Localhost);
-        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
-        assert_eq!(st, StatusCode::OK, "{started}");
-        assert_eq!(started["brokered"], false);
-        let aid = started["attempt_id"].as_str().unwrap().to_owned();
-        let state = started["expected_state"].as_str().unwrap().to_owned();
-        let redirect_uri = started["redirect_uri"].as_str().unwrap().to_owned();
-        http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+        for no_mailbox in [true, false] {
+            http.no_mailbox.store(no_mailbox, Ordering::SeqCst);
+            let mut req = Request::post("/app/sources/api/email/microsoft/start")
+                .header("content-type", "application/json")
+                .body(Body::from(json!({"purpose": "connect"}).to_string()))
+                .unwrap();
+            req.extensions_mut().insert(AccessBasis::Localhost);
+            let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::OK, "{started}");
+            assert_eq!(started["brokered"], false);
+            let aid = started["attempt_id"].as_str().unwrap().to_owned();
+            let state = started["expected_state"].as_str().unwrap().to_owned();
+            let redirect_uri = started["redirect_uri"].as_str().unwrap().to_owned();
+            http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
 
-        let host_port = redirect_uri
-            .strip_prefix("http://")
-            .unwrap()
-            .split('/')
-            .next()
-            .unwrap()
-            .to_owned();
-        let port = host_port.rsplit(':').next().unwrap().to_owned();
-        tokio::task::spawn_blocking(move || {
+            let host_port = redirect_uri
+                .strip_prefix("http://")
+                .unwrap()
+                .split('/')
+                .next()
+                .unwrap()
+                .to_owned();
+            let port = host_port.rsplit(':').next().unwrap().to_owned();
+            // Make admission fail only after a successful probe.
+            let _held = (!no_mailbox).then(|| store::hold_sync_lock(root.path()).unwrap());
+            tokio::task::spawn_blocking(move || {
             let mut stream =
                 std::net::TcpStream::connect(format!("127.0.0.1:{port}")).expect("connect loopback");
             let req_line = format!(
@@ -8471,15 +8534,21 @@ mod tests {
             stream.write_all(req_line.as_bytes()).unwrap();
             let mut resp = Vec::new();
             let _ = stream.read_to_end(&mut resp);
+            assert!(String::from_utf8_lossy(&resp).starts_with("HTTP/1.1 400"));
         })
         .await
         .unwrap();
 
-        let settled = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
-        assert_eq!(settled["state"], "failed", "{settled}");
-        assert_eq!(settled["reason_code"], "no_mailbox", "{settled}");
-        assert_eq!(settled["actual_account"], "nomail@outlook.com", "{settled}");
-        microsoft_sign_in::cancel_active_attempt();
+            let settled = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
+            assert_eq!(settled["state"], "failed", "{settled}");
+            if no_mailbox {
+                assert_eq!(settled["reason_code"], "no_mailbox", "{settled}");
+                assert_eq!(settled["actual_account"], "nomail@outlook.com", "{settled}");
+            } else {
+                assert_eq!(settled["reason_code"], "busy", "{settled}");
+            }
+            microsoft_sign_in::cancel_active_attempt();
+        }
     }
 
     #[tokio::test]

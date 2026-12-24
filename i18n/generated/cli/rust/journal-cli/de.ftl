@@ -104,7 +104,11 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } betreibt deinen Sicherungsspeicher, hier gibt es also kein Ziel zum Ändern. verwalte ihn im Diensteportal.
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was saved.
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e617574682e6661696c6564 = das Ziel hat die Zugangsdaten abgelehnt. nichts wurde gespeichert.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6261636b75702e6b65792e72656675736564 = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6275636b65742e6e6f742e666f756e64 = diese Zugangsdaten können keinen Bucket mit diesem Namen öffnen. prüfe den Bucket-Namen im Repository. nichts wurde gespeichert.
 
@@ -116,7 +120,7 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7265706f7369746f72792e6b65792e72656675736564 = es gibt dort bereits eine Sicherung, die dein Wiederherstellungsschlüssel nicht öffnen kann. wähle ein anderes Ziel. nichts wurde gespeichert.
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was saved.
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = eine frühere Einrichtung dort wurde abgebrochen und lässt sich nicht abschließen. nutze einen leeren Ordner in deinem Bucket. nichts wurde gespeichert.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = das Ziel hat nicht rechtzeitig geantwortet. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde gespeichert.
 
@@ -136,29 +140,31 @@ m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e64657374696e6174696f6e2e726
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e6b65792e6d69736d61746368 = Wiederherstellungsschlüssel stimmte nicht überein.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e617574682e6661696c6564 = the destination rejected the credentials. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was turned on.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6275636b65742e6e6f742e666f756e64 = these credentials can't open a bucket by that name. check the bucket name in the repository. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e617574682e6661696c6564 = das Ziel hat die Zugangsdaten abgelehnt. nichts wurde eingeschaltet.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6c6f636b6564 = the backup there is busy. try again shortly. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6275636b65742e6e6f742e666f756e64 = diese Zugangsdaten können keinen Bucket mit diesem Namen öffnen. prüfe den Bucket-Namen im Repository. nichts wurde eingeschaltet.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6f74686572 = the destination couldn't be opened. check the repository and credentials, then try again. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6c6f636b6564 = die Sicherung dort ist beschäftigt. versuch es gleich noch einmal. nichts wurde eingeschaltet.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e7265706f7369746f72792e6b65792e72656675736564 = there's already a backup there that your recovery key can't open. choose another destination. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e6f74686572 = das Ziel konnte nicht geöffnet werden. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde eingeschaltet.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e7265706f7369746f72792e6b65792e72656675736564 = es gibt dort bereits eine Sicherung, die dein Wiederherstellungsschlüssel nicht öffnen kann. wähle ein anderes Ziel. nichts wurde eingeschaltet.
 
-m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e74696d656f7574 = the destination didn't answer in time. check the repository and credentials, then try again. nothing was turned on.
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e73657475702e6375742e73686f7274 = eine frühere Einrichtung dort wurde abgebrochen und lässt sich nicht abschließen. nutze einen leeren Ordner in deinem Bucket. nichts wurde eingeschaltet.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e74696d656f7574 = das Ziel hat nicht rechtzeitig geantwortet. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde eingeschaltet.
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e7265706f7369746f72792e6d697373696e67 = Repository nicht gefunden; initialisiere es vorher oder setze { "backup.recovery_key" } in der Konfiguration.
 
 m6a6f75726e616c2e636c692e6261636b75702e6572726f72 = Fehler: { $message }
 
-m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e656e61626c65 = backup is still off. to use that backup, run { "solstone journal backup enable" } { "--use-existing-backup" }.
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e656e61626c65 = die Sicherung ist noch aus. um diese Sicherung zu nutzen, führe { "solstone journal backup enable" } { "--use-existing-backup" } aus.
 
-m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e6c656164 = your journal already has a backup there. if you use it, new copies are added to the ones in it. if a copy of your journal on another computer backs up there too, both computers share one backup: turning off and deleting backup on either one deletes it for both.
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e6c656164 = dein Journal hat dort schon eine Sicherung. wenn du sie nutzt, kommen neue Kopien zu den vorhandenen hinzu. sichert eine Kopie deines Journals auf einem anderen Computer ebenfalls dorthin, teilen sich beide eine Sicherung: schaltest du sie auf einem aus und löschst sie, ist sie für beide weg.
 
-m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e737769746368 = nothing was saved. to use that backup, run again with { "--confirm-new-repository" } { "--use-existing-backup" }.
+m6a6f75726e616c2e636c692e6261636b75702e6578697374696e672e737769746368 = nichts wurde gespeichert. um diese Sicherung zu nutzen, führe den Befehl erneut mit { "--confirm-new-repository" } { "--use-existing-backup" } aus.
 
 m6a6f75726e616c2e636c692e6261636b75702e68656c702e64657374696e6174696f6e = Verwendung: { "solstone journal backup destination <command> [options]" }
 
@@ -198,17 +204,26 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e6461792e7
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e68656164696e67 = ausgelagerte Dateien wiederherstellen:
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = im Sicherungsdatensatz steht nicht, in welchem Repository der Sicherung diese Dateien liegen
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = your journal can't tell which backup some files are in, so those weren't restored
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617574682e6661696c6564 = the key your journal uses couldn't open your backup
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6261636b75702e6e6f742e7265616479 = deine Sicherung ist nicht eingerichtet, die ausgelagerten Dateien können also nicht zurückgeholt werden
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = das Sicherungsziel konnte nicht erreicht werden
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = your journal couldn't open your backup
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6661696c6564 = der Wiederherstellungsversuch ist aus einem nicht genannten Grund nicht gelungen
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6661696c6564 = the restore stopped before it finished
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e66696c652e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $count } Datei konnte nicht aus deiner Sicherung gelesen werden
+   *[other] { $count } Dateien konnten nicht aus deiner Sicherung gelesen werden
+}
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e686f737465642e656e7469746c656d656e742e696e616374697665 = encrypted backup isn't turned on in the services portal, so the restore stopped
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e696e73756666696369656e742e667265652e7370616365 = auf diesem Computer ist nicht genug freier Speicherplatz, um die Dateien zurückzuholen
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65646765722e6465677261646564 = der Datensatz zur Auslagerung ist beschädigt und kann nicht zur Wiederherstellung verwendet werden
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65646765722e6465677261646564 = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e726561642e6661696c6564 = die Sicherungskopie von Medien, die eine frühere Version deines Journals ausgelagert hat, konnte nicht gelesen werden und wurde deshalb nicht wiederhergestellt
 
@@ -216,7 +231,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e766572696669636174696f6e2e6661696c6564 = die Sicherungskopie von Medien, die eine frühere Version deines Journals ausgelagert hat, stimmte nicht mit ihrem Datensatz überein und wurde deshalb nicht wiederhergestellt
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c6f636b6564 = die Sicherung am Ziel ist gesperrt. meist ist ein noch laufender oder unterbrochener Vorgang der Grund
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c6f636b6564 = your journal or your backup was busy, so the restore stopped. try again in a few minutes, and if this happens again, get help
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6d697373696e672e66696c652e61667465722e726573746f7265 = eine Datei, die mit der Wiederherstellung hätte zurückkommen sollen, fehlt
 
@@ -224,27 +239,29 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e72636c6f6e652e756e617661696c61626c65 = das Programm { "rclone" } ist nicht verfügbar
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7265706f2e6d697373696e67 = es gibt am Ziel noch keine Sicherung
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7265706f2e6d697373696e67 = your journal couldn't find your backup at its destination
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7265737469632e756e617661696c61626c65 = das Sicherungsprogramm { "restic" } ist nicht verfügbar
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e726573746f72652e636f6e666c696374 = eine andere Datei liegt bereits dort, wo mindestens eine dieser Dateien hingehört, also wurde die bereits vorhandene Datei behalten und die Sicherungskopie nicht wiederhergestellt
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e726573746f72652e68656c64 = das Wiederherstellen ausgelagerter Dateien ist vorübergehend nicht verfügbar
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e726573746f72652e68656c64 = your journal couldn't go ahead with the restore
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e726573746f72652e6e6f742e7075626c6973686564 = mindestens eine Datei konnte diesmal nicht in dein Journal zurückgebracht werden, und an ihre Stelle kam nichts, also versuch es später noch einmal
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7365676d656e742e6964656e74697479 = eine Aufnahme aus deinem Journal ließ sich nicht anhand ihres eigenen Identitätsdatensatzes prüfen
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7365676d656e742e6964656e74697479 = your journal couldn't match some files to one of its recordings, so those weren't restored
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7365676d656e742e6d697373696e67 = der Ort im Journal, zu dem diese Dateien gehören, existiert auf diesem Computer nicht mehr
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e7365676d656e742e6d697373696e67 = the recording some files belong to isn't in your journal anymore, so those weren't restored
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e73747265616d2e6d61726b65722e6661696c6564 = die Dateien wurden wiederhergestellt, aber die anschließende Aktualisierung der Datensätze des Journals ist nicht gelungen
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e74696d656f7574 = der Vorgang dauerte zu lange und wurde beendet
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e74696d656f7574 = your backup took too long to answer, so the restore stopped
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e756e6b6e6f776e2e636f6465 = ohne Grund aufgehört ({ $code })
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e766572696669636174696f6e2e6661696c6564 = eine wiederhergestellte Datei entspricht nicht dem erwarteten Stand und ist möglicherweise beschädigt
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = führe dieselbe Wiederherstellung erneut aus. bringt das nicht alles zurück, hol dir Hilfe. lass deine Sicherung unverändert, bis alles zurück ist: schalte sie nicht aus und ändere ihr Ziel nicht. sie enthält möglicherweise die einzige Kopie dessen, was nicht zurückkam.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = die Wiederherstellung wurde nicht sauber abgeschlossen, also versuch es später noch einmal.
 
@@ -264,6 +281,8 @@ m6a6f75726e616c2e636c692e6261636b75702e70617573652e636f6d706c657465 = Sicherung 
 
 m6a6f75726e616c2e636c692e6261636b75702e70617573652e6f6666 = Sicherung ist aus, es gibt also nichts zu pausieren.
 
+m6a6f75726e616c2e636c692e6261636b75702e706175736564 = die Sicherung ist pausiert, also ist nichts gelaufen. führe `{ "solstone journal backup resume" }` aus, um sie wieder zu starten.
+
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e6261636b656e64 = Backend fehlt.
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e63726564656e7469616c = Zugangsdaten fehlen: { $key }.
@@ -276,7 +295,11 @@ m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e7265706f7369746f7279 = Re
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e756e737570706f72746564 = Nicht unterstützter Speichertyp.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e62757379 = eine Sicherungsprüfung oder ein anderes Aufräumen läuft gerade, daher lief dies nicht. versuch es später noch einmal.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e636f6d706c657465 = Ausdünnen gemäß Aufbewahrungsregeln abgeschlossen.
+
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64616d61676564 = eine Prüfung fand Schäden in deiner Sicherung, daher ist das Aufräumen pausiert. hol dir dazu Hilfe und lass die Sicherung bis dahin unverändert: schalte sie nicht aus und ändere ihr Ziel nicht.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Ausdünnen ist nicht gelungen: das Programm { "rclone" } ist nicht verfügbar. { "detail=" }{ $detail }
 
@@ -284,11 +307,11 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 = Ausdünnen ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Ausdünnen ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Ausdünnen fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Ausdünnen ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Prune failed: this computer's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Ausdünnen ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Prune failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62726f6b65722e6572726f72 = Ausdünnen ist nicht gelungen: der Sicherungsdienst, den { "sol pbc" } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -296,19 +319,19 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62726f6b65722
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Ausdünnen ist nicht gelungen: deine Zugangsdaten können den Bucket nicht öffnen, den das Repository nennt.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6661696c6564 = Ausdünnen ist nicht gelungen: es wurde kein Grund genannt.
-
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Ausdünnen ist nicht gelungen: { "sol pbc" } betreibt keine Sicherung für dich.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6661696c6564 = Prune failed: it stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Ausdünnen ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6c6f636b6564 = Ausdünnen ist nicht gelungen: die Sicherung am Ziel ist gesperrt, meist durch einen Lauf, der noch läuft, oder einen, der unterbrochen wurde.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Prune failed: encrypted backup isn't turned on in the services portal.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Ausdünnen ist nicht gelungen: das Programm { "rclone" } ist nicht verfügbar.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e657869737473 = Ausdünnen ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e6d697373696e67 = Ausdünnen ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e6d697373696e67 = Prune failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Ausdünnen fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ "s3:" } oder { "b2:" }).
 
@@ -340,7 +363,15 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e7265737
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c65642e636f756e74657273 = Wiederherstellung ist nicht gelungen: { $counters }.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e616363657373 = restore failed: the destination refused access with these credentials; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e617574682e6661696c6564 = restore failed: the recovery key entered doesn't open this backup; { $counters }.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e626f64792e72656275696c642e6661696c6564 = Wiederherstellung ist nicht gelungen: dein Journal konnte nicht aus den wiederhergestellten Dateien neu aufgebaut werden; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6275636b65742e6e6f742e666f756e64 = restore failed: these credentials can't open the bucket the repository names; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e63726564656e7469616c732e72656675736564 = restore failed: the destination rejected the credentials; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = Wiederherstellung ist nicht gelungen: das Sicherungsziel konnte nicht erreicht werden; { $counters }.
 
@@ -364,9 +395,13 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6a6f75726
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6a6f75726e616c2e736e617073686f742e6e6f742e666f756e64 = Wiederherstellung ist nicht gelungen: es wurde keine Sicherung deines Journals gefunden; { $counters }.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6c6f636b6564 = restore failed: the backup at the destination is busy; { $counters }.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e636f6e6669726d6174696f6e2e7075626c6973682e6661696c6564 = Wiederherstellung ist nicht gelungen: die Wiederherstellungsbestätigung konnte nicht gespeichert werden; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e6b65792e7075626c6973682e6661696c6564 = Wiederherstellung ist nicht gelungen: der Wiederherstellungsschlüssel konnte nicht gespeichert werden; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265706f2e6d697373696e67 = restore failed: there's no backup at the destination; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265737469632e756e617661696c61626c65 = Wiederherstellung ist nicht gelungen: das Sicherungsprogramm { "restic" } ist nicht verfügbar; { $counters }.
 
@@ -385,6 +420,8 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e61707
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e617073686f742e6c6973742e696f2e6661696c6564 = Wiederherstellung ist nicht gelungen: die Liste der Sicherungen konnte nicht gelesen werden; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e617073686f742e73656c656374696f6e2e616d626967756f7573 = Wiederherstellung ist nicht gelungen: mehr als eine Sicherung hat gepasst und keine konnte automatisch gewählt werden; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e74696d656f7574 = restore failed: it ran too long and stopped; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e756e6b6e6f776e2e636f6465 = Wiederherstellung ist nicht gelungen: ohne Grund aufgehört ({ $code }); { $counters }.
 
@@ -502,11 +539,13 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c6564 = Wiederhe
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e616363657373 = Auswechslung ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = Auswechslung ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = Rotation failed: the backup key couldn't open the destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Auswechslung ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. run `{ "solstone journal backup recovery-key show" }` and save the new key, and keep the old one too. then get help.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Auswechslung ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Rotation failed: this computer's link to encrypted backup was refused.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Rotation failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62726f6b65722e6572726f72 = Auswechslung ist nicht gelungen: der Sicherungsdienst, den { "sol pbc" } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -514,19 +553,27 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62726f6
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Auswechslung fehlgeschlagen: deine Zugangsdaten öffnen den im Repository angegebenen Bucket nicht.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6661696c6564 = Auswechslung ist nicht gelungen: es wurde kein Grund genannt.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e63726564656e7469616c732e72656675736564 = Rotation failed: the destination rejected the credentials.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Auswechslung ist nicht gelungen: { "sol pbc" } betreibt keine Sicherung für dich.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6661696c6564 = Rotation failed: it stopped with an error.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e62757379 = another change to your journal is still running. try again shortly.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Auswechslung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6c6f636b6564 = Auswechslung ist nicht gelungen: die Sicherung am Ziel ist gesperrt, meist durch einen Lauf, der noch läuft, oder einen, der unterbrochen wurde.
 
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Rotation failed: encrypted backup isn't turned on in the services portal.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7064732e7265636f766572792e626f756e64 = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Auswechslung ist nicht gelungen: das Programm { "rclone" } ist nicht verfügbar.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265636f766572792e6b65792e72656675736564 = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e657869737473 = Auswechslung ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e6d697373696e67 = Auswechslung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e6d697373696e67 = Rotation failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Auswechslung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ "s3:" } oder { "b2:" }).
 
@@ -540,17 +587,23 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e756e726
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579 = Neuer Wiederherstellungsschlüssel (schreib ihn auf):{ "\u000a" }{ $key_grid }
 
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e6368616e67696e67 = the change to a new recovery key didn't finish. run `{ "solstone journal backup recovery-key show" }` and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e7265706c61636564 = run `{ "solstone journal backup recovery-key show" }` and save the key it shows. it's the one that opens your backup now.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e756e6368616e676564 = your recovery key wasn't replaced. keep the one you saved.
+
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e736b6970706564 = Auswechslung des Wiederherstellungsschlüssels übersprungen (Sicherung nicht konfiguriert).
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e636f6d706c657465 = Sicherung abgeschlossen (Abbild { $snapshot }).
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Sicherung ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Sicherung ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Sicherung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Sicherung ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Sicherung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Sicherung ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Sicherung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e6572726f72 = Sicherung ist nicht gelungen: der Sicherungsdienst, den { "sol pbc" } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -558,19 +611,19 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e756
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Sicherung fehlgeschlagen: deine Zugangsdaten öffnen den im Repository angegebenen Bucket nicht.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Sicherung ist nicht gelungen: es wurde kein Grund genannt.
-
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Sicherung ist nicht gelungen: { "sol pbc" } betreibt keine Sicherung für dich.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup failed: it stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Sicherung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6c6f636b6564 = Sicherung ist nicht gelungen: die Sicherung am Ziel ist gesperrt, meist durch einen Lauf, der noch läuft, oder einen, der unterbrochen wurde.
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Sicherung fehlgeschlagen: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.
+
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Sicherung ist nicht gelungen: das Programm { "rclone" } ist nicht verfügbar.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e657869737473 = Sicherung ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = Sicherung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = Sicherung fehlgeschlagen: dein Sicherungsziel konnte nicht gefunden werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Sicherung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ "s3:" } oder { "b2:" }).
 
@@ -608,19 +661,33 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Sicherung übersprungen (nicht aktiviert oder nicht konfiguriert).
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e74616b656e2e6f766572 = Sicherung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen, daher ist sie hier aus.
+
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = deine Sicherung wird gerade ausgeschaltet und gelöscht, daher lief dies nicht.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = falls sich dein Speicher oder seine Zugangsdaten geändert haben, wähle in deinem Journal "Ziel ändern". bei allem anderen hol dir Hilfe.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = prüfe, ob Bucket und Ordner noch da sind. falls sie verschoben wurden, wähle in deinem Journal "Ziel ändern". falls sie weg sind, hol dir Hilfe, bevor du ein neues Ziel einrichtest.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = bleibt das so, hol dir Hilfe.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = wähle in deinem Journal "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = Hilfe: { "https://support.solstone.app/" }
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7472792e62792e68616e64 = führe `{ "solstone journal backup run" }` aus, um es erneut zu versuchen. passiert das wieder, hol dir Hilfe.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279 = schalte sie dort ein und wähle dann in deinem Journal "jetzt eine Sicherung anlegen". 30 Tage nach Ende der verschlüsselten Sicherung löscht sol pbc die Sicherung, die es hält.
+
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e616c72656164792e6f6666 = backup is already off, so there's nothing to turn off.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = deine Sicherung hält die einzige Kopie mancher deiner Medien, es wurden also keine Sicherungsänderungen vorgenommen. stelle zuerst auf der Sicherungsseite alles wieder her, dann versuch es noch einmal.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Ausschalten und Löschen der Sicherung ohne { "--yes" } verweigert. Dieser Vorgang entfernt alle Abbilder.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6e6f742e73746172746564 = das Ausschalten und Löschen deiner Sicherung konnte nicht gestartet werden. es wurden keine Sicherungsänderungen vorgenommen.
-
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = Ausschalten und Löschen der Sicherung wurde nicht abgeschlossen. behalte die Wiederherstellungsdateien und prüfe die festgehaltenen Auswirkungen, bevor du es erneut versuchst.
-
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7072656c61756e63682e68656c64 = das Ausschalten und Löschen deiner Sicherung ist hier nicht verfügbar. es wurden keine Sicherungsänderungen vorgenommen.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64 = to turn off your backup and delete all of this too, run: { $command }
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64 = um deine Sicherung auszuschalten und all das ebenfalls zu löschen, führe aus: { $command }
 
 m6a6f75726e616c2e636c692e6261636b75702e75736167652e64657374696e6174696f6e = { "solstone journal backup destination" }: Fehler: unbekannte Argumente: { $arguments }
 
@@ -720,11 +787,11 @@ m6a6f75726e616c2e636c692e627261696e2e72656164792e6f746865722e6d6f64656c2e6368656
 
 m6a6f75726e616c2e636c692e627261696e2e72656164792e737070 = Denken bereit: vertrauliche Verarbeitung
 
-m6a6f75726e616c2e636c692e627261696e2e72656164792e7370702e636865636b6564 = Denken bereit: vertrauliche Verarbeitung, geprüft vor { $age }
+m6a6f75726e616c2e636c692e627261696e2e72656164792e7370702e636865636b6564 = Thinking ready: confidential processing, readiness checked { $age } ago
 
 m6a6f75726e616c2e636c692e627261696e2e72656164792e7370702e6d6f64656c = Denken bereit: vertrauliche Verarbeitung { $model }
 
-m6a6f75726e616c2e636c692e627261696e2e72656164792e7370702e6d6f64656c2e636865636b6564 = Denken bereit: vertrauliche Verarbeitung { $model }, geprüft vor { $age }
+m6a6f75726e616c2e636c692e627261696e2e72656164792e7370702e6d6f64656c2e636865636b6564 = Thinking ready: confidential processing { $model }, readiness checked { $age } ago
 
 m6a6f75726e616c2e636c692e627261696e2e72656164792e756e6b6e6f776e = Denken bereit: unbekannt
 
@@ -1026,7 +1093,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = Wi
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Wird aus deinen Sicherungen entfernt, sobald du die Sicherung fortsetzt.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c65 = Fehler: dieses Journal kann noch nichts aus deinen Sicherungen entfernen.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = Error: your journal can't remove things from your backups. Pass { "--not-from-backups" } to erase from your journal only.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Fehler: dein Journal konnte deine Sicherungen gerade nicht prüfen. Versuch es noch einmal oder übergib { "--not-from-backups" }, um es endgültig zu löschen, ohne es aus deinen Sicherungen zu entfernen.
 
@@ -2065,9 +2132,21 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f776e_v6661696c6564 = Sicherung an; letzter aufgezeichneter Versuch: fehlgeschlagen am { $date }; Ursache unbekannt; { $history }; { $association }
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = unbekanntes Datum
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v64616d616765 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e64657461696c73 = weitere Einzelheiten findest du in deinem Journal unter Sicherung oder Status
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v72656675736564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v6d697373696e67 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v756e7265636f72646564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date })
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v64616d616765 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v72656675736564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v6d697373696e67 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = unbekanntes Datum
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e686973746f72792e696e636f6d706c6574652e6461746564 = { $i18nCategory ->
     [one] letzte erfolgreiche Kopie (historisch): Abbild { $snapshot } am { $date }, Alter { $seconds } Sekunde; unvollständige Kopie, einige Dateien wurden nicht kopiert; aktuelle Abdeckung und Überprüfung unbekannt
@@ -2089,6 +2168,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e696e76616c69642e686973746f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7061757365642e686973746f7279 = Sicherung von dir pausiert seit { $date }; { $history }
 
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7365652e737461747573 = führe `{ "solstone journal backup status" }` aus, um den Fehler zu sehen
+
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e736e617073686f742e756e6b6e6f776e = unbekannt
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e7061757365 = Sicherungsstatus nicht verfügbar: ungültige Pause-Einstellung
@@ -2100,6 +2181,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c696
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6e6f2e617474656d7074 = Sicherung an; kein aufgezeichneter Versuch
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6f6666 = Sicherung aus
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e74616b656e2e6f766572 = Sicherung aus; eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e756e617661696c61626c652e6a6f75726e616c = Sicherungsstatus nicht verfügbar: Journal nicht lesbar
 
@@ -2259,6 +2342,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = das Journal startet erst, wenn die Sperre aufgehoben ist. jede Zeile oben zeigt, ob ein Neustart des Computers reicht oder ob du Hilfe brauchst
 
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f726564 = get help to put back or remove the files a restore couldn't match to a recording
+
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = prüfe die Pfade unter 'konnte nicht untersucht werden'; etwaige wiederhergestellte Datensätze bleiben neben den Originalen und sind hier aufgeführt
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e61646d697373696f6e2e68656c706572_v657869746564 = Generation { $generation } Zulassung { $admission }: Helfer { $identity }, beendet
@@ -2301,13 +2386,13 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c65616e2e6f75747
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c6f736564 = { $i18nCategory ->
-    [one] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
-   *[other] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted
+    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
+   *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c6f7365642e726573746172746564 = { $i18nCategory ->
-    [one] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admission, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
-   *[other] generation { $generation } was closed by the start that became generation { $successor } ({ $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
+    [one] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassung, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
+   *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde ({ $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e6173696465 = interne Dateien beiseitegelegt ({ $count }):
@@ -2315,6 +2400,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e617
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e636c6f736564 = Läufe, die ein späterer Start geschlossen hat ({ $count }):
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e72656675736564 = abgelehnte Starts ({ $count }):
+
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e726573746f726564 = files a restore couldn't match to a recording ({ $count }):
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e756e7265616461626c65 = konnte nicht untersucht werden ({ $count }):
 
@@ -3593,7 +3680,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b65657
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e6e616d652e6e6f742e65786563757461626c652e61742e70617468 = { "parakeet-cpp" }-Prüfung fehlgeschlagen: { $name } ist unter { $path } nicht ausführbar
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e7265636f7264 = { "parakeet-cpp" } check failed: the speech model's installation record is missing, can't be read or doesn't match the file at { $path }. run `{ "solstone journal install-models" }` to repair it.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e7265636f7264 = Prüfung von { "parakeet-cpp" } fehlgeschlagen: der Installationsbeleg des Spracherkennungsmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ "solstone journal install-models" }` aus, um ihn zu reparieren.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6d6f64656c2e706174682e6d697373696e67 = parakeet-Modellpfad fehlt
 
@@ -4692,6 +4779,8 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e63686
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f61642e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f6164 = { "ChatGPT" }-Server hat fehlerhafte Nutzdaten zurückgegeben
 
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its { "ChatGPT" } sign-in right now. try again in a moment. if it keeps happening, check that the key store on this computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564 = Token-Gewährung von { "ChatGPT" } wurde vom Server empfangen, konnte aber nicht auf den Datenträger gespeichert werden
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e692e6f2e647572696e672e63726564656e7469616c2e6f7065726174696f6e = I/O-Fehler während des Zugangsdatenvorgangs: { $msg }
@@ -4703,6 +4792,8 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e70617
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e746869732e636861746770742e6163636f756e742e69736e2e74 = dieses { "ChatGPT" }-Konto ist nicht berechtigt
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e68656c70 = Verwendung: { "solstone journal thinking [-h] {set-lane,chatgpt} ..." }{ "\u000a" }{ "\u000a" }Modus fürs Denken des Journals wählen oder die Authentifizierung von { "ChatGPT" } verwalten.{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }{ "  " }{ "{set-lane,chatgpt}" }{ "\u000a" }{ "    " }{ "set-lane" }{ "             " }Modus fürs Denken setzen ({ "local" }, { "byo" } oder { "confidential" }){ "\u000a" }{ "    " }{ "chatgpt" }{ "              " }Anmeldung und Token von { "ChatGPT" } verwalten{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfenachricht anzeigen und beenden{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e72756e2e636861746770742e73617665642e756e6c6f67676564 = your change was saved, but your journal couldn't confirm its log entry.
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e72756e2e636861746770742e7369676e2e696e2e6163636f756e742e6d69736d617463682e72756e2e7468696e6b696e672e63686174677074 = Konto stimmt nicht überein: führe '{ "solstone journal thinking chatgpt sign-out --forget" }' aus
 
@@ -5027,11 +5118,11 @@ m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6368616e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6532 = { $parts } in { $tiles } gespeichert; noch zu verarbeiten: { $pending }, verarbeitet: { $processed }, nicht verfügbar: { $unavailable }, abgelehnt: { $rejected }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v6e6577 = new audio archive run: { $run_id }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v6e6577 = neuer Audio-Archiv-Lauf: { $run_id }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v726573756d65 = audio archive run picked up again: { $run_id }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v726573756d65 = Audio-Archiv-Lauf fortgesetzt: { $run_id }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v756e6368616e676564 = audio archive run, nothing left to save: { $run_id }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e72756e_v756e6368616e676564 = Audio-Archiv-Lauf, nichts mehr zu speichern: { $run_id }
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6472792e72756e2e726573756d65 = nutze --audio-archive-status, um den Status eines angenommenen Laufs zu prüfen
 
@@ -5045,37 +5136,37 @@ m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e696e6c696e65 = ausgelassen: { $counts }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v736f757263655f72656a6563746564 = the file couldn't be used
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v736f757263655f72656a6563746564 = die Datei konnte nicht verwendet werden
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e7265616461626c65 = the file couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e7265616461626c65 = die Datei konnte nicht gelesen werden
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e737570706f72746564 = damaged, or not a kind of file this import can use
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e737570706f72746564 = beschädigt oder kein von diesem Import unterstützter Dateityp
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6368616e676564 = the file changed after it was first read
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6368616e676564 = die Datei hat sich nach dem ersten Lesen geändert
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6261645f6475726174696f6e = the recording is empty
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6261645f6475726174696f6e = die Aufnahme ist leer
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e736574746c65645f74696d65 = the start time isn't known
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v756e736574746c65645f74696d65 = die Startzeit ist nicht bekannt
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6e6f6e6578697374656e745f6c6f63616c5f74696d65 = the start time was skipped by a clock change
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6e6f6e6578697374656e745f6c6f63616c5f74696d65 = die Startzeit wurde durch eine Zeitumstellung übersprungen
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v636f6e666c696374696e675f65766964656e6365 = the start times don't agree
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v636f6e666c696374696e675f65766964656e6365 = die Startzeiten stimmen nicht überein
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v696e74657276616c5f636f6e666c696374 = overlaps another recording
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v696e74657276616c5f636f6e666c696374 = überschneidet sich mit einer anderen Aufnahme
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v68656c645f62795f6578697374696e675f72756e = already in another run
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v68656c645f62795f6578697374696e675f72756e = bereits in einem anderen Lauf
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6475706c69636174655f6d656d626572 = the same recording is already in this run
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6475706c69636174655f6d656d626572 = dieselbe Aufnahme ist bereits in diesem Lauf
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v7075626c69736865645f74696c65 = something is already saved for that time
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v7075626c69736865645f74696c65 = für diese Zeit ist bereits etwas gespeichert
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6f74686572 = another reason
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e726561736f6e_v6f74686572 = ein anderer Grund
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e6661696c6564 = Einträge des Audio-Archivs konnten nicht aufgelistet werden: { $error }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e696e636c75646564 = included
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e696e636c75646564 = enthalten
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e726f77 = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e726f77 = { $name } ({ $bytes } Bytes, { $duration } ms): { $state }
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e73756d6d617279 = Audio-Archiv-Einträge: run_id={ $run_id } offset={ $offset } count={ $count }
 
@@ -5415,7 +5506,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = die Zeitzone hat sich nach der Vorschau geändert; zeig die Vorschau erneut an, bevor du importierst
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = hinzugefügte Beiträge, Kommentare und Veranstaltungen: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = hinzugefügte Elemente: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d = zu Facebook hinzugefügte Bilder
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736164646564 = übernommene Bilder, die nur in deinen Alben sind (jedes Bild ist im Journal dem Tag zugeordnet, an dem es zu Facebook hinzugefügt wurde): { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736c656674 = ausgelassene Bilder aus deinen Alben, weil dein Journal nicht feststellen konnte, welche davon auch in deinen Beiträgen sind: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = bereits früher übernommen: { $value }
 
@@ -5469,6 +5566,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = du h
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = dieser Export ist im HTML-Format. exportiere deine Informationen noch einmal und wähle JSON als Format.
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e696e616c62756d = Album: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = Bilder, Videos und Audiodateien, nicht übernommen: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = dieses ZIP enthält nur Bilder und Videos. beginne in der Ansicht Import mit dem ZIP, das deine Beiträge oder Chats enthält, und füge dann das ZIP mit den Bildern und Videos hinzu, bevor du den Import startest.
@@ -5495,7 +5594,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270656f706
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7061727469616c = ohne die Dateien fortfahren, die nicht gelesen werden konnten
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = Bilder in deinen Beiträgen
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = Bilder in deinen Beiträgen und Alben
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f6963656368617473 = Bilder in diesem Export
 
@@ -5507,7 +5606,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = nicht hinzugefügte Bilder, weil ihre Beiträge schon früher übernommen wurden: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = kleine Kopien der Bilder in deinen Beiträgen und in den Chats übernehmen, die du importierst
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = kleine Kopien der Bilder in deinen Beiträgen, deinen Alben und den Chats übernehmen, die du importierst
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = Bilder, die nicht gefunden und deshalb ausgelassen wurden: { $value }
 
@@ -5515,7 +5614,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f726f6f6d = auf dem Computer mit deinem Journal ist nicht genug Platz für diese Bilder. gib Speicherplatz frei oder lass die Bilder aus.
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = kleine Kopien der Bilder in deinen Beiträgen übernehmen
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = kleine Kopien der Bilder in deinen Beiträgen und Alben übernehmen
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f766572 = ausgelassene Bilder, weil aus fünf Minuten Beiträgen nur 20 übernommen werden können: { $value }
 
@@ -6843,11 +6942,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e69646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e73697a65 = die Größe der regulären Datei ist negativ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = Warnung: das Protokoll der Auslagerung konnte nicht vollständig gelesen werden. manche älteren Aufnahmen sind möglicherweise nur in deiner Sicherung und fehlen in diesem { "ZIP" }.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = warning: couldn't read the full record of what media offload moved. some older recordings may be only in your backup and not in this { "ZIP" }. keep your backup, and get help before you retire this journal.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6e6f7465 = { $i18nCategory ->
-    [one] Hinweis: ältere Aufnahmen von { NUMBER($days, useGrouping: 0) } Tag ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { "ZIP" }.
-   *[other] Hinweis: ältere Aufnahmen von { NUMBER($days, useGrouping: 0) } Tagen ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { "ZIP" }.
+    [one] note: { NUMBER($days, useGrouping: 0) } day ({ $size }) of older recordings was moved to your backup and isn't in this { "ZIP" }. open backup in your journal to check on it or restore it.
+   *[other] note: { NUMBER($days, useGrouping: 0) } days ({ $size }) of older recordings were moved to your backup and aren't in this { "ZIP" }. open backup in your journal to check on them or restore them.
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f6d69747465642e6d65646961 = { $i18nCategory ->
@@ -7052,6 +7151,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666c6f77 = Überlauf bei der Berechnung des freien Speicherplatzes
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = die Speicherplatzprüfung wird auf dieser Plattform nicht unterstützt
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = try again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73756d6d617279 = Archivzusammenführung: { $committed } übernommen, { $skipped } übersprungen, { $failed } fehlgeschlagen.
 
@@ -7945,13 +8046,13 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e756e7265616
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e616273656e74 = letzter Scan: nicht erfasst
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6c2e66696e6973686564 = last scan: full at { $time }, indexed { $indexed }, removed { $removed }, failed { $failed }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6c2e66696e6973686564 = letzter Scan: Vollscan ({ $time }), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6c2e73746f70706564 = last scan: full at { $time } stopped: { $error }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6c2e73746f70706564 = letzter Scan: Vollscan abgebrochen ({ $time }): { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e66696e6973686564 = last scan: light at { $time }, indexed { $indexed }, removed { $removed }, failed { $failed }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e66696e6973686564 = letzter Scan: leichter Scan ({ $time }), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e73746f70706564 = last scan: light at { $time } stopped: { $error }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e73746f70706564 = letzter Scan: leichter Scan abgebrochen ({ $time }): { $error }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e72656c2e6162736f6c757465 = ungültiger { "rel" }-Pfad: { "rel" } muss relativ zum Journal sein
 
@@ -8003,7 +8104,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e6d69737
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e756e7265736f6c766564 = Transkript der Sprecherkante unaufgelöst für { $composite_id }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = last search check: at { $time }, indexed { $indexed }, removed { $removed }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = letzte Suchprüfung: { $time }, indexiert { $indexed }, entfernt { $removed }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b2e616273656e74 = letzte Suchprüfung: nicht erfasst
 
@@ -8283,9 +8384,11 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e70617
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6970706564 = Ausdünnen der Sicherung: übersprungen
 
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b69707065642e726561736f6e = Ausdünnen der Sicherung: übersprungen { "reason=" }{ $reason }
+
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = Sicherung: übersprungen
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e73757065727365646564 = Sicherung: von einem anderen Gerät beansprucht; lokale Einstellungen wurden entfernt. führe `{ "solstone journal backup enable" }` aus, um hier eine neue Sicherung einzurichten.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e74616b656e2e6f766572 = Sicherung: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen, daher ist sie hier aus. hol dir Hilfe, bevor du die Sicherung erneut einrichtest: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e756e617661696c61626c65 = die Wartungsdienste der Sicherung sind nicht verfügbar.
 
@@ -8557,11 +8660,11 @@ m6a6f75726e616c2e636c692e6f617574682e6f7572612e63616c6c6261636b2e72656a656374656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e7265747279 = die Auslagerung wurde gestoppt, weil sich dein Journal geändert hat, während sie lief. von diesem Computer wurde nichts entfernt. führ sie erneut aus.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = die Auslagerung wurde gestoppt, weil sich dein Journal geändert hat, während sie lief. von diesem Computer wurde nichts entfernt. behalte die Wiederherstellungsdateien der Auslagerung und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = offload stopped because your journal changed while it was running. nothing was removed from this computer. get help with this one.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e636c6f636b = die Uhrzeit des Vorgangs konnte nicht bestätigt werden.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = dein Journal konnte nicht bestätigt werden. behalte seine Wiederherstellungsdateien zur Durchsicht.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = your journal's folder couldn't be confirmed, so offload stopped. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e706c6174666f726d = die Ausführung der Auslagerung ist auf dieser Plattform nicht verfügbar.
 
@@ -8569,7 +8672,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e7374617274 = die Ausl
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = verwend den installierten Befehl { "solstone" } mit seinem mitgelieferten Sicherungswerkzeug.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = die Auslagerung wurde nicht abgeschlossen. behalte ihre Wiederherstellungsdateien und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = offload stopped before it finished. it won't remove an original until its copy in your backup has been checked. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = Auslagerung gestoppt: eine andere Sicherung oder Wiederherstellung läuft bereits.
 
@@ -8607,17 +8710,17 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = Auslagerung gestoppt: in deinem Journal ist eine Sicherung oder Wiederherstellung noch offen.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's backup settings are no longer valid.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = Auslagerung gestoppt: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: newer backup settings replaced these.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = Auslagerung gestoppt: neuere Sicherungseinstellungen haben diese ersetzt.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = offload stopped: the backup service { "sol pbc" } runs couldn't complete the request.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = Auslagerung gestoppt: der von { "sol pbc" } betriebene Sicherungsdienst konnte die Anfrage nicht abschließen.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e726561636861626c65 = offload stopped: the backup service { "sol pbc" } runs couldn't be reached.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e726561636861626c65 = Auslagerung gestoppt: der von { "sol pbc" } betriebene Sicherungsdienst war nicht erreichbar.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = die Auslagerung wurde gestoppt: das Erstellen von Vorschlägen wurde nicht abgeschlossen.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665 = offload stopped: { "sol pbc" } isn't running backup for you.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665 = Auslagerung gestoppt: { "sol pbc" } führt keine Sicherung für dich aus.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = die Auslagerung wurde gestoppt: eine Datei in deinem Journal konnte nicht geöffnet oder gelesen werden.
 
@@ -9882,6 +9985,8 @@ m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e636f6e74696e75696e6
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e656e61626c6564 = { "confidential_enabled" }: { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e656e646564 = die Operation endete, ohne die vertrauliche Verarbeitung zu aktivieren; prüfe { "solstone call thinking confidential status" }.
+
+m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e6b65792e736574 = key set
 
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e7468696e6b696e672e6c616e65 = aktive Lane: { $lane }
 
@@ -13858,17 +13963,17 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6e6f2e617
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6e6f742e66696c65 = Verarbeitungseingabe ist keine reguläre Datei
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6469726563746f7279 = persistent lock entry must be a regular file, but it is a directory: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6469726563746f7279 = dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Verzeichnis: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v73796d6c696e6b = persistent lock entry must be a regular file, but it is a symbolic link: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v73796d6c696e6b = dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein symbolischer Link: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6669666f = persistent lock entry must be a regular file, but it is a named pipe: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6669666f = dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber eine benannte Pipe: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v736f636b6574 = persistent lock entry must be a regular file, but it is a socket: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v736f636b6574 = dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Socket: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v726570617273655f706f696e74 = persistent lock entry must be a regular file, but it is a reparse point: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v726570617273655f706f696e74 = dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Analysepunkt: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6f74686572 = persistent lock entry is not a regular file: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e77726f6e672e6b696e64_v6f74686572 = dauerhafter Sperreintrag ist keine reguläre Datei: { $path }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e696e76616c6964 = ungültiger dauerhafter Sperreintrag { $name }
 
@@ -13880,17 +13985,17 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e6e616d65737
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e6368616e676564 = übergeordnetes Verzeichnis der dauerhaften Sperre hat sich beim Erwerb geändert: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726567756c61725f66696c65 = persistent lock parent must be a directory, but it is a regular file: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726567756c61725f66696c65 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v73796d6c696e6b = persistent lock parent must be a directory, but it is a symbolic link: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v73796d6c696e6b = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6669666f = persistent lock parent must be a directory, but it is a named pipe: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6669666f = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v736f636b6574 = persistent lock parent must be a directory, but it is a socket: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v736f636b6574 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726570617273655f706f696e74 = persistent lock parent must be a directory, but it is a reparse point: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726570617273655f706f696e74 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6f74686572 = persistent lock parent is not a directory: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6f74686572 = übergeordnetes Element einer dauerhaften Sperre ist kein Verzeichnis: { $path }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e706172656e742e6d697373696e67 = übergeordnetes Verzeichnis fehlt
 
@@ -14514,9 +14619,9 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e6661696c6564 = Klangm
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e65786563757461626c65 = ced-Helfer-Binärdatei ist nicht ausführbar: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e636f6465 = ced helper exited with code { $code }: { $stderr }
+m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e636f6465 = ced-Helfer wurde mit Code { $code } beendet: { $stderr }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e73746f70706564 = ced helper was stopped before it finished: { $stderr }
+m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e657869742e73746f70706564 = ced-Helfer wurde gestoppt, bevor er fertig war: { $stderr }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e696f = I/O des ced-Helfers ist fehlgeschlagen: { $detail }
 
@@ -14530,7 +14635,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e7265737
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e737061776e = ced-Helfer konnte nicht gestartet werden: { $detail }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e74696d656f75742e7365636f6e6473 = ced helper did not exit within { $seconds } seconds
+m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e74696d656f75742e7365636f6e6473 = ced-Helfer wurde nicht innerhalb von { $seconds } Sekunden beendet
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e68656c7065722e756e7265736f6c766564 = ced-Helfer nicht aufgelöst: { $detail }
 
@@ -14542,9 +14647,9 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e7061636b6167652e77696
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726570617265 = Klangmarkierung konnte Audio nicht vorbereiten: { $error }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e636f6465 = ced probe helper exited with code { $code }: { $stderr }
+m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e636f6465 = ced-Prüfhelfer wurde mit Code { $code } beendet: { $stderr }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e73746f70706564 = ced probe helper was stopped before it finished: { $stderr }
+m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e657869742e73746f70706564 = ced-Prüfhelfer wurde gestoppt, bevor er fertig war: { $stderr }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e736f756e642e70726f62652e68656c7065722e756e6578706563746564 = ced-Sonden-Helfer hat eine unerwartete Antwort zurückgegeben: { $response }
 

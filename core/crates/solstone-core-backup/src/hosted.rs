@@ -19,7 +19,8 @@ fn hosted_binding_path(journal: &Path) -> std::io::Result<PathBuf> {
     Ok(hosted_dir(journal)?.join("binding.json"))
 }
 
-fn hosted_binding_read_path(journal: &Path) -> PathBuf {
+/// Where the link to hosted backup is saved.
+pub fn hosted_binding_read_path(journal: &Path) -> PathBuf {
     journal.join("backup").join("hosted").join("binding.json")
 }
 

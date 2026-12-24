@@ -6,10 +6,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use solstone_core_backup::archive_admission::ArchiveCancellation;
-use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
+use solstone_core_backup_runtime::teardown::owned::{Cause, StorageKeeps, StorageRetention};
 use solstone_core_offload::teardown::{
-    Amount, OwnedTeardownOutcome, TeardownQuestion, TeardownRunRefusal, held_reason,
-    run_owned_teardown, storage_retention_message_id, superseded,
+    Amount, OwnedTeardownOutcome, TeardownQuestion, TeardownRunRefusal, cause, held_reason,
+    refusal_code, run_owned_teardown, storage_retention_message_id, superseded,
 };
 
 use super::{CliRun, ProductionClock, copy, human_bytes, window};
@@ -25,9 +25,11 @@ fn held_message(reason: &str) -> String {
         "backup_only_held" => {
             return copy::text("journal.cli.backup.teardown.backup.only.held");
         }
-        "teardown_partial" => return copy::text("journal.cli.backup.teardown.partial"),
+        "teardown_partial" => "teardown.partial",
+        "teardown_not_started" => "teardown.not.started",
         "backup_only_unplaced" => "backup.only.unplaced",
         "backup_changed" => "backup.changed",
+        "backup_unread" => "backup.unread",
         "offload_record_unavailable" => "offload.record.unavailable",
         "destination_unsupported" => "destination.unsupported",
         "teardown_tool_unavailable" => "teardown.tool.unavailable",
@@ -42,6 +44,15 @@ fn held_message(reason: &str) -> String {
     )
 }
 
+/// What the page keeps under "technical details", and where to get help.
+fn details(cause: &Cause) -> String {
+    let said = cause.said.clone().unwrap_or_else(|| {
+        let none = "journal.window.backup.status.no.message";
+        format!("{}: {}", cause.code, window::text(copy::cli_locale(), none))
+    });
+    format!("{said}\n{}", copy::text("journal.cli.backup.step.support"))
+}
+
 /// The question a turn-off stopped to ask, in the page's words, and the command
 /// that says yes to it and to nothing else.
 fn question_message(question: &TeardownQuestion) -> String {
@@ -50,7 +61,7 @@ fn question_message(question: &TeardownQuestion) -> String {
         let id = format!("journal.window.backup.teardown.question.{id}");
         window::render(locale, &id, arguments)
     };
-    let details = |amount: &Amount| {
+    let amounts = |amount: &Amount| {
         let size = amount
             .bytes
             .map_or_else(|| render("size.unknown", &[]), human_bytes);
@@ -87,13 +98,13 @@ fn question_message(question: &TeardownQuestion) -> String {
             let arguments = [
                 (quantity, window::Value::Cardinal(count)),
                 (name, window::Value::String(&amount.count.to_string())),
-                ("details", window::Value::String(&details(amount))),
+                ("details", window::Value::String(&amounts(amount))),
             ];
             lines.push(render(id, &arguments));
         }
     }
-    if !question.looked {
-        lines.push(render("unlooked", &[]));
+    if let Some(cause) = &question.unread {
+        lines.extend([render("unlooked", &[]), details(cause)]);
     }
     lines.push(render("keep", &[]));
     let command = format!(
@@ -105,10 +116,6 @@ fn question_message(question: &TeardownQuestion) -> String {
         [("command", &command)],
     ));
     lines.join("\n")
-}
-
-fn not_started() -> String {
-    copy::text("journal.cli.backup.teardown.not.started")
 }
 
 /// The complete native outcome remains alive while output is borrowed.
@@ -186,30 +193,12 @@ fn reason(outcome: &OwnedTeardownOutcome) -> &'static str {
                 | "offload_record_unavailable"
                 | "backup_running"
                 | "backup_changed"
+                | "backup_unread"
         )
     }) {
         return reason;
     }
-    match outcome.refusal() {
-        Some(TeardownRunRefusal::UnsupportedPlatform) => "platform_unavailable",
-        Some(TeardownRunRefusal::UnsupportedDestination) => "destination_unavailable",
-        Some(TeardownRunRefusal::ToolUnavailable) => "restic_unavailable",
-        Some(TeardownRunRefusal::Root(_)) => "journal_unavailable",
-        Some(TeardownRunRefusal::BackupRunning) => "backup_running",
-        Some(TeardownRunRefusal::BackupUseUnknown) => "backup_use_unknown",
-        Some(TeardownRunRefusal::Budget(_)) => "deadline_unavailable",
-        Some(TeardownRunRefusal::Admission(_)) => "admission_refused",
-        Some(TeardownRunRefusal::CarrierPreparation) => "preparation_refused",
-        Some(TeardownRunRefusal::Remote(_)) => "remote_refused",
-        Some(TeardownRunRefusal::Question(_)) => "backup_unaccounted",
-        Some(TeardownRunRefusal::Clear) => "configuration_refused",
-        Some(TeardownRunRefusal::Binding) => "binding_refused",
-        #[cfg(any(unix, windows))]
-        Some(TeardownRunRefusal::Finish(_)) => "finish_refused",
-        Some(TeardownRunRefusal::CarrierShared) => "carrier_shared",
-        Some(TeardownRunRefusal::RetirementUncertain) => "retirement_uncertain",
-        None => "none",
-    }
+    outcome.refusal().map_or("none", refusal_code)
 }
 
 fn render(outcome: &OwnedTeardownOutcome) -> CliRun {
@@ -276,13 +265,20 @@ fn render(outcome: &OwnedTeardownOutcome) -> CliRun {
     } else if let Some(reason) = held_reason(outcome) {
         Some(held_message(reason))
     } else if outcome.refused_before_effects() {
-        Some(not_started())
+        Some(held_message("teardown_not_started"))
     } else {
-        Some(copy::text("journal.cli.backup.teardown.partial"))
+        Some(held_message("teardown_partial"))
     };
-    let stderr = message
-        .map(|message| format!("{message}\n"))
-        .unwrap_or_default();
+    // A question says why in the middle, before what it asks.
+    let details = match outcome.refusal() {
+        Some(TeardownRunRefusal::Question(_)) => None,
+        _ => cause(outcome).as_ref().map(details),
+    };
+    let stderr = [message, details]
+        .into_iter()
+        .flatten()
+        .map(|line| line + "\n")
+        .collect();
     CliRun {
         stdout,
         stderr,
@@ -298,13 +294,9 @@ mod tests {
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
     const BACKUP_ONLY_HELD: &str = "your backup holds the only copy of some of your media, so no backup changes were made. restore everything from the backup page first, then try again.";
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
-    const DESTINATION_UNSUPPORTED: &str = "your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made.";
-    #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
     const BACKUP_ONLY_UNPLACED: &str = "your backup holds the only copy of some older media that can't be matched to a recording on this computer, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.";
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
     const OFFLOAD_RECORD_UNAVAILABLE: &str = "the record of what media offload moved into your backup is missing or can't be read, so no backup changes were made. if your journal was moved or copied, bring back its health folder, then try again.";
-    const NOT_STARTED: &str =
-        "turning off and deleting your backup couldn't start. no backup changes were made.";
     use crate::{CliOutcome, classify_tool_resolution, owned_teardown_options, run_cli};
     use solstone_core_offload::teardown::TeardownRunPhase;
 
@@ -315,7 +307,7 @@ mod tests {
         let mut question = TeardownQuestion {
             code: "3f9a1c27d0b84e65".into(),
             changed: false,
-            looked: true,
+            unread: None,
             copies: Amount {
                 count: 214,
                 bytes: Some(3_200_000_000),
@@ -334,10 +326,10 @@ mod tests {
         question.copies.bytes = None;
         question.copies.uploaded = None;
         question.others.count = 2;
-        question.looked = false;
+        question.unread = Some("timeout".into());
         question.changed = true;
         let unknown = question_message(&question);
-        assert_eq!(unknown.lines().count(), 6);
+        assert_eq!(unknown.lines().count(), 8);
         assert_ne!(unknown.lines().next(), text.lines().next());
         assert!(
             !unknown.contains(" GB") && !unknown.contains("1970"),
@@ -371,7 +363,9 @@ mod tests {
                 ));
                 assert!(!native.remote().unwrap().broker_attempted());
                 assert!(run.output().0.contains("reason=journal_unavailable"));
-                assert!(run.output().1.contains(NOT_STARTED));
+                let said = run.output().1;
+                assert!(said.contains(&held_message("teardown_not_started")));
+                assert!(said.contains("https://support.solstone.app/"), "{said}");
             } else {
                 assert_eq!(native.phase(), TeardownRunPhase::Prelaunch);
                 assert!(matches!(
@@ -438,7 +432,12 @@ mod tests {
             let (stdout, stderr, code) = run.output();
             assert_eq!(code, 1);
             assert!(stdout.contains(&format!("reason={reason}")), "{stdout}");
-            assert_eq!(stderr, format!("{message}\n"));
+            let (said, why) = stderr.split_once('\n').unwrap();
+            assert_eq!(said, message);
+            // Only the last of these got as far as the storage.
+            let why: Vec<_> = why.lines().collect();
+            assert_eq!(why.is_empty(), reason != "backup_unread", "{stderr}");
+            assert!(why.is_empty() || why[0].starts_with("unreachable: "));
             assert!(matches!(
                 listener.accept(),
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock
@@ -450,14 +449,18 @@ mod tests {
         let segment = journal.path().join("chronicle/20260101/010000_001");
         std::fs::create_dir_all(&segment).unwrap();
         refuses("backup_only_held", BACKUP_ONLY_HELD);
-        // Offload was on, but its record is gone.
+        // A record that can't be read.
+        let ledger = solstone_core_offload::ledger::ledger_path_for_day(journal.path(), "20260101");
+        std::fs::write(ledger.unwrap(), b"{\n{\n").unwrap();
+        refuses("offload_record_unavailable", OFFLOAD_RECORD_UNAVAILABLE);
+        // Offload was on, but its record is gone, and nothing answers for the storage.
         std::fs::remove_dir_all(journal.path().join("health/offload")).unwrap();
         std::fs::write(
             &config,
             br#"{"backup":{"enabled":true,"mode":"operated","offload":{"enabled":true}}}"#,
         )
         .unwrap();
-        refuses("offload_record_unavailable", OFFLOAD_RECORD_UNAVAILABLE);
+        refuses("backup_unread", &held_message("backup_unread"));
 
         std::fs::write(
             &config,
@@ -471,7 +474,9 @@ mod tests {
             stdout.contains("reason=destination_unavailable"),
             "{stdout}"
         );
-        assert_eq!(stderr, format!("{DESTINATION_UNSUPPORTED}\n"));
+        let said = held_message("destination_unsupported");
+        assert!(stderr.starts_with(&format!("{said}\n")), "{stderr}");
+        assert!(stderr.contains("https://support.solstone.app/"), "{stderr}");
     }
 
     #[cfg(all(test, feature = "full-tests"))]
@@ -486,6 +491,8 @@ mod tests {
         use solstone_core_backup_runtime::{storage_use, test_support::teardown_restic};
         use std::io::{Read, Write as _};
 
+        const STOPPED: &str = "Fatal: the storage stopped";
+
         struct Answers(fn(&[String]) -> i32);
         impl ToolRunner for Answers {
             fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
@@ -499,10 +506,14 @@ mod tests {
                 } else {
                     Vec::new()
                 };
+                let returncode = (self.0)(&argv);
                 Ok(ToolOutput {
-                    returncode: (self.0)(&argv),
+                    returncode,
                     stdout,
-                    stderr: Vec::new(),
+                    stderr: match returncode {
+                        0 => Vec::new(),
+                        _ => STOPPED.into(),
+                    },
                 })
             }
         }
@@ -531,14 +542,20 @@ mod tests {
             run_cli(&["off".into(), "--yes".into()], journal)
         }
 
-        /// Held with this sentence, and the settings are as they were.
-        fn assert_held(journal: &Path, reason: &str) {
+        /// Held with this sentence, and what the `tool` said when it was the one to
+        /// stop. The settings are as they were.
+        fn assert_held(journal: &Path, reason: &str, tool: bool) {
             let config = journal.join("config/journal.json");
             let before = std::fs::read(&config).unwrap();
             let run = off(journal);
             let (stdout, stderr, code) = run.output();
             assert_eq!(code, 1, "{stdout}");
-            assert_eq!(stderr, format!("{}\n", held_message(reason)), "{stdout}");
+            assert_eq!(
+                stderr.lines().next(),
+                Some(&*held_message(reason)),
+                "{stdout}"
+            );
+            assert_eq!(stderr.lines().nth(1), tool.then_some(STOPPED), "{stderr}");
             assert_ne!(held_message(reason), held_message("teardown_partial"));
             assert_eq!(std::fs::read(&config).unwrap(), before);
         }
@@ -552,10 +569,12 @@ mod tests {
                 "destination_unsupported",
                 "teardown_tool_unavailable",
                 "backup_changed",
+                "backup_unread",
                 "backup_running",
                 "backup_busy",
                 "locked",
                 "storage_unreached",
+                "teardown_not_started",
                 "teardown_partial",
             ];
             let sentences: std::collections::BTreeSet<_> =
@@ -602,7 +621,7 @@ mod tests {
             let (journal, repository) = own_storage();
             let _restic = teardown_restic(&repository, Answers(|_| panic!("nothing may start")));
             let running = storage_use::share(journal.path()).ok().unwrap();
-            assert_held(journal.path(), "backup_running");
+            assert_held(journal.path(), "backup_running", false);
             assert!(
                 off(journal.path())
                     .output()
@@ -624,7 +643,7 @@ mod tests {
                         |argv| i32::from(argv.iter().any(|word| word == "snapshots"))
                     }),
                 );
-                assert_held(journal.path(), reason);
+                assert_held(journal.path(), reason, true);
             }
         }
 
@@ -638,8 +657,9 @@ mod tests {
             let run = off(journal.path());
             let (stdout, stderr, code) = run.output();
             assert_eq!(code, 1, "{stdout}");
-            let partway = copy::text("journal.cli.backup.teardown.partial");
-            assert_eq!(stderr, format!("{partway}\n"));
+            let partway = held_message("teardown_partial");
+            assert_eq!(stderr.lines().next(), Some(&*partway));
+            assert_eq!(stderr.lines().nth(1), Some(STOPPED));
             assert!(
                 solstone_core_backup::get_destination(journal.path())
                     .unwrap()

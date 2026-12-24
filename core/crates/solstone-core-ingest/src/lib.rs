@@ -24,6 +24,8 @@
 
 mod calendar;
 mod carried;
+#[cfg(feature = "email")]
+pub mod email;
 pub mod folder;
 mod folder_photos;
 #[cfg(feature = "glow-dev")]

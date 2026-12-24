@@ -711,15 +711,33 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     let state = load_holding_state(journal)?;
     let unpaired_submitter =
         crate::holding::is_unpaired_receipt_submitter(journal, &state, &input.cid);
+    let mut authority = input.cid.clone();
+    if !unpaired_submitter
+        && crate::holding::device_attention_blocks_for_journal(journal, &state, Some(&input.cid))
+    {
+        let Some((canonical, _)) = lookup_asset_for_copy_with_alias(
+            journal,
+            Some(&input.cid),
+            &input.asset_id,
+            input.cloud_id.as_deref(),
+        )?
+        else {
+            return Ok(false);
+        };
+        let Some(peer) = crate::holding::authorized_cloud_peer(
+            journal,
+            &state,
+            &input.cid,
+            &canonical,
+            input.cloud_id.as_deref(),
+        ) else {
+            return Ok(false);
+        };
+        authority = peer;
+    }
     if state.paused
         || !crate::photos_library_enabled(journal)
-        || (!unpaired_submitter
-            && (crate::holding::scan_blocks_device(&state, Some(&input.cid))
-                || crate::holding::device_attention_blocks_for_journal(
-                    journal,
-                    &state,
-                    Some(&input.cid),
-                )))
+        || (!unpaired_submitter && crate::holding::scan_blocks_device(&state, Some(&authority)))
         || (unpaired_submitter && state.chosen_range.is_none())
     {
         return Ok(false);
@@ -771,9 +789,29 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
         input.cloud_id.as_deref(),
     )?;
     let permitted = match current.as_ref() {
-        Some((_, m)) => {
+        Some((canonical, m)) => {
+            // An unpaired submitter has no device record. An unrelated
+            // device's attention must not turn that into deselection.
+            if unpaired_submitter
+                && crate::holding::device_attention_blocks_for_journal(
+                    journal,
+                    &state,
+                    Some(&input.cid),
+                )
+            {
+                let Some(peer) = crate::holding::authorized_cloud_peer(
+                    journal,
+                    &state,
+                    &input.cid,
+                    canonical,
+                    input.cloud_id.as_deref(),
+                ) else {
+                    return Ok(false);
+                };
+                authority = peer;
+            }
             m.decision == input.metadata.decision
-                && crate::holding::copy_allowed_for_device(journal, &state, Some(&input.cid), m)
+                && crate::holding::copy_allowed_for_device(journal, &state, Some(&authority), m)
         }
         None => unpaired_submitter && crate::holding::copy_in_active_range(&state, &input.metadata),
     };
@@ -875,6 +913,19 @@ fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Re
     if matches!(wanted.assets.get(&input.asset_id), Some(WantedAssetStatus::Received { receipt, .. }) if receipt.same_receipt(&input.receipt))
     {
         wanted.set(input.asset_id.clone(), status);
+        if matches!(result,Disposition::LeftOut{reason} if reason=="others_no_face_match")
+            && let Some((id, current)) = lookup_asset_for_copy_with_alias(
+                journal,
+                Some(&input.cid),
+                &input.asset_id,
+                input.cloud_id.as_deref(),
+            )?
+            && (id == input.asset_id
+                || (input.cloud_id.is_some() && current.cloud_id == input.cloud_id))
+            && current.decision == Some(DecisionKind::Keep)
+        {
+            super::reopen_face_check(journal, &mut wanted, &id, current.cloud_id.as_deref())?;
+        }
         save_wanted_state(journal, &wanted)?;
     }
     unlink(dir, LIBRARY_PHOTO_INPUT)?;
@@ -981,6 +1032,9 @@ fn write_kept_result_checked(
     let mut result = serde_json::to_value(disposition).map_err(|e| e.to_string())?;
     result["receipt_id"] = previous["receipt_id"].clone();
     result["ingest_cid"] = previous["ingest_cid"].clone();
+    if previous["cloud_peer_supply"] == true {
+        result["cloud_peer_supply"] = previous["cloud_peer_supply"].clone();
+    }
     result["original_file"] = previous["original_file"].clone();
     if !previous["artifact_selector"].is_null() {
         result["artifact_selector"] = previous["artifact_selector"].clone();
@@ -1970,7 +2024,15 @@ fn process_with_index(
             input.device.as_deref(),
         )?;
     }
+    #[cfg(test)]
+    if STOP_BEFORE_RESULT.replace(false) {
+        return Err("interrupted before photo result".into());
+    }
     write_result(dir, &input, &result)?;
+    #[cfg(test)]
+    if STOP_AFTER_RESULT.replace(false) {
+        return Err("interrupted after photo result".into());
+    }
     finish(journal, dir, &input, &result)?;
     drop(_trust);
     drop(_coordinate);
@@ -1999,4 +2061,10 @@ fn process_with_index(
     }
 
     Ok(true)
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static STOP_AFTER_RESULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    pub(crate) static STOP_BEFORE_RESULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }

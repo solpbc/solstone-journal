@@ -5810,3 +5810,115 @@ journal.window.map.place.recorded.range.today = { $first } a hoy
 journal.window.map.visible.text.a.night.counts = una noche cuenta cuando una visita o estancia en un lugar dura al menos dos horas entre { $from } y { $to }.
 
 journal.window.map.visible.text.one.stop.one.row = cuando más de uno de tus dispositivos estuvo en una parada, aparece como una sola fila. las lecturas tomadas ahí en ese momento se cuentan junto con ella.
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] se borra hoy a menos que la recuperes.
+    [tomorrow] se borra mañana a menos que la recuperes.
+   *[date] se borra el { $erase_day } a menos que la recuperes.
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] se borran hoy a menos que las recuperes.
+    [tomorrow] se borran mañana a menos que las recuperes.
+   *[date] se borran el { $erase_day } a menos que las recuperes.
+    }
+
+journal.window.entities.faces.self.chosen.alt = tu foto de perfil
+
+journal.window.entities.faces.self.confirmed.lede = elegiste esta como tu foto de perfil.
+
+journal.window.entities.faces.self.dismissed.lede = elegiste no usar foto de perfil para ti. si aparecen otras fotos de perfil en las que podrías estar tú, pueden mostrarse aquí.
+
+journal.window.entities.faces.self.done.chosen = se guardó tu foto de perfil.
+
+journal.window.entities.faces.self.done.dismissed = no se guardó ninguna foto de perfil para ti.
+
+journal.window.entities.faces.self.done.rejected = ok, esa no eres tú.
+
+journal.window.entities.faces.self.facet.hint = elige tu foto de perfil
+
+journal.window.entities.faces.self.meeting.alt = una foto de perfil en la que podrías aparecer tú, de una reunión ({ $day })
+
+journal.window.entities.faces.self.not.them = no soy yo
+
+journal.window.entities.faces.self.photo.alt = una foto de perfil en la que podrías aparecer tú, sacada de una foto ({ $day })
+
+journal.window.entities.faces.self.possible.lede = estas fotos de perfil de tus reuniones podrían ser tú. no se usa ninguna hasta que elijas una.
+
+journal.window.entities.faces.self.possible.lede.photos = estas fotos de perfil de tus reuniones o fotos podrían ser tú. no se usa ninguna hasta que elijas una.
+
+journal.window.entities.faces.self.possible.lede.photos.only = estas fotos de perfil de tus fotos podrían ser tú. no se usa ninguna hasta que elijas una.
+
+journal.window.entities.faces.self.possible.title = elige tu foto de perfil
+
+journal.window.entities.faces.self.source.anchored = junto a tu nombre
+
+journal.window.entities.faces.self.source.box = en tu recuadro de video
+
+journal.window.entities.faces.self.suggested.title = ¿eres tú?
+
+journal.window.facets.activities.place.device.then = { $device_name } estuvo en ese momento: { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+    [one] ver la actividad
+    [many] ver las actividades
+   *[other] ver las actividades
+    }
+
+journal.window.facets.experiences.hide.activities.none = esta experiencia está oculta.
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+    [one] esta experiencia está oculta. 1 actividad dentro de ella todavía aparece en la búsqueda y para los agentes conectados. también puedes ocultarla.
+    [many] esta experiencia está oculta. { $count } de actividades dentro de ella todavía aparecen en la búsqueda y para los agentes conectados. también puedes ocultarlas.
+    *[other] esta experiencia está oculta. { $count } actividades dentro de ella todavía aparecen en la búsqueda y para los agentes conectados. también puedes ocultarlas.
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    [one] { $sent } compartida · { $got_quantity ->
+        [one] { $got } de esta persona
+        [many] { $got } de esta persona
+       *[other] { $got } de esta persona
+    }
+    [many] { $sent } compartidas · { $got_quantity ->
+        [one] { $got } de esta persona
+        [many] { $got } de esta persona
+       *[other] { $got } de esta persona
+    }
+   *[other] { $sent } compartidas · { $got_quantity ->
+        [one] { $got } de esta persona
+        [many] { $got } de esta persona
+       *[other] { $got } de esta persona
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    [one] { $people } persona · { $sent_quantity ->
+        [one] { $sent } compartida
+        [many] { $sent } compartidas
+       *[other] { $sent } compartidas
+    }
+    [many] { $people } de personas · { $sent_quantity ->
+        [one] { $sent } compartida
+        [many] { $sent } compartidas
+       *[other] { $sent } compartidas
+    }
+   *[other] { $people } personas · { $sent_quantity ->
+        [one] { $sent } compartida
+        [many] { $sent } compartidas
+       *[other] { $sent } compartidas
+    }
+    }
+
+journal.window.facets.experiences.story.none = no hay ninguna historia aquí.
+
+journal.window.facets.experiences.story.waiting = tu diario todavía no escribió esta historia.
+
+journal.window.map.month.choice.trip.dates = en el viaje ({ $date })
+
+journal.window.map.month.live.zoomed.in = acercado
+
+journal.window.map.month.live.zoomed.out = alejado
+
+journal.window.map.time.since.day = desde { $start }
+
+journal.window.map.time.until.day = hasta { $end }

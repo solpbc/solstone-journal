@@ -11,19 +11,24 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, HostedBinding, assemble_backend_env, get_backup_config, load_hosted_binding,
-    parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key_confirmed,
+    Destination, FilesUntold, HostedBinding, assemble_backend_env, get_backup_config,
+    load_hosted_binding, parse_recovery_key, save_hosted_binding, set_destination,
+    set_recovery_key_confirmed,
 };
 
 use crate::check_verdict::proves_damage;
 use crate::engine::{BackupServices, Clock, RestoreRecorder, UNLOCK_TIMEOUT_SECONDS};
+#[cfg(not(target_os = "ios"))]
+use crate::restore_catalog::listed_ids;
 use crate::restore_catalog::{
     CatalogError, journal_snapshots, select_journal_snapshot, snapshot_with_id,
 };
 use crate::restore_sweep;
 #[cfg(not(target_os = "ios"))]
 mod settings;
-use crate::runner::{ResticResult, reason_for_returncode, run_restic, select_summary};
+use crate::destination::failure_reason;
+use crate::runner::{ResticResult, run_restic, select_summary};
+use solstone_core_journal_io::whole_journal_restore::without_journal_path;
 
 pub const RESTORE_LIST_TIMEOUT_SECONDS: u64 = 5 * 60;
 /// restic's answer when another restic's lock is in the way. It has done
@@ -85,6 +90,47 @@ pub struct RestoreDraft {
     pub files_restored: Option<u64>,
     pub bytes_expected: Option<u64>,
     pub bytes_restored: Option<u64>,
+    /// What the backup tool said, already through its cleaner.
+    pub error_text: Option<String>,
+    pub untold: Option<FilesUntold>,
+}
+
+impl RestoreDraft {
+    fn said(mut self, error_text: Option<String>) -> Self {
+        self.error_text = error_text;
+        self
+    }
+}
+
+/// A step of a restore that didn't finish: its reason code, and what the backup
+/// tool said, already through its cleaner.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RestoreStop {
+    pub reason: &'static str,
+    pub error_text: Option<String>,
+}
+
+impl From<&'static str> for RestoreStop {
+    fn from(reason: &'static str) -> Self {
+        Self {
+            reason,
+            error_text: None,
+        }
+    }
+}
+
+impl RestoreStop {
+    /// restic ended with an error of its own.
+    fn said(output: &ResticResult, otherwise: &'static str) -> Self {
+        Self {
+            reason: tool_refusal(output).unwrap_or(otherwise),
+            error_text: output.error_text.clone(),
+        }
+    }
+
+    fn draft(self) -> RestoreDraft {
+        error_draft(self.reason).said(self.error_text)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -99,6 +145,8 @@ pub struct RestoreOutcome {
     pub files_restored: Option<u64>,
     pub bytes_expected: Option<u64>,
     pub bytes_restored: Option<u64>,
+    pub error_text: Option<String>,
+    pub untold: Option<FilesUntold>,
     /// A linked first attempt drained the journal but rejected settings
     /// before any copy. Resume the unchanged host without committing restore.
     pub resume_unchanged: bool,
@@ -126,6 +174,11 @@ pub fn publish_restore_outcome(
         option_number_value(draft.bytes_expected),
         option_number_value(draft.bytes_restored),
     );
+    if let (Ok(()), Some(untold)) = (&record_result, &draft.untold)
+        && let Err(error) = recorder.record_untold(journal, untold)
+    {
+        log::warn!("restore: what it couldn't tell wasn't recorded: {error}");
+    }
     let recording_failure = record_result
         .err()
         .map(|_| RESTORE_REASON_RESTORE_RECORD_FAILED.to_owned());
@@ -147,6 +200,8 @@ pub fn publish_restore_outcome(
         files_restored: draft.files_restored,
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
+        error_text: draft.error_text,
+        untold: draft.untold,
         resume_unchanged: false,
         _sealed: (),
     }
@@ -185,6 +240,8 @@ impl RestoreCounters {
             files_restored: self.files_restored,
             bytes_expected: self.bytes_expected,
             bytes_restored: self.bytes_restored,
+            error_text: None,
+            untold: None,
         }
     }
 }
@@ -214,6 +271,8 @@ fn unrecorded_outcome(draft: RestoreDraft) -> RestoreOutcome {
         files_restored: draft.files_restored,
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
+        error_text: draft.error_text,
+        untold: draft.untold,
         resume_unchanged: false,
         _sealed: (),
     }
@@ -257,8 +316,8 @@ fn past_other_lock(
     json_output: bool,
     timeout: u64,
     other_lock: OtherLock<'_>,
-    run: impl Fn(Vec<String>, bool, u64) -> Result<ResticResult, &'static str>,
-) -> Result<ResticResult, &'static str> {
+    run: impl Fn(Vec<String>, bool, u64) -> Result<ResticResult, RestoreStop>,
+) -> Result<ResticResult, RestoreStop> {
     let refused = run(args.clone(), json_output, timeout)?;
     let OtherLock::Outwait { wait, cleared } = other_lock else {
         return Ok(refused);
@@ -303,7 +362,7 @@ fn restic(
     timeout: u64,
     other_lock: OtherLock<'_>,
     runner_error_reason: &'static str,
-) -> Result<ResticResult, &'static str> {
+) -> Result<ResticResult, RestoreStop> {
     past_other_lock(
         args,
         json_output,
@@ -319,7 +378,7 @@ fn restic(
                 env,
                 json_output,
                 timeout,
-                |_| runner_error_reason,
+                runner_error_reason,
             )
         },
     )
@@ -335,8 +394,8 @@ fn restic_mapped(
     env: &BTreeMap<String, Option<String>>,
     json_output: bool,
     timeout: u64,
-    reason: impl Fn(&crate::runner::RunnerError) -> &'static str,
-) -> Result<ResticResult, &'static str> {
+    runner_error_reason: &'static str,
+) -> Result<ResticResult, RestoreStop> {
     admitted
         .revalidate_for_target()
         .map_err(|_| RESTORE_REASON_DESTINATION_ADMISSION_FAILED)?;
@@ -369,13 +428,21 @@ fn restic_mapped(
             "restore step {} refused: {error:?}",
             args.first().map_or("", String::as_str)
         );
-        reason(&error)
+        RestoreStop {
+            reason: runner_error_reason,
+            error_text: error.kind_text(),
+        }
     })
 }
 
-fn recognized_returncode_reason(returncode: i32) -> Option<&'static str> {
-    match returncode {
-        3 | 10 | 11 | 12 | 124 => Some(reason_for_returncode(returncode)),
+/// Why restic stopped, where its exit or what storage told it says so.
+fn tool_refusal(output: &ResticResult) -> Option<&'static str> {
+    match output.returncode {
+        3 | 10 | 11 | 12 | 124 => Some(failure_reason(output.returncode, &output.stderr)),
+        1 => match failure_reason(1, &output.stderr) {
+            "failed" => None,
+            refused => Some(refused),
+        },
         _ => None,
     }
 }
@@ -821,6 +888,11 @@ fn pre_copy_refusal(journal: &Path, adopted: bool) -> Option<&'static str> {
     }
 }
 
+/// A step of the restore that failed here, for the owner to open.
+fn failed(step: &str, why: impl std::fmt::Display) -> Option<String> {
+    Some(format!("{step}: {why}"))
+}
+
 fn catalog_reason(error: CatalogError) -> &'static str {
     match error {
         CatalogError::Invalid => RESTORE_REASON_SNAPSHOT_CATALOG_INVALID,
@@ -953,7 +1025,7 @@ pub fn restore_mobile_journal(
 
 /// Called while a chosen hosted restore still owns the admitted destination.
 pub type ConfirmHostedRestore<'a> =
-    dyn Fn(&Path) -> Result<(HostedBinding, Destination), &'static str> + 'a;
+    dyn Fn(&Path) -> Result<(HostedBinding, Destination), RestoreStop> + 'a;
 
 /// Copy the chosen snapshot with read-only credentials. The journal that was
 /// actually restored signs for write access only after the copy checks out.
@@ -1034,7 +1106,10 @@ pub fn restore_during_setup(
         && let Err(error) = restore_sweep::mark_init_restore(journal)
     {
         log::warn!("restore: the setup restore marker was not written: {error}");
-        return unrecorded_outcome(error_draft(RESTORE_REASON_RESTORE_IO_FAILED));
+        return unrecorded_outcome(
+            error_draft(RESTORE_REASON_RESTORE_IO_FAILED)
+                .said(failed("the setup marker wasn't written", error.kind())),
+        );
     }
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, read_whole_journal_restore,
@@ -1094,7 +1169,7 @@ pub fn list_journal_backups(
     entered_recovery_key: &str,
     read_only: bool,
     cleared: &Cell<bool>,
-) -> Result<Vec<JournalBackup>, &'static str> {
+) -> Result<Vec<JournalBackup>, RestoreStop> {
     let canonical =
         parse_recovery_key(entered_recovery_key).map_err(|_| RESTORE_REASON_INVALID_KEY)?;
     let env = backend(destination)?;
@@ -1123,12 +1198,17 @@ pub fn list_journal_backups(
                 Some(Duration::from_secs(timeout)),
                 &[],
             )
-            .map_err(|_| RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED)
+            .map_err(|error| RestoreStop {
+                reason: RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED,
+                error_text: error.kind_text(),
+            })
         },
     )?;
     if listed.returncode != 0 {
-        return Err(recognized_returncode_reason(listed.returncode)
-            .unwrap_or(RESTORE_REASON_SNAPSHOT_LIST_FAILED));
+        return Err(RestoreStop::said(
+            &listed,
+            RESTORE_REASON_SNAPSHOT_LIST_FAILED,
+        ));
     }
     Ok(journal_snapshots(listed.json.as_ref())
         .map_err(catalog_reason)?
@@ -1211,7 +1291,7 @@ impl InitRestore<'_> {
         &self,
         catalog: Option<&Value>,
         restored: &crate::restore_catalog::JournalSnapshot,
-    ) -> Result<(), &'static str> {
+    ) -> Result<(), RestoreStop> {
         let newer: Vec<String> = journal_snapshots(catalog)
             .map_err(catalog_reason)?
             .into_iter()
@@ -1248,14 +1328,13 @@ impl InitRestore<'_> {
         )?;
         match tagged.returncode {
             0 => Ok(()),
-            code => {
-                Err(recognized_returncode_reason(code).unwrap_or(RESTORE_REASON_RESTORE_FAILED))
-            }
+            _ => Err(RestoreStop::said(&tagged, RESTORE_REASON_RESTORE_FAILED)),
         }
     }
 
     /// After a clean restore: remove what the snapshot doesn't hold. True when
-    /// nothing of setup's is left behind.
+    /// nothing of setup's is left behind but its marker, which lets the owner
+    /// start over until the restore has nothing left to refuse.
     fn sweep(&self, journal: &Path) -> bool {
         let Some(report) = self.report(true) else {
             return false;
@@ -1270,11 +1349,7 @@ impl InitRestore<'_> {
                 report.unreadable_names
             );
         }
-        if left > 0 {
-            return false;
-        }
-        restore_sweep::finish_init_restore(journal);
-        true
+        left == 0
     }
 }
 
@@ -1433,6 +1508,12 @@ fn restore_journal_with(
         Ok(phase) => phase,
         Err(outcome) => return outcome,
     };
+    // A retry finds what its earlier copy brought. Before a first copy, a
+    // stopped job's leftovers are this journal's own.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    if matches!(phase, RestorePhase::First { .. }) && admitted.refuse_leftovers().is_err() {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+    }
     #[cfg(not(target_os = "ios"))]
     if !matches!(phase, RestorePhase::Adopted { .. }) && restore_sweep::setup_finished(journal) {
         return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
@@ -1564,12 +1645,11 @@ fn restore_journal_with(
         RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED,
     ) {
         Ok(output) => output,
-        Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
+        Err(stop) => return finish(journal, services.clock, recorder, stop.draft()),
     };
     if snapshots.returncode != 0 {
-        let reason = recognized_returncode_reason(snapshots.returncode)
-            .unwrap_or(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
-        return finish(journal, services.clock, recorder, error_draft(reason));
+        let stop = RestoreStop::said(&snapshots, RESTORE_REASON_SNAPSHOT_LIST_FAILED);
+        return finish(journal, services.clock, recorder, stop.draft());
     }
     let (snapshot, tree_path) = match &phase {
         RestorePhase::First {
@@ -1698,16 +1778,16 @@ fn restore_journal_with(
     #[cfg(not(target_os = "ios"))]
     let replacement = match operation.replacement(&latest, &authorities, &snapshot, already_bound) {
         Ok(value) => value,
-        Err(reason) => return unrecorded_outcome(error_draft(reason)),
+        Err(stop) => return unrecorded_outcome(stop.draft()),
     };
     // Before anything is copied, so a restore never goes ahead at their cost.
     #[cfg(not(target_os = "ios"))]
     if confirm.is_none()
-        && let Some(Err(reason)) = init_restore
+        && let Some(Err(stop)) = init_restore
             .as_ref()
             .map(|restore| restore.keep_newer(snapshots.json.as_ref(), &snapshot))
     {
-        return finish(journal, services.clock, recorder, error_draft(reason));
+        return finish(journal, services.clock, recorder, stop.draft());
     }
     let mut obligation = match &phase {
         RestorePhase::Adopted { record } => record.clone(),
@@ -1722,7 +1802,12 @@ fn restore_journal_with(
                 Ok(record) => record,
                 Err(error) => {
                     log::warn!("whole-journal restore obligation was not published: {error}");
-                    return unrecorded_outcome(error_draft(RESTORE_REASON_RESTORE_IO_FAILED));
+                    return unrecorded_outcome(error_draft(RESTORE_REASON_RESTORE_IO_FAILED).said(
+                        failed(
+                            "the restore's record wasn't written",
+                            without_journal_path(&error.to_string(), journal),
+                        ),
+                    ));
                 }
             }
         }
@@ -1820,7 +1905,10 @@ fn restore_journal_with(
                 journal,
                 services.clock,
                 recorder,
-                error_draft(RESTORE_REASON_RESTORE_IO_FAILED),
+                error_draft(RESTORE_REASON_RESTORE_IO_FAILED).said(failed(
+                    "the files to restore weren't listed",
+                    without_journal_path(&error.to_string(), journal),
+                )),
             );
         }
     };
@@ -1854,7 +1942,7 @@ fn restore_journal_with(
     drop(settings_lock);
     let restored = match copy_result {
         Ok(output) => output,
-        Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
+        Err(stop) => return finish(journal, services.clock, recorder, stop.draft()),
     };
     if restored.returncode != 0 {
         #[cfg(any(target_os = "ios", test))]
@@ -1864,9 +1952,8 @@ fn restore_journal_with(
         {
             return outcome;
         }
-        let reason = recognized_returncode_reason(restored.returncode)
-            .unwrap_or(RESTORE_REASON_RESTORE_FAILED);
-        return finish(journal, services.clock, recorder, error_draft(reason));
+        let stop = RestoreStop::said(&restored, RESTORE_REASON_RESTORE_FAILED);
+        return finish(journal, services.clock, recorder, stop.draft());
     }
     let selected_regular_files = if cfg!(any(target_os = "linux", target_os = "android")) {
         None
@@ -1908,13 +1995,21 @@ fn restore_journal_with(
     }
     #[cfg(not(target_os = "ios"))]
     if !operation.install(journal, replacement) {
-        return unrecorded_outcome(error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED));
+        return unrecorded_outcome(
+            error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED).said(Some(
+                "config/journal.json: the restored settings weren't put in place".into(),
+            )),
+        );
     }
     // Authentication proves access to the repository. Only the restored
     // settings can supply the journal key, including after a mobile retry.
     if !matches!(solstone_core_backup::journal_recovery_key(journal),Ok(Some(key)) if key==canonical)
     {
-        return unrecorded_outcome(error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED));
+        return unrecorded_outcome(
+            error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED).said(Some(
+                "config/journal.json: the restored settings don't hold this recovery key".into(),
+            )),
+        );
     }
     #[cfg(unix)]
     if let Err(error) = tighten_restored_endpoint_permissions(target_path) {
@@ -1923,12 +2018,14 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
-                false,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                    false,
+                    false,
+                )
+                .said(failed("mcp-endpoint permissions weren't set", error.kind())),
         );
     }
     #[cfg(unix)]
@@ -1938,12 +2035,14 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
-                false,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                    false,
+                    false,
+                )
+                .said(failed("tiles permissions weren't set", error.kind())),
         );
     }
     #[cfg(unix)]
@@ -1953,12 +2052,14 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
-                false,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                    false,
+                    false,
+                )
+                .said(failed("link secret permissions weren't set", error.kind())),
         );
     }
     let check = match restic(
@@ -1975,12 +2076,14 @@ fn restore_journal_with(
         RESTORE_REASON_INTEGRITY_CHECK_IO_FAILED,
     ) {
         Ok(output) => output,
-        Err(reason) => {
+        Err(stop) => {
             return finish(
                 journal,
                 services.clock,
                 recorder,
-                counters.into_draft("error", Some(reason.to_owned()), false, false),
+                counters
+                    .into_draft("error", Some(stop.reason.to_owned()), false, false)
+                    .said(stop.error_text),
             );
         }
     };
@@ -1996,7 +2099,9 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft("error", Some(reason.to_owned()), false, false),
+            counters
+                .into_draft("error", Some(reason.to_owned()), false, false)
+                .said(check.error_text),
         );
     }
     let (mut status, mut reason_code) = if summary_missing {
@@ -2014,7 +2119,7 @@ fn restore_journal_with(
     let destination = if let Some(confirm) = confirm {
         let (binding, approved) = match confirm(journal) {
             Ok(pair) => pair,
-            Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
+            Err(stop) => return finish(journal, services.clock, recorder, stop.draft()),
         };
         // From this point even a failed later step retains the accepted writer.
         *active_binding.borrow_mut() = Some(binding);
@@ -2056,7 +2161,10 @@ fn restore_journal_with(
             );
             let kept = refreshed.and_then(|listing| {
                 if listing.returncode != 0 {
-                    return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
+                    return Err(RestoreStop {
+                        reason: RESTORE_REASON_SNAPSHOT_LIST_FAILED,
+                        error_text: listing.error_text,
+                    });
                 }
                 let original =
                     journal_snapshots(snapshots.json.as_ref()).map_err(catalog_reason)?;
@@ -2067,12 +2175,12 @@ fn restore_journal_with(
                     .iter()
                     .any(|entry| entry.time > snapshot.time && !present.contains(&entry.lineage_id))
                 {
-                    return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
+                    return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED.into());
                 }
                 restore.keep_newer(listing.json.as_ref(), &snapshot)
             });
-            if let Err(reason) = kept {
-                return finish(journal, services.clock, recorder, error_draft(reason));
+            if let Err(stop) = kept {
+                return finish(journal, services.clock, recorder, stop.draft());
             }
         }
         Some(restore)
@@ -2088,12 +2196,16 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RESTORE_FAILED.to_owned()),
-                true,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_RESTORE_FAILED.to_owned()),
+                    true,
+                    false,
+                )
+                .said(Some(
+                    "files the backup doesn't hold couldn't all be removed".into(),
+                )),
         );
     }
     // iOS restores through its linked restorer, which reports no dry run, so
@@ -2102,20 +2214,65 @@ fn restore_journal_with(
     if crate::restore_sweep::is_init_restore(journal) {
         crate::restore_sweep::finish_init_restore(journal);
     }
+    // After the sweep, which would remove an original put back into a recording
+    // that the backup holds without it.
+    #[cfg(not(target_os = "ios"))]
+    let repository = || {
+        let opened = restic(
+            services,
+            &admitted,
+            read_args("cat")
+                .into_iter()
+                .chain(["config".into()])
+                .collect(),
+            destination,
+            &canonical,
+            &backend(destination).ok()?,
+            false,
+            RESTORE_LIST_TIMEOUT_SECONDS,
+            after_copy,
+            RESTORE_REASON_RESTORE_FAILED,
+        )
+        .ok()?;
+        let config: Value = serde_json::from_str(&opened.stdout).ok()?;
+        (opened.returncode == 0)
+            .then(|| config.get("id")?.as_str().map(str::to_owned))
+            .flatten()
+    };
+    #[cfg(not(target_os = "ios"))]
+    let backup = solstone_core_retention::brought_back::CopiedBackup {
+        began: snapshot.time.timestamp().as_second(),
+        listed: listed_ids(snapshots.json.as_ref()),
+    };
+    #[cfg(not(target_os = "ios"))]
+    let untold = match admitted.settle_leftovers(&repository, &backup) {
+        Ok(untold) => untold,
+        Err(_) => return admission_failed(true),
+    };
+    #[cfg(target_os = "ios")]
+    let untold = None;
     if admitted.revalidate_for_target().is_err() {
         return admission_failed(true);
+    }
+    #[cfg(not(target_os = "ios"))]
+    if init_restore.is_some() {
+        restore_sweep::finish_init_restore(journal);
     }
     if set_destination(journal, destination).is_err() {
         return finish(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_DESTINATION_PUBLISH_FAILED.to_owned()),
-                true,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_DESTINATION_PUBLISH_FAILED.to_owned()),
+                    true,
+                    false,
+                )
+                .said(Some(
+                    "config/journal.json: the backup's address wasn't saved".into(),
+                )),
         );
     }
     if admitted.revalidate_for_target().is_err() {
@@ -2126,12 +2283,16 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RECOVERY_CONFIRMATION_PUBLISH_FAILED.to_owned()),
-                true,
-                false,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_RECOVERY_CONFIRMATION_PUBLISH_FAILED.to_owned()),
+                    true,
+                    false,
+                )
+                .said(Some(
+                    "config/journal.json: the confirmed recovery key wasn't saved".into(),
+                )),
         );
     }
     let resumable = get_backup_config(journal)
@@ -2151,12 +2312,14 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_FULL_SCAN_FAILED.to_owned()),
-                true,
-                resumable,
-            ),
+            counters
+                .into_draft(
+                    "error",
+                    Some(RESTORE_REASON_FULL_SCAN_FAILED.to_owned()),
+                    true,
+                    resumable,
+                )
+                .said(Some("the restored journal's index wasn't rebuilt".into())),
         );
     }
     if admitted.revalidate_for_target().is_err() {
@@ -2211,13 +2374,17 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(status, reason_code, true, resumable),
+            RestoreDraft {
+                untold,
+                ..counters.into_draft(status, reason_code, true, resumable)
+            },
         ),
     )
 }
 
 #[cfg(test)]
 mod tests {
+    mod carried;
     #[cfg(any(target_os = "linux", target_os = "android"))]
     mod cooperation;
     mod init_sweep;
@@ -3232,6 +3399,8 @@ mod tests {
             json!(7),
             json!(99),
             json!(99),
+            0,
+            None,
         )
         .expect("prior result");
         let runner = Script::new(vec![]);
@@ -3279,6 +3448,8 @@ mod tests {
                 files_restored: Some(2),
                 bytes_expected: Some(9),
                 bytes_restored: Some(8),
+                error_text: None,
+                untold: None,
             },
         );
 
@@ -3293,6 +3464,40 @@ mod tests {
             Some(RESTORE_REASON_RESTORE_RECORD_FAILED)
         );
         assert_eq!(outcome.bytes_restored, Some(8));
+    }
+
+    #[test]
+    fn what_a_restore_could_not_tell_is_kept_with_its_result() {
+        let journal = tempfile::tempdir().expect("journal");
+        let untold = |files| {
+            Some(FilesUntold {
+                files,
+                why: "20260101: 3 (no record says)".into(),
+            })
+        };
+        for (untold, kept) in [(untold(3), json!(3)), (None, Value::Null)] {
+            let outcome = publish_restore_outcome(
+                journal.path(),
+                &TestClock,
+                &NativeRestoreRecorder,
+                RestoreDraft {
+                    status: "ok".into(),
+                    reason_code: None,
+                    integrity_ok: true,
+                    resumable: false,
+                    files_expected: Some(3),
+                    files_restored: Some(3),
+                    bytes_expected: Some(9),
+                    bytes_restored: Some(9),
+                    error_text: None,
+                    untold: untold.clone(),
+                },
+            );
+            assert_eq!((&*outcome.status, outcome.untold), ("ok", untold));
+            let backup = solstone_core_backup::get_backup_config(journal.path()).expect("config");
+            // The next restore's result takes its place.
+            assert_eq!(backup["last_restore"]["files_untold"]["files"], kept);
+        }
     }
 
     #[test]
@@ -3312,6 +3517,8 @@ mod tests {
                 files_restored: Some(3),
                 bytes_expected: Some(9),
                 bytes_restored: Some(9),
+                error_text: None,
+                untold: None,
             },
         );
 
@@ -3788,6 +3995,8 @@ mod tests {
                     files_restored: Some(2),
                     bytes_expected: Some(9),
                     bytes_restored: Some(9),
+                    error_text: None,
+                    untold: None,
                 }),
             );
             assert_eq!(outcome.status == "ok", case == 0, "case={case} {outcome:?}");
@@ -3915,7 +4124,7 @@ mod tests {
                     restore_during_setup(journal, &with, &Recorder::new(), destination(), &key);
                 assert_eq!(second.reason_code.as_deref(), refused);
                 let change = crate::rotation::rotate_recovery_key(journal, &with);
-                assert_eq!(change.reason_code.as_deref(), Some("pds_recovery_bound"));
+                assert_eq!(change.reason_code.as_deref(), Some("journal_busy"));
                 assert!(restore_sweep::server_lock(journal).is_err());
                 assert!(idle.calls.borrow().is_empty());
             };

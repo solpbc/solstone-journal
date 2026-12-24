@@ -331,6 +331,7 @@ mod tests {
             assert_eq!(actual.phase, expected.phase);
             assert_eq!(actual.reason_code, expected.reason_code);
             assert_eq!(actual.detail, expected.detail);
+            assert_eq!(actual.error_text, expected.error_text);
             assert_eq!(actual.guidance, expected.guidance);
             assert_eq!(actual.recording_failure, expected.recording_failure);
             assert_eq!(actual.report, expected.report);
@@ -356,6 +357,7 @@ mod tests {
                 phase: "degraded".into(),
                 reason_code: Some("later_target_refused".into()),
                 detail: Some("earlier effects retained".into()),
+                error_text: Some("said by the tool".into()),
                 guidance: Some("review remaining targets".into()),
                 recording_failure: Some("recording failed".into()),
                 report: Some(serde_json::json!({"files_restored":1, "bytes_restored":7})),

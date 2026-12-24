@@ -160,6 +160,10 @@ mod retained {
         .unwrap();
         // The empty root reservation a held run leaves behind; recovery retires it.
         std::fs::create_dir(temp.path().join(".tmp-offload-earlier")).unwrap();
+        // So it does the record that an ended restore was still writing.
+        let intents = temp.path().join("health/offload/restore-intents");
+        std::fs::create_dir_all(&intents).unwrap();
+        std::fs::write(intents.join(".tmp_1_0.tmp"), b"cut short").unwrap();
         let clock = Arc::new(CountClock(AtomicUsize::new(0)));
         let run = run_cli_offload(temp.path(), clock.clone(), false);
         assert_eq!(run.phase(), CliRunPhase::Skipped);
@@ -181,6 +185,7 @@ mod retained {
             })
             .count();
         assert_eq!(stages, 0);
+        assert_eq!(std::fs::read_dir(intents).unwrap().count(), 0);
     }
 }
 

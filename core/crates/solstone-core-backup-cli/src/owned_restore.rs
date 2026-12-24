@@ -89,7 +89,8 @@ fn render(run: &OwnedRestoreCliRun, json_output: bool) -> CliRun {
     let succeeded = run.completed()
         || (run.settlement() == CliRestoreSettlement::NotStarted && run.result().status == "no_op");
     output.exit_code = i32::from(!succeeded);
-    if unfinished {
+    // After a file it couldn't read, the text has said what to do.
+    if unfinished && (json_output || run.result().files_unreadable == 0) {
         output.stderr.push_str(&super::copy::text(
             "journal.cli.backup.offload.restore.unfinished",
         ));

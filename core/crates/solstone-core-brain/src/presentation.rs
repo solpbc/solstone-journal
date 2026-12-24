@@ -45,7 +45,7 @@ pub fn present_brain_inspection_in(
             reason,
             Some("local_runtime_not_ready" | "local_artifact_not_ready")
         ) && projection.runtime_transition_in_progress);
-    let (mut failing_component, observed_at) = evidence_view(inspection.record.as_ref());
+    let (mut failing_component, observed_at) = evidence_view(inspection.record_of_choice());
     if failing_component.is_none() {
         failing_component = component_for_reason(reason);
     }
@@ -560,6 +560,7 @@ mod tests {
             record: Some(
                 json!({"evidence":{"generate":{"status":"failed","observed_at":"2026-01-01T00:00:00Z"}}}),
             ),
+            record_is_of_choice: true,
         };
         let view = present_brain_inspection(
             &inspection,
@@ -587,6 +588,7 @@ mod tests {
             },
             error: None,
             record: None,
+            record_is_of_choice: false,
         };
         present_brain_inspection(
             &inspection,
@@ -786,5 +788,21 @@ mod tests {
                 Some("2026-12-16T08:00:00Z".to_owned()),
             )
         );
+
+        // A time that can't be read never hides one that can.
+        let unreadable = json!({
+            "evidence": {
+                "configuration": { "status": "ok", "observed_at": "soon" },
+                "lane_prerequisites": { "status": "ok", "observed_at": "2026-12-16T08:00:00Z" },
+                "generate": { "status": "ok", "observed_at": "2026-12-16T09:00:00Z" },
+            }
+        });
+        assert_eq!(
+            super::evidence_view(Some(&unreadable)),
+            (None, Some("2026-12-16T09:00:00Z".to_owned()))
+        );
+        for empty in [None, Some(&json!({})), Some(&json!({"evidence": {}}))] {
+            assert_eq!(super::evidence_view(empty), (None, None));
+        }
     }
 }

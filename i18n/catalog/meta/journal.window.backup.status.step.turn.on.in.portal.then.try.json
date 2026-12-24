@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. The backup service isn't turned on in the services portal, which the sentence before names, and backups don't run by themselves here. \"it\" is that service. The quoted words are a button on the backup view, so use that button's own translation (journal.window.backup.copy.action.labels.backup.now).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d03cd874fb021c1f7a60c7cb57de9fa7e7522558eec49a0c40f9eb57c06f6c98",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

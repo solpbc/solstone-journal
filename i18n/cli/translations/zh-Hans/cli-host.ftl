@@ -280,8 +280,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = 未知日期
 
-journal.cli.doctor.backup.details = 在你的 journal 里打开备份或状态以查看详细信息
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：{ $seconds } 秒；副本不完整，有些文件没有复制；当前覆盖范围和校验结果未知
 }
@@ -497,11 +495,11 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] 启动第 { $successor } 代时结束了第 { $generation } 代（unix { $time }）：{ $total } 次准入，{ $exited } 次已退出，{ $retired } 次由 journal 停止，{ $never } 次从未准入
+   *[other] 启动第 { $successor } 代时结束了第 { $generation } 代（{ $time }）：{ $total } 次准入，{ $exited } 次已退出，{ $retired } 次由 journal 停止，{ $never } 次从未准入
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] 启动第 { $successor } 代时结束了第 { $generation } 代（unix { $time }）：{ $total } 次准入，{ $exited } 次已退出，{ $retired } 次由 journal 停止，{ $never } 次从未准入；自那以后电脑重启过
+   *[other] 启动第 { $successor } 代时结束了第 { $generation } 代（{ $time }）：{ $total } 次准入，{ $exited } 次已退出，{ $retired } 次由 journal 停止，{ $never } 次从未准入；自那以后电脑重启过
 }
 
 journal.cli.doctor.durability.heading.aside = 移出另存的内部文件（{ $count }）：
@@ -3438,3 +3436,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` 未能执行：该�
 journal.cli.host.service.unchecked.file = `{ $command }` 无法检查位于 { $path } 的服务文件：{ $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` 无法检查服务注册：{ $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；发现损坏
+    [refused] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；备份密钥被拒绝
+    [missing] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；目的地没有备份
+   *[unrecorded] 备份已开启；最近一次有记录的抽查：于 { $date } 失败
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；发现损坏；已被替换的设置，可能仍留着已移出本机媒体的唯一副本
+    [refused] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；备份密钥被拒绝；已被替换的设置，可能仍留着已移出本机媒体的唯一副本
+   *[missing] 备份已开启；最近一次有记录的抽查：于 { $date } 失败；目的地没有备份；已被替换的设置，可能仍留着已移出本机媒体的唯一副本
+}
+
+journal.cli.doctor.backup.see.status = 运行 `{ $command_status }` 查看错误
+
+journal.cli.doctor.backup.status.taken.over = 备份已关闭；你的 journal 的另一个副本接管了加密备份
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } 检查失败：语音模型的安装记录缺失、无法读取，或与 { $path } 处的文件不匹配。运行 `{ $install_command }` 即可修复。

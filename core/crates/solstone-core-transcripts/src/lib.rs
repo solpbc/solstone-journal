@@ -1660,6 +1660,10 @@ fn process_segment(
                 .unwrap_or_default();
             if !published_items.is_empty() {
                 let attribution = email_attachment_attribution(&segment.path);
+                let album = host == "import.facebook"
+                    && solstone_core_format::content::segment_items::holds_album_pictures(
+                        &segment.path,
+                    );
                 for path in published_items {
                     let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else {
                         continue;
@@ -1694,7 +1698,11 @@ fn process_segment(
                             .and_then(|st| st.partial)
                             .unwrap_or_else(|| info.is_some_and(|meta| meta.partial));
                             let header = if host == "import.facebook" {
-                                "[Picture on the owner's Facebook post]".to_owned()
+                                if album {
+                                    "[Picture added to Facebook, not posted]".to_owned()
+                                } else {
+                                    "[Picture on the owner's Facebook post]".to_owned()
+                                }
                             } else if solstone_core_format::content::segment_items::messenger_stream(
                                 host,
                             ) {
@@ -5332,6 +5340,15 @@ mod tests {
 
     #[test]
     fn a_post_and_what_its_picture_shows_are_thought_about_together_as_social_media() {
+        let sources = || Sources {
+            transcripts: true,
+            percepts: false,
+            talents: TalentSource::Disabled,
+            voices: None,
+            candidate_labels: None,
+            heard_owner: None,
+            strava_tiles: false,
+        };
         let tmp = tempfile::tempdir().unwrap();
         let seg = tmp
             .path()
@@ -5348,19 +5365,7 @@ mod tests {
             "# Ada Example · post · 2026-12-06 10:16\n\nA red kite over a beach.\n",
         )
         .unwrap();
-        let (read, _) = cluster_for_screen_talent(
-            tmp.path(),
-            "20261206",
-            &Sources {
-                transcripts: true,
-                percepts: false,
-                talents: TalentSource::Disabled,
-                voices: None,
-                candidate_labels: None,
-                heard_owner: None,
-                strava_tiles: false,
-            },
-        );
+        let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
         for part in [
             "Windy today.",
             "[Picture on the owner's Facebook post]\n",
@@ -5372,6 +5377,21 @@ mod tests {
         assert_eq!(
             read.input_kinds.unwrap(),
             [AdmittedCategory::Social].into_iter().collect()
+        );
+
+        // A picture from an album was never posted.
+        fs::write(
+            seg.join("social.json"),
+            r#"{"records": [{"surface": "album"}]}"#,
+        )
+        .unwrap();
+        let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
+        assert!(
+            read.text
+                .contains("[Picture added to Facebook, not posted]\n")
+                && !read.text.contains("Facebook post]"),
+            "{}",
+            read.text
         );
     }
 

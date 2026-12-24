@@ -3413,3 +3413,79 @@ journal.window.tiles.update.wasm.hint = esta versão mais nova parece usar WebAs
 journal.window.tiles.wasm.hint = parece usar WebAssembly, que não é compatível com a visualização de tiles do app solstone.
 
 journal.window.tiles.lede.browser = os tiles abrem no app solstone. aqui você pode adicioná-los, fixá-los e removê-los.
+
+journal.window.shell.connection.details = detalhes da conexão
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] adicionar conta e importar { $count } item
+    [many] adicionar conta e importar { $count } de itens
+   *[other] adicionar conta e importar { $count } itens
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } segmento
+    [many] { $count } de segmentos
+   *[other] { $count } segmentos
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } pensamento
+    [many] { $count } de pensamentos
+   *[other] { $count } pensamentos
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } item (não volta em uma sincronização futura)
+    [many] { $count } de itens (não voltam em uma sincronização futura)
+   *[other] { $count } itens (não voltam em uma sincronização futura)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] importando { $fetched } de { $target } item
+    [many] importando { $fetched } de { $target } de itens
+   *[other] importando { $fetched } de { $target } itens
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · { $count } item no seu diário · última verificação: { $when }
+    [many] { $account } · { $count } de itens no seu diário · última verificação: { $when }
+   *[other] { $account } · { $count } itens no seu diário · última verificação: { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } contas · { $count } item no seu diário · última verificação: { $when }
+    [many] { $accounts } contas · { $count } de itens no seu diário · última verificação: { $when }
+   *[other] { $accounts } contas · { $count } itens no seu diário · última verificação: { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account }: importando { $count } item até agora.
+    [many] { $account }: importando { $count } de itens até agora.
+   *[other] { $account }: importando { $count } itens até agora.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account }: importando { $done } de { $total } item.
+    [many] { $account }: importando { $done } de { $total } de itens.
+   *[other] { $account }: importando { $done } de { $total } itens.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] não foi possível obter { $count } anexo de mídia do servidor da conta. o post dele continua no seu diário.
+    [many] não foi possível obter { $count } de anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
+   *[other] não foi possível obter { $count } anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } anexo de mídia ainda está chegando ou em processamento.
+    [many] { $count } de anexos de mídia ainda estão chegando ou em processamento.
+   *[other] { $count } anexos de mídia ainda estão chegando ou em processamento.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] não foi possível ler { $count } registro, então ele foi pulado.
+    [many] não foi possível ler { $count } de registros, então eles foram pulados.
+   *[other] não foi possível ler { $count } registros, então eles foram pulados.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abra as senhas de app do Google{ $link_end } e entre na sua conta do Google.

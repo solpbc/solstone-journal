@@ -1,4 +1,5 @@
 <link rel="stylesheet" href="/app/backup/static/backup.css">
+<link rel="stylesheet" href="/app/backup/static/backup-status.css">
 
 <section class="page-frame backup-shell" data-backup-root data-state="empty">
   <header class="backup-header">
@@ -7,7 +8,9 @@
   </header>
 
   <div class="backup-general-status">
-    <p data-backup-summary role="status">{{journal.window.backup.visible.text.checking.backup.status}}</p>
+    <p data-backup-summary role="status" tabindex="-1">{{journal.window.backup.visible.text.checking.backup.status}}</p>
+    <div class="backup-way-out" data-backup-way-out hidden></div>
+    <div class="backup-way-out" data-backup-restored hidden></div>
     <p class="backup-note" data-backup-schedule-note hidden></p>
     <a class="backup-link" href="/app/health/#backup">{{journal.window.backup.link.label.backup.details.in.status}}</a>
     <p class="backup-note" style="margin-top: 0.5rem;">{{journal.window.backup.visible.text.need.a.one.time.portable.zip}} <a class="backup-link" href="/app/export/">{{journal.window.backup.link.label.open.export}}</a></p>
@@ -359,18 +362,6 @@
             </p>
             <p class="muted">{{journal.window.backup.visible.text.older.files.moved.off.this.computer}}</p>
           </section>
-          <section data-offload-plan-proposed>
-            <h3 data-copy="offload.labels.proposed"></h3>
-            <p data-offload-proposed-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
-          <section data-offload-plan-eligible>
-            <h3 data-copy="offload.labels.eligible"></h3>
-            <p data-offload-eligible-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
-          <section data-offload-plan-projected>
-            <h3 data-copy="offload.labels.projected"></h3>
-            <p data-offload-projected-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
           <section>
             <h3 data-copy="offload.labels.device_free"></h3>
             <p data-offload-device-free data-copy="management.status_labels.not_available"></p>
@@ -391,6 +382,7 @@
           <section>
             <h3 data-copy="offload.labels.last_offload"></h3>
             <p data-offload-last-run data-copy="management.status_labels.not_yet"></p>
+            <div class="backup-way-out" data-offload-last-run-why hidden></div>
             <p class="backup-note" data-offload-run-history hidden>
               <span data-copy="offload.labels.last_completed"></span>:
               <span data-offload-success-time></span>
@@ -407,6 +399,7 @@
           <section>
             <h3 data-copy="offload.labels.last_restore"></h3>
             <p data-offload-last-restore data-copy="management.status_labels.not_yet"></p>
+            <div class="backup-way-out" data-offload-last-restore-why hidden></div>
           </section>
         </div>
 

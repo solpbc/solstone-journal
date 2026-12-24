@@ -1,0 +1,16 @@
+{
+  "description": "Why a restore of offloaded media stopped: the owner has no running subscription for hosted backup.",
+  "context": "Why a restore of offloaded media stopped: the owner has no running subscription for hosted backup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7485f59254228feafd922d8267eac9b535718274fab0a0f016dbdcbf0e8d4991",
+  "max_length": 131,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

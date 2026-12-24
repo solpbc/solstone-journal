@@ -54,6 +54,8 @@
         "repo_exists": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.repo.exists'),
         "repo_missing": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.repo.missing'),
         "auth_failed": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.auth.failed'),
+        "credentials_refused": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.credentials.refused'),
+        "access": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.access'),
         "locked": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.locked'),
         "timeout": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.timeout'),
         "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.unreachable'),
@@ -89,6 +91,9 @@
         "confirm_action": window.JournalI18n.render('journal.window.backup.copy.destination.edit.confirm.action'),
         "refusals": {
           "auth_failed": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.auth.failed'),
+          "credentials_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.auth.failed'),
+          "access": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.access'),
+          "backup_key_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.backup.key.refused'),
           "bucket_not_found": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.bucket.not.found'),
           "repository_key_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.repository.key.refused'),
           "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.unreachable'),
@@ -157,6 +162,7 @@
         "backup_history_details": window.JournalI18n.render('journal.window.backup.history.details'),
         "backup_history_note": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.backup.history.note'),
         "last_prune": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.prune'),
+        "last_prune_failed": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.prune.failed'),
         "last_verification": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.verification'),
         "not_available": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.available'),
         "not_yet": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.yet'),
@@ -210,9 +216,6 @@
         "budget_short": window.JournalI18n.render('journal.window.backup.copy.offload.labels.budget.short'),
         "floor_short": window.JournalI18n.render('journal.window.backup.copy.offload.labels.floor.short'),
         "raw_media": window.JournalI18n.render('journal.window.backup.copy.offload.labels.raw.media'),
-        "proposed": window.JournalI18n.render('journal.window.backup.copy.offload.labels.proposed'),
-        "eligible": window.JournalI18n.render('journal.window.backup.copy.offload.labels.eligible'),
-        "projected": window.JournalI18n.render('journal.window.backup.copy.offload.labels.projected'),
         "known": window.JournalI18n.render('journal.window.backup.copy.offload.labels.known'),
         "device_free": window.JournalI18n.render('journal.window.backup.copy.offload.labels.device.free'),
         "device_total": window.JournalI18n.render('journal.window.backup.copy.offload.labels.device.total'),
@@ -265,13 +268,16 @@
         "archive_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.archive.failed'),
         "confirm_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.confirm.failed'),
         "confirm_tool_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed'),
+        "segment_identity": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.unexpected.error'),
         "unexpected_error": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.unexpected.error')
       },
       "restore_reason_labels": {
         "archive_unbound": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.archive.unbound'),
         "auth_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.auth.failed'),
         "backup_not_ready": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready'),
+        "destination_admission_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed'),
         "failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.failed'),
+        "hosted_entitlement_inactive": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive'),
         "insufficient_free_space": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space'),
         "ledger_degraded": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded'),
         "legacy_read_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed'),
@@ -284,6 +290,7 @@
         "restore_conflict": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.conflict'),
         "restore_held": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.held'),
         "restore_not_published": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.not.published'),
+        "segment_identity": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.segment.identity'),
         "segment_missing": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.segment.missing'),
         "timeout": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.timeout'),
         "verification_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.verification.failed')
@@ -306,7 +313,15 @@
       "backup_paused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.paused'),
       "cleanup_pending": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.cleanup.pending'),
       "backup_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.busy'),
+      "destination_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.destination.changed'),
+      "recovery_key_refused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.recovery.key.refused'),
+      "journal_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.journal.busy'),
+      "backup_setup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.setup.changed'),
+      "pds_recovery_bound": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.pds.recovery.bound'),
+      "snapshot_catalog_invalid": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid'),
+      "snapshot_selection_ambiguous": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous'),
       "backup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.changed'),
+      "backup_unread": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.unread'),
       "backup_running": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.running'),
       "backup_not_confirmed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.not.confirmed'),
       "backup_operation_failed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.operation.failed'),
@@ -331,6 +346,7 @@
       "restore_prepare_expired": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restore.prepare.expired'),
       "malformed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.malformed'),
       "network_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.network.error'),
+      "portal_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.portal.error'),
       "broker_unreachable": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.broker.unreachable'),
       "broker_error": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.broker.error'),
       "hosted_entitlement_inactive": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive'),
@@ -371,20 +387,6 @@
     },
     "error_intro": window.JournalI18n.render('journal.window.backup.copy.error.intro')
   };
-  const STATUS_SELECTION_TABLE = {
-    "null|null": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|ok": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|skipped": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|error": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "ok|null": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "ok|ok": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_verification.time" } },
-    "ok|skipped": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.skipped", "duration_source": "last_verification.time" } },
-    "ok|error": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.failed", "duration_source": "last_verification.time" } },
-    "error|null": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "error|ok": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_verification.time" } },
-    "error|skipped": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.skipped", "duration_source": "last_verification.time" } },
-    "error|error": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.failed", "duration_source": "last_verification.time" } }
-  };
   const copy = BACKUP_COPY;
 
   function backupCount(name, value, display = String(value)) {
@@ -396,9 +398,11 @@
   const MAX_OFFLOAD_DAY_ROWS = 21;
   let state = {};
   let backupStatusCurrent = false;
+  // What the last status read came back with, 0 when nothing answered.
+  let backupStatusCame = 0;
   let offloadState = { status: 'loading', payload: null };
   const preparationPath = '/api/journal/maintenance/backup:offload';
-  let preparation = { loaded: false, request: null, busy: false, error: false };
+  let preparation = { loaded: false, request: null, busy: false, error: null };
   let preparationRead = null;
   let currentRecoveryDisplay = '';
   let offloadDaysExpanded = false;
@@ -668,12 +672,98 @@
     return phaseLabels[phase] || (phase ? window.JournalI18n.render('journal.window.stats.day.state.unknown') : '');
   }
 
-  function knownReasonLabel(reason) {
-    return operationLabels[reason] || destinationLabels[reason] || '';
+  // The page's own words for a code, then the ones its status has for it.
+  function knownReasonLabel(reason, restoring = false) {
+    if (!reason) return '';
+    // Only a restore asks for a key. Anything else used the one the journal keeps.
+    if (reason === 'auth_failed' && !restoring) {
+      return [BackupStatus.errorReasons.auth_failed,
+        window.JournalI18n.render('journal.window.backup.status.step.key.is.kept')].join(' ');
+    }
+    const known = [operationLabels, destinationLabels, BackupStatus.errorReasons]
+      .find(labels => Object.prototype.hasOwnProperty.call(labels, reason) && labels[reason]);
+    return known ? known[reason] : '';
   }
 
-  function reasonLabel(reason) {
-    return knownReasonLabel(reason) || copy.error_intro || '';
+  // The words are the whole cause here, and the step is in them. Everything else
+  // gets a way to help, and the error itself.
+  const plainReasons = new Set(['missing_required_field', 'invalid_config_value', 'invalid_request_value',
+    'invalid_operation_for_state', 'repository_unsupported', 'recovery_key_mismatch', 'invalid_key', 'cancelled',
+    'expired', 'restore_prepare_expired', 'backup_not_confirmed', 'backup_paused', 'backup_busy', 'backup_running',
+    'journal_busy', 'backup_only_held', 'hosted_entitlement_inactive', 'existing_backup', 'destination_unchanged',
+    'destination_changed', 'repository_key_refused', 'setup_cut_short']);
+
+  const refusals = new WeakMap();
+
+  // What a request that never answered, or an answer that can't be read, left.
+  function unread({ payload, reasonCode, serverMessage, message }) {
+    return { reason_code: payload?.reason_code || reasonCode, error_text: payload?.error_text || serverMessage || message };
+  }
+
+  // Under the line that says what went wrong, and gone with it. `heading` is for a
+  // line whose text changes by itself, as one with a relative time does.
+  function drawRefusal(line, error, heading = line.textContent) {
+    const failed = error?.unsettled ? error.failed : error instanceof Error ? unread(error) : error;
+    const code = failed?.reason_code;
+    const plain = !failed || failed.dropped || failed.plain || plainReasons.has(code);
+    const found = plain ? null : { code, message: failed.error_text };
+    const says = JSON.stringify([found, heading]);
+    const drawn = refusals.get(line);
+    // The page reads its status every few seconds. A new drawing would close the
+    // details and drop any selected text.
+    if (drawn?.says === says) return;
+    drawn?.block.remove();
+    refusals.delete(line);
+    if (!found) return;
+    const block = document.createElement('div');
+    block.className = 'backup-way-out';
+    block.setAttribute('data-refusal', '');
+    block.append(BackupStatus.helpAction(found, heading), BackupStatus.errorDetails([found]));
+    line.insertAdjacentElement('afterend', block);
+    refusals.set(line, { block, says });
+  }
+
+  // Which key the owner needs. The settings answer first: the change may have been
+  // finished in the terminal since. "keep the one you saved" needs both the try
+  // itself to say it left the key alone, and an owner who has confirmed that key.
+  function keysLeft(reason, left) {
+    if (state.recovery_key_revocation_unresolved === true) return 'changing';
+    if (reason === 'recovery_key_refused' || typeof state.recovery_key_confirmed !== 'boolean') return null;
+    if (!state.recovery_key_confirmed) return 'replaced';
+    return left === 'recovery_key_unchanged' ? 'unchanged' : null;
+  }
+
+  function rotationWords(reason, left) {
+    const own = ['journal_busy', 'pds_recovery_bound', 'backup_setup_changed'].includes(reason);
+    const theirs = state.mode === 'operated' && hostedStorageReasons.has(reason);
+    const why = reason === 'failed' || theirs ? '' : knownReasonLabel(reason);
+    const keys = own ? null : keysLeft(reason, left);
+    return [why, keys && window.JournalI18n.render(`journal.window.backup.copy.management.rotate.failed.${keys}`)]
+      .filter(Boolean).join(' ') || copy.error_intro || '';
+  }
+
+  // The owner has no credentials or bucket to check for storage that isn't theirs.
+  const hostedStorageReasons = new Set(['credentials_refused', 'access', 'bucket_not_found']);
+
+  function operationWords({ kind, reason_code: reason, detail }) {
+    if (kind === 'offload_restore') return offloadRestoreReasonLabel(reason);
+    if (kind === 'rotate') return rotationWords(reason, detail);
+    // It stays held until the journal restarts, so trying again now can't work.
+    if (kind === 'teardown' && reason === 'unknown') {
+      return window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.unknown');
+    }
+    const restoring = kind.startsWith('restore');
+    // Moving media ends with this code too, and nothing was restored there.
+    if (restoring && reason === 'configuration_unconfirmed') {
+      return window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restored.unconfirmed');
+    }
+    if (kind.endsWith('_hosted') && hostedStorageReasons.has(reason)) return copy.error_intro || '';
+    // Turning on is refused by the destination, which may be what rejected the credentials.
+    return (kind === 'enable' && destinationLabels[reason]) || reasonLabel(reason, restoring);
+  }
+
+  function reasonLabel(reason, restoring = false) {
+    return knownReasonLabel(reason, restoring) || copy.error_intro || '';
   }
 
   function backupErrorReasonLine(errorReason) {
@@ -704,13 +794,8 @@
   }
 
   function renderHostedLocation() {
-    // An adopted backup can still have its former account's binding on disk,
-    // so hide the setup button only once operated backup is bound and working.
     const hosted = state.hosted || {};
-    const operatedHealthy = state.mode === 'operated'
-      && Boolean(hosted.bound)
-      && state.last_backup?.status === 'ok';
-    setElementHidden('[data-hosted-reconnect]', state.mode !== 'operated' || operatedHealthy);
+    setElementHidden('[data-hosted-reconnect]', !state.offer_hosted_reconnect);
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
     const operated = state.mode === 'operated' && hosted.bound;
@@ -839,23 +924,19 @@
     return path.split('.').reduce((value, key) => value && value[key], source);
   }
 
-  function stateValue(path) {
-    return path.split('.').reduce((value, key) => value && value[key], state);
-  }
+  const lastBackupMessages = {
+    ok: 'journal.window.backup.age.elapsed',
+    error: 'journal.window.backup.age.backup.failed',
+  };
 
-  function selectStatusCopy(lastBackupStatus, lastVerificationStatus) {
-    return STATUS_SELECTION_TABLE[`${lastBackupStatus ?? 'null'}|${lastVerificationStatus ?? 'null'}`];
-  }
-
-  function statusSelectionDisplay(selection) {
-    if (!selection.duration_source) {
-      return { text: resolveCopyPath(copy, selection.copy_key) || '', title: '' };
-    }
-    const value = stateValue(selection.duration_source);
-    if (!validTimestamp(value)) return timestampDisplay(value);
-    const title = formatTime(value);
-    const text = timestampRelativeLabel(value, selection.message_family)
-      || window.JournalI18n.render(`${selection.message_family}.clock`, [['recorded_at', title]]);
+  function lastBackupDisplay({ status, time }) {
+    if (status == null) return { text: resolveCopyPath(copy, 'status.last_backup.never_run') || '', title: '' };
+    const message = Object.hasOwn(lastBackupMessages, status) && lastBackupMessages[status];
+    if (!message) return { text: statusLabels.backup_attempt_unknown || '', title: '' };
+    if (!validTimestamp(time)) return timestampDisplay(time);
+    const title = formatTime(time);
+    const text = timestampRelativeLabel(time, message)
+      || window.JournalI18n.render(`${message}.clock`, [['recorded_at', title]]);
     return { text, title };
   }
 
@@ -993,14 +1074,6 @@
     return state.enabled === true && state.recovery_key_confirmed === true;
   }
 
-  function reasonFromOffloadMap(labels, path, reason) {
-    if (!reason) return '';
-    const label = typeof reason === 'string' && Object.prototype.hasOwnProperty.call(labels, reason)
-      ? labels[reason] : '';
-    if (!label) logMissingCopy(`${path}.${reason}`);
-    return label || offloadCopy.reason_unavailable || '';
-  }
-
   function offloadStallReasonLabel(reason) {
     if (!reason) return '';
     return Object.prototype.hasOwnProperty.call(offloadStallLabels, reason)
@@ -1008,10 +1081,22 @@
   }
 
   function offloadRestoreReasonLabel(reason) {
-    return reasonFromOffloadMap(offloadRestoreLabels, 'offload.restore_reason_labels', reason);
+    if (!reason) return '';
+    const label = Object.prototype.hasOwnProperty.call(offloadRestoreLabels, reason) ? offloadRestoreLabels[reason]
+      : knownReasonLabel(reason);
+    if (!label) logMissingCopy(`offload.restore_reason_labels.${reason}`);
+    return label || offloadRestoreLabels.failed || '';
   }
 
-  function workingVerificationReasonLabel(reason) {
+  // A restore of the whole journal is on the same row, with codes of its own.
+  function lastRestoreLabel({ scope, reason }) {
+    return scope === 'journal' ? knownReasonLabel(reason, true) || offloadCopy.reason_unavailable || ''
+      : offloadRestoreReasonLabel(reason);
+  }
+
+  function workingVerificationReasonLabel(reason, result) {
+    // An older version saved any failed check as damage.
+    if (result.proven === false) return offloadStallReasonLabel('verification_failed');
     if (reason === 'integrity_failed' || reason === 'read_data_mismatch') {
       return offloadCopy.verification_integrity_failed || '';
     }
@@ -1030,9 +1115,9 @@
     const status = hasResult ? (knownStatus ? result.status : 'unknown') : 'missing';
     element.setAttribute('data-result-status', status);
     const display = hasResult ? timestampDisplay(result.time) : { text: statusLabels.not_yet || '', title: '' };
-    const reason = hasResult && result.status !== 'ok' && result.reason ? reasonLabel(result.reason) : '';
+    const reason = hasResult && result.status !== 'ok' && result.reason ? reasonLabel(result.reason, result) : '';
     setTextWithTitle(selector, {
-      text: hasResult ? [labels[status] || labels.unknown || '', display.text, reason].filter(Boolean).join(' · ') : display.text,
+      text: hasResult ? [(result.finished === false ? labels.stalled : labels[status]) || labels.unknown || '', display.text, reason].filter(Boolean).join(' · ') : display.text,
       title: display.title,
     });
     const history = root.querySelector(historySelector);
@@ -1044,20 +1129,188 @@
     }
   }
 
+  // The words for these are the whole cause, and it passes by itself.
+  const OFFLOAD_WAITS = ['backup_failing', 'backup_not_ready', 'locked', 'verification_failed',
+    'verification_missing', 'verification_overdue'];
+
+  // Why the last run stopped, under its line, and what to do about it. The time
+  // in that line moves on by itself, and a new drawing closes the details, so
+  // this is drawn again only when it says something else.
+  let drawnOffloadWhy = '';
+  function renderOffloadWhy(result, again) {
+    const block = root.querySelector('[data-offload-last-run-why]');
+    if (!block) return;
+    const { time, reason: code, error_text: message } = result || {};
+    const stopped = ['stalled', 'error'].includes(result?.status) && !OFFLOAD_WAITS.includes(code);
+    const why = stopped ? JSON.stringify([time, code, message, again]) : '';
+    if (why === drawnOffloadWhy) return;
+    drawnOffloadWhy = why;
+    block.hidden = !why;
+    if (!why) return block.replaceChildren();
+    const step = document.createElement('p');
+    step.textContent = window.JournalI18n.render(again
+      ? 'journal.window.backup.offload.stopped.step.daily' : 'journal.window.backup.offload.stopped.step.once');
+    block.replaceChildren(
+      step,
+      BackupStatus.helpAction({ code, message }, offloadStallReasonLabel(code)),
+      BackupStatus.errorDetails([{ label: code, message }]),
+    );
+  }
+
   function formatRestoreResultDisplay(result) {
     if (!result || !result.status) return { text: statusLabels.not_yet || '', title: '' };
     const display = timestampDisplay(result.time);
     const parts = [display.text];
-    if (result.status !== 'ok') {
-      const reason = offloadRestoreReasonLabel(result.reason);
-      if (reason) parts.push(reason);
-    }
+    if (result.files_unreadable > 0) parts.push(restoreEffectText(result), restoreReasonText(result));
+    else if (result.status !== 'ok') parts.push(lastRestoreLabel(result));
     return { text: parts.filter(Boolean).join(' · '), title: display.title };
+  }
+
+  function unreadableText(name, params) {
+    return window.JournalI18n.render(`journal.window.backup.offload.restore.unreadable.${name}`, params);
+  }
+
+  // What a bring-back that passed over files says: what stopped it, if anything
+  // did, then how many it couldn't read. Older uploads have words of their own.
+  const OWN_WORDS = ['legacy_read_failed', 'legacy_verification_failed'];
+  function restoreReasonText(result) {
+    const count = result.files_unreadable;
+    return [
+      result.reason !== 'file_unreadable' && offloadRestoreReasonLabel(result.reason),
+      !OWN_WORDS.includes(result.reason) && unreadableText('files', backupCount('files', count,
+        count.toLocaleString(window.JournalI18n.formatLocale))),
+    ].filter(Boolean).join(' ');
+  }
+
+  // What to do about a bring-back, by what stopped it. The words for these say
+  // what it waits for, or all there is to know.
+  const RESTORE_PLAIN = ['locked', 'nothing_to_restore', 'restore_not_published'];
+  // Trying again can't change these, and the backup may hold the only copy.
+  const RESTORE_KEEP = ['archive_unbound', 'auth_failed', 'ledger_degraded', 'legacy_read_failed',
+    'legacy_review_held', 'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity',
+    'segment_missing', 'verification_failed'];
+  const RESTORE_STEPS = { __proto__: null, backup_not_ready: 'help', rclone_unavailable: 'help', restic_unavailable: 'help',
+    destination_admission_failed: 'online', hosted_entitlement_inactive: 'portal', restore_conflict: 'conflict', timeout: 'online' };
+  function restoreStep({ scope, reason, files_unreadable: count }) {
+    // Nothing about bringing media back again fits a restore of the whole journal.
+    if (scope === 'journal') return window.JournalI18n.render('journal.window.backup.status.step.get.help');
+    if (count > 0) return unreadableText('step');
+    if (!reason || RESTORE_PLAIN.includes(reason)) return '';
+    const step = RESTORE_KEEP.includes(reason) ? 'keep' : RESTORE_STEPS[reason] || 'again';
+    return window.JournalI18n.render(step === 'help' ? 'journal.window.backup.status.step.get.help'
+      : `journal.window.backup.offload.restore.step.${step}`);
+  }
+
+  // Under the last bring-back that couldn't finish, for as long as it is the last
+  // one and the page doesn't show it at the top. The page reads this every few
+  // seconds, so it's drawn again only when it has changed: a new drawing closes
+  // the details.
+  let drawnRestoreWhy = '';
+  function renderRestoreWhy(result) {
+    const block = root.querySelector('[data-offload-last-restore-why]');
+    if (!block) return;
+    const { reason: code, error_text: message, files_unreadable: count, status } = result || {};
+    const above = state.operation;
+    const shown = above?.kind === 'offload_restore' && (above.error_text || '') === (message || '');
+    const says = status && status !== 'ok' ? restoreStep(result) : '';
+    const why = (message || says) && !shown ? JSON.stringify([result.time, code, count, message]) : '';
+    if (why === drawnRestoreWhy) return;
+    drawnRestoreWhy = why;
+    block.hidden = !why;
+    if (!why) return block.replaceChildren();
+    const step = document.createElement('p');
+    step.textContent = says;
+    step.hidden = !step.textContent;
+    block.replaceChildren(
+      step,
+      BackupStatus.helpAction({ code, message },
+        count > 0 ? unreadableText('heading') : lastRestoreLabel(result)),
+      BackupStatus.errorDetails([{ label: code, message }]),
+    );
   }
 
   function offloadRestoreExpectation(bytes) {
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '';
     return window.JournalI18n.render('journal.window.backup.offload.restore.capacity.expectation', [['restore_size', formatBytes(bytes)]]);
+  }
+
+  // What a restore of the whole journal left for its owner to settle: files it
+  // set aside, and files that didn't come back with nothing to say why. Hidden
+  // on this device once the owner has seen it, until something about it changes.
+  const RESTORED_SEEN_KEY = 'solstone.backup.restored_seen';
+  let restoredSeen = null;
+  // A link to these files shows them, hidden here or not.
+  if (window.location?.hash !== '#restored') {
+    try { restoredSeen = window.localStorage?.getItem(RESTORED_SEEN_KEY); } catch (_) {}
+  }
+  // What was hidden, without the paths in it: they can name a person or a place,
+  // and this browser may not be on the journal's computer.
+  function digestOf(text) {
+    let [one, two] = [0x811c9dc5, 0x9e3779b1];
+    for (let at = 0; at < text.length; at += 1) {
+      one = Math.imul(one ^ text.charCodeAt(at), 0x01000193);
+      two = Math.imul(two ^ text.charCodeAt(at), 0x85ebca6b) ^ (two >>> 15);
+    }
+    return [one, two].map(half => (half >>> 0).toString(16)).join('-');
+  }
+  let drawnRestored = '';
+  function restoredText(name, count) {
+    const counted = count === undefined ? undefined
+      : backupCount('files', count, count.toLocaleString(window.JournalI18n.formatLocale));
+    // The sentences after the first don't say the number again.
+    return window.JournalI18n.render(`journal.window.backup.restored.${name}`,
+      name.includes('.') ? counted?.filter(([slot]) => slot === 'files_quantity') : counted);
+  }
+
+  function renderRestored() {
+    const block = root.querySelector('[data-backup-restored]');
+    if (!block) return;
+    const { count = 0, files = [] } = state.set_aside || {};
+    const untold = state.last_restore?.files_untold;
+    const left = count > 0 || untold ? JSON.stringify([count, files, untold]) : '';
+    const stored = managedMode();
+    const seen = left && digestOf(left);
+    const shown = left && seen !== restoredSeen ? `${stored} ${left}` : '';
+    if (shown === drawnRestored) return;
+    drawnRestored = shown;
+    block.hidden = !shown;
+    if (!shown) return block.replaceChildren();
+    const says = [];
+    const found = [];
+    if (count > 0) {
+      says.push([restoredText('aside', count), stored && restoredText('aside.stored', count), restoredText('aside.step', count)]
+        .filter(Boolean).join(' '));
+      found.push({ code: 'files_set_aside', message: files.join('\n') });
+    }
+    if (untold) {
+      says.push(untold.files > 0 ? restoredText('untold', untold.files) : restoredText('untold.unknown'));
+      found.push({ code: 'files_untold', message: untold.error_text });
+    }
+    const lines = says.map(text => {
+      const line = document.createElement('p');
+      line.textContent = text;
+      return line;
+    });
+    const hide = document.createElement('button');
+    hide.type = 'button';
+    hide.className = 'backup-way-out-help';
+    hide.setAttribute('data-restored-hide', '');
+    hide.textContent = restoredText('hide');
+    hide.addEventListener('click', () => {
+      restoredSeen = seen;
+      try { window.localStorage?.setItem(RESTORED_SEEN_KEY, seen); } catch (_) {}
+      renderRestored();
+      root.querySelector('[data-backup-summary]')?.focus?.();
+    });
+    const actions = document.createElement('div');
+    actions.className = 'backup-way-out-actions';
+    // Which files stays here: a path can name a person or a place.
+    actions.append(BackupStatus.helpAction({
+      code: found.map(item => item.code).join(','),
+      message: [count > 0 && `set aside: ${count}`, untold && `not back: ${untold.files || 'unknown'}`].filter(Boolean).join('; '),
+    }, lines[0].textContent), hide);
+    block.replaceChildren(...lines, actions,
+      BackupStatus.errorDetails(found.map(item => ({ ...item, label: item.code, code: undefined }))));
   }
 
   let teardownBlocked = false;
@@ -1177,16 +1430,25 @@
     const strong = document.createElement('strong');
     strong.textContent = text(question.changed ? 'again' : 'lead');
     lead.append(strong);
+    const line = function (words) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = words;
+      return paragraph;
+    };
     box.replaceChildren(lead, ...[
       amount('copies', 'files', question.copies),
       amount('others', 'backups', question.others),
-      !question.looked && text('unlooked'),
-      text('keep'),
-    ].filter(Boolean).map(function (line) {
-      const paragraph = document.createElement('p');
-      paragraph.textContent = line;
-      return paragraph;
-    }));
+    ].filter(Boolean).map(line));
+    if (!question.looked) {
+      const why = document.createElement('div');
+      why.className = 'backup-way-out';
+      why.append(
+        BackupStatus.errorDetails([{ label: operation.detail, message: operation.error_text }]),
+        BackupStatus.helpAction({ code: operation.detail, message: operation.error_text }, text('unlooked')),
+      );
+      box.append(line(text('unlooked')), why);
+    }
+    box.append(line(text('keep')));
     box.hidden = false;
     renderTeardownGate({ days: 0, bytes: 0 });
     // It says the journal stays untouched, right under what may be lost for good.
@@ -1200,6 +1462,7 @@
   function renderTeardownGate(totals) {
     const stakes = root.querySelector('[data-teardown-stakes]');
     if (!stakes) return;
+    if (totals !== null) drawRefusal(stakes, null);
     const gate = root.querySelector('[data-teardown-gate]');
     const confirmField = root.querySelector('[data-teardown-confirm-field]');
     const hosted = state.mode === 'operated';
@@ -1310,6 +1573,7 @@
   // These metadata totals explain the confirmation. The server owns teardown
   // admission and fresh checks; this page does not grant deletion authority.
   async function openTeardownGate() {
+    let missed = null;
     try {
       await refreshOffloadStatus();
       const totals = backupOnlyTotalsForTeardown();
@@ -1320,7 +1584,10 @@
       }
       offloadMissed(err);
       renderTeardownGate(null);
+      missed = err;
     }
+    const stakes = root.querySelector('[data-teardown-stakes]');
+    if (stakes) drawRefusal(stakes, missed);
     showTeardownGate();
   }
 
@@ -1456,7 +1723,10 @@
     const loadingElement = root.querySelector('[data-offload-loading]');
     if (loadingElement) loadingElement.hidden = !loading;
     const unavailableElement = root.querySelector('[data-offload-unavailable]');
-    if (unavailableElement) unavailableElement.hidden = !unavailable;
+    if (unavailableElement) {
+      unavailableElement.hidden = !unavailable;
+      drawRefusal(unavailableElement, unavailable ? offloadState.error : null);
+    }
     const unsupportedElement = root.querySelector('[data-offload-unsupported]');
     if (unsupportedElement) unsupportedElement.hidden = supported || unavailable || loading;
 
@@ -1528,16 +1798,8 @@
 
     const rawMedia = payload.raw_media || {};
     const backupOnly = payload.backup_only || {};
-    const proposed = payload.proposed_release || {};
-    const showPlanEstimates = enabled || hasBackupOnlyMedia || proposed.available === true;
-    for (const sel of ['[data-offload-plan-proposed]', '[data-offload-plan-eligible]', '[data-offload-plan-projected]']) {
-      setElementHidden(sel, !showPlanEstimates);
-    }
     setText('[data-offload-raw-bytes]', formatBytes(rawMedia.complete === true ? rawMedia.total_bytes : null));
     setText('[data-offload-backup-only-bytes]', formatBytes(backupOnly.complete === true ? backupOnly.total_bytes : null));
-    setText('[data-offload-proposed-bytes]', formatBytes(proposed.structural_bytes));
-    setText('[data-offload-eligible-bytes]', formatBytes(proposed.available === true ? proposed.eligible_bytes : null));
-    setText('[data-offload-projected-bytes]', formatBytes(proposed.available === true && rawMedia.complete === true ? proposed.projected_local_bytes : null));
     for (const [name, population] of [['raw', rawMedia], ['backup-only', backupOnly]]) {
       const showKnown = population.complete === false && Number.isFinite(population.known_bytes);
       setElementHidden('[data-offload-' + name + '-known-row]', !showKnown);
@@ -1558,8 +1820,10 @@
       '[data-offload-last-run]',
       '[data-offload-run-history]', payload.last_offload, offloadStallReasonLabel,
     );
+    renderOffloadWhy(payload.last_offload, enabled && !paused);
     renderWorkingProof('[data-offload-last-verify]', '[data-offload-verify-history]', payload.last_verification, workingVerificationReasonLabel);
     setTextWithTitle('[data-offload-last-restore]', formatRestoreResultDisplay(payload.last_restore));
+    renderRestoreWhy(payload.last_restore);
 
     // Historical summaries do not describe the current owning operation.
     const stallElement = root.querySelector('[data-offload-stall-reason]');
@@ -1605,6 +1869,8 @@
       : pending ? labels.pending
       : request ? request.exit_code === 0 ? labels.finished : labels.failed : '';
     setText('[data-offload-prepare-status]', message);
+    const line = root.querySelector('[data-offload-prepare-status]');
+    if (line && !preparation.busy) drawRefusal(line, preparation.error);
   }
 
   function refreshPreparation() {
@@ -1625,9 +1891,9 @@
         if (!workspaceCurrent()) return;
         preparation.request = value;
         preparation.loaded = true;
-        preparation.error = false;
-      } catch (_) {
-        if (workspaceCurrent()) preparation.error = true;
+        preparation.error = null;
+      } catch (error) {
+        if (workspaceCurrent()) preparation.error = error;
       } finally {
         preparationRead = null;
         preparation.busy = false;
@@ -1643,7 +1909,7 @@
     // Retain this identity before dispatch. An uncertain reply only offers a
     // read of this receipt; it never automatically sends another mutation.
     if (typeof window.crypto?.getRandomValues !== 'function') {
-      preparation.error = true;
+      preparation.error = new Error('secure random values unavailable');
       renderPreparation();
       return;
     }
@@ -1656,8 +1922,8 @@
       const value = preparationRequest(await postJson(preparationPath, { request_id: id }));
       if (value.request_id !== id) throw new Error('preparation identity changed');
       if (workspaceCurrent()) preparation.request = value;
-    } catch (_) {
-      if (workspaceCurrent()) preparation.error = true;
+    } catch (error) {
+      if (workspaceCurrent()) preparation.error = error;
     } finally {
       preparation.busy = false;
       if (workspaceCurrent()) renderPreparation();
@@ -1716,7 +1982,8 @@
           .filter((part) => typeof part === 'string' && part.length > 0).join('/');
         const held = file.evidence && typeof file.evidence === 'object'
           && !Array.isArray(file.evidence) && file.evidence.hold != null;
-        row.textContent = [location || unavailable,
+        row.textContent = ['file_unreadable', ...OWN_WORDS].includes(file.reason)
+          ? [location || unavailable, unreadableText('file')].join(' · ') : [location || unavailable,
           known ? dispositions[file.disposition] : unavailable,
           restoreEffectText(file), held ? labels.held : ''].filter(Boolean).join(' · ');
       }
@@ -1739,20 +2006,33 @@
       return;
     }
     banner.hidden = false;
-    setText('[data-operation-phase]', labelForPhase(operation.phase));
+    const report = operation.kind === 'offload_restore' && operation.report;
+    const passedOver = !operationActive(operation) && report?.files_unreadable > 0;
+    // Its files are checked one by one, so it never came back unchecked.
+    const partly = passedOver || (operation.kind === 'offload_restore' && operation.phase === 'degraded');
+    setText('[data-operation-phase]', partly ? unreadableText('heading') : labelForPhase(operation.phase));
     const spinner = banner.querySelector('.backup-spinner');
     if (spinner) spinner.hidden = !operationActive(operation);
     // The press opens it too, but its reply can be lost and its window blocked.
     setElementHidden('[data-action="open-portal"]', !operation.portal_url || !operationActive(operation));
-    const defaultErrorLabel =
-      operation.kind === 'offload_restore'
-        ? offloadRestoreReasonLabel(operation.reason_code)
-        // Turning on is refused by the destination, which may be what rejected the credentials.
-        : (operation.kind === 'enable' && destinationLabels[operation.reason_code])
-          || reasonLabel(operation.reason_code);
     const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
-    const errorLabel = hasGuidance ? operation.guidance : defaultErrorLabel;
-    setText('[data-operation-error]', hasGuidance || operation.reason_code ? errorLabel : '');
+    const errorLabel = hasGuidance ? operation.guidance
+      : passedOver ? `${restoreReasonText(report)} ${unreadableText('step')}`
+      : !operation.reason_code ? ''
+      : operation.kind !== 'offload_restore' ? operationWords(operation)
+      : [operationWords(operation), restoreStep({ reason: operation.reason_code })].filter(Boolean).join(' ');
+    setText('[data-operation-error]', errorLabel);
+  }
+
+  // With nothing else wrong, an action that failed has the way out under its own line.
+  function placeWayOut() {
+    const summary = root.querySelector('[data-backup-summary]');
+    const block = root.querySelector('[data-backup-way-out]');
+    const banner = root.querySelector('[data-operation-banner]');
+    if (!summary || !block) return;
+    const action = backupStatusCurrent && !state.next && window.BackupStatus.failedOperation(state);
+    const line = action && banner && !banner.hidden ? banner : summary;
+    if (line.nextElementSibling !== block) line.insertAdjacentElement('afterend', block);
   }
 
   function renderCleanup() {
@@ -1775,7 +2055,7 @@
   }
 
   function renderStatus() {
-    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
+    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null, backupStatusCame);
     const schedule = root.querySelector('[data-backup-schedule-note]');
     if (schedule) {
       schedule.textContent = backupStatusCurrent ? window.BackupStatus.scheduleNote(state) : '';
@@ -1787,11 +2067,9 @@
     );
     const lastBackup = state.last_backup || {};
     const lastVerification = state.last_verification || {};
-    const selection = selectStatusCopy(lastBackup.status, lastVerification.status);
     const nodes = ensureBackupStatusNodes();
     if (nodes.backup) {
-      const display = selection ? statusSelectionDisplay(selection.backup)
-        : { text: statusLabels.backup_attempt_unknown || '', title: '' };
+      const display = lastBackupDisplay(lastBackup);
       nodes.backup.textContent = display.text;
       if (display.title) {
         nodes.backup.title = display.title;
@@ -1817,7 +2095,9 @@
       && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
       && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
     const attempt = root.querySelector('[data-backup-attempt]');
-    if (attempt) attempt.hidden = latestIsSuccess;
+    // Under an earlier setup, the summary already says what this failure is.
+    if (attempt) attempt.hidden = latestIsSuccess
+      || (state.answer === 'earlier_setup' && lastBackup.status === 'error');
     // The summary already says when this copy finished. The tile stays for
     // anything the summary doesn't say about it.
     setElementHidden('[data-backup-success]', latestIsSuccess && Boolean(summary.saysFinished)
@@ -1862,7 +2142,20 @@
       nodes.subset.textContent = line;
       nodes.subset.hidden = !line;
     }
-    setTextWithTitle('[data-last-prune]', timestampDisplay(state.last_prune && state.last_prune.time));
+    const cleanup = state.last_prune || {};
+    const cleaned = timestampDisplay(cleanup.time);
+    const cleanupFailed = cleanup.status === 'error';
+    // These have a step of their own and no error under them, so the line says it.
+    const cleanupStep = cleanupFailed && plainReasons.has(cleanup.error_reason) ? knownReasonLabel(cleanup.error_reason) : '';
+    setTextWithTitle('[data-last-prune]', !cleanupFailed ? cleaned : {
+      text: [statusLabels.last_prune_failed, validTimestamp(cleanup.time) && cleaned.text, cleanupStep].filter(Boolean).join(' · '),
+      title: cleaned.title,
+    });
+    const cleanupLine = root.querySelector('[data-last-prune]');
+    if (cleanupLine) {
+      drawRefusal(cleanupLine, cleanupFailed && { reason_code: cleanup.error_reason, error_text: cleanup.error_text },
+        statusLabels.last_prune_failed);
+    }
     const retention = state.retention || {};
     for (const input of root.querySelectorAll('[data-retention-field]')) {
       const key = input.getAttribute('data-retention-field');
@@ -1873,6 +2166,8 @@
       && !(state.operation?.kind === 'rotate' && operationActive(state.operation));
     showMessage('[data-key-waiting]', keyWaits ? actionLabels.confirm_rotated_key : '');
     renderOperation();
+    renderRestored();
+    placeWayOut();
     renderCleanup();
     renderHostedLocation();
     renderByoLocation();
@@ -1932,8 +2227,9 @@
   function unsaved({ state, error }) {
     if (state === 'dropped') return { dropped: true };
     const unsettled = window.SolWrites.unsettledText(state);
-    if (unsettled) return { error: unsettled, unsettled: state };
     const refusal = error?.payload || {};
+    // The journal can have said what failed and still not know what was saved.
+    if (unsettled) return { error: unsettled, unsettled: state, failed: refusal.error_text ? refusal : null };
     return { ...refusal, error: refusal.error || error?.serverMessage
       || window.JournalI18n.render('journal.window.shared.api.window.explanation.couldn.t.finish.that.request') };
   }
@@ -2141,7 +2437,9 @@
       do {
         statusReadAgain = false;
         try {
+          backupStatusCame = 0;
           payload = await readSavedStatus();
+          backupStatusCame = 200;
           if (!workspaceCurrent()) return null;
           if (payload?.success !== true) throw new Error('backup status unavailable');
           backupStatusCurrent = Boolean(window.BackupStatus.select(payload).snapshot);
@@ -2153,10 +2451,12 @@
         } catch (error) {
           if (!workspaceCurrent()) return null;
           failure = error;
+          backupStatusCame ||= Number(error?.status) || 0;
           // What is drawn stays through a read that got no answer.
           if (initialStatusShown && window.readOutcome(error) === 'transient') continue;
           backupStatusCurrent = false;
-          window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null);
+          window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null, backupStatusCame);
+          placeWayOut();
           setElementHidden('[data-backup-schedule-note]', true);
           setElementHidden('[data-last-successful-backup-setup]', true);
           setElementHidden('[data-backup-success]', false);
@@ -2273,7 +2573,7 @@
       } else if (window.console && window.console.error) {
         window.console.error(error);
       }
-      renderOffloadUnavailable();
+      renderOffloadUnavailable(error);
       return false;
     }
     const next = Object.assign({}, payload || {});
@@ -2333,28 +2633,36 @@
   // What is drawn stays through a read that got no answer.
   function offloadMissed(error) {
     if (offloadState.status === 'ready' && window.readOutcome(error) === 'transient') offloadOwed = true;
-    else renderOffloadUnavailable();
+    else renderOffloadUnavailable(error);
   }
 
-  function renderOffloadUnavailable() {
-    offloadState = { status: 'unavailable', payload: null };
+  function renderOffloadUnavailable(error) {
+    offloadState = { status: 'unavailable', payload: null, error };
     renderOffload();
   }
 
   function showMessage(selector, value) {
     const element = root.querySelector(selector);
     if (!element) return;
+    // Another line isn't what the block under the old one is about.
+    if (element.textContent !== (value || '')) drawRefusal(element, null);
     element.textContent = value || '';
     element.hidden = !value;
   }
 
   // `err` is null once what it told of turned out to be done.
   function errorText(err) {
-    return err === null ? '' : knownReasonLabel(err && err.reason_code) || (err && err.error) || copy.error_intro || '';
+    if (err === null) return '';
+    // The journal's own sentence says what isn't running.
+    const label = err?.reason_code === 'backup_unavailable' ? '' : knownReasonLabel(err?.reason_code);
+    return label || err?.error || copy.error_intro || '';
   }
 
   function showError(selector, err) {
-    if (!err?.dropped) showMessage(selector, errorText(err));
+    if (err?.dropped) return;
+    showMessage(selector, errorText(err));
+    const line = root.querySelector(selector);
+    if (line) drawRefusal(line, err);
   }
 
   // Beside the control that was pressed, where nothing else says what became
@@ -2364,6 +2672,7 @@
 
   function showActionNote(button, err) {
     if (err?.dropped) return;
+    if (actionNote) drawRefusal(actionNote, null);
     actionNote?.remove();
     actionNote = null;
     const text = errorText(err);
@@ -2375,6 +2684,7 @@
     actionNote.setAttribute('role', 'alert');
     actionNote.textContent = text;
     (button.closest('.backup-panel-actions') || button).insertAdjacentElement('afterend', actionNote);
+    drawRefusal(actionNote, err);
   }
 
   function shownPanel() {
@@ -2488,7 +2798,7 @@
       if (!navigator.clipboard) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(currentRecoveryDisplay);
     } catch (_) {
-      throw { error: copy.key.copy_failed };
+      throw { error: copy.key.copy_failed, plain: true };
     }
   }
 
@@ -2499,7 +2809,7 @@
       try {
         await navigator.share({ files: [file] });
       } catch (error) {
-        if (error.name !== 'AbortError') throw { error: copy.key.save_failed };
+        if (error.name !== 'AbortError') throw { error: copy.key.save_failed, plain: true };
       }
       return;
     }
@@ -2726,7 +3036,7 @@
       const saved = status.saved !== false;
       if (saved) keep();
       applyPayload(payload);
-      if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused', status);
       // Something else is typed by now: the line below names what was saved.
       else if (typed() !== destinationSaved) destinationMessage('', null);
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
@@ -2811,18 +3121,20 @@
       await turnOn({ use_existing_backup: repository }, tell);
     } catch (err) {
       if (err?.reason_code !== 'destination_changed') throw err;
-      destinationMessage(err.error, 'refused');
+      destinationMessage(err.error, 'refused', err);
       await refreshStatus();
     }
   }
 
-  function destinationMessage(text, tone) {
+  // `error` is what the line is about, where something went wrong.
+  function destinationMessage(text, tone, error = null) {
     const element = root.querySelector('[data-destination-status]');
     if (!element) return;
     element.textContent = text || '';
     element.hidden = !text;
     if (tone) element.setAttribute('data-tone', tone);
     else element.removeAttribute('data-tone');
+    drawRefusal(element, text ? error : null);
   }
 
   function syncKeepHint() {
@@ -2953,7 +3265,7 @@
         if (!err.dropped) notice('triangle-alert', editRefusal(err));
       } else if (err.dropped) destinationMessage('', null);
       else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
-      else destinationMessage(editRefusal(err), 'refused');
+      else destinationMessage(editRefusal(err), 'refused', err);
     };
     hideSwitchGate();
     hideExistingGate();
@@ -3031,6 +3343,12 @@
     });
   }
 
+  function showOffload(selector, err, done) {
+    showMessage(selector, err === null ? done : offloadActionError(err));
+    const line = root.querySelector(selector);
+    if (line) drawRefusal(line, err);
+  }
+
   // Where each control's errors are said.
   function tellAction(button, action, err, limits) {
     if (err?.dropped) return;
@@ -3039,11 +3357,11 @@
     } else if (action.startsWith('teardown-')) {
       showError('[data-teardown-status]', err);
     } else if (action === 'offload-restore-day' || action === 'switch-restore-first') {
-      showMessage('[data-offload-restore-status]', err === null ? '' : offloadActionError(err));
+      showOffload('[data-offload-restore-status]', err, '');
     } else if (action.startsWith('offload-')) {
-      showMessage('[data-offload-config-status]', err === null ? limits.held() && offloadMessages.saved : offloadActionError(err));
+      showOffload('[data-offload-config-status]', err, limits.held() && offloadMessages.saved);
     } else if (['enable-backup', 'existing-confirm'].includes(action)) {
-      destinationMessage(errorText(err), 'refused');
+      destinationMessage(errorText(err), 'refused', err);
     } else {
       // The gate that confirms a key change is closed by then.
       const pressed = action.startsWith('rotate-') ? root.querySelector('[data-action="rotate-key"]') : button;
@@ -3260,7 +3578,7 @@
       destinationForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (cleanupRequired()) return;
-        const tell = (err) => destinationMessage(err?.dropped ? '' : errorText(err), null);
+        const tell = (err) => destinationMessage(err?.dropped ? '' : errorText(err), null, err);
         await once('destination', null, async function () {
           if (destinationEditing) {
             await submitDestinationEdit(destinationForm, false);
@@ -3392,8 +3710,8 @@
         window.logError(err, { context: 'backup initial status failed' });
       }
       if (workspaceCurrent()) {
-        const loading = root.querySelector('[data-backup-loading]');
-        loading.textContent = window.JournalI18n.render('journal.window.backup.visible.text.couldn.t.load.backup.settings.reload');
+        // The summary says so, with what to do about it.
+        root.querySelector('[data-backup-loading]').hidden = true;
         reportBackupReady('error');
       }
       return;

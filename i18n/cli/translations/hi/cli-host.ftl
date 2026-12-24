@@ -319,8 +319,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = तारीख मालूम नहीं
 
-journal.cli.doctor.backup.details = विवरण के लिए अपने जर्नल में बैकअप या स्थिति खोलें।
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
         [one] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। कॉपी अधूरी थी, कुछ फ़ाइलें कॉपी नहीं हुईं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
        *[other] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। कॉपी अधूरी थी, कुछ फ़ाइलें कॉपी नहीं हुईं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
@@ -543,14 +541,14 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
     }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-        [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
-       *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
-    }
+    [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी ({ $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली
+   *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी ({ $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली
+}
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-        [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
-       *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
-    }
+    [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी ({ $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली; उसके बाद कंप्यूटर रीस्टार्ट हुआ था
+   *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी ({ $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली; उसके बाद कंप्यूटर रीस्टार्ट हुआ था
+}
 
 journal.cli.doctor.durability.heading.aside = अलग रखी गई आंतरिक फ़ाइलें ({ $count }):
 
@@ -3520,3 +3518,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` पूरा नह
 journal.cli.host.service.unchecked.file = `{ $command }` { $path } पर सेवा फ़ाइल की जाँच नहीं कर सका: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` सेवा के रजिस्ट्रेशन की जाँच नहीं कर सका: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; खराबी मिली
+    [refused] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; बैकअप कुंजी अस्वीकार
+    [missing] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; गंतव्य पर कोई बैकअप नहीं
+   *[unrecorded] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; खराबी मिली; जिस सेटअप की जगह नया सेटअप है, हो सकता है कि दूसरी जगह भेजे गए मीडिया की इकलौती कॉपी उसी में रही हो
+    [refused] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; बैकअप कुंजी अस्वीकार; जिस सेटअप की जगह नया सेटअप है, हो सकता है कि दूसरी जगह भेजे गए मीडिया की इकलौती कॉपी उसी में रही हो
+   *[missing] बैकअप चालू है; आखिरी दर्ज नमूना जाँच: { $date } को विफल; गंतव्य पर कोई बैकअप नहीं; जिस सेटअप की जगह नया सेटअप है, हो सकता है कि दूसरी जगह भेजे गए मीडिया की इकलौती कॉपी उसी में रही हो
+}
+
+journal.cli.doctor.backup.see.status = त्रुटि देखने के लिए `{ $command_status }` चलाएँ
+
+journal.cli.doctor.backup.status.taken.over = बैकअप बंद है; आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } जाँच विफल: बोली मॉडल का इंस्टॉलेशन रिकॉर्ड गायब है, पढ़ा नहीं जा सकता या { $path } पर मौजूद फ़ाइल से मेल नहीं खाता। इसे ठीक करने के लिए `{ $install_command }` चलाएँ।

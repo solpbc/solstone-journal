@@ -1,0 +1,23 @@
+{
+  "description": "Where to see why a backup problem was reported.",
+  "context": "Journal command line, doctor. Ends the one line about backup. $command_status is a command to run.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2896aaf689d4085d6bbbafef947f5f9940f666721382b5ca2815a2141a761bc0",
+  "max_length": 95,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_status",
+      "kind": "command",
+      "value": "solstone journal backup status"
+    }
+  ]
+}

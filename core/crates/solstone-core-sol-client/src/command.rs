@@ -357,8 +357,6 @@ pub const NO_BACKUP_SET_UP: &str =
     "Error: backup isn't set up, so there are no backups to remove it from.";
 /// Backup's state couldn't be read: an erase never goes ahead on a guess.
 pub const BACKUPS_UNCHECKED: &str = "Error: your journal couldn't check your backups just now. Try again, or pass --not-from-backups to erase without removing it from your backups.";
-pub const NOT_AVAILABLE_HERE: &str =
-    "Error: this journal can't remove things from your backups yet.";
 
 /// Work out the choice for an erase now. `from` and `not_from` are the flags.
 pub fn backups_choice(
@@ -426,7 +424,7 @@ pub(crate) fn backups_choice_for(
     if from && !available {
         return Err(solstone_core_cli_copy::render_for(
             locale,
-            "journal.cli.client.erase.backups.unavailable",
+            "journal.cli.client.erase.backups.unavailable.here",
             &[],
         ));
     }

@@ -6,6 +6,7 @@
 //! exactly the candidate it produced, inside the same live read.
 
 use super::*;
+use solstone_core_backup::archive_admission::AdmissionError;
 use std::collections::BTreeMap;
 
 /// Owner-level token for a refused review; the exact review reason stays in detail.
@@ -21,9 +22,8 @@ fn owner_reason(reason: &'static str) -> &'static str {
 /// Any owner that a later read must not run past.
 fn held(file: &FileRecord) -> bool {
     match &file.owner {
-        FileOwner::None => false,
-        FileOwner::Transaction(transaction) => !transaction.completed(),
-        FileOwner::Staging(_) | FileOwner::Review(_) => true,
+        FileOwner::None | FileOwner::PassedOver(_) | FileOwner::Settled(_) => false,
+        FileOwner::Staging(_) | FileOwner::Transaction(_) | FileOwner::Review(_) => true,
     }
 }
 
@@ -74,8 +74,7 @@ fn selection(
         return Err("segment_identity");
     }
     // Owner deletion or a replaced directory refuses here, before any read.
-    PreparedRestore::admit(Arc::clone(root), &file.day, segment)
-        .map_err(|_| "destination_admission_failed")?;
+    PreparedRestore::admit(Arc::clone(root), &file.day, segment).map_err(|_| "segment_identity")?;
     Ok(LegacyRestoreSelection {
         target: Target {
             day: file.day.clone(),
@@ -103,7 +102,10 @@ fn merge(files: &mut Vec<FileRecord>, group: &[usize], restored: Vec<FileRecord>
         file.reason = record.reason;
         file.files = record.files;
         file.bytes = record.bytes;
+        file.said = record.said;
+        file.unsettled = record.unsettled;
         file.owner = record.owner;
+        file.stopped = held(file);
     }
     files.extend(restored);
 }
@@ -181,10 +183,48 @@ pub(in crate::restore::owned) fn continue_with_legacy(
         report
             .reason_detail
             .get_or_insert_with(|| refusal.reason.to_owned());
-        for index in &group {
-            files[*index].reason = Some(owner_reason(refusal.reason));
+        // As for a newer upload: on to the next one only when this may be about
+        // this one alone and the storage still answers.
+        let mut said = operation.last_words();
+        let left_over = probe_owner.is_some() || binding_write.is_some();
+        let answers = (!left_over && refusal.only_this_upload).then(|| operation.check_backup());
+        let passed_over = answers == Some(Ok(()));
+        let mut met = refusal.readback;
+        if let Some(Err(error)) = answers {
+            // It's the backup that doesn't answer, not this upload.
+            said = operation.last_words().or(said);
+            met = met.map(|_| error);
         }
-        if probe_owner.is_some() || binding_write.is_some() {
+        stopped = left_over || met.is_some() && !passed_over;
+        // Being asked to stop is nothing that went wrong.
+        let asked = ReadbackError::Admission(AdmissionError::Cancelled);
+        let said = said.or_else(|| Some(met.filter(|error| *error != asked)?.to_string()));
+        let stopped_by = met.and_then(|error| refused_by_read(&error));
+        // An upload is read whole, so one file of it holds back the others.
+        let failed = |file: &FileRecord| {
+            let name = refusal.file.as_ref();
+            name.is_none_or(|name| *name == file.witness.file.name)
+        };
+        // One that came back before has no row of its own, so the first has it.
+        let elsewhere = !group.iter().any(|index| failed(&files[*index]));
+        for (place, index) in group.iter().enumerate() {
+            let file = &mut files[*index];
+            let failed = failed(file) || elsewhere && place == 0;
+            file.passed_over = passed_over;
+            file.stopped = stopped && failed;
+            file.reason = Some(match refusal.readback {
+                Some(_) if !passed_over => stopped_by.unwrap_or("restore_held"),
+                Some(_) if !failed => "legacy_review_held",
+                _ => owner_reason(refusal.reason),
+            });
+            if failed {
+                file.said.clone_from(&said);
+            }
+        }
+        if let (true, Some(name), Some(said)) = (elsewhere, &refusal.file, said) {
+            files[group[0]].said = Some(format!("{name}: {said}"));
+        }
+        if left_over {
             files[group[0]].owner = FileOwner::Review(Box::new(ReviewRemnant {
                 refusal,
                 probes,
@@ -193,7 +233,6 @@ pub(in crate::restore::owned) fn continue_with_legacy(
                 _candidate: candidate,
                 _destination: destination,
             }));
-            stopped = true;
         }
     }
     summarize(&mut report, &files);
@@ -225,6 +264,10 @@ mod tests {
             reason: None,
             files: 0,
             bytes: 0,
+            passed_over: false,
+            stopped: false,
+            said: None,
+            unsettled: None,
             owner: FileOwner::None,
         }
     }
@@ -268,7 +311,7 @@ mod tests {
         // An owner-deleted segment is refused before any read, and left as found.
         let tombstone = day.join("120000_60_fixture/tombstone.json");
         fs::write(&tombstone, b"{}").unwrap();
-        assert_eq!(resolve(&[0]).err(), Some("destination_admission_failed"));
+        assert_eq!(resolve(&[0]).err(), Some("segment_identity"));
         assert_eq!(fs::read(&tombstone).unwrap(), b"{}");
         assert_eq!(
             fs::read_dir(day.join("120000_60_fixture")).unwrap().count(),
@@ -284,7 +327,8 @@ mod tests {
     #[test]
     fn refused_probe_is_removed_by_identity_unless_its_writer_is_uncertain() {
         use solstone_core_journal_io::activity::ActivityLease;
-        use solstone_core_journal_io::media::{MediaDigest, RootActivityCarrier};
+        use solstone_core_journal_io::media::{MediaDigest, MediaDirectory, RootActivityCarrier};
+        use solstone_core_journal_io::paths::{PathOrDay, iter_segments};
         use std::ffi::OsStr;
         use std::fs;
         let temp = tempfile::tempdir().unwrap();

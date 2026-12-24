@@ -360,6 +360,7 @@ fn packaged_native_restore_finish_entry() {
         DirectReadFinishState, UreqHttpTransport, admit_prepared_archive_owned_read_installed,
     };
     use solstone_core_journal_io::activity::ActivityAdmissionError;
+    use solstone_core_journal_io::media::run_with_nth_media_hook;
     use solstone_core_retention::archive_proof::AcceptedProcessingObservation;
     use std::time::Instant;
 
@@ -434,8 +435,25 @@ fn packaged_native_restore_finish_entry() {
     assert!(Arc::ptr_eq(read.carrier(), finish.carrier()));
     assert!(Arc::ptr_eq(read.owned_clock(), &clock));
     assert!(Arc::ptr_eq(finish.owned_clock(), &clock));
-    let outcome = restore_owned_day(read, &proof.target.day, 2);
-    assert_eq!(outcome.report().status, "ok", "{:?}", outcome.report());
+    let late = input.mode == "late_destination";
+    let outcome = if late {
+        // The owner deletes it right before it's settled. Its folder is synced
+        // once with the file in place, and once to settle.
+        let tombstone = segment.join("tombstone.json");
+        let (outcome, fired) = run_with_nth_media_hook(
+            MediaPrimitive::ParentSync,
+            2,
+            move || fs::write(tombstone, b"{}"),
+            || restore_owned_day(read, &proof.target.day, 2),
+        );
+        assert!(fired);
+        assert_eq!(outcome.report().reason.as_deref(), Some("restore_held"));
+        outcome
+    } else {
+        restore_owned_day(read, &proof.target.day, 2)
+    };
+    let status = if late { "degraded" } else { "ok" };
+    assert_eq!(outcome.report().status, status, "{:?}", outcome.report());
     assert_eq!(outcome.report().files_restored, 1);
     assert_eq!(outcome.report().bytes_restored, input.bytes);
     assert_eq!(outcome.files().len(), 1);
@@ -519,14 +537,7 @@ fn packaged_native_restore_finish_entry() {
             "held_lease_busy":true,"next_installed_admission":true,"next_completed":true,
             "settled_report_retained":true})
     } else {
-        let tombstone = segment.join("tombstone.json");
-        let (held, fired) = run_with_media_hook(
-            MediaPrimitive::ParentSync,
-            move || fs::write(tombstone, b"{}"),
-            || outcome.settle_direct(),
-        );
-        assert!(fired);
-        let held = match held {
+        let held = match outcome.settle_direct() {
             Err(value) => value,
             Ok(_) => panic!("late owner tombstone must refuse Native settlement"),
         };
@@ -538,11 +549,7 @@ fn packaged_native_restore_finish_entry() {
                 ..
             }
         ));
-        assert_eq!(
-            held.report().status,
-            "ok",
-            "finish refusal is independent of prior report"
-        );
+        assert_eq!(held.report().status, "degraded");
         let before = finished_native_facts(held.files().next().unwrap(), input.bytes, true);
         // Already closed by the typed Native return; no generic conversion exists here.
         let held = *held;

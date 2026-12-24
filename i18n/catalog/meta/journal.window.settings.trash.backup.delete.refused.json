@@ -1,0 +1,16 @@
+{
+  "description": "Follows \"couldn't remove N erased things from your backups this time.\" on the trash page, when the owner's own backup storage refused to delete an old backup. That backup can still restore the erased thing. Followed by when the journal tries again.",
+  "context": "Follows \"couldn't remove N erased things from your backups this time.\" on the trash page, when the owner's own backup storage refused to delete an old backup. That backup can still restore the erased thing. Followed by when the journal tries again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7bdb8c0bf68691273e1252e73e570d1fa869c83c7ddc2109585d0507970dfaff",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

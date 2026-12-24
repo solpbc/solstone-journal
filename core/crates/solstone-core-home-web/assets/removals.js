@@ -945,17 +945,35 @@
       && (value.length < 20 || value <= '18446744073709551615');
   }
 
+  // What an approval that ended with every outcome known came to. Its first
+  // sentence says that, not only that it ended: all gone, some still there,
+  // all still there, or nothing begun. The journal names the originals that
+  // were gone before it began. `named` when that sentence already counts what
+  // is listed below it, or when nothing listed is still there.
+  function cameOf(targets, alreadyGone) {
+    const gone = new Set(Array.isArray(alreadyGone) ? alreadyGone : []);
+    const went = targets.some(target => [target.removed, target.trashed, target.unplaced].some(names => names?.length > 0));
+    const listed = targets.flatMap(target => target.not_removed);
+    const left = listed.filter(item => !gone.has(item.entry)).length;
+    if (left === 0) return { key: went || listed.length ? 'completed' : 'refused', named: true };
+    return went ? { key: 'held' } : { key: 'none', left: listed.length, named: true };
+  }
+
   function operationHtml() {
     const action = activeAction;
     if (!action || action.kind !== 'approve' || action.run) return '';
     let key = action.phase;
     if (!action.settled && action.cancellationRequested) key = 'stopping';
     else if (!action.settled && action.stopInFlight) key = 'stop.pending';
-    let html = '<p>' + renderHtml('journal.window.home.originals.copy.operation.' + key) + '</p>';
-    if (action.observationUnavailable) html += '<p>' + renderHtml('journal.window.home.originals.copy.operation.unavailable') + '</p>';
     const targets = action.report?.outcome?.targets;
+    const listed = Array.isArray(targets) && targets.every(target => Array.isArray(target.removed) && Array.isArray(target.not_removed));
+    const came = key === 'completed' && listed ? cameOf(targets, action.report.already_gone) : { key: key };
+    let html = '<p>' + (came.key === 'none'
+      ? renderHtml('journal.window.home.originals.receipt.none.deleted', [quantity(came.left)])
+      : renderHtml('journal.window.home.originals.copy.operation.' + came.key)) + '</p>';
+    if (action.observationUnavailable) html += '<p>' + renderHtml('journal.window.home.originals.copy.operation.unavailable') + '</p>';
     let toTrashOnly = false;
-    if (Array.isArray(targets) && targets.every(target => Array.isArray(target.removed) && Array.isArray(target.not_removed))) {
+    if (listed) {
       // Deleted outright (copied off by your backup), then moved to the trash
       // (marked by your retention settings), then what wasn't deleted.
       const removed = targets.flatMap(target => target.removed);
@@ -979,7 +997,7 @@
       }
       const refusals = targets.flatMap(target => target.not_removed);
       if (refusals.length) {
-        html += '<p>' + renderHtml('journal.window.home.originals.receipt.not.removed', [quantity(refusals.length), ['remaining_count', String(refusals.length)]]) + '</p>';
+        if (!came.named) html += '<p>' + renderHtml('journal.window.home.originals.receipt.not.removed', [quantity(refusals.length), ['remaining_count', String(refusals.length)]]) + '</p>';
         html += '<ul>' + refusals.map(item => '<li>' + renderHtml('journal.window.home.originals.receipt.refused.named', [['original_name', String(item.entry ?? '')], ['reason', String(item.reason ?? '')]]) + '</li>').join('') + '</ul>';
       }
       if (trashed.length) {
@@ -1043,7 +1061,7 @@
         }
         action.phase = response.state === 'completed' && !response.worker_settled ? 'running' : response.state;
         action.settled = response.worker_settled && response.state !== 'running';
-        action.locked = !action.settled || !['completed', 'refused'].includes(response.state);
+        action.locked = !action.settled || !(response.let_go === true || ['completed', 'refused'].includes(response.state));
         if (action.settled && action.onSettled) {
           action.onSettled(response);
         } else if (action.settled) {

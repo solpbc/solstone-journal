@@ -371,8 +371,6 @@ struct HostedStorage {
     arrives: Option<String>,
     /// Another copy of the journal has the backup.
     taken_over: bool,
-    /// Restic can list the ids and not say what they are.
-    undescribed: bool,
     /// How often credentials were asked for, and what restic was.
     brokered: usize,
     restic: Vec<String>,
@@ -398,8 +396,6 @@ impl solstone_core_backup_runtime::runner::ToolRunner for Opens {
         let (returncode, stdout) = match command {
             _ if storage.named("keys/").is_empty() => (12, String::new()),
             _ if !storage.keys.contains("owner/config") => (10, String::new()),
-            "list" => (0, ids.join("\n")),
-            "snapshots" if storage.undescribed => (1, String::new()),
             "snapshots" => {
                 let ids = ids.iter().filter(|id| id.len() == 64);
                 let backups = ids.map(|id| {
@@ -739,13 +735,10 @@ impl HostedBackup {
     }
 
     /// Turn it off, refused before anything changed.
-    fn refused(&self) {
+    fn refused(&self, reason: &str) {
         let (before, held) = (self.journal.effects(), self.storage().keys.clone());
         let result = self.journal.run();
-        assert_eq!(
-            super::super::held_reason(&result),
-            Some("offload_record_unavailable")
-        );
+        assert_eq!(super::super::held_reason(&result), Some(reason));
         assert!(result.refused_before_effects());
         assert_eq!(self.journal.effects(), before);
         assert_eq!(self.storage().keys, held);
@@ -840,13 +833,13 @@ impl Drop for HostedBackup {
 fn a_missing_offload_record_is_checked_against_the_hosted_backup() {
     let backup = HostedBackup::never_offloaded();
     backup.storage().archive = true;
-    backup.refused();
+    backup.refused("backup_unaccounted");
     backup.storage().archive = false;
     backup.finished();
     // Snapshots nothing can open any more may be archives.
     let backup = HostedBackup::never_offloaded();
     backup.storage().keys.remove("owner/config");
-    backup.refused();
+    backup.refused("backup_unread");
     // Nor is a listing that fails, or that may not be all of it, an empty one.
     let unsaid = "<ListBucketResult></ListBucketResult>";
     let more = "<ListBucketResult><IsTruncated>true</IsTruncated><NextContinuationToken>more</NextContinuationToken></ListBucketResult>";
@@ -854,42 +847,27 @@ fn a_missing_offload_record_is_checked_against_the_hosted_backup() {
     backup.storage().pages.extend([start]);
     for odd in [None, Some(unsaid), Some(more)] {
         backup.storage().odd_listing = Some(odd);
-        backup.refused();
+        backup.refused("backup_unread");
         assert!(backup.storage().odd_listing.is_none(), "it was asked");
     }
 }
 
-/// With no snapshot listed, a short record still takes a backup that was read.
+/// With no snapshot there, nothing in the backup is anyone's only copy.
 #[test]
 #[cfg(feature = "full-tests")]
-fn a_missing_offload_record_takes_more_than_an_empty_listing() {
-    for (case, refuses) in [
-        ("nothing opens it", false),
-        ("nothing opens it, and a file is left", true),
-        ("it opens and can't be described", true),
-        ("no restic", true),
-        ("no key", true),
-    ] {
-        println!("{case}");
+fn a_missing_offload_record_keeps_no_empty_hosted_backup_on() {
+    for missing in ["config", "restic", "keys"] {
+        println!("{missing}");
         let mut backup = HostedBackup::never_offloaded();
         let mut loopback = None;
         let snapshot = |key: &String| key.starts_with("owner/snapshots/");
         backup.storage().keys.retain(|key| !snapshot(key));
-        match case {
-            "no restic" => loopback = Some(backup.without_restic()),
-            "no key" => backup.without_keys(),
-            "it opens and can't be described" => backup.storage().undescribed = true,
-            _ => assert!(backup.storage().keys.remove("owner/config")),
+        match missing {
+            "config" => assert!(backup.storage().keys.remove("owner/config")),
+            "restic" => loopback = Some(backup.without_restic()),
+            _ => backup.without_keys(),
         }
-        if case.ends_with("left") {
-            let left = "owner/snapshots/notes.txt".to_owned();
-            backup.storage().keys.insert(left);
-        }
-        if refuses {
-            backup.refused();
-        } else {
-            backup.finished();
-        }
+        backup.finished();
         drop(loopback);
     }
 }
@@ -921,17 +899,18 @@ fn a_hosted_turn_off_goes_by_the_record_and_by_what_it_could_see() {
             }
             let expected = match (record, look) {
                 (_, "ordinary") | ("never", "names" | "nothing") => "off",
-                ("short", _) => REFUSES,
                 (_, "unnamed") => "looked",
                 ("whole", "names") => "blind",
-                ("whole", "nothing") => "storage_unreached",
+                ("short", "names" | "nothing") => "backup_unread",
+                (_, "nothing") => "storage_unreached",
+                ("short", _) => REFUSES,
                 _ => "superseded",
             };
             match expected {
                 "off" => backup.finishes_with(None),
                 "looked" | "blind" => {
                     let question = backup.asks(None);
-                    assert_eq!(question.looked, expected == "looked", "{case}");
+                    assert_eq!(question.unread.is_none(), expected == "looked", "{case}");
                     assert_eq!(backup.asks(Some("else")).code, question.code, "{case}");
                     backup.finishes_with(Some(&question.code));
                 }
@@ -996,7 +975,12 @@ fn a_hosted_backup_that_cannot_be_opened_is_asked_about_and_can_go() {
         fs::remove_file(&recording).unwrap();
         fs::write(recording.with_file_name("tombstone.json"), "{}").unwrap();
         let question = backup.asks(None);
-        assert!(!question.looked, "{missing}");
+        let cause = question.unread.as_ref().unwrap().code;
+        match missing {
+            "config" => assert_eq!(cause, "repo_missing"),
+            "restic" => assert_eq!(cause, "restic_unavailable"),
+            _ => assert_eq!(cause, "keys_unavailable"),
+        }
         assert_eq!(backup.asks(None).code, question.code, "{missing}");
         backup.finishes_with(Some(&question.code));
         drop(loopback);

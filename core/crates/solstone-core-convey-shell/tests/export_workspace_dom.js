@@ -80,7 +80,7 @@ function createHarness(opts) {
   // The shell's own short waits pass at once; its limits only when asked for.
   const limits = [];
   const soon = (fn, ms) => {
-    if (ms <= 5000) return setImmediate(fn);
+    if (ms <= (opts.hurry || 5000)) return setImmediate(fn);
     if (ms > 31000) limits.push(fn);
     return null;
   };
@@ -279,7 +279,7 @@ function sampleEstimate(overrides) {
     light_required_bytes: 19673741824,
     full_fits: true,
     light_fits: true,
-    backup: { state: 'healthy', enabled: true, paused_at: null },
+    backup: { state: 'healthy' },
     journal_host_os: 'macos',
     cli_command_full: 'solstone journal archive export --out /Volumes/MyDrive/solstone-journal.zip',
   }, overrides || {});
@@ -403,27 +403,50 @@ async function run(name, fn) {
     }
   });
 
-  // 2. Offload disclosures: healthy, paused, unreachable, degraded
+  // 2. What Export says of the offloaded days, before and after the copy is made
   await run('offload disclosures', async () => {
-    for (const [backupState, off, expectedNotice, expectedSnippet] of [
-      ['healthy', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-healthy', 'restore days from backup first'],
-      ['paused', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-paused', 'paused backup'],
-      ['unreachable', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-unreachable', 'unreachable backup'],
-      ['healthy', { days: 0, files: 0, bytes: 0, degraded: true }, 'offload-degraded', "couldn't read the full offload record"],
+    const off = { days: 42, files: 100, bytes: 118400000000, degraded: false };
+    for (const [backupState, form] of [
+      ['healthy', 'healthy'],
+      ['not_configured', 'healthy'],
+      ['paused', 'paused'],
+      ['unreachable', 'unreachable'],
+      ['unconfirmed', 'unconfirmed'],
+      // One this page doesn't know, and a copy made before it was sent.
+      ['something_new', null],
+      [undefined, null],
     ]) {
       const est = sampleEstimate({
-        backup: { state: backupState, enabled: true, paused_at: backupState === 'paused' ? 1 : null },
+        backup: { state: backupState },
         breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: off }),
       });
-      const h = createHarness({
-        fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
-      });
-      await flush();
-      const notice = h.root.querySelector(`[data-export-notice="${expectedNotice}"]`);
-      assert.ok(notice, `missing ${expectedNotice}`);
-      assert.ok(notice.textContent.includes(expectedSnippet), notice.textContent);
-      h.dispose();
+      const ready = { export_id: 'exp_off', mode: 'full', filename: 'x.zip', size_bytes: 1000, sha256: 'ab', etag: '"ab"',
+        created_at: '2026-11-26T17:14:00Z', contents_changed_since: false, days_count: 1, files_count: 1,
+        offloaded_days: off.days, offloaded_bytes: off.bytes, backup_state: backupState,
+        download_path: '/d', legacy_download_path: '/l' };
+      for (const status of ['idle', 'ready']) {
+        const h = createHarness({
+          fetch: (url) => url.includes('/estimate') ? jsonResp(200, est)
+            : jsonResp(200, { status, other_requester_busy: false, active_job: null, ready: status === 'ready' ? ready : null }),
+        });
+        const messageIn = trackMessages(h);
+        await flush();
+        const said = h.root.querySelectorAll('p').map(messageIn).filter((message) => message?.id.startsWith('offload.'));
+        assert.deepStrictEqual(said.map((message) => message.id), form ? [`offload.${form}.body`] : [], `${backupState}, ${status}`);
+        if (status === 'idle') {
+          assert.strictEqual(Boolean(h.root.querySelector(`[data-export-notice="offload-${form}"]`)), Boolean(form), backupState);
+        }
+        h.dispose();
+      }
     }
+    const h = createHarness({
+      fetch: (url) => url.includes('/estimate')
+        ? jsonResp(200, sampleEstimate({ breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: { days: 0, files: 0, bytes: 0, degraded: true } }) }))
+        : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
+    });
+    await flush();
+    assert.ok(h.root.querySelector('[data-export-notice="offload-degraded"]'));
+    h.dispose();
   });
 
   // 3. Disk space preflight: tight (macOS admin terminal vs Linux terminal) & switch-to-light + both-tight
@@ -508,7 +531,10 @@ async function run(name, fn) {
     assert.ok(h.root.querySelector('[data-export-changed="1"]'));
     const dl = h.root.querySelector('#exportPrimaryDownloadLink');
     assert.strictEqual(dl.getAttribute('href'), '/app/export/api/ready/exp_abc/download');
-    dl.click();
+    let kept = 0;
+    dl.fire('click', { preventDefault() { kept += 1; } });
+    await flush();
+    assert.strictEqual(kept, 1, 'the journal is asked first, then the browser follows the link');
     assert.ok(h.root.querySelector('[data-export-browser-started="1"]'));
     assert.ok(h.root.textContent.includes('download started'));
 
@@ -555,6 +581,7 @@ async function run(name, fn) {
     await flush();
     const dl = h.root.querySelector('#exportPrimaryDownloadLink');
     assert.strictEqual(dl.getAttribute('href'), '/app/import/api/journal-archive/export?id=exp_old');
+    dl.fire('click', { preventDefault() { assert.fail('an older app follows only the press itself'); } });
     h.dispose();
   });
 
@@ -1864,6 +1891,116 @@ async function run(name, fn) {
     await flush();
     assert.strictEqual(j.sent.length, 0);
     h.dispose();
+  });
+
+  // The error is where the answer puts it: with the job, beside it, or in a
+  // refused start. The card shows it, and an open one stays open.
+  const said = "read chronicle/20260101/a.flac: Permission denied (os error 13)";
+  const card = (h) => {
+    const band = h.root.querySelector('[data-export-error]');
+    return band && {
+      band,
+      code: band.getAttribute('data-export-error'),
+      said: band.querySelector('.export-error-said')?.textContent,
+      fold: band.querySelector('details'),
+      help: band.querySelector('[data-export-focus="get-help"]') || band.querySelector('[data-solstone-outside]'),
+    };
+  };
+  await run('an error the journal gave can be opened', async () => {
+    const job = { job_id: 'job-1', mode: 'full' };
+    for (const [state, code, helped] of [
+      [{ status: 'failed', active_job: { ...job, error_code: 'prepare_failed', error_detail: said } }, 'prepare_failed', true],
+      [{ status: 'failed', active_job: { ...job, error_code: 'source_changed', error_detail: said } }, 'source_changed', false],
+      [{ status: 'unavailable', error_code: 'export_staging_unavailable', error_detail: said }, 'export_staging_unavailable', true],
+    ]) {
+      const h = await open(exportJournal({ ...idle, ...state }));
+      const shown = card(h);
+      assert.deepStrictEqual([shown.code, shown.said, Boolean(shown.help)], [code, said, helped]);
+      shown.fold.setAttribute('open', '');
+      shown.fold.fire('toggle');
+      await h.poll()?.fn();
+      await flush();
+      assert.ok(card(h).fold.hasAttribute('open'), 'read again, it stays open');
+      h.dispose();
+    }
+    // One saved by an older version, or with nothing to say.
+    const bare = await open(exportJournal({ ...idle, status: 'failed', active_job: { ...job, error_code: 'prepare_failed' } }));
+    assert.ok(card(bare).fold.textContent.includes(bare.sandbox.JournalI18n.render('journal.window.backup.status.no.message')));
+    bare.dispose();
+    const changed = await open(exportJournal({ ...idle, status: 'failed', active_job: { ...job, error_code: 'source_changed' } }));
+    assert.strictEqual(card(changed).fold, null, 'our words are the whole cause');
+    changed.dispose();
+  });
+
+  await run('a refused start keeps its error, and one that waits its turn is no failure', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    const reported = [];
+    h.sandbox.convey = { reportError: (report) => reported.push(report) };
+    const refuse = async (code, detail) => {
+      h.sandbox.fetch = (url, init) => (init?.method === 'POST' ? jsonResp(409, { code, detail }) : j.fetch(url, init));
+      await h.press('#exportPrepareBtn');
+      return card(h);
+    };
+    assert.strictEqual((await refuse('prepare_failed', said)).said, said);
+    card(h).help.click();
+    assert.strictEqual(reported[0].apiError.reasonCode, 'prepare_failed');
+    assert.strictEqual(reported[0].apiError.message, said);
+    for (const code of ['export_busy', 'active_download_in_progress']) {
+      const shown = await refuse(code, 'another one is running');
+      assert.ok(shown.band.className.includes('is-calm') && !shown.fold && !shown.help, code);
+    }
+    h.dispose();
+  });
+
+  await run('a download the journal cannot serve says so on the page', async () => {
+    for (const code of ['export_missing', 'export_read_failed']) {
+      const j = exportJournal(readyState('full', 'exp_a'));
+      const h = await open(j);
+      h.sandbox.fetch = (url, init) => (url.includes('/d/') ? jsonResp(410, { code, detail: said }) : j.fetch(url, init));
+      await h.press('#exportPrimaryDownloadLink');
+      const shown = card(h);
+      assert.deepStrictEqual([shown.code, shown.said, Boolean(shown.help)], [code, said, true]);
+      assert.ok(!h.root.querySelector('[data-export-browser-started="1"]'), 'nothing was started');
+      shown.band.querySelector('[data-export-focus="err-new"]').click();
+      await flush();
+      assert.ok(j.sent.some((sent) => sent.startsWith('DELETE ')), 'the broken copy goes');
+      assert.ok(!card(h) && h.root.querySelector('#exportPrepareBtn'), 'and a new one can be prepared');
+      h.dispose();
+    }
+    // Another copy took its place, from another window.
+    {
+      const j = exportJournal(readyState('full', 'exp_a'));
+      const h = await open(j);
+      h.sandbox.fetch = (url, init) => {
+        if (!url.includes('/d/')) return j.fetch(url, init);
+        j.state = readyState('full', 'exp_b');
+        return jsonResp(404, { code: 'export_not_found' });
+      };
+      await h.press('#exportPrimaryDownloadLink');
+      card(h).band.querySelector('[data-export-focus="err-new"]').click();
+      await flush();
+      assert.ok(!j.sent.some((sent) => sent.startsWith('DELETE ')), 'the good copy stays');
+      assert.ok(!card(h) && h.root.querySelector('#exportPrimaryDownloadLink'), 'only the message goes');
+      h.dispose();
+    }
+    // No answer to the question is no reason to hold the browser back.
+    const j = exportJournal(readyState('full', 'exp_a'));
+    const h = await open(j);
+    h.sandbox.fetch = (url, init) => (url.includes('/d/') ? noAnswer() : j.fetch(url, init));
+    await h.press('#exportPrimaryDownloadLink');
+    assert.ok(!card(h) && h.root.querySelector('[data-export-browser-started="1"]'));
+    h.dispose();
+    // Nor is one that never comes.
+    const slow = exportJournal(readyState('full', 'exp_a'));
+    const waiting = await open(slow, { hurry: 10000 });
+    let asked = 0;
+    waiting.sandbox.fetch = (url, init) => (url.includes('/d/')
+      ? new Promise((_, reject) => { asked += 1; init.signal.addEventListener('abort', () => reject(init.signal.reason)); })
+      : slow.fetch(url, init));
+    await waiting.press('#exportPrimaryDownloadLink');
+    assert.ok(asked === 1 && !card(waiting) && waiting.root.querySelector('[data-export-browser-started="1"]'));
+    waiting.dispose();
   });
 
   console.log(`DOM CASES: ${passed} passed`);

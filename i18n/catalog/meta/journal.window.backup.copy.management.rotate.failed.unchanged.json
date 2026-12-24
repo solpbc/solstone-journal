@@ -1,0 +1,16 @@
+{
+  "description": "Shown after the reason a recovery key change failed, when nothing was changed.",
+  "context": "Journal window, backup page. A change of the recovery key that did not finish.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a4ff66ecd7777f648c12550ea7cc786edad32c2a6437e45110276ffa315f170",
+  "max_length": 86,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

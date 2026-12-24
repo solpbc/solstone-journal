@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do when a restore could not read some files from the backup, in the terminal.",
+  "context": "Journal command line, on its own line after which files could not be read. Leaving out or softening the warning can cost someone their only copy.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e55dea9a549d6dda2b639b4a09931140b2971285b108f0d9ff56308df2d41da",
+  "max_length": 454,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

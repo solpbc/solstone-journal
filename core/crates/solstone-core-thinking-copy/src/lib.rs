@@ -840,6 +840,16 @@ const THINKING_COPY_PAYLOAD: CopyValue = CopyValue::Object(&[
                         ),
                     ),
                     (
+                        "store_unavailable",
+                        CopyValue::String("journal.window.thinking.chatgpt.store.unavailable"),
+                    ),
+                    (
+                        "saved_unlogged",
+                        CopyValue::String(
+                            "journal.window.thinking.response.error.log.unconfirmed.status",
+                        ),
+                    ),
+                    (
                         "keep_failing",
                         CopyValue::String(
                             "journal.window.thinking.copy.if.it.keeps.failing.start.over",
@@ -1940,6 +1950,13 @@ const SETUP_RESTORE_COPY: &[(&str, &str)] = &[
         "generic",
         "journal.window.backup.copy.restore.hosted.status.retryable",
     ),
+    ("get_help", "journal.window.health.link.label.get.help"),
+    (
+        "technical_details",
+        "journal.window.backup.status.visible.text.technical.details",
+    ),
+    ("no_message", "journal.window.backup.status.no.message"),
+    ("open_journal", "journal.window.link.open.journal"),
 ];
 
 /// Restore refusals, keyed by the reason code the restore routes return.
@@ -1951,6 +1968,18 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
     (
         "auth_failed",
         "journal.window.backup.copy.operation.reason.labels.auth.failed",
+    ),
+    (
+        "credentials_refused",
+        "journal.window.backup.copy.destination.reason.labels.credentials.refused",
+    ),
+    (
+        "access",
+        "journal.window.backup.copy.destination.reason.labels.access",
+    ),
+    (
+        "bucket_not_found",
+        "journal.window.backup.copy.destination.reason.labels.bucket.not.found",
     ),
     (
         "repo_missing",
@@ -2000,6 +2029,10 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
     ),
     (
+        "expired",
+        "journal.window.backup.copy.operation.reason.labels.expired",
+    ),
+    (
         "cancelled",
         "journal.window.backup.copy.restore.hosted.errors.cancelled",
     ),
@@ -2008,12 +2041,20 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.network.error",
     ),
     (
+        "portal_error",
+        "journal.window.backup.copy.operation.reason.labels.portal.error",
+    ),
+    (
         "broker_unreachable",
         "journal.window.backup.copy.operation.reason.labels.broker.unreachable",
     ),
     (
         "hosted_entitlement_inactive",
         "journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive",
+    ),
+    (
+        "configuration_unconfirmed",
+        "journal.setup.restore.reason.configuration.unconfirmed",
     ),
 ];
 

@@ -41,12 +41,47 @@ pub struct Operation {
     pub reason_code: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// What the tool said went wrong, fit to show. It lasts as long as this does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guidance: Option<String>,
     pub recording_failure: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub report: Option<serde_json::Value>,
     pub portal_url: Option<String>,
+}
+
+/// What an operation means to the owner, on Home and in the status summary.
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Standing {
+    Running,
+    /// Something it left running still has to stop.
+    Stuck,
+    Trouble,
+    Subscription,
+    /// It stopped to ask the owner something. Nothing went wrong.
+    Question,
+    /// The owner's own cancel.
+    Cancelled,
+    Done,
+}
+
+impl Operation {
+    pub(crate) fn standing(&self) -> Standing {
+        match (self.phase.as_str(), self.reason_code.as_deref()) {
+            ("done", _) => Standing::Done,
+            ("cleanup_pending", _) => Standing::Stuck,
+            ("needs_subscription", _) => Standing::Subscription,
+            ("choose_backup", _) | ("error", Some("existing_backup" | "backup_unaccounted")) => {
+                Standing::Question
+            }
+            ("error", Some("cancelled")) => Standing::Cancelled,
+            ("error" | "degraded" | "refused", _) => Standing::Trouble,
+            _ => Standing::Running,
+        }
+    }
 }
 
 pub struct Slot {
@@ -89,6 +124,7 @@ pub(crate) fn apply_terminal(current: &mut Slot, terminal: Terminal) {
     current.view.phase = terminal.phase;
     current.view.reason_code = terminal.reason_code;
     current.view.detail = terminal.detail;
+    current.view.error_text = terminal.error_text;
     current.view.guidance = terminal.guidance;
     current.view.recording_failure = terminal.recording_failure;
     current.view.report = terminal.report;
@@ -572,7 +608,7 @@ pub(crate) fn fail_handoff_poll(
     slot: &SharedOperationSlot,
     generation: u64,
     nonce: &str,
-    reason: &str,
+    terminal: Terminal,
 ) {
     let mut guard = slot.lock().expect("operation slot lock");
     let Some(current) = guard.current.as_mut() else {
@@ -586,7 +622,7 @@ pub(crate) fn fail_handoff_poll(
     {
         return;
     }
-    finish_or_defer(current, Terminal::error(reason));
+    finish_or_defer(current, terminal);
 }
 
 pub fn current(slot: &SharedOperationSlot) -> Option<Operation> {
@@ -702,6 +738,7 @@ pub(crate) fn install_slot(
         phase: running_phase(kind).to_owned(),
         reason_code: None,
         detail: None,
+        error_text: None,
         guidance: None,
         recording_failure: None,
         report: None,
@@ -771,6 +808,7 @@ pub fn finish(
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure,
             report: None,
@@ -778,7 +816,11 @@ pub fn finish(
     );
 }
 
-fn finish_terminal(slot: &SharedOperationSlot, generation: u64, terminal: Terminal) -> bool {
+pub(crate) fn finish_terminal(
+    slot: &SharedOperationSlot,
+    generation: u64,
+    terminal: Terminal,
+) -> bool {
     let mut guard = slot.lock().expect("operation slot lock");
     if guard.archive.is_busy() {
         return false;
@@ -808,6 +850,7 @@ pub struct Terminal {
     pub phase: String,
     pub reason_code: Option<String>,
     pub detail: Option<String>,
+    pub error_text: Option<String>,
     pub guidance: Option<String>,
     pub recording_failure: Option<String>,
     pub report: Option<serde_json::Value>,
@@ -823,6 +866,7 @@ impl Terminal {
             phase: "error".into(),
             reason_code: Some(reason_code.into()),
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure: None,
             report: None,
@@ -834,6 +878,7 @@ impl Terminal {
             phase: "error".into(),
             reason_code: Some(error.to_string()),
             detail: Some(error.detail().to_owned()),
+            error_text: Some(error.detail().to_owned()),
             guidance: Some(error.guidance().to_owned()),
             recording_failure: None,
             report: None,
@@ -845,6 +890,7 @@ impl Terminal {
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure: None,
             report: None,
@@ -855,11 +901,13 @@ impl Terminal {
         phase: impl Into<String>,
         reason_code: Option<String>,
         recording_failure: Option<String>,
+        error_text: Option<String>,
     ) -> Self {
         Self {
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text,
             guidance: None,
             recording_failure,
             report: None,
@@ -1307,6 +1355,7 @@ mod terminal_tests {
                 phase: running_phase(kind).into(),
                 reason_code: None,
                 detail: None,
+                error_text: None,
                 guidance: None,
                 recording_failure: None,
                 report: None,
@@ -1330,6 +1379,7 @@ mod terminal_tests {
             phase: "degraded".into(),
             reason_code: Some("tool_failed".into()),
             detail: Some("tool detail".into()),
+            error_text: Some("said by the tool".into()),
             guidance: Some("next step".into()),
             recording_failure: Some("recording failed".into()),
             report: Some(serde_json::json!({"files_restored":1, "bytes_restored":7})),
@@ -1342,6 +1392,7 @@ mod terminal_tests {
         assert_eq!(current.view.phase, "degraded");
         assert_eq!(current.view.reason_code.as_deref(), Some("tool_failed"));
         assert_eq!(current.view.detail.as_deref(), Some("tool detail"));
+        assert_eq!(current.view.error_text.as_deref(), Some("said by the tool"));
         assert_eq!(current.view.guidance.as_deref(), Some("next step"));
         assert_eq!(
             current.view.recording_failure.as_deref(),
@@ -1687,7 +1738,7 @@ mod handoff_state_tests {
                 .nonce
                 .is_none()
         );
-        fail_handoff_poll(&slot, 2, "nonce", "expired");
+        fail_handoff_poll(&slot, 2, "nonce", Terminal::error("expired"));
         finish_handoff_poll(&slot, 1);
         assert_eq!(current(&slot).unwrap().phase, "cancelling");
         finish_handoff_poll(&slot, 2);
@@ -1699,7 +1750,7 @@ mod handoff_state_tests {
         slot.lock().unwrap().current =
             Some(admitted_slot("restore_hosted", next, None, None, None));
         finish_handoff_poll(&slot, 2);
-        fail_handoff_poll(&slot, 2, "nonce", "failed");
+        fail_handoff_poll(&slot, 2, "nonce", Terminal::error("failed"));
         assert_eq!(generation_of(&slot), Some(next));
         assert!(!is_terminal(&current(&slot).unwrap().phase));
     }
@@ -1725,7 +1776,7 @@ mod handoff_state_tests {
             if !poll_first {
                 assert!(!is_terminal(&current(&slot).unwrap().phase));
                 assert!(!mark_cancelled(&slot, 2));
-                fail_handoff_poll(&slot, 2, "nonce", "expired");
+                fail_handoff_poll(&slot, 2, "nonce", Terminal::error("expired"));
                 finish_handoff_poll(&slot, 2);
             }
             assert_failure(&slot);

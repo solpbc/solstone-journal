@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = 备份清理：已跳过
 
 journal.cli.maintenance.backup.skipped = 备份：已跳过
 
-journal.cli.maintenance.backup.superseded = 备份：已被另一台设备接管；本机设置已清除。运行 `{ $enable }` 以在这里建立新的备份。
 
 journal.cli.maintenance.backup.unavailable = 备份维护服务不可用。
 
@@ -3035,3 +3034,17 @@ journal.cli.top.waiting.services = （正在等待服务）
 journal.cli.top.waiting.status = （正在等待状态）
 
 journal.cli.top.waiting.think = （正在等待思考）
+
+journal.cli.maintenance.backup.prune.skipped.reason = 备份清理：已跳过 { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = 备份：你的 journal 的另一个副本接管了加密备份，因此这里已关闭。重新设置备份前先获取帮助：{ $support_link }
+
+journal.cli.offload.stopped.binding.invalid = 移出本机已停止：你的 journal 的备份设置已不再有效。
+
+journal.cli.offload.stopped.binding.superseded = 移出本机已停止：较新的备份设置已替换这些设置。
+
+journal.cli.offload.stopped.broker.error = 移出本机已停止：{ $company } 运营的备份服务无法完成请求。
+
+journal.cli.offload.stopped.broker.unreachable = 移出本机已停止：连不上 { $company } 运营的备份服务。
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = 移出本机已停止：{ $company } 目前未为你运行备份。

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Read-only projection of journal/health/brain.json.
+//! The saved check of thinking, `journal/health/brain.json`: its one writer, and
+//! the state and reason text its readers share.
 
 pub use solstone_core_callosum::PrivateProofReceive;
 
@@ -51,8 +52,8 @@ pub use presentation::{
 };
 pub use record::{
     BrainStateRecord, CredentialRejectionHold, ValidationError, evidence_component_for_reason,
-    is_valid_evidence_reason, spp_reason_diagnostic, valid_spp_reason, validate_brain_state_record,
-    validate_refresh_probe_outcome,
+    is_valid_evidence_reason, saved_check_at, spp_reason_diagnostic, valid_spp_reason,
+    validate_brain_state_record, validate_refresh_probe_outcome,
 };
 pub use runtime_health::{
     RuntimeRecordInspection, RuntimeRetryError, RuntimeRetryRecord, RuntimeRetryTransaction,

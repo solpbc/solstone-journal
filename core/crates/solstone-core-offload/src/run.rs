@@ -4,7 +4,7 @@
 //! Archive raw media, record the pre-mark ledger witness, then mint an offload mark.
 
 use serde_json::Value;
-use solstone_core_backup::VERIFICATION_INTEGRITY_REASONS;
+use solstone_core_backup::{VERIFICATION_INTEGRITY_REASONS, VERIFICATION_MAX_AGE_SECONDS};
 
 pub use current::{
     CurrentFileIdentity, CurrentOffloadAvailability, CurrentOffloadDecision, CurrentOffloadRefusal,
@@ -67,7 +67,6 @@ pub const OFFLOAD_STALL_REASONS: [&str; 11] = [
 pub const OFFLOAD_OK_BUDGET_ALREADY_SATISFIED: &str = "budget_already_satisfied";
 pub const OFFLOAD_OK_BUDGET_SATISFIED: &str = "budget_satisfied";
 pub const OFFLOAD_OK_MARKABLE_MEDIA_EXHAUSTED: &str = "markable_media_exhausted";
-pub const VERIFICATION_MAX_AGE_SECONDS: i64 = 14 * 86400;
 
 fn precondition(config: &serde_json::Map<String, Value>, now: i64) -> Option<&'static str> {
     if config.get("enabled") != Some(&Value::Bool(true)) {
@@ -1007,8 +1006,8 @@ pub(crate) mod tests {
     use sha2::{Digest, Sha256};
     #[cfg(any(unix, windows))]
     use solstone_core_backup::{
-        Destination, generate_and_store_keys, record_backup_result, record_verification_result,
-        set_destination, set_enabled, set_offload,
+        Destination, generate_and_store_keys, get_backup_config, record_backup_result,
+        record_verification_result, set_destination, set_enabled, set_offload,
     };
     #[cfg(any(unix, windows))]
     use solstone_core_backup::{
@@ -1113,6 +1112,41 @@ pub(crate) mod tests {
         assert_eq!(check(&transient), None);
     }
 
+    #[test]
+    fn damage_stops_offload_through_a_move_until_a_check_passes() {
+        let journal = tempfile::tempdir().unwrap();
+        std::fs::create_dir(journal.path().join("config")).unwrap();
+        let settings = json!({"backup": {
+            "enabled": true, "last_backup": {"status": "ok", "snapshot_id": "ready"},
+        }});
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            settings.to_string(),
+        )
+        .unwrap();
+        for (time, (status, reason, storage), expected) in [
+            (1, ("ok", Value::Null, "a"), None),
+            (
+                2,
+                ("error", json!("integrity_failed"), "a"),
+                Some(OFFLOAD_STALL_VERIFICATION_FAILED),
+            ),
+            (
+                3,
+                ("error", json!("timeout"), "b"),
+                Some(OFFLOAD_STALL_VERIFICATION_FAILED),
+            ),
+            (4, ("ok", Value::Null, "b"), None),
+        ] {
+            let part = json!("1/52");
+            let storage = Some(storage);
+            record_verification_result(journal.path(), status, json!(time), reason, part, storage)
+                .unwrap();
+            let config = get_backup_config(journal.path()).unwrap();
+            assert_eq!(precondition(&config, 5), expected, "check {time}");
+        }
+    }
+
     #[cfg(any(unix, windows))]
     pub(crate) struct TestClock {
         pub(crate) now: i64,
@@ -1185,7 +1219,8 @@ pub(crate) mod tests {
             None,
         )
         .unwrap();
-        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52")).unwrap();
+        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52"), None)
+            .unwrap();
         set_offload(
             journal,
             &serde_json::json!({"enabled":true,"budget_bytes":budget_bytes,"floor_bytes":1})
@@ -1236,6 +1271,7 @@ pub(crate) mod tests {
             json!(now + 2),
             Value::Null,
             json!("2/52"),
+            None,
         )
         .unwrap();
         let later = current::CurrentPolicyObservation::capture(&root, now + 3).unwrap();

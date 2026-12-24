@@ -632,11 +632,34 @@ fn retire_orphans(lease: &StageLease, retired: &mut usize) -> io::Result<()> {
     Ok(())
 }
 
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static SHARED_STORAGE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Run `f` as if this thread's journals were on storage another computer can
+/// write to.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn with_shared_storage<T>(f: impl FnOnce() -> T) -> T {
+    struct Reset(bool);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            SHARED_STORAGE.with(|shared| shared.set(self.0));
+        }
+    }
+    let _reset = Reset(SHARED_STORAGE.with(|shared| shared.replace(true)));
+    f()
+}
+
 /// Whether holding this lease excludes every writer of its journal: Linux and
 /// macOS on local storage only, Windows on an admitted fixed volume, and a
 /// qualified private app container on Android and iOS. An unqualified phone
 /// container is `Err`, never a successful `Ok(false)`.
 pub fn exclusive_local_activity(activity: &Arc<ActivityLease>) -> io::Result<bool> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if SHARED_STORAGE.with(std::cell::Cell::get) {
+        return Ok(false);
+    }
     exclusive_local(activity.journal_root(), &|| {
         activity
             .revalidate()

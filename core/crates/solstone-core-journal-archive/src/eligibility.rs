@@ -30,6 +30,7 @@ use solstone_core_journal_config::{owner_zone, read_journal_config};
 use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_offload::ledger::{catalog_journal, had_a_line_cut};
+use solstone_core_offload::status::recording_erased;
 use solstone_core_retention::content::{
     ClosedHandlerSet, ContentName, HandlerRegistry, JournalMedia, MediaClassifier,
 };
@@ -328,6 +329,14 @@ pub fn summarize_offload_catalog(
                 }
                 .relative_prefix();
                 if still_here(&format!("{folder}/{}", witness.file.name)) {
+                    continue;
+                }
+                // What the owner erased is not theirs to bring back. Only a record
+                // that names its folder can say which that was.
+                if witness.layout.is_some()
+                    && witness.segment_dir.is_some()
+                    && recording_erased(&journal.join(&folder))
+                {
                     continue;
                 }
                 day_has_offloaded = true;
@@ -763,6 +772,54 @@ mod tests {
         // A line was once cut from the record, and may have named something.
         journal.write("health/offload/20261120.wedged-1-cut.txt", b"{");
         assert!(summarize_offload_catalog(journal.path(), None, |_| false).degraded);
+    }
+
+    /// Erased after it moved, a recording isn't the owner's to bring back, so an
+    /// export doesn't say it is missing. One whose folder is gone still counts:
+    /// nobody chose that.
+    #[test]
+    fn what_the_owner_erased_after_it_moved_is_not_counted() {
+        for (stream, layout, erased) in [
+            ("_default", "direct", "chronicle/20260101/010000_001_full"),
+            ("mic", "named", "chronicle/20260101/mic/010000_001_full"),
+        ] {
+            let journal = TempJournal::new(&format!("erased-{layout}"));
+            let moved = json!({
+                "event_kind": "offload_archive_v2",
+                "schema_version": 2,
+                "time": 2,
+                "day": "20260101",
+                "stream": stream,
+                "segment": "010000_001",
+                "segment_dir": "010000_001_full",
+                "layout": layout,
+                "journal_id": "native-root-v1:unix:0000000000000001:0000000000000002",
+                "repository_id": "c".repeat(64),
+                "snapshot_id": "b".repeat(64),
+                "manifest_id": "manifest",
+                "files": [{
+                    "witness_id": "witness",
+                    "name": "clip.webm",
+                    "bytes": 11,
+                    "sha256": "a".repeat(64),
+                    "archive_path": "/stage/clip.webm",
+                    "processing": {"record": null, "has_analysis_row": true}
+                }]
+            });
+            journal.write(
+                "health/offload/20260101.jsonl",
+                format!("{moved}\n").as_bytes(),
+            );
+            let counted = || {
+                let counts = summarize_offload_catalog(journal.path(), None, |_| false);
+                (counts.days, counts.files, counts.bytes, counts.degraded)
+            };
+            assert_eq!(counted(), (1, 1, 11, false), "{layout}: its folder is gone");
+            journal.write(&format!("{erased}/audio.jsonl"), b"{}");
+            assert_eq!(counted(), (1, 1, 11, false), "{layout}: still wanted");
+            journal.write(&format!("{erased}/tombstone.json"), b"{}");
+            assert_eq!(counted(), (0, 0, 0, false), "{layout}: erased");
+        }
     }
 
     #[test]

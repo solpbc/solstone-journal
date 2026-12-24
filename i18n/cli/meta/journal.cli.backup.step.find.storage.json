@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem, in the terminal.",
+  "context": "Journal command line, after a backup failed or in its status. What the owner can do, right after what went wrong. The backup isn't at the owner's own storage any more. The quoted words are a button in the journal's window, on its backup view, so use that button's own translation (window catalog, journal.window.backup.copy.action.labels.change.destination).",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "988faecd56c6a22b8a87bc7911a349bc2a254d82328bd48e9981b05140847594",
+  "max_length": 267,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Files a restore kept apart, which erasing cannot reach.",
+  "context": "Journal window, settings view, a standing line above the list of what is in the trash. A link to the backup view follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "ac07403048c6fa6c1ce58c28fdbad658ed55d300e00af72a5cafaa49ad3fad2f",
+  "max_length": 515,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

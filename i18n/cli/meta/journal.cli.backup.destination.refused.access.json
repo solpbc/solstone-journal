@@ -1,0 +1,16 @@
+{
+  "description": "Printed when `backup destination set` finds that storage refuses these credentials access to the bucket.",
+  "context": "The credentials exist, but may not do this in that bucket, or the bucket is somebody else's.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0342a0434391bb0d84e5abb6b89719d63fe995198b275196547c15791c3c4f59",
+  "max_length": 184,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

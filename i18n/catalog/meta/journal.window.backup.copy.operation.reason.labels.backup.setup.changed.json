@@ -1,0 +1,16 @@
+{
+  "description": "Ends a change of the recovery key that an earlier try began, after the backup's storage or its credentials were replaced. Both keys still open the backup, and trying again never finishes it.",
+  "context": "Ends a change of the recovery key that an earlier try began, after the backup's storage or its credentials were replaced. Both keys still open the backup, and trying again never finishes it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a2dcfe4fc8c2b33b5ddbd302d4f3fc495423fec88b99e096aeddf69a6973576d",
+  "max_length": 337,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -72,7 +72,7 @@ journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.us
 
 journal.setup.refusal.this.journal.isn.t.ready.to.use = jurnal ini belum siap digunakan.
 
-journal.setup.refusal.unknown.action = tindakan tidak diketahui
+journal.setup.refusal.unknown.action = tindakan tidak dikenal
 
 journal.setup.refusal.unknown.thinking.choice = pilihan pemikiran tidak diketahui
 
@@ -1436,7 +1436,7 @@ journal.window.import.guide.facebook.left = jurnal Anda menyimpan salinan kecil 
 
 journal.window.import.guide.facebook.open = di { $slot1 }, buka pengaturan dan cari opsi untuk mengekspor informasi Anda. pilih untuk mengekspornya ke perangkat Anda.
 
-journal.window.import.guide.facebook.several = jika Anda mendapat lebih dari satu { $slot1 }, impor satu per satu.
+journal.window.import.guide.facebook.several = jika Anda mendapat lebih dari satu { $slot1 }, mulai dengan yang berisi postingan atau obrolan Anda. Anda dapat menambahkan yang hanya berisi gambar dan video ke impor tersebut sebelum memulai impor.
 
 journal.window.import.guide.facebook.sign.in = jurnal Anda tidak menyimpan { $slot1 } setelah impor. file yang Anda unduh dapat berisi akses masuk { $slot2 } yang tersimpan, jadi hapus setelah Anda selesai.
 
@@ -1842,6 +1842,14 @@ journal.window.import.owner.message.check.your.import.history.before.trying = pe
 
 journal.window.import.owner.title.upload.interrupted = unggahan terputus
 
+journal.window.import.ox.detail.add.zip.adding = menambahkan gambar dari { $slot1 } tersebut…
+
+journal.window.import.ox.detail.add.zip.button = tambahkan { $slot1 } lain
+
+journal.window.import.ox.detail.add.zip.done = Anda menambahkan satu { $slot1 } berisi gambar ke impor ini.
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } dapat membagi satu ekspor menjadi beberapa { $slot1 }. tambahkan yang hanya berisi gambar dan video di sini sebelum Anda memulai impor.
+
 journal.window.import.ox.detail.back.to.imports = kembali ke impor
 
 journal.window.import.ox.detail.checking = memeriksa isi { $name }…
@@ -2237,6 +2245,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = ada kolom wajib yang belum diisi.
+
+journal.window.import.response.error.add.already.there = gambar di dalam { $slot1 } tersebut sudah ditambahkan.
+
+journal.window.import.response.error.add.encrypted.chats = { $slot1 } tersebut adalah unduhan terpisah berisi obrolan terenkripsi Anda, yang belum dapat dimasukkan.
+
+journal.window.import.response.error.add.holds.records = { $slot1 } tersebut berisi postingan, obrolan, atau aktivitas lain, sehingga harus dijadikan impor tersendiri. gambar di dalamnya yang terkait dengan impor ini tidak dapat ditambahkan.
+
+journal.window.import.response.error.add.no.space = ruang kosong di komputer tempat jurnal Anda berjalan tidak cukup untuk menambahkan { $slot1 } tersebut. kosongkan sebagian ruang, lalu tambahkan file tersebut lagi.
+
+journal.window.import.response.error.add.none.wanted = tidak ada gambar di { $slot1 } tersebut yang terkait dengan postingan dan obrolan yang Anda pilih untuk dimasukkan.
+
+journal.window.import.response.error.add.not.waiting = { $slot1 } tersebut tidak ditambahkan, karena impor ini sudah dimulai, dibuang, atau diubah di tempat lain. kembali ke impor Anda untuk melihat apa yang ada di sana sekarang.
+
+journal.window.import.response.error.add.several.folders = { $slot1 } tersebut berisi lebih dari satu unduhan, jadi tidak ada yang ditambahkan. tambahkan setiap { $slot1 } seperti yang diberikan { $slot2 } kepada Anda.
+
+journal.window.import.response.error.add.too.large = dengan { $slot1 } tersebut, impor ini akan terlalu besar. pilih rentang tanggal yang lebih pendek di sini dan tambahkan { $slot1 } tersebut lagi, atau mulai dengan yang sudah ada di sini.
+
+journal.window.import.response.error.add.unreadable = { $slot1 } tersebut, atau gambar yang diperlukan darinya, tidak dapat dibaca. unduh ulang file tersebut, lalu tambahkan lagi di sini.
 
 journal.window.import.response.error.could.not.read.progress = tidak dapat membaca progres impor
 

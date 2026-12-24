@@ -14,6 +14,7 @@ use solstone_core_offload::run_record::{RunEnd, record_earlier_runs};
 
 use crate::archive_worker::offload::PlannedRun;
 use crate::{BackupWebDeps, archive_worker, operation};
+use solstone_core_backup_runtime::ArchiveError;
 
 /// The current run's disposition; stored previous success is not consulted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -146,10 +147,12 @@ pub fn run_planned_offload(
     let tools = match crate::resolve_tools(deps) {
         Ok(restic) => restic,
         Err(_) => {
-            record(PlannedRun {
+            let mut planned = PlannedRun {
                 end: RunEnd::Stalled(OFFLOAD_STALL_ARCHIVE_FAILED),
                 ..PlannedRun::default()
-            });
+            };
+            planned.record.refused(ArchiveError::ToolUnavailable, None);
+            record(planned);
             return outcome(
                 PlannedOffloadDisposition::Refused,
                 Some("archive_tools_unavailable"),

@@ -238,7 +238,7 @@ m6a6f75726e616c2e73657475702e7265636f766572792e73746f70 = parar restauração
 
 m6a6f75726e616c2e73657475702e7265636f766572792e73746f702e756e72656164 = não foi possível ler o resultado da parada. verifique o estado da restauração.
 
-m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = não foi possível ler o que ficou registrado sobre a restauração. seu diário não está pronto para uso.
+m6a6f75726e616c2e73657475702e7265636f766572792e756e617661696c61626c65 = não é possível usar o registro da restauração, então seu diário não está pronto. procure ajuda e deixe seu backup como está até lá: ele pode guardar a única cópia do seu diário.
 
 m6a6f75726e616c2e73657475702e7265636f766572792e756e66696e6973686564 = a restauração não terminou. digite sua chave de recuperação para continuar.
 
@@ -351,6 +351,8 @@ m6a6f75726e616c2e73657475702e726573746f72652e6c6174657374 = · mais recente
 m6a6f75726e616c2e73657475702e726573746f72652e6e6f6e65 = não há backup de nenhum diário nesse destino.
 
 m6a6f75726e616c2e73657475702e726573746f72652e6f6c646572 = mostrar backups mais antigos
+
+m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e636f6e66696775726174696f6e2e756e636f6e6669726d6564 = seu diário foi restaurado, mas não foi possível confirmar as configurações de backup dele. abra seu diário e verifique se o backup criptografado está ativado.
 
 m6a6f75726e616c2e73657475702e726573746f72652e726561736f6e2e696e746567726974792e6661696c6564 = o backup não passou na verificação de integridade e pode estar danificado, então seu diário não está pronto para uso. comece um novo diário em vez disso, ou peça ajuda em { "support.solstone.app" }.
 
@@ -484,11 +486,11 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e7472616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e7765656b = semana de { $day }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e72656675736564 = recusado
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e72656675736564 = recusada
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e736572766564 = entregue
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e73746f726564 = armazenado
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e73746f726564 = armazenada
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e61756469742e756e617661696c61626c65 = não foi possível gravar o registro de auditoria
 
@@ -621,43 +623,51 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e73756d6d6172792e6
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e64656c65746564 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } original deleted
-   *[other] { $number_start }{ $count }{ $number_end } originals deleted
+    [one] { $number_start }{ $count }{ $number_end } original excluído
+    [many] { $number_start }{ $count }{ $number_end } de originais excluídos
+   *[other] { $number_start }{ $count }{ $number_end } originais excluídos
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e656d707479 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } nothing matched
-   *[other] { $number_start }{ $count }{ $number_end } nothing matched
+    [one] { $number_start }{ $count }{ $number_end } sem correspondência
+    [many] { $number_start }{ $count }{ $number_end } sem correspondência
+   *[other] { $number_start }{ $count }{ $number_end } sem correspondência
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e6572726f72 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } couldn't complete
-   *[other] { $number_start }{ $count }{ $number_end } couldn't complete
+    [one] { $number_start }{ $count }{ $number_end } não concluída
+    [many] { $number_start }{ $count }{ $number_end } não concluídas
+   *[other] { $number_start }{ $count }{ $number_end } não concluídas
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e72656675736564 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } refused
-   *[other] { $number_start }{ $count }{ $number_end } refused
+    [one] { $number_start }{ $count }{ $number_end } recusada
+    [many] { $number_start }{ $count }{ $number_end } recusadas
+   *[other] { $number_start }{ $count }{ $number_end } recusadas
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e7265706c61796564 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } already stored
-   *[other] { $number_start }{ $count }{ $number_end } already stored
+    [one] { $number_start }{ $count }{ $number_end } já armazenada
+    [many] { $number_start }{ $count }{ $number_end } já armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } já armazenadas
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e736572766564 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } served
-   *[other] { $number_start }{ $count }{ $number_end } served
+    [one] { $number_start }{ $count }{ $number_end } entregue
+    [many] { $number_start }{ $count }{ $number_end } entregues
+   *[other] { $number_start }{ $count }{ $number_end } entregues
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e73746f726564 = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } stored
-   *[other] { $number_start }{ $count }{ $number_end } stored
+    [one] { $number_start }{ $count }{ $number_end } armazenada
+    [many] { $number_start }{ $count }{ $number_end } armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } armazenadas
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e756e6365727461696e = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } unknown ending
-   *[other] { $number_start }{ $count }{ $number_end } unknown endings
+    [one] { $number_start }{ $count }{ $number_end } desfecho desconhecido
+    [many] { $number_start }{ $count }{ $number_end } de desfechos desconhecidos
+   *[other] { $number_start }{ $count }{ $number_end } desfechos desconhecidos
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e746563686e6963616c2e6e6f7465 = a solicitação e o resultado como seu diário os registrou.
@@ -948,15 +958,15 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7065726d69737
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7065726d697373696f6e732e7265766f6b6564 = { $agent_name } perde o acesso na próxima solicitação. o que ele já leu continua com ele. a atividade e as lembranças dele continuam no seu diário.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6c6f63616c = your journal disconnected { $agent_name } on your journal's computer because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6c6f63616c = seu diário desconectou { $agent_name } no computador do seu diário porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6c616e = your journal disconnected { $agent_name } on your network because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6c616e = seu diário desconectou { $agent_name } na sua rede porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v72656c6179 = your journal disconnected { $agent_name } on solstone.me because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v72656c6179 = seu diário desconectou { $agent_name } no solstone.me porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v62796f = your journal disconnected { $agent_name } on your own domain because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v62796f = seu diário desconectou { $agent_name } no seu próprio domínio porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6f74686572 = your journal disconnected { $agent_name } because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265706c61792e646973636f6e6e65637465642e726f757465_v6f74686572 = seu diário desconectou { $agent_name } porque o token usado para manter a conexão foi usado duas vezes. conecte de novo com um novo código de pareamento.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726571756573742e6d6f72652e636f756e74 = { $i18nCategory ->
     [one] e mais { $count }.
@@ -1168,11 +1178,11 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563616c6c2e636f756
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e6661696c6564 = não foi possível apagar essa lembrança
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v746f646179 = será apagada hoje a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = será apagada amanhã a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e65726173652e7768656e_v64617465 = será apagada em { $erase_day } a menos que você a recupere.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e726563656970742e657261736564 = lembrança apagada do seu diário
 
@@ -2060,7 +2070,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e796f75722e7365727665722e732e7075626c69632e697076342e61646472657373 = endereço IPv4 público do seu servidor
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e616c72656164792e73746f726564 = já armazenado
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e616c72656164792e73746f726564 = já armazenada
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e616e2e6561726c6965722e6167656e74 = um agente anterior
 
@@ -2576,82 +2586,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e6261636b75702e6661696c65642
    *[other] a tentativa de backup falhou há { $count } semanas
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e636c6f636b = a verificação por amostra falhou · { $recorded_at }
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e646179 = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } dia
-    [many] a verificação por amostra falhou há { $count } de dias
-   *[other] a verificação por amostra falhou há { $count } dias
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e686f7572 = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } hora
-    [many] a verificação por amostra falhou há { $count } de horas
-   *[other] a verificação por amostra falhou há { $count } horas
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e6d696e757465 = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } minuto
-    [many] a verificação por amostra falhou há { $count } de minutos
-   *[other] a verificação por amostra falhou há { $count } minutos
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e6d6f6e7468 = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } mês
-    [many] a verificação por amostra falhou há { $count } de meses
-   *[other] a verificação por amostra falhou há { $count } meses
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e7365636f6e64 = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } segundo
-    [many] a verificação por amostra falhou há { $count } de segundos
-   *[other] a verificação por amostra falhou há { $count } segundos
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e7765656b = { $i18nCategory ->
-    [one] a verificação por amostra falhou há { $count } semana
-    [many] a verificação por amostra falhou há { $count } de semanas
-   *[other] a verificação por amostra falhou há { $count } semanas
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e636c6f636b = não foi possível executar a verificação por amostra · { $recorded_at }
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e646179 = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } dia
-    [many] não foi possível executar a verificação por amostra há { $count } de dias
-   *[other] não foi possível executar a verificação por amostra há { $count } dias
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e686f7572 = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } hora
-    [many] não foi possível executar a verificação por amostra há { $count } de horas
-   *[other] não foi possível executar a verificação por amostra há { $count } horas
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e6d696e757465 = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } minuto
-    [many] não foi possível executar a verificação por amostra há { $count } de minutos
-   *[other] não foi possível executar a verificação por amostra há { $count } minutos
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e6d6f6e7468 = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } mês
-    [many] não foi possível executar a verificação por amostra há { $count } de meses
-   *[other] não foi possível executar a verificação por amostra há { $count } meses
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e7365636f6e64 = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } segundo
-    [many] não foi possível executar a verificação por amostra há { $count } de segundos
-   *[other] não foi possível executar a verificação por amostra há { $count } segundos
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e7765656b = { $i18nCategory ->
-    [one] não foi possível executar a verificação por amostra há { $count } semana
-    [many] não foi possível executar a verificação por amostra há { $count } de semanas
-   *[other] não foi possível executar a verificação por amostra há { $count } semanas
-}
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e656c61707365642e636c6f636b = { $recorded_at }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e656c61707365642e646179 = { $i18nCategory ->
@@ -2752,7 +2686,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e64657374696e6174696f6e = salvar destino
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e726574656e74696f6e = save these numbers
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e736176652e726574656e74696f6e = salvar estes números
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e7374617274 = começar
 
@@ -2788,7 +2722,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7061727469616c2e63726564656e7469616c73 = preencha os dois, ou deixe os dois vazios para manter as credenciais que você usa agora.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e616363657373 = your storage refused access, so nothing was saved. check the bucket name, and that these credentials can read, write and delete there.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e617574682e6661696c6564 = o destino recusou as credenciais, então nada foi salvo. verifique-as e tente novamente.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e6261636b75702e6b65792e72656675736564 = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e6275636b65742e6e6f742e666f756e64 = estas credenciais não conseguem abrir um bucket com esse nome, então nada foi salvo. verifique o nome do bucket no repositório.
 
@@ -2798,7 +2736,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e7265706f7369746f72792e6b65792e72656675736564 = já existe lá um backup que sua chave de recuperação não consegue abrir, então nada foi salvo. escolha outro destino.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished, so nothing was saved. use an empty folder in your bucket.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e73657475702e6375742e73686f7274 = uma configuração inicial anterior nesse destino foi interrompida e não pode ser concluída, então nada foi salvo. use uma pasta vazia no seu bucket.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e74696d656f7574 = o destino não respondeu a tempo, então nada foi salvo. verifique o repositório e as credenciais e tente novamente.
 
@@ -2810,17 +2748,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6e6577 = salvo. ainda não havia backup lá, então seu diário configurou um novo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e616374696f6e = use this backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e616374696f6e = usar este backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e6261636b = enter another destination
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e6261636b = informar outro destino
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e6c656164 = your journal already has a backup there. if you use it, new copies are added to the ones in it.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e6c656164 = seu diário já tem um backup lá. se você o usar, as novas cópias serão adicionadas às que já estão nele.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e7361766564 = saved. your journal already has a backup there, so you'll be asked about it when you turn on backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e7361766564 = salvo. seu diário já tem um backup lá, então você vai receber uma pergunta sobre ele quando ativar o backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e736861726564 = if a copy of your journal on another computer backs up there too, both computers share one backup: turning off and deleting backup on either one deletes it for both.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e736861726564 = se uma cópia do seu diário em outro computador também fizer backup lá, os dois computadores compartilham um único backup: desativar e excluir o backup em qualquer um deles exclui para os dois.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e7469746c65 = use the backup that's already there?
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6578697374696e672e7469746c65 = usar o backup que já está lá?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e6163636573732e6b65792e6964 = id da chave de acesso
 
@@ -2834,11 +2772,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6669656c642e6c6162656c732e7365637265742e6163636573732e6b6579 = chave de acesso secreta
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e7361766564 = turning on backup uses the destination you saved:
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e7361766564 = ativar o backup usa o destino que você salvou:
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e756e7361766564 = save this destination before you turn on backup, or empty these fields to use the one you saved:
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e756e7361766564 = salve este destino antes de ativar o backup, ou esvazie estes campos para usar o que você salvou:
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e756e73617665642e6669727374 = save this destination before you turn on backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e696e2e7573652e756e73617665642e6669727374 = salve este destino antes de ativar o backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6d6f6465732e62796f2e64657363 = seu bucket, suas credenciais. o padrão.
 
@@ -2858,9 +2796,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6f626a6563742e6c6f636b2e7761726e696e67 = não ative o Object Lock no modo Compliance no bucket. ele entra em conflito com a exclusão de backups antigos e a limpeza de bloqueios. se precisar de imutabilidade, use o modo Governance.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e617574682e6661696c6564 = o destino recusou a chave ou as credenciais. verifique a chave de recuperação e os dados do destino.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e617574682e6661696c6564 = the destination rejected the key or credentials. check the destination details and try again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e6275636b65742e6e6f742e666f756e64 = estas credenciais não conseguem abrir um bucket com esse nome. verifique se o repositório usa o nome do bucket, não o nome da sua chave de armazenamento. se o bucket ainda não existir, crie-o antes no seu provedor de armazenamento.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e63726564656e7469616c732e72656675736564 = the destination rejected the credentials. check them and try again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e6c6f636b6564 = o destino está ocupado. tente novamente em instantes.
 
@@ -2868,9 +2810,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = o destino está acessível e precisa de configuração.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e6b65792e72656675736564 = there's already a backup there that your recovery key can't open. choose another destination.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e7265706f7369746f72792e6b65792e72656675736564 = já existe um backup lá que sua chave de recuperação não consegue abrir. escolha outro destino.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e73657475702e6375742e73686f7274 = an earlier setup there was cut short, and it can't be finished. use an empty folder in your bucket.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e73657475702e6375742e73686f7274 = uma configuração inicial anterior nesse destino foi interrompida e não pode ser concluída. use uma pasta vazia no seu bucket.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e74696d656f7574 = o destino demorou demais para responder. tente novamente em instantes.
 
@@ -2880,7 +2822,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e656475636174652e7374616b6573 = para restaurar são necessárias duas coisas: sua chave de recuperação e os dados do seu armazenamento ou um acesso ao portal de serviços. se você perder a chave de recuperação, ninguém pode restaurar seu backup. nem mesmo { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6572726f722e696e74726f = comece pela chave de recuperação. se ainda falhar, verifique os dados do destino.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6572726f722e696e74726f = that couldn't be finished. try again, and if it happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e686f737465642e6c6f636174696f6e2e64657461696c2e73756d6d617279 = local exato de armazenamento
 
@@ -2936,7 +2878,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e7469746c65 = o backup está em pausa
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e68696e74 = your journal keeps the newest copy from each hour, day, week and month, up to these numbers. cleanup can remove the rest.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e68696e74 = seu diário guarda a cópia mais recente de cada hora, dia, semana e mês, até estes números. a limpeza pode remover o restante.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726574656e74696f6e2e6c6162656c732e6461696c79 = diárias
 
@@ -2953,6 +2895,12 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = manter chave atual
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = substituir sua chave de recuperação?
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = the change to a new recovery key didn't finish. choose "view recovery key" and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's the one that opens your backup now.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = your recovery key wasn't replaced. keep the one you saved.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = sua chave antiga para de funcionar na hora, e você não precisa dela para criar uma nova aqui. seus backups atuais continuam intactos e abrem com a nova chave, sem precisar fazer backup de tudo de novo.
 
@@ -2974,15 +2922,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7072756e65 = última limpeza
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7072756e652e6661696c6564 = didn't finish
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7375636365737366756c2e6261636b7570 = último backup bem-sucedido
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e766572696669636174696f6e = last spot-check
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e766572696669636174696f6e = última verificação por amostra
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6e6f742e617661696c61626c65 = ainda não disponível
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6e6f742e796574 = ainda não
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e726574656e74696f6e = how many copies to keep
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e726574656e74696f6e = quantas cópias manter
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e7365747570 = configurar sua chave de recuperação
 
@@ -2992,11 +2942,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = digite delete para confirmar
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa. se encontrar algum original que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = seu diário não conseguiu verificar se há originais mais antigos só neste backup. ele verifica de novo antes de excluir algo. se encontrar algum que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
@@ -3004,7 +2954,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e726573746f72652e66697273742e616374696f6e = restaurar os originais mais antigos primeiro
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = não foi possível concluir a liberação de espaço de mídia. verifique a configuração do backup e tente novamente.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = media offload couldn't finish that. try again, and get help if it happens again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e732e636865636b2e7072657061726174696f6e = verificar a preparação
 
@@ -3024,7 +2974,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = deixa de listar os originais mais antigos para remoção. os originais mais antigos já guardados somente no seu backup continuam lá, criptografados e prontos para restaurar quando quiser.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = choose how much older media can leave your journal's computer once a backup spot-check has passed.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = escolha quanta mídia mais antiga pode sair do computador do seu diário depois que uma verificação por amostra do backup passar.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = espaço máximo no computador do seu diário para mídia original (áudio, vídeo e imagens da tela) antes que os originais mais antigos já salvos no backup sejam listados para remoção.
 
@@ -3042,8 +2992,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6465766963652e746f74616c = espaço total
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = pronto para sair do computador do seu diário
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e6762 = piso de espaço livre
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e73686f7274 = piso
@@ -3056,11 +3004,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e726573746f7265 = última restauração
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = last spot-check
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = no computador do seu diário após a remoção
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = proposto para sair do computador do seu diário
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = última verificação por amostra
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = mídia original no computador do seu diário
 
@@ -3096,17 +3040,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = o motivo não está disponível aqui.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = the backup record doesn't say which backup repository these files are in.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = your journal can't tell which backup some files are in, so those weren't restored.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = o backup criptografado recusou a chave de recuperação ou as credenciais.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = the key your journal uses couldn't open your backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = o backup criptografado não está pronto para restaurar a mídia.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = your backup isn't set up, so nothing can be restored from it.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = não foi possível concluir a restauração da mídia.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = your journal couldn't open your backup.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = media restore stopped before it finished.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = encrypted backup isn't turned on in the services portal, so media restore stopped.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = este computador precisa de mais espaço livre antes de restaurar a mídia.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = não foi possível ler parte do registro do que há no seu backup, então não dá para confiar que uma restauração esteja completa. tente novamente depois que o próximo backup for executado.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e726561642e6661696c6564 = não foi possível ler a cópia de backup da mídia liberada por uma versão anterior do seu diário, então ela não foi restaurada.
 
@@ -3114,23 +3062,25 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e766572696669636174696f6e2e6661696c6564 = a cópia de backup da mídia liberada por uma versão anterior do seu diário não correspondeu ao registro dela, então não foi restaurada.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = a restauração da mídia está aguardando o fim da manutenção do backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = your journal or your backup was busy, so media restore stopped. try again in a few minutes, and if this happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6d697373696e672e66696c652e61667465722e726573746f7265 = a restauração da mídia terminou, mas um arquivo continuou faltando.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6e6f7468696e672e746f2e726573746f7265 = nada para restaurar nesse dia.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = o backup criptografado não encontrou o repositório.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = your journal couldn't find your backup at its destination.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e636f6e666c696374 = já há um arquivo diferente onde parte desta mídia deveria ficar, então o arquivo que já estava lá foi mantido e a cópia do backup não foi restaurada.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = a restauração de arquivos liberados está temporariamente indisponível.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = your journal couldn't go ahead with media restore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e6e6f742e7075626c6973686564 = não foi possível colocar parte da mídia de volta no seu diário desta vez, e nada foi colocado no lugar, então tente novamente mais tarde.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = esse dia não está mais disponível localmente.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6964656e74697479 = your journal couldn't match some files to one of its recordings, so those weren't restored.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = a restauração da mídia demorou demais. tente novamente mais tarde.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = the recording some files belong to isn't in your journal anymore, so those weren't restored.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = your backup took too long to answer, so media restore stopped.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = a mídia restaurada não correspondeu ao checksum do backup.
 
@@ -3162,27 +3112,27 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6573 = depois disso, seu backup guarda a única cópia dos seus dias mais antigos. se você perder a chave de recuperação, ninguém pode recuperá-los. nem mesmo { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = media offload then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = a liberação de espaço de mídia lista os originais mais antigos na página de originais. nada é removido do computador do seu diário até você aprovar lá. depois disso, seu backup criptografado guarda a única cópia, e somente sua chave de recuperação consegue abri-lo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = a liberação de espaço de mídia não conseguiu adicionar mídia mais antiga ao backup criptografado.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = media offload couldn't add older originals to your backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = o backup criptografado precisa de uma cópia recente bem-sucedida antes que a liberação de espaço de mídia possa ser executada.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = o backup criptografado precisa concluir a configuração antes que a liberação de espaço de mídia possa ser executada.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = a liberação de espaço de mídia não conseguiu verificar a mídia que está no backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = media offload couldn't confirm what's in your backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = a liberação de espaço de mídia não conseguiu executar a ferramenta de verificação.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = media offload couldn't read your backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6c6f636b6564 = a liberação de espaço de mídia está aguardando o fim da manutenção do backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = a liberação de espaço de mídia parou inesperadamente. tente novamente depois que a manutenção do backup for executada.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = something unexpected stopped media offload.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = the last backup spot-check failed. media offload will wait for one that passes.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = a última verificação por amostra do backup falhou. a liberação de espaço de mídia vai aguardar uma que passe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6d697373696e67 = a backup spot-check needs to pass before media offload can start.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6d697373696e67 = uma verificação por amostra do backup precisa passar antes que a liberação de espaço de mídia possa começar.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6f766572647565 = a backup spot-check is overdue. media offload will wait for a new one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6f766572647565 = uma verificação por amostra do backup está atrasada. a liberação de espaço de mídia vai aguardar uma nova.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c65642e6c656164 = não foi possível concluir a liberação de espaço.
 
@@ -3198,7 +3148,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e62757379 = outra tarefa de backup já está em execução. tente novamente daqui a pouco.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6368616e676564 = something changed in your backup or your journal while this was running, so this try deleted nothing. try again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6368616e676564 = algo mudou no seu backup ou no seu diário enquanto isto estava em execução, então esta tentativa não excluiu nada. tente novamente.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e636f6e6669726d6564 = confirme sua chave de recuperação antes de ativar o backup.
 
@@ -3206,13 +3156,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = seu backup guarda a única cópia de parte da mídia mais antiga que não pode ser associada a uma gravação neste computador, então não é possível restaurá-la e nenhuma alteração no backup foi feita. se o seu diário foi movido ou copiado, traga de volta os dias que faltam e tente novamente.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = não foi possível concluir essa ação de backup. verifique a chave de recuperação e o destino e tente novamente.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = that couldn't be finished. try again, and if it happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e706175736564 = o backup está em pausa. retome-o e tente novamente.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67 = uma tarefa de backup está em execução, então nada foi desativado nem excluído. aguarde terminar e tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. choose "view recovery key" and save the new key, and keep the old one too. then get help.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = não foi possível se conectar ao serviço de backup. inicie-o e tente novamente.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e72656164 = seu diário não consegue saber pelo próprio registro o que a liberação de espaço de mídia moveu para o seu backup, e não conseguiu examinar seu backup para descobrir, então esta tentativa não excluiu nada. tente novamente e, se continuar parando, verifique sua conexão e o armazenamento do seu backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e626f64792e72656275696c642e6661696c6564 = seu diário foi restaurado, mas não foi possível reconstruir o histórico do seu corpo a partir dele. a restauração não foi finalizada.
 
@@ -3222,11 +3176,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e636c65616e75702e70656e64696e67 = não foi possível confirmar que a tarefa de backup parou. outras ações de backup estão aguardando.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = as configurações do seu backup estão incompletas, então seu diário não consegue se conectar a ele, e nenhuma alteração no backup foi feita.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = your backup's settings changed while this was running, so it stopped. try again.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made. get help with this one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e65787069726564 = a aprovação demorou demais. tente novamente.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6661696c6564 = não foi possível concluir a ação de backup. verifique a chave de recuperação e o destino e tente novamente.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6661696c6564 = that couldn't be finished. try again, and if it happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = ative o backup criptografado no portal de serviços e tente novamente.
 
@@ -3244,6 +3200,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e726571756573742e76616c7565 = verifique os dados do destino e tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6a6f75726e616c2e62757379 = another change to your journal is still running. try again shortly.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6c6f636b6564 = o destino está ocupado. tente novamente em instantes.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6d616c666f726d6564 = não foi possível ler a resposta. atualize seu diário e tente novamente.
@@ -3254,7 +3212,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6f66666c6f61642e7265636f72642e756e617661696c61626c65 = o registro do que a liberação de espaço de mídia moveu para o seu backup está ausente ou não pode ser lido, então nenhuma alteração no backup foi feita. se o seu diário foi movido ou copiado, traga de volta a pasta health dele e tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7064732e7265636f766572792e626f756e64 = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e706f7274616c2e6572726f72 = o portal de serviços não deu uma resposta que seu diário pudesse usar. tente novamente em instantes.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368 = isso não corresponde à sua chave de recuperação. digite novamente a chave a partir da sua cópia salva.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e72656675736564 = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = nenhum repositório de backup foi encontrado nesse destino.
 
@@ -3262,17 +3226,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f72652e707265706172652e65787069726564 = a aprovação demorou demais. tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e726573746f7265642e756e636f6e6669726d6564 = seu diário foi restaurado, mas não foi possível confirmar as configurações de backup dele. verifique se o backup criptografado está ativado.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e736e617073686f742e636174616c6f672e696e76616c6964 = não foi possível ler a lista de backups, ou esse backup não está mais nela. tente novamente.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e736e617073686f742e73656c656374696f6e2e616d626967756f7573 = mais de um backup correspondeu, então nenhum foi restaurado. tente novamente.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e73746f726167652e756e72656163686564 = a desativação e a exclusão do seu backup pararam, e esta tentativa não excluiu nada. tente novamente e, se continuar parando, verifique sua conexão e o armazenamento do seu backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = não foi possível iniciar a desativação e a exclusão do seu backup. nenhuma alteração foi feita no backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = turning off and deleting your backup couldn't start. no backup changes were made. try again, and if it still can't start, get help.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = a desativação e a exclusão do seu backup pararam no meio, então parte ou tudo pode ter sido excluído. se o backup ainda estiver ativado, tente novamente para terminar.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish. if it stops again, get help.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = o programa de backup que vem com o seu diário está ausente, então nenhuma alteração no backup foi feita.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = the backup program that comes with your journal can't be used, so no backup changes were made. restart your journal's computer, then try again. if that doesn't help, reinstall your journal.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = your journal can't tell how far turning off got, so some or all of your backup may be deleted. restart your journal, then open backup again. if backup is still on, try again to finish.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74696d656f7574 = o destino demorou demais para responder. tente novamente em instantes.
 
@@ -3296,7 +3264,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e73657474696e672e7570 = configurando seu backup…
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = checking first, then turning off…
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = verificando primeiro, depois desativando…
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e6578706563746174696f6e = uma restauração grande pode demorar um pouco. você pode deixar esta página aberta enquanto ela é executada.
 
@@ -3406,7 +3374,33 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] arquivos restaurados: { $files } · adicionado a este computador: { $size }
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = não é possível iniciar um backup porque o serviço em segundo plano do seu diário não está em execução. inicie-o e tente novamente.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e636f6e666c696374 = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6b656570 = get help with this one. until then, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = não foi possível ler do seu backup
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c6573 = { $i18nCategory ->
+    [one] não foi possível ler { $files } arquivo do seu backup.
+    [many] não foi possível ler { $files } de arquivos do seu backup.
+   *[other] não foi possível ler { $files } arquivos do seu backup.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e68656164696e67 = não foi possível restaurar tudo
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = escolha "restaurar este dia" para tentar novamente. se isso não trouxer tudo de volta, procure ajuda. até tudo estar de volta, deixe seu backup como está: não o desative nem altere o destino dele. ele pode guardar a única cópia do que não voltou.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = it won't remove an original until its copy in your backup has been checked. it tries again every day. if this stays, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = it won't remove an original until its copy in your backup has been checked. get help if this happens again.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = a backup can't start because your journal's background service isn't running. restart your journal's computer, then try again. if this stays, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e636f756c646e2e742e62652e736574 = não foi possível configurar um backup lá. nada foi salvo.
 
@@ -3464,7 +3458,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e746869732e6a6f75726e616c2e616c72656164792e6861732e612e686f73746564 = este diário já está vinculado ao backup criptografado, operado por sol pbc.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e796f75722e64657374696e6174696f6e2e6368616e6765642e73696e6365 = your backup destination has changed since you were asked, so nothing was turned on or saved.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e796f75722e64657374696e6174696f6e2e6368616e6765642e73696e6365 = seu destino de backup mudou desde que a pergunta foi feita, então nada foi ativado nem salvo.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e612e6261636b75702e74686572652e646f65736e2e742e6f70656e = um backup que está lá não abre com a chave deste diário
 
@@ -3478,13 +3472,15 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e61746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7265706f7369746f72792e70617373776f72642e7761732e72656a6563746564 = a senha do repositório foi recusada
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e73617665642e776974686f75742e6265696e672e636865636b6564 = saved, but not checked: the backup program didn't start
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e73617665642e776974686f75742e6265696e672e636865636b6564 = salvo, mas não verificado: o programa de backup não iniciou
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7468652e64657374696e6174696f6e2e726566757365642e616363657373 = the destination refused access
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7468652e64657374696e6174696f6e2e72656a65637465642e7468652e63726564656e7469616c73 = o destino recusou as credenciais
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e74686573652e63726564656e7469616c732e63616e2e742e6f70656e2e61 = estas credenciais não conseguem abrir um bucket com esse nome
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e796f75722e6a6f75726e616c2e616c72656164792e6861732e612e6261636b7570 = your journal already has a backup there
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e796f75722e6a6f75726e616c2e616c72656164792e6861732e612e6261636b7570 = seu diário já tem um backup lá
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657461696c2e6d697373696e672e6669656c64 = falta{ " " }{ $name }
 
@@ -3531,6 +3527,30 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e756e737
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6e672e70726f64756374 = o que está instalado aqui não é o diário; reinstale seu diário.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6e672e746172676574 = seu diário foi compilado para outro tipo de computador; reinstale a versão para este.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e6173696465 = { $i18nCategory ->
+    [one] restoring your journal set aside { $files } file it couldn't match to a recording. it may be a recording you want back, or a copy of something you've erased since.
+   *[other] restoring your journal set aside { $files } files it couldn't match to a recording. they may be recordings you want back, or copies of something you've erased since.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746570 = { $i18nCategory ->
+    [one] get help to put it back or remove it.
+   *[other] get help to put them back or remove them.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746f726564 = { $i18nCategory ->
+    [one] your backup's storage may still hold it too.
+   *[other] your backup's storage may still hold them too.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = hide this
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
+    [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
+   *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configuração do backup: em andamento
 
@@ -3774,6 +3794,14 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e726573756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e726573756c742e646174652e756e6b6e6f776e2e73656e74656e6365_v636f756c642d6e6f742d72756e = não foi possível executar, data desconhecida.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e756e66696e69736865642e646174652e6b6e6f776e = não foi possível concluir, { $recorded_at }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e756e66696e69736865642e646174652e756e6b6e6f776e = não foi possível concluir, data desconhecida
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e756e66696e69736865642e7765656b6c792e646174652e6b6e6f776e = não foi possível concluir, { $recorded_at }. seu diário verifica de novo toda semana.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636865636b2e756e66696e69736865642e7765656b6c792e646174652e756e6b6e6f776e = não foi possível concluir, data desconhecida. seu diário verifica de novo toda semana.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636f70792e7365747570_v63757272656e74 = esta cópia usou seu destino e suas credenciais atuais para salvar backups.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e636f70792e7365747570_v6561726c696572 = esta cópia usou um destino diferente ou credenciais diferentes para salvar backups.
@@ -3794,11 +3822,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6e = ativ
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f7065726174696f6e = operação
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = your last backup finished { $completed_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = seu último backup terminou: { $completed_at }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = your last backup finished { $completed_at }. the next one was due { $due_at } and hasn't finished yet.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = seu último backup terminou: { $completed_at }. o próximo era previsto para { $due_at } e ainda não terminou.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = your last backup finished { $completed_at }. the next one is due { $due_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = seu último backup terminou: { $completed_at }. o próximo está previsto para { $due_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = nenhuma mensagem de erro foi salva com este item.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6f7574636f6d652e756e6b6e6f776e = desconhecido
 
@@ -3812,9 +3842,45 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v756e6b6e6f776e = a programação dos backups automáticos é desconhecida.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v706173736564 = the next backup was due { $due_at } and hasn't finished yet.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v706173736564 = o próximo backup era previsto para { $due_at } e ainda não terminou.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = the next backup is due { $due_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = o próximo backup está previsto para { $due_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e63616e6e6f742e66696e697368 = a verificação não conseguiu terminar. isso não significa que seu backup esteja danificado, mas procure ajuda com este problema.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e636f6d70757465722e6f6e6c696e65 = verifique se o computador do seu diário está online. se estiver, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e6e6f742e6578706c61696e6564 = uma versão mais antiga do seu diário não salvou o motivo pelo qual esta verificação falhou, então isso não diz se seu backup está danificado. se a próxima verificação semanal passar, este aviso some. se continuar aqui depois disso, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e73746f72616765 = se o seu armazenamento ou as credenciais dele mudaram, escolha "alterar destino" em backup. para qualquer outra coisa, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e66696e642e73746f72616765 = verifique se seu bucket e sua pasta ainda estão lá. se mudaram de lugar, escolha "alterar destino" em backup. se sumiram, procure ajuda antes de configurar um novo.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6765742e68656c70 = procure ajuda com este problema.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6b65792e69732e6b657074 = seu diário guarda esta chave por conta própria. ela não é sua chave de recuperação, então não há nada para você verificar ou substituir. procure ajuda com este problema.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e64616d61676564 = a verificação encontrou danos na cópia de backup. procure ajuda com este problema e deixe o backup como está até lá: não o desative nem altere o destino dele. para ter uma cópia separada do que ainda está no seu diário, exporte-o.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = esta verificação foi do armazenamento que você usava antes. alguns originais mais antigos podem estar só lá, então deixe-o como está e procure ajuda com este problema.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = em backup, escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais sua cópia antiga, isto começa uma nova. se o vínculo for recusado de novo, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se você moveu seu diário para outro computador, não há nada para fazer aqui. se você quiser fazer backup a partir deste, ou não souber de outra cópia, procure ajuda antes de configurar o backup de novo.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e72656c6f6164 = recarregue esta página para tentar novamente. se isto continuar, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e726573746172742e636f6d7075746572 = reinicie o computador do seu diário. se isto continuar, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e737461792e6f6e6c696e65 = mantenha seu diário online até um backup terminar. se ainda estourar o tempo limite, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e7472792e62792e68616e64 = escolha "fazer backup agora" em backup para tentar novamente. se isto acontecer de novo, procure ajuda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e7475726e2e6f6e2e696e2e706f7274616c = ative lá e o backup retoma sozinho. 30 dias depois de o backup criptografado parar, sol pbc exclui o backup que guarda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279 = ative lá e depois escolha "fazer backup agora" em backup. 30 dias depois de o backup criptografado parar, sol pbc exclui o backup que guarda.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e77616974 = seu diário tenta novamente sozinho. se isto continuar, procure ajuda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e76697369626c652e746578742e746563686e6963616c2e64657461696c73 = detalhes técnicos
 
@@ -3830,7 +3896,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e636f756c646e2e742e62652e72656163686564 = não foi possível se conectar ao backup criptografado.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e6469646e2e742e72657475726e2e757361626c65 = o backup criptografado não retornou configurações utilizáveis.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e6469646e2e742e72657475726e2e757361626c65 = seu diário não conseguiu obter as configurações de que precisa para fazer backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e69736e2e742e7475726e65642e6f6e = o backup criptografado não está ativado no portal de serviços.
 
@@ -3842,11 +3908,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e6b65792e636f756c646e2e742e6f70656e = a chave do backup não conseguiu abrir o destino.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e6c6f636b2e7761732e616c72656164792e68656c64 = o bloqueio do backup já estava em uso.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e6c6f636b2e7761732e616c72656164792e68656c64 = seu backup foi bloqueado por outra tarefa de backup ou por uma que foi interrompida.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e666f722e61 = a ferramenta de backup parou por um motivo que não informou.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e776974682e616e = a ferramenta de backup parou com um erro.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e776974682e616e = it stopped with an error.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6c6173742e7265636f726465642e6261636b75702e73706f742e636865636b = a última verificação por amostra do backup registrada falhou.
 
@@ -3858,7 +3924,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e7265706f7369746f72792e696e2e796f75722e6261636b75702e73657474696e6773 = o repositório nas configurações do seu backup não começa com { "s3:" } ou { "b2:" } de acordo com o tipo de armazenamento dele, então o backup parou. altere o destino para um repositório que comece com { "s3:" } ou { "b2:." }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = this is what your journal recorded, not a new check of your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = isto é o que seu diário registrou, não uma nova verificação do seu backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = este computador não consegue configurar nem restaurar o backup criptografado.
 
@@ -3870,31 +3936,33 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e73746f726167652e757365722e6261636b656e64 = seu próprio armazenamento · { $storage_backend }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e616761696e = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e616761696e = o que seu diário encontrou não corresponde ao que você confirmou, então verifique isto de novo. parte do que está no seu backup pode não existir em nenhum outro lugar. esta tentativa não excluiu nada.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e636f70696573 = { $i18nCategory ->
-    [one] media offload copied { $files } older original ({ $details }) to your backup, and your journal can't match it to a recording it still has.
-   *[other] media offload copied { $files } older originals ({ $details }) to your backup, and your journal can't match them to recordings it still has.
+    [one] a liberação de espaço de mídia copiou { $files } original mais antigo ({ $details }) para o seu backup, e seu diário não consegue associá-lo a uma gravação que ainda tenha.
+    [many] a liberação de espaço de mídia copiou { $files } de originais mais antigos ({ $details }) para o seu backup, e seu diário não consegue associá-los a gravações que ainda tenha.
+   *[other] a liberação de espaço de mídia copiou { $files } originais mais antigos ({ $details }) para o seu backup, e seu diário não consegue associá-los a gravações que ainda tenha.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, uploaded on { $date }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, envio em { $date }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, uploaded from { $first } to { $last }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, envio de { $first } a { $last }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, upload date unknown
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, data de envio desconhecida
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6b656570 = deleting your backup deletes all of this too. your journal can't restore it from your backup, so restoring everything first won't save it. to keep it, keep your backup. to stop new backups without deleting anything, pause backup instead.
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6b656570 = excluir seu backup exclui tudo isto também. seu diário não consegue restaurar isto do seu backup, então restaurar tudo primeiro não vai salvar isto. para manter isto, mantenha seu backup. para parar novos backups sem excluir nada, pause o backup em vez disso.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6c656164 = some of what's in your backup may exist nowhere else, so your journal stopped to check with you. this try deleted nothing.
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6c656164 = parte do que está no seu backup pode não existir em nenhum outro lugar, então seu diário parou para conferir com você. esta tentativa não excluiu nada.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6f7468657273 = { $i18nCategory ->
-    [one] your backup's storage also holds { $backups } backup ({ $details }) that your journal doesn't recognize.
-   *[other] your backup's storage also holds { $backups } backups ({ $details }) that your journal doesn't recognize.
+    [one] o armazenamento do seu backup também guarda { $backups } backup ({ $details }) que seu diário não reconhece.
+    [many] o armazenamento do seu backup também guarda { $backups } de backups ({ $details }) que seu diário não reconhece.
+   *[other] o armazenamento do seu backup também guarda { $backups } backups ({ $details }) que seu diário não reconhece.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e73697a652e756e6b6e6f776e = size unknown
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e73697a652e756e6b6e6f776e = tamanho desconhecido
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e756e6c6f6f6b6564 = your journal couldn't look through your whole backup, so there may be things there that it doesn't know about.
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e756e6c6f6f6b6564 = seu diário não conseguiu examinar seu backup inteiro, então pode haver coisas lá que ele não conhece.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e70617274732e636865636b6564 = { $i18nCategory ->
     [one] 1 de { $parts } parte do seu backup foi verificada.
@@ -3907,8 +3975,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706172747
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706173736564 = nenhum problema encontrado nos dados verificados
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e636865636b696e672e6261636b75702e737461747573 = verificando o estado do backup…
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e636f756c646e2e742e6c6f61642e6261636b75702e73657474696e67732e72656c6f6164 = não foi possível carregar as configurações do backup. recarregue esta página para tentar de novo.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6c6f6164696e672e6261636b75702e73657474696e6773 = carregando as configurações do backup…
 
@@ -4654,11 +4720,11 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e7374726176612e616464697
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e7374726176612e66696775726573 = números do Strava: { $figures }
 
-m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v746f646179 = será apagado hoje a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v746f6d6f72726f77 = será apagado amanhã a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = será apagado em { $erase_day } a menos que você o recupere.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
     [one] { NUMBER($count, useGrouping: 0) } atividade
@@ -6124,11 +6190,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365642e6f6
     }
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f646179 = será apagada hoje a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f6d6f72726f77 = será apagada amanhã a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v64617465 = será apagada em { $erase_day } a menos que você a recupere.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e66616365742e6d616e792e6974732e706c6163652e616e642e6e6f7465732e696e = { $i18nCategory ->
     [one] o lugar dela e as notas em { $facets } faceta
@@ -6262,11 +6328,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e7374696c6c2e6d616
    *[other] não foi possível mover { $remaining }, que continuam no seu diário, marcadas abaixo.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v746f646179 = they erase today unless you recover them.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v746f646179 = serão apagadas hoje a menos que você as recupere.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v746f6d6f72726f77 = they erase tomorrow unless you recover them.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v746f6d6f72726f77 = serão apagadas amanhã a menos que você as recupere.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v64617465 = they erase { $erase_day } unless you recover them.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e746865792e65726173652e7768656e_v64617465 = serão apagadas em { $erase_day } a menos que você as recupere.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e616c69617365732e6d6f7265 = { $i18nCategory ->
     [one] e mais { $more }
@@ -6472,39 +6538,39 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e706f737369626c652e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e706f737369626c652e7469746c65 = escolha uma foto de perfil para { $entity_name }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e63686f73656e2e616c74 = your profile pic
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e63686f73656e2e616c74 = sua foto de perfil
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e636f6e6669726d65642e6c656465 = you chose this as your profile pic.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e636f6e6669726d65642e6c656465 = você escolheu esta como sua foto de perfil.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6469736d69737365642e6c656465 = you chose no profile pic for yourself. if other profile pics that might be you turn up, they may show here.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6469736d69737365642e6c656465 = você escolheu não ter foto de perfil. se surgirem outras fotos de perfil que possam ser você, elas podem aparecer aqui.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e63686f73656e = your profile pic is saved.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e63686f73656e = sua foto de perfil foi salva.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e6469736d6973736564 = no profile pic saved for you.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e6469736d6973736564 = nenhuma foto de perfil salva para você.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e72656a6563746564 = ok, that one isn't you.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e72656a6563746564 = ok, essa não é você.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e66616365742e68696e74 = choose your profile pic
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e66616365742e68696e74 = escolher sua foto de perfil
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = a profile pic from a meeting on { $day } that might be you
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = uma foto de perfil de uma reunião em { $day } que pode ser você
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6e6f742e7468656d = not me
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6e6f742e7468656d = não sou eu
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = a profile pic from a photo on { $day } that might be you
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = uma foto de perfil tirada de uma foto em { $day } que pode ser você
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c656465 = these profile pics from your meetings might be you. none is used until you pick one.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c656465 = estas fotos de perfil das suas reuniões podem ser você. nenhuma é usada até você escolher uma.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f73 = these profile pics from your meetings or photos might be you. none is used until you pick one.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f73 = estas fotos de perfil das suas reuniões ou fotos podem ser você. nenhuma é usada até você escolher uma.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f732e6f6e6c79 = these profile pics from your photos might be you. none is used until you pick one.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f732e6f6e6c79 = estas fotos de perfil tiradas das suas fotos podem ser você. nenhuma é usada até você escolher uma.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e7469746c65 = choose your profile pic
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e7469746c65 = escolha sua foto de perfil
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e616e63686f726564 = beside your name
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e616e63686f726564 = ao lado do seu nome
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e626f78 = in your video tile
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e626f78 = no seu tile de vídeo
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e7375676765737465642e7469746c65 = is this you?
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e7375676765737465642e7469746c65 = é você?
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e7375676765737465642e7469746c65 = esta pessoa é { $entity_name }?
 
@@ -7523,8 +7589,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656e74696f6e65642e73686f72742e646179 = última menção { $day }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6d656e74696f6e2e64617973 = { $i18nCategory ->
-    [one] detected on { $mentions } day in the last 30 days
-   *[other] detected on { $mentions } days in the last 30 days
+    [one] com detecção em { $mentions } dia nos últimos 30 dias
+    [many] com detecção em { $mentions } de dias nos últimos 30 dias
+   *[other] com detecção em { $mentions } dias nos últimos 30 dias
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e746869732e656e746974792e69732e68696464656e = esta entidade está oculta
@@ -7965,6 +8032,10 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e6c6162656c2e74656d70 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e74656d70 = disco temporário do seu diário
 
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e626f6479 = another copy is already being prepared or downloaded. try again once it finishes.
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e7469746c65 = another copy is in progress
+
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636865636b73756d2e616374696f6e = tentar salvar novamente
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636865636b73756d2e626f6479 = o arquivo baixado não passou na verificação, então qualquer arquivo que já existia nesse local ficou intacto. tente salvar novamente.
@@ -7981,6 +8052,10 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = não foi possível terminar de gravar no disco escolhido
 
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e626f6479 = the prepared ZIP is gone or can't be read. prepare a new copy, and if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e7469746c65 = couldn't download this copy
+
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e6572617365642e626f6479 = itens foram apagados permanentemente da lixeira, então a cópia preparada anterior foi removida. prepare uma nova cópia quando quiser.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e6572617365642e7469746c65 = cópia preparada removida depois que itens foram apagados da lixeira
@@ -7991,7 +8066,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e626f6479 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e7469746c65 = a cópia preparada expirou
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = algo interrompeu a preparação, então nenhum ZIP parcial foi mantido. tente preparar novamente.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = something interrupted preparation, so no partial ZIP was kept. try again, and if it stops again, get help.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e7469746c65 = não foi possível preparar esta cópia
 
@@ -8029,7 +8104,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e66696c65732e666f726d6174746564 = { 
    *[other] { $count } arquivos
 }
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = counting your journal. a large one can take a while.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = contando seu diário. se for grande, pode levar um tempo.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e66756c6c2e6c6162656c = cópia completa
 
@@ -8059,9 +8134,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e7374657034 = quando o nov
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e73756d6d617279 = vai levar seu diário para um computador novo?
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = algumas gravações mais antigas podem estar só no seu backup e não estar neste ZIP. verifique o backup antes de mover ou aposentar este diário.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = some older recordings may be only in your backup and not in this ZIP. keep your backup, and get help before you retire this journal.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = não foi possível ler todo o registro da liberação de espaço
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = couldn't read the full record of what media offload moved
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626f6479 = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. suas configurações de backup e o registro da liberação de espaço estão incluídos, então um diário restaurado ainda pode trazer esses dias de volta se você tiver seu backup e sua chave de recuperação.
 
@@ -8072,6 +8147,10 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e746
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e626f6479 = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. seu backup está em pausa agora, então retome ou verifique o backup antes de aposentar este diário.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = há { $days } de gravações mais antigas só no seu backup em pausa
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. seu diário não consegue confirmar que seu backup consegue restaurá-las. antes de aposentar este diário, abra o backup e tente restaurá-las.
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = não foi possível confirmar se dá para restaurar { $days } de gravações mais antigas
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. como seu backup não está acessível agora, verifique o backup antes de aposentar este diário.
 
@@ -8127,15 +8206,15 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e646f776e6c6f6164 = baix
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e6d657461 = { $mode } · { $size } · preparada às { $when }
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e6d6574612e6461746564 = { $mode } · { $size } · prepared { $day } at { $time }
+m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e6d6574612e6461746564 = { $mode } · { $size } · preparada em { $day } às { $time }
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e73617665 = salvar cópia…
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e7469746c65 = cópia pronta
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e636f756e74696e672e616761696e = counted { $measured_at } · { $days } · { $files }. counting again now.
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e636f756e74696e672e616761696e = contagem em { $measured_at } · { $days } · { $files }. contando de novo agora.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6f6e2e64617465 = counted { $measured_at } · { $days } · { $files }
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6f6e2e64617465 = contagem em { $measured_at } · { $days } · { $files }
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e73706163652e626f74682e6d61636f73 = o { $drive } tem { $free } livres. preparar até a cópia menor exige cerca de { $light }. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app do diário no seu mac.
 
@@ -8615,7 +8694,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e70656f706c652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e70656f706c652e7265636f726465642e74776f = com { $first_person } e { $second_person }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e706c6163652e6465766963652e7468656e = { $device_name } was { $place } then
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e706c6163652e6465766963652e7468656e = { $device_name } naquele momento: { $place }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e726573706f6e73652e64657461696c2e646973616c6c6f7765642e6669656c6473 = o patch contém campos não permitidos: { $field_list }
 
@@ -9772,15 +9851,17 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e68696464656
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e6c696e6b = { $i18nCategory ->
-    [one] see the activity
-   *[other] see the activities
+    [one] ver a atividade
+    [many] ver as atividades
+   *[other] ver as atividades
 }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e6e6f6e65 = this experience is hidden.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e6e6f6e65 = esta vivência está oculta.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e73686f776e = { $i18nCategory ->
-    [one] this experience is hidden. 1 activity in it still shows in search and to connected agents. you can hide that too.
-   *[other] this experience is hidden. { $count } activities in it still show in search and to connected agents. you can hide those too.
+    [one] esta vivência está oculta. { $count } atividade nela ainda aparece na busca e para agentes conectados. você também pode ocultá-la.
+    [many] esta vivência está oculta. { $count } de atividades nela ainda aparecem na busca e para agentes conectados. você também pode ocultá-las.
+   *[other] esta vivência está oculta. { $count } atividades nela ainda aparecem na busca e para agentes conectados. você também pode ocultá-las.
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e6572726f72 = não foi possível ocultar esta vivência. nada mudou.
@@ -9978,24 +10059,38 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70656f706c6
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70656f706c652e70656f706c65 = pessoas
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70656f706c652e726f772e636f756e74732e626f7468 = { $i18nCategory ->
-    [one] { $sent } shared · { $i18nCategory-got_quantity ->
-        [one] { $got } from them
-       *[other] { $got } from them
+    [one] { $sent } compartilhada · { $i18nCategory-got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
     }
-   *[other] { $sent } shared · { $i18nCategory-got_quantity ->
-        [one] { $got } from them
-       *[other] { $got } from them
+    [many] { $sent } compartilhadas · { $i18nCategory-got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
+    }
+   *[other] { $sent } compartilhadas · { $i18nCategory-got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
     }
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70656f706c652e726f772e636f756e74732e6d656d62657273 = { $i18nCategory ->
-    [one] { $people } person · { $i18nCategory-sent_quantity ->
-        [one] { $sent } shared
-       *[other] { $sent } shared
+    [one] { $people } pessoa · { $i18nCategory-sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
     }
-   *[other] { $people } people · { $i18nCategory-sent_quantity ->
-        [one] { $sent } shared
-       *[other] { $sent } shared
+    [many] { $people } de pessoas · { $i18nCategory-sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
+    }
+   *[other] { $people } pessoas · { $i18nCategory-sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
     }
 }
 
@@ -10307,9 +10402,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e736f6369616
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e736f757263652e756e6b6e6f776e = uma fonte desconhecida
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e6e6f6e65 = there's no story here.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e6e6f6e65 = não há relato aqui.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e77616974696e67 = your journal hasn't written this story yet.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e77616974696e67 = seu diário ainda não escreveu este relato.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7461622e70656f706c65 = pessoas e grupos
 
@@ -10633,9 +10728,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e69646
    *[other] inativo: { $seconds } s
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } is adding to your journal.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } está adicionando ao seu diário.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } last added to your journal { $age }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } adicionou ao seu diário pela última vez { $age }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e64656c69766572792e6c6173742e6b6e6f776e = último estado conhecido: { $status }
 
@@ -10723,7 +10818,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e646576696365732e726563656e746c792e7
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e696e7370656374696f6e2e64657461696c73 = detalhes do exame
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e7265766965772e6974656d732e6f6e2e686f6c64 = review set-aside items
+m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e7265766965772e6974656d732e6f6e2e686f6c64 = revisar itens separados
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6572726f72732e6164766963652e696d706f7274 = a importação falhou. verifique o arquivo de origem e tente novamente ou { $log_link_start }veja os registros do importador de arquivos{ $log_link_end }.
 
@@ -10859,23 +10954,25 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = concluir { $recordings } segmentos mais antigos, { $day_outputs } resultados diários e { $activities } atividades usa o modelo que você escolheu e pode gerar cobranças do seu provedor. o trabalho de hoje vem primeiro.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = imports, set-aside items and the last week aren't counted.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = importações, itens separados e a última semana não entram na conta.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6f757470757473 = { $i18nCategory ->
-    [one] { $count } daily output left
-   *[other] { $count } daily outputs left
+    [one] falta { $count } resultado diário
+    [many] faltam { $count } de resultados diários
+   *[other] faltam { $count } resultados diários
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e7365676d656e7473 = { $i18nCategory ->
-    [one] { $count } segment left
-   *[other] { $count } segments left
+    [one] falta { $count } segmento
+    [many] faltam { $count } de segmentos
+   *[other] faltam { $count } segmentos
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e726174652e686f75726c79 = cerca de { $rate } por hora
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e63757272656e74 = days up to { $through_day }: { $metrics }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e63757272656e74 = dias até { $through_day }: { $metrics }.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e7374616c65 = when last checked, days up to { $through_day }: { $metrics }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e73756d6d6172792e7374616c65 = na última verificação, dias até { $through_day }: { $metrics }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696d706f727465722e6f70656e2e696d706f7274 = abrir importação
 
@@ -10918,8 +11015,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e636f76657261676
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e64657461696c732e74726967676572 = detalhes
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e61637469766974696573 = { $i18nCategory ->
-    [one] { $count } activity
-   *[other] { $count } activities
+    [one] { $count } atividade
+    [many] { $count } de atividades
+   *[other] { $count } atividades
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e626f6479 = adicionar uma faceta a traz de volta às suas visualizações. mover uma faceta para a lixeira leva junto tudo o que está salvo nela, e você pode recuperá-la de lá até a data em que será apagada.
@@ -10931,74 +11029,81 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e626f6479 = { $i18nCategory ->
-    [one] your journal made this when it couldn't file an activity under one of your facets. you can leave it as it is. moving it to the trash takes everything in it too, and you can recover it there until its erase date.
-   *[other] your journal made these when it couldn't file an activity under one of your facets. you can leave them as they are. moving one to the trash takes everything in it too, and you can recover it there until its erase date.
+    [one] seu diário criou esta pasta quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-la como está. movê-la para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
+    [many] seu diário criou estas pastas quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-las como estão. mover uma para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
+   *[other] seu diário criou estas pastas quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-las como estão. mover uma para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e636f6e6669726d2e626f6479 = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e636f6e6669726d2e626f6479 = isto move a pasta "{ $facet }" e tudo o que há nela para a lixeira. suas transcrições diárias e arquivos originais permanecem intactos, e você pode recuperar a pasta até a data em que será apagada.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e616c6c = { $i18nCategory ->
-    [one] all { $count } activity
-   *[other] all { $count } activities
+    [one] todas ({ $count } atividade)
+    [many] todas ({ $count } de atividades)
+   *[other] todas ({ $count } atividades)
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6368616e676564 = "{ $facet }" was changed or muted, so nothing moved. choose a facet again.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6368616e676564 = "{ $facet }" foi alterada ou colocada em pausa, então nada foi movido. escolha uma faceta de novo.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e616374696f6e = move to "{ $facet }"
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e616374696f6e = mover para "{ $facet }"
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e626f6479 = the folder and its other files stay where they are. any agent allowed to read "{ $facet }" will be able to read what you move there. agents get no new access to your transcripts. you can't move these activities to another facet later.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e626f6479 = a pasta e os outros arquivos dela ficam onde estão. qualquer agente com permissão para ler "{ $facet }" vai poder ler o que você mover para lá. os agentes não ganham nenhum acesso novo às suas transcrições. não é possível mover estas atividades para outra faceta depois.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e63616e63656c = leave as is
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e63616e63656c = deixar como está
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e6669726d2e7469746c65 = { $i18nCategory ->
-    [one] move { $count } activity to "{ $facet }"?
-   *[other] move { $count } activities to "{ $facet }"?
+    [one] mover { $count } atividade para "{ $facet }"?
+    [many] mover { $count } de atividades para "{ $facet }"?
+   *[other] mover { $count } atividades para "{ $facet }"?
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e666c69637473 = { $i18nCategory ->
-    [one] { $count } activity stayed in the folder, usually because "{ $facet }" already has one of the same kind from the same time. you can leave it there.
-   *[other] { $count } activities stayed in the folder, usually because "{ $facet }" already has activities of the same kind from the same times. you can leave them there.
+    [one] { $count } atividade ficou na pasta, normalmente porque "{ $facet }" já tem uma do mesmo tipo no mesmo horário. você pode deixá-la lá.
+    [many] { $count } de atividades ficaram na pasta, normalmente porque "{ $facet }" já tem atividades do mesmo tipo nos mesmos horários. você pode deixá-las lá.
+   *[other] { $count } atividades ficaram na pasta, normalmente porque "{ $facet }" já tem atividades do mesmo tipo nos mesmos horários. você pode deixá-las lá.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e646f6e65 = { $i18nCategory ->
-    [one] { $count } activity moved to "{ $facet }". the folder and its other files are still here.
-   *[other] { $count } activities moved to "{ $facet }". the folder and its other files are still here.
+    [one] { $count } atividade movida para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
+    [many] { $count } de atividades movidas para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
+   *[other] { $count } atividades movidas para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e63686f6f7365 = choose a facet
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e63686f6f7365 = escolher uma faceta
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6c6162656c = move to
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6c6162656c = mover para
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6d697373696e67 = choose a facet first.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6d697373696e67 = escolha uma faceta primeiro.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6e6f6e65 = none of your facets can take activities. add or unmute one in settings.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6e6f6e65 = nenhuma das suas facetas pode receber atividades. adicione ou reative uma nas configurações.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e676f6e65 = this folder changed after the last check. check again to see what's in it now.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e676f6e65 = esta pasta mudou depois da última verificação. verifique de novo para ver o que há nela agora.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e68696464656e = { $day } · hidden
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e68696464656e = { $day } · oculta
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c6f61642e6661696c6564 = couldn't list the activities in this folder. try again, and if it keeps happening, get help.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c6f61642e6661696c6564 = não foi possível listar as atividades nesta pasta. tente novamente e, se continuar acontecendo, procure ajuda.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6e6f6e652e63686f73656e = choose at least one activity first.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6e6f6e652e63686f73656e = escolha pelo menos uma atividade primeiro.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6e6f6e652e6c656674 = there are no activities left in this folder.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6e6f6e652e6c656674 = não restam atividades nesta pasta.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6f70656e = move activities to a facet
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6f70656e = mover atividades para uma faceta
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e7375626d6974 = move activities
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e7375626d6974 = mover atividades
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = couldn't finish the move, and some activities may be in both places. move what's left to "{ $facet }" again. if it keeps happening, get help.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = não foi possível concluir a movimentação, e algumas atividades podem estar nos dois lugares. mova o que restou para "{ $facet }" de novo. se continuar acontecendo, procure ajuda.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e72656164 = { $i18nCategory ->
-    [one] { $count } day in this folder has a damaged record, so its activities can't be moved.
-   *[other] { $count } days in this folder have a damaged record, so their activities can't be moved.
+    [one] { $count } dia nesta pasta tem um registro danificado, então as atividades dele não podem ser movidas.
+    [many] { $count } de dias nesta pasta têm um registro danificado, então as atividades deles não podem ser movidas.
+   *[other] { $count } dias nesta pasta têm um registro danificado, então as atividades deles não podem ser movidas.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6e616d65 = folder "{ $folder }"
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6e616d65 = pasta "{ $folder }"
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e7469746c65 = { $i18nCategory ->
-    [one] your journal has { $count } leftover folder
-   *[other] your journal has { $count } leftover folders
+    [one] seu diário tem { $count } pasta que sobrou
+    [many] seu diário tem { $count } de pastas que sobraram
+   *[other] seu diário tem { $count } pastas que sobraram
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6d6f7265 = { $i18nCategory ->
@@ -11553,7 +11658,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d616
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e72756e2e6261636b7570 = backup
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e7665726966792e6261636b75702e636865636b = backup spot-check
+m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6261636b75702e7665726966792e6261636b75702e636865636b = verificação por amostra do backup
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e6865616c74682e6d61726b2e7261772e6f726967696e616c2e6d656469612e726576696577 = revisão de mídia original
 
@@ -11573,7 +11678,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d616
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e737065616b6572732e6e616d652e76617269616e74732e737065616b65722e6e616d652e73756767657374696f6e73 = sugestões de nomes de quem falou
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = erasing expired trash
+m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = apagamento do que expirou na lixeira
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e6578742e6475726174696f6e = em { $duration }
 
@@ -11612,20 +11717,23 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e73756d6d6172792e6
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e656c6170736564 = { $i18nCategory ->
-    [one] last checked { $count } hour ago
-   *[other] last checked { $count } hours ago
+    [one] última verificação há { $count } hora
+    [many] última verificação há { $count } de horas
+   *[other] última verificação há { $count } horas
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e726563656e74 = last checked less than an hour ago
+m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e726563656e74 = última verificação há menos de uma hora
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e72656d6f766564 = { $i18nCategory ->
-    [one] { $count } removed from search
-   *[other] { $count } removed from search
+    [one] { $count } entrada removida da busca
+    [many] { $count } de entradas removidas da busca
+   *[other] { $count } entradas removidas da busca
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e636865636b65642e75706461746564 = { $i18nCategory ->
-    [one] { $count } updated in search
-   *[other] { $count } updated in search
+    [one] { $count } entrada atualizada na busca
+    [many] { $count } de entradas atualizadas na busca
+   *[other] { $count } entradas atualizadas na busca
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7365617263682e717565756564 = { $i18nCategory ->
@@ -12441,10 +12549,16 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6461792e7374657
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e66696c65732e6173696465 = { $i18nCategory ->
-    [one] { $count } file can't be processed, and trying again won't help.
+    [one] { $count } arquivo não pode ser processado, e tentar novamente não vai ajudar.
+    [many] { $i18nCategory-days_quantity ->
+        [one] { $count } de arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+        [many] { $count } de arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+       *[other] { $count } de arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
+    }
    *[other] { $i18nCategory-days_quantity ->
-        [one] { $count } files from { $days } day can't be processed, and trying again won't help.
-       *[other] { $count } files over { $days } days can't be processed, and trying again won't help.
+        [one] { $count } arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+        [many] { $count } arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+       *[other] { $count } arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
     }
 }
 
@@ -12523,13 +12637,15 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e6173696465 = { $i18nCategory ->
-    [one] { $total } item set aside across your journal.
-   *[other] { $total } items set aside across your journal.
+    [one] { $total } item separado no seu diário.
+    [many] { $total } de itens separados no seu diário.
+   *[other] { $total } itens separados no seu diário.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
-    [one] { $total } item set aside across your journal · { $retryable } can be tried again.
-   *[other] { $total } items set aside across your journal · { $retryable } can be tried again.
+    [one] { $total } item separado no seu diário · dá para tentar { $retryable } de novo.
+    [many] { $total } de itens separados no seu diário · dá para tentar { $retryable } de novo.
+   *[other] { $total } itens separados no seu diário · dá para tentar { $retryable } de novo.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
@@ -14866,7 +14982,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = este diário é de { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; a outra pessoa entrou como uma entidade comum.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = this journal belongs to { $journal_owner }, and the imported journal marks { $archive_owner } as its owner. this journal's owner is unchanged; the other person's details were held back and weren't added.
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = este diário pertence a { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; os detalhes da outra pessoa ficaram retidos e não foram adicionados.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b6970706564 = { $i18nCategory ->
     [one] { $count } ignorado
@@ -14875,13 +14991,15 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b69707
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e737461676564 = { $i18nCategory ->
-    [one] { $count } held back, not added
-   *[other] { $count } held back, not added
+    [one] { $count } retida, não adicionada
+    [many] { $count } retidas, não adicionadas
+   *[other] { $count } retidas, não adicionadas
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e7374616765642e6f6d6974746564 = { $i18nCategory ->
-    [one] { $count } more held back
-   *[other] { $count } more held back
+    [one] mais { $count } retida
+    [many] mais { $count } retidas
+   *[other] mais { $count } retidas
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6f7574636f6d652e6e6578742e636865636b2e6265666f72652e7265696d706f7274 = antes de importar este arquivo de novo, confira no seu diário se já há algo dele lá.
@@ -15096,7 +15214,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = escolha { "JSON" } como formato e todo o período como intervalo de datas. eles podem estar definidos com outro valor.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = seu diário guarda cópias pequenas das imagens das suas publicações, e das que estão nas suas conversas se você quiser. esta importação não traz vídeos, mensagens de voz do { "Messenger" } nem imagens em tamanho original.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = seu diário guarda cópias pequenas das imagens das suas publicações e dos seus álbuns, e das que estão nas suas conversas se você quiser. esta importação não traz vídeos, mensagens de voz do { "Messenger" } nem imagens em tamanho original.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = no { "Facebook" }, abra as configurações e procure a opção de exportar suas informações. escolha exportar para o seu dispositivo.
 
@@ -15922,17 +16040,17 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e776f726
    *[other] { $workout_count } treinos de { $first_day } a { $last_day }
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v746f646179 = they erase today unless you recover them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v746f646179 = serão apagadas hoje a menos que você as recupere.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v746f6d6f72726f77 = they erase tomorrow unless you recover them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v746f6d6f72726f77 = serão apagadas amanhã a menos que você as recupere.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v64617465 = they erase { $erase_day } unless you recover them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6d616e79_v64617465 = serão apagadas em { $erase_day } a menos que você as recupere.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v746f646179 = será apagada hoje a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v746f6d6f72726f77 = será apagada amanhã a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e65726173652e7768656e2e6f6e65_v64617465 = será apagada em { $erase_day } a menos que você a recupere.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e726563656970742e6572617365642e696d706f7274 = importação apagada do seu diário
 
@@ -16684,7 +16802,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e736f757263652e736f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167652e7374616765 = etapa
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entities held back, not added
+m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entidades retidas, não adicionadas
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167696e672e73746167696e67 = preparação
 
@@ -18104,7 +18222,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e61726561732e73686f772e616c6c 
    *[other] mostrar todas as { $count } áreas
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e63686f6963652e747269702e6461746573 = on the { $date } trip
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e63686f6963652e747269702e6461746573 = na viagem ({ $date })
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6461792e6c6f636174696f6e2e6e6f6e65 = o seu diário não tem localização de{ " " }{ $date }. a localização pode ter sido pausada ou desativada, ou o celular pode não ter conseguido se conectar ao seu diário. o seu diário não sabe dizer qual foi o caso.
 
@@ -18130,9 +18248,9 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e73686f77696e672e636
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e73686f77696e672e686f6d65 = mostrando ao redor de { $area }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e7a6f6f6d65642e696e = zoomed in
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e7a6f6f6d65642e696e = zoom aumentado
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e7a6f6f6d65642e6f7574 = zoomed out
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6976652e7a6f6f6d65642e6f7574 = zoom afastado
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e6c6f636174696f6e2e67617073 = { $i18nCategory ->
     [one] nenhuma localização foi guardada em { $count } dia.
@@ -18368,11 +18486,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e746578742e6c6f6164696e672e796f75722e6a6f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e6365 = desde { $start }
 
-m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e63652e646179 = from { $start }
+m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e63652e646179 = desde { $start }
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c = até { $end }
 
-m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = until { $end }
+m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = até { $end }
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = um lugar oculto fica fora do mapa, e o que o seu diário escreve sobre onde você esteve a cada dia o deixa de fora: na busca, para agentes conectados e nas atividades. os novos resumos diários também o deixam de fora.
 
@@ -18994,7 +19112,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e736f75726365732e686
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e736f75726365732e6f70656e = abrir fontes
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e736f75726365732e726563656e74 = audio, screen and location show recent uploads only.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e736f75726365732e726563656e74 = áudio, tela e localização mostram só os envios recentes.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e646973636c6f737572652e6c6162656c2e6465766963652e64657461696c73 = detalhes do dispositivo
 
@@ -19998,21 +20116,21 @@ m6a6f75726e616c2e77696e646f772e6f617574682e737465702e74776f2e7265636f6e6e656374 
 
 m6a6f75726e616c2e77696e646f772e6f617574682e77726f6e672e636f6465 = o código não confere. digite-o de novo, ou crie um novo na tela de agentes e depois conecte de novo pelo seu agente.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = pin body view
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = fixar visualização do corpo
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6d6170 = pin map
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6d6170 = fixar mapa
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v737065616b657273 = pin speakers
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v737065616b657273 = fixar quem falou
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6f74686572 = pin { $view_name }
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6f74686572 = fixar { $view_name }
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = your journal now has entries in the body view.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = seu diário agora tem entradas na visualização do corpo.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e657870657269656e6365732e74657874 = seu diário agora tem vivências.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = your Apple Health export added entries to the body view.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = sua exportação do app Saúde adicionou entradas na visualização do corpo.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = your Strava export added entries to the body view.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = sua exportação do Strava adicionou entradas na visualização do corpo.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6974656d732e74657874 = seu diário agora tem itens para explorar por tipo.
 
@@ -20022,15 +20140,15 @@ m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6d61702e74657874 = seu diári
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6e6f742e6e6f77 = agora não
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = open body view
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = abrir visualização do corpo
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = the body view is pinned.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = a visualização do corpo está fixada.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6d6170 = map is pinned.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6d6170 = o mapa está fixado.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v737065616b657273 = speakers is pinned.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v737065616b657273 = a página de quem falou está fixada.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6f74686572 = { $view_name } is pinned.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6f74686572 = a página "{ $view_name }" está fixada.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e737065616b6572732e6e616d65642e74657874 = seu diário agora tem vozes na página de quem falou.
 
@@ -21148,6 +21266,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f746865722e6f746865722e7468696e67732e696e2e796f75722e6a6f75726e616c = outras coisas no seu diário
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = get help if you need those removed too.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e72616e67652e63686f6f73652e612e6e756d6265722e66726f6d2e746f = escolha um número de 1 a 30.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7265636f7264696e67696e74726173682e7265636f7665722e6974732e7365676d656e742e66726f6d2e7468652e7472617368 = primeiro recupere da lixeira o segmento correspondente; depois, este item.
@@ -21240,6 +21360,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974627573792e746869732e7374617274732e7768656e2e7468652e6261636b75702e74686174 = isso começa quando o backup em execução terminar.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746572726f722e636f756c646e742e726561642e776861742e69742e6e65656473 = your journal couldn't read what's needed to remove them.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974696e676f776e6d616e796f6e652e7468652e7365676d656e742e66726f6d2e7468656d2e746861742e7761697473 = o segmento vindo deles que está sozinho na lixeira é apagado junto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974696e676f776e6f6e656f6e652e7468652e7365676d656e742e66726f6d2e69742e746861742e7761697473 = o segmento dessa importação que está sozinho na lixeira é apagado junto.
@@ -21247,6 +21369,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746f66666c696e652e796f75722e6a6f75726e616c2e63616e2e742e72656163682e796f7572 = no momento, seu diário não consegue se conectar ao armazenamento do seu backup. ele continua tentando.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169747061757365642e6261636b75702e69732e7061757365642e736f2e746869732e68617070656e73 = o backup está em pausa, então isso acontece quando você o retomar.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = your journal can't use your backup right now. open backup to check it.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = primeiro recupere os segmentos e as importações de onde os dados de voz foram limpos. eles estão na lixeira.
 
@@ -21360,11 +21484,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d7574652e746f61737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e6661696c6564 = não foi possível apagar essa faceta
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v746f646179 = será apagada hoje a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = será apagada amanhã a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e65726173652e7768656e_v64617465 = será apagada em { $erase_day } a menos que você a recupere.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e726563656970742e657261736564 = faceta apagada do seu diário
 
@@ -21678,11 +21802,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e7265636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f766564 = essa execução de sincronização da { "Garmin" } foi movida para a lixeira.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v746f646179 = moved that { "Garmin" } sync run to trash. it will erase today unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v746f646179 = essa execução de sincronização do { "Garmin" } foi movida para a lixeira. ela será apagada hoje a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v746f6d6f72726f77 = moved that { "Garmin" } sync run to trash. it will erase tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v746f6d6f72726f77 = essa execução de sincronização do { "Garmin" } foi movida para a lixeira. ela será apagada amanhã a menos que você a recupere.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v64617465 = moved that { "Garmin" } sync run to trash. it will erase on { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e6d6f7665642e6572617365732e7768656e_v64617465 = essa execução de sincronização do { "Garmin" } foi movida para a lixeira. ela será apagada em { $erase_day } a menos que você a recupere.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6761726d696e2e72756e732e726563656970742e7265636f7665722e6661696c6564 = não foi possível recuperar essa execução de sincronização aqui. abra a lixeira para tentar novamente.
 
@@ -23898,7 +24022,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d626f7468 = movimentação para a lixeira pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e747261736865642e62792e757064617465 = moved to the trash by an update
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e747261736865642e62792e757064617465 = movimentação para a lixeira por uma atualização
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e6261636b75702e636f756e74 = { $i18nCategory ->
     [one] { $count } cópia de backup
@@ -23973,8 +24097,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e6d65726765642e7a69702e636f756e74 = { $i18nCategory ->
-    [one] { $count } ZIP from a journal merge
-   *[other] { $count } ZIPs from journal merges
+    [one] { $count } ZIP de uma mesclagem de diários
+    [many] { $count } de ZIPs de mesclagens de diários
+   *[other] { $count } ZIPs de mesclagens de diários
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e6d697865642e636f756e74 = { $i18nCategory ->
@@ -24049,7 +24174,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e696d7
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6d656d6f72792e6d656d6f72792e616e2e6167656e742e7361766564 = lembrança que um agente salvou
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6d65726765642e7a6970 = ZIP from a journal merge
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6d65726765642e7a6970 = ZIP de uma mesclagem de diários
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6f726967696e616c2e6f726967696e616c2e6d65646961 = mídia original
 
@@ -24867,6 +24992,15 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e74696d652e77696e646f77732e706172616b6565742e637070 = { "Windows" } { "parakeet.cpp" }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e636f756e74 = { $i18nCategory ->
+    [one] restoring your journal set aside { $count } file it can't match to a recording, and it could be a copy of something you've erased.
+   *[other] restoring your journal set aside { $count } files it can't match to a recording, and any of them could be a copy of something you've erased.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e6c696e6b = open backup to see more
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e64656c6574652e72656675736564 = your storage said no. if the storage key your journal uses can't delete files, give it that permission.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e6661696c65642e636f756e74 = { $i18nCategory ->
     [one] não foi possível remover { $erased } item apagado dos seus backups desta vez.
     [many] não foi possível remover { $erased } de itens apagados dos seus backups desta vez.
@@ -24901,7 +25035,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746
    *[other] nenhum backup consegue restaurar { $remaining } itens apagados, mas cópias deles continuam no seu bucket.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = seu armazenamento recusou, ou aceitou e manteve as cópias. se a chave que seu diário usa não puder excluir arquivos, dê a ela essa permissão.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = your storage said no, or said yes and kept them. if the storage key your journal uses can't delete files, give it that permission.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
     [one] nenhum backup consegue restaurar { $remaining } item apagado. seu diário não conseguiu confirmar que as cópias dele sumiram do seu bucket.
@@ -25093,11 +25227,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7374726
    *[other] { $count } períodos de tempo apagados do seu diário.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v746f646179 = erases today
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v746f646179 = apagamento hoje
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v746f6d6f72726f77 = erases tomorrow
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v746f6d6f72726f77 = apagamento amanhã
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v64617465 = erases { $erase_day }
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e7768656e_v64617465 = apagamento em { $erase_day }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e776f726b6f75742e636f756e74 = { $i18nCategory ->
     [one] { $count } treino apagado do seu diário.
@@ -25117,7 +25251,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656c2e6d656d6f72792e6d656d6f72792e616e2e6167656e742e7361766564 = lembrança que um agente salvou
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656c2e6d65726765642e7a6970 = ZIP from a journal merge
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656c2e6d65726765642e7a6970 = ZIP de uma mesclagem de diários
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656c2e6f726967696e616c732e617564696f2e6f726967696e616c2e617564696f = áudio original
 
@@ -25351,6 +25485,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e73656c656374696f6e2
     [one] { $selected } selecionado
     [many] { $selected } selecionados
    *[other] { $selected } selecionados
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e756e726561642e636f756e74 = { $i18nCategory ->
+    [one] { $count } thing in the trash can't be read, so your journal can't recover it and won't erase it. get help with it.
+   *[other] { $count } things in the trash can't be read, so your journal can't recover them and won't erase them. get help with them.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76616c69646174696f6e2e696e76616c6964 = inválido
@@ -25871,7 +26010,9 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e7468656e2e726573746f72696e672e796f75722e6a6f75726e616c2e66726f6d2e612e76617269616e7432 = depois disso, restaurar seu diário de um backup não vai trazer esses itens de volta. seus backups continuam lá, com todo o resto que há neles.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = your journal couldn't check your backups just now, so this leaves them as they are. to remove it from your backups too, wait and erase it later.
+
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = your journal couldn't check your backups just now, so this leaves them as they are. to remove these from your backups too, wait and erase them later.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = isso não foi concluído. faça de novo quando seu diário estiver conectado.
 
@@ -26085,11 +26226,11 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e63656c6c2e6461746
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e636c6561726564 = intervalo limpo
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e6669727374 = range starts { $start_day }. pick the last day.
+m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e6669727374 = o intervalo começa { $start_day }. escolha o último dia.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e6c617374 = finishes the range from { $start_day }
+m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e6c617374 = termina o intervalo iniciado { $start_day }
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e73686f776e = showing { $first_day } to { $last_day }
+m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e72616e67652e73686f776e = mostrando de { $first_day } a { $last_day }
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e6c657373 = menos
 
@@ -26103,15 +26244,15 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e7
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6461792e677269642e76697369626c652e746578742e796573 = sim
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e636f6e74657874 = context
+m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e636f6e74657874 = contexto
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e726561736f6e2e636f6465 = código do motivo
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e7265666572656e6365 = reference
+m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e7265666572656e6365 = referência
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e7365727665722e726561736f6e = Motivo do servidor
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e74696d65 = time
+m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e74696d65 = horário
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646961676e6f737469632e636f6e736f6c652e76697369626c652e746578742e68747470 = · HTTP
 
@@ -26135,11 +26276,11 @@ m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e6d616e75616
 
 m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e6d656469616e2e6c656e677468 = duração mediana
 
-m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e6e6f742e6d65617375726564 = n/a
+m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e6e6f742e6d65617375726564 = n/d
 
 m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e6f70656e2e6c6162656c = por que ainda não?
 
-m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e7365636f6e6473 = { $seconds }s
+m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e7365636f6e6473 = { $seconds } s
 
 m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656d656e742e6d656469616e2e72657175697265642e7365636f6e6473 = duração mediana das falas: { $observed } s, precisa de { $minimum } s
 
@@ -26149,7 +26290,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656
 
 m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656d656e742e6d656469616e2e756e617661696c61626c652e72657175697265642e7365636f6e6473 = duração mediana das falas: n/d, precisa de { $minimum } s
 
-m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656d656e7473 = statements
+m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656d656e7473 = falas
 
 m6a6f75726e616c2e77696e646f772e7368617265642e676174652e6472617765722e73746174656d656e74732e6f627365727665642e616e642e72657175697265642e636f756e74 = { $i18nCategory ->
     [one] { $observed } fala mais longa até agora, precisa de { $i18nCategory-minimum_quantity ->
@@ -26543,7 +26684,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e756e6b6e6f776e = desconhecido
 
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e7570646174652e7374617475732e756e6b6e6f776e = can't tell if there's an update
+m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e7570646174652e7374617475732e756e6b6e6f776e = não dá para saber se há atualização
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76697369626c652e746578742e766965772e6465766963652e6865616c7468 = ver estado dos dispositivos →
 
@@ -26643,7 +26784,7 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e62616467652e756e6365727461696e = (est
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e636f6e6e656374696e67 = conectando…
 
-m6a6f75726e616c2e77696e646f772e7368656c6c2e636f6e6e656374696f6e2e64657461696c73 = connection details
+m6a6f75726e616c2e77696e646f772e7368656c6c2e636f6e6e656374696f6e2e64657461696c73 = detalhes da conexão
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e6572726f722e70696e6e65642e6d7573742e62652e612e626f6f6c65616e = pinned precisa ser um booleano
 
@@ -26798,8 +26939,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e616374696f6e2e686973746f7279 = adicionar conta e importar o histórico
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e616374696f6e2e6974656d2e636f756e74 = { $i18nCategory ->
-    [one] add account and bring in { $count } item
-   *[other] add account and bring in { $count } items
+    [one] adicionar conta e importar { $count } item
+    [many] adicionar conta e importar { $count } de itens
+   *[other] adicionar conta e importar { $count } itens
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e636f756e742e666f756e64 = { $count } encontrados
@@ -26813,13 +26955,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e68656164696e67 = o que esta escolha vai processar
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e7365676d656e742e636f756e74 = { $i18nCategory ->
-    [one] { $count } segment
-   *[other] { $count } segments
+    [one] { $count } segmento
+    [many] { $count } de segmentos
+   *[other] { $count } segmentos
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e74686f756768742e636f756e74 = { $i18nCategory ->
-    [one] { $count } thought
-   *[other] { $count } thoughts
+    [one] { $count } pensamento
+    [many] { $count } de pensamentos
+   *[other] { $count } pensamentos
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e6265666f7265 = seu diário vai contar segmentos, dias e pensamentos conforme lê o histórico da conta. o histórico mais antigo cede a vez ao trabalho de hoje e pode ser pausado na página de
@@ -26933,8 +27077,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e6c61737
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e72656d6f766564 = excluídos por você
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e72656d6f7665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } item (won't come back on a later sync)
-   *[other] { $count } items (won't come back on a later sync)
+    [one] { $count } item (não volta em uma sincronização futura)
+    [many] { $count } de itens (não voltam em uma sincronização futura)
+   *[other] { $count } itens (não voltam em uma sincronização futura)
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e73696e6365 = desde { $date }
@@ -26968,8 +27113,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e636f6c2
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e636f6c2e7265706f7374 = lendo reposts
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e6f662e636f756e74 = { $i18nCategory ->
-    [one] bringing in { $fetched } of { $target } item
-   *[other] bringing in { $fetched } of { $target } items
+    [one] importando { $fetched } de { $target } item
+    [many] importando { $fetched } de { $target } de itens
+   *[other] importando { $fetched } de { $target } itens
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e6f70656e = importando itens ({ $fetched } até agora)
@@ -27001,25 +27147,29 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e726574727
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73657474696e672e7570 = acesso feito como { $account }. escolha o que entra antes de qualquer coisa ser salva.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e7374656164792e6163636f756e74 = { $i18nCategory ->
-    [one] { $account } · { $count } item in your journal · last checked { $when }
-   *[other] { $account } · { $count } items in your journal · last checked { $when }
+    [one] { $account } · { $count } item no seu diário · última verificação: { $when }
+    [many] { $account } · { $count } de itens no seu diário · última verificação: { $when }
+   *[other] { $account } · { $count } itens no seu diário · última verificação: { $when }
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e7374656164792e6163636f756e7473 = { $i18nCategory ->
-    [one] { $accounts } accounts · { $count } item in your journal · last checked { $when }
-   *[other] { $accounts } accounts · { $count } items in your journal · last checked { $when }
+    [one] { $accounts } contas · { $count } item no seu diário · última verificação: { $when }
+    [many] { $accounts } contas · { $count } de itens no seu diário · última verificação: { $when }
+   *[other] { $accounts } contas · { $count } itens no seu diário · última verificação: { $when }
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e636f756e74 = { $i18nCategory ->
-    [one] { $account }: bringing in { $count } item so far.
-   *[other] { $account }: bringing in { $count } items so far.
+    [one] { $account }: importando { $count } item até agora.
+    [many] { $account }: importando { $count } de itens até agora.
+   *[other] { $account }: importando { $count } itens até agora.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6c696e6b = acompanhar o histórico mais antigo na página de estado
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6f662e636f756e74 = { $i18nCategory ->
-    [one] { $account }: bringing in { $done } of { $total } item.
-   *[other] { $account }: bringing in { $done } of { $total } items.
+    [one] { $account }: importando { $done } de { $total } item.
+    [many] { $account }: importando { $done } de { $total } de itens.
+   *[other] { $account }: importando { $done } de { $total } itens.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6174746e2e6163636f756e74 = não foi possível ler os registros públicos de { $account } no servidor dela. verifique se a conta está ativa e acessível no servidor atual, ou verifique a conta de novo. os itens que já estão no seu diário continuam lá.
@@ -27037,13 +27187,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = conectada e em dia. esta conta tem 0 item correspondente até agora.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
-    [one] { $count } media attachment couldn't be retrieved from the account host. its post stays in your journal.
-   *[other] { $count } media attachments couldn't be retrieved from the account host. their posts stay in your journal.
+    [one] não foi possível obter { $count } anexo de mídia do servidor da conta. o post dele continua no seu diário.
+    [many] não foi possível obter { $count } de anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
+   *[other] não foi possível obter { $count } anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e70656e64696e672e636f756e74 = { $i18nCategory ->
-    [one] { $count } media attachment is still arriving or processing.
-   *[other] { $count } media attachments are still arriving or processing.
+    [one] { $count } anexo de mídia ainda está chegando ou em processamento.
+    [many] { $count } de anexos de mídia ainda estão chegando ou em processamento.
+   *[other] { $count } anexos de mídia ainda estão chegando ou em processamento.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6f66666c696e65 = não foi possível conectar a { $pds } na última verificação. seu diário vai tentar novamente quando o servidor estiver acessível.
@@ -27057,8 +27209,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e72617
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e726174656c696d69742e706c61696e = o servidor da sua conta pediu que seu diário fosse mais devagar. ele vai continuar sozinho.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e756e7265616461626c652e636f756e74 = { $i18nCategory ->
-    [one] { $count } record couldn't be read and was skipped.
-   *[other] { $count } records couldn't be read and were skipped.
+    [one] não foi possível ler { $count } registro, então ele foi pulado.
+    [many] não foi possível ler { $count } de registros, então eles foram pulados.
+   *[other] não foi possível ler { $count } registros, então eles foram pulados.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e74727573742e6231 = seu diário pede só o acesso de identidade para verificar que você controla a conta; o token de acesso não é guardado para a sincronização.
@@ -27349,7 +27502,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756964652e73746570312e6c696e6b = abrir as senhas de app do Google
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756964652e73746570312e73656e74656e6365 = { $link_start }open Google app passwords{ $link_end } and sign in to your Google account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756964652e73746570312e73656e74656e6365 = { $link_start }abra as senhas de app do Google{ $link_end } e entre na sua conta do Google.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756964652e7374657032 = digite um nome como "solstone" e selecione Criar.
 
@@ -30975,7 +31128,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e756e646f2e7061727469616
     }. tente novamente.
 }
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e766f6963652e6368616e676564 = the list of voices has changed since you opened this voice. check for it under "unnamed voices".
+m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e766f6963652e6368616e676564 = a lista de vozes mudou desde que você abriu esta voz. procure-a em "vozes sem nome".
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e77696e646f772e6578706c616e6174696f6e2e636f756c646e2e742e6c6f61642e6b6e6f776e2e766f69636573 = não foi possível carregar as vozes conhecidas
 
@@ -32453,6 +32606,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = sair do ChatGPT?
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = em um plano pessoal do ChatGPT, a OpenAI pode usar o que o seu diário envia para treinar a IA dela. você pode desativar "Melhorar o modelo para todo mundo" nos { $controls_start }controles de dados do ChatGPT{ $controls_end }, embora a OpenAI não diga se isso vale para apps como este.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = desassociar conta
@@ -33237,7 +33392,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7377697463682e6b65657
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7377697463682e6c6f63616c = o processamento vai ser executado direto no computador do seu diário. a sua configuração de { $current_setup } continua salva. volte quando quiser.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7377697463682e6c6f63616c2e66726f6d2e656e64706f696e74 = processing will run right on your journal's computer. your endpoint stays saved. switch back anytime.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e7377697463682e6c6f63616c2e66726f6d2e656e64706f696e74 = o processamento vai ser executado direto no computador do seu diário. seu endpoint continua salvo. você pode voltar quando quiser.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e756e737570706f727465642e6b6565702e616374697665 = o computador do seu diário não tem uma GPU compatível, então um modelo local seria lento demais para usar. você ainda pode usar { $active_lane }.
 
@@ -34673,7 +34828,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e626f64792e776f726b6f75742
    *[other] { $workouts } treinos
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616273656e74 = nothing from this source on this day
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616273656e74 = nada desta fonte neste dia
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572 = próxima linha
 
@@ -36297,27 +36452,27 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c657
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e72616e6765 = apagado do seu diário: { $date_range }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v746f646179 = it erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v746f646179 = será apagado hoje a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = it erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v746f6d6f72726f77 = será apagado amanhã a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v64617465 = it erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e7768656e_v64617465 = será apagado em { $erase_day } a menos que você o recupere.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e6d6f76652e72616e6765 = movido para a lixeira: { $date_range }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e7265636f7665722e72616e6765 = recuperado: { $date_range }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v746f646179 = it erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v746f646179 = ele será apagado hoje a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v746f6d6f72726f77 = it erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v746f6d6f72726f77 = ele será apagado amanhã a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v64617465 = it erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e65726173652e7768656e_v64617465 = ele será apagado em { $erase_day } a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v746f646179 = it went with everything from { $date_range }, and it comes back only with all of it. it erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v746f646179 = ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado hoje a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v746f6d6f72726f77 = it went with everything from { $date_range }, and it comes back only with all of it. it erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v746f6d6f72726f77 = ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado amanhã a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v64617465 = it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e72656d6f7665642e72616e67652e616e642e7768656e_v64617465 = ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado em { $erase_day } a menos que você o recupere.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7461622e6e616d6573 = nomes
 
@@ -36327,7 +36482,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7461622e7369676e616c73 = 
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7461622e7472616e736372697074 = transcrição
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7465726d696e616c2e656d707479 = this terminal entry has no text.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7465726d696e616c2e656d707479 = esta entrada de terminal não tem texto.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e746578742e6c6f6164696e672e626f64792e636f6e74657874 = carregando os dados do corpo relacionados…
 
@@ -36527,11 +36682,11 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e7265636569707
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e6661696c6564 = não foi possível apagar esse segmento
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v746f646179 = erases today unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v746f646179 = será apagado hoje a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v746f6d6f72726f77 = erases tomorrow unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v746f6d6f72726f77 = será apagado amanhã a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v64617465 = erases { $erase_day } unless you recover it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e65726173652e7768656e_v64617465 = será apagado em { $erase_day } a menos que você o recupere.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e657261736564 = segmento apagado do seu diário
 
@@ -36539,11 +36694,11 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e7265636569707
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e742e7265636f766572792e6661696c6564 = não foi possível recuperar esse segmento
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v746f646179 = they erase today unless you recover them.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v746f646179 = serão apagados hoje a menos que você os recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v746f6d6f72726f77 = they erase tomorrow unless you recover them.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v746f6d6f72726f77 = serão apagados amanhã a menos que você os recupere.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v64617465 = they erase { $erase_day } unless you recover them.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e65726173652e7768656e_v64617465 = serão apagados em { $erase_day } a menos que você os recupere.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e7365676d656e74732e657261736564 = { $i18nCategory ->
     [one] { $segments } segmento apagado do seu diário

@@ -2540,7 +2540,7 @@ async function runTests(manifestDir, setupCopy) {
     // What this try found is said, and the keys it used can be replaced.
     const found = 'integrity_unverified';
     assert.ok(stubCopy.restore.reasons[found]);
-    env.nextPending('/init/api/recovery/retry').reject({serverMessage: 'it stopped', rawDetail: found}); await settle();
+    env.nextPending('/init/api/recovery/retry').reject({reasonCode: 'restore_failed', serverMessage: 'it stopped', rawDetail: found}); await settle();
     assert.strictEqual(el('recovery-error').textContent, stubCopy.restore.reasons[found]);
     assert.strictEqual(el('recovery-credentials').open, true);
   }
@@ -3375,6 +3375,238 @@ async function runTests(manifestDir, setupCopy) {
       assert.strictEqual(env.doc.getElementById('restore-error').hidden, false, code);
     }
 
+    // What the owner can open under a sentence: a link to get help, then the code and what was
+    // said. Null when nothing is shown.
+    const opened = (env, id) => {
+      const box = env.doc.getElementById(id);
+      if (box.hidden) return null;
+      const [link, details] = box.children;
+      const [summary, ...lines] = details.children;
+      assert.strictEqual(link.textContent, stubCopy.restore.get_help);
+      assert.strictEqual(link.href, stubCopy.help.href);
+      assert.strictEqual(summary.textContent, stubCopy.restore.technical_details);
+      return lines.map(line => line.textContent);
+    };
+    const findWith = async answer => {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => (
+        url === '/init/api/restore/find' ? answer(resp, url) : resp(200, readyState(), url)
+      ));
+      await env.boot();
+      env.doc.getElementById('restore-door').click();
+      env.doc.getElementById('restore-backend').value = 's3';
+      for (const id of ['restore-repository', 'restore-access', 'restore-secret', 'restore-key']) {
+        env.doc.getElementById(id).value = 'synthetic';
+      }
+      env.doc.getElementById('restore-find-button').click();
+      await env.flush();
+      return env;
+    };
+
+    // A refusal shows what was said, or that nothing was. A sentence that is the whole story has
+    // nothing under it, and a step the tool gave stands instead of the page's sentence.
+    for (const [body, sentence, lines] of [
+      [{ reason_code: 'auth_failed', error_text: 'synthetic: refused' }, stubCopy.restore.reasons.auth_failed, ['auth_failed', 'synthetic: refused']],
+      [{ reason_code: 'auth_failed' }, stubCopy.restore.reasons.auth_failed, ['auth_failed', stubCopy.restore.no_message]],
+      [{ reason_code: 'invalid_key' }, stubCopy.restore.reasons.invalid_key, null],
+      [{ reason_code: 'restic_unavailable', guidance: 'synthetic step', error_text: 'synthetic detail' }, 'synthetic step', ['restic_unavailable', 'synthetic detail']],
+    ]) {
+      const env = await findWith((resp, url) => resp(409, body, url));
+      assert.strictEqual(env.doc.getElementById('restore-error').textContent, sentence);
+      assert.deepStrictEqual(opened(env, 'restore-way-out'), lines, JSON.stringify(body));
+    }
+    // An answer the page can't use says where it asked and the status, never the answer.
+    {
+      const env = await findWith((resp, url) => resp(502, 'synthetic <html>', url));
+      assert.deepStrictEqual(opened(env, 'restore-way-out'), ['/init/api/restore/find: HTTP 502']);
+      const lost = await findWith(() => { throw new Error('synthetic loss'); });
+      assert.deepStrictEqual(opened(lost, 'restore-way-out'), ['/init/api/restore/find: no answer']);
+    }
+
+    const pendingOwnRecoveryState = () => ({
+      ...pendingHostedRecoveryState(),
+      source: { kind: 'byo', backend: 's3', repository: 's3:synthetic/journal' },
+    });
+    // Continuing a restore: the page shows the code the restore stopped with, keeps an open fold
+    // through reads that work and reads that don't, and clears it all on the next try.
+    {
+      let state = () => [200, pendingOwnRecoveryState()];
+      let retry = resp => resp(409, {
+        error: 'synthetic', reason_code: 'restore_failed', detail: 'snapshot_list_failed', error_text: 'synthetic: no route',
+      });
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') return resp(...state(), url);
+        if (url === '/init/api/recovery/retry') return retry(resp);
+        if (url === '/init/api/restore/status') return resp(200, { operation: null }, url);
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await env.boot();
+      const tryAgain = async () => {
+        env.doc.getElementById('recovery-key').value = 'synthetic';
+        env.doc.getElementById('recovery-continue').click();
+        await env.flush();
+      };
+      await tryAgain();
+      const said = ['snapshot_list_failed', 'synthetic: no route'];
+      assert.deepStrictEqual(opened(env, 'recovery-way-out'), said);
+      const fold = env.doc.getElementById('recovery-way-out').children[1];
+      const sentence = env.doc.getElementById('recovery-error').textContent;
+      for (const read of [[200, pendingOwnRecoveryState()], [500, { error: 'synthetic' }], [200, pendingOwnRecoveryState()]]) {
+        state = () => read;
+        await env.advance(1000);
+        assert.deepStrictEqual(opened(env, 'recovery-way-out'), said);
+        assert.strictEqual(env.doc.getElementById('recovery-way-out').children[1], fold, 'drawn once');
+        assert.strictEqual(env.doc.getElementById('recovery-error').textContent, sentence);
+      }
+      retry = () => new Promise(() => {});
+      await tryAgain();
+      assert.strictEqual(opened(env, 'recovery-way-out'), null);
+      assert.strictEqual(env.doc.getElementById('recovery-error').hidden, true);
+    }
+    // With no failure to keep, a state that can't be read says so, and the next read that works
+    // takes it back.
+    {
+      let state = [200, pendingOwnRecoveryState()];
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => (
+        url === '/init/api/state' ? resp(...state, url) : resp(200, { operation: null }, url)
+      ));
+      await env.boot();
+      assert.strictEqual(opened(env, 'recovery-way-out'), null);
+      state = [500, { error: 'synthetic' }];
+      await env.advance(1000);
+      assert.deepStrictEqual(opened(env, 'recovery-way-out'), ['/init/api/state: HTTP 500']);
+      state = [200, pendingOwnRecoveryState()];
+      await env.advance(1000);
+      assert.strictEqual(opened(env, 'recovery-way-out'), null);
+    }
+    // A page loaded after the restore stopped reads why from the last operation, once.
+    for (const [operation, lines] of [
+      [{ kind: 'restore_recovery', phase: 'error', reason_code: 'integrity_unverified', error_text: 'synthetic: check' }, ['integrity_unverified', 'synthetic: check']],
+      [{ kind: 'restore_recovery', phase: 'done' }, null],
+      [{ kind: 'run', phase: 'error', reason_code: 'failed' }, null],
+    ]) {
+      let asked = 0;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/restore/status') { asked += 1; return resp(200, { operation }, url); }
+        return resp(200, pendingOwnRecoveryState(), url);
+      });
+      await env.boot();
+      await env.advance(3000);
+      assert.deepStrictEqual(opened(env, 'recovery-way-out'), lines);
+      assert.strictEqual(asked, 1);
+    }
+    // Signing in again from the recovery view: how the sign-in ended, and a choice whose answer
+    // was lost, which says nothing about the restore, so the page reads setup's state.
+    {
+      const signIn = async (operation, choose) => {
+        const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url === '/init/api/restore/hosted/arm' || url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: env.signedIn ? operation : null }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/choose') return choose(resp, url);
+          return resp(200, pendingHostedRecoveryState(), url);
+        });
+        await env.boot();
+        env.signedIn = true;
+        env.doc.getElementById('recovery-key').value = 'TEST-RECOVERY-KEY';
+        env.doc.getElementById('recovery-sign-in').click();
+        await env.flush();
+        await env.advance(1000);
+        return env;
+      };
+      const failed = await signIn({ kind: 'restore_hosted', phase: 'error', reason_code: 'portal_error', error_text: 'synthetic: HTTP 502' });
+      assert.deepStrictEqual(opened(failed, 'recovery-way-out'), ['portal_error', 'synthetic: HTTP 502']);
+      assert.strictEqual(failed.getReloadCount(), 0);
+      const ended = await signIn({ kind: 'restore_hosted', phase: 'error', reason_code: 'configuration_unconfirmed' });
+      assert.strictEqual(ended.doc.getElementById('recovery-open').hidden, false);
+      const choosing = { kind: 'restore_hosted', phase: 'choose_backup' };
+      const lost = await signIn(choosing, () => { throw new Error('synthetic loss'); });
+      assert.strictEqual(lost.getReloadCount(), 1);
+      assert.strictEqual(lost.doc.getElementById('recovery-error').hidden, true);
+      const refused = await signIn(choosing, (resp, url) => resp(409, { reason_code: 'broker_error', error_text: 'synthetic: HTTP 500' }, url));
+      assert.strictEqual(refused.getReloadCount(), 0);
+      assert.deepStrictEqual(opened(refused, 'recovery-way-out'), ['broker_error', 'synthetic: HTTP 500']);
+    }
+    // A record that can't be used: its own sentence, the reason under it, and support. Starting a
+    // new journal can't work there, so it isn't offered, and neither is another step.
+    {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => resp(200, {
+        ...pendingOwnRecoveryState(), recovery: 'unavailable', source: null, snapshot_id: null, subtree: null, error_text: 'synthetic: malformed',
+      }, url));
+      await env.boot();
+      assert.strictEqual(env.doc.getElementById('recovery-message').textContent, stubCopy.recovery.unavailable);
+      assert.deepStrictEqual(opened(env, 'recovery-state-way-out'), ['synthetic: malformed']);
+      assert.strictEqual(opened(env, 'recovery-way-out'), null);
+      assert.strictEqual(env.doc.getElementById('recovery-back').hidden, true);
+      assert.strictEqual(env.doc.getElementById('recovery-form').hidden, true);
+      assert.strictEqual(env.doc.getElementById('setup-help').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-help-link').href, stubCopy.help.href);
+    }
+
+    // Starting a restore: what the start answers and what setup's state says then.
+    const startWith = async (start, stateAfter) => {
+      let state = readyState();
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/start') { state = stateAfter; return start(resp, url); }
+        if (url === '/init/api/restore/status') return resp(200, { operation: null }, url);
+        return resp(200, state, url);
+      });
+      await bootByoPicker(env);
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+      return env;
+    };
+    // A failure that arrives before the page has switched to recovery moves there with it.
+    {
+      const env = await startWith((resp, url) => resp(409, { reason_code: 'integrity_failed', error_text: 'synthetic: damaged' }, url), pendingOwnRecoveryState());
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(env.doc.getElementById('recovery-error').textContent, stubCopy.restore.reasons.integrity_failed);
+      assert.deepStrictEqual(opened(env, 'recovery-way-out'), ['integrity_failed', 'synthetic: damaged']);
+    }
+    // No answer isn't a stopped restore. The page goes by setup's state.
+    {
+      const lost = () => { throw new Error('synthetic loss'); };
+      const running = await startWith(lost, { ...pendingOwnRecoveryState(), in_progress: true });
+      assert.strictEqual(running.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(running.doc.getElementById('recovery-error').hidden, true);
+      const idle = await startWith(lost, readyState());
+      assert.strictEqual(idle.doc.getElementById('restore-error').textContent, stubCopy.restore.generic);
+      assert.deepStrictEqual(opened(idle, 'restore-way-out'), ['/init/api/restore/start: no answer']);
+    }
+    // The journal is back and only its last setting couldn't be confirmed: the page stays to say
+    // so, and the only way on is into the journal.
+    {
+      const finished = { ...readyState(), done: true, redirect: '/app/home' };
+      const unconfirmed = (resp, url) => resp(409, { reason_code: 'configuration_unconfirmed' }, url);
+      const started = await startWith(unconfirmed, finished);
+      const continued = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/recovery/retry') return resp(409, { error: 'synthetic', reason_code: 'restore_failed', detail: 'configuration_unconfirmed' }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: null }, url);
+        return resp(200, continued.finished ? finished : pendingOwnRecoveryState(), url);
+      });
+      await continued.boot();
+      continued.finished = true;
+      continued.doc.getElementById('recovery-key').value = 'synthetic';
+      continued.doc.getElementById('recovery-continue').click();
+      await continued.flush();
+      for (const env of [started, continued]) {
+        await env.advance(3000);
+        const hidden = id => env.doc.getElementById(id).hidden;
+        assert.strictEqual(env.sandbox.location.href, 'http://127.0.0.1:42791/init');
+        assert.strictEqual(env.getReloadCount(), 0);
+        assert.strictEqual(hidden('setup-recovery'), false);
+        assert.strictEqual(env.doc.getElementById('recovery-error').textContent, stubCopy.restore.reasons.configuration_unconfirmed);
+        assert.deepStrictEqual(opened(env, 'recovery-way-out'), ['configuration_unconfirmed', stubCopy.restore.no_message]);
+        assert.strictEqual(env.doc.getElementById('recovery-open').textContent, stubCopy.restore.open_journal);
+        assert.strictEqual(hidden('recovery-open'), false);
+        for (const id of ['recovery-form', 'recovery-stop', 'recovery-check', 'recovery-back', 'recovery-message']) {
+          assert.strictEqual(hidden(id), true, id);
+        }
+      }
+    }
+
     let restoreFailedText = '';
     let genericFallbackText = '';
 
@@ -3468,6 +3700,34 @@ async function runTests(manifestDir, setupCopy) {
       assert.ok(text.length > 0);
       if (!restoreFailedText) restoreFailedText = text;
       else assert.strictEqual(text, restoreFailedText);
+    }
+
+    // Storage that isn't the owner's has no credentials or bucket of theirs to check.
+    for (const code of ['credentials_refused', 'access', 'bucket_not_found']) {
+      const texts = [];
+      for (const lane of ['byo', 'operated']) {
+        const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url.startsWith('/init/api/restore/hosted/a')) return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/choose' || url === '/init/api/restore/start') return resp(500, { reason_code: code }, url);
+          return resp(200, readyState(), url);
+        });
+        const words = `stub-own-storage-${code}`;
+        const kept = stubCopy.restore.reasons[code];
+        stubCopy.restore.reasons[code] = words;
+        if (lane === 'operated') await bootHostedPicker(env);
+        else await bootByoPicker(env);
+        env.doc.getElementById('restore-start').click();
+        await env.flush();
+        texts.push(env.doc.getElementById('restore-error').textContent === words);
+        if (kept === undefined) delete stubCopy.restore.reasons[code];
+        else stubCopy.restore.reasons[code] = kept;
+      }
+      assert.deepStrictEqual(texts, [true, false], code);
     }
 
     // 3. Hosted pre-start non-repickable refusals hide #restore-choose, show #restore-find,

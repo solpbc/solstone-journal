@@ -20,14 +20,14 @@ use sha2::{Digest, Sha256};
 use crate::JournalRoot;
 
 mod activity_carrier;
-mod stage_creation;
-pub use stage_creation::MediaStageCreation;
 mod stage_retirement;
 #[cfg(target_os = "android")]
 pub(crate) use activity_carrier::android_process_name;
 pub use stage_retirement::{StageRemovalEffect, StageRetirement, StageRetirementReceipt};
 #[cfg(unix)]
 pub mod teardown_preparation;
+#[cfg(any(test, feature = "test-hooks"))]
+pub use activity_carrier::with_shared_storage;
 pub use activity_carrier::{
     ActivityCarrierPreparationFailure, ActivityCarrierPreparationReceipt,
     ActivityCarrierRetirement, ActivityCarrierRetirementEffect, ActivityCarrierRetirementReceipt,
@@ -48,9 +48,10 @@ mod retained_read;
 pub use retained_read::RetainedMediaFile;
 mod removal;
 pub use removal::{
-    InterruptedRemovalRecord, InterruptedRemovalResolution, MediaRemoval, OriginalName,
-    REMOVAL_ORIGINAL_LEAF, REMOVAL_RECORD_LEAF, RemovalEffect, RemovalFailure, RemovalPhase,
-    RemovalReceipt, StageObservation, resolve_interrupted_removal,
+    InterruptedOriginal, InterruptedOriginalDecision, InterruptedRemovalRecord,
+    InterruptedRemovalResolution, MediaRemoval, OriginalName, REMOVAL_ORIGINAL_LEAF,
+    REMOVAL_RECORD_LEAF, RemovalEffect, RemovalFailure, RemovalPhase, RemovalReceipt,
+    StageObservation, resolve_interrupted_removal,
 };
 
 #[cfg(unix)]
@@ -114,7 +115,7 @@ pub enum MediaPrimitive {
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
-type Hook = (MediaPrimitive, Box<dyn FnOnce() -> io::Result<()>>);
+type Hook = (MediaPrimitive, usize, Box<dyn FnOnce() -> io::Result<()>>);
 #[cfg(any(test, feature = "test-hooks"))]
 thread_local! {
     static HOOK: std::cell::RefCell<Option<Hook>> = const { std::cell::RefCell::new(None) };
@@ -126,9 +127,20 @@ pub fn run_with_media_hook<T>(
     hook: impl FnOnce() -> io::Result<()> + 'static,
     operation: impl FnOnce() -> T,
 ) -> (T, bool) {
+    run_with_nth_media_hook(primitive, 1, hook, operation)
+}
+
+/// The same, the `nth` time `primitive` is reached, counting from 1.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn run_with_nth_media_hook<T>(
+    primitive: MediaPrimitive,
+    nth: usize,
+    hook: impl FnOnce() -> io::Result<()> + 'static,
+    operation: impl FnOnce() -> T,
+) -> (T, bool) {
     HOOK.with(|slot| {
         assert!(slot.borrow().is_none());
-        *slot.borrow_mut() = Some((primitive, Box::new(hook)));
+        *slot.borrow_mut() = Some((primitive, nth, Box::new(hook)));
     });
     struct Guard;
     impl Drop for Guard {
@@ -149,14 +161,14 @@ fn step(primitive: MediaPrimitive) -> io::Result<()> {
     {
         let callback = HOOK.with(|slot| {
             let mut slot = slot.borrow_mut();
-            if slot
-                .as_ref()
-                .is_some_and(|(candidate, _)| *candidate == primitive)
-            {
-                slot.take().map(|(_, callback)| callback)
-            } else {
-                None
+            let (_, nth, _) = slot
+                .as_mut()
+                .filter(|(candidate, ..)| *candidate == primitive)?;
+            *nth = nth.saturating_sub(1);
+            if *nth > 0 {
+                return None;
             }
+            slot.take().map(|(.., callback)| callback)
         });
         if let Some(callback) = callback {
             return callback();
@@ -229,7 +241,7 @@ fn stream(
         }
         size = checked_length(size, count as u64)?;
         if maximum.is_some_and(|maximum| size > maximum) {
-            return Err(invalid("media exceeds expected size"));
+            return Err(differs("media exceeds expected size"));
         }
         writer.write_all(&buffer[..count])?;
         hash.update(&buffer[..count]);
@@ -380,6 +392,14 @@ pub struct OwnedMediaFailure<T> {
     pub owned: T,
 }
 
+impl<T> OwnedMediaFailure<T> {
+    /// The content was read, and isn't what was expected.
+    pub fn differs(&self) -> bool {
+        let source = self.error.get_ref();
+        source.is_some_and(|source| source.is::<MediaDiffers>())
+    }
+}
+
 impl<T> std::fmt::Debug for OwnedMediaFailure<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("OwnedMediaFailure")
@@ -451,9 +471,54 @@ impl MediaStage {
         parent: Arc<MediaDirectory>,
         activity: StageLease,
     ) -> Result<Self, OwnedMediaFailure<Option<Self>>> {
-        let mut creation = MediaStageCreation::with_lease(parent, activity);
-        creation.create();
-        creation.into_result()
+        let mut stage = None;
+        match Self::create_into(&mut stage, parent, activity) {
+            Ok(()) => stage.ok_or_else(|| OwnedMediaFailure {
+                error: changed(),
+                owned: None,
+            }),
+            Err(error) => Err(OwnedMediaFailure {
+                error,
+                owned: stage,
+            }),
+        }
+    }
+
+    /// `created` holds the stage from just before its folder is made.
+    fn create_into(
+        created: &mut Option<Self>,
+        parent: Arc<MediaDirectory>,
+        activity: StageLease,
+    ) -> io::Result<()> {
+        platform::supported_mutation()?;
+        if !Arc::ptr_eq(parent.inner.journal_root(), activity.journal_root()) {
+            return Err(invalid("stage belongs to another activity root"));
+        }
+        activity
+            .revalidate()
+            .map_err(crate::activity::ActivityAdmissionError::into_io)?;
+        parent.revalidate()?;
+        let mut random = [0u8; 16];
+        getrandom::fill(&mut random).map_err(|error| io::Error::other(error.to_string()))?;
+        let stage = created.insert(Self {
+            parent,
+            activity,
+            name: OsString::from(format!(".tmp-offload-{:032x}", u128::from_le_bytes(random))),
+            directory: None,
+            leaf: None,
+            removed: false,
+            published: false,
+            #[cfg(windows)]
+            payload_delete_pending: None,
+            #[cfg(windows)]
+            directory_delete_pending: false,
+        });
+        stage.revalidate_activity()?;
+        let inner = platform::create_directory(&stage.parent.inner, &stage.name)?;
+        stage.directory = Some(Arc::new(MediaDirectory { inner }));
+        step(MediaPrimitive::StageCreated)?;
+        stage.directory.as_ref().ok_or_else(changed)?.revalidate()?;
+        stage.revalidate_activity()
     }
 
     pub fn diagnostic_path(&self) -> PathBuf {
@@ -773,7 +838,7 @@ impl OwnedMediaTarget {
             step(MediaPrimitive::PreparationRead)?;
             let digest = stream(file, &mut io::sink(), Some(expected.size))?;
             if digest != *expected {
-                return Err(invalid("media size or SHA256 mismatch"));
+                return Err(differs("media size or SHA256 mismatch"));
             }
             if before != platform::stamp(file)? {
                 return Err(changed());
@@ -1000,6 +1065,15 @@ impl PreparedMedia {
         self.target.stage.cleanup()
     }
 
+    /// Close the file once it's published. Only Windows and Android still hold
+    /// it open then, and on Windows no other program can open it while they do.
+    pub fn let_go(&mut self) {
+        let stage = &mut self.target.stage;
+        if stage.published {
+            stage.leaf = None;
+        }
+    }
+
     /// Create-only publication. Any postmutation failure preserves Published;
     /// receipts keep effect, confirmation, durability and cleanup independent.
     pub fn publish(&mut self, destination: &MediaDirectory, name: &OsStr) -> PublicationReceipt {
@@ -1197,6 +1271,20 @@ impl std::fmt::Display for MediaChanged {
 
 impl std::error::Error for MediaChanged {}
 
+#[derive(Debug)]
+struct MediaDiffers(&'static str);
+
+impl std::fmt::Display for MediaDiffers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
+impl std::error::Error for MediaDiffers {}
+
+fn differs(message: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, MediaDiffers(message))
+}
 fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }

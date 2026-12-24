@@ -3172,12 +3172,27 @@ mod takeout_delivery {
         assert_eq!(summary["pending"], json!([2]));
         assert_eq!(summary["received"], 1);
         assert!(send(&mut s, deliver(0, 3)).is_err());
-        send(&mut s, deliver(2, 8)).unwrap();
+        let mut original = distinct_jpeg(8);
+        original.resize(3 * 1024 * 1024, 0);
+        let folder = folder_copy(
+            journal,
+            "camera",
+            None,
+            &original,
+            Some("photo_original.jpg"),
+        );
+        let location = segment(journal, &coordinate(&folder));
+        let preview = fs::read(location.join(LIBRARY_PHOTO_RAW)).unwrap();
+        let request = json!({"op":"copy","ordinal":2,"original_sha256":sha256_hex(&original),"jpeg":STANDARD.encode(preview)});
+        assert_eq!(send(&mut s, request.clone()), Err(Failure::Retry));
+        settle(&location, journal, &CountingWire::kept());
+        assert_eq!(send(&mut s, request).unwrap()["result"], "linked");
         drop(s);
         let (mut s, summary) = resume("first", "a");
         assert_eq!(summary.unwrap()["pending"], json!([]));
         let done = send(&mut s, finish).unwrap();
-        assert_eq!(done["received"], 2);
+        assert_eq!(done["received"], 1);
+        assert_eq!(done["linked"], 1);
         assert_eq!(done["complete"], true);
         assert_eq!(count_live_photo_segments(journal), 2);
         assert_eq!(resume("first", "a").1.unwrap(), done);
@@ -3225,6 +3240,16 @@ mod takeout_delivery {
         sha: Option<&str>,
         jpeg: &[u8],
     ) -> CollectionPhotoReceiptOutcome {
+        folder_copy(journal, id, sha, jpeg, None)
+    }
+
+    fn folder_copy(
+        journal: &Path,
+        id: &str,
+        sha: Option<&str>,
+        jpeg: &[u8],
+        original: Option<&str>,
+    ) -> CollectionPhotoReceiptOutcome {
         receive_collection_photo(
             journal,
             &CollectionCopyRequest {
@@ -3235,9 +3260,17 @@ mod takeout_delivery {
                 submitter_local_id: None,
                 cloud_id: None,
                 wanted_revision: None,
-                delivery_mode: DeliveryMode::Preview512,
+                delivery_mode: if original.is_some() {
+                    DeliveryMode::Original
+                } else {
+                    DeliveryMode::Preview512
+                },
                 rendition: RenditionIdentity {
-                    rendition_kind: RenditionKind::Preview,
+                    rendition_kind: if original.is_some() {
+                        RenditionKind::Original
+                    } else {
+                        RenditionKind::Preview
+                    },
                     revision: None,
                     edit_id: None,
                     parent_original_sha256: None,
@@ -3248,7 +3281,7 @@ mod takeout_delivery {
                 folder_event_link: None,
                 conditional_face_check: false,
                 bytes: jpeg,
-                submitted_filename: LIBRARY_PHOTO_RAW,
+                submitted_filename: original.unwrap_or(LIBRARY_PHOTO_RAW),
             },
             &sample_metadata("2020-01-31T23:01:00Z"),
             &JournalPhotoReceiptStore::new(journal),
@@ -3301,6 +3334,31 @@ mod takeout_delivery {
                     folder(j, "copy", Some(&sha), &other),
                     CollectionPhotoReceiptOutcome::Received { .. }
                 ));
+            }
+        }
+    }
+
+    #[test]
+    fn takeout_matches_reduced_copy_to_live_original_only() {
+        for (bytes, name) in [
+            (distinct_png(80, 60, 17), "photo_original.png"),
+            (exif_rotated_jpeg(17), "photo_original.jpg"),
+        ] {
+            for matching in [true, false] {
+                let tmp = tempfile::tempdir().unwrap();
+                let j = tmp.path();
+                let folder = folder_copy(j, "camera", None, &bytes, Some(name));
+                let location = segment(j, &coordinate(&folder));
+                let preview = if matching {
+                    fs::read(location.join(LIBRARY_PHOTO_RAW)).unwrap()
+                } else {
+                    distinct_jpeg(201)
+                };
+                settle(&location, j, &CountingWire::kept());
+                let next = plan("20261211_000002", false)
+                    .receive(j, 0, &sha256_hex(&bytes), &preview)
+                    .unwrap();
+                assert_eq!(coordinate(&next) == coordinate(&folder), matching, "{name}");
             }
         }
     }

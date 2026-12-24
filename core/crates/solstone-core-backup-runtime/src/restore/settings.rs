@@ -33,13 +33,19 @@ impl ToolRunner for ReadSettings<'_> {
         Ok(ToolOutput {
             returncode: result.returncode,
             stdout: vec![],
-            stderr: vec![],
+            // The settings only ever come on stdout. What a failed read says
+            // about itself goes through the cleaner like any other.
+            stderr: if result.returncode == 0 {
+                vec![]
+            } else {
+                result.stderr
+            },
         })
     }
 }
 
 impl InitRestore<'_> {
-    fn settings(&self, id: &str, tree: &str) -> Result<Config, &'static str> {
+    fn settings(&self, id: &str, tree: &str) -> Result<Config, RestoreStop> {
         let reader = ReadSettings {
             runner: self.services.runner,
             settings: RefCell::new(None),
@@ -69,8 +75,7 @@ impl InitRestore<'_> {
             "restore_settings_unavailable",
         )?;
         if out.returncode != 0 {
-            return Err(recognized_returncode_reason(out.returncode)
-                .unwrap_or("restore_settings_unavailable"));
+            return Err(RestoreStop::said(&out, "restore_settings_unavailable"));
         }
         let cfg = reader.settings.into_inner().ok_or("restore_key_invalid")?;
         let backup = cfg
@@ -78,7 +83,7 @@ impl InitRestore<'_> {
             .and_then(Value::as_object)
             .ok_or("restore_key_missing")?;
         if backup.contains_key("pending_key_revocation") {
-            return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING);
+            return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING.into());
         }
         let key = backup
             .get("recovery_key")
@@ -99,13 +104,13 @@ impl InitRestore<'_> {
         authorities: &[&JournalSnapshot],
         snapshot: &JournalSnapshot,
         already_bound: bool,
-    ) -> Result<Config, &'static str> {
+    ) -> Result<Config, RestoreStop> {
         let mut selected = self.settings(&snapshot.id, self.tree_path)?;
         let mut donor = if latest.id == snapshot.id {
             None
         } else {
             if latest.time <= snapshot.time {
-                return Err(RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS);
+                return Err(RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS.into());
             }
             Some(self.settings(
                 &latest.id,
@@ -114,7 +119,7 @@ impl InitRestore<'_> {
         };
         let current = donor.as_ref().unwrap_or(&selected);
         if current["backup"]["recovery_key"] != self.key {
-            return Err("restore_retired_key");
+            return Err("restore_retired_key".into());
         }
         let mut bound = already_bound || current["backup"].get("pds_recovery_bound").is_some();
         for authority in authorities {
@@ -126,7 +131,7 @@ impl InitRestore<'_> {
                 &crate::restic_tree_path(Path::new(&authority.path)),
             )?;
             if prior["backup"]["recovery_key"] != self.key {
-                return Err("restore_retired_key");
+                return Err("restore_retired_key".into());
             }
             bound |= prior["backup"].get("pds_recovery_bound").is_some();
         }
@@ -173,5 +178,47 @@ impl InitRestore<'_> {
             },
         )
         .is_ok_and(|result| result.value && result.written)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Dump(i32);
+    impl ToolRunner for Dump {
+        fn run(&self, _: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
+            Ok(ToolOutput {
+                returncode: self.0,
+                stdout: br#"{"backup":{"recovery_key":"held-in-settings"}}"#.to_vec(),
+                stderr: b"synthetic failure".to_vec(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_read_of_the_settings_never_passes_them_on() {
+        for (returncode, said) in [(0, ""), (1, "synthetic failure")] {
+            let dump = Dump(returncode);
+            let reader = ReadSettings {
+                runner: &dump,
+                settings: RefCell::new(None),
+            };
+            let output = reader
+                .run(&ToolRequest {
+                    program: "synthetic".into(),
+                    argv: vec!["dump".into()],
+                    env: Default::default(),
+                    timeout: None,
+                    pass_fds: vec![],
+                    stdin: None,
+                    #[cfg(windows)]
+                    resources: Default::default(),
+                })
+                .unwrap();
+            assert!(output.stdout.is_empty());
+            assert_eq!(output.stderr, said.as_bytes());
+            assert_eq!(reader.settings.borrow().is_some(), returncode == 0);
+        }
     }
 }

@@ -442,6 +442,21 @@ impl Worker<'_> {
                     }
                     return Ok(ItemOutcome::Done);
                 }
+                if matches!(err, EmailError::MessageTooLarge) {
+                    self.record_fetch_settlement(
+                        &host_day,
+                        &host_seg,
+                        rec,
+                        id,
+                        "too_large",
+                        false,
+                        None,
+                    )?;
+                    if manual {
+                        completed_requested.push(id.to_owned());
+                    }
+                    return Ok(ItemOutcome::Done);
+                }
                 if err.is_transient() || matches!(err, EmailError::Storage(_)) {
                     log::warn!("email attachment fetch deferred for {id}: {err}");
                     return Ok(ItemOutcome::TransientRetry);

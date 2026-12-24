@@ -36,82 +36,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
     *[other] échec de la tentative de sauvegarde il y a { $count } semaines
     }
 
-journal.window.backup.age.check.failed.clock = échec de la vérification par échantillonnage · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } jour
-    [many] échec de la vérification par échantillonnage il y a { $count } de jours
-    *[other] échec de la vérification par échantillonnage il y a { $count } jours
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } heure
-    [many] échec de la vérification par échantillonnage il y a { $count } d’heures
-    *[other] échec de la vérification par échantillonnage il y a { $count } heures
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } minute
-    [many] échec de la vérification par échantillonnage il y a { $count } de minutes
-    *[other] échec de la vérification par échantillonnage il y a { $count } minutes
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } mois
-    [many] échec de la vérification par échantillonnage il y a { $count } de mois
-    *[other] échec de la vérification par échantillonnage il y a { $count } mois
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } seconde
-    [many] échec de la vérification par échantillonnage il y a { $count } de secondes
-    *[other] échec de la vérification par échantillonnage il y a { $count } secondes
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } semaine
-    [many] échec de la vérification par échantillonnage il y a { $count } de semaines
-    *[other] échec de la vérification par échantillonnage il y a { $count } semaines
-    }
-
-journal.window.backup.age.check.skipped.clock = vérification par échantillonnage impossible · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } jour
-    [many] vérification par échantillonnage impossible il y a { $count } de jours
-    *[other] vérification par échantillonnage impossible il y a { $count } jours
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } heure
-    [many] vérification par échantillonnage impossible il y a { $count } d’heures
-    *[other] vérification par échantillonnage impossible il y a { $count } heures
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } minute
-    [many] vérification par échantillonnage impossible il y a { $count } de minutes
-    *[other] vérification par échantillonnage impossible il y a { $count } minutes
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } mois
-    [many] vérification par échantillonnage impossible il y a { $count } de mois
-    *[other] vérification par échantillonnage impossible il y a { $count } mois
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } seconde
-    [many] vérification par échantillonnage impossible il y a { $count } de secondes
-    *[other] vérification par échantillonnage impossible il y a { $count } secondes
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } semaine
-    [many] vérification par échantillonnage impossible il y a { $count } de semaines
-    *[other] vérification par échantillonnage impossible il y a { $count } semaines
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -212,7 +136,7 @@ journal.window.backup.copy.action.labels.rotate.key = remplacer la clé de récu
 
 journal.window.backup.copy.action.labels.save.destination = enregistrer la destination
 
-journal.window.backup.copy.action.labels.save.retention = enregistrer la conservation
+journal.window.backup.copy.action.labels.save.retention = enregistrer ces nombres
 
 journal.window.backup.copy.action.labels.start = commencer
 
@@ -372,7 +296,7 @@ journal.window.backup.copy.management.paused.hosted.note = la pause ne désactiv
 
 journal.window.backup.copy.management.paused.title = sauvegarde en pause
 
-journal.window.backup.copy.management.retention.hint = nombre de copies récentes à garder pour chaque intervalle.
+journal.window.backup.copy.management.retention.hint = ton journal garde la copie la plus récente de chaque heure, jour, semaine et mois, dans la limite de ces nombres. le nettoyage peut retirer le reste.
 
 journal.window.backup.copy.management.retention.labels.daily = chaque jour
 
@@ -412,13 +336,13 @@ journal.window.backup.copy.management.status.labels.last.prune = dernier nettoya
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = dernière sauvegarde réussie
 
-journal.window.backup.copy.management.status.labels.last.verification = dernière vérification
+journal.window.backup.copy.management.status.labels.last.verification = dernière vérification ponctuelle
 
 journal.window.backup.copy.management.status.labels.not.available = pas encore disponible
 
 journal.window.backup.copy.management.status.labels.not.yet = pas encore
 
-journal.window.backup.copy.management.status.labels.retention = conservation
+journal.window.backup.copy.management.status.labels.retention = nombre de copies à garder
 
 journal.window.backup.copy.management.status.labels.setup = configurer ta clé de récupération
 
@@ -428,11 +352,11 @@ journal.window.backup.copy.management.teardown.confirm.action = supprimer la sau
 
 journal.window.backup.copy.management.teardown.confirm.prompt = saisis "delete" pour confirmer
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si d’anciens originaux n’existent que dans cette sauvegarde. il revérifie avant de supprimer et s’arrête s’il en trouve qui pourraient n’être que là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si d’anciens originaux ne sont que dans cette sauvegarde. il revérifie avant de supprimer et s’arrête s’il en trouve pouvant n’être que là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes, mais d’anciennes versions ou copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les y supprimes. ton journal reste intact.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
@@ -460,7 +384,7 @@ journal.window.backup.copy.offload.backup.only.label = conservé uniquement dans
 
 journal.window.backup.copy.offload.disable.note = les anciens fichiers d’origine ne sont plus proposés au retrait. ceux qui existent déjà uniquement dans ta sauvegarde y restent chiffrés et peuvent être restaurés à tout moment.
 
-journal.window.backup.copy.offload.enable.hint = choisis quelle quantité d’anciens médias peut quitter l’ordinateur de ton journal après vérification de la sauvegarde.
+journal.window.backup.copy.offload.enable.hint = choisis quelle quantité d’anciens médias peut quitter l’ordinateur de ton journal une fois qu’une vérification ponctuelle de la sauvegarde a réussi.
 
 journal.window.backup.copy.offload.help.budget.gb = espace maximal sur l’ordinateur de ton journal pour les médias d’origine (audio, vidéo et images de l’écran) avant que des fichiers d’origine sauvegardés plus anciens figurent dans la liste pour être retirés.
 
@@ -478,8 +402,6 @@ journal.window.backup.copy.offload.labels.device.free = espace libre
 
 journal.window.backup.copy.offload.labels.device.total = espace total
 
-journal.window.backup.copy.offload.labels.eligible = prêt à quitter l’ordinateur de ton journal
-
 journal.window.backup.copy.offload.labels.floor.gb = espace libre minimal
 
 journal.window.backup.copy.offload.labels.floor.short = minimum
@@ -492,11 +414,7 @@ journal.window.backup.copy.offload.labels.last.offload = dernière libération d
 
 journal.window.backup.copy.offload.labels.last.restore = dernière restauration
 
-journal.window.backup.copy.offload.labels.last.verify = dernière vérification
-
-journal.window.backup.copy.offload.labels.projected = sur l’ordinateur de ton journal après le retrait
-
-journal.window.backup.copy.offload.labels.proposed = retrait proposé sur l’ordinateur de ton journal
+journal.window.backup.copy.offload.labels.last.verify = dernière vérification ponctuelle
 
 journal.window.backup.copy.offload.labels.raw.media = médias d’origine sur l’ordinateur de ton journal
 
@@ -598,7 +516,7 @@ journal.window.backup.copy.offload.result.labels.unknown = résultat indisponibl
 
 journal.window.backup.copy.offload.stakes = ta sauvegarde contiendra la seule copie de tes journées plus anciennes. si tu perds ta clé de récupération, personne ne pourra les récupérer, pas même { $slot1 }.
 
-journal.window.backup.copy.offload.stakes.v2 = pour libérer de l’espace, le journal vérifie ta sauvegarde, puis liste les anciens fichiers d’origine dans la vue des fichiers d’origine. rien n’est supprimé de l’ordinateur de ton journal tant que tu n’as pas donné ton accord dans cette vue. ensuite, seule ta sauvegarde chiffrée garde une copie, et seule ta clé de récupération peut l’ouvrir.
+journal.window.backup.copy.offload.stakes.v2 = la libération d’espace liste ensuite les anciens fichiers d’origine dans la vue des fichiers d’origine. rien n’est supprimé de l’ordinateur de ton journal tant que tu ne l’as pas approuvé là. ensuite, ta sauvegarde chiffrée garde la seule copie, et seule ta clé de récupération peut l’ouvrir.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = impossible d’ajouter les anciens médias à la sauvegarde chiffrée.
 
@@ -614,11 +532,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = la libération d
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = la libération d’espace s’est arrêtée de façon inattendue. réessaie après la maintenance de la sauvegarde.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = la vérification de la sauvegarde a échoué. la libération d’espace attendra une vérification réussie.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = la dernière vérification ponctuelle a échoué. la libération d’espace attend une vérification réussie.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = la sauvegarde doit être vérifiée avant de libérer de l’espace.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = une vérification ponctuelle doit réussir avant que la libération d’espace démarre.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = la vérification de la sauvegarde est en retard. la libération d’espace attend une nouvelle vérification.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = une vérification ponctuelle est en retard. la libération d’espace en attend une nouvelle.
 
 journal.window.backup.copy.offload.stalled.lead = impossible de terminer la libération d’espace.
 
@@ -724,7 +642,7 @@ journal.window.backup.copy.phase.labels.rotating = création d’une nouvelle cl
 
 journal.window.backup.copy.phase.labels.setting.up = configuration de ta sauvegarde en cours…
 
-journal.window.backup.copy.phase.labels.tearing.down = désactivation en cours…
+journal.window.backup.copy.phase.labels.tearing.down = vérification d’abord, puis désactivation…
 
 journal.window.backup.copy.restore.expectation = une restauration volumineuse peut prendre du temps. tu peux laisser cette page ouverte.
 
@@ -1159,13 +1077,13 @@ journal.window.backup.status.fact.on = activé
 
 journal.window.backup.status.fact.operation = opération
 
-journal.window.backup.status.last.attempt.completed.date = la dernière tentative de sauvegarde s’est terminée le { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = ta dernière sauvegarde s’est terminée { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = inconnu
 
 journal.window.backup.status.paused.label.date = mise en pause par toi, { $paused_at }
 
-journal.window.backup.status.paused.on.date = tu as mis la sauvegarde en pause le { $paused_at }.
+journal.window.backup.status.paused.on.date = tu as mis la sauvegarde en pause ({ $paused_at }).
 
 journal.window.backup.status.schedule.configuration = { $state ->
     [scheduled] des sauvegardes automatiques sont planifiées.
@@ -1187,7 +1105,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = impossible de joindre la sauvegarde chiffrée.
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = la sauvegarde chiffrée n’a pas fourni de paramètres utilisables.
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ton journal n’a pas pu obtenir ses paramètres de sauvegarde.
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = la sauvegarde chiffrée n’est pas activée dans le portail des services.
 
@@ -1199,7 +1117,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = la clé de sauvegarde n’a pas ouvert la destination.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = le verrou de sauvegarde était déjà pris.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ta sauvegarde était verrouillée par une autre tâche de sauvegarde, ou par une tâche interrompue.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = l’outil de sauvegarde s’est arrêté sans indiquer de raison.
 
@@ -1215,7 +1133,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = le 
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = le dépôt configuré ne commence pas par { $slot1 } ou { $slot2 } comme l’exige le type de stockage. la sauvegarde s’est arrêtée. choisis un dépôt commençant par { $slot3 } ou { $slot4 }
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ces résultats enregistrés ne confirment ni le contenu à ta destination actuelle ni sa vérification.
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = voici ce que ton journal a enregistré, et non une nouvelle vérification de ta sauvegarde.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = cet ordinateur ne peut ni configurer ni restaurer la sauvegarde chiffrée.
 
@@ -1236,8 +1154,6 @@ journal.window.backup.verification.parts.checked = { $parts_quantity ->
 journal.window.backup.verification.parts.checked.all = toute ta sauvegarde a été vérifiée cette semaine.
 
 journal.window.backup.visible.text.checking.backup.status = vérification de l’état de la sauvegarde en cours…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = impossible de charger les paramètres de sauvegarde. recharge la page pour réessayer.
 
 journal.window.backup.visible.text.loading.backup.settings = chargement des paramètres de sauvegarde…
 
@@ -1403,7 +1319,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } fichiers
     }
 
-journal.window.export.measuring.initial = calcul de la taille de ton journal…
+journal.window.export.measuring.initial = comptage de ton journal. un journal volumineux peut prendre un moment.
 
 journal.window.export.mode.full.label = copie complète
 
@@ -2090,9 +2006,9 @@ journal.window.import.daylio.row.time = impossible de lire l’heure dans l’en
 journal.window.import.daylio.selection = l’un de tes choix d’importation n’est plus disponible. vérifie tes choix et réessaie.
 
 journal.window.import.daylio.skipped = { $count ->
-        [one] { $count } entrée exclue.
-        [many] { $count } d’entrées exclues.
-       *[other] { $count } entrées exclues.
+        [one] { $count } entrée laissée de côté.
+        [many] { $count } d’entrées laissées de côté.
+       *[other] { $count } entrées laissées de côté.
     }
 
 journal.window.import.daylio.stale = cet aperçu ne correspond plus à ton journal. vérifie à nouveau l’importation.
@@ -2216,9 +2132,9 @@ journal.window.import.detail.merge.errored = { $quantity ->
     }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
-    [one] { $count } lien d’entité exclu
-    [many] { $count } de liens d’entité exclus
-    *[other] { $count } liens d’entité exclus
+    [one] { $count } lien d’entité laissé de côté
+    [many] { $count } de liens d’entité laissés de côté
+    *[other] { $count } liens d’entité laissés de côté
     }
 
 journal.window.import.detail.merge.owner.collision = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été ajoutée comme entité ordinaire.
@@ -2343,7 +2259,7 @@ journal.window.import.guide.apple.health.line1 = récupère ton export { $slot1 
 
 journal.window.import.guide.apple.health.line11 = avant d’importer
 
-journal.window.import.guide.apple.health.line13 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est exclu et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal et suivent ses copies. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export n’est pas conservé.
+journal.window.import.guide.apple.health.line13 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est laissé de côté et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal, donc elles vont partout où ce dossier est copié. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export lui-même n’est pas conservé après l’importation.
 
 journal.window.import.guide.apple.health.line15 = réimporter le même export rétablit seulement ce que tu as supprimé, et un export plus récent ajoute aussi les nouveautés. une journée que tu as masquée dans la vue corps reste masquée.
 
@@ -2371,7 +2287,7 @@ journal.window.import.guide.apple.journal.line5 = compresse le dossier { $slot1 
 
 journal.window.import.guide.apple.journal.line7 = avant d’importer
 
-journal.window.import.guide.apple.journal.line9 = cette importation lit tes entrées, questions, humeurs, lieux, cartes d’entraînement, photos et enregistrements vocaux. les enregistrements vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe le dossier via l’app solstone sur ton iphone, ipad ou mac, qui les convertit en JPEG avant qu’elles entrent dans ton journal. téléverser directement un .zip ignore les photos HEIC et indique combien ont été exclues.
+journal.window.import.guide.apple.journal.line9 = cette importation lit tes entrées, questions, humeurs, lieux, cartes d’entraînement, photos et enregistrements vocaux. les enregistrements vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe le dossier via l’app solstone sur ton iphone, ipad ou mac, qui les convertit en JPEG avant qu’elles entrent dans ton journal. téléverser directement un .zip ignore les photos HEIC et indique combien ont été laissées de côté.
 
 journal.window.import.guide.chatgpt.line1 = exporte ton historique { $slot1 }
 
@@ -2429,7 +2345,7 @@ journal.window.import.guide.facebook.encrypted = les discussions { $slot1 } chif
 
 journal.window.import.guide.facebook.format = choisis le format { $slot1 } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
 
-journal.window.import.guide.facebook.left = ton journal garde de petites copies des photos de tes publications et, si tu veux, de tes discussions. les vidéos, messages vocaux { $slot1 } et photos en taille réelle ne sont pas importés.
+journal.window.import.guide.facebook.left = ton journal garde de petites copies des photos de tes publications et de tes albums et, si tu veux, de tes discussions. les vidéos, messages vocaux { $slot1 } et photos en taille réelle ne sont pas importés.
 
 journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 
@@ -2606,9 +2522,9 @@ journal.window.import.handoff.sending = envoi de { $name } en cours
 journal.window.import.handoff.waiting = en attente d’envoi de { $name }
 
 journal.window.import.history.archive.left.out = { $quantity ->
-    [one] { $count } élément de l’archive exclu
-    [many] { $count } d’éléments de l’archive exclus
-    *[other] { $count } éléments de l’archive exclus
+    [one] { $count } élément de l’archive laissé de côté
+    [many] { $count } d’éléments de l’archive laissés de côté
+    *[other] { $count } éléments de l’archive laissés de côté
     }
 
 journal.window.import.history.archive.processing = { $quantity ->
@@ -2982,9 +2898,9 @@ journal.window.import.preview.apple.daily.totals.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
-    [one] { $count } autre type exclu, indiqué dans le résumé
-    [many] { $count } d’autres types exclus, indiqués dans le résumé
-    *[other] { $count } autres types exclus, indiqués dans le résumé
+    [one] { $count } autre type laissé de côté, indiqué dans le résumé
+    [many] { $count } d’autres types laissés de côté, indiqués dans le résumé
+    *[other] { $count } autres types laissés de côté, indiqués dans le résumé
     }
 
 journal.window.import.preview.apple.logged = { $quantity ->
@@ -3060,9 +2976,9 @@ journal.window.import.preview.archive.days = { $quantity ->
     }
 
 journal.window.import.preview.archive.left.out = { $quantity ->
-    [one] { $count } exclu
-    [many] { $count } exclus
-    *[other] { $count } exclus
+    [one] { $count } laissé de côté
+    [many] { $count } laissés de côté
+    *[other] { $count } laissés de côté
     }
 
 journal.window.import.preview.archive.recording.bytes = { $quantity ->
@@ -3100,9 +3016,9 @@ journal.window.import.preview.workouts.move.listed = { $quantity ->
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
-    [one] { $count } exclu
-    [many] { $count } exclus
-    *[other] { $count } exclus
+    [one] { $count } laissé de côté
+    [many] { $count } laissés de côté
+    *[other] { $count } laissés de côté
     }
 
 journal.window.import.progress.archive.processed = { $quantity ->
@@ -3412,9 +3328,9 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = il faut environ{ $slot1 }{ $need }{ $slot2 }de libre, et ce disque a{ $slot3 }{ $free }{ $slot4 }de libre, selon le système. libère environ{ $slot5 }{ $difference }, puis lance l’importation.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-    [one] { $count } photo HEIC a été exclue. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
-    [many] { $count } de photos HEIC ont été exclues. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
-   *[other] { $count } photos HEIC ont été exclues. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+    [one] { $count } photo HEIC a été laissée de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+    [many] { $count } de photos HEIC ont été laissées de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+   *[other] { $count } photos HEIC ont été laissées de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
 }
 
 journal.window.import.response.error.a.required.field.is.missing = il manque un champ obligatoire.
@@ -3540,9 +3456,9 @@ journal.window.import.response.evernote.finish.brought.in.changed = { $quantity 
     }
 
 journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
-    [one] { $count } note datée après aujourd’hui a été exclue.
-    [many] { $count } de notes datées après aujourd’hui ont été exclues.
-    *[other] { $count } notes datées après aujourd’hui ont été exclues.
+    [one] { $count } note datée après aujourd’hui a été laissée de côté.
+    [many] { $count } de notes datées après aujourd’hui ont été laissées de côté.
+    *[other] { $count } notes datées après aujourd’hui ont été laissées de côté.
     }
 
 journal.window.import.response.evernote.finish.ended.early = { $quantity ->
@@ -3552,9 +3468,9 @@ journal.window.import.response.evernote.finish.ended.early = { $quantity ->
     }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
-    [one] { $count } note sans date a été exclue.
-    [many] { $count } de notes sans date ont été exclues.
-    *[other] { $count } notes sans date ont été exclues.
+    [one] { $count } note sans date a été laissée de côté.
+    [many] { $count } de notes sans date ont été laissées de côté.
+    *[other] { $count } notes sans date ont été laissées de côté.
     }
 
 journal.window.import.response.evernote.notebook = les notes qui portent ce nom restent ensemble.
@@ -3562,9 +3478,9 @@ journal.window.import.response.evernote.notebook = les notes qui portent ce nom 
 journal.window.import.response.evernote.preview.dated = { $notes }, de { $first } à { $last }. { $attachments }.
 
 journal.window.import.response.evernote.preview.encrypted = { $quantity ->
-    [one] { $count } note contient une partie chiffrée qui sera exclue.
-    [many] { $count } de notes contiennent une partie chiffrée qui sera exclue.
-    *[other] { $count } notes contiennent une partie chiffrée qui sera exclue.
+    [one] { $count } note contient une partie chiffrée qui sera laissée de côté.
+    [many] { $count } de notes contiennent une partie chiffrée qui sera laissée de côté.
+    *[other] { $count } notes contiennent une partie chiffrée qui sera laissée de côté.
     }
 
 journal.window.import.response.evernote.preview.undated = { $notes }. { $attachments }.
@@ -4187,7 +4103,7 @@ journal.window.import.visible.text.status.unavailable = état indisponible
 
 journal.window.import.visible.text.still.working = toujours en cours…
 
-journal.window.import.visible.text.the.zip.includes.your.settings.and = le ZIP inclut tes paramètres et identifiants. les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont exclus. la fusion garde les paramètres et connexions du journal qui reçoit.
+journal.window.import.visible.text.the.zip.includes.your.settings.and = le ZIP inclut tes paramètres et identifiants. les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont laissés de côté. la fusion garde les paramètres et connexions du journal qui reçoit.
 
 journal.window.import.visible.text.this.import.could.not.be.confirmed = impossible de confirmer cette importation. vérifie tes importations avant de la choisir à nouveau.
 
@@ -4950,21 +4866,21 @@ journal.window.import.takeoutphotos.idle.body = lance une analyse depuis "import
 journal.window.import.takeoutphotos.idle.heading = aucune photo Google Takeout en attente d’examen
 journal.window.import.takeoutphotos.leftout.ambiguous = date ou correspondance peu claire
 journal.window.import.takeoutphotos.leftout.busymoments = prises de vue en trop dans les moments chargés
-journal.window.import.takeoutphotos.leftout.footer = aucun contenu photo n’est conservé pour ce qui est exclu. ton exportation reste intacte.
+journal.window.import.takeoutphotos.leftout.footer = aucun contenu photo n’est conservé pour ce qui est laissé de côté. ton exportation reste intacte.
 journal.window.import.takeoutphotos.leftout.localdups = copies en double dans cette exportation
 journal.window.import.takeoutphotos.leftout.localdupsnote = copies supplémentaires dans l’exportation regroupées en local
 journal.window.import.takeoutphotos.leftout.neardups = quasi-doublons
-journal.window.import.takeoutphotos.leftout.noise = autres photos exclues
-journal.window.import.takeoutphotos.leftout.other = autres éléments exclus
+journal.window.import.takeoutphotos.leftout.noise = autres photos laissées de côté
+journal.window.import.takeoutphotos.leftout.other = autres éléments laissés de côté
 journal.window.import.takeoutphotos.leftout.outsiderange = hors de la plage de dates choisie
 journal.window.import.takeoutphotos.leftout.rejected = dans la corbeille ou exclus
 journal.window.import.takeoutphotos.leftout.screenshots = captures d’écran
 journal.window.import.takeoutphotos.leftout.shared = photos partagées
 journal.window.import.takeoutphotos.leftout.sharednote = photos que tu n’as pas ajoutées aux favoris et qui sont partagées ou proviennent d’un partenaire
 journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
-    [one] { $display } élément exclu
-    [many] { $display } d’éléments exclus
-   *[other] { $display } éléments exclus
+    [one] { $display } élément laissé de côté
+    [many] { $display } d’éléments laissés de côté
+   *[other] { $display } éléments laissés de côté
 }
 journal.window.import.takeoutphotos.leftout.uncertain = origine ou détails incertains
 journal.window.import.takeoutphotos.leftout.undated = sans date de prise de vue
@@ -4987,9 +4903,9 @@ journal.window.import.takeoutphotos.range.oneyear = les 12 derniers mois
 journal.window.import.takeoutphotos.range.sixmonths = les 6 derniers mois
 journal.window.import.takeoutphotos.range.thirtydays = les 30 derniers jours
 journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
-    [one] { $display } photo choisie avait déjà été exclue dans ton journal et l’est restée.
-    [many] { $display } de photos choisies avaient déjà été exclues dans ton journal et le sont restées.
-   *[other] { $display } photos choisies avaient déjà été exclues dans ton journal et le sont restées.
+    [one] { $display } photo choisie avait déjà été laissée de côté dans ton journal et l’est restée.
+    [many] { $display } de photos choisies avaient déjà été laissées de côté dans ton journal et le sont restées.
+   *[other] { $display } photos choisies avaient déjà été laissées de côté dans ton journal et le sont restées.
 }
 journal.window.import.takeoutphotos.recap.matched = { $quantity ->
     [one] { $display } photo choisie correspondait à une photo déjà dans ton journal et reste liée.
@@ -5217,3 +5133,159 @@ journal.window.stored.event.rrule.nth.wed = { $position ->
     }
 
 journal.window.stored.event.rrule.on.nth = { $base }, { $days }
+
+journal.window.backup.copy.destination.edit.refusals.setup.cut.short = une configuration précédente y a été interrompue et ne peut pas être terminée : rien n’a été enregistré. utilise un dossier vide dans ton compartiment.
+
+journal.window.backup.copy.destination.existing.action = utiliser cette sauvegarde
+
+journal.window.backup.copy.destination.existing.back = saisir une autre destination
+
+journal.window.backup.copy.destination.existing.lead = ton journal a déjà une sauvegarde à cet endroit. si tu l’utilises, les nouvelles copies s’ajoutent à celles qui s’y trouvent.
+
+journal.window.backup.copy.destination.existing.saved = enregistré. ton journal a déjà une sauvegarde à cet endroit, une question te sera donc posée quand tu activeras la sauvegarde.
+
+journal.window.backup.copy.destination.existing.shared = si un autre ordinateur y sauvegarde aussi ton journal, les deux partagent une seule sauvegarde : la désactiver et la supprimer sur l’un la supprime pour les deux.
+
+journal.window.backup.copy.destination.existing.title = utiliser la sauvegarde déjà présente ?
+
+journal.window.backup.copy.destination.in.use.saved = l’activation utilise la destination enregistrée :
+
+journal.window.backup.copy.destination.in.use.unsaved = enregistre cette destination avant d’activer la sauvegarde, ou vide ces champs pour utiliser celle que tu as enregistrée :
+
+journal.window.backup.copy.destination.in.use.unsaved.first = enregistre cette destination avant d’activer la sauvegarde.
+
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = il y a déjà à cet endroit une sauvegarde que ta clé de récupération ne peut pas ouvrir. choisis une autre destination.
+
+journal.window.backup.copy.destination.reason.labels.setup.cut.short = une configuration précédente y a été interrompue et ne peut pas être terminée. utilise un dossier vide dans ton compartiment.
+
+journal.window.backup.copy.operation.reason.labels.backup.changed = quelque chose a changé dans ta sauvegarde ou dans ton journal pendant l’opération, donc cette tentative n’a rien supprimé. réessaie.
+
+journal.window.backup.copy.operation.reason.labels.backup.unread = ton journal ne peut pas savoir, d’après son propre relevé, ce que la libération d’espace a déplacé dans ta sauvegarde, et il n’a pas pu la parcourir pour le vérifier : cette tentative n’a rien supprimé. réessaie, et si cela recommence, vérifie ta connexion et le stockage de ta sauvegarde.
+
+journal.window.backup.copy.operation.reason.labels.portal.error = le portail des services n’a pas renvoyé de réponse utilisable par ton journal. réessaie dans un instant.
+
+journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = ton journal a été restauré, mais ses paramètres de sauvegarde n’ont pas pu être confirmés. vérifie que la sauvegarde chiffrée est activée.
+
+journal.window.backup.offload.restore.unreadable.file = impossible de lire depuis ta sauvegarde
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+    [one] { $files } fichier n’a pas pu être lu depuis ta sauvegarde.
+    [many] { $files } de fichiers n’ont pas pu être lus depuis ta sauvegarde.
+   *[other] { $files } fichiers n’ont pas pu être lus depuis ta sauvegarde.
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = impossible de tout restaurer
+
+journal.window.backup.offload.restore.unreadable.step = choisis "restaurer cette journée" pour réessayer. si tout ne revient pas, demande de l’aide. tant que tout n’est pas revenu, laisse ta sauvegarde telle quelle : ne la désactive pas et ne change pas sa destination. elle contient peut-être la seule copie de ce qui n’est pas revenu.
+
+journal.window.backup.response.backup.refusal.your.destination.changed.since = ta destination de sauvegarde a changé depuis la demande : rien n’a été activé ni enregistré.
+
+journal.window.backup.response.destination.result.message.saved.without.being.checked = enregistré, non vérifié : le programme de sauvegarde n’a pas démarré
+
+journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = ton journal a déjà une sauvegarde à cet endroit
+
+journal.window.backup.status.check.unfinished.date.known = impossible de terminer, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = impossible de terminer, date inconnue
+
+journal.window.backup.status.check.unfinished.weekly.date.known = impossible de terminer, { $recorded_at }. ton journal vérifie de nouveau chaque semaine.
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = impossible de terminer, date inconnue. ton journal vérifie de nouveau chaque semaine.
+
+journal.window.backup.status.last.attempt.completed.next.due = { $state ->
+    [passed] ta dernière sauvegarde s’est terminée { $completed_at }. la suivante était prévue { $due_at } et n’est pas encore terminée.
+   *[ahead] ta dernière sauvegarde s’est terminée { $completed_at }. la suivante est prévue { $due_at }.
+    }
+
+journal.window.backup.status.no.message = aucun message d’erreur n’a été enregistré avec ceci.
+
+journal.window.backup.status.schedule.next.due = { $state ->
+    [passed] la prochaine sauvegarde était prévue { $due_at } et n’est pas encore terminée.
+   *[ahead] la prochaine sauvegarde est prévue { $due_at }.
+    }
+
+journal.window.backup.status.step.check.cannot.finish = la vérification n’a pas pu aboutir. cela ne signifie pas que ta sauvegarde est endommagée, mais demande de l’aide pour celle-ci.
+
+journal.window.backup.status.step.check.computer.online = vérifie que l’ordinateur de ton journal est en ligne. si c’est le cas, demande de l’aide.
+
+journal.window.backup.status.step.check.not.explained = une ancienne version de ton journal n’a pas enregistré pourquoi cette vérification a échoué, donc cela ne dit pas si ta sauvegarde est endommagée. si la prochaine vérification hebdomadaire réussit, cet avertissement disparaît. s’il est encore là après, demande de l’aide.
+
+journal.window.backup.status.step.check.storage = si ton stockage ou ses identifiants ont changé, choisis "changer de destination" dans la sauvegarde. pour tout autre cas, demande de l’aide.
+
+journal.window.backup.status.step.find.storage = vérifie que ton compartiment et ton dossier existent toujours. s’ils ont été déplacés, choisis "changer de destination" dans la sauvegarde. s’ils ont disparu, demande de l’aide avant de configurer une nouvelle sauvegarde.
+
+journal.window.backup.status.step.get.help = demande de l’aide pour ce problème.
+
+journal.window.backup.status.step.key.is.kept = ton journal conserve cette clé lui-même. ce n’est pas ta clé de récupération, tu n’as donc rien à vérifier ni à remplacer. demande de l’aide pour ce problème.
+
+journal.window.backup.status.step.leave.damaged = la vérification a détecté un dommage dans la copie de sauvegarde. demande de l’aide pour celle-ci et laisse la sauvegarde telle quelle d’ici là : ne la désactive pas et ne change pas sa destination. pour une copie distincte de ce qui est encore dans ton journal, exporte-le.
+
+journal.window.backup.status.step.leave.replaced.storage = cette vérification portait sur ton ancien stockage. d’anciens fichiers d’origine peuvent n’exister que là-bas : laisse-le tel quel et demande de l’aide pour ce problème.
+
+journal.window.backup.status.step.link.again = dans la sauvegarde, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est encore refusée, demande de l’aide.
+
+journal.window.backup.status.step.moved.computer = si tu as déplacé ton journal sur un autre ordinateur, il n’y a rien à faire ici. si tu veux sauvegarder depuis celui-ci, ou si tu ignores l’existence d’une autre copie, demande de l’aide avant de reconfigurer la sauvegarde.
+
+journal.window.backup.status.step.reload = recharge cette page pour réessayer. si le problème persiste, demande de l’aide.
+
+journal.window.backup.status.step.restart.computer = redémarre l’ordinateur de ton journal. si le problème persiste, demande de l’aide.
+
+journal.window.backup.status.step.stay.online = garde ton journal en ligne jusqu’à la fin d’une sauvegarde. si le délai expire encore, demande de l’aide.
+
+journal.window.backup.status.step.try.by.hand = choisis "sauvegarder maintenant" dans la sauvegarde pour réessayer. si cela se reproduit, demande de l’aide.
+
+journal.window.backup.status.step.turn.on.in.portal = active-la à cet endroit et la sauvegarde reprendra toute seule. 30 jours après l’arrêt de la sauvegarde chiffrée, sol pbc supprime la sauvegarde qu’il détient.
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = active-la là-bas, puis choisis "sauvegarder maintenant" dans la sauvegarde. 30 jours après l’arrêt de la sauvegarde chiffrée, sol pbc supprime la sauvegarde qu’il détient.
+
+journal.window.backup.status.step.wait = ton journal réessaie tout seul. si le problème persiste, demande de l’aide.
+
+journal.window.backup.teardown.question.again = ce que ton journal a trouvé ne correspond pas à ce que tu as confirmé : vérifie de nouveau. une partie du contenu de ta sauvegarde n’existe peut-être nulle part ailleurs. cette tentative n’a rien supprimé.
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+    [one] la libération d’espace a copié { $files } ancien fichier d’origine ({ $details }) dans ta sauvegarde, et ton journal ne peut pas le faire correspondre à un enregistrement qu’il possède encore.
+    [many] la libération d’espace a copié { $files } d’anciens fichiers d’origine ({ $details }) dans ta sauvegarde, et ton journal ne peut pas les faire correspondre à des enregistrements qu’il possède encore.
+   *[other] la libération d’espace a copié { $files } anciens fichiers d’origine ({ $details }) dans ta sauvegarde, et ton journal ne peut pas les faire correspondre à des enregistrements qu’il possède encore.
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, envoi le { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }, envois du { $first } au { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size }, date d’envoi inconnue
+
+journal.window.backup.teardown.question.keep = supprimer ta sauvegarde supprime aussi tout cela. ton journal ne peut pas le restaurer depuis ta sauvegarde, donc tout restaurer d’abord ne le sauvera pas. pour le garder, conserve ta sauvegarde. pour arrêter les nouvelles sauvegardes sans rien supprimer, mets plutôt la sauvegarde en pause.
+
+journal.window.backup.teardown.question.lead = une partie du contenu de ta sauvegarde n’existe peut-être nulle part ailleurs : ton journal s’est donc arrêté pour vérifier avec toi. cette tentative n’a rien supprimé.
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+    [one] le stockage de ta sauvegarde contient aussi { $backups } sauvegarde ({ $details }) que ton journal ne reconnaît pas.
+    [many] le stockage de ta sauvegarde contient aussi { $backups } de sauvegardes ({ $details }) que ton journal ne reconnaît pas.
+   *[other] le stockage de ta sauvegarde contient aussi { $backups } sauvegardes ({ $details }) que ton journal ne reconnaît pas.
+    }
+
+journal.window.backup.teardown.question.size.unknown = taille inconnue
+
+journal.window.backup.teardown.question.unlooked = ton journal n’a pas pu parcourir toute ta sauvegarde, elle contient donc peut-être des éléments qu’il ignore.
+
+journal.window.export.offload.unconfirmed.body = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ton journal ne peut pas confirmer que ta sauvegarde peut les restaurer. avant de mettre ce journal hors service, ouvre la sauvegarde et essaie de les restaurer.
+
+journal.window.export.offload.unconfirmed.title = impossible de confirmer qu’on peut restaurer { $days } d’anciens enregistrements
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · préparée le { $day } à { $time }
+
+journal.window.export.sized.counting.again = compté le { $measured_at } · { $days } · { $files }. nouveau comptage en cours.
+
+journal.window.export.sized.on.date = compté le { $measured_at } · { $days } · { $files }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] elles s’effacent aujourd’hui sauf si tu les récupères.
+    [tomorrow] elles s’effacent demain sauf si tu les récupères.
+   *[date] elles s’effacent le { $erase_day } sauf si tu les récupères.
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] s’efface aujourd’hui sauf si tu la récupères.
+    [tomorrow] s’efface demain sauf si tu la récupères.
+   *[date] s’efface le { $erase_day } sauf si tu la récupères.
+    }

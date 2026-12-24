@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a backup action could not start because something else is changing the journal.",
+  "context": "Journal window, backup page. ",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71f01398a419d314f4710de2731ba3da1281b68c625244702cfd295e866ab1f8",
+  "max_length": 98,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

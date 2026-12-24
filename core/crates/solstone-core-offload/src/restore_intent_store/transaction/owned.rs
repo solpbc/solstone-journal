@@ -8,6 +8,8 @@ use crate::restore::owned::{
     IntentWriteFacts, LedgerEffect, LedgerFacts, NoEffectCleanupFacts, RetirementFacts,
     StagingFacts, StorePreparationFacts, TransactionFacts,
 };
+use solstone_core_backup::archive_admission::AdmissionError;
+use solstone_core_backup::archive_readback::ReadbackError;
 
 struct DetachedOwner {
     carrier: Arc<RootActivityCarrier>,
@@ -332,7 +334,41 @@ impl StagingFailure {
         }
     }
 
-    pub(crate) fn facts(&self) -> StagingFacts<'_> {
+    /// Reading this file failed, nothing of that is left, and it isn't
+    /// something that would stop every other file too.
+    pub(crate) fn only_this_file(&self) -> bool {
+        self.removed()
+            && matches!(&self.evidence, StagingEvidence::Readback { failure, .. }
+                if failure.only_this_file())
+    }
+
+    /// Why no file after this one can be read either.
+    pub(crate) fn stopped_by(&self) -> &'static str {
+        match (&self.evidence, &self.hold) {
+            (StagingEvidence::Readback { failure, .. }, _) => {
+                crate::restore::refused_by_read(&failure.reason())
+            }
+            (_, Hold::Space) => Some("insufficient_free_space"),
+            _ => None,
+        }
+        .unwrap_or("restore_held")
+    }
+
+    /// What it met, when the backup tool said nothing itself. Being asked to
+    /// stop is nothing that went wrong.
+    pub(crate) fn said(&self) -> Option<String> {
+        let stopped = AdmissionError::Cancelled;
+        match (&self.evidence, &self.hold) {
+            (StagingEvidence::Readback { failure, .. }, _) => {
+                (failure.reason() != ReadbackError::Admission(stopped)).then(|| failure.to_string())
+            }
+            (_, Hold::Admission(error)) if *error == stopped.to_string() => None,
+            (_, Hold::Admission(error)) => solstone_core_backup::without_a_path(error),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn facts(&self) -> StagingFacts {
         StagingFacts {
             hold: format!("{:?}", self.hold),
             retained_stage: match &self.evidence {
@@ -350,7 +386,7 @@ impl StagingFailure {
                 }
             },
             readback: match &self.evidence {
-                StagingEvidence::Readback { failure, .. } => Some(failure),
+                StagingEvidence::Readback { failure, .. } => Some(failure.reason()),
                 _ => None,
             },
         }

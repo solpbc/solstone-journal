@@ -24,17 +24,16 @@ use solstone_core_backup::{
 };
 use solstone_core_backup_runtime::engine::KEY_LABEL_TIMEOUT_SECONDS;
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
-use solstone_core_backup_runtime::repo::RepoError;
 use solstone_core_backup_runtime::restore::{
     MobileRestoreIdentity, MobileSelection, restore_mobile_journal,
 };
 use solstone_core_backup_runtime::{
     BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
     HttpTransport, JournalMaintenance, LOOK_LIMIT, NativeJournalMaintenance, NativeRestoreRecorder,
-    OwnKeys, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
-    UreqHttpTransport, destination_usable, init_own_repository, init_repository,
+    OwnKeys, OwnSetupRefusal, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner,
+    ToolRunner, UreqHttpTransport, destination_usable, init_own_repository, init_repository,
     log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
-    reason_for_returncode, resolve_operational_tools, rotate_recovery_key, validate_destination,
+    resolve_operational_tools, rotate_recovery_key, validate_destination,
 };
 
 pub mod archive_operation;
@@ -64,13 +63,14 @@ mod response;
 mod restore_prepare;
 pub mod restore_report;
 mod status;
-pub use status::home_backup_observation;
+pub use status::{home_backup_observation, restore_left_open};
 mod teardown_report;
 mod validation;
 
 pub mod route_lifetime;
 
 pub use operation::{AdmitWrite, WriteGuard, admit_write};
+pub use response::result_message as guidance_message;
 pub(crate) use route_lifetime::LifetimeRunner;
 pub use route_lifetime::{BackupRouteDrain, BackupRouteLifetime, BackupRouteStop};
 pub use validation::{HandoffFieldError, require_https_portal_url};
@@ -392,13 +392,13 @@ fn status_response(deps: &BackupWebDeps) -> axum::response::Response {
     }
     status::status(&deps.journal_root, &deps.operations)
         .map(response::success)
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(internal_error)
 }
 
 fn offload_response(deps: &BackupWebDeps) -> axum::response::Response {
     offload_value(deps)
         .map(response::success)
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(|()| internal_error(offload_enable::NO_STATE))
 }
 
 fn offload_value(deps: &BackupWebDeps) -> Result<Value, ()> {
@@ -510,11 +510,11 @@ async fn generate_keys(deps: BackupWebDeps) -> axum::response::Response {
     pause_generate_keys();
     let generated_daily = match keys::generated_key() {
         Ok(key) => key,
-        Err(_) => return internal_error(),
+        Err(_) => return internal_error("a new key wasn't made"),
     };
     let generated_recovery = match keys::generated_key() {
         Ok(key) => key,
-        Err(_) => return internal_error(),
+        Err(_) => return internal_error("a new key wasn't made"),
     };
     let outcome = config::mutate(&deps.journal_root, |backup| {
         let daily = backup.get("daily_key").cloned().unwrap_or(Value::Null);
@@ -536,30 +536,41 @@ async fn generate_keys(deps: BackupWebDeps) -> axum::response::Response {
         backup.insert("recovery_key".to_owned(), recovery.clone());
         (changed, recovery.as_str().unwrap_or_default().to_owned())
     });
-    match outcome.and_then(|recovery| keys::format(&recovery).map_err(|_| ())) {
+    match outcome.and_then(|recovery| keys::format(&recovery).map_err(|_| UNUSABLE_KEY.to_owned()))
+    {
         Ok(display) => response::success(json!({"success":true,"recovery_key_display":display})),
-        Err(_) => internal_error(),
+        Err(error) => internal_error(error),
     }
 }
 
-fn internal_error() -> axum::response::Response {
-    response::error(
+const UNUSABLE_KEY: &str = "the saved recovery key isn't in a form the journal knows";
+const WORK_ENDED: &str = "the work ended before it had an answer";
+
+/// The journal's own part of a request that didn't work. `step` says which part,
+/// for the owner and the log. Never a path, or what a file holds.
+fn internal_error(step: impl Into<String>) -> axum::response::Response {
+    let step = step.into();
+    log::warn!("backup request failed: {step}");
+    response::error_said(
         axum::http::StatusCode::INTERNAL_SERVER_ERROR,
         response::Wording::Catalog(
             "journal.window.backup.response.backup.refusal.that.request.didn.t.finish",
         ),
         "internal_error",
         "",
+        Some(step),
     )
 }
 
 async fn reveal_key(deps: BackupWebDeps) -> axum::response::Response {
-    match solstone_core_backup::journal_recovery_key(&deps.journal_root) {
+    match config::saved(solstone_core_backup::journal_recovery_key(
+        &deps.journal_root,
+    )) {
         Ok(Some(recovery)) => match keys::format(&recovery) {
             Ok(display) => {
                 response::success(json!({"success":true,"recovery_key_display":display}))
             }
-            Err(_) => internal_error(),
+            Err(_) => internal_error(UNUSABLE_KEY),
         },
         Ok(None) => response::error(
             axum::http::StatusCode::BAD_REQUEST,
@@ -571,7 +582,7 @@ async fn reveal_key(deps: BackupWebDeps) -> axum::response::Response {
                 "journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet",
             ),
         ),
-        Err(_) => internal_error(),
+        Err(error) => internal_error(error),
     }
 }
 
@@ -588,7 +599,9 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
         Ok(value) => value,
         Err(error) => return error,
     };
-    let recovery = match solstone_core_backup::journal_recovery_key(&deps.journal_root) {
+    let recovery = match config::saved(solstone_core_backup::journal_recovery_key(
+        &deps.journal_root,
+    )) {
         Ok(Some(key)) => key,
         Ok(None) => {
             return response::error(
@@ -602,7 +615,7 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
                 ),
             );
         }
-        Err(_) => return internal_error(),
+        Err(error) => return internal_error(error),
     };
     let parsed_entered = match keys::parse(&entered) {
         Ok(key) => key,
@@ -631,7 +644,7 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
     pause_confirm_key(&deps.journal_root);
 
     let mut mismatch = false;
-    if config::mutate(&deps.journal_root, |backup| {
+    if let Err(error) = config::mutate(&deps.journal_root, |backup| {
         if backup.get("recovery_key") != Some(&Value::String(parsed_entered.clone())) {
             mismatch = true;
             return (false, ());
@@ -639,10 +652,8 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
         let changed = backup.get("confirmed_recovery_key") != Some(&Value::Bool(true));
         backup.insert("confirmed_recovery_key".to_owned(), Value::Bool(true));
         (changed, ())
-    })
-    .is_err()
-    {
-        return internal_error();
+    }) {
+        return internal_error(error);
     }
     if mismatch {
         return response::error(
@@ -670,15 +681,13 @@ async fn retention(deps: BackupWebDeps, body: Bytes) -> axum::response::Response
         Ok(value) => value,
         Err(error) => return error,
     };
-    if config::mutate(&deps.journal_root, |backup| {
+    if let Err(error) = config::mutate(&deps.journal_root, |backup| {
         let value = Value::Object(next);
         let changed = backup.get("retention") != Some(&value);
         backup.insert("retention".to_owned(), value);
         (changed, ())
-    })
-    .is_err()
-    {
-        return internal_error();
+    }) {
+        return internal_error(error);
     }
     get_status(deps).await
 }
@@ -701,7 +710,7 @@ async fn offload_config(deps: BackupWebDeps, body: Bytes) -> axum::response::Res
     };
     tokio::task::spawn_blocking(admitted)
         .await
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(|_| internal_error(WORK_ENDED))
 }
 
 async fn offload_enable(deps: BackupWebDeps) -> axum::response::Response {
@@ -713,7 +722,7 @@ async fn offload_enable(deps: BackupWebDeps) -> axum::response::Response {
     // queued and through publication, even if the HTTP caller disconnects.
     tokio::task::spawn_blocking(admitted)
         .await
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(|_| internal_error(WORK_ENDED))
 }
 
 async fn offload_disable(deps: BackupWebDeps) -> axum::response::Response {
@@ -724,7 +733,7 @@ async fn offload_disable(deps: BackupWebDeps) -> axum::response::Response {
         };
     tokio::task::spawn_blocking(admitted)
         .await
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(|_| internal_error(WORK_ENDED))
 }
 
 async fn backup_now(deps: BackupWebDeps) -> axum::response::Response {
@@ -732,20 +741,21 @@ async fn backup_now(deps: BackupWebDeps) -> axum::response::Response {
         return pause::paused_response();
     }
     if !callosum::request(&deps.journal_root, "backup:run") {
-        return response::error(
+        return response::error_said(
             axum::http::StatusCode::SERVICE_UNAVAILABLE,
             response::Wording::Catalog(
                 "journal.window.backup.response.backup.refusal.a.backup.can.t.start.because",
             ),
             "backup_unavailable",
             "",
+            Some("the request to start a backup didn't reach the background service".into()),
         );
     }
     get_status(deps).await
 }
 
 fn enable_preconditions(root: &Path) -> Result<(), axum::response::Response> {
-    let backup = config::backup(root).map_err(|_| internal_error())?;
+    let backup = config::backup(root).map_err(internal_error)?;
     let destination = backup.get("destination").and_then(Value::as_object);
     if destination
         .and_then(|value| value.get("repository"))
@@ -791,7 +801,7 @@ fn enable_preconditions(root: &Path) -> Result<(), axum::response::Response> {
 }
 
 fn hosted_preconditions(root: &Path) -> Result<(), axum::response::Response> {
-    let backup = config::backup(root).map_err(|_| internal_error())?;
+    let backup = config::backup(root).map_err(internal_error)?;
     if backup.get("confirmed_recovery_key") != Some(&Value::Bool(true)) {
         return Err(response::error(
             axum::http::StatusCode::BAD_REQUEST,
@@ -826,14 +836,26 @@ fn init_and_enable(
     daily_key: &str,
     recovery_key: &str,
     restic_path: solstone_core_backup_runtime::ResticInvocation<'_>,
-) -> Result<(), String> {
+) -> Result<(), Terminal> {
     init_repository(runner, destination, daily_key, recovery_key, restic_path).map_err(|error| {
-        match error {
-            RepoError::Key(key) => reason_for_returncode(key.returncode).to_owned(),
-            RepoError::Unusable(found) if found.reason_code == "timeout" => "timeout".to_owned(),
-            _ => "failed".to_owned(),
+        let refusal = OwnSetupRefusal::from(error);
+        match refusal.reason_code() {
+            // Its sentence asks for another place, and this one isn't the owner's to choose.
+            "setup_cut_short" => stopped("an earlier setup of this storage was cut short"),
+            reason => Terminal {
+                error_text: refusal.error_text().map(str::to_owned),
+                ..Terminal::error(reason)
+            },
         }
     })
+}
+
+/// A step of this journal's own that failed, for the owner to open.
+fn stopped(said: impl Into<String>) -> Terminal {
+    Terminal {
+        error_text: Some(said.into()),
+        ..Terminal::error("failed")
+    }
 }
 
 fn resolve_tools(deps: &BackupWebDeps) -> Result<ResolvedTools, ClosedToolError> {
@@ -889,9 +911,19 @@ where
 
 fn map_restore(result: RestoreOutcome) -> Terminal {
     match result.status.as_str() {
-        "ok" => Terminal::restore("done", None, result.recording_failure),
-        "degraded" => Terminal::restore("degraded", result.reason_code, result.recording_failure),
-        _ => Terminal::restore("error", result.reason_code, result.recording_failure),
+        "ok" => Terminal::restore("done", None, result.recording_failure, None),
+        "degraded" => Terminal::restore(
+            "degraded",
+            result.reason_code,
+            result.recording_failure,
+            result.error_text,
+        ),
+        _ => Terminal::restore(
+            "error",
+            result.reason_code,
+            result.recording_failure,
+            result.error_text,
+        ),
     }
 }
 
@@ -957,11 +989,13 @@ async fn enable_backup(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
         let Ok(use_existing) = uses_existing_backup(&said, &destination.repository) else {
             return Terminal::error("destination_changed");
         };
-        let keys = match solstone_core_backup::prepare_daily_key(&worker.journal_root)
-            .and_then(|()| get_keys(&worker.journal_root))
-        {
+        let keys = match config::saved(
+            solstone_core_backup::prepare_daily_key(&worker.journal_root)
+                .and_then(|()| get_keys(&worker.journal_root)),
+        ) {
             Ok(Some(keys)) => keys,
-            _ => return Terminal::error("invalid_operation_for_state"),
+            Ok(None) => return Terminal::error("invalid_operation_for_state"),
+            Err(said) => return stopped(said),
         };
         let runner = lifetime_runner(&worker);
         if let Err(refusal) = init_own_repository(
@@ -976,11 +1010,12 @@ async fn enable_backup(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
             return Terminal {
                 // Which storage the question is about.
                 detail: (reason == "existing_backup").then(|| destination.repository.clone()),
+                error_text: refusal.error_text().map(str::to_owned),
                 ..Terminal::error(reason)
             };
         }
-        if set_enabled(&worker.journal_root, true).is_err() {
-            return Terminal::error("failed");
+        if let Err(said) = config::saved(set_enabled(&worker.journal_root, true)) {
+            return stopped(said);
         }
         Terminal::done()
     });
@@ -989,19 +1024,20 @@ async fn enable_backup(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
 
 fn mint_portal(deps: &BackupWebDeps) -> Result<(String, String, String), axum::response::Response> {
     let committed = solstone_core_sol_link::committed::load_committed_identity(&deps.journal_root)
-        .map_err(|_| internal_error())?;
-    let nonce = solstone_core_handoff_nonce::mint_nonce().map_err(|_| internal_error())?;
+        .map_err(|_| internal_error("your journal's identity wasn't read"))?;
+    let nonce = solstone_core_handoff_nonce::mint_nonce()
+        .map_err(|_| internal_error("a one-time code wasn't made"))?;
     let wall_unix_seconds = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
-        .map_err(|_| internal_error())?;
+        .map_err(|_| internal_error("this computer's clock isn't set"))?;
     let assertion = solstone_core_sol_link::home_reach::sign_service_enable_assertion(
         &committed,
         "spb",
         &nonce,
         wall_unix_seconds,
     )
-    .map_err(|_| internal_error())?;
+    .map_err(|_| internal_error("the request to the services portal wasn't signed"))?;
     let instance = committed.instance_id().to_owned();
     let url = operation::portal_url(
         &deps.portal_base,
@@ -1016,7 +1052,8 @@ fn mint_portal(deps: &BackupWebDeps) -> Result<(String, String, String), axum::r
 pub(crate) fn mint_restore_portal(
     deps: &BackupWebDeps,
 ) -> Result<(String, String), axum::response::Response> {
-    let nonce = solstone_core_handoff_nonce::mint_nonce().map_err(|_| internal_error())?;
+    let nonce = solstone_core_handoff_nonce::mint_nonce()
+        .map_err(|_| internal_error("a one-time code wasn't made"))?;
     let url = operation::restore_portal_url(&deps.portal_base, &nonce);
     Ok((nonce, url))
 }
@@ -1100,7 +1137,7 @@ async fn set_backup_destination(deps: BackupWebDeps, body: Bytes) -> axum::respo
     };
     tokio::task::spawn_blocking(move || save_destination(deps, payload))
         .await
-        .unwrap_or_else(|_| internal_error())
+        .unwrap_or_else(|_| internal_error(WORK_ENDED))
 }
 
 fn save_destination(deps: BackupWebDeps, payload: Map<String, Value>) -> axum::response::Response {
@@ -1132,20 +1169,23 @@ fn save_destination(deps: BackupWebDeps, payload: Map<String, Value>) -> axum::r
     }
     // The keys of a journal that is turning backup on again: turning it off
     // keeps the recovery key and forgets the daily one.
-    let Ok(backup) = config::backup(&deps.journal_root) else {
-        return internal_error();
+    let backup = match config::backup(&deps.journal_root) {
+        Ok(backup) => backup,
+        Err(error) => return internal_error(error),
     };
     let keys = OwnKeys {
         daily: backup.get("daily_key").and_then(Value::as_str),
         recovery: backup.get("recovery_key").and_then(Value::as_str),
     };
-    let save =
-        || match solstone_core_backup::set_first_destination(&deps.journal_root, &destination) {
-            Ok(true) => Ok(()),
-            // Turned on from the terminal while this was being checked.
-            Ok(false) => Err(destination_changed()),
-            Err(_) => Err(internal_error()),
-        };
+    let save = || match config::saved(solstone_core_backup::set_first_destination(
+        &deps.journal_root,
+        &destination,
+    )) {
+        Ok(true) => Ok(()),
+        // Turned on from the terminal while this was being checked.
+        Ok(false) => Err(destination_changed()),
+        Err(error) => Err(internal_error(error)),
+    };
     // With no restic to ask, nothing was learned against it, so it is saved.
     let unchecked = |reason: &str, detail: Option<&str>, guidance: &str| {
         if let Err(error) = save() {
@@ -1184,6 +1224,7 @@ fn save_destination(deps: BackupWebDeps, payload: Map<String, Value>) -> axum::r
         json!({
             "saved": saved, "reachable": status.reachable, "repo_exists": status.repo_exists,
             "reason_code": status.reason_code, "message": status.message_id,
+            "error_text": status.error_text,
         }),
     )
 }
@@ -1284,15 +1325,16 @@ fn edit_backup_destination(
             "confirm_new_repository",
             "",
         ),
-        Err(DestinationEditRefusal::Unusable(status)) => response::error(
+        Err(DestinationEditRefusal::Unusable(status)) => response::error_said(
             axum::http::StatusCode::BAD_REQUEST,
             response::Wording::Catalog(status.message_id),
             status.reason_code,
             response::Wording::Catalog(
                 "journal.window.backup.response.backup.refusal.detail.nothing.was.saved",
             ),
+            status.error_text,
         ),
-        Err(DestinationEditRefusal::SetupFailed(reason)) => response::error(
+        Err(DestinationEditRefusal::SetupFailed { reason, error_text }) => response::error_said(
             axum::http::StatusCode::BAD_GATEWAY,
             response::Wording::Catalog(
                 "journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set",
@@ -1301,6 +1343,7 @@ fn edit_backup_destination(
             response::Wording::Catalog(
                 "journal.window.backup.response.backup.refusal.detail.nothing.was.saved",
             ),
+            error_text,
         ),
         Err(DestinationEditRefusal::Unchanged) => response::error(
             axum::http::StatusCode::BAD_REQUEST,
@@ -1322,7 +1365,9 @@ fn edit_backup_destination(
                 "journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on",
             ),
         ),
-        Err(DestinationEditRefusal::Config(_)) => internal_error(),
+        Err(DestinationEditRefusal::Config(error)) => {
+            internal_error(config::saved::<()>(Err(error)).unwrap_err())
+        }
     }
 }
 
@@ -1353,7 +1398,7 @@ fn destination_status_response(deps: &BackupWebDeps, checked: Value) -> axum::re
             value["destination_status"] = checked;
             response::success(value)
         }
-        Err(_) => internal_error(),
+        Err(error) => internal_error(error),
     }
 }
 
@@ -1372,10 +1417,11 @@ async fn rotate_key(deps: BackupWebDeps) -> axum::response::Response {
         match result.status.as_str() {
             "ok" => Terminal::done(),
             "skipped" => Terminal::error("invalid_operation_for_state"),
-            _ => Terminal::phase(
-                "error",
-                result.reason_code.or_else(|| Some("failed".into())),
-            ),
+            _ => Terminal {
+                detail: result.keys.map(|keys| keys.as_str().to_owned()),
+                error_text: result.error_text,
+                ..Terminal::error(result.reason_code.unwrap_or_else(|| "failed".into()))
+            },
         }
     });
     status_response(&deps)
@@ -1423,12 +1469,85 @@ fn restore_pending_response(deps: &BackupWebDeps) -> Option<axum::response::Resp
     )
 }
 
+/// Why a recorded restore didn't go through: its reason code, and for the owner
+/// to open, what the backup tool said and what it says to do.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RestoreRefusal {
+    pub reason: String,
+    pub error_text: Option<String>,
+    pub guidance: Option<String>,
+}
+
+impl From<String> for RestoreRefusal {
+    fn from(reason: String) -> Self {
+        Self {
+            reason,
+            error_text: None,
+            guidance: None,
+        }
+    }
+}
+
+impl From<&str> for RestoreRefusal {
+    fn from(reason: &str) -> Self {
+        reason.to_owned().into()
+    }
+}
+
+impl From<&RestoreRefusal> for Terminal {
+    fn from(refusal: &RestoreRefusal) -> Self {
+        Self {
+            error_text: refusal.error_text.clone(),
+            guidance: refusal.guidance.clone(),
+            ..Self::error(refusal.reason.clone())
+        }
+    }
+}
+
+/// Keep why a restore stopped before it had an operation of its own, for a page
+/// loaded since. Nothing is kept over an operation that is still going.
+pub(crate) fn kept(deps: &BackupWebDeps, refusal: RestoreRefusal) -> RestoreRefusal {
+    if let Ok(frame) = recovery_owner::RecoveryFrame::begin(&deps.operations) {
+        frame.finish(Terminal::from(&refusal));
+    }
+    refusal
+}
+
+impl From<solstone_core_backup_runtime::ClosedToolError> for RestoreRefusal {
+    fn from(error: solstone_core_backup_runtime::ClosedToolError) -> Self {
+        Self {
+            reason: error.to_string(),
+            error_text: Some(error.detail().to_owned()),
+            guidance: Some(error.guidance().to_owned()),
+        }
+    }
+}
+
+impl From<solstone_core_backup_runtime::restore::RestoreStop> for RestoreRefusal {
+    fn from(stop: solstone_core_backup_runtime::restore::RestoreStop) -> Self {
+        Self {
+            error_text: stop.error_text,
+            ..stop.reason.into()
+        }
+    }
+}
+
+impl From<solstone_core_backup_runtime::HostedCredsUnavailable> for RestoreRefusal {
+    fn from(error: solstone_core_backup_runtime::HostedCredsUnavailable) -> Self {
+        Self {
+            reason: error.reason_code().to_owned(),
+            error_text: error.error_text,
+            guidance: None,
+        }
+    }
+}
+
 /// Continue the recorded restore through the retained caller lifetime.
 pub fn recover_recorded_journal_with(
     deps: &BackupWebDeps,
     body: &[u8],
     drain: &mut dyn FnMut() -> Result<Box<dyn PausedRestore>, String>,
-) -> Result<(), String> {
+) -> Result<(), RestoreRefusal> {
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, read_whole_journal_restore,
     };
@@ -1483,7 +1602,7 @@ pub fn recover_recorded_journal_with(
         }
         let credentials =
             fetch_hosted_credentials(deps.http.as_ref(), grant, "restore", deps.version)
-                .map_err(|e| e.reason_code().to_owned())?;
+                .map_err(|error| kept(deps, error.into()))?;
         return run_recorded(
             deps,
             operated_destination(grant, &credentials),
@@ -1525,9 +1644,16 @@ pub(crate) fn run_recorded(
     grant: Option<&HostedBinding>,
     drain: &mut dyn FnMut() -> Result<Box<dyn PausedRestore>, String>,
     after: impl FnOnce(Terminal, Arc<solstone_core_journal_io::JournalRoot>) -> Terminal,
-) -> Result<(), String> {
+) -> Result<(), RestoreRefusal> {
     let frame = recovery_owner::RecoveryFrame::begin(&deps.operations)?;
-    let tools = resolve_tools(deps).map_err(|error| error.to_string())?;
+    let tools = match resolve_tools(deps) {
+        Ok(tools) => tools,
+        Err(error) => {
+            let refusal = RestoreRefusal::from(error);
+            frame.finish(Terminal::from(&refusal));
+            return Err(refusal);
+        }
+    };
     let runner = LifetimeRunner::new(deps.runner.as_ref(), frame.cancellation());
     let mut paused = None;
     let root = deps.retained_root().map_err(|error| error.to_string())?;
@@ -1568,10 +1694,14 @@ pub(crate) fn run_recorded(
     };
     let mut result = match outcome.status.as_str() {
         "ok" | "degraded" => Ok(()),
-        _ => Err(outcome
-            .reason_code
-            .clone()
-            .unwrap_or_else(|| "restore_failed".into())),
+        _ => Err(RestoreRefusal {
+            reason: outcome
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "restore_failed".into()),
+            error_text: outcome.error_text.clone(),
+            guidance: None,
+        }),
     };
     let resume_unchanged = outcome.resume_unchanged;
     let mut terminal = map_restore(outcome);
@@ -1597,11 +1727,13 @@ pub(crate) fn run_recorded(
             Err("restore_failed".into())
         } else {
             match paused.take() {
-                Some(attempt) => attempt.resume(&|| {
-                    runner
-                        .cancellation()
-                        .is_some_and(|stop| stop.is_cancelled())
-                }),
+                Some(attempt) => attempt
+                    .resume(&|| {
+                        runner
+                            .cancellation()
+                            .is_some_and(|stop| stop.is_cancelled())
+                    })
+                    .map_err(RestoreRefusal::from),
                 None => Err("restore couldn't confirm your journal was paused".into()),
             }
         };
@@ -1613,16 +1745,20 @@ pub(crate) fn run_recorded(
         };
     }
     if result.is_ok() && terminal.phase == "error" {
-        result = Err(terminal
-            .reason_code
-            .clone()
-            .unwrap_or_else(|| "restore_failed".into()));
+        result = Err(RestoreRefusal {
+            reason: terminal
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "restore_failed".into()),
+            error_text: terminal.error_text.clone(),
+            guidance: None,
+        });
     }
     if grant.is_some()
         && result.is_ok()
         && let Err(reason) = hosted_transfer::forget(&root)
     {
-        result = Err(reason.clone());
+        result = Err(reason.clone().into());
         terminal = Terminal::error(reason);
     }
     drop(paused);
@@ -1695,10 +1831,10 @@ fn retry_destination(
     deps: &BackupWebDeps,
     record: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestore,
     payload: &Map<String, Value>,
-) -> Result<(MobileRestoreIdentity, Destination), String> {
+) -> Result<(MobileRestoreIdentity, Destination), RestoreRefusal> {
     use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource;
     let journal = &deps.journal_root;
-    let mismatch = || Err("restore_source_mismatch".to_owned());
+    let mismatch = || Err("restore_source_mismatch".into());
     match &record.source {
         WholeJournalRestoreSource::Hosted {
             account_id,
@@ -1803,10 +1939,10 @@ fn hosted_destination_from_binding(
     deps: &BackupWebDeps,
     identity: MobileRestoreIdentity,
     binding: &HostedBinding,
-) -> Result<(MobileRestoreIdentity, Destination), String> {
+) -> Result<(MobileRestoreIdentity, Destination), RestoreRefusal> {
     let credentials =
         fetch_hosted_credentials(deps.http.as_ref(), binding, "maintenance", deps.version)
-            .map_err(|error| error.reason_code().to_owned())?;
+            .map_err(|error| kept(deps, error.into()))?;
     Ok((identity, operated_destination(binding, &credentials)))
 }
 
@@ -1981,7 +2117,7 @@ async fn offload_restore_route(deps: BackupWebDeps, body: Bytes) -> axum::respon
             solstone_core_convey_http::owner_read::OwnerReadRole::BackupOffloadStatus,
             move || match archive_worker::restore::start(&deps, day) {
                 Ok(generation) => archive_worker::restore::response(&deps, Some(generation))
-                    .unwrap_or_else(internal_error),
+                    .unwrap_or_else(|| internal_error(WORK_ENDED)),
                 Err(response) => response,
             },
         )
@@ -2030,12 +2166,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
         let reason = match validation::refused_reason(&refused_payload) {
             Ok(reason) => reason,
             Err(error) => {
-                operation::finish(
+                operation::finish_terminal(
                     &deps.operations,
                     generation,
-                    "error",
-                    Some("failed".into()),
-                    None,
+                    handoff_poll::unusable_answer(),
                 );
                 return handoff_field_response(error);
             }
@@ -2069,12 +2203,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
     let generation = matched.generation;
     if payload.get("needs_subscription") == Some(&Value::Bool(true)) {
         if let Err(error) = validate_needs_subscription(&payload, &deps.portal_base) {
-            operation::finish(
+            operation::finish_terminal(
                 &deps.operations,
                 generation,
-                "error",
-                Some("failed".into()),
-                None,
+                handoff_poll::unusable_answer(),
             );
             return error;
         }
@@ -2084,12 +2216,10 @@ async fn handoff_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
     let binding = match hosted_binding_from_payload(&payload, &deps.portal_base) {
         Ok(binding) => binding,
         Err(error) => {
-            operation::finish(
+            operation::finish_terminal(
                 &deps.operations,
                 generation,
-                "error",
-                Some("failed".into()),
-                None,
+                handoff_poll::unusable_answer(),
             );
             return error;
         }
@@ -2174,9 +2304,9 @@ pub(crate) fn persist_and_consume_hosted(
         }
         // A provisional restore grant belongs to the picker only.
         if !binding.is_restore_grant()
-            && save_hosted_binding(&worker.journal_root, &binding).is_err()
+            && let Err(said) = config::saved(save_hosted_binding(&worker.journal_root, &binding))
         {
-            return Terminal::error("failed");
+            return stopped(said);
         }
         consume_hosted(&worker, kind, binding, restore_key)
     });
@@ -2216,15 +2346,22 @@ pub(crate) fn consume_hosted(
         deps.version,
     ) {
         Ok(credentials) => credentials,
-        Err(error) => return Terminal::error(error.reason_code()),
+        Err(error) => {
+            return Terminal {
+                error_text: error.error_text.clone(),
+                ..Terminal::error(error.reason_code())
+            };
+        }
     };
     let destination = operated_destination(&binding, &credentials);
     if kind == "enable_hosted" {
-        let keys = match solstone_core_backup::prepare_daily_key(&deps.journal_root)
-            .and_then(|()| get_keys(&deps.journal_root))
-        {
+        let keys = match config::saved(
+            solstone_core_backup::prepare_daily_key(&deps.journal_root)
+                .and_then(|()| get_keys(&deps.journal_root)),
+        ) {
             Ok(Some(keys)) => keys,
-            _ => return Terminal::error("invalid_operation_for_state"),
+            Ok(None) => return Terminal::error("invalid_operation_for_state"),
+            Err(said) => return stopped(said),
         };
         let runner = lifetime_runner(deps).answering_at_the_limit();
         if credentials.reconnected_repository {
@@ -2239,19 +2376,24 @@ pub(crate) fn consume_hosted(
                     Some(LOOK_LIMIT),
                 ) {
                     Ok(status) if status.reason_code == "repo_exists" => {}
-                    Ok(status) => return Terminal::error(status.reason_code),
-                    Err(_) => return Terminal::error("failed"),
+                    Ok(status) => {
+                        return Terminal {
+                            error_text: status.error_text,
+                            ..Terminal::error(status.reason_code)
+                        };
+                    }
+                    Err(_) => return stopped("the backup tool couldn't be started"),
                 }
             }
         } else {
-            if let Err(reason) = init_and_enable(
+            if let Err(refused) = init_and_enable(
                 &runner,
                 &destination,
                 &keys.daily_key,
                 &keys.recovery_key,
                 tools.restic.invocation(),
             ) {
-                return Terminal::error(reason);
+                return refused;
             }
             // `restic init` labels its key file with this machine's names. The repository
             // already opens with both secrets, so a miss here waits for the daily prune.
@@ -2278,10 +2420,11 @@ pub(crate) fn consume_hosted(
                 &deps.portal_base,
             );
         }
-        if set_mode(&deps.journal_root, "operated").is_err()
-            || set_enabled(&deps.journal_root, true).is_err()
-        {
-            return Terminal::error("failed");
+        if let Err(said) = config::saved(
+            set_mode(&deps.journal_root, "operated")
+                .and_then(|_| set_enabled(&deps.journal_root, true)),
+        ) {
+            return stopped(said);
         }
         return Terminal::done();
     }
@@ -2312,7 +2455,10 @@ pub(crate) fn consume_hosted(
                 });
                 Terminal::phase("choose_backup", None)
             }
-            Err(reason) => Terminal::error(reason),
+            Err(stop) => Terminal {
+                error_text: stop.error_text,
+                ..Terminal::error(stop.reason)
+            },
         };
     }
     // Setup's marker is gone and nothing was recorded: the owner went back while
@@ -2377,6 +2523,8 @@ mod offload_report_tests {
                 bytes_expected: bytes + 100,
                 bytes_restored: bytes,
                 reason_detail: Some("segment identity changed".into()),
+                files_unreadable: 0,
+                error_text: None,
                 details: vec![first.clone(), later.clone()],
             };
             let encoded = serde_json::to_string(&restore_report::summary(&result)).unwrap();

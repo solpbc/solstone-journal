@@ -19,10 +19,9 @@ use std::io;
 
 use solstone_core_backup::{BackupError, Destination};
 
-use crate::destination::{DestinationStatus, open_repository, status_for};
+use crate::destination::{DestinationStatus, open_repository, status_of};
 use crate::repo::{
-    RepoError, ResticKeyError, add_key_from, backend, create_repository, ensure_recovery_key,
-    listed_ids,
+    RepoError, add_key_from, backend, create_repository, ensure_recovery_key, listed_ids,
 };
 use crate::runner::{ResticInvocation, ResticResult, RunnerError, ToolRunner, run_restic};
 
@@ -60,12 +59,14 @@ impl OwnRepository {
                 repo_exists: true,
                 reason_code: "repo_exists",
                 message_id: "journal.window.backup.response.destination.result.message.backup.repository.is.reachable",
+                error_text: None,
             },
             Self::Ours { backups: true } => DestinationStatus {
                 reachable: true,
                 repo_exists: true,
                 reason_code: "existing_backup",
                 message_id: "journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup",
+                error_text: None,
             },
             // The restic linked on iPhone gives storage that refuses the credentials
             // the same answer, so what's said there covers both.
@@ -74,12 +75,14 @@ impl OwnRepository {
                 repo_exists: true,
                 reason_code: "auth_failed",
                 message_id: "journal.window.backup.response.destination.result.message.repository.password.was.rejected",
+                error_text: None,
             },
             Self::KeysRefused => DestinationStatus {
                 reachable: true,
                 repo_exists: true,
                 reason_code: "repository_key_refused",
                 message_id: "journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open",
+                error_text: None,
             },
         }
     }
@@ -90,7 +93,13 @@ impl OwnRepository {
 pub fn destination_usable(reason_code: &str) -> bool {
     !matches!(
         reason_code,
-        "unreachable" | "timeout" | "bucket_not_found" | "auth_failed" | "repository_key_refused"
+        "unreachable"
+            | "timeout"
+            | "bucket_not_found"
+            | "credentials_refused"
+            | "access"
+            | "auth_failed"
+            | "repository_key_refused"
     )
 }
 
@@ -121,7 +130,7 @@ pub fn own_repository<'invocation>(
             restic,
             Some(LOOK_LIMIT),
         )?)
-        .map(|answer| status_for(destination, answer.returncode, &answer.stderr))
+        .map(|answer| status_of(destination, &answer))
     };
     let status = look(first)?;
     if status.reason_code == "repo_exists" && keys.daily.is_some() {
@@ -130,9 +139,6 @@ pub fn own_repository<'invocation>(
     let recovered = match (status.reason_code, keys.daily, keys.recovery) {
         ("repo_missing", ..) => return Ok(OwnRepository::Missing(status)),
         ("repo_exists", ..) => status,
-        // Credentials the storage itself refuses are the same word, with no
-        // repository seen. (Not on iPhone: see `status`.)
-        ("auth_failed", ..) if !status.repo_exists => return Ok(OwnRepository::Unknown(status)),
         ("auth_failed", Some(_), Some(recovery)) => look(recovery)?,
         ("auth_failed", ..) => return Ok(OwnRepository::KeysRefused),
         _ => return Ok(OwnRepository::Unknown(status)),
@@ -145,7 +151,7 @@ pub fn own_repository<'invocation>(
             Ok(backups) => Ok(OwnRepository::Ours { backups }),
             Err(status) => Ok(OwnRepository::Unknown(status)),
         },
-        "auth_failed" if recovered.repo_exists => Ok(OwnRepository::KeysRefused),
+        "auth_failed" => Ok(OwnRepository::KeysRefused),
         _ => Ok(OwnRepository::Unknown(recovered)),
     }
 }
@@ -154,11 +160,11 @@ pub fn own_repository<'invocation>(
 /// started, or that the restic linked on iPhone refused, is a failed one: nothing
 /// says the destination can be used.
 fn answered(call: Result<ResticResult, RunnerError>) -> Result<ResticResult, BackupError> {
-    let returncode = match call {
+    let (returncode, error_text) = match call {
         Ok(answer) => return Ok(answer),
         Err(error) if never_started(&error) => return Err(BackupError::InvalidDestinationShape),
-        Err(RunnerError::Process(error)) if error.kind() == io::ErrorKind::TimedOut => 124,
-        Err(_) => 1,
+        Err(RunnerError::Process(error)) if error.kind() == io::ErrorKind::TimedOut => (124, None),
+        Err(error) => (1, error.kind_text()),
     };
     Ok(ResticResult {
         returncode,
@@ -166,6 +172,7 @@ fn answered(call: Result<ResticResult, RunnerError>) -> Result<ResticResult, Bac
         stderr: String::new(),
         json: None,
         argv: vec![],
+        error_text,
     })
 }
 
@@ -214,15 +221,17 @@ fn holds_backups(
     ))?;
     Ok(match any_listed(&listing, linked) {
         Some(any) => Ok(any),
-        None => Err(status_for(
+        None => Err(status_of(
             destination,
-            // An answer that can't be read is no better than none.
-            if listing.returncode == 0 {
-                1
-            } else {
-                listing.returncode
+            &ResticResult {
+                // An answer that can't be read is no better than none.
+                returncode: if listing.returncode == 0 {
+                    1
+                } else {
+                    listing.returncode
+                },
+                ..listing
             },
-            &listing.stderr,
         )),
     })
 }
@@ -260,10 +269,16 @@ impl OwnSetupRefusal {
             Self::Found(status) => status.reason_code,
             Self::Failed(RepoError::Unusable(status)) => status.reason_code,
             Self::Failed(RepoError::HalfMade) => "setup_cut_short",
-            Self::Failed(RepoError::Key(ResticKeyError { returncode })) => {
-                crate::runner::reason_for_returncode(*returncode)
-            }
+            Self::Failed(RepoError::Key(error)) => error.reason_code,
             Self::Failed(_) => "failed",
+        }
+    }
+
+    /// What went wrong underneath, fit to show the owner.
+    pub fn error_text(&self) -> Option<&str> {
+        match self {
+            Self::Found(status) => status.error_text.as_deref(),
+            Self::Failed(error) => error.error_text(),
         }
     }
 }

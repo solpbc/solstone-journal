@@ -110,6 +110,8 @@ journal.window.shell.badge.uncertain = (status tidak terkonfirmasi)
 
 journal.window.shell.connecting = menghubungkan…
 
+journal.window.shell.connection.details = detail koneksi
+
 journal.window.shell.error.pinned.must.be.a.boolean = pinned harus berupa boolean
 
 journal.window.shell.error.pins.request.must.be.an.object = permintaan pins harus berupa objek

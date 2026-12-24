@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = पुराने 
 
 journal.cli.backup.prune.failure.access = पुराने बैकअप नहीं हट सके। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
-journal.cli.backup.prune.failure.auth.failed = पुराने बैकअप नहीं हट सके। गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+journal.cli.backup.prune.failure.auth.failed = पुराने बैकअप की सफ़ाई विफल रही: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
 journal.cli.backup.prune.failure.binding.invalid = पुराने बैकअप नहीं हट सके। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
 
@@ -227,8 +227,6 @@ journal.cli.backup.prune.failure.broker.unreachable = पुराने बै�
 journal.cli.backup.prune.failure.bucket.not.found = पुराने बैकअप नहीं हट सके। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
 journal.cli.backup.prune.failure.failed = पुराने बैकअप नहीं हट सके। कारण नहीं बताया गया।
-
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = पुराने बैकअप नहीं हट सके। { $company } आपके लिए बैकअप नहीं चला रहा है।
 
 journal.cli.backup.prune.failure.journal.path.unresolved = पुराने बैकअप नहीं हट सके। आपका जर्नल नहीं मिला।
 
@@ -444,8 +442,6 @@ journal.cli.backup.rotation.failure.bucket.not.found = कुंजी बदल
 
 journal.cli.backup.rotation.failure.failed = कुंजी बदली नहीं जा सकी। कारण नहीं बताया गया।
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = कुंजी बदली नहीं जा सकी। { $company } आपके लिए बैकअप नहीं चला रहा है।
-
 journal.cli.backup.rotation.failure.journal.path.unresolved = कुंजी बदली नहीं जा सकी। आपका जर्नल नहीं मिला।
 
 journal.cli.backup.rotation.failure.locked = कुंजी बदली नहीं जा सकी। गंतव्य पर बैकअप लॉक है। आम तौर पर ऐसा तब होता है जब कोई काम अभी चल रहा हो या बीच में रुक गया हो।
@@ -474,11 +470,11 @@ journal.cli.backup.run.complete = बैकअप पूरा हुआ (स्
 
 journal.cli.backup.run.failure.access = बैकअप विफल रहा। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
-journal.cli.backup.run.failure.auth.failed = बैकअप विफल रहा। गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+journal.cli.backup.run.failure.auth.failed = बैकअप विफल रहा: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.run.failure.binding.invalid = बैकअप विफल रहा। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
+journal.cli.backup.run.failure.binding.invalid = बैकअप विफल रहा: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
-journal.cli.backup.run.failure.binding.superseded = बैकअप विफल रहा। इन सेटिंग की जगह नई बैकअप सेटिंग लागू हैं।
+journal.cli.backup.run.failure.binding.superseded = बैकअप विफल रहा: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
 journal.cli.backup.run.failure.broker.error = बैकअप विफल रहा। { $company } के संचालन वाली बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 
@@ -488,7 +484,6 @@ journal.cli.backup.run.failure.bucket.not.found = बैकअप विफल �
 
 journal.cli.backup.run.failure.failed = बैकअप विफल रहा। कारण नहीं बताया गया।
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = बैकअप विफल रहा। { $company } आपके लिए बैकअप नहीं चला रहा है।
 
 journal.cli.backup.run.failure.journal.path.unresolved = बैकअप विफल रहा। आपका जर्नल नहीं मिला।
 
@@ -498,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = बैकअप विफल
 
 journal.cli.backup.run.failure.repo.exists = बैकअप विफल रहा। वहाँ पहले से बैकअप है।
 
-journal.cli.backup.run.failure.repo.missing = बैकअप विफल रहा। गंतव्य पर अभी कोई बैकअप नहीं है।
+journal.cli.backup.run.failure.repo.missing = बैकअप विफल रहा: आपके बैकअप का गंतव्य नहीं मिला।
 
 journal.cli.backup.run.failure.repository.unsupported = बैकअप विफल रहा। आपकी बैकअप सेटिंग की रिपॉज़िटरी अपने स्टोरेज प्रकार के अनुसार { $s3_backend } या { $b2_backend } से शुरू नहीं होती।
 
@@ -540,10 +535,6 @@ journal.cli.backup.teardown.backup.only.held = आपके कुछ मीड�
 
 journal.cli.backup.teardown.confirm = { $yes_flag } के बिना बैकअप हटाया नहीं जाएगा। इससे सभी स्नैपशॉट हट जाते हैं।
 
-journal.cli.backup.teardown.not.started = आपका बैकअप बंद करके हटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
-
-journal.cli.backup.teardown.partial = बैकअप हटाने का काम पूरा नहीं हुआ। फिर कोशिश करने से पहले रिकवरी फ़ाइलें रखें और दर्ज हुए बदलावों की समीक्षा करें।
-
 journal.cli.backup.teardown.prelaunch.held = यहाँ आपका बैकअप बंद करके हटाने की सुविधा उपलब्ध नहीं है। बैकअप में कोई बदलाव नहीं हुआ।
 
 journal.cli.backup.usage.destination = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
@@ -573,8 +564,6 @@ journal.cli.client.erase.backups.missing = त्रुटि: बैकअप �
 journal.cli.client.erase.backups.next = अब इसे आपके बैकअप से हटाया जा रहा है।
 
 journal.cli.client.erase.backups.resume = आपके बैकअप फिर चालू करने पर इसे उनसे हटाया जाएगा।
-
-journal.cli.client.erase.backups.unavailable = त्रुटि: यह जर्नल अभी आपके बैकअप से चीज़ें नहीं हटा सकता।
 
 journal.cli.client.erase.backups.unchecked = त्रुटि: आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका। फिर कोशिश करें या अपने बैकअप से हटाए बिना मिटाने के लिए { $skip_backups } दें।
 
@@ -1164,7 +1153,13 @@ journal.cli.importer.error.unknown.source = इंपोर्टर का अ�
 
 journal.cli.importer.error.zone.changed.preview = प्रीव्यू के बाद समय क्षेत्र बदल गया है। इंपोर्ट से पहले दोबारा प्रीव्यू देखें।
 
-journal.cli.importer.facebook.added = जोड़ी गई पोस्ट, टिप्पणियाँ और इवेंट: { $value }
+journal.cli.importer.facebook.added = जोड़े गए आइटम: { $value }
+
+journal.cli.importer.facebook.album = Facebook पर जोड़ी गई तस्वीरें
+
+journal.cli.importer.facebook.albumpicturesadded = शामिल की गई तस्वीरें, जो सिर्फ़ आपके एल्बम में हैं (हर तस्वीर उसी तारीख़ के साथ दर्ज की गई जिस दिन उसे Facebook पर जोड़ा गया था): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = आपके एल्बम की वे तस्वीरें जो छोड़ दी गईं क्योंकि आपका जर्नल पता नहीं लगा सका कि उनमें से कौन-सी आपकी पोस्ट में भी हैं: { $value }
 
 journal.cli.importer.facebook.already = पहले ही लाए जा चुके आइटम: { $value }
 
@@ -1218,6 +1213,8 @@ journal.cli.importer.facebook.hosted = आपने यह इवेंट ह�
 
 journal.cli.importer.facebook.html = यह एक्सपोर्ट HTML फ़ॉर्मैट में है। अपनी जानकारी फिर से एक्सपोर्ट करें और फ़ॉर्मैट में JSON चुनें।
 
+journal.cli.importer.facebook.inalbum = एल्बम: { $value }
+
 journal.cli.importer.facebook.media = तस्वीरें, वीडियो और ऑडियो फ़ाइलें, जो नहीं लाई गईं: { $value }
 
 journal.cli.importer.facebook.mediaonly = इस ZIP में सिर्फ़ तस्वीरें और वीडियो हैं। इंपोर्ट व्यू पर पहले वह ZIP चुनें जिसमें आपकी पोस्ट या चैट हैं। फिर इंपोर्ट शुरू करने से पहले उसमें तस्वीरों और वीडियो वाला यह ZIP जोड़ें।
@@ -1244,7 +1241,7 @@ journal.cli.importer.facebook.otherpeople = आपकी टाइमलाइ�
 
 journal.cli.importer.facebook.partial = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
 
-journal.cli.importer.facebook.picturechoice = आपकी पोस्ट की तस्वीरें
+journal.cli.importer.facebook.picturechoice = आपकी पोस्ट और एल्बम की तस्वीरें
 
 journal.cli.importer.facebook.picturechoicechats = इस एक्सपोर्ट की तस्वीरें
 
@@ -1256,7 +1253,7 @@ journal.cli.importer.facebook.pictureselsewhere = ऐसी तस्वीर�
 
 journal.cli.importer.facebook.picturesheld = तस्वीरें, जो नहीं जोड़ी गईं क्योंकि उनकी पोस्ट पहले लाई जा चुकी थीं: { $value }
 
-journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और लाई जा रही चैट की तस्वीरों की छोटी कॉपी लाएँ
+journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और एल्बम के साथ-साथ उन चैट से भी तस्वीरों की छोटी कॉपी लाएँ जिन्हें आप इंपोर्ट कर रहे हैं
 
 journal.cli.importer.facebook.picturesmissing = न मिलने की वजह से छोड़ी गई तस्वीरें: { $value }
 
@@ -1264,7 +1261,7 @@ journal.cli.importer.facebook.picturesnone = इन्हें छोड़ द
 
 journal.cli.importer.facebook.picturesnoroom = आपका जर्नल जिस कंप्यूटर पर चलता है, उसमें इन तस्वीरों के लिए जगह कम है। जगह खाली करें या तस्वीरें छोड़ दें।
 
-journal.cli.importer.facebook.picturesonposts = अपनी पोस्ट की तस्वीरों की छोटी कॉपी लाएँ
+journal.cli.importer.facebook.picturesonposts = अपनी पोस्ट और एल्बम की तस्वीरों की छोटी कॉपी लाएँ
 
 journal.cli.importer.facebook.picturesover = छोड़ी गई तस्वीरें, क्योंकि पाँच मिनट की पोस्ट से सिर्फ़ 20 लाई जा सकती हैं: { $value }
 
@@ -3696,3 +3693,114 @@ journal.cli.client.error.port.closed = इस पोर्ट से स्थ�
 journal.cli.backup.restore.begun.backup.not.found = रीस्टोर विफल रहा: पहले शुरू हुआ रीस्टोर बीच में रुक गया था, और वह जिस बैकअप की कॉपी कर रहा था, वह आपके दिए स्टोरेज पर नहीं है। अगर आपने पहली बार स्टोरेज का विवरण दिया था, तो वही विवरण दें। अगर नहीं दिया था, तो `solstone journal recovery retry` चलाएँ। या नया जर्नल शुरू करें और सेटअप के दौरान रीस्टोर चुनें।
 
 journal.cli.backup.skipped.turning.off = आपका बैकअप बंद किया और मिटाया जा रहा है, इसलिए यह नहीं चला।
+
+journal.cli.backup.destination.refused.setup.cut.short = वहाँ पहले का सेटअप अधूरा रह गया था और उसे पूरा नहीं किया जा सकता। अपने बकेट में कोई खाली फ़ोल्डर इस्तेमाल करें। कुछ नहीं सहेजा गया।
+
+journal.cli.backup.enable.refused.auth.failed = गंतव्य ने क्रेडेंशियल अस्वीकार किए। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.bucket.not.found = इन क्रेडेंशियल से इस नाम का बकेट नहीं खुल सकता। रिपॉज़िटरी में बकेट का नाम जाँचें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.locked = वहाँ बैकअप व्यस्त है। थोड़ी देर में फिर कोशिश करें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.other = गंतव्य नहीं खुल सका। रिपॉज़िटरी और क्रेडेंशियल जाँचकर फिर कोशिश करें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.repository.key.refused = वहाँ पहले से एक बैकअप है जिसे आपकी रिकवरी कुंजी नहीं खोल सकती। कोई दूसरा गंतव्य चुनें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.setup.cut.short = वहाँ पहले का सेटअप अधूरा रह गया था और उसे पूरा नहीं किया जा सकता। अपने बकेट में कोई खाली फ़ोल्डर इस्तेमाल करें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.enable.refused.timeout = गंतव्य से समय पर जवाब नहीं मिला। रिपॉज़िटरी और क्रेडेंशियल जाँचकर फिर कोशिश करें। कुछ चालू नहीं हुआ।
+
+journal.cli.backup.existing.enable = बैकअप अब भी बंद है। उस बैकअप को इस्तेमाल करने के लिए { $command_enable } { $use_existing_backup_flag } चलाएँ।
+
+journal.cli.backup.existing.lead = आपके जर्नल का बैकअप वहाँ पहले से है। इसे इस्तेमाल करने पर नई कॉपियाँ उसी में जुड़ जाएँगी। अगर किसी दूसरे कंप्यूटर पर मौजूद आपके जर्नल की कॉपी भी वहीं बैकअप लेती है, तो दोनों कंप्यूटर एक ही बैकअप साझा करते हैं: किसी एक पर बैकअप बंद करके मिटाने से वह दोनों के लिए मिट जाएगा।
+
+journal.cli.backup.existing.switch = कुछ नहीं सहेजा गया। उस बैकअप को इस्तेमाल करने के लिए { $confirm_new_repository_flag } { $use_existing_backup_flag } के साथ फिर चलाएँ।
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] आपके बैकअप से { $count } फ़ाइल पढ़ी नहीं जा सकी
+   *[other] आपके बैकअप से { $count } फ़ाइलें पढ़ी नहीं जा सकीं
+}
+
+journal.cli.backup.offload.restore.step.unreadable = वही रीस्टोर फिर चलाएँ। अगर उससे सब वापस न आए, तो मदद लें। जब तक सब वापस न आ जाए, अपना बैकअप जैसा है वैसा रहने दें: इसे बंद न करें और इसकी जगह न बदलें। जो वापस नहीं आया, उसकी इकलौती कॉपी उसमें हो सकती है।
+
+journal.cli.backup.paused = बैकअप रुका है, इसलिए कुछ नहीं चला। इसे फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+
+journal.cli.backup.prune.busy = बैकअप की जाँच या कोई दूसरी सफ़ाई चल रही है, इसलिए यह नहीं चला। बाद में फिर कोशिश करें।
+
+journal.cli.backup.prune.damaged = जाँच में आपके बैकअप में खराबी मिली, इसलिए सफ़ाई रुकी है। इसके लिए मदद लें और तब तक बैकअप जैसा है वैसा रहने दें: इसे बंद न करें और इसकी जगह न बदलें।
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = बैकअप विफल रहा: सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।
+
+journal.cli.backup.run.taken.over = बैकअप विफल रहा: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया, इसलिए यह यहाँ बंद है।
+
+journal.cli.backup.step.check.storage = अगर आपका स्टोरेज या उसके क्रेडेंशियल बदल गए हैं, तो अपने जर्नल में "बैकअप की जगह बदलें" चुनें। बाकी किसी भी कारण के लिए मदद लें।
+
+journal.cli.backup.step.find.storage = जाँचें कि आपका बकेट और फ़ोल्डर अभी वहाँ हैं या नहीं। अगर वे दूसरी जगह चले गए हैं, तो अपने जर्नल में "बैकअप की जगह बदलें" चुनें। अगर वे गायब हैं, तो नया सेट अप करने से पहले मदद लें।
+
+journal.cli.backup.step.if.this.stays = यह समस्या बनी रहे तो मदद लें।
+
+journal.cli.backup.step.link.again = अपने जर्नल में इसे फिर कनेक्ट करने के लिए "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर कनेक्शन फिर अस्वीकार हो, तो मदद लें।
+
+journal.cli.backup.step.support = मदद लें: { $support_link }
+
+journal.cli.backup.step.try.by.hand = फिर कोशिश करने के लिए `{ $command_run }` चलाएँ। अगर यह फिर हो, तो मदद लें।
+
+journal.cli.backup.step.turn.on.in.portal.then.try = वहाँ इसे चालू करें, फिर अपने जर्नल में "अभी बैकअप लें" चुनें। एन्क्रिप्टेड बैकअप बंद होने के 30 दिन बाद sol pbc अपने पास मौजूद बैकअप मिटा देता है।
+
+journal.cli.backup.teardown.question.command = अपना बैकअप बंद करने और यह सब भी मिटाने के लिए चलाएँ: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] नया ऑडियो आर्काइव रन: { $run_id }
+    [resume] ऑडियो आर्काइव रन फिर शुरू किया गया: { $run_id }
+   *[unchanged] ऑडियो आर्काइव रन, सहेजने को कुछ बाकी नहीं: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] फ़ाइल इस्तेमाल नहीं हो सकी
+    [unreadable] फ़ाइल पढ़ी नहीं जा सकी
+    [unsupported] खराब है, या इस इंपोर्ट में नहीं चल सकती
+    [changed] पहली बार पढ़ने के बाद फ़ाइल बदल गई
+    [bad_duration] रिकॉर्डिंग खाली है
+    [unsettled_time] शुरू होने का समय मालूम नहीं
+    [nonexistent_local_time] घड़ी बदलने से शुरू होने का समय छूट गया
+    [conflicting_evidence] शुरू होने के समय मेल नहीं खाते
+    [interval_conflict] दूसरी रिकॉर्डिंग के समय से टकराती है
+    [held_by_existing_run] पहले से दूसरे रन में है
+    [duplicate_member] यही रिकॉर्डिंग पहले से इस रन में है
+    [published_tile] उस समय के लिए कुछ पहले से सहेजा गया है
+   *[other] कोई दूसरा कारण
+}
+
+journal.cli.importer.audio.archive.members.included = शामिल
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } बाइट, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल होनी चाहिए, पर यह डायरेक्टरी है: { $path }
+    [symlink] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल होनी चाहिए, पर यह सिमलिंक है: { $path }
+    [fifo] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल होनी चाहिए, पर यह नेम्ड पाइप है: { $path }
+    [socket] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल होनी चाहिए, पर यह सॉकेट है: { $path }
+    [reparse_point] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल होनी चाहिए, पर यह reparse point है: { $path }
+   *[other] स्थायी लॉक प्रविष्टि सामान्य फ़ाइल नहीं है: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सामान्य फ़ाइल है: { $path }
+    [symlink] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सिमलिंक है: { $path }
+    [fifo] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह नेम्ड पाइप है: { $path }
+    [socket] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सॉकेट है: { $path }
+    [reparse_point] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह reparse point है: { $path }
+   *[other] स्थायी लॉक का पैरेंट पाथ डायरेक्टरी नहीं है: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced सहायक प्रोग्राम कोड { $code } के साथ बंद हुआ: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced सहायक प्रोग्राम को पूरा होने से पहले रोक दिया गया: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced सहायक प्रोग्राम { $seconds } सेकंड के अंदर बंद नहीं हुआ
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced जाँच सहायक प्रोग्राम कोड { $code } के साथ बंद हुआ: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced जाँच सहायक प्रोग्राम को पूरा होने से पहले रोक दिया गया: { $stderr }

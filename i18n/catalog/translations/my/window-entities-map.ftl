@@ -4857,3 +4857,87 @@ journal.window.map.place.recorded.range.today = { $first } မှ ယနေ့�
 journal.window.map.visible.text.a.night.counts = { $from } နှင့် { $to } ကြားတွင် လည်ပတ်မှု သို့မဟုတ် ခဏနေခဲ့မှု အနည်းဆုံး နှစ်နာရီ ကြာပါက တစ်ညအဖြစ် ရေတွက်သည်။
 
 journal.window.map.visible.text.one.stop.one.row = နားခဲ့ရာ တစ်နေရာတွင် သင့်စက် တစ်လုံးထက်ပို၍ ရှိနေပါက အတန်းတစ်ခုတည်းအဖြစ် ပြသည်။ ထိုအချိန်တွင် ထိုနေရာ၌ ရယူခဲ့သည့် တိုင်းတာချက်များကိုလည်း ၎င်းနှင့်အတူ ရေတွက်သည်။
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.entities.faces.self.chosen.alt = သင့်ပရိုဖိုင်ပုံ
+
+journal.window.entities.faces.self.confirmed.lede = သင့်ပရိုဖိုင်ပုံအဖြစ် ဤပုံကို ရွေးထားသည်။
+
+journal.window.entities.faces.self.dismissed.lede = သင့်အတွက် ပရိုဖိုင်ပုံ မရွေးထားပါ။ သင် ဖြစ်နိုင်သည့် အခြားပရိုဖိုင်ပုံများ တွေ့လာလျှင် ဤနေရာတွင် ပေါ်လာနိုင်သည်။
+
+journal.window.entities.faces.self.done.chosen = သင့်ပရိုဖိုင်ပုံကို သိမ်းပြီး။
+
+journal.window.entities.faces.self.done.dismissed = သင့်အတွက် ပရိုဖိုင်ပုံ မသိမ်းထားပါ။
+
+journal.window.entities.faces.self.done.rejected = အိုကေ၊ ဤပုံသည် သင် မဟုတ်ပါ။
+
+journal.window.entities.faces.self.facet.hint = သင့်ပရိုဖိုင်ပုံ ရွေး
+
+journal.window.entities.faces.self.meeting.alt = { $day } နေ့ အစည်းအဝေးမှ သင် ဖြစ်နိုင်သည့် ပရိုဖိုင်ပုံ
+
+journal.window.entities.faces.self.not.them = မိမိ မဟုတ်
+
+journal.window.entities.faces.self.photo.alt = { $day } နေ့ ဓာတ်ပုံမှ သင် ဖြစ်နိုင်သည့် ပရိုဖိုင်ပုံ
+
+journal.window.entities.faces.self.possible.lede = သင့်အစည်းအဝေးများမှ ဤပရိုဖိုင်ပုံများသည် သင် ဖြစ်နိုင်သည်။ တစ်ပုံ မရွေးမချင်း မည်သည့်ပုံကိုမျှ မသုံးပါ။
+
+journal.window.entities.faces.self.possible.lede.photos = သင့်အစည်းအဝေးများ သို့မဟုတ် ဓာတ်ပုံများမှ ဤပရိုဖိုင်ပုံများသည် သင် ဖြစ်နိုင်သည်။ တစ်ပုံ မရွေးမချင်း မည်သည့်ပုံကိုမျှ မသုံးပါ။
+
+journal.window.entities.faces.self.possible.lede.photos.only = သင့်ဓာတ်ပုံများမှ ဤပရိုဖိုင်ပုံများသည် သင် ဖြစ်နိုင်သည်။ တစ်ပုံ မရွေးမချင်း မည်သည့်ပုံကိုမျှ မသုံးပါ။
+
+journal.window.entities.faces.self.possible.title = သင့်ပရိုဖိုင်ပုံ ရွေး
+
+journal.window.entities.faces.self.source.anchored = သင့်အမည်၏ ဘေးတွင်
+
+journal.window.entities.faces.self.source.box = သင့်ဗီဒီယိုအကွက်ထဲတွင်
+
+journal.window.entities.faces.self.suggested.title = ဤပုံထဲရှိသူသည် သင် ဖြစ်ပါသလား။
+
+journal.window.facets.activities.place.device.then = { $device_name } ထိုအချိန်က ရှိခဲ့သည့်နေရာ: { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+    *[other] လုပ်ဆောင်ချက်များကို ကြည့်
+    }
+
+journal.window.facets.experiences.hide.activities.none = ဤအတွေ့အကြုံကို ဖျောက်ထားသည်။
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+    *[other] ဤအတွေ့အကြုံကို ဖျောက်ထားသည်။ ၎င်းထဲရှိ လုပ်ဆောင်ချက် { $count } ခုသည် ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များတွင် ပေါ်နေသေးသည်။ ယင်းတို့ကိုလည်း ဖျောက်နိုင်သည်။
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    *[other] မျှဝေထားသည် { $sent } ခု · { $got_quantity ->
+        *[other] ထိုသူထံမှ { $got } ခု
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    *[other] လူ { $people } ဦး · { $sent_quantity ->
+        *[other] မျှဝေထားသည် { $sent } ခု
+    }
+    }
+
+journal.window.facets.experiences.story.none = ဤနေရာတွင် ဇာတ်ကြောင်း မရှိပါ။
+
+journal.window.facets.experiences.story.waiting = သင့်ဂျာနယ်သည် ဤဇာတ်ကြောင်းကို မရေးရသေးပါ။
+
+journal.window.map.month.choice.trip.dates = ခရီးစဉ် ({ $date }) တွင်
+
+journal.window.map.month.live.zoomed.in = ချဲ့ထားသည်
+
+journal.window.map.month.live.zoomed.out = ချုံ့ထားသည်
+
+journal.window.map.time.since.day = { $start } မှ
+
+journal.window.map.time.until.day = { $end } အထိ

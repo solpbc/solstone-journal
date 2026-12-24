@@ -525,6 +525,131 @@ fn links_and_false_sizes_are_refused_and_an_oversized_file_is_named() {
     );
 }
 
+const ALBUM: &str = "your_facebook_activity/posts/album/0.json";
+const LOOSE: &str = "your_facebook_activity/posts/your_uncategorized_photos.json";
+
+fn listed(uri: &str, at: i64, caption: &str) -> Value {
+    let mut row = json!({"uri": uri, "creation_timestamp": at, "title": "ignored"});
+    if !caption.is_empty() {
+        row["description"] = json!(caption);
+    }
+    row
+}
+
+fn album(name: &str, photos: &[Value]) -> Value {
+    json!({"name": name, "photos": photos, "description": "", "last_modified_timestamp": T})
+}
+
+#[test]
+fn a_picture_is_an_albums_only_when_nothing_else_names_it() {
+    let on_post = |at: i64, uri: &str| {
+        json!({"timestamp": at, "data": [{"post": "words"}],
+            "attachments": [{"data": [{"media": {"uri": uri}}]}]})
+    };
+    let found = contents(&[
+        (
+            POSTS,
+            json!([
+                on_post(T, "m/post.jpg"),
+                on_post(0, "m/undated.jpg"),
+                {"strange": [{"uri": "m/strange.jpg"}]},
+            ]),
+        ),
+        (
+            "your_facebook_activity/posts/trash.json",
+            json!([
+                on_post(T, "m/trash.jpg"),
+                {"label_values": [{"label": "Message", "value": "gone"},
+                    {"label": "Photos", "media": [{"uri": "m/bin.jpg"}]}]},
+            ]),
+        ),
+        (
+            ALBUM,
+            album(
+                "Caf\u{c3}\u{a9}",
+                &[
+                    listed("m/post.jpg", T, ""),
+                    listed("m/undated.jpg", T, ""),
+                    listed("m/strange.jpg", T, ""),
+                    listed("m/trash.jpg", T, ""),
+                    listed("m/bin.jpg", T, ""),
+                    listed("m/film.mp4", T, ""),
+                    listed("m/one.jpg", T + 5, "Low tide"),
+                    listed("m/zero.jpg", 0, ""),
+                    listed("m/year-zero.jpg", -62_169_958_800, ""),
+                    json!({"uri": "m/no-time.jpg"}),
+                    json!({"creation_timestamp": T}),
+                ],
+            ),
+        ),
+        (
+            "your_facebook_activity/posts/album/12.json",
+            album("Second", &[listed("m/one.jpg", T + 5, "")]),
+        ),
+        (
+            "your_facebook_activity/posts/album/13.json",
+            json!({"something": "else"}),
+        ),
+        (
+            LOOSE,
+            json!({"other_photos_v2": [
+                listed("m/one.jpg", T + 5, ""),
+                listed("m/loose.jpg", T + 9, ""),
+            ]}),
+        ),
+    ]);
+    let albums: Vec<_> = found
+        .records
+        .iter()
+        .filter(|record| record.surface == Surface::Album)
+        .map(|record| {
+            let media = record.media.join(",");
+            (
+                record.name.as_str(),
+                record.words.as_str(),
+                media,
+                record.at,
+            )
+        })
+        .collect();
+    assert_eq!(
+        albums,
+        [
+            ("Caf\u{e9}", "Low tide", "m/one.jpg".to_owned(), T + 5),
+            ("", "", "m/loose.jpg".to_owned(), T + 9),
+        ]
+    );
+    assert_eq!(found.records.len(), 3);
+    assert_eq!((found.undated, found.unrecognized), (4, 3));
+
+    // The older layout keeps its lists in another folder.
+    let older = contents(&[
+        ("posts/your_posts_1.json", json!([post(T, "words")])),
+        (
+            "photos_and_videos/album/0.json",
+            album("Old", &[listed("m/one.jpg", T, "")]),
+        ),
+    ]);
+    assert_eq!(older.records.len(), 2);
+}
+
+#[test]
+fn an_album_file_alone_is_not_an_import_and_a_damaged_one_is_named() {
+    let alone = zip(&[
+        (ALBUM, b"{}"),
+        ("your_facebook_activity/posts/media/a.jpg", b"picture"),
+    ]);
+    let export = Export::open(alone.path()).unwrap().unwrap();
+    assert_eq!(export.refusal(), Some(Refusal::MediaOnly));
+
+    let damaged = zip(&[(POSTS, b"[]"), (ALBUM, b"{not json")]);
+    let mut export = Export::open(damaged.path()).unwrap().unwrap();
+    assert_eq!(
+        read(&mut export).unwrap().unreadable,
+        ["posts/album/0.json"]
+    );
+}
+
 mod planning {
     use super::*;
     use crate::facebook::plan::sort_new;
@@ -588,13 +713,130 @@ mod planning {
         assert_eq!(first.entries, 2);
         let held = held(first);
 
-        let same = sort_new(records(&[post(T, "one"), post(T + 9, "two")]), &held).unwrap();
+        let same = sort_new(
+            records(&[post(T, "one"), post(T + 9, "two")]),
+            &held,
+            |_| true,
+        )
+        .unwrap();
         assert_eq!((same.new.len(), same.already, same.edited), (0, 2, 0));
-        let edited = sort_new(records(&[post(T, "one!"), post(T + 9, "two")]), &held).unwrap();
+        let edited = sort_new(
+            records(&[post(T, "one!"), post(T + 9, "two")]),
+            &held,
+            |_| true,
+        )
+        .unwrap();
         assert_eq!((edited.new.len(), edited.already, edited.edited), (0, 1, 1));
-        let neighbor = sort_new(records(&[post(T, "beside"), post(T, "one")]), &held).unwrap();
+        let neighbor = sort_new(records(&[post(T, "beside"), post(T, "one")]), &held, |_| {
+            true
+        })
+        .unwrap();
         assert_eq!(neighbor.new.len(), 1);
         assert_eq!(neighbor.new[0].words, "beside");
+    }
+
+    #[test]
+    fn an_album_picture_is_on_the_owners_day_it_was_added() {
+        let journal = tempfile::tempdir().unwrap();
+        // 2017-07-14T05:59:30Z is before midnight in Denver and after it in Tokyo.
+        let at = 1_500_011_970;
+        let list = album("Late", &[listed("m/1.jpg", at, "")]).to_string();
+        let export = zip(&[
+            (POSTS, b"[]"),
+            (ALBUM, list.as_bytes()),
+            ("m/1.jpg", b"\xff\xd8\xff"),
+        ]);
+        for (zone, day) in [("America/Denver", "20170713"), ("Asia/Tokyo", "20170714")] {
+            let plan = &plan(
+                export.path(),
+                journal.path(),
+                &BTreeMap::new(),
+                &jiff::tz::TimeZone::get(zone).unwrap(),
+                date(2020, 1, 1),
+                "20200101_000000",
+                true,
+            )
+            .unwrap()[0];
+            assert_eq!(plan.pictures.len(), 1);
+            assert!(plan.files.iter().all(|file| file.day == day), "{zone}");
+        }
+    }
+
+    #[test]
+    fn a_later_export_adds_the_album_picture_that_was_missing_and_no_other() {
+        let photos = |name: &str, caption: &str, uris: &[&str]| {
+            let rows: Vec<_> = uris.iter().map(|uri| listed(uri, T, caption)).collect();
+            contents(&[(POSTS, json!([])), (ALBUM, album(name, &rows))]).records
+        };
+        let journal = tempfile::tempdir().unwrap();
+        // Two of three pictures added in one second came in.
+        let rows = json!([]).to_string();
+        let list = album(
+            "Holiday",
+            &[
+                listed("m/a.jpg", T, ""),
+                listed("m/b.jpg", T, ""),
+                listed("m/c.jpg", T, ""),
+            ],
+        )
+        .to_string();
+        let first = zip(&[
+            (POSTS, rows.as_bytes()),
+            (ALBUM, list.as_bytes()),
+            ("m/a.jpg", b"\xff\xd8\xffa"),
+            ("m/c.jpg", b"\xff\xd8\xffc"),
+        ]);
+        let held = held(&planned(journal.path(), first.path(), &[]).unwrap()[0]);
+        let left = |records: Vec<Record>, lands: &[&str]| {
+            let sorted = sort_new(records, &held, |record| {
+                lands.contains(&record.media[0].as_str())
+            })
+            .unwrap();
+            let new: Vec<_> = sorted.new.into_iter().flat_map(|r| r.media).collect();
+            (new, sorted.already, sorted.edited)
+        };
+        // The owner renamed the album and wrote on its pictures since.
+        let all = ["m/a.jpg", "m/b.jpg", "m/c.jpg"];
+        for (name, caption) in [("Holiday", ""), ("By the sea", ""), ("Holiday", "Low tide")] {
+            for lands in [&all[..], &["m/a.jpg", "m/c.jpg"]] {
+                assert_eq!(
+                    left(photos(name, caption, &all), lands),
+                    (vec!["m/b.jpg".to_owned()], 2, 0),
+                    "{name} {caption}"
+                );
+            }
+        }
+        // Files named differently are the same pictures, and the one that still
+        // can't come in is not taken for one that did.
+        assert_eq!(
+            left(
+                photos("Holiday", "", &["n/1.jpg", "n/2.jpg", "n/3.jpg"]),
+                &["n/1.jpg", "n/3.jpg"]
+            ),
+            (vec!["n/2.jpg".to_owned()], 2, 0)
+        );
+    }
+
+    #[test]
+    fn album_pictures_are_left_out_when_the_posts_cannot_be_read() {
+        let journal = tempfile::tempdir().unwrap();
+        let list = album(
+            "Holiday",
+            &[listed("m/a.jpg", T, ""), listed("m/film.mp4", T, "")],
+        )
+        .to_string();
+        let comments = "your_facebook_activity/comments_and_reactions/comments.json";
+        for (path, posts) in [(POSTS, &b"{damaged"[..]), (comments, b"[]")] {
+            let export = zip(&[
+                (path, posts),
+                (ALBUM, list.as_bytes()),
+                ("m/a.jpg", b"\xff\xd8\xffa"),
+            ]);
+            let plan = &planned(journal.path(), export.path(), &[("partial", "yes")]).unwrap()[0];
+            assert_eq!((plan.entries, plan.pictures.len()), (0, 0), "{path}");
+            let line = crate::facebook::plan::detail("albumpicturesleft", "1");
+            assert!(plan.lines.contains(&line), "{:?}", plan.lines);
+        }
     }
 
     /// The same synthetic account exported twice, with edits between and the
@@ -614,7 +856,7 @@ mod planning {
         let first = file(&files("first"));
         let first = &planned(journal.path(), first.path(), &[("small", "yes")]).unwrap()[0];
         assert_eq!(first.entries, 19, "{:?}", first.lines);
-        let later = sort_new(contents(&files("later")).records, &held(first)).unwrap();
+        let later = sort_new(contents(&files("later")).records, &held(first), |_| true).unwrap();
         let new: Vec<_> = later.new.iter().map(|r| r.name.as_str()).collect();
         assert_eq!(new, ["Reginald Barclay"], "{:?}", later.new);
         assert_eq!((later.already, later.edited), (15, 2));
@@ -654,7 +896,10 @@ mod planning {
         );
 
         let mut export = Export::open(events(&[("B", T)]).path()).unwrap().unwrap();
-        let left = sort_new(read(&mut export).unwrap().records, &held(&plans[1])).unwrap();
+        let left = sort_new(read(&mut export).unwrap().records, &held(&plans[1]), |_| {
+            true
+        })
+        .unwrap();
         assert_eq!((left.new.len(), left.edited), (1, 0));
     }
 
@@ -1093,6 +1338,122 @@ mod with_pictures {
         // A post without a picture asks nothing about them.
         let plain = export(&[post(T, "Words only.")], &[]);
         assert!(choice(&planned(&plain, "20261222_010000", None)).is_none());
+    }
+
+    fn lot(names: &[String], jpeg: &[u8], posts: &Value, album: &Value) -> NamedTempFile {
+        let (posts, album) = (posts.to_string(), album.to_string());
+        let mut files = vec![
+            (POSTS, posts.as_bytes()),
+            (super::ALBUM, album.as_bytes()),
+            ("m/post.jpg", jpeg),
+        ];
+        files.extend(names.iter().map(|name| (name.as_str(), jpeg)));
+        zip(&files)
+    }
+
+    #[test]
+    fn every_album_picture_comes_in_and_none_takes_a_posts_place() {
+        let names: Vec<_> = (0..45).map(|n| format!("m/{n:02}.jpg")).collect();
+        let photos: Vec<_> = names
+            .iter()
+            .enumerate()
+            .map(|(n, name)| super::listed(name, T + n as i64, ""))
+            .collect();
+        let jpeg = image(image::ImageFormat::Jpeg, 10);
+        let file = lot(
+            &names,
+            &jpeg,
+            &json!([pictured(T + 60, "one", &["m/post.jpg"])]),
+            &super::album("Holiday", &photos),
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!((plan.pictures.len(), plan.thoughts), (46, 46));
+        let mut segments: BTreeMap<&str, usize> = BTreeMap::new();
+        for picture in &plan.pictures {
+            *segments.entry(&picture.segment).or_default() += 1;
+        }
+        let sizes: Vec<_> = segments.into_iter().collect();
+        assert_eq!(
+            sizes,
+            [
+                ("024000_300", 20),
+                ("024020_300", 20),
+                ("024040_300", 5),
+                ("024100_300", 1)
+            ]
+        );
+        let ids: std::collections::BTreeSet<_> = plan.pictures.iter().map(|p| &p.id).collect();
+        assert_eq!(ids.len(), 46);
+        let lines = plan.lines.join("\n");
+        for line in [
+            super::super::plan::detail("picturesadded", "1"),
+            super::super::plan::detail("albumpicturesadded", "45"),
+        ] {
+            assert!(lines.contains(&line), "{line}\n{lines}");
+        }
+
+        // An album is only its pictures, so without them it leaves nothing.
+        let without = planned(&file, "20261222_010000", Some("none"));
+        assert_eq!((without.pictures.len(), without.entries), (0, 1));
+        assert_eq!(without.records.as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn an_album_is_one_entry_and_each_caption_stays_with_its_picture() {
+        let names: Vec<_> = (0..4).map(|n| format!("m/{n}.jpg")).collect();
+        let mut album = super::album(
+            "Holiday",
+            &[
+                super::listed(&names[0], T, ""),
+                super::listed(&names[1], T + 1, "Low tide"),
+                super::listed(&names[2], T + 1, ""),
+                super::listed(&names[3], T + 2, ""),
+                super::listed("m/film.mp4", T + 3, ""),
+                super::listed("https://example.com/d.jpg", T + 3, ""),
+                super::listed("m/gone.jpg", T + 3, ""),
+            ],
+        );
+        album["description"] = json!("A week by the sea");
+        let jpeg = image(image::ImageFormat::Jpeg, 10);
+        let file = lot(&names, &jpeg, &json!([]), &album);
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(plan.entries, 2);
+        // A receipt for each picture that came in, and none for the rest.
+        assert_eq!(plan.records.as_array().unwrap().len(), 4);
+        assert_eq!(plan.elsewhere, 1);
+
+        let snapshot = plan.files.iter().find(|f| f.name == "social.json").unwrap();
+        let entries = solstone_core_format::content::segment_items::split_posts(
+            passage(&plan),
+            snapshot.contents.as_bytes(),
+        )
+        .unwrap();
+        assert!(!entries[0].0.contains("Low tide"));
+        assert!(entries[1].0.contains("Low tide"));
+        for (entry, _) in &entries {
+            assert!(entry.contains("Holiday") && entry.contains("A week by the sea"));
+        }
+        let (_root, segment) = staged(&file, &plan);
+        assert!(
+            solstone_core_format::content::segment_items::holds_album_pictures(&{
+                std::fs::write(segment.join("social.json"), &snapshot.contents).unwrap();
+                segment.clone()
+            })
+        );
+        let listed: PicturesFile =
+            serde_json::from_slice(&std::fs::read(segment.join("pictures.json")).unwrap()).unwrap();
+        let of: Vec<_> = listed.pictures.iter().map(|picture| picture.post).collect();
+        assert_eq!(of, [0, 0, 0, 1]);
+        // Its name says which album and caption are its own.
+        let named = super::super::plan::detail("inalbum", "Holiday");
+        for picture in &listed.pictures {
+            assert!(picture.name.contains(&named), "{}", picture.name);
+            assert_eq!(picture.name.contains("Low tide"), picture.post == 1);
+        }
+        for picture in &listed.pictures {
+            let raw = segment.join(format!("att_{}.jpg", picture.attachment_id));
+            assert_eq!(std::fs::read(raw).unwrap(), jpeg);
+        }
     }
 
     #[test]

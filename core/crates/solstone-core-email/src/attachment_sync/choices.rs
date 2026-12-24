@@ -69,12 +69,12 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
             answered.insert(k);
         }
     }
-    // No index (a disconnected mailbox): nothing to preview, and opening it
-    // would create an empty one.
-    if sent.is_empty() || !store::header_cache_path(root).is_file() {
+    if sent.is_empty() {
         return Ok(out);
     }
-    let cache = HeaderCache::open(&store::header_cache_path(root))?;
+    let Some(cache) = HeaderCache::open_for_preview(&store::header_cache_path(root))? else {
+        return Ok(out);
+    };
     let storage_key = store::read_account(root)?
         .map(|a| store::AccountIdentity::from_meta(&a).storage_key())
         .unwrap_or_default();

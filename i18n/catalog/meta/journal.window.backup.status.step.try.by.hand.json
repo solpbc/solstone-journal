@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. A backup failed, and backups don't run by themselves here. The quoted words are a button on the backup view, so use that button's own translation (journal.window.backup.copy.action.labels.backup.now).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf495fbc26ef50641693ac73a5e47f551968a116bfd4a3be37a76012f08bdefd",
+  "max_length": 135,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

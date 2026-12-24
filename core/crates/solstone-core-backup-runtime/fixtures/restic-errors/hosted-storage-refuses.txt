@@ -1,0 +1,9 @@
+Stat(<config/>) returned error, retrying after 516.5169ms: unexpected HTTP response (500): 500 Internal Server Error
+Stat(<config/>) returned error, retrying after 1.704807507s: unexpected HTTP response (500): 500 Internal Server Error
+Stat(<config/>) returned error, retrying after 2.337917914s: unexpected HTTP response (500): 500 Internal Server Error
+Stat(<config/>) returned error, retrying after 5.831120313s: unexpected HTTP response (500): 500 Internal Server Error
+Stat(<config/>) returned error, retrying after 9.293832836s: unexpected HTTP response (500): 500 Internal Server Error
+Stat(<config/>) returned error, retrying after 24.863443012s: unexpected HTTP response (500): 500 Internal Server Error
+
+signal terminated received, cleaning up 
+{"message_type":"exit_error","code":130,"message":"Fatal: unable to open config file: context canceled\nrclone:spb:bucket/prefix"}

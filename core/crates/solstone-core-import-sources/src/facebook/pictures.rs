@@ -89,7 +89,7 @@ pub(crate) struct Slot<'a> {
     pub taken: usize,
 }
 
-fn is_video(uri: &str) -> bool {
+pub(super) fn is_video(uri: &str) -> bool {
     let name = uri.split(['?', '#']).next().unwrap_or_default();
     name.rsplit_once('.').is_some_and(|(_, extension)| {
         matches!(

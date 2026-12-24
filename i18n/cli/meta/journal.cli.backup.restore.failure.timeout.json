@@ -1,0 +1,21 @@
+{
+  "description": "Journal command-line text for a restore that failed.",
+  "context": "What went wrong while a whole journal was restored, then how much came back.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "counters",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f18f20358989662fed5ddc39b3e80a30e479337bad580ad41eb826e7869bb3ae",
+  "max_length": 87,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

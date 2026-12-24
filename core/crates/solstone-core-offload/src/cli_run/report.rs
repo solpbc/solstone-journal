@@ -530,6 +530,28 @@ impl OwnedOffloadCliRun {
                 _ => format!("{guidance}\n"),
             }
         };
+        // The words for these are the whole cause, and there is nothing to report.
+        let whole = matches!(
+            reason,
+            "dry_run_unavailable" | "platform_unavailable" | "installed_tool_unavailable"
+        );
+        if !self.stderr.is_empty() && !whole {
+            let said = self.last_words();
+            let support = text("journal.cli.backup.step.support");
+            for line in said.into_iter().chain([support]) {
+                self.stderr.push_str(&line);
+                self.stderr.push('\n');
+            }
+        }
+    }
+
+    /// What stopped it, in the words of the backup tool or of the system.
+    fn last_words(&self) -> Option<String> {
+        match &self.custody {
+            Custody::AdmissionFailure { failure, .. } => failure.last_words().map(str::to_owned),
+            Custody::PlanHold { plan, .. } => plan.last_words(),
+            _ => None,
+        }
     }
 }
 

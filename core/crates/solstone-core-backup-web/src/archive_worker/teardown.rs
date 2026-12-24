@@ -348,10 +348,15 @@ fn execute(
                 .map(str::to_owned);
                 done
             }
-            OwnedTeardownOutcome::Held(_) => match held_reason(actual) {
-                Some(reason) => Terminal::error(reason),
-                None => Terminal::error("teardown_not_started"),
-            },
+            OwnedTeardownOutcome::Held(_) => {
+                let reason = held_reason(actual).unwrap_or("teardown_not_started");
+                let mut held = Terminal::error(reason);
+                if let Some(cause) = solstone_core_offload::teardown::cause(actual) {
+                    held.detail = (cause.code != reason).then(|| cause.code.to_owned());
+                    held.error_text = cause.said;
+                }
+                held
+            }
             OwnedTeardownOutcome::Unknown(_) => Terminal::error("unknown"),
         }
     };
@@ -637,21 +642,25 @@ mod tests {
     }
 
     /// An owner's own storage that lists no backups and answers a prune with
-    /// `prune`'s exit code.
+    /// `prune`'s exit code, and says why when it isn't 0.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     struct Emptied(Arc<std::sync::atomic::AtomicI32>);
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     impl ToolRunner for Emptied {
         fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
             let pruning = request.argv.iter().any(|word| word == "prune");
+            let returncode = if pruning {
+                self.0.load(Ordering::SeqCst)
+            } else {
+                0
+            };
             Ok(ToolOutput {
-                returncode: if pruning {
-                    self.0.load(Ordering::SeqCst)
-                } else {
-                    0
-                },
+                returncode,
                 stdout: Vec::new(),
-                stderr: Vec::new(),
+                stderr: match returncode {
+                    0 => Vec::new(),
+                    _ => b"Fatal: the storage stopped".to_vec(),
+                },
             })
         }
     }
@@ -751,6 +760,11 @@ mod tests {
         let stopped = turn_off();
         assert_eq!(stopped.phase, "error");
         assert_eq!(stopped.reason_code.as_deref(), Some("teardown_partial"));
+        assert_eq!(stopped.detail.as_deref(), Some("failed"));
+        assert_eq!(
+            stopped.error_text.as_deref(),
+            Some("Fatal: the storage stopped")
+        );
         assert!(
             solstone_core_backup::get_destination(root.path())
                 .unwrap()
@@ -1182,8 +1196,8 @@ mod tests {
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
-    fn teardown_names_unplaced_media_and_a_missing_offload_record() {
-        let (root, deps, io) = fixture();
+    fn teardown_names_unplaced_media_and_looks_when_the_offload_record_is_missing() {
+        let (root, deps, _) = fixture();
         fs::remove_dir(root.path().join("chronicle/20260101/010000_001")).unwrap();
         let returned = actual_return(&deps);
         assert_eq!(
@@ -1202,10 +1216,9 @@ mod tests {
         let returned = actual_return(&deps);
         assert_eq!(
             returned.terminal.reason_code.as_deref(),
-            Some("offload_record_unavailable")
+            Some("backup_unread")
         );
         assert!(returned.releasable());
-        assert_eq!(io.0.load(Ordering::SeqCst), 0);
     }
 
     #[test]

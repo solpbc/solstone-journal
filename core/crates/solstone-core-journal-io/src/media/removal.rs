@@ -142,7 +142,6 @@ pub struct MediaRemoval {
     claim_file: Option<File>,
     stage_observation: Option<StageObservation>,
     receipt: RemovalReceipt,
-    attempted: bool,
     // The stage owns exclusion through closure of both original file handles.
     stage: MediaStage,
 }
@@ -155,19 +154,7 @@ impl MediaDirectory {
         expected: &MediaObservation,
         stage: MediaStage,
     ) -> MediaRemoval {
-        let mut removal = self.prepare_removal(name, expected, stage);
-        removal.remove();
-        removal
-    }
-
-    /// Retain the original removal before its mutation enters a fallible actor.
-    pub fn prepare_removal(
-        self: &Arc<Self>,
-        name: &OsStr,
-        expected: &MediaObservation,
-        stage: MediaStage,
-    ) -> MediaRemoval {
-        MediaRemoval {
+        let mut removal = MediaRemoval {
             source: Arc::clone(self),
             name: name.to_owned(),
             expected: expected.clone(),
@@ -175,7 +162,6 @@ impl MediaDirectory {
             source_file: None,
             claim_file: None,
             stage_observation: None,
-            attempted: false,
             receipt: RemovalReceipt {
                 effect: RemovalEffect::NotClaimed,
                 original_name: OriginalName::Unverified,
@@ -189,31 +175,17 @@ impl MediaDirectory {
                 restoration_attempted: false,
                 failures: Vec::new(),
             },
+        };
+        if let Err(error) = removal.perform() {
+            removal.receipt.claim_confirmation = Confirmation::Unverified;
+            removal.failure(RemovalPhase::Mutation, error);
         }
+        removal.finish();
+        removal
     }
 }
 
 impl MediaRemoval {
-    /// One original attempt, borrowing its retained native owner. An unwind
-    /// leaves the actual claim and its independent facts with the caller.
-    pub fn remove(&mut self) {
-        self.remove_checked(&|| Ok(()));
-    }
-
-    /// Retain the caller's original refusal checkpoint at native effect and
-    /// cleanup boundaries. Cancellation never erases an earlier effect.
-    pub fn remove_checked(&mut self, checkpoint: &dyn Fn() -> io::Result<()>) {
-        if self.attempted {
-            return;
-        }
-        self.attempted = true;
-        if let Err(error) = self.perform(checkpoint) {
-            self.receipt.claim_confirmation = Confirmation::Unverified;
-            self.failure(RemovalPhase::Mutation, error);
-        }
-        self.finish(checkpoint);
-    }
-
     pub fn receipt(&self) -> &RemovalReceipt {
         &self.receipt
     }
@@ -286,8 +258,7 @@ impl MediaRemoval {
         directory.revalidate()
     }
 
-    fn perform(&mut self, checkpoint: &dyn Fn() -> io::Result<()>) -> io::Result<()> {
-        checkpoint()?;
+    fn perform(&mut self) -> io::Result<()> {
         plain_name(&self.name)?;
         platform::supported_mutation()?;
         if self.stage.leaf.is_some() || self.stage.removed {
@@ -307,7 +278,6 @@ impl MediaRemoval {
             &self.expected,
         )?;
         step(MediaPrimitive::BeforeRemovalClaim)?;
-        checkpoint()?;
         self.validate_context()?;
         Self::check_file(
             &self.source,
@@ -335,7 +305,6 @@ impl MediaRemoval {
             Err(ClaimFailure::Uncertain(error)) => return Err(error),
         }
         step(MediaPrimitive::AfterRemovalClaim)?;
-        checkpoint()?;
         step(MediaPrimitive::BeforeClaimRead)?;
         self.validate_context()?;
         self.claim_file = platform::open_plain(&directory.inner, leaf)?;
@@ -344,7 +313,6 @@ impl MediaRemoval {
         Self::check_file(directory, leaf, claim, &self.expected)?;
         self.receipt.claim_confirmation = Confirmation::Confirmed;
         step(MediaPrimitive::BeforeClaimDelete)?;
-        checkpoint()?;
         self.validate_context()?;
         let directory = self.stage.directory.as_ref().ok_or_else(changed)?;
         Self::check_file(
@@ -429,11 +397,7 @@ impl MediaRemoval {
         directory.revalidate()
     }
 
-    fn finish(&mut self, checkpoint: &dyn Fn() -> io::Result<()>) {
-        if let Err(error) = checkpoint() {
-            self.failure(RemovalPhase::Completion, error);
-            return;
-        }
+    fn finish(&mut self) {
         if self.receipt.effect != RemovalEffect::NotClaimed {
             match Self::sync(&self.source, MediaPrimitive::RemovalSourceSync) {
                 Ok(()) => self.receipt.source_durability = Durability::Synced,
@@ -454,15 +418,7 @@ impl MediaRemoval {
                 }
             }
         }
-        if let Err(error) = checkpoint() {
-            self.failure(RemovalPhase::Cleanup, error);
-            return;
-        }
         self.cleanup();
-        if let Err(error) = checkpoint() {
-            self.failure(RemovalPhase::Completion, error);
-            return;
-        }
         if self.stage.removed {
             match Self::sync(&self.stage.parent, MediaPrimitive::RemovalParentSync) {
                 Ok(()) => self.receipt.stage_parent_durability = Durability::Synced,
@@ -521,9 +477,6 @@ impl MediaRemoval {
 
     /// Only known empty stages may be retired. Never retries a claim deletion.
     pub fn cleanup(&mut self) -> Cleanup {
-        if !self.attempted {
-            return self.receipt.cleanup;
-        }
         if let Err(error) = self.stage.revalidate_activity() {
             self.receipt.cleanup = Cleanup::Refused;
             if error.kind() == io::ErrorKind::InvalidData
@@ -611,23 +564,38 @@ pub enum InterruptedRemovalResolution {
     Discarded,
     /// The original went back under its own name in its own directory.
     Returned,
-    /// The owner deleted the original's directory, so its deletion finished.
+    /// The caller said the original goes, so its deletion finished.
     Finished,
+}
+
+/// An original found in an interrupted removal's stage.
+#[derive(Clone, Copy, Debug)]
+pub struct InterruptedOriginal<'a> {
+    pub record: &'a InterruptedRemovalRecord,
+    /// What the stage holds now, which can differ from the record's digest.
+    pub contents: &'a MediaDigest,
+}
+
+/// What its caller decides to do with it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum InterruptedOriginalDecision {
+    /// Under its recorded name, which must be free, and only when it still
+    /// matches its record exactly.
+    PutBack,
+    /// Delete it for good.
+    Remove,
 }
 
 /// Resolve one removal stage whose owner ended, under a freshly held lease on
 /// local storage. `None` means the stage is not a removal's and is untouched.
-/// A moved original goes back under its recorded name when that directory is
-/// live and the name is free; `deleted_by_owner` says whether the owner deleted
-/// that directory, in which case its deletion finishes instead. The original
-/// must still match its record exactly. Anything else refuses, leaving the
-/// stage in place.
+/// `decide` says what happens to a moved original, and may refuse. Anything
+/// unexpected refuses too, leaving the stage in place.
 pub fn resolve_interrupted_removal(
     activity: &Arc<crate::activity::ActivityLease>,
     parent: &Arc<MediaDirectory>,
     name: &OsStr,
     directory: MediaIdentity,
-    deleted_by_owner: impl FnOnce(&OsStr) -> io::Result<bool>,
+    decide: impl FnOnce(InterruptedOriginal<'_>) -> io::Result<InterruptedOriginalDecision>,
 ) -> io::Result<Option<InterruptedRemovalResolution>> {
     #[cfg(any(
         target_os = "linux",
@@ -706,7 +674,7 @@ pub fn resolve_interrupted_removal(
             (Some(_), None) => return Err(invalid("an unreadable record holds its original")),
             (Some(entry), Some(record)) => {
                 let observed = stage.observe_file(original_leaf)?.ok_or_else(changed)?;
-                if observed.identity != entry.identity || observed.digest != record.digest {
+                if observed.identity != entry.identity {
                     return Err(changed());
                 }
                 revalidate()?;
@@ -715,7 +683,11 @@ pub fn resolve_interrupted_removal(
                 if platform::identity(&file)? != observed.identity {
                     return Err(changed());
                 }
-                if deleted_by_owner(OsStr::new(&record.source))? {
+                let decision = decide(InterruptedOriginal {
+                    record: &record,
+                    contents: &observed.digest,
+                })?;
+                if decision == InterruptedOriginalDecision::Remove {
                     revalidate()?;
                     platform::check_leaf(&stage.inner, original_leaf, observed.identity)?;
                     platform::remove_leaf(&stage.inner, original_leaf, &file)?;
@@ -723,6 +695,9 @@ pub fn resolve_interrupted_removal(
                     platform::ensure_absent(&stage.inner, original_leaf)?;
                     InterruptedRemovalResolution::Finished
                 } else {
+                    if observed.digest != record.digest {
+                        return Err(changed());
+                    }
                     let source = parent
                         .open_child(OsStr::new(&record.source))?
                         .ok_or_else(changed)?;
@@ -773,7 +748,7 @@ pub fn resolve_interrupted_removal(
         target_os = "windows"
     )))]
     {
-        let _ = (activity, parent, name, directory, deleted_by_owner);
+        let _ = (activity, parent, name, directory, decide);
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "the activity lease does not exclude every writer here",

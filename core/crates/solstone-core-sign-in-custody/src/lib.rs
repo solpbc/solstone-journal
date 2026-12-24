@@ -23,6 +23,8 @@ mod memory;
 mod platform;
 mod seal;
 
+#[cfg(all(test, feature = "full-tests", target_os = "linux"))]
+mod linux_reopen_tests;
 #[cfg(test)]
 mod tests;
 
@@ -307,7 +309,7 @@ fn read_key(journal: &Path, cached_ok: bool) -> KeyState {
     };
     match guard.unwrap(&label_for(&file.key_id), &blob) {
         Ok(key) => {
-            let tier = guard.tier();
+            let tier = guard.sealed_tier(&blob);
             let mechanism = guard.mechanism();
             open_keys()
                 .lock()

@@ -1166,6 +1166,7 @@ mod tests {
             record: Some(
                 json!({"active_lane":lane,"fingerprint_sha256":fingerprint(),"evidence":{"lane_prerequisites":{"status":"ok","observed_at":utc_rfc3339(observed),"expires_at":utc_rfc3339(expires)}}}),
             ),
+            record_is_of_choice: true,
         }
     }
     fn fake(inspection: BrainInspection, value: Option<String>) -> FakeBrain {
@@ -2135,5 +2136,165 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    fn confidential_settings() -> Value {
+        json!({
+            "providers": {
+                "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+                "local": {
+                    "endpoint_url": "https://service.example",
+                    "served_model_id": "service-model",
+                    "credential": "secret",
+                },
+            },
+            "services": {"confidential": {
+                "endpoint_url": "https://service.example",
+                "served_model_id": "service-model",
+                "credential_fingerprint_sha256":
+                    "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+            }},
+        })
+    }
+
+    fn save_settings(journal: &std::path::Path, settings: &Value) {
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(journal.join("config/journal.json"), settings.to_string()).unwrap();
+    }
+
+    fn save_check(journal: &std::path::Path) {
+        let permit = solstone_core_brain::begin_refresh(journal, now(), None, None, false, None)
+            .unwrap()
+            .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": utc_rfc3339(now()),
+            "expires_at": utc_rfc3339(now() + SignedDuration::from_mins(10)),
+        });
+        solstone_core_brain::finish_refresh(
+            journal,
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            now(),
+            None,
+        )
+        .unwrap();
+    }
+
+    fn plan_for(journal: &std::path::Path) -> PlanOutcome {
+        let brain = BrainAdapter::new(journal.to_path_buf());
+        let inspection = brain.inspect(now()).unwrap();
+        let fingerprint = brain.active_fingerprint().unwrap();
+        RenewalMachine::default().plan(now(), &inspection, fingerprint)
+    }
+
+    fn startup_refresh_for(journal: &std::path::Path) -> bool {
+        let (tx, _rx) = mpsc::channel();
+        RenewalHandle::new(
+            Arc::new(BrainAdapter::new(journal.to_path_buf())),
+            Box::new(StderrRenewalDiagnostics::new(SharedWriter(Arc::new(
+                Mutex::new(Vec::new()),
+            )))),
+            tx,
+            Arc::new(now),
+        )
+        .startup_refresh_needed()
+    }
+
+    #[test]
+    fn renewal_follows_the_choice_and_not_the_last_check() {
+        let journal = tempfile::tempdir().unwrap();
+        let path = journal.path();
+        save_settings(path, &confidential_settings());
+        save_check(path);
+        assert!(matches!(plan_for(path), PlanOutcome::Wait(_)));
+
+        for settings in [
+            json!({"providers": {}}),
+            json!({"providers": {"active": {"provider": "local"}}}),
+        ] {
+            save_settings(path, &settings);
+            assert_eq!(plan_for(path), PlanOutcome::Disabled, "{settings}");
+            assert!(startup_refresh_for(path), "{settings}");
+        }
+
+        // Back on, with settings the saved check still matches.
+        save_settings(path, &confidential_settings());
+        assert!(matches!(plan_for(path), PlanOutcome::Wait(_)));
+
+        // Without a key file, another service is still not renewed as this one.
+        std::fs::remove_file(solstone_core_brain::brain_fingerprint_key_path(path)).unwrap();
+        save_settings(
+            path,
+            &json!({
+                "env": {"ANTHROPIC_API_KEY": "synthetic"},
+                "providers": {"active": {"provider": "anthropic", "model": "claude-example"}},
+            }),
+        );
+        assert_eq!(plan_for(path), PlanOutcome::Disabled);
+        assert!(startup_refresh_for(path));
+    }
+
+    #[test]
+    fn confidential_as_the_first_choice_asks_for_a_check_that_makes_the_key() {
+        let journal = tempfile::tempdir().unwrap();
+        let path = journal.path();
+        save_settings(path, &json!({"providers": {}}));
+        assert!(
+            solstone_core_brain::begin_refresh(path, now(), None, None, false, None)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(plan_for(path), PlanOutcome::Disabled);
+        save_settings(path, &confidential_settings());
+        assert!(matches!(
+            plan_for(path),
+            PlanOutcome::Start {
+                kind: AttemptKind::RefreshExpectAbsent,
+                ..
+            }
+        ));
+        assert!(!startup_refresh_for(path), "renewal asks for this one");
+    }
+
+    #[test]
+    fn turning_confidential_on_over_another_check_asks_for_its_own() {
+        let journal = tempfile::tempdir().unwrap();
+        let path = journal.path();
+        save_settings(
+            path,
+            &json!({
+                "env": {"ANTHROPIC_API_KEY": "synthetic"},
+                "providers": {"active": {"provider": "anthropic", "model": "claude-example"}},
+            }),
+        );
+        save_check(path);
+        assert_eq!(plan_for(path), PlanOutcome::Disabled);
+
+        save_settings(path, &confidential_settings());
+        assert!(matches!(
+            plan_for(path),
+            PlanOutcome::Start {
+                kind: AttemptKind::RefreshExpectedFingerprint { .. },
+                ..
+            }
+        ));
+
+        // Without its key file no saved check counts, whichever choice it was of.
+        std::fs::remove_file(solstone_core_brain::brain_fingerprint_key_path(path)).unwrap();
+        for _ in 0..2 {
+            assert!(matches!(
+                plan_for(path),
+                PlanOutcome::Start {
+                    kind: AttemptKind::RefreshExpectAbsent,
+                    ..
+                }
+            ));
+            assert!(!startup_refresh_for(path), "renewal asks for this one");
+        }
+
+        // The check it asks for makes the key again, and its own result counts.
+        save_check(path);
+        assert!(matches!(plan_for(path), PlanOutcome::Wait(_)));
     }
 }

@@ -105,10 +105,7 @@ impl StageRetirement {
 
     /// One attempt only. A cancellation or unwind after an effect does not
     /// discard it or authorize another cleanup attempt.
-    pub fn retire(&mut self, checkpoint: &dyn Fn() -> io::Result<()>) {
-        self.retire_with_leaf_check(checkpoint, &|| Ok(()));
-    }
-
+    ///
     /// The owning domain can re-prove redundant content at the actual leaf
     /// removal boundary. This callback grants no authority by itself.
     pub fn retire_with_leaf_check(
@@ -125,14 +122,6 @@ impl StageRetirement {
             None => Leaf::Empty,
         };
         self.attempt(leaf, checkpoint, before_leaf);
-    }
-
-    pub fn into_completed_receipt(self) -> Result<StageRetirementReceipt, Box<Self>> {
-        if self.complete {
-            Ok(self.receipt)
-        } else {
-            Err(Box::new(self))
-        }
     }
 
     fn attempt(
@@ -307,6 +296,12 @@ mod tests {
         path: PathBuf,
     }
 
+    impl StageRetirement {
+        fn retire(&mut self, checkpoint: &dyn Fn() -> io::Result<()>) {
+            self.retire_with_leaf_check(checkpoint, &|| Ok(()));
+        }
+    }
+
     fn fixture() -> Fixture {
         let temp = tempfile::tempdir().unwrap();
         fs::create_dir(temp.path().join("segment")).unwrap();
@@ -442,11 +437,8 @@ mod tests {
         let mut f = fixture();
         f.owner.retire(&|| Ok(()));
         assert!(f.owner.completed());
-        let receipt = f
-            .owner
-            .into_completed_receipt()
-            .unwrap_or_else(|_| panic!("incomplete"));
-        assert_eq!(receipt.directory_absence, Confirmation::Confirmed);
+        assert_eq!(f.owner.receipt().directory_absence, Confirmation::Confirmed);
+        drop(f.owner);
         assert!(!f.path.exists());
         assert!(ActivityLease::try_acquire(Arc::clone(&f.root)).is_ok());
     }

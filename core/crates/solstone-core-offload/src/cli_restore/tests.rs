@@ -253,8 +253,52 @@ fn a_restore_refused_at_the_start_says_why() {
                 )
             };
             let error = admitted.err().unwrap().error();
-            assert_eq!(archive_reason(&error), reason, "{code}");
+            assert_eq!(why_unopened(&error), reason, "{code}");
             assert_eq!(error.to_string(), "the archive read command failed");
         }
     }
+}
+
+#[test]
+fn what_passes_by_itself_is_never_the_step_that_needs_help_first() {
+    use crate::restore::{RestoreStep, restore_step};
+    use solstone_core_backup::archive_readback::ReadbackError;
+    use solstone_core_backup_runtime::{ArchiveError, HostedCredsReason};
+    let hosted = |reason| ArchiveError::CredentialsUnavailable { reason };
+    for (error, reason, step) in [
+        (
+            hosted(HostedCredsReason::BrokerUnreachable),
+            "destination_admission_failed",
+            Some(RestoreStep::Online),
+        ),
+        (
+            hosted(HostedCredsReason::EntitlementInactive),
+            "hosted_entitlement_inactive",
+            Some(RestoreStep::Portal),
+        ),
+        (ArchiveError::ActivityBusy, "locked", None),
+        (
+            ArchiveError::DeadlineExceeded,
+            "timeout",
+            Some(RestoreStep::Online),
+        ),
+        (
+            ArchiveError::RepositoryIdentityChanged,
+            "repo_missing",
+            Some(RestoreStep::Keep),
+        ),
+        (
+            ArchiveError::Readback(ReadbackError::RepositoryIdentityChanged),
+            "repo_missing",
+            Some(RestoreStep::Keep),
+        ),
+    ] {
+        assert_eq!(why_unopened(&error), reason, "{error}");
+        assert_eq!(restore_step(reason), step, "{reason}");
+    }
+    // It stays held until the journal restarts.
+    assert_eq!(
+        restore_step("insufficient_free_space"),
+        Some(RestoreStep::Again)
+    );
 }

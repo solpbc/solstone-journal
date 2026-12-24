@@ -90,6 +90,19 @@ pub struct BeginEmailOAuthRequest {
     pub extra_owner_aliases: Vec<String>,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+struct MailboxVersion {
+    connected: bool,
+    dates: Option<(String, Option<String>)>,
+}
+
+fn mailbox_version(root: &Path) -> Result<MailboxVersion> {
+    Ok(MailboxVersion {
+        connected: store::read_credentials(root)?.is_some(),
+        dates: store::read_account(root)?.map(|m| (m.connected_at, m.disconnected_at)),
+    })
+}
+
 /// Active interactive email OAuth sign-in attempt.
 #[derive(Clone)]
 pub struct EmailOAuthAttempt {
@@ -116,6 +129,8 @@ pub struct EmailOAuthAttempt {
     pub created_at_unix: u64,
     pub gate: AttemptGate,
     pub listener: Option<Arc<LoopbackListener>>,
+    starting_mailbox: MailboxVersion,
+    installing: bool,
 }
 
 impl fmt::Debug for EmailOAuthAttempt {
@@ -150,6 +165,7 @@ pub enum EmailOAuthBeginError {
     Registration(RegistrationError),
     Authorize(OAuthClientError),
     RandomFailed,
+    Busy,
 }
 
 impl fmt::Display for EmailOAuthBeginError {
@@ -167,6 +183,7 @@ impl fmt::Display for EmailOAuthBeginError {
             }
             Self::Registration(err) => err.fmt(f),
             Self::Authorize(err) => err.fmt(f),
+            Self::Busy => f.write_str("email setup is busy"),
             Self::RandomFailed => f.write_str("failed to generate sign-in identifier"),
         }
     }
@@ -254,16 +271,6 @@ fn past_lifetime(created_at_unix: u64) -> bool {
     now_unix_secs().saturating_sub(created_at_unix) >= ATTEMPT_EXPIRATION_SECS
 }
 
-fn clear_active_if_same(attempt_id: &str) {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock()
-        && guard
-            .as_ref()
-            .is_some_and(|active| active.attempt_id == attempt_id)
-    {
-        *guard = None;
-    }
-}
-
 fn record_finished(
     attempt: &EmailOAuthAttempt,
     outcome: EmailOAuthOutcome,
@@ -274,7 +281,7 @@ fn record_finished(
         finished
             .entry(attempt.attempt_id.clone())
             .or_insert(FinishedAttempt {
-                created_at_unix: attempt.created_at_unix,
+                created_at_unix: now_unix_secs(),
                 outcome,
                 error_code,
             });
@@ -286,8 +293,14 @@ pub fn finish_and_clear_attempt(
     outcome: EmailOAuthOutcome,
     error_code: Option<String>,
 ) {
-    record_finished(attempt, outcome, error_code);
-    clear_active_if_same(&attempt.attempt_id);
+    let mut guard = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    if guard
+        .as_ref()
+        .is_some_and(|a| a.attempt_id == attempt.attempt_id)
+    {
+        record_finished(attempt, outcome, error_code);
+        guard.take();
+    }
 }
 
 fn finished_outcome(attempt_id: &str) -> Option<(u64, EmailOAuthOutcome, Option<String>)> {
@@ -298,24 +311,55 @@ fn finished_outcome(attempt_id: &str) -> Option<(u64, EmailOAuthOutcome, Option<
     })
 }
 
-fn set_active_attempt(attempt: EmailOAuthAttempt) {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock() {
-        if let Some(previous) = guard.take() {
-            previous.gate.cancel();
-            record_finished(&previous, EmailOAuthOutcome::Cancelled, None);
-        }
-        *guard = Some(attempt);
+fn set_active_attempt(attempt: EmailOAuthAttempt) -> std::result::Result<(), EmailOAuthBeginError> {
+    let mut guard = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    if guard.as_ref().is_some_and(|a| a.installing) {
+        return Err(EmailOAuthBeginError::Busy);
     }
-}
-
-/// Cancel the active email OAuth sign-in attempt, if any.
-pub fn cancel_active_attempt() {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock()
-        && let Some(previous) = guard.take()
-    {
+    if let Some(previous) = guard.replace(attempt) {
         previous.gate.cancel();
         record_finished(&previous, EmailOAuthOutcome::Cancelled, None);
     }
+    Ok(())
+}
+
+fn begin_install(attempt: &EmailOAuthAttempt) -> std::result::Result<(), EmailOAuthOutcome> {
+    let mut guard = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let current = guard
+        .as_mut()
+        .filter(|a| a.attempt_id == attempt.attempt_id)
+        .ok_or(EmailOAuthOutcome::Cancelled)?;
+    if current.installing {
+        return Err(EmailOAuthOutcome::Busy);
+    }
+    if current.is_expired() {
+        return Err(EmailOAuthOutcome::Expired);
+    }
+    current.installing = true;
+    Ok(())
+}
+
+pub fn cancel_active_attempt() {
+    cancel_attempt(None);
+}
+
+pub fn cancel_attempt(target: Option<&str>) -> bool {
+    let mut guard = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(current) = guard.as_ref() else {
+        return target.is_none_or(|id| {
+            matches!(
+                finished_outcome(id),
+                Some((_, EmailOAuthOutcome::Cancelled, _))
+            )
+        });
+    };
+    if current.installing || target.is_some_and(|id| id != current.attempt_id) {
+        return false;
+    }
+    current.gate.cancel();
+    record_finished(current, EmailOAuthOutcome::Cancelled, None);
+    guard.take();
+    true
 }
 
 /// Look up the active attempt matching `attempt_id`.
@@ -326,6 +370,9 @@ pub fn active_attempt_named(
         && let Some(attempt) = guard.as_ref()
         && attempt.attempt_id == attempt_id
     {
+        if attempt.installing {
+            return Err(EmailOAuthOutcome::Busy);
+        }
         if attempt.is_expired() {
             return Err(EmailOAuthOutcome::Expired);
         }
@@ -349,7 +396,13 @@ pub fn attempt_status(attempt_id: &str) -> EmailOAuthAttemptStatus {
         guard
             .as_ref()
             .filter(|attempt| attempt.attempt_id == attempt_id)
-            .map(|attempt| attempt.created_at_unix)
+            .map(|attempt| {
+                if attempt.installing {
+                    now_unix_secs()
+                } else {
+                    attempt.created_at_unix
+                }
+            })
     });
     match (finished_outcome(attempt_id), active_created_at) {
         (Some((created_at_unix, _, _)), _) | (None, Some(created_at_unix))
@@ -577,17 +630,23 @@ pub(crate) fn same_registrable_domain(left: &str, right: &str) -> bool {
 
 /// Begin an interactive public-client email OAuth sign-in attempt against live HTTPS endpoints.
 pub fn begin_sign_in(
+    root: &Path,
     req: &BeginEmailOAuthRequest,
 ) -> std::result::Result<EmailOAuthAttempt, EmailOAuthBeginError> {
     let http = SsrfHttpsClient::new();
-    begin_sign_in_with(&http, req)
+    begin_sign_in_with(root, &http, req)
 }
 
 /// Begin an email OAuth sign-in attempt using an explicit HTTP client (for tests).
 pub fn begin_sign_in_with(
+    root: &Path,
     http: &dyn OAuthHttpClient,
     req: &BeginEmailOAuthRequest,
 ) -> std::result::Result<EmailOAuthAttempt, EmailOAuthBeginError> {
+    let starting_mailbox = {
+        let _lock = store::try_hold_sync_lock(root).map_err(|_| EmailOAuthBeginError::Busy)?;
+        mailbox_version(root).map_err(|_| EmailOAuthBeginError::Busy)?
+    };
     let email = normalize_email_address(&req.email)
         .map_err(|e| EmailOAuthBeginError::InvalidInput(e.to_string()))?;
     let username = match req.username.as_deref() {
@@ -701,36 +760,52 @@ pub fn begin_sign_in_with(
         created_at_unix,
         gate: AttemptGate::new(created_at_unix, ATTEMPT_EXPIRATION_SECS),
         listener,
+        starting_mailbox,
+        installing: false,
     };
-    set_active_attempt(attempt.clone());
+    set_active_attempt(attempt.clone())?;
     Ok(attempt)
 }
 
-/// Exchange the callback authorization code, save `config/email-sign-in.json` (`0o600`),
-/// and return a ready-to-verify [`ImapConnectionConfig`] carrying the fresh bearer token.
-///
-/// The caller is responsible for immediately verifying read-only IMAP access and calling
-/// [`sign_out`] if verification fails so orphaned tokens are never left behind.
-pub fn exchange_and_store_tokens(
-    journal_root: &Path,
+/// Only the winning callback reports the result, even if the HTTP waiter leaves.
+/// After installation, queue work under the sync lock before reporting success.
+/// The callback must not wait on that lock. Its result says whether work started.
+#[allow(clippy::too_many_arguments)]
+pub fn finish_sign_in(
+    root: &Path,
     attempt: &EmailOAuthAttempt,
     callback_input: Option<&str>,
     timeout: Duration,
     copy: &CallbackCopy,
-) -> std::result::Result<ImapConnectionConfig, EmailOAuthOutcome> {
-    let http = SsrfHttpsClient::new();
-    exchange_and_store_tokens_with(journal_root, &http, attempt, callback_input, timeout, copy)
+    google: &dyn OAuthHttpClient,
+    verify: impl FnOnce(&ImapConnectionConfig) -> Result<Vec<crate::imap::MailboxInfo>>,
+    start: impl FnOnce() -> bool,
+) -> std::result::Result<bool, EmailOAuthOutcome> {
+    finish_with(
+        root,
+        &SsrfHttpsClient::new(),
+        attempt,
+        callback_input,
+        timeout,
+        copy,
+        google,
+        verify,
+        start,
+    )
 }
 
-/// Testable variant of [`exchange_and_store_tokens`] accepting a custom [`OAuthHttpClient`].
-pub fn exchange_and_store_tokens_with(
+#[allow(clippy::too_many_arguments)]
+fn finish_with(
     journal_root: &Path,
     http: &dyn OAuthHttpClient,
     attempt: &EmailOAuthAttempt,
     callback_input: Option<&str>,
     timeout: Duration,
     copy: &CallbackCopy,
-) -> std::result::Result<ImapConnectionConfig, EmailOAuthOutcome> {
+    google: &dyn OAuthHttpClient,
+    verify: impl FnOnce(&ImapConnectionConfig) -> Result<Vec<crate::imap::MailboxInfo>>,
+    start: impl FnOnce() -> bool,
+) -> std::result::Result<bool, EmailOAuthOutcome> {
     let policy = CallbackPolicy::new(&attempt.expected_state, &attempt.redirect_uri)
         .with_expected_issuer(&attempt.issuer, attempt.require_issuer);
 
@@ -751,89 +826,123 @@ pub fn exchange_and_store_tokens_with(
                     ClaimSource::Loopback,
                     Some(delivery.stream),
                 ),
-                Err(CallbackError::Cancelled) => return Err(EmailOAuthOutcome::Cancelled),
-                Err(CallbackError::Timeout) => return Err(EmailOAuthOutcome::Expired),
-                Err(_) => return Err(EmailOAuthOutcome::CallbackInvalid),
+                Err(err) => {
+                    let reason = match err {
+                        CallbackError::Cancelled => EmailOAuthOutcome::Cancelled,
+                        CallbackError::Timeout => EmailOAuthOutcome::Expired,
+                        _ => EmailOAuthOutcome::CallbackInvalid,
+                    };
+                    if attempt
+                        .gate
+                        .try_claim(ClaimSource::Loopback, now_unix_secs())
+                        == ClaimResult::Claimed
+                    {
+                        finish_and_clear_attempt(attempt, reason, None);
+                    }
+                    return Err(reason);
+                }
             }
         }
     };
-
-    // Wrong state, wrong redirect URI, or malformed input never consumes the pending attempt.
-    let validated = match outcome {
-        CallbackOutcome::Accepted(cb) => cb,
-        CallbackOutcome::Ignored(_) => {
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(EmailOAuthOutcome::CallbackInvalid);
-        }
-        CallbackOutcome::ProviderError { error, .. } => {
-            let failure = if error == "access_denied" {
-                EmailOAuthOutcome::Denied
-            } else {
-                EmailOAuthOutcome::ExchangeFailed
-            };
-            let _ = attempt.gate.try_claim(claim_source, now_unix_secs());
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(failure);
-        }
-        CallbackOutcome::InvalidForAttempt(_) => {
-            let _ = attempt.gate.try_claim(claim_source, now_unix_secs());
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(EmailOAuthOutcome::CallbackInvalid);
-        }
-    };
-
-    match attempt.gate.try_claim(claim_source, now_unix_secs()) {
-        ClaimResult::Claimed => {}
-        ClaimResult::Cancelled => {
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(EmailOAuthOutcome::Cancelled);
-        }
-        ClaimResult::Expired | ClaimResult::AlreadyClaimed { .. } => {
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(EmailOAuthOutcome::Expired);
-        }
+    if matches!(outcome, CallbackOutcome::Ignored(_)) {
+        respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
+        return Err(EmailOAuthOutcome::CallbackInvalid);
     }
+    let claim = attempt.gate.try_claim(claim_source, now_unix_secs());
+    if claim != ClaimResult::Claimed {
+        respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
+        return Err(match claim {
+            ClaimResult::Cancelled => EmailOAuthOutcome::Cancelled,
+            ClaimResult::Expired => EmailOAuthOutcome::Expired,
+            _ => EmailOAuthOutcome::Busy,
+        });
+    }
+    let mut code = None;
+    let result = (|| {
+        let validated = match outcome {
+            CallbackOutcome::Accepted(cb) => cb,
+            CallbackOutcome::ProviderError { error, .. } if error == "access_denied" => {
+                return Err(EmailOAuthOutcome::Denied);
+            }
+            CallbackOutcome::ProviderError { .. } => return Err(EmailOAuthOutcome::ExchangeFailed),
+            _ => return Err(EmailOAuthOutcome::CallbackInvalid),
+        };
+        let exchanged = exchange_authorization_code(
+            http,
+            &CodeExchangeRequest {
+                token_endpoint: &attempt.token_endpoint,
+                client_id: &attempt.client_id,
+                client_secret: None,
+                code: &validated.code,
+                redirect_uri: &attempt.redirect_uri,
+                code_verifier: &attempt.code_verifier,
+                resource: attempt.resource.as_deref(),
+                dpop: None,
+                timeout: Duration::from_secs(30),
+            },
+        )
+        .map_err(|_| EmailOAuthOutcome::ExchangeFailed)?;
+        let now = now_unix_secs();
+        let expires_at = exchanged.expires_in.map(|secs| now.saturating_add(secs));
+        let mut cfg = ImapConnectionConfig::oauth(
+            &attempt.email,
+            Some(&attempt.username),
+            &attempt.host,
+            attempt.port,
+            attempt.tls_mode,
+            &exchanged.access_token,
+            attempt.provider_id.as_deref(),
+            Some(&attempt.issuer),
+        )
+        .map_err(|_| EmailOAuthOutcome::Storage)?;
+        cfg.sent_folder_override = attempt.sent_folder_override.clone();
+        cfg.extra_owner_aliases = attempt.extra_owner_aliases.clone();
 
-    let exchanged = match exchange_authorization_code(
-        http,
-        &CodeExchangeRequest {
-            token_endpoint: &attempt.token_endpoint,
-            client_id: &attempt.client_id,
-            client_secret: None,
-            code: &validated.code,
-            redirect_uri: &attempt.redirect_uri,
-            code_verifier: &attempt.code_verifier,
-            resource: attempt.resource.as_deref(),
-            dpop: None,
-            timeout: Duration::from_secs(30),
-        },
-    ) {
-        Ok(tokens) => tokens,
-        Err(_) => {
-            respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(EmailOAuthOutcome::ExchangeFailed);
+        active_attempt_named(&attempt.attempt_id)?;
+        let mailboxes = verify(&cfg).map_err(|err| {
+            code = Some(err.code().to_owned());
+            EmailOAuthOutcome::ImapFailed
+        })?;
+        if mailboxes.is_empty() {
+            return Err(EmailOAuthOutcome::ImapFailed);
         }
-    };
-
-    let now = now_unix_secs();
-    let expires_at = exchanged.expires_in.map(|secs| now.saturating_add(secs));
-    let service = service_id();
-    let save_res = (|| -> std::result::Result<(), EmailOAuthOutcome> {
+        let _sync = store::try_hold_sync_lock(journal_root).map_err(|_| EmailOAuthOutcome::Busy)?;
+        if mailbox_version(journal_root).map_err(|_| EmailOAuthOutcome::Storage)?
+            != attempt.starting_mailbox
+        {
+            return Err(EmailOAuthOutcome::Busy);
+        }
+        if attempt.starting_mailbox.connected {
+            let live = load_stored_connection_config(journal_root)
+                .map_err(|_| EmailOAuthOutcome::Storage)?;
+            if live.to_credentials() != cfg.to_credentials() {
+                return Err(EmailOAuthOutcome::Busy);
+            }
+            cfg.sent_folder_override = live.sent_folder_override;
+            cfg.extra_owner_aliases = live.extra_owner_aliases;
+        }
+        let service = service_id();
         let _lock = acquire_credential_lock(journal_root, &service, Duration::from_secs(45))
             .map_err(|_| EmailOAuthOutcome::Busy)?;
         // Never move the working credential aside before the replacement
         // commits. The shared reader collapses a locked key and bad JSON.
         use solstone_core_sign_in_custody::{self as custody, Loaded};
-        let prev_epoch = match custody::load(journal_root, crate::sign_in::MAIL_SIGN_IN_REL) {
-            Ok(Loaded::Present(bytes)) => serde_json::from_slice::<OAuthCredentialDoc>(&bytes)
+        let rel = crate::sign_in::MAIL_SIGN_IN_REL;
+        let previous = custody::load(journal_root, rel).map_err(|_| EmailOAuthOutcome::Storage)?;
+        let prev_epoch = match &previous {
+            Loaded::Present(bytes) => serde_json::from_slice::<OAuthCredentialDoc>(bytes)
                 .ok()
                 .filter(|doc| doc.validate_invariants(&service))
                 .map_or(0, |doc| doc.epoch),
-            Ok(Loaded::Absent | Loaded::Unopenable) => 0,
-            Ok(Loaded::Unavailable) | Err(_) => return Err(EmailOAuthOutcome::Storage),
+            Loaded::Absent | Loaded::Unopenable => 0,
+            Loaded::Unavailable => return Err(EmailOAuthOutcome::Storage),
         };
         let mut doc = OAuthCredentialDoc::new(&service, &attempt.token_endpoint);
-        doc.epoch = prev_epoch.saturating_add(1).max(1);
+        doc.epoch = prev_epoch
+            .checked_add(1)
+            .ok_or(EmailOAuthOutcome::Storage)?;
+        doc.extra
+            .insert("imap_destination".into(), destination(&cfg));
         doc.issuer = Some(attempt.issuer.clone());
         doc.resource = attempt.resource.clone();
         doc.revocation_endpoint = attempt.revocation_endpoint.clone();
@@ -852,32 +961,52 @@ pub fn exchange_and_store_tokens_with(
             expires_at,
             scopes: exchanged.scopes.clone(),
         });
-        save_credential_file(journal_root, &service, &doc)
-            .map_err(|_| EmailOAuthOutcome::Storage)?;
-        Ok(())
+        begin_install(attempt)?;
+        // After a move or key loss there are no recoverable bytes to roll
+        // back. Keep the sealed file intact until the verified configuration
+        // commits. A failed or interrupted replacement still asks for sign-in.
+        let recovering = matches!(previous, Loaded::Unopenable);
+        let save = || {
+            save_credential_file(journal_root, &service, &doc)
+                .map_err(|_| EmailOAuthOutcome::Storage)
+        };
+        if !recovering {
+            save()?;
+        }
+        let mut saved = false;
+        if let Err(err) = crate::sync::connect_and_verify_config_locked(
+            journal_root,
+            &cfg,
+            &mailboxes,
+            jiff::Timestamp::now(),
+            google,
+            || saved = true,
+        ) {
+            if !saved && !recovering {
+                match previous {
+                    Loaded::Present(bytes) => custody::store(journal_root, rel, &bytes),
+                    _ => custody::remove(journal_root, rel),
+                }
+                .map_err(|_| EmailOAuthOutcome::Storage)?;
+            }
+            code = Some(err.code().to_owned());
+            return Err(EmailOAuthOutcome::Storage);
+        }
+        if recovering {
+            save()?;
+        }
+        // Keep the mailbox stable until the scheduler captures this connection.
+        // It queues the work without waiting for the worker or the network.
+        drop(_lock);
+        Ok(start())
     })();
-
-    if let Err(outcome) = save_res {
-        respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-        return Err(outcome);
-    }
-
-    respond_to_callback_stream_with_copy(response_stream.as_mut(), true, copy);
-
-    let mut cfg = ImapConnectionConfig::oauth(
-        &attempt.email,
-        Some(&attempt.username),
-        &attempt.host,
-        attempt.port,
-        attempt.tls_mode,
-        &exchanged.access_token,
-        attempt.provider_id.as_deref(),
-        Some(&attempt.issuer),
-    )
-    .map_err(|_| EmailOAuthOutcome::Storage)?;
-    cfg.sent_folder_override = attempt.sent_folder_override.clone();
-    cfg.extra_owner_aliases = attempt.extra_owner_aliases.clone();
-    Ok(cfg)
+    finish_and_clear_attempt(
+        attempt,
+        result.err().unwrap_or(EmailOAuthOutcome::SignedIn),
+        code,
+    );
+    respond_to_callback_stream_with_copy(response_stream.as_mut(), result.is_ok(), copy);
+    result
 }
 
 /// Map `solstone-core-oauth` credential errors into typed [`EmailError`] values.
@@ -893,6 +1022,44 @@ fn map_credential_error(err: CredentialError) -> EmailError {
         | CredentialError::Malformed(_)
         | CredentialError::GrantNotSaved
         | CredentialError::Io(_) => EmailError::Storage(err.to_string()),
+    }
+}
+
+fn destination(cfg: &ImapConnectionConfig) -> serde_json::Value {
+    serde_json::json!([
+        cfg.host,
+        cfg.port,
+        cfg.tls_mode,
+        cfg.username,
+        cfg.oauth_provider_id
+    ])
+}
+
+fn matches_connection(doc: &OAuthCredentialDoc, cfg: &ImapConnectionConfig) -> bool {
+    let Some(issuer) = doc.issuer.as_deref() else {
+        return false;
+    };
+    if doc.account_label.as_deref() != Some(&cfg.account)
+        || cfg.oauth_issuer.as_deref() != Some(issuer)
+    {
+        return false;
+    }
+    let Ok(url) = validate_https_url(issuer) else {
+        return false;
+    };
+    if is_google_issuer(&url.host) {
+        return false;
+    }
+    if let Some(saved) = doc.extra.get("imap_destination") {
+        return saved == &destination(cfg);
+    }
+    // Earlier grants recorded the advertised resource, or required a common domain.
+    match &doc.resource {
+        Some(host) => host
+            .trim()
+            .trim_end_matches('.')
+            .eq_ignore_ascii_case(cfg.host.trim_end_matches('.')),
+        None => same_registrable_domain(&url.host, &cfg.host),
     }
 }
 
@@ -914,7 +1081,9 @@ pub fn populate_access_token_with(
     }
     crate::sign_in::require(journal_root, cfg.auth_mode)?;
     let mgr = OAuthCredentialManager::new(journal_root.to_path_buf(), service_id(), http);
-    let view = mgr.access_token().map_err(map_credential_error)?;
+    let view = mgr
+        .access_token_if(|doc| matches_connection(doc, cfg))
+        .map_err(map_credential_error)?;
     cfg.oauth_access_token = Some(view.access_token);
     Ok(())
 }
@@ -961,7 +1130,9 @@ where
     crate::sign_in::require(journal_root, base_cfg.auth_mode)?;
 
     let mgr = OAuthCredentialManager::new(journal_root.to_path_buf(), service_id(), http);
-    let view = mgr.access_token().map_err(map_credential_error)?;
+    let view = mgr
+        .access_token_if(|doc| matches_connection(doc, base_cfg))
+        .map_err(map_credential_error)?;
     let first_token = view.access_token.clone();
 
     let mut cfg = base_cfg.clone();
@@ -970,7 +1141,9 @@ where
         Ok(src) => Ok(src),
         Err(EmailError::AuthFailed) => {
             let refreshed = mgr
-                .access_token_after_rejection(&first_token)
+                .access_token_after_rejection_if(&first_token, |doc| {
+                    matches_connection(doc, base_cfg)
+                })
                 .map_err(map_credential_error)?;
             cfg.oauth_access_token = Some(refreshed.access_token);
             dial(&cfg).map_err(|err| match err {
@@ -1167,6 +1340,7 @@ mod tests {
         let _guard = ACTIVE_ATTEMPT_TEST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
+        let dir = TempDir::new().unwrap();
         // 1. Fastmail -> CIMD + RFC 8707 resource=imap.fastmail.com
         let fm_http = ScriptedHttp::new(vec![json_resp(
             200,
@@ -1184,6 +1358,7 @@ mod tests {
             }"#,
         )]);
         let fm = begin_sign_in_with(
+            dir.path(),
             &fm_http,
             &BeginEmailOAuthRequest {
                 email: "maya@fastmail.com".into(),
@@ -1231,6 +1406,7 @@ mod tests {
             ),
         ]);
         let sov = begin_sign_in_with(
+            dir.path(),
             &sov_http,
             &BeginEmailOAuthRequest {
                 email: "maya@soverin.net".into(),
@@ -1250,20 +1426,71 @@ mod tests {
         assert_eq!(sov.client_id, "sov-dcr-77");
         assert!(sov.resource.is_none());
         assert!(sov.authorize_url.contains("scope=imap%20offline_access"));
-        cancel_active_attempt();
+        begin_install(&sov).unwrap();
+        assert!(matches!(
+            active_attempt_named(&sov.attempt_id),
+            Err(EmailOAuthOutcome::Busy)
+        ));
+        assert!(!cancel_attempt(Some(&sov.attempt_id)));
+        assert!(set_active_attempt(fm).is_err());
+        assert_eq!(
+            attempt_status(&sov.attempt_id).state,
+            EmailOAuthAttemptState::Pending
+        );
+        finish_and_clear_attempt(&sov, EmailOAuthOutcome::Storage, None);
+        assert_eq!(
+            attempt_status(&sov.attempt_id).reason,
+            Some(EmailOAuthOutcome::Storage)
+        );
     }
 
     #[test]
     fn exchange_persists_oauth_tokens_and_retries_once_on_imap_auth_rejection() {
-        exchange_fixture(false);
+        exchange_fixture(Finish::Success);
     }
 
     #[test]
     fn a_lock_after_authorization_starts_preserves_the_previous_mailbox() {
-        exchange_fixture(true);
+        exchange_fixture(Finish::Locked);
     }
 
-    fn exchange_fixture(lock_before_finish: bool) {
+    #[derive(Clone, Copy)]
+    enum Finish {
+        Success,
+        Locked,
+        Unopenable,
+        Recover,
+        Rollback,
+        Empty,
+        Different,
+        Refused,
+        Cancelled,
+        Disconnected,
+        Superseded,
+        Concurrent,
+        Reconnect,
+    }
+
+    #[test]
+    fn open_setup_respects_verification_cancellation_and_mailbox_changes() {
+        for case in [
+            Finish::Unopenable,
+            Finish::Recover,
+            Finish::Rollback,
+            Finish::Empty,
+            Finish::Different,
+            Finish::Refused,
+            Finish::Cancelled,
+            Finish::Disconnected,
+            Finish::Superseded,
+            Finish::Concurrent,
+            Finish::Reconnect,
+        ] {
+            exchange_fixture(case);
+        }
+    }
+
+    fn exchange_fixture(case: Finish) {
         let _guard = ACTIVE_ATTEMPT_TEST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -1295,11 +1522,18 @@ mod tests {
             json_resp(200, "{}"),
         ]));
 
+        let root = dir.path();
+        if !matches!(case, Finish::Success | Finish::Locked | Finish::Concurrent) {
+            save_fastmail_sign_in(root, u64::MAX);
+            store::write_credentials(root, Some(&fastmail_config().to_credentials())).unwrap();
+        }
         let attempt = begin_sign_in_with(
+            dir.path(),
             http.as_ref(),
             &BeginEmailOAuthRequest {
                 email: "maya@fastmail.com".into(),
-                username: None,
+                username: matches!(case, Finish::Success | Finish::Different)
+                    .then(|| "Maya@fastmail.com".into()),
                 provider_id: Some("fastmail".into()),
                 issuer: "https://api.fastmail.com".into(),
                 host: "imap.fastmail.com".into(),
@@ -1316,20 +1550,164 @@ mod tests {
             "app.solstone:/callback?code=code-123&state={}&iss=https%3A%2F%2Fapi.fastmail.com",
             attempt.expected_state
         );
-        if lock_before_finish {
-            let root = dir.path();
-            let rel = crate::sign_in::MAIL_SIGN_IN_REL;
-            let marker = root.join(".test-locked-keyring");
-            solstone_core_sign_in_custody::store(root, rel, b"previous").unwrap();
-            let before = std::fs::read(root.join(rel)).unwrap();
-            std::fs::write(&marker, b"").unwrap();
-            let outcome = exchange_and_store_tokens_with(
+        if matches!(case, Finish::Unopenable | Finish::Recover) {
+            let path = root.join(crate::sign_in::MAIL_SIGN_IN_REL);
+            let original = std::fs::read(&path).unwrap();
+            std::fs::remove_file(root.join(solstone_core_sign_in_custody::KEY_FILE)).unwrap();
+            if matches!(case, Finish::Unopenable) {
+                std::fs::create_dir_all(root.join("config/email/choice.json")).unwrap();
+            }
+            let result = finish_with(
                 root,
                 http.as_ref(),
                 &attempt,
                 Some(&callback),
                 Duration::from_secs(5),
                 &CallbackCopy::english(),
+                http.as_ref(),
+                |_| Ok(vec![crate::imap::MailboxInfo::default()]),
+                || matches!(case, Finish::Recover),
+            );
+            if matches!(case, Finish::Recover) {
+                result.unwrap();
+                let cfg = load_stored_connection_config(root).unwrap();
+                let mut seen = false;
+                let _ = open_imap_with(root, http.clone(), &cfg, |config| {
+                    assert_eq!(config.oauth_access_token.as_deref(), Some("at-initial"));
+                    seen = true;
+                    Err(EmailError::ImapDisabled)
+                });
+                assert!(seen);
+            } else {
+                assert_eq!(result, Err(EmailOAuthOutcome::Storage));
+                assert_eq!(std::fs::read(path).unwrap(), original);
+            }
+            return;
+        }
+        if !matches!(case, Finish::Success | Finish::Locked) {
+            let before = load_credential_file(root, &service_id());
+            let renewal = format!("{}.renewal", crate::sign_in::MAIL_SIGN_IN_REL);
+            if matches!(case, Finish::Rollback) {
+                solstone_core_sign_in_custody::store(root, &renewal, b"pending").unwrap();
+            }
+            let result = finish_with(
+                root,
+                http.as_ref(),
+                &attempt,
+                Some(&callback),
+                Duration::from_secs(5),
+                &CallbackCopy::english(),
+                http.as_ref(),
+                |_| {
+                    match case {
+                        Finish::Empty => return Ok(Vec::new()),
+                        Finish::Different => (),
+                        Finish::Rollback => {
+                            std::fs::create_dir_all(root.join("config/email/choice.json")).unwrap();
+                        }
+                        Finish::Refused => return Err(EmailError::AuthFailed),
+                        Finish::Cancelled => assert!(cancel_attempt(Some(&attempt.attempt_id))),
+                        Finish::Disconnected => {
+                            store::write_credentials(root, None).unwrap();
+                            solstone_core_sign_in_custody::remove(
+                                root,
+                                crate::sign_in::MAIL_SIGN_IN_REL,
+                            )
+                            .unwrap();
+                        }
+                        Finish::Superseded => {
+                            let mut next = attempt.clone();
+                            next.attempt_id.push('x');
+                            set_active_attempt(next).unwrap();
+                            assert!(!cancel_attempt(Some(&attempt.attempt_id)));
+                        }
+                        Finish::Concurrent => {
+                            store::write_credentials(
+                                root,
+                                Some(&fastmail_config().to_credentials()),
+                            )
+                            .unwrap();
+                        }
+                        Finish::Reconnect => {
+                            assert_eq!(
+                                finish_with(
+                                    root,
+                                    http.as_ref(),
+                                    &attempt,
+                                    Some(&callback),
+                                    Duration::from_secs(5),
+                                    &CallbackCopy::english(),
+                                    http.as_ref(),
+                                    |_| unreachable!(),
+                                    || unreachable!()
+                                ),
+                                Err(EmailOAuthOutcome::Busy)
+                            );
+                        }
+                        _ => unreachable!(),
+                    }
+                    Ok(vec![crate::imap::MailboxInfo {
+                        name: "INBOX".into(),
+                        ..Default::default()
+                    }])
+                },
+                || {
+                    assert!(matches!(case, Finish::Reconnect));
+                    assert_eq!(
+                        attempt_status(&attempt.attempt_id).state,
+                        EmailOAuthAttemptState::Pending
+                    );
+                    assert!(!cancel_attempt(Some(&attempt.attempt_id)));
+                    assert!(store::is_sync_locked(root));
+                    true
+                },
+            );
+            if matches!(case, Finish::Reconnect) {
+                assert!(result.unwrap());
+                assert_eq!(
+                    attempt_status(&attempt.attempt_id).state,
+                    EmailOAuthAttemptState::SignedIn
+                );
+            } else {
+                assert!(result.is_err());
+                if matches!(case, Finish::Empty) {
+                    assert_eq!(result, Err(EmailOAuthOutcome::ImapFailed));
+                }
+                if matches!(case, Finish::Rollback) {
+                    assert_eq!(result, Err(EmailOAuthOutcome::Storage));
+                    assert_eq!(
+                        solstone_core_sign_in_custody::load(root, &renewal).unwrap(),
+                        solstone_core_sign_in_custody::Loaded::Present(b"pending".to_vec())
+                    );
+                }
+                if matches!(case, Finish::Disconnected) {
+                    assert!(store::read_credentials(root).unwrap().is_none());
+                    assert!(!has_oauth_tokens(root));
+                } else {
+                    assert_eq!(load_credential_file(root, &service_id()), before);
+                    assert!(store::read_credentials(root).unwrap().is_some());
+                }
+            }
+            cancel_active_attempt();
+            return;
+        }
+        if matches!(case, Finish::Locked) {
+            let root = dir.path();
+            let rel = crate::sign_in::MAIL_SIGN_IN_REL;
+            let marker = root.join(".test-locked-keyring");
+            solstone_core_sign_in_custody::store(root, rel, b"previous").unwrap();
+            let before = std::fs::read(root.join(rel)).unwrap();
+            std::fs::write(&marker, b"").unwrap();
+            let outcome = finish_with(
+                root,
+                http.as_ref(),
+                &attempt,
+                Some(&callback),
+                Duration::from_secs(5),
+                &CallbackCopy::english(),
+                http.as_ref(),
+                |_| Ok(vec![crate::imap::MailboxInfo::default()]),
+                || unreachable!(),
             );
             assert!(matches!(outcome, Err(EmailOAuthOutcome::Storage)));
             std::fs::remove_file(marker).unwrap();
@@ -1341,27 +1719,47 @@ mod tests {
             cancel_active_attempt();
             return;
         }
-        let cfg = exchange_and_store_tokens_with(
+        finish_with(
             dir.path(),
             http.as_ref(),
             &attempt,
             Some(&callback),
             Duration::from_secs(5),
             &CallbackCopy::english(),
+            http.as_ref(),
+            |cfg| {
+                assert_eq!(cfg.oauth_access_token.as_deref(), Some("at-initial"));
+                assert!(!has_oauth_tokens(dir.path()));
+                assert!(store::read_credentials(dir.path()).unwrap().is_none());
+                Ok(vec![crate::imap::MailboxInfo {
+                    name: "INBOX".into(),
+                    ..Default::default()
+                }])
+            },
+            || false,
         )
-        .expect("token exchange succeeds");
-        assert_eq!(cfg.auth_mode, AuthMode::OAuth);
-        assert_eq!(cfg.oauth_access_token.as_deref(), Some("at-initial"));
+        .unwrap();
+        assert_eq!(
+            attempt_status(&attempt.attempt_id).state,
+            EmailOAuthAttemptState::SignedIn
+        );
+        assert!(!cancel_attempt(Some(&attempt.attempt_id)));
+        assert!(matches!(
+            active_attempt_named(&attempt.attempt_id),
+            Err(EmailOAuthOutcome::SignedIn)
+        ));
         assert!(has_oauth_tokens(dir.path()));
-
-        // Verify stored credentials in journal.json omit any secret password or bearer token.
-        let stored_creds = cfg.to_credentials();
-        assert!(stored_creds.app_password.is_empty());
-        assert_eq!(stored_creds.auth_mode, AuthMode::OAuth);
-        store::write_credentials(dir.path(), Some(&stored_creds)).unwrap();
+        let stored = store::read_credentials(root).unwrap().unwrap();
+        assert!(stored.app_password.is_empty());
+        for path in ["config/journal.json", "config/email/account.json"] {
+            let raw = std::fs::read_to_string(root.join(path)).unwrap();
+            assert!(!raw.contains("at-initial") && !raw.contains("rt-1"));
+        }
         let reloaded = load_stored_connection_config(dir.path()).unwrap();
         assert_eq!(reloaded.auth_mode, AuthMode::OAuth);
         assert!(reloaded.oauth_access_token.is_none());
+        assert!(reloaded.password.is_empty());
+        assert_eq!(reloaded.username, "Maya@fastmail.com");
 
         // Simulate IMAP rejecting `at-initial`, forcing a single locked refresh -> `at-rotated`.
         let mut seen_tokens = Vec::new();
@@ -1382,6 +1780,16 @@ mod tests {
         assert!(matches!(err, Err(EmailError::ImapDisabled)));
         assert_eq!(seen_tokens, vec!["at-initial", "at-rotated"]);
 
+        let mut wrong = reloaded.clone();
+        wrong.username.make_ascii_lowercase();
+        assert!(
+            open_imap_with(dir.path(), http.clone(), &wrong, |_| panic!("wrong login")).is_err()
+        );
+        wrong = reloaded.clone();
+        wrong.port = 143;
+        assert!(
+            open_imap_with(dir.path(), http.clone(), &wrong, |_| panic!("wrong port")).is_err()
+        );
         // Sign-out revokes refresh token and removes config/email-sign-in.json.
         assert!(sign_out_with(
             dir.path(),
@@ -1412,6 +1820,8 @@ mod tests {
         let service = service_id();
         let mut doc = OAuthCredentialDoc::new(&service, "https://api.fastmail.com/oauth/refresh");
         doc.epoch = 1;
+        doc.issuer = Some("https://api.fastmail.com".into());
+        doc.account_label = Some("maya@fastmail.com".into());
         doc.registration = Some(ClientRegistration {
             client_id: "client-1".into(),
             client_secret: None,
@@ -1426,6 +1836,77 @@ mod tests {
             scopes: Vec::new(),
         });
         save_credential_file(root, &service, &doc).unwrap();
+    }
+
+    #[test]
+    fn open_mail_rejects_a_different_grant_before_dial_or_refresh() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let http = Arc::new(ScriptedHttp::new(vec![]));
+        for expiry in [u64::MAX, 1] {
+            save_fastmail_sign_in(root, expiry);
+            if expiry == 1 {
+                let renewal = format!("{}.renewal", crate::sign_in::MAIL_SIGN_IN_REL);
+                solstone_core_sign_in_custody::store(root, &renewal, b"pending").unwrap();
+            }
+            let mut cfg = fastmail_config();
+            cfg.account = "other@example.org".into();
+            let mut dialed = false;
+            let result = open_imap_with(root, http.clone(), &cfg, |_| {
+                dialed = true;
+                Err(EmailError::ImapDisabled)
+            });
+            assert!(!dialed);
+            assert!(http.requests.lock().unwrap().is_empty());
+            assert!(result.is_err());
+        }
+    }
+
+    #[test]
+    fn legacy_mail_checks_issuer_and_advertised_or_same_domain_host() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        save_fastmail_sign_in(root, u64::MAX);
+        let LoadResult::Present(mut doc) = load_credential_file(root, &service_id()) else {
+            panic!()
+        };
+        let cfg = fastmail_config();
+        assert!(matches_connection(&doc, &cfg));
+        let mut other = cfg.clone();
+        other.host = "mail.example.org".into();
+        assert!(!matches_connection(&doc, &other));
+        doc.resource = Some("imap.fastmail.com".into());
+        other.host = "other.fastmail.com".into();
+        assert!(!matches_connection(&doc, &other));
+        assert!(matches_connection(&doc, &cfg));
+        other = cfg.clone();
+        other.oauth_issuer = Some("https://other.fastmail.com".into());
+        assert!(!matches_connection(&doc, &other));
+        doc.issuer = Some("https://accounts.google.com".into());
+        other.oauth_issuer.clone_from(&doc.issuer);
+        assert!(!matches_connection(&doc, &other));
+    }
+
+    #[test]
+    fn rejected_token_never_retries_with_another_mailbox() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        save_fastmail_sign_in(root, u64::MAX);
+        let http = Arc::new(ScriptedHttp::new(vec![]));
+        let mut calls = 0;
+        let result = open_imap_with(root, http.clone(), &fastmail_config(), |_| {
+            calls += 1;
+            let LoadResult::Present(mut doc) = load_credential_file(root, &service_id()) else {
+                panic!()
+            };
+            doc.account_label = Some("other@example.org".into());
+            doc.tokens.as_mut().unwrap().access_token = "other".into();
+            save_credential_file(root, &service_id(), &doc).unwrap();
+            Err(EmailError::AuthFailed)
+        });
+        assert!(result.is_err());
+        assert_eq!(calls, 1);
+        assert!(http.requests.lock().unwrap().is_empty());
     }
 
     fn open_reason(root: &Path, http: Arc<dyn OAuthHttpClient>) -> Option<&'static str> {

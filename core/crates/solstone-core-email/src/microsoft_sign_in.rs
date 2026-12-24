@@ -277,6 +277,7 @@ pub struct MicrosoftSignInAttempt {
     pub expires_in_secs: u64,
     pub gate: AttemptGate,
     pub wake: DeviceCodeWake,
+    installing: bool,
     pub listener: Option<Arc<LoopbackListener>>,
     /// `None` for localhost; `Some(cid)` for a paired client device.
     pub owner_id: Option<String>,
@@ -474,7 +475,9 @@ fn evict_expired_active(
     finished: &mut BTreeMap<String, FinishedAttempt>,
 ) {
     let now = now_unix_secs();
-    if active.as_ref().is_some_and(|a| is_attempt_expired(a, now))
+    if active
+        .as_ref()
+        .is_some_and(|a| !a.installing && is_attempt_expired(a, now))
         && let Some(expired) = active.take()
     {
         expired.gate.cancel();
@@ -528,7 +531,7 @@ pub fn begin_browser_attempt(
         let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
         evict_expired_active(&mut active, &mut finished);
         if let Some(existing) = active.as_ref()
-            && existing.owner_id.as_deref() != owner_id
+            && (existing.installing || existing.owner_id.as_deref() != owner_id)
         {
             return Err(MicrosoftBeginError::Busy);
         }
@@ -592,6 +595,7 @@ pub fn begin_browser_attempt(
         expires_in_secs: BROWSER_ATTEMPT_EXPIRATION_SECS,
         gate: AttemptGate::new(now, BROWSER_ATTEMPT_EXPIRATION_SECS),
         wake: DeviceCodeWake::new(),
+        installing: false,
         listener,
         owner_id: owner_id.map(str::to_owned),
     };
@@ -616,7 +620,7 @@ pub fn begin_device_code_attempt(
         let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
         evict_expired_active(&mut active, &mut finished);
         if let Some(existing) = active.as_ref()
-            && existing.owner_id.as_deref() != owner_id
+            && (existing.installing || existing.owner_id.as_deref() != owner_id)
         {
             return Err(MicrosoftBeginError::Busy);
         }
@@ -656,6 +660,7 @@ pub fn begin_device_code_attempt(
         expires_in_secs: expires_in,
         gate: AttemptGate::new(now, expires_in),
         wake: DeviceCodeWake::new(),
+        installing: false,
         listener: None,
         owner_id: owner_id.map(str::to_owned),
     };
@@ -672,7 +677,7 @@ fn install_active_attempt(
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
     evict_expired_active(&mut active, &mut finished);
     if let Some(existing) = active.as_ref()
-        && existing.owner_id.as_deref() != owner_id
+        && (existing.installing || existing.owner_id.as_deref() != owner_id)
     {
         return Err(MicrosoftBeginError::Busy);
     }
@@ -759,6 +764,20 @@ pub fn attempt_status_for_owner(
     )))
 }
 
+/// Past this point only the installer can report the outcome.
+pub fn begin_install(attempt: &MicrosoftSignInAttempt) -> bool {
+    let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
+    let Some(current) = active.as_mut().filter(|a| {
+        a.attempt_id == attempt.attempt_id && a.owner_id == attempt.owner_id && !a.installing
+    }) else {
+        return false;
+    };
+    current.installing = true;
+    true
+}
+
 /// Mark `attempt` completed and clear it from `ACTIVE_ATTEMPT`.
 pub fn finish_completed(attempt: &MicrosoftSignInAttempt) {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
@@ -836,6 +855,9 @@ pub fn cancel_attempt_for_owner(
     if current.owner_id.as_deref() != owner_id {
         return Err(MicrosoftOwnerMismatch);
     }
+    if current.installing {
+        return Ok(false);
+    }
     let cancelled = active.take().expect("checked");
     cancelled.gate.cancel();
     cancelled.wake.signal();
@@ -843,11 +865,13 @@ pub fn cancel_attempt_for_owner(
     Ok(true)
 }
 
-/// Unconditionally cancel any active Microsoft sign-in attempt (used at shutdown and in tests).
+/// Cancel a pending Microsoft sign-in attempt (used at shutdown and in tests).
 pub fn cancel_active_attempt() {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(cancelled) = active.take() {
+    if !active.as_ref().is_some_and(|a| a.installing)
+        && let Some(cancelled) = active.take()
+    {
         cancelled.gate.cancel();
         cancelled.wake.signal();
         record_finished_in(&mut finished, &cancelled, FinishedOutcome::Cancelled);
@@ -973,9 +997,29 @@ pub enum BrowserReceiveError {
     Failed(MicrosoftSignInFailure),
 }
 
+fn listener_failure(gate: &AttemptGate, error: CallbackError) -> BrowserReceiveError {
+    match gate.try_claim(ClaimSource::Loopback, now_unix_secs()) {
+        ClaimResult::AlreadyClaimed { .. } => BrowserReceiveError::ClaimLost,
+        ClaimResult::Cancelled => BrowserReceiveError::Cancelled,
+        ClaimResult::Expired | ClaimResult::Claimed => match error {
+            CallbackError::Cancelled => BrowserReceiveError::Cancelled,
+            CallbackError::Timeout => BrowserReceiveError::Failed(MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::Expired,
+                "Microsoft sign-in timed out",
+            )),
+            other => BrowserReceiveError::Failed(MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::ExchangeFailed,
+                other.to_string(),
+            )),
+        },
+    }
+}
+
 /// Receive a browser PKCE callback (loopback listener OR pasted/brokered URL),
 /// exchange the code, verify the OIDC ID token + scopes, and probe the mailbox.
-pub fn receive_and_exchange_browser(
+/// Deliver the browser result only after the winning worker commits the grant.
+#[allow(clippy::too_many_arguments)]
+pub fn receive_and_exchange_browser<T>(
     http: &dyn OAuthHttpClient,
     jwks_cache: &JwksCache,
     client: &MicrosoftClient,
@@ -983,7 +1027,8 @@ pub fn receive_and_exchange_browser(
     callback_input: Option<&str>,
     timeout: Duration,
     copy: &CallbackCopy,
-) -> std::result::Result<GrantedMicrosoftSignIn, BrowserReceiveError> {
+    commit: impl FnOnce(GrantedMicrosoftSignIn) -> std::result::Result<T, BrowserReceiveError>,
+) -> std::result::Result<T, BrowserReceiveError> {
     if attempt.mode != MicrosoftSignInMode::Browser {
         return Err(BrowserReceiveError::Failed(
             MicrosoftSignInFailure::callback_invalid_keep_active(
@@ -1061,25 +1106,7 @@ pub fn receive_and_exchange_browser(
             let cancel_flag = attempt.gate.cancel_flag();
             let mut delivery =
                 receive_loopback_callback_with_copy(listener, &policy, timeout, &cancel_flag, copy)
-                    .map_err(|err| match err {
-                        CallbackError::Cancelled => {
-                            if attempt.gate.is_claimed() {
-                                BrowserReceiveError::ClaimLost
-                            } else {
-                                BrowserReceiveError::Cancelled
-                            }
-                        }
-                        CallbackError::Timeout => {
-                            BrowserReceiveError::Failed(MicrosoftSignInFailure::new(
-                                MicrosoftSignInReason::Expired,
-                                "Microsoft sign-in timed out",
-                            ))
-                        }
-                        other => BrowserReceiveError::Failed(MicrosoftSignInFailure::new(
-                            MicrosoftSignInReason::ExchangeFailed,
-                            other.to_string(),
-                        )),
-                    })?;
+                    .map_err(|err| listener_failure(&attempt.gate, err))?;
             match delivery.outcome {
                 CallbackOutcome::Accepted(cb) => {
                     (cb.code, ClaimSource::Loopback, Some(delivery.stream))
@@ -1203,9 +1230,9 @@ pub fn receive_and_exchange_browser(
         return Err(BrowserReceiveError::Cancelled);
     }
 
+    let result = result.map_err(BrowserReceiveError::Failed).and_then(commit);
     respond_to_callback_stream_with_copy(loopback_stream.as_mut(), result.is_ok(), copy);
-
-    result.map_err(BrowserReceiveError::Failed)
+    result
 }
 
 /// Poll an active RFC 8628 Device Code attempt until authorized, denied, expired,
@@ -1343,6 +1370,20 @@ mod tests {
     use solstone_core_oauth::ssrf::{HttpRequest, HttpResponse, SsrfFetchError};
 
     use super::*;
+
+    #[test]
+    fn listener_timeout_cannot_retire_the_paste_winner() {
+        let now = now_unix_secs();
+        let gate = AttemptGate::new(now, 60);
+        assert_eq!(
+            gate.try_claim(ClaimSource::BrokerOrPaste, now),
+            ClaimResult::Claimed
+        );
+        assert!(matches!(
+            listener_failure(&gate, CallbackError::Timeout),
+            BrowserReceiveError::ClaimLost
+        ));
+    }
 
     const CLIENT_ID: &str = "00000000-0000-4000-8000-000000000001";
 
@@ -1530,6 +1571,7 @@ mod tests {
             expires_in_secs: 900,
             gate: AttemptGate::new(1000, 900),
             wake: DeviceCodeWake::new(),
+            installing: false,
             listener: None,
             owner_id: None,
         };

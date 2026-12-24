@@ -1,0 +1,16 @@
+{
+  "description": "Printed when the owner turns off a backup that is already off.",
+  "context": "Not a failure.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f63a917ab591fc48e9a051a713940a55cfd0accf960e59122ab9c39dc61d810e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

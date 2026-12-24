@@ -45,9 +45,9 @@ use solstone_core_indexer_store::{
     apply_classification_batch, drain_classifications, inspect_classifications,
 };
 use solstone_core_journal_archive::{
-    ArchiveSource, DayWindow, EncodeArchiveRequest, EncodeOptions, ExplicitArchiveOutputRequest,
-    acquire_explicit_output_target, evaluate_lighter_export, publish_archive_with_options,
-    summarize_offload_catalog,
+    ArchiveError, ArchiveSource, DayWindow, EncodeArchiveRequest, EncodeOptions,
+    ExplicitArchiveOutputRequest, acquire_explicit_output_target, evaluate_lighter_export,
+    publish_archive_with_options, summarize_offload_catalog,
 };
 #[cfg(not(target_os = "ios"))]
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, write_bytes_exclusive};
@@ -1596,7 +1596,15 @@ fn archive_export_for_journal(
     // recording and thinking during the export no longer stop it.
     let source = match ArchiveSource::open_live(journal) {
         Ok(source) => source,
-        Err(error) => return archive_error(&error, archive_copy::source(locale, &error)),
+        Err(error) => {
+            let named = matches!(error, ArchiveError::InvalidJournal { .. });
+            let stopped = archive_error(&error, archive_copy::source(locale, &error));
+            return if named {
+                stopped
+            } else {
+                with_way_out(locale, stopped)
+            };
+        }
     };
     let exported_at =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
@@ -1670,7 +1678,12 @@ fn archive_export_for_journal(
         check_abort: None,
     };
     if let Err(error) = publish_archive_with_options(&target, &request, options) {
-        return archive_error(&error, archive_copy::publication(locale, &error));
+        let stopped = archive_error(&error, archive_copy::publication(locale, &error));
+        return if archive_copy::says_what_to_fix(&error) {
+            stopped
+        } else {
+            with_way_out(locale, stopped)
+        };
     }
 
     let mut stderr = String::new();
@@ -1682,6 +1695,7 @@ fn archive_export_for_journal(
                 &[],
             ));
             stderr.push('\n');
+            stderr.push_str(&support_line(locale));
         } else if offload.days > 0 {
             let size = format_export_bytes(offload.bytes);
             let days = i64::try_from(offload.days).unwrap_or(i64::MAX);
@@ -1690,7 +1704,7 @@ fn archive_export_for_journal(
                     "journal.cli.journal.archive.offload.note",
                     [("days", days)],
                     format!(
-                        "note: {} {} ({size}) of older recordings live only in your backup and are not in this ZIP.",
+                        "note: {} {} ({size}) of older recordings aren't in this ZIP.",
                         offload.days,
                         if offload.days == 1 { "day" } else { "days" }
                     ),
@@ -6287,6 +6301,25 @@ fn target_exit(error: &solstone_core_journal_archive::ExplicitTargetError) -> u8
         ExplicitTargetError::Collision { .. } => EXIT_FAILED,
         ExplicitTargetError::TargetIo { .. } | ExplicitTargetError::TargetChanged { .. } => EXIT_IO,
     }
+}
+
+fn support_line(locale: &str) -> String {
+    let line = "journal.cli.backup.step.support";
+    format!(
+        "{}\n",
+        solstone_core_cli_copy::render_for(locale, line, &[])
+    )
+}
+
+/// An export that stopped, with what to do under its error.
+fn with_way_out(locale: &str, mut stopped: Outcome) -> Outcome {
+    if let Outcome::LocalFailure { stderr, .. } = &mut stopped {
+        let again = "journal.cli.journal.archive.stopped.try.again";
+        stderr.push_str(&solstone_core_cli_copy::render_for(locale, again, &[]));
+        stderr.push('\n');
+        stderr.push_str(&support_line(locale));
+    }
+    stopped
 }
 
 fn archive_error(source: &impl std::fmt::Display, detail: String) -> Outcome {

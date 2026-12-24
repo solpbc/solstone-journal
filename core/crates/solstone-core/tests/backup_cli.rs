@@ -70,9 +70,21 @@ fn restore_process_reports_tool_resolution_failure_without_pinning_restic_versio
     let human = restore(&["restore"]);
     assert_eq!(human.status.code(), Some(1));
     assert!(human.stdout.is_empty());
+    let said = String::from_utf8(human.stderr).expect("human error");
+    let mut lines = said.lines();
     assert_eq!(
-        String::from_utf8(human.stderr).expect("human error"),
-        "Error: restore failed: the restic backup program isn't available; files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown.\n"
+        lines.next(),
+        Some(
+            "Error: restore failed: the restic backup program isn't available; files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown."
+        )
+    );
+    // What it saw, then where to get help.
+    assert_eq!(lines.clone().count(), 2, "{said}");
+    assert!(
+        lines
+            .last()
+            .is_some_and(|line| line.contains("https://support.solstone.app/")),
+        "{said}"
     );
 
     let json = restore(&["restore", "--json"]);
@@ -84,6 +96,7 @@ fn restore_process_reports_tool_resolution_failure_without_pinning_restic_versio
         json!({
             "bytes_expected": null,
             "bytes_restored": null,
+            "error_text": "unsupported-location",
             "files_expected": null,
             "files_restored": null,
             "integrity_ok": false,
@@ -212,7 +225,10 @@ fn status_reports_scalar_destination_as_a_clean_runtime_error() {
     assert_eq!(result.status.code(), Some(1));
     assert!(result.stdout.is_empty());
     let stderr = String::from_utf8(result.stderr).unwrap();
-    assert_eq!(stderr, "Error: backup destination must be a JSON object\n");
+    assert_eq!(
+        stderr,
+        "Error: backup destination must be a JSON object\nif this stays, get help.\nget help: https://support.solstone.app/\n"
+    );
     assert!(!stderr.contains("panicked"));
     assert_eq!(fs::read(&config).unwrap(), before);
     assert_eq!(fs::metadata(&config).unwrap().modified().unwrap(), modified);

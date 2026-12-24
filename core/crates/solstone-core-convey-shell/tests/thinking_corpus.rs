@@ -1041,6 +1041,7 @@ fn replay_full_recorded_case(
                 map.remove("pressure");
                 // the journal-language switch postdates the captured corpus.
                 map.remove("output_language");
+                remove_access_checking(map);
                 remove_host_capabilities(map);
                 remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
@@ -1058,6 +1059,7 @@ fn replay_full_recorded_case(
                 map.remove("pressure");
                 // the journal-language switch postdates the captured corpus.
                 map.remove("output_language");
+                remove_access_checking(map);
                 remove_host_capabilities(map);
                 remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
@@ -1081,6 +1083,7 @@ fn replay_full_recorded_case(
                 map.remove("pressure");
                 // the journal-language switch postdates the captured corpus.
                 map.remove("output_language");
+                remove_access_checking(map);
                 remove_host_capabilities(map);
             }
             if let Some(map) = value.as_object_mut() {
@@ -1203,6 +1206,15 @@ fn assert_confidential_fallback_shape(fallback: &Value) {
         object["local_speech_available"].is_boolean(),
         "local_speech_available is a bool"
     );
+}
+
+/// Whether the subscription is being asked about again postdates the captured
+/// corpus.
+fn remove_access_checking(map: &mut serde_json::Map<String, Value>) {
+    if let Some(access) = map.get_mut("access").and_then(Value::as_object_mut) {
+        let checking = access.remove("checking");
+        assert!(checking.is_some_and(|checking| checking.is_boolean()));
+    }
 }
 
 fn remove_confidential_fallback(map: &mut serde_json::Map<String, Value>) {

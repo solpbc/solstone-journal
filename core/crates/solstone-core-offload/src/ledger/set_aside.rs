@@ -23,8 +23,7 @@ use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_journal_io::media::MediaDirectory;
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_retention::archive_catalog::codec::component;
-
-use crate::restore::owned::discover;
+use solstone_core_retention::brought_back::discover;
 
 /// Not a `.jsonl` name: every reader refuses one in this folder that isn't a day.
 const ENDING: &str = "-cut.txt";

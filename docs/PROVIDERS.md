@@ -128,6 +128,13 @@ the successor is admitted Ready. direct operator calls bypass that queue and can
 still be interrupted. a missing Ready activity observation is logged and disables
 recycling for that admission.
 
+unless `processing.unload_when_idle` is off, the supervisor also unloads the
+bundled model after ten minutes without queued work. a direct `local generate`
+call that finds it unloaded for that reason waits for it to start, within the
+call's own timeout, and then sends its one request. `local connect` and other
+callers are refused at once, and their request starts the model for the next
+one. battery and off-hours holds are never waited out.
+
 A configured endpoint uses:
 
 - `providers.local.endpoint_url`
@@ -297,7 +304,11 @@ Every engine's Generate calls take turns in one line per journal, the
 at a time across every journal process, best priority first. It uses `flock`
 ticket files under `health/model-calls/`. Waiting in the line has no deadline
 and takes nothing from the call's own timeout; a cancelled caller leaves it.
-Only the owner's provider test and the health check go straight through.
+
+A provider test or health check of the owner's own endpoint waits for its turn
+too, ahead of background work, because that server may answer only one call at
+a time. Its response timeout starts when its turn comes. Tests and health checks
+of every other engine go straight through.
 
 Confidential calls also share one attested connection per journal. The
 supervisor keeps it, and a Generate process hands its confidential call to the

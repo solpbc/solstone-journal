@@ -478,7 +478,9 @@ impl ExportService {
             .and_then(|s| self.inner.disk_probe.read(s).ok());
         let free_bytes = disk.map(|d| d.free_bytes);
         let total_bytes = disk.map(|d| d.total_bytes);
-        let backup = read_backup_summary(&self.inner.journal_root);
+        let backup = json!({
+            "state": backup_form(&self.inner.journal_root, self.inner.clock.now_epoch_secs()),
+        });
         let host_os = if cfg!(target_os = "macos") {
             "macos"
         } else if cfg!(windows) {
@@ -617,6 +619,7 @@ impl ExportService {
                             "offloaded_days": ready.record.offloaded_days,
                             "offloaded_bytes": ready.record.offloaded_bytes,
                             "offload_degraded": ready.record.offload_degraded,
+                            "backup_state": backup_form(&self.inner.journal_root, now),
                             "skipped_symlink_count": ready.record.skipped_symlink_count,
                             "skipped_symlinks": ready.record.skipped_symlinks,
                             "download_path": format!("/app/export/api/ready/{export_id}/download"),
@@ -1036,10 +1039,10 @@ impl ExportService {
 
         let file = match tokio::fs::File::open(&zip_path).await {
             Ok(file) => file,
-            Err(_) => {
+            Err(error) => {
                 drop(guard);
-                return (StatusCode::GONE, Json(json!({ "code": "export_missing" })))
-                    .into_response();
+                let gone = json!({ "code": "export_missing", "detail": error.to_string() });
+                return (StatusCode::GONE, Json(gone)).into_response();
             }
         };
 
@@ -1052,12 +1055,9 @@ impl ExportService {
         .await
         {
             Ok(stream) => stream,
-            Err(_) => {
-                return (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({ "code": "export_read_failed" })),
-                )
-                    .into_response();
+            Err(error) => {
+                let unread = json!({ "code": "export_read_failed", "detail": error.to_string() });
+                return (StatusCode::INTERNAL_SERVER_ERROR, Json(unread)).into_response();
             }
         };
 
@@ -1263,7 +1263,8 @@ fn run_prepare_worker(
                     None,
                 );
             } else if matches!(error, ArchiveError::SourceChanged { .. }) {
-                finish_with_error("failed", "source_changed", None, None, None);
+                let which = Some(error.to_string());
+                finish_with_error("failed", "source_changed", which, None, None);
             } else {
                 finish_with_error(
                     "failed",
@@ -1464,8 +1465,9 @@ fn run_prepare_worker(
                 };
                 finish_with_error("failed", "insufficient_journal_space", None, req, avail);
             }
-            EncodeArchiveError::Source(ArchiveError::SourceChanged { .. }) => {
-                finish_with_error("failed", "source_changed", None, None, None);
+            EncodeArchiveError::Source(ref error @ ArchiveError::SourceChanged { .. }) => {
+                let which = Some(error.to_string());
+                finish_with_error("failed", "source_changed", which, None, None);
             }
             EncodeArchiveError::ArchiveWrite { ref source, .. }
             | EncodeArchiveError::ArchiveFinish { ref source, .. }
@@ -1763,46 +1765,35 @@ fn cli_command_for_host(host_os: &str, light: bool) -> String {
     format!("solstone journal archive export{flag} --out {sample_out}")
 }
 
-pub(crate) fn read_backup_summary(journal: &Path) -> Value {
-    match solstone_core_backup::status_view(journal) {
-        Ok(view) => {
-            let enabled = view
-                .get("enabled")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
-            let paused_at = view.get("paused_at").and_then(Value::as_i64);
-            let last_backup = view.get("last_backup").and_then(Value::as_object);
-            let failed_attempts = last_backup
-                .and_then(|lb| lb.get("failed_attempts"))
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
-            let failing_since = last_backup
-                .and_then(|lb| lb.get("failing_since"))
-                .and_then(Value::as_i64);
-            let last_status = last_backup
-                .and_then(|lb| lb.get("status"))
-                .and_then(Value::as_str);
-            let state = if !enabled {
-                "not_configured"
-            } else if paused_at.is_some() {
-                "paused"
-            } else if failed_attempts > 0 || failing_since.is_some() || last_status == Some("error")
-            {
-                "unreachable"
-            } else {
-                "healthy"
-            };
-            json!({
-                "state": state,
-                "enabled": enabled,
-                "paused_at": paused_at,
-            })
-        }
-        Err(_) => json!({
-            "state": "unreachable",
-            "enabled": false,
-            "paused_at": Value::Null,
-        }),
+/// Which words Export has for the backup that holds the offloaded days.
+pub(crate) fn backup_form(journal: &Path, now: i64) -> &'static str {
+    use solstone_core_backup::{BackupState, backup_answer, read_setup_in_use};
+    let Ok(read) = solstone_core_journal_config::read_journal_config(journal) else {
+        return "unconfirmed";
+    };
+    let config = read.config.unwrap_or_default();
+    // Damage is asked for first, so that the defaults can't turn it into a
+    // backup that is off or fine.
+    if solstone_core_backup::damaged_backup_setting(&config).is_some() {
+        return "unconfirmed";
+    }
+    let backup = solstone_core_backup::merge_backup_config(&config);
+    match backup_answer(&backup, &read_setup_in_use(journal, &backup), now).state {
+        BackupState::Off => "not_configured",
+        BackupState::Paused => "paused",
+        BackupState::NeedsOwner
+        | BackupState::FailingForAWhile
+        | BackupState::TryFailedSomewhere => "unreachable",
+        BackupState::TakenOver
+        | BackupState::CannotTell
+        | BackupState::CheckFailed
+        | BackupState::PartUnreadable => "unconfirmed",
+        BackupState::TryFailed
+        | BackupState::PartlyCopied
+        | BackupState::CheckOverdue
+        | BackupState::EarlierSetup
+        | BackupState::NeverRan
+        | BackupState::Working => "healthy",
     }
 }
 
