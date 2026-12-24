@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.120 (build 173)] - 2026-12-24
+
 ### Added
 
 - the journal app on your mac now comes in Brazilian Portuguese.
+
+### Changed
+
+- updated the bundled journal to [2.0.120](https://solstone.app/releases#v2.0.120) →
+- the updates settings screen now explains that update checks fetch signed update files from updates.solstone.app and leave ordinary server logs, like visiting any website.
 
 ### Fixed
 
