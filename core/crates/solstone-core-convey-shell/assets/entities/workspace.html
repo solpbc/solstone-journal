@@ -4083,6 +4083,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     return window.AppServices.notifications.show({ app: 'entities', icon: 'triangle-alert', title: text, message: item, dismissible: true, action: where });
   }
 
+  // The view went while one of several was out. The shared code speaks for that
+  // one, and those after it never left the page: `items` says what they are.
+  function tellUnsent(ctx, items, where) {
+    if (ctx.disposed && items) notifyNotSaved(window.SolWrites.unsettledText('not_sent'), items, where);
+  }
+
   // A notice's button can be pressed after its view has gone, so its change
   // is the page's, and ends in a notice when it isn't saved.
   let askOnReturn = null;
@@ -4190,17 +4196,24 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // The copies that a press on a note is still out for. Another press on one of them
   // would end the first untold, and with it the words typed for the note. So until
   // that has ended and is drawn its row sends no other, and an editor open on it
-  // stays. Words can be typed meanwhile.
+  // stays. Words can be typed meanwhile, but not while the note itself changes its
+  // place (`moves`): the row they are typed in goes once that is saved.
   const notesOut = new Set();
-  const noteOut = (subjects) => [...notesOut].some((held) => held.some((subject) => subjects.includes(subject)));
-  async function holdNote(subjects, press) {
+  const noteOut = (subjects, typing = false) => [...notesOut]
+    .some((out) => (out.moves || !typing) && out.subjects.some((subject) => subjects.includes(subject)));
+  async function holdNote(subjects, press, { moves = false } = {}) {
     const draw = () => document.querySelectorAll('.note-action-tray').forEach((tray) => tray.drawOut?.());
-    notesOut.add(subjects);
+    if (noteOut(subjects)) {
+      draw();
+      return;
+    }
+    const out = { subjects, moves };
+    notesOut.add(out);
     draw();
     try {
       await press();
     } finally {
-      notesOut.delete(subjects);
+      notesOut.delete(out);
       draw();
     }
   }
@@ -4271,7 +4284,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         }
         late({ ...ending, state: ending.state === 'saved' && done.length < copies.length ? 'not_sent' : ending.state, done, made });
       });
-      if (result.state !== 'saved') return { ...result, done, made };
+      if (result.state !== 'saved') return { ...result, done, made, left: copies.length - done.length - (result.unsent ? 0 : 1) };
       done.push(copy);
       if (!result.hidden) made.push(copy);
     }
@@ -4553,6 +4566,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const { token } = detailObservationState;
     let unsaid = null;
     const draw = async (result) => {
+      if (result.gone && result.left) tellUnsent(ctx, item, `${pathname}${search}${hash}`);
       if (result.state === 'dropped' || ctx.disposed) return;
       if (unsaid) window.AppServices.notifications.dismiss(unsaid);
       unsaid = null;
@@ -5634,7 +5648,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     };
     const subjects = copies.map((copy) => noteSubject(entity.id, copy));
     tray.drawOut = () => [...tray.querySelectorAll('button'), ...editorSlot.querySelectorAll('.btn-primary')].forEach((button) => {
-      if (button !== editBtn) button.disabled = noteOut(subjects);
+      button.disabled = noteOut(subjects, button === editBtn);
     });
     // What a press did to only some of the copies, or found changed, is read
     // again; the notice says the rest isn't done.
@@ -5701,6 +5715,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           done: () => {
             close();
+            tray.drawOut();
             return notifyMutated({ kind: 'edit', row });
           },
           failed: failedCopies(saveBtn, errBox),
@@ -5810,7 +5825,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               if (result.state !== 'refused' && result.made?.length) told(result);
               return failed(text, result);
             },
-          }));
+          }), { moves: true });
         };
         actions.append(submitBtn, cancelBtn);
         panel.append(label, select, effect, errBox, actions);
@@ -5893,7 +5908,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
                 return notifyMutated({ kind: 'move', row, toFacet });
               },
               failed: failIn(errBox, submitBtn),
-            }));
+            }), { moves: true });
           };
           actions.append(submitBtn, cancelBtn);
           panel.append(label, select, effect, errBox, actions);
@@ -10680,6 +10695,7 @@ function detachChosenFromFacet() {
 // changed again meanwhile is that change's to tell.
 async function detachFacetSet(asked) {
   const items = [...asked];
+  const where = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   const facet = currentFacet;
   const facetName = String(facetTitle(facet));
   const couldnt = window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.detach.entity');
@@ -10705,11 +10721,15 @@ async function detachFacetSet(asked) {
   const still = window.solContinuity.visit();
   while (done < items.length) {
     result = still() ? await changeEntityLink(ctx, items[done], facet, false, { late }) : { state: 'not_sent' };
-    if (ctx.disposed) return;
+    if (result.gone) {
+      tellUnsent(ctx, formatFacetTitleList(items.slice(done + (result.unsent ? 0 : 1)).map(({ name }) => name)), where);
+      return;
+    }
     if (result.state === 'dropped') items.splice(done, 1);
     else if (result.state === 'saved') done += 1;
     else break;
   }
+  if (ctx.disposed) return;
   if (!items.length) return;
   await askAfterRest(result);
   told = true;
@@ -10918,6 +10938,7 @@ function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
 async function executeFacetMove(state, toFacet) {
   const { fromFacet, fromTitle, onDone, fromSelectBar } = state;
   const items = [...state.items];
+  const where = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   const toTitle = String(facetTitle(toFacet));
   const couldnt = window.JournalI18n.render('journal.window.entities.response.detail.entity.move.failed');
   let done = 0;
@@ -10973,11 +10994,15 @@ async function executeFacetMove(state, toFacet) {
       shown: (read, was) => !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
       late,
     });
-    if (ctx.disposed) return;
+    if (result.gone) {
+      tellUnsent(ctx, formatFacetTitleList(items.slice(done + (result.unsent ? 0 : 1)).map(({ name }) => name)), where);
+      return;
+    }
     if (result.state === 'dropped') items.splice(done, 1);
     else if (result.state === 'saved') done += 1;
     else break;
   }
+  if (ctx.disposed) return;
   if (!items.length) return;
   await askAfterRest(result);
   if (fromSelectBar && currentFacet === fromFacet) {
