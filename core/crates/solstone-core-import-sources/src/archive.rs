@@ -1581,6 +1581,7 @@ struct MergeState {
     entity_units: PublishUnits,
     facet_units: PublishUnits,
     import_units: PublishUnits,
+    moved: MovedSegments,
     pending_ambiguities: Vec<AmbiguityObservation>,
     published: Vec<UndoRecord>,
     ancestor_witnesses: AncestorWitnesses,
@@ -1592,6 +1593,19 @@ struct MergeState {
 }
 
 impl MergeState {
+    fn note_moved(&mut self, day: &str, identity: RecordIdentity<'_>, landed: &str) {
+        if landed != identity.name {
+            self.moved.insert(
+                (
+                    day.to_owned(),
+                    identity.stream.to_owned(),
+                    identity.name.to_owned(),
+                ),
+                landed.to_owned(),
+            );
+        }
+    }
+
     fn new(
         decision_log_path: PathBuf,
         staging_path: PathBuf,
@@ -1612,6 +1626,7 @@ impl MergeState {
             entity_units: PublishUnits::new(),
             facet_units: PublishUnits::new(),
             import_units: PublishUnits::new(),
+            moved: MovedSegments::new(),
             pending_ambiguities: Vec::new(),
             published: Vec::new(),
             ancestor_witnesses: AncestorWitnesses::default(),
@@ -1699,7 +1714,8 @@ fn stage_segments(
                 match place_colliding_segment(
                     target, &day_name, &segment, identity, &own_paths, state,
                 )? {
-                    CollisionPlacement::Held => {
+                    CollisionPlacement::Held { segment: landed } => {
+                        state.note_moved(&day_name, identity, &landed);
                         state.summary.segments_skipped += 1;
                         state.segment_dispositions.push(SegmentDisposition {
                             day: day_name.clone(),
@@ -1724,6 +1740,7 @@ fn stage_segments(
                         relative: moved,
                         segment: landed_segment,
                     } => {
+                        state.note_moved(&day_name, identity, &landed_segment);
                         relative = moved;
                         disposition = SegmentDispositionKind::CopiedToNewKey { landed_segment };
                     }
@@ -1758,7 +1775,7 @@ fn stage_segments(
 
 enum CollisionPlacement {
     /// The journal already holds this segment's exact content at one of its keys.
-    Held,
+    Held { segment: String },
     /// The first key ingest would choose that nothing holds or claims.
     Free { relative: String, segment: String },
     /// Every key ingest would try holds different content.
@@ -1797,7 +1814,9 @@ fn place_colliding_segment(
         let candidate = key_state(&destination)?;
         if candidate == KeyState::Live {
             if segment_contains(segment.path(), &destination)? {
-                return Ok(CollisionPlacement::Held);
+                return Ok(CollisionPlacement::Held {
+                    segment: name.clone(),
+                });
             }
         } else if free.is_none()
             && candidate != KeyState::Removing
@@ -2877,10 +2896,7 @@ fn stage_imports(
     })? {
         let name = file_name(&source_import)?;
         // Another journal's unfinished run means nothing here.
-        if BODY_SOURCES
-            .iter()
-            .any(|source| name == format!(".{source}-run"))
-        {
+        if body_sources().any(|source| name == format!(".{source}-run")) {
             continue;
         }
         let destination = target.join("imports").join(&name);
@@ -2896,6 +2912,12 @@ fn stage_imports(
                 detail: archive_detail(&error),
             }
         })?;
+        follow_moved_segments(state, &relative).map_err(|error| {
+            ImportSourcesError::ImportMerge {
+                path: destination.clone(),
+                detail: archive_detail(&error),
+            }
+        })?;
         state.decision("committed", "imports", json!({"destination": relative}))?;
         state.summary.imports_copied += 1;
         state.writes += 1;
@@ -2904,9 +2926,124 @@ fn stage_imports(
     stage_body_zones(&imports, target, state)
 }
 
+/// The archive's segments that sit under another name here: by day, stream and
+/// the name they arrived with.
+type MovedSegments = BTreeMap<(String, String, String), String>;
+
+/// The records an import's undo reads its segments from. Anything else in the
+/// folder can be the owner's own file.
+const IMPORT_RECORDS: [&str; 4] = [
+    "imported.json",
+    "manifest.json",
+    "content_manifest.jsonl",
+    "audio-import.json",
+];
+
+/// Name each moved segment where it is now in an import's staged records. Under
+/// its old name it would be the segment this journal already had there, and
+/// undoing the import would take that one.
+fn follow_moved_segments(state: &MergeState, relative: &str) -> io::Result<()> {
+    if state.moved.is_empty() {
+        return Ok(());
+    }
+    // A row that names no stream means the one its import writes to.
+    let id = relative.trim_start_matches("imports/");
+    let source = solstone_core_import::import_trash::source_of(&state.staged_publish, id);
+    let own = format!("import.{source}");
+    for name in IMPORT_RECORDS {
+        let path = state.staged_publish.join(relative).join(name);
+        let bytes = match fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error),
+        };
+        // Bytes that aren't text are copied as they came.
+        let Ok(text) = String::from_utf8(bytes) else {
+            continue;
+        };
+        let mut changed = false;
+        let mut follow = |text: &str, pretty: bool| {
+            let mut value = serde_json::from_str::<Value>(text).ok()?;
+            if !follow_moved(&mut value, &state.moved, &own) {
+                return None;
+            }
+            changed = true;
+            Some(if pretty {
+                format!("{value:#}\n")
+            } else {
+                value.to_string()
+            })
+        };
+        let text = if name.ends_with(".jsonl") {
+            text.split('\n')
+                .map(|line| follow(line, false).unwrap_or_else(|| line.to_owned()))
+                .collect::<Vec<_>>()
+                .join("\n")
+        } else {
+            follow(&text, true).unwrap_or(text)
+        };
+        if changed {
+            fs::write(&path, text)?;
+        }
+    }
+    Ok(())
+}
+
+fn follow_moved(value: &mut Value, moved: &MovedSegments, own: &str) -> bool {
+    let mut changed = false;
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                changed |= follow_moved(item, moved, own);
+            }
+        }
+        Value::Object(fields) => {
+            let field = |name: &str| fields.get(name).and_then(Value::as_str);
+            let landed = field("day").and_then(|day| {
+                let (name, key) = ["segment", "key"]
+                    .into_iter()
+                    .find_map(|name| Some((name, field(name)?)))?;
+                let stream = field("stream").unwrap_or(own);
+                let place = (day.to_owned(), stream.to_owned(), key.to_owned());
+                Some((name, moved.get(&place)?.clone()))
+            });
+            if let Some((name, landed)) = landed {
+                fields.insert(name.to_owned(), Value::String(landed));
+                changed = true;
+            }
+            for (_, item) in fields.iter_mut() {
+                changed |= follow_moved(item, moved, own);
+            }
+        }
+        // A created file's path: `<day>/<stream>/<segment>/<file>`.
+        Value::String(text) if text.contains('/') => {
+            let mut parts: Vec<String> = text.split('/').map(str::to_owned).collect();
+            for at in 2..parts.len() {
+                let place = (
+                    parts[at - 2].clone(),
+                    parts[at - 1].clone(),
+                    parts[at].clone(),
+                );
+                if let Some(landed) = moved.get(&place) {
+                    parts[at].clone_from(landed);
+                    *text = parts.join("/");
+                    return true;
+                }
+            }
+        }
+        _ => {}
+    }
+    changed
+}
+
 /// The sources whose windows sit in `import.<source>` and whose fixed zone is
 /// kept in `imports/.<source>-zone.json`.
-const BODY_SOURCES: [&str; 3] = ["apple_health", "oura", "strava"];
+fn body_sources() -> impl Iterator<Item = &'static str> {
+    solstone_core_format::content::body_records::BODY_RECORD_STREAMS
+        .iter()
+        .filter_map(|stream| stream.strip_prefix("import."))
+        .chain(std::iter::once("strava"))
+}
 
 fn zone_named(bytes: &[u8]) -> Option<String> {
     serde_json::from_slice::<Value>(bytes)
@@ -2924,7 +3061,7 @@ fn stage_body_zones(
     target: &Path,
     state: &mut MergeState,
 ) -> Result<(), ImportSourcesError> {
-    for source in BODY_SOURCES {
+    for source in body_sources() {
         let name = format!(".{source}-zone.json");
         let source_file = imports.join(&name);
         if !fs::symlink_metadata(&source_file).is_ok_and(|metadata| metadata.is_file()) {

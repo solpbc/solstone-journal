@@ -181,6 +181,79 @@ fn identical_retry_is_noop_and_different_segment_lands_on_a_new_key() {
 }
 
 #[test]
+fn undoing_an_arriving_import_takes_its_moved_segment_and_leaves_the_one_that_was_here() {
+    const HERE: &str = "20260101_000000";
+    const ARRIVING: &str = "20260102_000000";
+    let tree = TempTree::new();
+    let (source, target) = (tree.path.join("source"), tree.path.join("target"));
+    let place = |key: &str| format!("chronicle/20260811/import.text/{key}/note_transcript.md");
+    for (root, id, words) in [(&target, HERE, "mine"), (&source, ARRIVING, "arriving")] {
+        write(root, &place("120000_300"), words.as_bytes());
+        write(root, &place("130000_300"), b"the same in both");
+        // Another stream moves at that moment too.
+        let event = "chronicle/20260811/import.ics/120000_300/event.md";
+        write(root, event, words.as_bytes());
+        let segment =
+            |key: &str| json!({"day": "20260811", "stream": "import.text", "segment": key});
+        let record = json!({
+            "source_type": "text",
+            "segments": [segment("120000_300"), segment("130000_300")],
+            "all_created_files": ["20260811/import.text/120000_300/note_transcript.md"],
+        });
+        write(
+            root,
+            &format!("imports/{id}/imported.json"),
+            record.to_string().as_bytes(),
+        );
+        let row = json!({"id": "one", "segments": [{"day": "20260811", "key": "120000_300"}]});
+        write(
+            root,
+            &format!("imports/{id}/content_manifest.jsonl"),
+            format!("{row}\n").as_bytes(),
+        );
+        // The owner's own file is brought across as it is.
+        write(
+            root,
+            &format!("imports/{id}/note.json"),
+            record.to_string().as_bytes(),
+        );
+    }
+    let archive = archive_from(&source, &tree.path);
+    let options = options(&tree);
+    merge_journal_archive(&archive, &target, &options, None).unwrap();
+    let words = |key: &str| fs::read_to_string(target.join(place(key))).ok();
+    assert_eq!(words("120000_301").as_deref(), Some("arriving"));
+    let brought =
+        |name: &str| fs::read_to_string(target.join(format!("imports/{ARRIVING}/{name}"))).unwrap();
+    for name in ["imported.json", "content_manifest.jsonl"] {
+        assert!(brought(name).contains("120000_301"), "{name}");
+        assert!(!brought(name).contains("120000_300"), "{name}");
+    }
+    assert!(brought("imported.json").contains("130000_300"));
+    assert!(brought("note.json").contains("120000_300"));
+
+    // A record that didn't come across the first time still finds the segment.
+    fs::remove_dir_all(target.join(format!("imports/{ARRIVING}"))).unwrap();
+    merge_journal_archive(&archive, &target, &options, None).unwrap();
+    assert!(brought("imported.json").contains("120000_301"));
+
+    solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(
+        &target,
+        ARRIVING,
+        solstone_core_removals::Action::ImportDelete,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+    assert_eq!(words("120000_301"), None);
+    assert_eq!(words("120000_300").as_deref(), Some("mine"));
+    assert_eq!(words("130000_300").as_deref(), Some("the same in both"));
+}
+
+#[test]
 fn retry_preserves_missing_or_different_archived_files_as_a_separate_segment() {
     for changed in [
         "value",
@@ -1141,8 +1214,12 @@ fn a_merged_body_source_keeps_its_zone_and_leaves_another_journals_run_state_beh
     fs::create_dir_all(&target).unwrap();
     body_window(&source, "20260110", "090000_3600", "r1");
     write(&source, APPLE_ZONE, DENVER);
+    for name in ["oura", "garmin", "strava"] {
+        write(&source, &format!("imports/.{name}-zone.json"), DENVER);
+    }
     write(&source, "imports/.apple_health-run/state.json", b"{}");
     write(&source, "imports/.oura-run/state.json", b"{}");
+    write(&source, "imports/.garmin-run/state.json", b"{}");
     // Old bundles, native and Python-era, are carried as they always were.
     write(
         &source,
@@ -1154,7 +1231,10 @@ fn a_merged_body_source_keeps_its_zone_and_leaves_another_journals_run_state_beh
     let archive = archive_from(&source, &tree.path);
     let result = merge_journal_archive(&archive, &target, &options(&tree), None).unwrap();
 
-    assert_eq!(fs::read(target.join(APPLE_ZONE)).unwrap(), DENVER);
+    for name in ["apple_health", "oura", "garmin", "strava"] {
+        let zone = target.join(format!("imports/.{name}-zone.json"));
+        assert_eq!(fs::read(zone).unwrap(), DENVER, "{name}");
+    }
     assert!(
         target
             .join("chronicle/20260110/import.apple_health/090000_3600/body.jsonl")
@@ -1162,6 +1242,7 @@ fn a_merged_body_source_keeps_its_zone_and_leaves_another_journals_run_state_beh
     );
     assert!(!target.join("imports/.apple_health-run").exists());
     assert!(!target.join("imports/.oura-run").exists());
+    assert!(!target.join("imports/.garmin-run").exists());
     assert!(
         target
             .join("imports/body-01ARZ3NDEKTSV4RRFFQ69G5FAV/manifest.json")
