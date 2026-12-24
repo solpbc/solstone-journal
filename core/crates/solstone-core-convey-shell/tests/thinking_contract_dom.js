@@ -4418,7 +4418,7 @@ module.exports = async function thinkingContractCases(crateDir) {
         if (when === 'after the unlock') answer();
         await run(p, 3000);
         assert.ok(t.sent === 0 && t.free(), `nothing goes (${t.sent})`);
-        assert.ok(change.line(p).includes(unsent(p)), `and it says so (${change.line(p)})`);
+        assert.ok(change.line(p).includes(unsent(p)) && p.notices.length === 0, `and it says so, once (${change.line(p)}, ${p.notices.length})`);
       });
     }
   }
