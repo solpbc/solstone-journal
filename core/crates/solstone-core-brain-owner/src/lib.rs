@@ -1639,7 +1639,7 @@ fn component_for_reason(
 
 pub fn owner_view(journal: &Path, config: &Map<String, Value>, now: Timestamp) -> OwnerView {
     let inspection = inspect_brain_state(journal, config, now);
-    let (failing_component, observed_at, expires_at) = evidence_view(inspection.record.as_ref());
+    let (failing_component, observed_at, expires_at) = evidence_view(inspection.record_of_choice());
     let checked_age = observed_at
         .as_deref()
         .and_then(|value| parse_rfc3339(value).ok())
@@ -1904,6 +1904,65 @@ mod tests {
             path: None,
             checked_age: None,
             transient: None,
+        }
+    }
+
+    #[test]
+    fn a_switched_choice_shows_nothing_of_the_last_check() {
+        let journal = tempfile::tempdir().unwrap();
+        let settings = journal.path().join("config/journal.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        let cloud = json!({
+            "env": {"ANTHROPIC_API_KEY": "synthetic"},
+            "providers": {"active": {"provider": "anthropic", "model": "claude-example"}},
+        });
+        std::fs::write(&settings, cloud.to_string()).unwrap();
+        let now = Timestamp::now();
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": utc_rfc3339(now),
+            "expires_at": utc_rfc3339(now + SignedDuration::from_hours(1)),
+        });
+        let failed = json!({
+            "status": "failed",
+            "observed_at": utc_rfc3339(now),
+            "reason_code": "provider_response_invalid",
+        });
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": failed}),
+            now,
+            None,
+        )
+        .unwrap();
+        let view = |config: &Value| owner_view(journal.path(), config.as_object().unwrap(), now);
+        let own = view(&cloud);
+        assert_eq!(own.failing_component.as_deref(), Some("generate"));
+        assert!(own.observed_at.is_some());
+
+        for (config, lane, state) in [
+            (json!({"providers": {}}), "none", "blocked"),
+            (
+                json!({"providers": {"active": {"provider": "local"}}}),
+                "bundled",
+                "blocked",
+            ),
+        ] {
+            let switched = view(&config);
+            assert_eq!(switched.lane.as_deref(), Some(lane));
+            assert_eq!(switched.aggregate_state, state);
+            assert_ne!(switched.model.as_deref(), Some("claude-example"));
+            assert_eq!(switched.failing_component, None);
+            assert_eq!(switched.observed_at, None);
+            assert_eq!(switched.expires_at, None);
+            assert_eq!(switched.checked_age, None);
+            // Callers compare this with the record, whichever choice it was of.
+            assert_eq!(switched.fingerprint_sha256, own.fingerprint_sha256);
         }
     }
 

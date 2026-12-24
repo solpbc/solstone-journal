@@ -724,22 +724,6 @@ fn a_local_model_download_reads_as_setup_only_while_its_installer_runs() {
 }
 
 #[test]
-fn none_lane_inspection_without_key_reports_fingerprint_key_unavailable() {
-    let journal = TestJournal::new();
-    write_valid_bundled_record(&journal);
-    let config = serde_json::json!({
-        "providers": {"active": {"provider": "none"}},
-    });
-
-    let inspection = inspect_brain_state(&journal.path, object(&config), fixture_now());
-    assert_eq!(inspection.status, InspectionStatus::Ok);
-    assert_eq!(
-        inspection.projection.reason_code.as_deref(),
-        Some("fingerprint_key_unavailable")
-    );
-}
-
-#[test]
 fn inspection_outcomes_are_real_filesystem_conditions() {
     let journal = TestJournal::new();
     let missing = inspect_brain_state(&journal.path, bundled_config(), fixture_now());

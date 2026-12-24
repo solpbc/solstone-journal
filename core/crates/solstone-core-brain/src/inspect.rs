@@ -62,6 +62,20 @@ pub struct BrainInspection {
     /// from it, and a durable format's null-versus-absent distinctions are not
     /// re-decided by a `Serialize` impl.
     pub record: Option<Value>,
+    /// Whether the check saved in `record` was made of the choice the settings
+    /// name now. The reason can't tell this afterwards: two servers of the
+    /// owner's own can carry the same names, and an install under way takes the
+    /// place of a changed-settings reason.
+    pub record_is_of_choice: bool,
+}
+
+impl BrainInspection {
+    /// The saved record, for showing its result beside the current choice:
+    /// nothing when it checked another one. A reader that holds the record to
+    /// its own test reads `record`.
+    pub fn record_of_choice(&self) -> Option<&Value> {
+        self.record.as_ref().filter(|_| self.record_is_of_choice)
+    }
 }
 
 pub fn brain_state_path(journal_path: &Path) -> PathBuf {
@@ -227,9 +241,6 @@ pub fn inspect_brain_state_with_clock(
         Ok(StoredCredentialBinding::Matches | StoredCredentialBinding::Corrupt) => {
             inspection.projection.aggregate_state = aggregate_for_reason("provider_key_invalid");
             inspection.projection.reason_code = Some("provider_key_invalid".to_owned());
-            inspection.projection.active_lane = resolution.lane;
-            inspection.projection.active_provider = Some(resolution.provider);
-            inspection.projection.active_model = resolution.model;
             inspection.projection.runtime_transition_in_progress = false;
         }
         Err(_) if inspection.projection.aggregate_state == "ready" => {
@@ -317,81 +328,47 @@ fn inspect_durable_brain_state_with_clock(
         None => load_existing_fingerprint_key(journal_path),
     };
     let resolution = derive_active_brain_lane(config);
-    if resolution.lane.is_none() {
-        return inspection(
-            status,
-            project_brain_state(record.as_ref(), config, false, None, None, now),
-            error,
-            raw,
-        );
-    }
     let Some(record) = record else {
-        let key = existing_key();
-        return inspection(
-            status,
-            projection_without_record(
-                config,
-                &resolution,
-                key.as_ref(),
-                record_reason.expect("record outcome reason"),
-            ),
-            error,
-            raw,
+        let projection = projection_without_record(
+            config,
+            &resolution,
+            existing_key().as_ref(),
+            record_reason.expect("record outcome reason"),
         );
+        return inspection(status, projection, error, raw, false);
     };
-    if resolution.lane.as_deref() == Some("none") {
-        return inspection(
-            status,
-            project_brain_state(Some(&record), config, false, None, None, now),
-            error,
-            raw,
-        );
-    }
-    let key = match existing_key() {
-        Some(key) => key,
-        None => {
-            if credential_overlay(config, &resolution, None) == CredentialOverlay::Rejected {
-                return inspection(
-                    status,
-                    credential_rejection_projection(&record, &resolution),
-                    error,
-                    raw,
-                );
-            }
-            return inspection(
-                status,
-                record_projection(&record, "unknown", Some("fingerprint_key_unavailable")),
-                error,
-                raw,
-            );
-        }
-    };
+    // Only a choice that can be checked has a fingerprint to compare.
+    let key = resolution
+        .lane
+        .as_deref()
+        .filter(|lane| *lane != "none")
+        .and_then(|_| existing_key());
     let runtime = (resolution.lane.as_deref() == Some("bundled"))
         .then(|| inspect_runtime_health(journal_path));
-    let refresh_permit_active = if record.checking.is_some() {
+    let (refresh_permit_active, lease_error) = if key.is_some() && record.checking.is_some() {
         match probe_file_lease_held(&brain_refresh_lease_path(journal_path)) {
-            Ok(held) => held,
-            Err(error) => {
-                return inspection(
-                    status,
-                    record_projection(&record, "unknown", Some("brain_check_interrupted")),
-                    Some(error.to_string()),
-                    raw,
-                );
-            }
+            Ok(held) => (held, None),
+            Err(error) => (false, Some(error.to_string())),
         }
     } else {
-        false
+        (false, None)
     };
-    let mut projection = project_brain_state_with_journal(
-        Some(&record),
+    let (mut projection, of_choice) = project_saved_state(
+        &record,
         config,
+        &resolution,
         refresh_permit_active,
-        Some(&key),
+        key.as_ref(),
         runtime.as_ref(),
         now,
         Some(journal_path),
     );
+    if lease_error.is_some() {
+        projection.aggregate_state = aggregate_for_reason("brain_check_interrupted");
+        projection.reason_code = Some("brain_check_interrupted".to_owned());
+        projection.runtime_transition_in_progress = false;
+        return inspection(status, projection, lease_error, raw, of_choice);
+    }
     // The runtime record only notices a model download on its next pass. The
     // install record knows at once, so a local model the owner just chose
     // reads as being set up from the first second, not as a fault.
@@ -410,7 +387,7 @@ fn inspect_durable_brain_state_with_clock(
         }
         projection.runtime_transition_in_progress = true;
     }
-    inspection(InspectionStatus::Ok, projection, None, raw)
+    inspection(status, projection, None, raw, of_choice)
 }
 
 pub fn project_brain_state(
@@ -421,163 +398,139 @@ pub fn project_brain_state(
     runtime_health: Option<&RuntimeRecordInspection>,
     now: Timestamp,
 ) -> BrainProjection {
-    project_brain_state_with_journal(
-        record,
-        config,
-        refresh_permit_active,
-        hmac_key,
-        runtime_health,
-        now,
-        None,
-    )
+    let resolution = derive_active_brain_lane(config);
+    match record {
+        Some(record) => {
+            project_saved_state(
+                record,
+                config,
+                &resolution,
+                refresh_permit_active,
+                hmac_key,
+                runtime_health,
+                now,
+                None,
+            )
+            .0
+        }
+        None => projection_without_record(config, &resolution, hmac_key, "brain_record_missing"),
+    }
 }
 
-pub fn project_brain_state_with_journal(
-    record: Option<&BrainStateRecord>,
+/// Judge the current choice from the last saved check, and say whether that
+/// check was made of this choice.
+#[allow(clippy::too_many_arguments)]
+fn project_saved_state(
+    record: &BrainStateRecord,
     config: &Map<String, Value>,
+    resolution: &LaneResolution,
     refresh_permit_active: bool,
     hmac_key: Option<&[u8; 32]>,
     runtime_health: Option<&RuntimeRecordInspection>,
     now: Timestamp,
     journal: Option<&Path>,
-) -> BrainProjection {
-    let resolution = derive_active_brain_lane(config);
-    if resolution.lane.is_none() {
-        return BrainProjection {
-            aggregate_state: "unknown".to_owned(),
-            reason_code: Some("configuration_invalid".to_owned()),
-            active_lane: None,
-            active_provider: Some(resolution.provider),
-            active_model: resolution.model,
-            fingerprint_sha256: record.and_then(|record| record.fingerprint_sha256.clone()),
-            runtime_transition_in_progress: false,
-        };
-    }
-    let lane = resolution.lane.as_deref().expect("checked lane resolution");
-    let Some(record) = record else {
-        return projection_without_record(config, &resolution, hmac_key, "brain_record_missing");
+) -> (BrainProjection, bool) {
+    // The choice is always the one the settings name. The record says only what
+    // was checked last, and keeps its own fingerprint.
+    let projected = |state: &str, reason: Option<&str>| BrainProjection {
+        fingerprint_sha256: record.fingerprint_sha256.clone(),
+        ..choice_projection(resolution, state, reason)
     };
-    let runtime_inputs = (lane == "bundled").then(|| bundled_runtime_inputs(runtime_health));
-    let runtime_reason = runtime_inputs.as_ref().and_then(|inputs| inputs.0.clone());
-    let (mut aggregate_state, mut reason_code) = reduce_evidence_with_runtime(
-        record,
-        now,
-        refresh_permit_active,
-        runtime_reason.as_deref(),
-    );
-    let fingerprint_sha256 = record.fingerprint_sha256.clone();
-    if lane == "none" && record.active_lane == "none" {
-        return record_projection(record, &aggregate_state, reason_code.as_deref());
-    }
-    let mut config_changed = false;
-    let overlay = credential_overlay(config, &resolution, hmac_key);
-    if hmac_key.is_none() {
-        if overlay == CredentialOverlay::Rejected {
-            return credential_rejection_projection(record, &resolution);
+    let judged = |reason: &str| projected(&aggregate_for_reason(reason), Some(reason));
+    let Some(lane) = resolution.lane.as_deref() else {
+        return (judged("configuration_invalid"), false);
+    };
+    if lane == "none" {
+        if record.active_lane != "none" {
+            return (judged("thinking_engine_not_chosen"), false);
         }
-        return BrainProjection {
-            aggregate_state: "unknown".to_owned(),
-            reason_code: Some("fingerprint_key_unavailable".to_owned()),
-            active_lane: Some(record.active_lane.clone()),
-            active_provider: record.active_provider.clone(),
-            active_model: record.active_model.clone(),
-            fingerprint_sha256,
-            runtime_transition_in_progress: false,
-        };
+        let (state, reason) =
+            reduce_evidence_with_runtime(record, now, refresh_permit_active, None);
+        return (projected(&state, reason.as_deref()), true);
     }
+    let (runtime_reason, desired) = if lane == "bundled" {
+        bundled_runtime_inputs(runtime_health)
+    } else {
+        (None, None)
+    };
+    // A record of nothing chosen was made without a key, and never had a check a
+    // key could vouch for.
+    let key_missing = hmac_key.is_none() && record.active_lane != "none";
+    // A local model that is stopped or still downloading has no fingerprint yet.
+    let awaiting_target = lane == "bundled" && desired.is_none();
+    let fingerprint = hmac_key.filter(|_| !awaiting_target).map(|key| {
+        build_active_brain_fingerprint(config, key, desired.map(Value::String), journal)
+    });
+    let of_choice = match &fingerprint {
+        Some(Ok(fingerprint)) => *fingerprint == record.fingerprint_sha256,
+        // The computer has one local model by this name, so the names are enough.
+        // A service or server of the same name can still be another one.
+        None if hmac_key.is_some() => {
+            record.active_lane == lane && record.active_model == resolution.model
+        }
+        Some(Err(_)) | None => false,
+    };
+    let overlay = credential_overlay(config, resolution, hmac_key);
     if overlay == CredentialOverlay::Rejected {
-        return credential_rejection_projection(record, &resolution);
+        return (judged("provider_key_invalid"), of_choice);
+    }
+    if key_missing {
+        return (judged("fingerprint_key_unavailable"), of_choice);
     }
     if record_timestamp_invalid(record, now) {
-        return BrainProjection {
-            aggregate_state: "unknown".to_owned(),
-            reason_code: Some("brain_record_invalid".to_owned()),
-            active_lane: Some(record.active_lane.clone()),
-            active_provider: record.active_provider.clone(),
-            active_model: record.active_model.clone(),
-            fingerprint_sha256,
-            runtime_transition_in_progress: false,
-        };
+        return (judged("brain_record_invalid"), of_choice);
     }
-    if lane == "bundled" {
-        let desired = runtime_inputs.and_then(|inputs| inputs.1);
-        if desired.is_none() {
-            return BrainProjection {
-                aggregate_state,
-                reason_code,
-                active_lane: Some(record.active_lane.clone()),
-                active_provider: record.active_provider.clone(),
-                active_model: record.active_model.clone(),
-                fingerprint_sha256,
-                runtime_transition_in_progress: runtime_transition_in_progress(
-                    lane,
-                    runtime_health,
-                ),
-            };
+    let mut projection = match fingerprint {
+        Some(Err(error)) => projected("unknown", Some(&error.0)),
+        // A model newly run here is only as far along as its runtime. That says
+        // more than that the check of another choice is out of date.
+        _ if !of_choice => judged(
+            runtime_reason
+                .as_deref()
+                .filter(|_| awaiting_target || record.active_lane != lane)
+                .unwrap_or("brain_config_changed"),
+        ),
+        _ => {
+            let (state, reason) = reduce_evidence_with_runtime(
+                record,
+                now,
+                refresh_permit_active,
+                runtime_reason.as_deref(),
+            );
+            projected(&state, reason.as_deref())
         }
-        if let (Some(key), Some(desired)) = (hmac_key, desired) {
-            match build_active_brain_fingerprint(config, key, Some(Value::String(desired)), journal)
-            {
-                Ok(fingerprint) if fingerprint == record.fingerprint_sha256 => {}
-                Ok(_) => {
-                    aggregate_state = "unknown".to_owned();
-                    reason_code = Some("brain_config_changed".to_owned());
-                    config_changed = true;
-                }
-                Err(error) => {
-                    aggregate_state = "unknown".to_owned();
-                    reason_code = Some(error.0);
-                }
-            }
-        }
-    } else if let Some(key) = hmac_key {
-        match build_active_brain_fingerprint(config, key, None, journal) {
-            Ok(fingerprint) if fingerprint == record.fingerprint_sha256 => {}
-            Ok(_) => {
-                aggregate_state = "unknown".to_owned();
-                reason_code = Some("brain_config_changed".to_owned());
-                config_changed = true;
-            }
-            Err(error) => {
-                aggregate_state = "unknown".to_owned();
-                reason_code = Some(error.0);
-            }
-        }
-    }
-    let missing_key = overlay == CredentialOverlay::Missing
-        && (aggregate_state == "ready"
-            || reason_code.is_none()
-            || reason_code.as_deref() == Some("brain_config_changed"));
-    if missing_key {
-        aggregate_state = aggregate_for_reason("provider_key_missing");
-        reason_code = Some("provider_key_missing".to_owned());
-        config_changed = true;
-    }
-    let runtime_transition = reason_code.as_deref() != Some("brain_config_changed")
-        && reason_code.as_deref() != Some("provider_key_missing")
-        && reason_code.as_deref() != Some("provider_key_invalid")
-        && runtime_transition_in_progress(lane, runtime_health);
-    let (active_lane, active_provider, active_model) = if config_changed {
-        (
-            resolution.lane.clone(),
-            Some(resolution.provider.clone()),
-            resolution.model.clone(),
-        )
-    } else {
-        (
-            Some(record.active_lane.clone()),
-            record.active_provider.clone(),
-            record.active_model.clone(),
-        )
     };
+    if overlay == CredentialOverlay::Missing
+        && (projection.aggregate_state == "ready"
+            || matches!(
+                projection.reason_code.as_deref(),
+                None | Some("brain_config_changed")
+            ))
+    {
+        projection = judged("provider_key_missing");
+    }
+    projection.runtime_transition_in_progress =
+        !matches!(
+            projection.reason_code.as_deref(),
+            Some("brain_config_changed" | "provider_key_missing" | "provider_key_invalid")
+        ) && runtime_transition_in_progress(lane, runtime_health);
+    (projection, of_choice)
+}
+
+/// A state of the current choice, with nothing taken from a saved check.
+fn choice_projection(
+    resolution: &LaneResolution,
+    aggregate_state: &str,
+    reason_code: Option<&str>,
+) -> BrainProjection {
     BrainProjection {
-        aggregate_state,
-        reason_code,
-        active_lane,
-        active_provider,
-        active_model,
-        fingerprint_sha256,
-        runtime_transition_in_progress: runtime_transition,
+        aggregate_state: aggregate_state.to_owned(),
+        reason_code: reason_code.map(str::to_owned),
+        active_lane: resolution.lane.clone(),
+        active_provider: Some(resolution.provider.clone()),
+        active_model: resolution.model.clone(),
+        fingerprint_sha256: None,
+        runtime_transition_in_progress: false,
     }
 }
 
@@ -643,42 +596,13 @@ fn projection_without_record(
     hmac_key: Option<&[u8; 32]>,
     record_reason: &str,
 ) -> BrainProjection {
-    match credential_overlay(config, resolution, hmac_key) {
-        CredentialOverlay::Rejected => BrainProjection {
-            aggregate_state: aggregate_for_reason("provider_key_invalid"),
-            reason_code: Some("provider_key_invalid".to_owned()),
-            active_lane: resolution.lane.clone(),
-            active_provider: Some(resolution.provider.clone()),
-            active_model: resolution.model.clone(),
-            fingerprint_sha256: None,
-            runtime_transition_in_progress: false,
-        },
-        CredentialOverlay::Missing => BrainProjection {
-            aggregate_state: aggregate_for_reason("provider_key_missing"),
-            reason_code: Some("provider_key_missing".to_owned()),
-            active_lane: resolution.lane.clone(),
-            active_provider: Some(resolution.provider.clone()),
-            active_model: resolution.model.clone(),
-            fingerprint_sha256: None,
-            runtime_transition_in_progress: false,
-        },
-        CredentialOverlay::None => record_outcome_projection(record_reason, resolution),
-    }
-}
-
-fn credential_rejection_projection(
-    record: &BrainStateRecord,
-    resolution: &LaneResolution,
-) -> BrainProjection {
-    BrainProjection {
-        aggregate_state: aggregate_for_reason("provider_key_invalid"),
-        reason_code: Some("provider_key_invalid".to_owned()),
-        active_lane: resolution.lane.clone(),
-        active_provider: Some(resolution.provider.clone()),
-        active_model: resolution.model.clone(),
-        fingerprint_sha256: record.fingerprint_sha256.clone(),
-        runtime_transition_in_progress: false,
-    }
+    let reason = match credential_overlay(config, resolution, hmac_key) {
+        CredentialOverlay::Rejected => "provider_key_invalid",
+        CredentialOverlay::Missing => "provider_key_missing",
+        CredentialOverlay::None if resolution.lane.is_none() => "configuration_invalid",
+        CredentialOverlay::None => record_reason,
+    };
+    choice_projection(resolution, &aggregate_for_reason(reason), Some(reason))
 }
 
 fn aggregate_for_reason(reason: &str) -> String {
@@ -712,37 +636,6 @@ fn validation_entry<'a>(config: &'a Map<String, Value>, provider: &str) -> Optio
         .and_then(|providers| providers.get("key_validation"))
         .and_then(Value::as_object)
         .and_then(|entries| entries.get(provider))
-}
-
-fn record_outcome_projection(
-    reason: &str,
-    resolution: &crate::fingerprint::LaneResolution,
-) -> BrainProjection {
-    BrainProjection {
-        aggregate_state: "unknown".to_owned(),
-        reason_code: Some(reason.to_owned()),
-        active_lane: resolution.lane.clone(),
-        active_provider: Some(resolution.provider.clone()),
-        active_model: resolution.model.clone(),
-        fingerprint_sha256: None,
-        runtime_transition_in_progress: false,
-    }
-}
-
-fn record_projection(
-    record: &BrainStateRecord,
-    aggregate_state: &str,
-    reason_code: Option<&str>,
-) -> BrainProjection {
-    BrainProjection {
-        aggregate_state: aggregate_state.to_owned(),
-        reason_code: reason_code.map(str::to_owned),
-        active_lane: Some(record.active_lane.clone()),
-        active_provider: record.active_provider.clone(),
-        active_model: record.active_model.clone(),
-        fingerprint_sha256: record.fingerprint_sha256.clone(),
-        runtime_transition_in_progress: false,
-    }
 }
 
 /// Read the bundled runtime health record for a prerequisite probe.
@@ -905,12 +798,14 @@ fn inspection(
     projection: BrainProjection,
     error: Option<String>,
     record: Option<Value>,
+    record_is_of_choice: bool,
 ) -> BrainInspection {
     BrainInspection {
         status,
         projection,
         error,
         record,
+        record_is_of_choice,
     }
 }
 
@@ -1107,14 +1002,13 @@ mod tests {
         config: &Map<String, Value>,
         key: Option<&[u8; 32]>,
     ) -> BrainProjection {
-        project_brain_state_with_journal(
+        project_brain_state(
             Some(&record_named(record)),
             config,
             false,
             key,
             None,
             fixture_now(),
-            None,
         )
     }
 
@@ -1411,5 +1305,541 @@ mod tests {
     #[test]
     fn corrupt_brain_record_overlays_bound_rejection_and_missing_key() {
         assert_record_free_overlay(Some(b"{"));
+    }
+
+    /// A journal whose last saved check is the named fixture record.
+    fn checked_journal(record: Option<&str>, key: bool) -> TempJournal {
+        let journal = TempJournal::new();
+        let path = brain_state_path(journal.0.path());
+        fs::create_dir_all(path.parent().expect("health")).expect("health directory");
+        if let Some(record) = record {
+            let record = &crate::fixture::projection_fixture().records[record];
+            fs::write(path, record.to_string()).expect("record");
+        }
+        if key {
+            write_key(&journal);
+        }
+        journal
+    }
+
+    fn write_key(journal: &TempJournal) {
+        fs::write(brain_fingerprint_key_path(journal.0.path()), fixture_key()).expect("key");
+    }
+
+    fn inspect_named(journal: &TempJournal, config: &str) -> BrainInspection {
+        inspect_brain_state(journal.0.path(), &config_named(config), fixture_now())
+    }
+
+    #[track_caller]
+    fn assert_shown(inspection: &BrainInspection, lane: &str, state: &str, reason: Option<&str>) {
+        let shown = &inspection.projection;
+        assert_eq!(shown.active_lane.as_deref(), Some(lane), "{inspection:?}");
+        assert_eq!(shown.aggregate_state, state, "{inspection:?}");
+        assert_eq!(shown.reason_code.as_deref(), reason, "{inspection:?}");
+    }
+
+    /// The saved check is left out of the display and kept whole for the readers
+    /// that judge it themselves.
+    #[track_caller]
+    fn assert_check_of_another_choice(inspection: &BrainInspection, record: &str) {
+        let saved = &crate::fixture::projection_fixture().records[record];
+        assert_eq!(inspection.record.as_ref(), Some(saved));
+        assert_eq!(inspection.record_of_choice(), None, "{inspection:?}");
+        assert_eq!(
+            inspection.projection.fingerprint_sha256.as_deref(),
+            saved["fingerprint_sha256"].as_str()
+        );
+        let view = crate::present_brain_inspection(inspection, fixture_now());
+        assert_eq!(view.evidence.observed_at, None);
+        // It reads as if there were no saved check at all.
+        let unchecked = BrainInspection {
+            record: None,
+            ..inspection.clone()
+        };
+        assert_eq!(
+            view,
+            crate::present_brain_inspection(&unchecked, fixture_now())
+        );
+    }
+
+    const OTHER_CHOICES: [&str; 3] = ["lane_spp", "lane_byo_cloud", "lane_byo_endpoint"];
+    const SAVED_CHECKS: [&str; 6] = [
+        "ready",
+        "generate_failed",
+        "prerequisites_blocked",
+        "evidence_expired",
+        "checking_fresh",
+        "marker_current",
+    ];
+
+    #[test]
+    fn nothing_chosen_never_names_what_was_checked_last() {
+        for config in ["lane_none", "config_missing_provider"] {
+            for other in OTHER_CHOICES.into_iter().chain(["lane_bundled"]) {
+                for (check, key) in SAVED_CHECKS
+                    .into_iter()
+                    .flat_map(|check| [(check, true), (check, false)])
+                {
+                    let record = format!("{other}/{check}");
+                    let inspection = inspect_named(&checked_journal(Some(&record), key), config);
+                    assert_shown(
+                        &inspection,
+                        "none",
+                        "blocked",
+                        Some("thinking_engine_not_chosen"),
+                    );
+                    assert_eq!(inspection.projection.active_model, None);
+                    assert_check_of_another_choice(&inspection, &record);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn nothing_chosen_reads_as_the_check_that_records_it() {
+        let journal = checked_journal(Some("lane_spp/ready"), true);
+        let config = config_named("lane_none");
+        fs::create_dir_all(journal.0.path().join("config")).expect("config directory");
+        fs::write(
+            journal.0.path().join("config/journal.json"),
+            Value::Object(config).to_string(),
+        )
+        .expect("config");
+        let before = inspect_named(&journal, "lane_none");
+        let now = fixture_now();
+        assert!(
+            crate::begin_refresh(journal.0.path(), now, None, None, false, None)
+                .expect("nothing to check")
+                .is_none()
+        );
+        let after = inspect_named(&journal, "lane_none");
+        assert!(after.record_of_choice().is_some());
+        let shown = |inspection: &BrainInspection| BrainProjection {
+            fingerprint_sha256: None,
+            ..inspection.projection.clone()
+        };
+        assert_eq!(shown(&before), shown(&after));
+        let words = |inspection: &BrainInspection| {
+            let view = crate::present_brain_inspection(inspection, now);
+            (view.headline, view.reason_text, view.failing_component)
+        };
+        assert_eq!(words(&before), words(&after));
+    }
+
+    #[test]
+    fn nothing_chosen_keeps_the_reason_a_record_is_missing_or_invalid() {
+        let journal = checked_journal(None, true);
+        let missing = inspect_named(&journal, "lane_none");
+        assert_shown(&missing, "none", "unknown", Some("brain_record_missing"));
+        fs::write(brain_state_path(journal.0.path()), "{").expect("record");
+        let invalid = inspect_named(&journal, "lane_none");
+        assert_shown(&invalid, "none", "unknown", Some("brain_record_invalid"));
+        assert_eq!(invalid.status, InspectionStatus::Corrupt);
+    }
+
+    fn runtime_at(phase: &str, reason: &str, target: Option<&str>) -> Value {
+        let mut record = inspect_runtime_health(TempJournal::new().0.path())
+            .record
+            .expect("a stopped runtime");
+        record["phase"] = json!(phase);
+        record["reason_code"] = json!(reason);
+        record["desired_fingerprint_sha256"] = json!(target.map(|digit| digit.repeat(64)));
+        record
+    }
+
+    #[test]
+    fn local_after_another_choice_is_judged_by_its_runtime_alone() {
+        let runtimes = [
+            (None, "local_runtime_not_ready", false),
+            (
+                Some(runtime_at("not-desired", "provider-not-needed", None)),
+                "local_runtime_not_ready",
+                false,
+            ),
+            (
+                Some(runtime_at("stopped", "process-exited", None)),
+                "local_runtime_not_ready",
+                false,
+            ),
+            (
+                Some(runtime_at("artifact-not-ready", "artifact-missing", None)),
+                "local_artifact_not_ready",
+                false,
+            ),
+            (
+                Some(runtime_at("starting", "launch-requested", Some("d"))),
+                "local_runtime_not_ready",
+                true,
+            ),
+            (
+                Some(json!({"phase": "not-a-real-phase"})),
+                "local_runtime_state_invalid",
+                false,
+            ),
+        ];
+        for (runtime, reason, starting) in &runtimes {
+            let records = OTHER_CHOICES
+                .iter()
+                .flat_map(|other| SAVED_CHECKS.map(|check| format!("{other}/{check}")))
+                .chain(["lane_none/ready".to_owned()]);
+            for record in records {
+                let journal = checked_journal(Some(&record), true);
+                if let Some(runtime) = runtime {
+                    journal.write_runtime(runtime.clone());
+                }
+                let inspection = inspect_named(&journal, "lane_bundled");
+                assert_shown(
+                    &inspection,
+                    "bundled",
+                    &aggregate_for_reason(reason),
+                    Some(*reason),
+                );
+                assert_eq!(
+                    inspection.projection.active_model.as_deref(),
+                    Some("local/qwen3.5-4b")
+                );
+                assert_eq!(
+                    inspection.projection.runtime_transition_in_progress,
+                    *starting
+                );
+                assert_check_of_another_choice(&inspection, &record);
+            }
+        }
+    }
+
+    #[test]
+    fn a_ready_local_model_waits_for_its_own_check() {
+        for record in ["lane_spp/ready", "lane_byo_cloud/generate_failed"] {
+            let journal = checked_journal(Some(record), true);
+            journal.write_runtime(runtime_at("ready", "probe-ready", Some("d")));
+            let inspection = inspect_named(&journal, "lane_bundled");
+            assert_shown(
+                &inspection,
+                "bundled",
+                "unknown",
+                Some("brain_config_changed"),
+            );
+            assert_check_of_another_choice(&inspection, record);
+        }
+        // The same model under another target is a change to the choice itself.
+        let journal = checked_journal(Some("lane_bundled/ready"), true);
+        journal.write_runtime(runtime_at("starting", "launch-requested", Some("d")));
+        let inspection = inspect_named(&journal, "lane_bundled");
+        assert_shown(
+            &inspection,
+            "bundled",
+            "unknown",
+            Some("brain_config_changed"),
+        );
+        assert_check_of_another_choice(&inspection, "lane_bundled/ready");
+    }
+
+    #[test]
+    fn a_first_choice_needs_no_key_to_show_how_it_is_doing() {
+        let journal = checked_journal(Some("lane_none/ready"), false);
+        for (config, lane, state, reason) in [
+            (
+                "lane_bundled",
+                "bundled",
+                "blocked",
+                "local_runtime_not_ready",
+            ),
+            ("lane_spp", "spp", "unknown", "brain_config_changed"),
+            (
+                "lane_byo_cloud",
+                "byo-cloud",
+                "unknown",
+                "brain_config_changed",
+            ),
+        ] {
+            let inspection = inspect_named(&journal, config);
+            assert_shown(&inspection, lane, state, Some(reason));
+            assert_check_of_another_choice(&inspection, "lane_none/ready");
+        }
+        let mut no_cloud_key = config_named("lane_byo_cloud");
+        no_cloud_key.remove("env");
+        let inspection = inspect_brain_state(journal.0.path(), &no_cloud_key, fixture_now());
+        assert_shown(
+            &inspection,
+            "byo-cloud",
+            "blocked",
+            Some("provider_key_missing"),
+        );
+    }
+
+    #[test]
+    fn a_local_download_reads_as_setup_whatever_was_checked_before() {
+        for (record, key) in [
+            ("lane_spp/ready", true),
+            ("lane_byo_cloud/generate_failed", true),
+            ("lane_none/ready", true),
+            ("lane_none/ready", false),
+        ] {
+            let journal = checked_journal(Some(record), key);
+            let providers = journal.0.path().join("health/providers");
+            fs::create_dir_all(&providers).expect("providers");
+            fs::write(
+                providers.join("local.json"),
+                json!({"install_state": "downloading"}).to_string(),
+            )
+            .expect("install record");
+            let lease = fs::File::create(providers.join("local.lease")).expect("install lease");
+            lease.lock().expect("installer runs");
+            let inspection = inspect_named(&journal, "lane_bundled");
+            assert_shown(
+                &inspection,
+                "bundled",
+                "blocked",
+                Some("local_runtime_not_ready"),
+            );
+            assert_check_of_another_choice(&inspection, record);
+            let view = crate::present_brain_inspection(&inspection, fixture_now());
+            assert!(view.progressing, "{view:?}");
+
+            // The installer is gone and left its record behind.
+            drop(lease);
+            let interrupted = inspect_named(&journal, "lane_bundled");
+            assert!(!interrupted.projection.runtime_transition_in_progress);
+            assert_check_of_another_choice(&interrupted, record);
+        }
+    }
+
+    #[test]
+    fn a_local_check_still_speaks_for_a_local_model_without_a_target() {
+        for (check, reason) in [
+            ("ready", "local_runtime_not_ready"),
+            ("generate_failed", "generate"),
+        ] {
+            let record = format!("lane_bundled/{check}");
+            let inspection = inspect_named(&checked_journal(Some(&record), true), "lane_bundled");
+            assert_eq!(
+                inspection.projection.active_lane.as_deref(),
+                Some("bundled")
+            );
+            let saved = &crate::fixture::projection_fixture().records[&record];
+            assert_eq!(inspection.record_of_choice(), Some(saved));
+            let view = crate::present_brain_inspection(&inspection, fixture_now());
+            assert!(view.evidence.observed_at.is_some());
+            if check == "ready" {
+                assert_eq!(inspection.projection.reason_code.as_deref(), Some(reason));
+            } else {
+                assert_eq!(view.failing_component.as_deref(), Some(reason));
+                assert_eq!(
+                    inspection.projection.reason_code.as_deref(),
+                    saved["evidence"]["generate"]["reason_code"].as_str()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_switched_choice_is_named_with_or_without_the_key() {
+        for (record, config) in [
+            ("lane_spp/ready", "lane_byo_cloud"),
+            ("lane_spp/generate_failed", "lane_byo_cloud"),
+            ("lane_byo_cloud/ready", "lane_spp"),
+            ("lane_byo_cloud/generate_failed", "lane_byo_endpoint"),
+        ] {
+            let journal = checked_journal(Some(record), false);
+            let lane = config.trim_start_matches("lane_").replace('_', "-");
+            let without_key = inspect_named(&journal, config);
+            assert_shown(
+                &without_key,
+                &lane,
+                "unknown",
+                Some("fingerprint_key_unavailable"),
+            );
+            assert_check_of_another_choice(&without_key, record);
+            write_key(&journal);
+            let changed = inspect_named(&journal, config);
+            assert_shown(&changed, &lane, "unknown", Some("brain_config_changed"));
+            assert_check_of_another_choice(&changed, record);
+        }
+    }
+
+    #[test]
+    fn a_missing_key_file_vouches_for_no_check_until_it_is_back() {
+        for lane in [
+            "lane_spp",
+            "lane_byo_cloud",
+            "lane_byo_endpoint",
+            "lane_bundled",
+        ] {
+            let record = format!("{lane}/ready");
+            let journal = checked_journal(Some(&record), false);
+            let inspection = inspect_named(&journal, lane);
+            let name = lane.trim_start_matches("lane_").replace('_', "-");
+            assert_shown(
+                &inspection,
+                &name,
+                "unknown",
+                Some("fingerprint_key_unavailable"),
+            );
+            assert_check_of_another_choice(&inspection, &record);
+            write_key(&journal);
+            let restored = inspect_named(&journal, lane);
+            assert!(restored.record_of_choice().is_some(), "{restored:?}");
+        }
+    }
+
+    #[test]
+    fn two_servers_with_the_same_names_do_not_share_a_check() {
+        let mut other = config_named("lane_byo_endpoint");
+        other["providers"]["local"]["endpoint_url"] = json!("http://127.0.0.1:9100");
+        let here = derive_active_brain_lane(&config_named("lane_byo_endpoint"));
+        assert_eq!(here, derive_active_brain_lane(&other));
+        for check in ["ready", "generate_failed"] {
+            let record = format!("lane_byo_endpoint/{check}");
+            for (key, reason) in [
+                (true, "brain_config_changed"),
+                (false, "fingerprint_key_unavailable"),
+            ] {
+                let journal = checked_journal(Some(&record), key);
+                let inspection = inspect_brain_state(journal.0.path(), &other, fixture_now());
+                assert_shown(&inspection, "byo-endpoint", "unknown", Some(reason));
+                assert_check_of_another_choice(&inspection, &record);
+            }
+            let same = inspect_named(&checked_journal(Some(&record), true), "lane_byo_endpoint");
+            assert!(same.record_of_choice().is_some());
+        }
+    }
+
+    #[test]
+    fn a_missing_or_refused_cloud_key_is_told_over_another_choices_check() {
+        let mut missing = config_named("lane_byo_cloud");
+        missing.remove("env");
+        let mut refused = config_named("lane_byo_cloud");
+        plant_rejection(
+            &mut refused,
+            "anthropic",
+            matching_entry("anthropic", "sk-test"),
+        );
+        for (config, state, reason) in [
+            (&missing, "blocked", "provider_key_missing"),
+            (&refused, "unhealthy", "provider_key_invalid"),
+        ] {
+            let journal = checked_journal(Some("lane_spp/ready"), true);
+            let inspection = inspect_brain_state(journal.0.path(), config, fixture_now());
+            assert_shown(&inspection, "byo-cloud", state, Some(reason));
+            assert_check_of_another_choice(&inspection, "lane_spp/ready");
+        }
+    }
+
+    #[test]
+    fn a_check_of_this_choice_stays_through_a_refused_key_or_unread_lease() {
+        let mut refused = config_named("lane_byo_cloud");
+        plant_rejection(
+            &mut refused,
+            "anthropic",
+            matching_entry("anthropic", "sk-test"),
+        );
+        let journal = checked_journal(Some("lane_byo_cloud/generate_failed"), true);
+        let inspection = inspect_brain_state(journal.0.path(), &refused, fixture_now());
+        assert_shown(
+            &inspection,
+            "byo-cloud",
+            "unhealthy",
+            Some("provider_key_invalid"),
+        );
+        assert!(inspection.record_of_choice().is_some());
+        let view = crate::present_brain_inspection(&inspection, fixture_now());
+        assert_eq!(view.failing_component.as_deref(), Some("generate"));
+        assert!(view.evidence.observed_at.is_some());
+
+        for (config, of_choice) in [("lane_byo_cloud", true), ("lane_byo_endpoint", false)] {
+            let journal = checked_journal(Some("lane_byo_cloud/checking_fresh"), true);
+            fs::create_dir(brain_refresh_lease_path(journal.0.path())).expect("unreadable lease");
+            let inspection = inspect_named(&journal, config);
+            assert!(inspection.error.is_some());
+            assert_eq!(
+                inspection.projection.reason_code.as_deref(),
+                Some("brain_check_interrupted")
+            );
+            assert_eq!(inspection.record_of_choice().is_some(), of_choice);
+        }
+    }
+
+    #[test]
+    fn settings_that_name_no_choice_show_no_check() {
+        let journal = checked_journal(Some("lane_byo_cloud/generate_failed"), true);
+        let inspection = inspect_named(&journal, "config_unknown_provider");
+        assert_eq!(inspection.projection.active_lane, None);
+        assert_eq!(
+            inspection.projection.reason_code.as_deref(),
+            Some("configuration_invalid")
+        );
+        assert_check_of_another_choice(&inspection, "lane_byo_cloud/generate_failed");
+    }
+
+    #[test]
+    fn a_switch_is_followed_through_its_new_check() {
+        let journal = checked_journal(Some("lane_spp/ready"), true);
+        let root = journal.0.path();
+        fs::create_dir_all(root.join("config")).expect("config directory");
+        let config = config_named("lane_byo_cloud");
+        fs::write(
+            root.join("config/journal.json"),
+            Value::Object(config).to_string(),
+        )
+        .expect("config");
+        let look = |at: Timestamp| {
+            let inspection = inspect_brain_state(root, &config_named("lane_byo_cloud"), at);
+            let view = crate::present_brain_inspection(&inspection, at);
+            (inspection, view)
+        };
+        let start = fixture_now();
+        let (switched, view) = look(start);
+        assert_shown(
+            &switched,
+            "byo-cloud",
+            "unknown",
+            Some("brain_config_changed"),
+        );
+        assert_eq!(view.evidence.observed_at, None);
+
+        let permit = crate::begin_refresh(root, start, None, None, false, None)
+            .expect("check begins")
+            .expect("a check runs");
+        let (checking, view) = look(start);
+        assert_shown(
+            &checking,
+            "byo-cloud",
+            "checking",
+            Some("brain_check_in_progress"),
+        );
+        assert_eq!(view.evidence.observed_at, None);
+
+        let minute = jiff::SignedDuration::from_mins(1);
+        let ok = json!({
+            "status": "ok",
+            "observed_at": solstone_core_time::utc_rfc3339(start),
+            "expires_at": solstone_core_time::utc_rfc3339(start + minute * 60),
+        });
+        crate::finish_refresh(
+            root,
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            start,
+            None,
+        )
+        .expect("check lands");
+        let (ready, view) = look(start + minute);
+        assert_shown(&ready, "byo-cloud", "ready", None);
+        assert_eq!(view.evidence.age_seconds, Some(60));
+
+        // The next check stops with nothing recorded.
+        drop(
+            crate::begin_refresh(root, start + minute, None, None, false, None)
+                .expect("check begins")
+                .expect("a check runs"),
+        );
+        let (interrupted, view) = look(start + minute * 2);
+        assert_shown(
+            &interrupted,
+            "byo-cloud",
+            "unknown",
+            Some("brain_check_interrupted"),
+        );
+        assert_eq!(view.evidence.observed_at, None);
     }
 }

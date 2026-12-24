@@ -102,7 +102,7 @@ fn presentation_on(
             view.progressing,
             locale,
         ),
-        json!({"generate": component(inspection.record.as_ref(), "generate", locale)}),
+        json!({"generate": component(inspection.record_of_choice(), "generate", locale)}),
     );
     let transcription =
         applicable_transcription_verification(journal, config, projection.active_lane.as_deref());
@@ -424,6 +424,7 @@ mod tests {
             },
             error: None,
             record: component.map(|component| json!({"evidence":{"lane_prerequisites":component}})),
+            record_is_of_choice: true,
         }
     }
     fn assert_branch(
@@ -976,5 +977,126 @@ mod tests {
             view["brain"]["reason_text"],
             brain_reason_text(Some("attestation_not_verified"))
         );
+    }
+
+    fn checked(journal: &Path, config: &Value, status: &str, at: Timestamp) {
+        let path = journal.join("config/journal.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, config.to_string()).unwrap();
+        let permit = solstone_core_brain::begin_refresh(journal, at, None, None, false, None)
+            .unwrap()
+            .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": solstone_core_time::utc_rfc3339(at),
+            "expires_at": solstone_core_time::utc_rfc3339(at + SignedDuration::from_hours(2)),
+        });
+        let generate = if status == "ok" {
+            ok.clone()
+        } else {
+            json!({
+                "status": status,
+                "observed_at": solstone_core_time::utc_rfc3339(at),
+                "reason_code": "provider_response_invalid",
+            })
+        };
+        solstone_core_brain::finish_refresh(
+            journal,
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": generate}),
+            at,
+            None,
+        )
+        .unwrap();
+    }
+
+    fn confidential_config(prior_active: Value) -> Value {
+        json!({
+            "env": {"ANTHROPIC_API_KEY": "synthetic"},
+            "providers": {
+                "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+                "local": {
+                    "endpoint_url": "https://service.example",
+                    "served_model_id": "service-model",
+                    "credential": "synthetic",
+                },
+            },
+            "services": {"confidential": {
+                "endpoint_url": "https://service.example",
+                "served_model_id": "service-model",
+                "credential_fingerprint_sha256": format!(
+                    "{:x}",
+                    <sha2::Sha256 as sha2::Digest>::digest(b"synthetic")
+                ),
+                "prior_active": prior_active,
+            }},
+        })
+    }
+
+    #[test]
+    fn turning_confidential_off_shows_the_choice_left_and_none_of_its_check() {
+        let at: Timestamp = "2026-04-10T12:00:00Z".parse().unwrap();
+        let now = at + SignedDuration::from_mins(5);
+        let cloud = json!({"provider": "anthropic", "model": "claude-example"});
+        for status in ["ok", "failed"] {
+            for (prior, lane, state, reason) in [
+                (Value::Null, "none", "blocked", "thinking_engine_not_chosen"),
+                (
+                    cloud.clone(),
+                    "byo-cloud",
+                    "unknown",
+                    "brain_config_changed",
+                ),
+            ] {
+                let journal = tempfile::tempdir().unwrap();
+                checked(journal.path(), &confidential_config(prior), status, at);
+                let show = || {
+                    let config = crate::read_config(journal.path()).unwrap();
+                    presentation_at(journal.path(), &config, false, ENGLISH, now)
+                };
+                let on = show();
+                assert_eq!(on["spp_active"], true, "{on}");
+                assert_eq!(on["brain"]["evidence"]["age_seconds"], 300, "{on}");
+                assert_eq!(on["brain"]["components"]["generate"]["status"], status);
+
+                crate::confidential::disable_confidential(journal.path()).unwrap();
+                let off = show();
+                let brain = &off["brain"];
+                assert_eq!(brain["identity"]["lane"], lane, "{off}");
+                assert_ne!(brain["identity"]["model"], "service-model", "{off}");
+                assert_eq!(brain["state"], state, "{off}");
+                assert_eq!(brain["reason_code"], reason, "{off}");
+                assert_eq!(brain["evidence"]["observed_at"], Value::Null, "{off}");
+                assert_eq!(brain["evidence"]["age_text"], Value::Null, "{off}");
+                assert_ne!(brain["failing_component"], "generate", "{off}");
+                assert_eq!(brain["components"]["generate"]["status"], Value::Null);
+                assert_eq!(off["spp_active"], false, "{off}");
+                assert_eq!(off["spp_readiness"]["generate_ready"], false, "{off}");
+                assert_eq!(off["spp_readiness"]["issues"], json!([reason]), "{off}");
+            }
+        }
+    }
+
+    #[test]
+    fn choosing_local_takes_no_readiness_from_the_confidential_check() {
+        let at = Timestamp::now();
+        let journal = tempfile::tempdir().unwrap();
+        checked(journal.path(), &confidential_config(Value::Null), "ok", at);
+        let local = |config: &Value| {
+            crate::providers::local_status_only(
+                journal.path(),
+                config.as_object().unwrap(),
+                Value::Null,
+                ENGLISH,
+            )
+        };
+        let on = local(&confidential_config(Value::Null));
+        assert_eq!(on["generate_ready"], true, "{on}");
+        let chosen = local(&json!({"providers": {
+            "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+        }}));
+        assert_eq!(chosen["selected"], true, "{chosen}");
+        assert_eq!(chosen["configured"], false, "{chosen}");
+        assert_eq!(chosen["generate_ready"], false, "{chosen}");
     }
 }

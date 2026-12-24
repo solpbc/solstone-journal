@@ -2887,6 +2887,30 @@ async function main() {
   thinking.state.localCapability = null;
   thinking.state.savedLane = null;
 
+  // The details name the choice in full: a model of the owner's own is told
+  // apart only by its whole name, and may read like one of our own labels.
+  const laneText = (lane) => context.window.JournalFormat.processingLane(lane);
+  const identityShown = (lane, provider, model) => {
+    thinking.state.providers.brain = {
+      state: 'unknown', headline: 'headline text', reason_code: 'brain_config_changed',
+      identity: {lane, provider, model}, evidence: {},
+    };
+    thinking.renderGlance();
+    assert.strictEqual(nodes.get('thinkingIdentityDetails').hidden, !nodes.get('thinkingActiveIdentity').textContent);
+    return nodes.get('thinkingActiveIdentity').textContent;
+  };
+  for (const model of [
+    'team-a/model', 'team-b/model', 'a/b/model', 'Example VLM 4B', 'local', 'openai',
+    laneText('byo-endpoint'), laneText('spp'), laneText('bundled'),
+  ]) {
+    assert.strictEqual(identityShown('byo-endpoint', 'local', model), `${laneText('byo-endpoint')} · ${model}`, model);
+    assert.strictEqual(identityShown('byo-cloud', 'openai', model), `${laneText('byo-cloud')} · OpenAI · ${model}`, model);
+    assert.strictEqual(identityShown('spp', 'local', model), `${laneText('spp')} · ${model}`, model);
+  }
+  assert.strictEqual(identityShown('bundled', 'local', 'local/qwen3.5-4b'), `${laneText('bundled')} · qwen3.5-4b`, 'the built-in model keeps its short name');
+  assert.strictEqual(identityShown('bundled', 'local', 'local/Example VLM 4B'), `${laneText('bundled')} · Example 4B`);
+  assert.strictEqual(identityShown('none', 'none', null), '', 'with nothing chosen there is nothing to name');
+
   // 13. S4 Reopen tab: reopenChatGptTab opens authorizeUrl in new window with opener null, no API requests
   thinking.state.chatgpt.attempt = { id: 'attempt_reopen', authorizeUrl: 'https://auth.openai.com/reopen' };
   openedWindows.length = 0;

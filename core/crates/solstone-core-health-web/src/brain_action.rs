@@ -32,7 +32,7 @@ pub(crate) fn build_cli_brain_health(journal_root: &std::path::Path, now: Timest
         &inspection,
         &presentation,
         action,
-        components(inspection.record.as_ref()),
+        components(inspection.record_of_choice()),
     );
     let lines = render_lines(&snapshot);
     json!({"snapshot":snapshot,"lines":lines})
@@ -387,5 +387,84 @@ mod tests {
             value["lines"],
             json!(["Thinking Status", "  thinking status unavailable"])
         );
+    }
+
+    #[test]
+    fn the_report_and_thinking_agree_after_a_switch() {
+        let own = json!({"providers": {
+            "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+            "local": {
+                "endpoint_url": "http://127.0.0.1:9099",
+                "served_model_id": "team-a/model",
+                "credential": "synthetic",
+            },
+        }});
+        let local = json!({"providers": {
+            "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+        }});
+        for (next, lane) in [(json!({"providers": {}}), "none"), (local, "bundled")] {
+            let journal = TempDir::new().unwrap();
+            let settings = journal.path().join("config/journal.json");
+            fs::create_dir_all(settings.parent().unwrap()).unwrap();
+            fs::write(&settings, own.to_string()).unwrap();
+            let checked = "2026-04-10T12:00:00Z".parse().unwrap();
+            let permit = solstone_core_brain::begin_refresh(
+                journal.path(),
+                checked,
+                None,
+                None,
+                false,
+                None,
+            )
+            .unwrap()
+            .expect("a check starts");
+            let ok = json!({
+                "status": "ok",
+                "observed_at": "2026-04-10T12:00:00Z",
+                "expires_at": "2026-04-10T14:00:00Z",
+            });
+            solstone_core_brain::finish_refresh(
+                journal.path(),
+                permit,
+                json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+                checked,
+                None,
+            )
+            .unwrap();
+            fs::write(&settings, next.to_string()).unwrap();
+
+            let now = "2026-04-10T12:05:00Z".parse().unwrap();
+            let payload = build_cli_brain_health(journal.path(), now);
+            let report = &payload["snapshot"];
+            let thinking = &solstone_core_thinking::brain::presentation_at(
+                journal.path(),
+                next.as_object().unwrap(),
+                false,
+                "en-US",
+                now,
+            )["brain"];
+            for field in [
+                "state",
+                "headline",
+                "reason_code",
+                "reason_text",
+                "failing_component",
+                "identity",
+                "evidence",
+                "progressing",
+            ] {
+                assert_eq!(report[field], thinking[field], "{lane} {field}");
+            }
+            assert_eq!(report["identity"]["lane"], lane, "{report}");
+            for reply in [report, thinking] {
+                assert_eq!(reply["evidence"]["observed_at"], json!(null), "{reply}");
+                assert_eq!(
+                    reply["components"]["generate"]["status"],
+                    json!(null),
+                    "{reply}"
+                );
+            }
+            assert!(!payload["lines"].to_string().contains("team-a/model"));
+        }
     }
 }

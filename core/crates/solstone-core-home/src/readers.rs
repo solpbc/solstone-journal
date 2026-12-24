@@ -1325,7 +1325,7 @@ pub fn build_brain_snapshot(context: &HomeContext) -> Value {
             projection.reason_code.as_deref(),
             context.locale(),
         ),
-        json!({"generate":brain_component(inspection.record.as_ref(), "generate", context.locale())}),
+        json!({"generate":brain_component(inspection.record_of_choice(), "generate", context.locale())}),
     )
 }
 
@@ -3828,6 +3828,98 @@ mod tests {
             );
             assert_eq!(cleared_glance["verdict"], "calm");
             assert!(cleared_glance["issues"].as_array().unwrap().is_empty());
+        }
+    }
+
+    /// Check one choice, switch to another, and hold Home to what Thinking says.
+    #[test]
+    fn home_and_thinking_agree_after_a_switch() {
+        let own = |url: &str| {
+            json!({"providers": {
+                "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+                "local": {
+                    "endpoint_url": url,
+                    "served_model_id": "team-a/model",
+                    "credential": "synthetic",
+                },
+            }})
+        };
+        let first = own("http://127.0.0.1:9099");
+        for (next, lane, model) in [
+            (json!({"providers": {}}), "none", Value::Null),
+            (
+                json!({"providers": {"active": {"provider": "local", "model": "local/qwen3.5-4b"}}}),
+                "bundled",
+                json!("local/qwen3.5-4b"),
+            ),
+            (
+                json!({
+                    "env": {"ANTHROPIC_API_KEY": "synthetic"},
+                    "providers": {"active": {"provider": "anthropic", "model": "claude-example"}},
+                }),
+                "byo-cloud",
+                json!("claude-example"),
+            ),
+            (
+                own("http://127.0.0.1:9100"),
+                "byo-endpoint",
+                json!("team-a/model"),
+            ),
+        ] {
+            let journal = tempfile::tempdir().unwrap();
+            write(journal.path(), "config/journal.json", &first.to_string());
+            let checked: Timestamp = "2026-04-10T12:00:00Z".parse().unwrap();
+            let permit = solstone_core_brain::begin_refresh(
+                journal.path(),
+                checked,
+                None,
+                None,
+                false,
+                None,
+            )
+            .unwrap()
+            .expect("a check starts");
+            solstone_core_brain::finish_refresh(
+                journal.path(),
+                permit,
+                spp_ready_evidence(checked),
+                checked,
+                None,
+            )
+            .unwrap();
+            write(journal.path(), "config/journal.json", &next.to_string());
+
+            let now = checked + SignedDuration::from_mins(5);
+            let context = HomeContext::with_zone(journal.path(), now, jiff::tz::TimeZone::UTC);
+            let home = build_brain_snapshot(&context);
+            let thinking = &solstone_core_thinking::brain::presentation_at(
+                journal.path(),
+                next.as_object().unwrap(),
+                false,
+                context.locale(),
+                now,
+            )["brain"];
+            for reply in [&home, thinking] {
+                assert_eq!(reply["identity"]["lane"], lane, "{reply}");
+                assert_eq!(reply["identity"]["model"], model, "{reply}");
+                assert_ne!(reply["state"], "ready", "{reply}");
+                assert_eq!(reply["evidence"]["observed_at"], Value::Null, "{reply}");
+                let generate = &reply["components"]["generate"];
+                assert_eq!(generate["status"], Value::Null, "{reply}");
+                assert_eq!(generate["observed_at"], Value::Null, "{reply}");
+            }
+            for field in [
+                "state",
+                "headline",
+                "reason_code",
+                "reason_text",
+                "failing_component",
+                "identity",
+                "evidence",
+                "progressing",
+            ] {
+                assert_eq!(home[field], thinking[field], "{lane} {field}");
+            }
         }
     }
 }

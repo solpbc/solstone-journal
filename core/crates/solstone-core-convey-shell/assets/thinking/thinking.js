@@ -3816,7 +3816,7 @@ window.SolViews.register('thinking', (() => {
     const rawLane = String(identity.lane || '').trim();
     const rawProvider = String(identity.provider || '').trim();
     const rawModel = String(identity.model || '').trim();
-    const laneDisplay = rawLane
+    const laneDisplay = rawLane && rawLane !== 'none'
       ? (window.JournalFormat && typeof window.JournalFormat.processingLane === 'function'
         ? window.JournalFormat.processingLane(rawLane)
         : rawLane)
@@ -3834,13 +3834,16 @@ window.SolViews.register('thinking', (() => {
     const providerDisplay = suppressProvider
       ? ''
       : (providerMap[providerLower] || rawProvider);
-    const modelDisplay = rawModel
-      .replace(/^[^/\s]+\//, '')
-      .replace(/\s+VLM\b/i, '')
-      .trim();
-    const identityParts = [laneDisplay, providerDisplay, modelDisplay]
-      .filter(Boolean)
-      .filter((part, idx, arr) => arr.findIndex((p) => p.toLowerCase() === part.toLowerCase()) === idx);
+    // Only the built-in model's name is ours to shorten. Any other is the
+    // owner's own, shown whole: two servers can differ only before the slash.
+    const modelDisplay = ['bundled', 'local'].includes(rawLane)
+      ? rawModel.replace(/^[^/\s]+\//, '').replace(/\s+VLM\b/i, '').trim()
+      : rawModel;
+    const identityParts = [
+      laneDisplay,
+      providerDisplay.toLowerCase() === laneDisplay.toLowerCase() ? '' : providerDisplay,
+      modelDisplay,
+    ].filter(Boolean);
     const identityText = identityParts.join(' · ');
     setText('thinkingActiveIdentity', identityText);
     setHidden('thinkingIdentityDetails', !identityText);

@@ -11021,8 +11021,8 @@
               "generate": {
                 "observed_at": "<CAPTURE_CLOCK>",
                 "reason_code": null,
-                "reason_text": "ok",
-                "status": "ok"
+                "reason_text": "unknown",
+                "status": null
               }
             },
             "evidence": {
