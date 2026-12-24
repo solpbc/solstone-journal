@@ -224,7 +224,7 @@
     const entryCount = count => window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
       ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)],
     ]);
-    const windowText = () => clock(at) + ' – ' + (at + span === 1440 ? clockLabel(1440) : clock(at + span));
+    const windowText = () => window.JournalFormat.clockSpan(clock(at), at + span === 1440 ? clockLabel(1440) : clock(at + span));
     const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
 
     function makeRow(seg) {
@@ -898,7 +898,7 @@
     function ledger(data, incomplete) {
       const list = box(mode === 'previews' ? 'cards' : 'list');
       let end = at;
-      const gap = (from, to) => element('div', 'break', clock(from) + ' – ' + clock(to));
+      const gap = (from, to) => element('div', 'break', window.JournalFormat.clockSpan(clock(from), clock(to)));
       for (const r of shown) {
         if (r.start - end >= 10 && !incomplete) list.append(gap(end, r.start));
         const entry = tile(r, mode === 'list' ? 'row' : 'card');

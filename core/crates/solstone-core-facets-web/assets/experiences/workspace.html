@@ -1297,6 +1297,9 @@
     padding: 0.8rem 0 1rem;
   }
 
+  /* An open experience takes the page: only the way back sits above it. */
+  .exp-shell--detail-open .exp-header,
+  .exp-shell:has(.exp-share-panel:not([hidden]) .exp-share-split--open) .exp-header,
   .exp-shell--detail-open .exp-stream-pane,
   .exp-shell--detail-open .exp-tip {
     display: none;
@@ -1592,8 +1595,8 @@
   function clockLabel(hhmm) {
     const m = /^(\d{2}):(\d{2})/.exec(String(hhmm || ''));
     if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return '';
-    return window.JournalI18n.dateInSentence(new Date(2000, 0, 1, Number(m[1]), Number(m[2]))
-      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
+    return new Date(2000, 0, 1, Number(m[1]), Number(m[2]))
+      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
   }
 
   function extractHHMM(ts) {
@@ -1604,8 +1607,7 @@
   function formatTimeRange(startedAt, endedAt) {
     const s = clockLabel(extractHHMM(startedAt));
     const e = clockLabel(extractHHMM(endedAt));
-    if (s && e && s !== e) return `${s} - ${e}`;
-    return s || e || '';
+    return window.JournalFormat.clockSpan(s, e);
   }
 
   function formatDayHeading(day) {

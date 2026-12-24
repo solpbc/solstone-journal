@@ -2560,7 +2560,7 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
     // but owner_today in Honolulu is still 2026-03-04 (Wednesday)!
     write_journal_config(root, "Pacific/Honolulu");
     let now: Timestamp = "2026-03-05T03:00:00Z".parse().unwrap();
-    let anchor = "20260304"; // Wed of Mon 20260302..Sun 20260308
+    let anchor = "20260304"; // Wed of Sun 20260301..Sat 20260307
     let jpg = make_image_bytes(32, 24, ImageFormat::Jpeg);
 
     // Monday 20260302: timed claude_code_transcript.jsonl in non-import stream filed at 000000_0,
@@ -2653,25 +2653,26 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
     let day_ids: Vec<&str> = days.iter().map(|d| d["day"].as_str().unwrap()).collect();
     assert_eq!(
         day_ids,
-        vec!["20260302", "20260303", "20260304"],
+        vec!["20260301", "20260302", "20260303", "20260304"],
         "must clamp at Honolulu owner_today 20260304 even though UTC is 20260305"
     );
 
+    let (monday, tuesday, wednesday) = (&days[1], &days[2], &days[3]);
     // Monday caught the non-import claude_code_transcript.jsonl at 000000_0 and excluded note.
-    assert_eq!(days[0]["count"], 1);
-    assert_eq!(days[0]["cues"][0]["stream"], "laptop");
+    assert_eq!(monday["count"], 1);
+    assert_eq!(monday["cues"][0]["stream"], "laptop");
     assert!(
-        days[0]["cues"][0]["text"]
+        monday["cues"][0]["text"]
             .as_str()
             .unwrap()
             .contains("coding session cue")
     );
 
     // Wednesday caps cues to <= 2 distinct streams and picks kept photo 103000_0 (never private 100000_0).
-    assert_eq!(days[2]["cues"].as_array().unwrap().len(), 2);
-    assert_eq!(days[2]["visual"]["key"], "103000_0");
+    assert_eq!(wednesday["cues"].as_array().unwrap().len(), 2);
+    assert_eq!(wednesday["visual"]["key"], "103000_0");
     assert!(
-        days[2]["visual"]["thumb_url"]
+        wednesday["visual"]["thumb_url"]
             .as_str()
             .unwrap()
             .ends_with("w=160")
@@ -2680,13 +2681,12 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
     // Tuesday folder segment cold-vs-warm parity: cold compare already sees folder inline still + cue,
     // and warming browser/day produces identical Tuesday compare output!
     assert_eq!(
-        days[1]["count"], 1,
-        "cold compare must include folder: {}",
-        days[1]
+        tuesday["count"], 1,
+        "cold compare must include folder: {tuesday}"
     );
-    assert_eq!(days[1]["visual"]["file"], "drop.jpg", "{}", days[1]);
-    assert_eq!(days[1]["cues"][0]["stream"], "downloads");
-    let cold_tuesday = days[1].clone();
+    assert_eq!(tuesday["visual"]["file"], "drop.jpg", "{tuesday}");
+    assert_eq!(tuesday["cues"][0]["stream"], "downloads");
+    let cold_tuesday = tuesday.clone();
     let (s_warm_day, _, _) = get_json(
         test_router(root, now),
         "/app/transcripts/api/browser/day/20260303",
@@ -2700,9 +2700,33 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
     .await;
     assert_eq!(s_warm_cmp, StatusCode::OK);
     assert_eq!(
-        body_warm_cmp["days"][1], cold_tuesday,
+        body_warm_cmp["days"][2], cold_tuesday,
         "cold and warm compare must be identical on folder segments"
     );
+
+    // A Sunday starts its own week, and a Saturday ends the one before it.
+    for (day, week) in [
+        ("20260301", vec!["20260301", "20260302", "20260303", "20260304"]),
+        (
+            "20260228",
+            vec![
+                "20260222", "20260223", "20260224", "20260225", "20260226", "20260227", "20260228",
+            ],
+        ),
+    ] {
+        let (_, body, _) = get_json(
+            test_router(root, now),
+            &format!("/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660"),
+        )
+        .await;
+        let shown: Vec<&str> = body["days"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|day| day["day"].as_str().unwrap())
+            .collect();
+        assert_eq!(shown, week);
+    }
 
     // "." and ".." stream filters rejected cleanly on compare.
     for bad_stream in [".", ".."] {

@@ -46,6 +46,19 @@ h2.week-title {
   gap: 0.35rem;
   padding: 0.5rem;
 }
+.week-cell--link {
+  min-width: 0;
+  min-height: var(--touch-min, 44px);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.week-cell--link:hover {
+  background: var(--orange-wash);
+}
 .week-cell-weekday {
   font-size: 0.8rem;
   color: var(--ink-soft);
@@ -324,6 +337,7 @@ h2.week-title {
   border-bottom: 1px solid var(--hairline);
 }
 .week-day-block {
+  scroll-margin-top: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;

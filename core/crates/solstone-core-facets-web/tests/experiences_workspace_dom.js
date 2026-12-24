@@ -24,6 +24,7 @@ const pageScript = pageHtml.slice(pageHtml.indexOf('<script>') + '<script>'.leng
 const sharingSource = fs.readFileSync(path.join(crateDir, 'assets/experiences/sharing.js'), 'utf8');
 const shellSources = ['api.js', 'store.js', 'views.js', 'writes.js']
   .map((name) => fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'));
+const dateFormatSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8');
 Element.prototype.getAttributeNames ||= function getAttributeNames() { return Object.keys(this.attributes); };
 
 const DAY = '20261029';
@@ -145,6 +146,8 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
     Intl, Element, CSS: { escape: (value) => value },
   });
   loadWindowCatalog(context);
+  vm.runInContext(dateFormatSource, context);
+  win.JournalFormat = { clockSpan: win.JournalFormat.clockSpan };
   shellSources.forEach((source) => vm.runInContext(source, context));
   let handle = null;
   let definition = null;

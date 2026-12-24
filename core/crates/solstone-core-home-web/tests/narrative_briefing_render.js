@@ -332,6 +332,11 @@ const rendered = renderYesterdaySideHtml(
 assert(rendered.includes('marker'), rendered);
 assert.strictEqual(rendered.includes('data-yesterday-experiences'), false, 'zero yesterday experiences omits section');
 
+// The shell's own way of writing a stretch of time.
+vm.runInContext(
+  fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8'),
+  vm.createContext({ window, Intl }),
+);
 const withExperiences = renderYesterdaySideHtml(
   {
     phase: 'morning',
@@ -353,6 +358,7 @@ const withExperiences = renderYesterdaySideHtml(
   { briefing_analysis_day: '20260905', facets: { household: { title: 'Household', color: '#e8913a' } } },
 );
 assert(withExperiences.includes('data-yesterday-experiences'), withExperiences);
+assert(withExperiences.includes(`${writtenAtTime('2026-09-05T19:15:00').replace(/\s?PM$/, '')}–${writtenAtTime('2026-09-05T21:45:00')}`), withExperiences);
 assert(withExperiences.includes('/app/experiences/20260905#household/exp-1'), withExperiences);
 assert(withExperiences.indexOf('data-yesterday-experiences') < withExperiences.indexOf('pulse-briefing-body'), 'experiences lead yesterday');
 assert(markdownCalls.includes(itemText), 'renderMarkdown called with the yesterday section');

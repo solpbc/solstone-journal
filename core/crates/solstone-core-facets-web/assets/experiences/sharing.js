@@ -189,7 +189,7 @@
     if (/(?:Z|[+-]\d{2}:\d{2})$/.test(text)) {
       const at = new Date(text);
       if (!Number.isNaN(at.getTime())) {
-        return window.JournalI18n.dateInSentence(at.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
+        return at.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
       }
     }
     return app.formatTimeRange(text, text);
@@ -198,10 +198,7 @@
   function rangeOf(startedAt, endedAt) {
     const zoned = /(?:Z|[+-]\d{2}:\d{2})$/;
     if (zoned.test(String(startedAt || '')) || zoned.test(String(endedAt || ''))) {
-      const s = timeOf(startedAt);
-      const e = timeOf(endedAt);
-      if (s && e && s !== e) return `${s} - ${e}`;
-      return s || e || '';
+      return window.JournalFormat.clockSpan(timeOf(startedAt), timeOf(endedAt));
     }
     return app.formatTimeRange(startedAt, endedAt);
   }

@@ -80,8 +80,8 @@
   function clockLabel(hhmm) {
     const match = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
     if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
-    return window.JournalI18n.dateInSentence(new Date(2000, 0, 1, Number(match[1]), Number(match[2]))
-      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
+    return new Date(2000, 0, 1, Number(match[1]), Number(match[2]))
+      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
   }
 
   function isoTimeRange(startedAt, endedAt) {
@@ -89,16 +89,19 @@
     const endMatch = /T(\d{2}:\d{2})/.exec(String(endedAt || ''));
     const start = startMatch ? clockLabel(startMatch[1]) : '';
     const end = endMatch ? clockLabel(endMatch[1]) : '';
-    if (start && end && start !== end) return start + ' - ' + end;
-    return start || end || '';
+    return window.JournalFormat.clockSpan(start, end);
   }
 
-  function renderWeekDaysHtml(weekDays) {
-    if (!Array.isArray(weekDays) || !weekDays.length) return '';
-    const populated = weekDays.filter(function (day) {
+  // The days with something to show, each of which has its own block.
+  function populatedDays(weekDays) {
+    return (Array.isArray(weekDays) ? weekDays : []).filter(function (day) {
       return (Array.isArray(day.experiences) && day.experiences.length)
         || (Array.isArray(day.activities) && day.activities.length);
     });
+  }
+
+  function renderWeekDaysHtml(weekDays) {
+    const populated = populatedDays(weekDays);
     if (!populated.length) return '';
     let html = '<section class="week-days-section" data-week-days>';
     html += `<h2 class="week-days-heading">${window.JournalI18n.renderHtml('journal.window.home.week.days.heading')}</h2>`;
@@ -107,7 +110,7 @@
       const acts = Array.isArray(day.activities) ? day.activities : [];
       html += '<div class="week-day-block" data-week-day-entry="' + esc(day.day) + '">';
       html += '<div class="week-day-head">';
-      html += '<h3 class="week-day-label">' + esc(day.day_label) + '</h3>';
+      html += '<h3 class="week-day-label" tabindex="-1">' + esc(day.day_label) + '</h3>';
       if (day.activities_href) {
         html += '<a class="week-day-open" href="' + esc(day.activities_href) + '">'
           + window.JournalI18n.renderHtml('journal.window.home.week.day.open.activities')
@@ -246,12 +249,18 @@
     // Grid (omitted on factual historical weeks that carry no reflection day states)
     if (Array.isArray(model.cells) && model.cells.length > 0) {
       html += `<div class="week-grid" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.home.accessible.name.days.of.the.week')}">`;
+      // A day with a block further down goes to it. The others only say
+      // how the day was.
+      const shownDays = new Set(populatedDays(model.week_days).map(function (day) { return day.day; }));
       model.cells.forEach(function (c) {
-        html += '<div class="week-cell ' + esc(c.state) + '" role="img" aria-label="' + esc(c.accessible_name) + '">';
+        const goes = shownDays.has(c.day);
+        html += goes
+          ? '<button type="button" class="week-cell week-cell--link ' + esc(c.state) + '" data-week-go="' + esc(c.day) + '" aria-label="' + esc(c.accessible_name) + '">'
+          : '<div class="week-cell ' + esc(c.state) + '" role="img" aria-label="' + esc(c.accessible_name) + '">';
         html += '<span class="week-cell-weekday">' + esc(c.weekday) + '</span>';
         html += '<span class="week-cell-day">' + esc(c.day_number) + '</span>';
         html += '<span class="week-cell-mark ' + esc(c.state) + `" aria-hidden="true"></span>`;
-        html += '</div>';
+        html += goes ? '</button>' : '</div>';
       });
       html += '</div>';
     }
@@ -327,6 +336,15 @@
         const isOpen = btn.getAttribute('aria-expanded') === 'true';
         closeOpenMenu();
         if (!isOpen) openMenu(wrapper);
+      });
+    });
+
+    container.querySelectorAll('[data-week-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const block = container.querySelector('[data-week-day-entry="' + btn.getAttribute('data-week-go') + '"]');
+        if (!block) return;
+        block.scrollIntoView({ block: 'start' });
+        block.querySelector('.week-day-label').focus({ preventScroll: true });
       });
     });
 

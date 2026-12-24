@@ -18,6 +18,7 @@ const markedPath = path.join(conveyShellDir, 'assets/static/vendor/marked/marked
 const marked = require(markedPath);
 const appJsPath = path.join(conveyShellDir, 'assets/static/app.js');
 const appJsCode = fs.readFileSync(appJsPath, 'utf8');
+const dateFormatCode = fs.readFileSync(path.join(conveyShellDir, 'assets/static/date_format.js'), 'utf8');
 const continuityPath = path.join(conveyShellDir, 'assets/static/continuity.js');
 const continuityCode = fs.readFileSync(continuityPath, 'utf8');
 const sourceLinkBackPath = path.join(conveyShellDir, 'assets/static/source_link_back.js');
@@ -662,6 +663,7 @@ function createEnvironment(pathname = '/app/home/week/20260308', evalWeek = true
   };
   vm.createContext(sandbox);
   loadWindowCatalog(sandbox);
+  vm.runInContext(dateFormatCode, sandbox, { filename: 'date_format.js' });
   vm.runInContext(continuityCode, sandbox, { filename: 'continuity.js' });
   vm.runInContext(appJsCode, sandbox, { filename: 'app.js' });
   vm.runInContext(sourceLinkBackCode, sandbox, { filename: 'source_link_back.js' });
@@ -1667,6 +1669,20 @@ async function runTests() {
     const actDetails = surface.querySelector('.week-day-activities');
     assert.ok(actDetails, 'week day activities disclosure rendered');
     assert.strictEqual(actDetails.querySelector('.week-day-activity-link').getAttribute('href'), '/app/activities/20260308?facet=household#household/act-1');
+
+    // Only the day with a block goes anywhere, and it goes to that block.
+    const cells = surface.querySelectorAll('.week-cell');
+    const going = cells.filter((cell) => cell.getAttribute('data-week-go'));
+    assert.deepStrictEqual(going.map((cell) => cell.getAttribute('data-week-go')), ['20260308']);
+    assert.strictEqual(going[0].tagName, 'BUTTON');
+    assert.strictEqual(going[0].getAttribute('aria-label'), model.cells.find((cell) => cell.day === '20260308').accessible_name);
+    assert.ok(cells.filter((cell) => cell !== going[0]).every((cell) => cell.getAttribute('role') === 'img'));
+    const block = surface.querySelector('[data-week-day-entry="20260308"]');
+    const moved = [];
+    block.scrollIntoView = () => moved.push('scrolled');
+    block.querySelector('.week-day-label').focus = () => moved.push('focused');
+    going[0].click();
+    assert.deepStrictEqual(moved, ['scrolled', 'focused']);
   }
 
   console.log(`DOM CASES: ${caseCount} passed`);

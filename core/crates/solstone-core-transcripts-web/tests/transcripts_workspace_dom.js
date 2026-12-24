@@ -1332,6 +1332,7 @@ async function createEnvironment(
   loadWindowCatalog(context);
   if (options.formatLocale) windowObj.JournalI18n = { ...windowObj.JournalI18n, formatLocale: options.formatLocale };
   windowObj.JournalFormat.segmentTimeOfDay ??= plainClock;
+  windowObj.JournalFormat.clockSpan ??= seededJournalFormat({}).clockSpan;
   vm.runInContext(apiSource, context);
   vm.runInContext(drawerSource, context);
   windowObj.DateNav = { controlLabel: day => day };
@@ -2496,9 +2497,10 @@ test('last location row deleted on empty timeline: section gone, nothing-found p
   assert.ok(emptyState, 'nothing-found present');
 });
 
-test('location-only payload: no tabs, data-location-only, data-location-count for positive, absent for 0 and missing', async () => {
+test('an entry that only holds a place says which, and falls back to its kind', async () => {
   const locSegments = [
-    { key: '100000_60', stream: 'phone', start: '10:00' },
+    { key: '100000_60', stream: 'phone', start: '10:00', place: 'Cedar <Library>' },
+    { key: '110000_60', stream: 'phone', start: '11:00' },
   ];
   const h = await createEnvironment(
     'https://journal.example/app/transcripts/20200115?ref=keep',
@@ -2511,39 +2513,17 @@ test('location-only payload: no tabs, data-location-only, data-location-count fo
   toggle.dispatchEvent({ type: 'click' });
   h.doc.querySelector('.tr-location-row').dispatchEvent({ type: 'click' });
 
-  // 1. Positive count
-  await h.releasePendingSegmentGets('absent', {
-    chunks: [],
-    holds_location: true,
-    location_readings: 4,
-    data_state: {},
-  });
+  const payload = { chunks: [], holds_location: true, location_readings: 4, data_state: {} };
+  await h.releasePendingSegmentGets('absent', payload);
   assert.strictEqual(h.doc.querySelectorAll('#trTabs .tr-tab').length, 0);
-  assert.ok(h.doc.querySelector('[data-location-only="true"]'));
-  const descEl = h.doc.querySelector('[data-location-only="true"] .surface-state-desc');
-  assert.strictEqual(descEl.getAttribute('data-location-count'), '4');
   assert.strictEqual(h.doc.querySelector('.tr-analyzing-state'), null);
+  const heading = () => h.doc.querySelector('[data-location-only="true"] .surface-state-heading').innerHTML;
+  assert.strictEqual(heading(), 'Cedar &lt;Library&gt;');
+  assert.ok(h.doc.querySelector('[data-location-only="true"] a.tr-location-map-link'));
 
-  // 2. Count 0
-  h.window.selectLocationSegment({ key: '100000_60', stream: 'phone', start: '10:00' });
-  await h.releasePendingSegmentGets('absent', {
-    chunks: [],
-    holds_location: true,
-    location_readings: 0,
-    data_state: {},
-  });
-  const descZero = h.doc.querySelector('[data-location-only="true"] .surface-state-desc');
-  assert.strictEqual(descZero.hasAttribute('data-location-count'), false);
-
-  // 3. Missing count
-  h.window.selectLocationSegment({ key: '100000_60', stream: 'phone', start: '10:00' });
-  await h.releasePendingSegmentGets('absent', {
-    chunks: [],
-    holds_location: true,
-    data_state: {},
-  });
-  const descMissing = h.doc.querySelector('[data-location-only="true"] .surface-state-desc');
-  assert.strictEqual(descMissing.hasAttribute('data-location-count'), false);
+  h.window.selectLocationSegment(locSegments[1]);
+  await h.releasePendingSegmentGets('absent', payload);
+  assert.strictEqual(heading(), h.window.JournalI18n.render('journal.window.transcripts.kind.location'));
 });
 
 test('map links keep the location hour and recording positions in either read order', async () => {
@@ -10071,8 +10051,8 @@ test('both views say times on the reader\'s clock, and keep 24-hour ones in addr
     { type: 'audio', time: '19:16:05', timestamp: 61000, text: 'second' },
   ] };
   for (const [formatLocale, said] of [
-    ['en-US', { row: '7:15 PM', span: '7:00 PM – 8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'], rail: '7p', range: '7:15 PM – 7:20 PM' }],
-    ['en-GB', { row: '19:15', span: '19:00 – 20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'], rail: '19:00', range: '19:15 – 19:20' }],
+    ['en-US', { row: '7:15 PM', span: '7:00–8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'], rail: '7p', range: '7:15–7:20 PM' }],
+    ['en-GB', { row: '19:15', span: '19:00–20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'], rail: '19:00', range: '19:15–19:20' }],
   ]) {
     const options = { formatLocale, journalFormat: seededJournalFormat({ room: 'room' }, {}, formatLocale) };
     const env = await createEnvironment(MEMORIES + '?view=list&from=1140&minute=1150', 'analyzed', false, [seg], options);

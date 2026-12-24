@@ -1823,7 +1823,7 @@
       return hour === undefined ? text
         : window.JournalFormat.segmentTimeOfDay(hour + minute + (second || '00'), { omitMissing: true, seconds: Boolean(second) }) ?? text;
     }
-    const readerSpan = (start, end, dash = ' – ') => readerClock(start) + dash + readerClock(end);
+    const readerSpan = (start, end) => window.JournalFormat.clockSpan(readerClock(start), readerClock(end));
 
     // A time where there is little room: `7p` or `7:15p` on a 12-hour clock. A
     // 24-hour clock has nothing to shorten and keeps `whole`.
@@ -2238,7 +2238,7 @@
             const title = isBodySummarySegment() ? window.JournalI18n.render('journal.window.transcripts.body.context') : window.JournalI18n.render('journal.window.transcripts.window.explanation.body.during.this.segment');
             const label = isBodySummarySegment()
               ? window.JournalI18n.render('journal.window.transcripts.body.full.day')
-              : readerSpan(selectedSegment?.start, selectedSegment?.end, '–');
+              : readerSpan(selectedSegment?.start, selectedSegment?.end);
             openBodyWindow(payload, title, label);
           }
         });
@@ -2408,7 +2408,7 @@
       if (item.first_sent_at) {
         const first = clockOf(item.first_sent_at);
         const last = item.last_sent_at ? clockOf(item.last_sent_at) : first;
-        return first === last ? first : `${first} – ${last}`;
+        return window.JournalFormat.clockSpan(first, last);
       }
       if (item.shared_at) return clockOf(item.shared_at);
       return null;
@@ -2451,7 +2451,7 @@
       const sent = conversationWhen(seg);
       if (sent) return sent;
       // A screenshot or photo is a moment, so its time alone.
-      const range = isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end, ' - ');
+      const range = isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end);
       if (!selectedSegmentZone?.differs || !selectedSegmentZone.label) return range;
       const note = window.JournalClock
         ? window.JournalClock.noteText(selectedSegmentZone.label)
@@ -2622,7 +2622,7 @@
       const isZeroLengthMoment = startMin === endMin && type === 'image';
       el.title = isZeroLengthMoment
         ? time + ' (' + window.JournalI18n.list([typeDisplay, ...humanizedStreams]) + stateSuffix + ')' + rawSuffix
-        : time + ' – ' + readerClock(hhmm(endMin)) + ' (' + window.JournalI18n.list([
+        : window.JournalFormat.clockSpan(time, readerClock(hhmm(endMin))) + ' (' + window.JournalI18n.list([
             window.JournalI18n.render('journal.window.transcripts.timeline.duration.minute', [['quantity', window.JournalI18n.cardinalQuantity(endMin - startMin)], ['minutes', String(endMin - startMin)]]),
             ...(omitType ? [] : [typeDisplay]), ...humanizedStreams,
           ]) + stateSuffix + ')' + rawSuffix;
@@ -4263,20 +4263,13 @@
       return `/app/map/${encodeURIComponent(day)}#${target}`;
     }
 
-    function renderLocationOnlyDetail(data) {
-      const hasReadings = typeof data?.location_readings === 'number';
-      const readings = hasReadings ? data.location_readings : null;
-      let desc = window.JournalI18n.render('journal.window.transcripts.window.explanation.this.segment.holds.location.only');
-      if (readings > 0) {
-        desc = window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', readings));
-      }
-      const countAttr = (hasReadings && readings > 0) ? ` data-location-count="${readings}"` : '';
+    function renderLocationOnlyDetail() {
       const mapHref = locationMapHref(selectedSegment);
       panel.innerHTML = `
         <div class="tr-location-only-detail" data-location-only="true">
           <div class="surface-state surface-state--empty">
             <div class="surface-state-icon" aria-hidden="true">${window.ConveyIcons.svg('map-pin')}</div>
-            <p class="surface-state-desc"${countAttr}>${escapeHtml(desc)}</p>
+            <h2 class="surface-state-heading">${escapeHtml(locationName(selectedSegment))}</h2>
             <p class="tr-location-map-back"><a class="tr-location-map-link" href="${escapeHtml(mapHref)}">${window.JournalI18n.renderHtml('journal.window.transcripts.link.label.open.in.map')}</a></p>
           </div>
         </div>
@@ -5859,7 +5852,7 @@
         tabsContainer.innerHTML = '';
         tabsContainer.classList.remove('visible');
         stopAnalyzePoller();
-        renderLocationOnlyDetail(data);
+        renderLocationOnlyDetail();
         renderDamagedNotice(data);
         renderWarningNotice(data);
         return;
@@ -9219,7 +9212,7 @@
       const count = group.entries.length;
       const timeRange = group.startTime === group.endTime
         ? readerClock(group.startTime)
-        : readerSpan(group.startTime, group.endTime, ' - ');
+        : readerSpan(group.startTime, group.endTime);
       const countText = window.JournalI18n.render('journal.window.transcripts.media.frame.count', transcriptCount('frames', count));
 
       let html = `<div class="tr-group" data-idx="${idx}" role="listitem">`;
@@ -9556,7 +9549,7 @@
     // Entry headings arrive as HH:MM:SS.mmm. Milliseconds are not a time anyone
     // reads, so the heading shows seconds and keeps the exact value in a title
     // for the case where two entries land in the same second.
-    const TR_HEADING_CLOCK = /^(\d{2}:\d{2}:\d{2})(\.\d{1,3})?$/;
+    const TR_HEADING_CLOCK = /^(\d{2}:\d{2}:\d{2})(\.\d{1,3})?( · .+)?$/;
     const TR_HEADING_SELECTOR = ['.tr-screen-text', '.tr-entry-desc', '.tr-md-content']
       .flatMap(scope => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(tag => `${scope} ${tag}`))
       .join(', ');
@@ -9568,7 +9561,7 @@
         if (!match) return;
         if (match[2]) heading.setAttribute('title', text);
         heading.dataset.clock = match[1];
-        heading.textContent = readerClock(match[1]);
+        heading.textContent = readerClock(match[1]) + (match[3] || '');
       });
     }
 
@@ -11660,7 +11653,7 @@
       streamName.setAttribute('title', seg.stream);
       const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
       const dayName = deleteDialogElement('strong', null, dayLabel);
-      const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end, ' - ')));
+      const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end)));
       meta.append(streamName, deleteDialogElement('span', null, ' · '), dayName);
       if (!isDateOnlyImport(seg)) meta.append(deleteDialogElement('span', null, ' · '), timeName);
 
@@ -11938,23 +11931,20 @@
     const stretchTimeFormat = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
 
     function stretchTime(at) {
-      return window.JournalI18n.dateInSentence(stretchTimeFormat.format(at.date));
+      return stretchTimeFormat.format(at.date);
     }
 
     function stretchDayWord(at, sourceEnglish = false) {
       return window.JournalI18n.dateInSentence(window.JournalFormat.day(at.day, undefined, { sourceEnglish }), { sourceEnglish });
     }
 
-    // `sat nov 7, 2:05 – 3:35 pm`, or across days `sat nov 7, 11:00 pm – sun nov 8, 1:10 am`.
+    // `sat nov 7, 2:05–3:35 PM`, or across days `sat nov 7, 11:00 PM – sun nov 8, 1:10 AM`.
     function stretchBounds(from, to) {
       const a = stretchWall(from);
       const b = stretchWall(to);
       if (!a || !b) return '';
       if (a.day === b.day) {
-        const range = typeof stretchTimeFormat.formatRange === 'function'
-          ? window.JournalI18n.dateInSentence(stretchTimeFormat.formatRange(a.date, b.date))
-          : `${stretchTime(a)} – ${stretchTime(b)}`;
-        return `${stretchDayWord(a)}, ${range}`;
+        return `${stretchDayWord(a)}, ${window.JournalFormat.clockSpan(stretchTime(a), stretchTime(b))}`;
       }
       return `${stretchDayWord(a)}, ${stretchTime(a)} – ${stretchDayWord(b)}, ${stretchTime(b)}`;
     }

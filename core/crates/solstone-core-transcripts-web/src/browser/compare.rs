@@ -173,17 +173,18 @@ fn parse_compare_query(raw: &CompareQuery) -> Result<ParsedCompareQuery, String>
     })
 }
 
+/// The days of the week `anchor_day` is in, Sunday first, through today.
 fn default_week_days(anchor_day: &str, owner_today: &str) -> Vec<String> {
     let Some(anchor) = solstone_core_time::parse_day(anchor_day) else {
         return vec![anchor_day.to_owned()];
     };
-    let monday_offset = i64::from(anchor.weekday().to_monday_zero_offset());
-    let Ok(monday) = anchor.checked_sub(Span::new().days(monday_offset)) else {
+    let into_week = i64::from(anchor.weekday().to_sunday_zero_offset());
+    let Ok(sunday) = anchor.checked_sub(Span::new().days(into_week)) else {
         return vec![anchor_day.to_owned()];
     };
     let mut days = Vec::with_capacity(7);
     for offset in 0i64..7 {
-        if let Ok(date) = monday.checked_add(Span::new().days(offset)) {
+        if let Ok(date) = sunday.checked_add(Span::new().days(offset)) {
             let key = solstone_core_time::day_key(date);
             if key.as_str() <= owner_today || key == anchor_day {
                 days.push(key);

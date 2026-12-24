@@ -2945,8 +2945,7 @@
     function formatExperienceTimeRange(startedAt, endedAt) {
       const start = writtenAtTime(startedAt);
       const end = writtenAtTime(endedAt);
-      if (start && end && start !== end) return start + ' - ' + end;
-      return start || end || '';
+      return window.JournalFormat.clockSpan(start, end);
     }
 
     function renderYesterdayExperiencesHtml(data, pulseContext) {

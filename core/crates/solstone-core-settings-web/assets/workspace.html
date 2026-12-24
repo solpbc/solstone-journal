@@ -15647,11 +15647,8 @@ function stretchBounds(from, to) {
   const b = stretchWall(to);
   if (!a || !b) return '';
   const format = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
-  const time = at => window.JournalI18n.dateInSentence(format.format(at.date));
-  if (a.day === b.day) {
-    const range = format.formatRange ? window.JournalI18n.dateInSentence(format.formatRange(a.date, b.date)) : `${time(a)} – ${time(b)}`;
-    return `${removalDay(a.day)}, ${range}`;
-  }
+  const time = at => format.format(at.date);
+  if (a.day === b.day) return `${removalDay(a.day)}, ${window.JournalFormat.clockSpan(time(a), time(b))}`;
   return `${removalDay(a.day)}, ${time(a)} – ${removalDay(b.day)}, ${time(b)}`;
 }
 
