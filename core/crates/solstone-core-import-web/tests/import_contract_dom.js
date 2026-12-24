@@ -4760,6 +4760,22 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(reads(), before + 1);
   });
 
+  await test('an import that never started, deleted with another: a lost reply is settled by what the journal holds', async () => {
+    for (const erase of [false, true]) for (const mode of ['commit-lost', 'never']) {
+      const j = keeping((key) => key.endsWith('/imports/delete'));
+      j.rows.get(DONE).status = 'pending';
+      j.answers['GET /app/import/api/list'] = () => listAnswer([...j.rows].map(([id, row]) => importRow(id, row.status, { deletable: true })));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.mode = mode;
+      await confirmDelete(p, [DONE, SECOND], erase);
+      const name = `${mode}${erase ? ', erased' : ''}`;
+      const gone = mode === 'commit-lost';
+      assert.strictEqual(j.sent.length, 1, `${name}: sent once`);
+      assert.strictEqual(p.qa('tr[data-import-id]').length, gone ? 0 : 2, `${name}: the list shows what is there`);
+      assert.strictEqual(p.notices.at(-1).icon, gone ? 'trash-2' : 'triangle-alert', `${name}: a delete is told as done only when it was`);
+    }
+  });
+
   await test("a set's receipt counts nothing by a list that couldn't be read on the return", async () => {
     const j = keeping((key) => key.endsWith('/imports/delete'));
     const p = await boot(env, '/app/import/', { answers: j.answer });
