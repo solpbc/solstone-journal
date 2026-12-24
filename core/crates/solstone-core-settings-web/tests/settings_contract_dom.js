@@ -7317,6 +7317,329 @@ module.exports = async function settingsContractCases(crateDir) {
     p.doc.fire({ type: 'visibilitychange' });
     await settle();
   };
+  await test('settings left while a change is still out on a return, and opened again: what it shows is read', async () => {
+    for (const [change, address, url] of [
+      ['an erase', '/app/settings/#trash', '/app/settings/api/trash'],
+      ['an activity added', `/app/settings/facets/${SLUG}#activities`, `/app/settings/api/facet/${SLUG}/activities`],
+    ]) {
+      const p = await keptPage(address);
+      p.journal.mode = 'late';
+      await CHANGES[change].press(p);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, change);
+      await hidden(p, true);
+      await hidden(p, false);
+      p.leave();
+      await settle();
+      await settle();
+      p.journal.mode = null;
+      const known = p.calls.length;
+      await p.arrive(address);
+      await readsOver(p);
+      const asked = p.calls.slice(known).filter((call) => call.method === 'GET' && call.url === url);
+      assert.ok(asked.length > 0 && asked.every((call) => call.settled), `${change}: read by the page that was opened`);
+      p.leave();
+    }
+  });
+
+  await test('a field changed while settings is read again on a return, settings left and opened again with its save still out: a lock and each return after it read what is shown', async () => {
+    const CONFIG = '/app/settings/api/config';
+    const p = await keptPage('/app/settings/#profile');
+    p.holds.unshift((call) => call.method === 'PUT');
+    const configs = heldReads(p, CONFIG);
+    await hidden(p, true);
+    await hidden(p, false);
+    assert.strictEqual(configs.length, 1);
+    typed(p, 'field-name', 'a new name');
+    p.clock.advance(600);
+    await settle();
+    const save = p.calls.filter((call) => call.method === 'PUT').at(-1);
+    p.holds.splice(0, 1);
+    configs[0].answer(p.journal.kept.config);
+    await settle();
+    p.leave();
+    await settle();
+    await p.arrive('/app/settings/#profile');
+    await settle();
+    await lock(p);
+    const { asked } = await unlock(p);
+    assert.ok(!save.settled, 'the save is still out');
+    assert.ok(asked.includes(CONFIG), `after the unlock: ${asked}`);
+    p.clock.advance(6000);
+    await settle();
+    const from = p.calls.length;
+    await hidden(p, true);
+    await hidden(p, false);
+    const next = (await since(p, from)).asked;
+    assert.ok(next.includes(CONFIG), `on the next return: ${next}`);
+    p.leave();
+  });
+
+  await test('an erase whose own look at the trash ends after settings was left: the trash opened on the next visit is read', async () => {
+    const TRASH = '/app/settings/api/trash';
+    const p = await keptPage('/app/settings/#trash');
+    const looks = [];
+    let erased = false;
+    p.holds.unshift((call) => { erased ||= call.method === 'POST'; return erased && call.method === 'GET' && call.url === TRASH && looks.push(call) > 0; });
+    await CHANGES['an erase'].press(p);
+    await settle();
+    await settle();
+    assert.ok(looks.length > 0, 'its look is out');
+    p.holds.splice(0, 1);
+    p.leave();
+    await settle();
+    await p.arrive('/app/settings/#profile');
+    const configs = heldReads(p, '/app/settings/api/config');
+    await hidden(p, true);
+    await hidden(p, false);
+    p.holds.splice(0, 1);
+    assert.strictEqual(configs.length, 1, 'the return is still reading');
+    looks.forEach((call) => call.answer(p.journal.kept.trash));
+    await settle();
+    await settle();
+    await openSection(p, 'trash');
+    await readsOver(p);
+    const rows = p.qa('#trashList input[type="checkbox"]').map((box) => box.dataset.trashId);
+    assert.deepStrictEqual([...rows], ['t1', 't3'], p.byId('trashList').textContent);
+    configs[0].answer(p.journal.kept.config);
+    await settle();
+    p.leave();
+  });
+
+  await test('a value changed on another device and not drawn here: a field left as it was drawn sends nothing, whichever way; an edit does', async () => {
+    const enter = (p, id) => { p.byId(id).focus(); p.doc.dispatch(p.byId(id), { type: 'focus', bubbles: false }); };
+    const input = (p, id, text) => { p.byId(id).value = text; p.doc.dispatch(p.byId(id), { type: 'input' }); };
+    const leave = async (p, id) => {
+      p.byId(id).blur();
+      p.doc.dispatch(p.byId(id), { type: 'blur', bubbles: false });
+      await waited(p);
+      await settle();
+    };
+    const save = async (p, id, text) => { typed(p, id, text); await waited(p); await settle(); };
+    const sent = (p) => p.journal.sent.map((call) => JSON.stringify(JSON.parse(call.body).data));
+    const elsewhere = (p, data) => { p.journal.kept.config.identity = { ...p.journal.kept.config.identity, ...data }; };
+    for (const edited of [false, true]) {
+      const p = await keptPage('/app/settings/#profile');
+      if (edited) await save(p, 'field-name', 'mine');
+      elsewhere(p, { name: 'from the phone' });
+      await save(p, 'field-preferred', 'pref');
+      const drawn = p.byId('field-name').value;
+      const before = sent(p).length;
+      enter(p, 'field-name');
+      await leave(p, 'field-name');
+      assert.deepStrictEqual(sent(p).slice(before), [], 'entered and left');
+      enter(p, 'field-name');
+      p.key(p.byId('field-name'), 'Enter');
+      await leave(p, 'field-name');
+      assert.deepStrictEqual(sent(p).slice(before), [], 'Enter');
+      enter(p, 'field-name');
+      input(p, 'field-name', `${drawn}x`);
+      input(p, 'field-name', drawn);
+      p.doc.dispatch(p.byId('field-name'), { type: 'change' });
+      await leave(p, 'field-name');
+      assert.deepStrictEqual(sent(p).slice(before), [], 'a letter typed and taken out');
+      assert.strictEqual(p.journal.kept.config.identity.name, 'from the phone');
+      await save(p, 'field-name', 'typed here');
+      await save(p, 'field-name', drawn);
+      // Text that came without a typing event, as from autofill or a script.
+      enter(p, 'field-name');
+      p.byId('field-name').value = 'filled in';
+      await leave(p, 'field-name');
+      // The journal's own value typed here, and then changed on the phone again.
+      elsewhere(p, { name: 'the same' });
+      await save(p, 'field-preferred', 'pref two');
+      await save(p, 'field-name', 'the same');
+      elsewhere(p, { name: 'from the phone again' });
+      await save(p, 'field-preferred', 'pref three');
+      enter(p, 'field-name');
+      await leave(p, 'field-name');
+      assert.deepStrictEqual(sent(p).slice(before), ['{"name":"typed here"}', JSON.stringify({ name: drawn }), '{"name":"filled in"}', '{"preferred":"pref two"}', '{"preferred":"pref three"}']);
+      p.leave();
+    }
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'refuse';
+    picked(p, p.byId('field-pronouns'), 'they/them/their/themselves');
+    await waited(p);
+    await settle();
+    p.journal.mode = null;
+    elsewhere(p, { pronouns: { subject: 'xe', object: 'xem', possessive: 'xyr', reflexive: 'xemself' }, timezone: 'Europe/Berlin' });
+    await save(p, 'field-preferred', 'pref');
+    const before = sent(p).length;
+    enter(p, 'field-pronouns');
+    await leave(p, 'field-pronouns');
+    assert.deepStrictEqual(sent(p).slice(before), [], 'a refused pick, then only entered and left');
+    // Set and then taken back, that's an edit like any other.
+    for (const pick of ['they/them/their/themselves', '']) {
+      picked(p, p.byId('field-pronouns'), pick);
+      await waited(p);
+      await settle();
+    }
+    assert.deepStrictEqual(sent(p).slice(before), ['{"pronouns":{"subject":"they","object":"them","possessive":"their","reflexive":"themselves"}}', '{"pronouns":""}']);
+    // Its own save button says the value shown is meant.
+    const zone = p.byId('field-timezone').value;
+    assert.ok(zone && zone !== 'Europe/Berlin');
+    p.press(p.byId('saveTimezoneBtn'));
+    await waited(p);
+    await settle();
+    assert.deepStrictEqual(sent(p).slice(before + 2), [JSON.stringify({ timezone: zone })]);
+    p.leave();
+  });
+
+  await test('a text half typed stays through a lock, also when another device changed the field, and is saved on leaving it', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    const bio = p.byId('field-bio');
+    bio.focus();
+    bio.value = 'half a b';
+    p.doc.dispatch(bio, { type: 'input' });
+    p.journal.kept.config.identity = { ...p.journal.kept.config.identity, bio: 'from the phone' };
+    await lock(p);
+    await unlock(p);
+    await readsOver(p);
+    assert.strictEqual(bio.value, 'half a b');
+    assert.strictEqual(p.journal.sent.length, 0);
+    p.doc.dispatch(bio, { type: 'blur', bubbles: false });
+    await waited(p);
+    await settle();
+    assert.deepStrictEqual(p.journal.sent.map((call) => JSON.parse(call.body).data), [{ bio: 'half a b' }]);
+    p.leave();
+  });
+
+  await test("a facet's name and description changed on another device: opened and left as they were, they send nothing", async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}`);
+    const facet = p.journal.kept.facets.find((one) => one.name === SLUG);
+    Object.assign(facet, { title: 'from the phone', description: 'words from the phone' });
+    p.press(p.byId('facetMuteAction'));
+    await waited(p);
+    await readsOver(p);
+    const before = p.journal.sent.length;
+    assert.ok(before > 0, 'another choice is saved');
+    for (const [display, field] of [['facetTitleDisplay', 'facetTitleInput'], ['facetDescDisplay', 'facetDescInput']]) {
+      const input = p.byId(field);
+      input.select = () => {};
+      p.press(p.byId(display));
+      assert.strictEqual(input.style.display, 'block');
+      p.doc.dispatch(input, { type: 'blur', bubbles: false });
+      await waited(p);
+      await settle();
+    }
+    assert.strictEqual(p.journal.sent.length, before);
+    p.leave();
+  });
+
+  await test('a save whose reply is lost while the next visit reads the same, and that visit left too: it is told, and the same change can be made again', async () => {
+    const FACET = `/app/settings/api/facet/${SLUG}`;
+    for (const [what, address, url, press] of [
+      ['a facet put in the trash', `/app/settings/facets/${SLUG}`, FACET, (p) => CHANGES['a facet put in the trash'].press(p)],
+      ['a name', '/app/settings/#profile', '/app/settings/api/config', (p) => { typed(p, 'field-name', 'a new name'); p.clock.advance(600); }],
+    ]) {
+      const p = await keptPage(address);
+      p.journal.mode = 'late';
+      await press(p);
+      await settle();
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, what);
+      p.leave();
+      await settle();
+      p.journal.mode = null;
+      await p.arrive(address);
+      await readsOver(p);
+      heldReads(p, url);
+      await hidden(p, true);
+      await hidden(p, false);
+      p.holds.splice(0, 1);
+      p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+      await settle();
+      await settle();
+      p.leave();
+      const minutes = async () => { for (let i = 0; i < 6; i += 1) { p.clock.advance(30000); await settle(); } };
+      await minutes();
+      assert.ok(p.notices.length > 0, `${what}: told`);
+      await p.arrive(address);
+      await readsOver(p);
+      p.window.SolQuestion.yes = true;
+      await press(p);
+      await settle();
+      await minutes();
+      assert.strictEqual(p.journal.sent.length, 2, `${what}: sent again`);
+      p.leave();
+    }
+  });
+
+  await test('a change nothing vouches for, looked up after a lock and on three returns: leaving settings then asks for nothing more', async () => {
+    for (const name of ['a typed field', 'an erase']) {
+      const p = await pageOf(name);
+      p.journal.mode = 'none';
+      await done(p, name);
+      await waited(p);
+      await lock(p);
+      await unlock(p);
+      for (let i = 0; i < 3; i += 1) {
+        p.clock.advance(20000);
+        await settle();
+        await hidden(p, true);
+        await hidden(p, false);
+        await readsOver(p);
+      }
+      const from = p.calls.length;
+      p.leave();
+      for (let i = 0; i < 4; i += 1) { await settle(); p.clock.advance(30000); }
+      assert.deepStrictEqual(p.calls.slice(from).map((call) => call.url), [], name);
+      assert.strictEqual(p.journal.sent.length, 1, name);
+    }
+  });
+
+  await test('a switch nothing vouches for, then an erase looked up again as settings is left: the settings opened next still read the config on every return', async () => {
+    const TRASH = '/app/settings/api/trash';
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'none';
+    await CHANGES.faces.press(p);
+    await settle();
+    await waited(p);
+    p.journal.mode = 'late';
+    await openSection(p, 'trash');
+    await readsOver(p);
+    p.clock.advance(20000);
+    await settle();
+    await CHANGES['an erase'].press(p);
+    await settle();
+    await settle();
+    await hidden(p, true);
+    await hidden(p, false);
+    const looks = heldReads(p, TRASH);
+    p.journal.mode = null;
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    await settle();
+    p.holds.splice(0, 1);
+    assert.ok(looks.length > 0, 'the erase is looked up');
+    p.leave();
+    await settle();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    const held = heldReads(p, '/app/settings/api/transcribe');
+    await hidden(p, true);
+    await hidden(p, false);
+    looks.forEach((call) => call.answer(p.journal.kept.trash));
+    await settle();
+    await settle();
+    p.holds.splice(0, 1);
+    held.forEach((call) => call.answer(p.journal.kept.transcribe));
+    await settle();
+    await settle();
+    p.journal.kept.config.identity = { ...p.journal.kept.config.identity, name: 'from the phone' };
+    for (let i = 0; i < 2; i += 1) {
+      p.clock.advance(20000);
+      await settle();
+      const from = p.calls.length;
+      await hidden(p, true);
+      await hidden(p, false);
+      await readsOver(p);
+      assert.ok(p.calls.slice(from).some((call) => call.url === '/app/settings/api/config'), `return ${i + 1} reads the config`);
+    }
+    assert.strictEqual(p.byId('field-name').value, 'from the phone');
+    p.leave();
+  });
+
   await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
     for (const name of ['an erase', 'a recover', 'an empty trash']) {
       const p = await pageOf(name);
