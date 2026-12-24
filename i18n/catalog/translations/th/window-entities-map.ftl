@@ -4922,7 +4922,7 @@ journal.window.facets.experiences.people.row.counts.members = { $people_quantity
     }
 }
 
-journal.window.facets.experiences.story.none = ยังไม่มีเรื่องราวที่นี่
+journal.window.facets.experiences.story.none = ไม่มีเรื่องราวที่นี่
 
 journal.window.facets.experiences.story.waiting = journal ของคุณยังไม่ได้เขียนเรื่องราวนี้
 

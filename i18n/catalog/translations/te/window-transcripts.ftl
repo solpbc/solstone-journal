@@ -5196,11 +5196,11 @@ journal.window.transcripts.social.row.repost.author = { $author } రాసి�
 
 journal.window.health.device.capture.offline.adding = { $device } మీ జర్నల్‌కు డేటా చేర్చుతోంది.
 
-journal.window.health.device.capture.offline.last.added = { $device } { $age } మీ జర్నల్‌కు డేటా చేర్చింది.
+journal.window.health.device.capture.offline.last.added = { $device } మీ జర్నల్‌కు చివరిసారి { $age } డేటా చేర్చింది.
 
 journal.window.health.disclosure.label.review.items.on.hold = పక్కన పెట్టిన అంశాలను సమీక్షించండి
 
-journal.window.health.history.left.excluded = దిగుమతులు, పక్కన పెట్టిన అంశాలు, గత వారం లెక్కించరు.
+journal.window.health.history.left.excluded = దిగుమతులను, పక్కన పెట్టిన అంశాలను, గత వారాన్ని లెక్కించరు.
 
 journal.window.health.history.left.outputs = { $quantity ->
         [one] { $count } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
@@ -5258,7 +5258,7 @@ journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
 
 journal.window.health.integrity.facets.leftover.move.facet.choose = ఫాసెట్ ఎంచుకోండి
 
-journal.window.health.integrity.facets.leftover.move.facet.label = ఇక్కడికి తరలించండి
+journal.window.health.integrity.facets.leftover.move.facet.label = తరలించే గమ్యం
 
 journal.window.health.integrity.facets.leftover.move.facet.missing = ముందు ఫాసెట్‌ను ఎంచుకోండి.
 
@@ -5329,7 +5329,7 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
 
 journal.window.speakers.who.voice.changed = ఈ గొంతును తెరిచిన తర్వాత గొంతుల జాబితా మారింది. దీన్ని "పేరు లేని గొంతులు" కింద సరిచూడండి.
 
-journal.window.transcripts.browse.absent = ఈ రోజు ఈ మూలం నుండి ఏదీ లేదు
+journal.window.transcripts.browse.absent = ఈ తేదీన ఈ మూలం నుండి ఏదీ లేదు
 
 journal.window.transcripts.stretch.receipt.erase.when = { $when ->
         [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.

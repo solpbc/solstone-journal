@@ -5319,7 +5319,7 @@ journal.window.entities.faces.self.source.box = మీ వీడియో టై
 
 journal.window.entities.faces.self.suggested.title = ఇది మీరా?
 
-journal.window.facets.activities.place.device.then = { $device_name } అప్పుడు { $place } వద్ద ఉంది
+journal.window.facets.activities.place.device.then = { $device_name } అప్పుడు: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
         [one] కార్యకలాపాన్ని చూడండి

@@ -4837,7 +4837,7 @@ journal.window.health.search.checked.updated = { $quantity ->
 
 journal.window.health.work.hold.files.aside = { $quantity ->
    *[other] { $days_quantity ->
-       *[other] { $days } 天内的 { $count } 个文件无法处理，重试也没用。
+       *[other] 来自 { $days } 天的 { $count } 个文件无法处理，重试也没用。
     }
     }
 

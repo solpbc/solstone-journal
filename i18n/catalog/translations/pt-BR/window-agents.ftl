@@ -3697,7 +3697,7 @@ journal.window.backup.status.step.turn.on.in.portal.then.try = ative lá e depoi
 
 journal.window.backup.status.step.wait = seu diário tenta novamente sozinho. se isto continuar, procure ajuda.
 
-journal.window.backup.teardown.question.again = o que seu diário encontrou não corresponde ao que você confirmou, então confira isto de novo. parte do que está no seu backup pode não existir em nenhum outro lugar. esta tentativa não excluiu nada.
+journal.window.backup.teardown.question.again = o que seu diário encontrou não corresponde ao que você confirmou, então verifique isto de novo. parte do que está no seu backup pode não existir em nenhum outro lugar. esta tentativa não excluiu nada.
 
 journal.window.backup.teardown.question.copies = { $files_quantity ->
     [one] a liberação de espaço de mídia copiou { $files } original mais antigo ({ $details }) para o seu backup, e seu diário não consegue associá-lo a uma gravação que ainda tenha.

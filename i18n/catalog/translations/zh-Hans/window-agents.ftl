@@ -4610,7 +4610,7 @@ journal.window.agents.activity.tally.refused = { $quantity ->
     }
 
 journal.window.agents.activity.tally.replayed = { $quantity ->
-   *[other] { $number_start }{ $count }{ $number_end } 项已存有
+   *[other] { $number_start }{ $count }{ $number_end } 项已保存过
     }
 
 journal.window.agents.activity.tally.served = { $quantity ->
@@ -4626,10 +4626,10 @@ journal.window.agents.activity.tally.uncertain = { $quantity ->
     }
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->
-    [local] 你的 journal 已断开位于你 journal 所在电脑上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
-    [lan] 你的 journal 已断开位于你网络上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [local] 你的 journal 已断开位于你的 journal 所在电脑上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [lan] 你的 journal 已断开位于你的网络上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
     [relay] 你的 journal 已断开位于 solstone.me 上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
-    [byo] 你的 journal 已断开位于你自有域名上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [byo] 你的 journal 已断开位于你自己的域名上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
    *[other] 你的 journal 已断开 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
     }
 

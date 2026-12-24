@@ -318,7 +318,7 @@ journal.window.backup.copy.management.paused.hosted.note = การพักไ
 
 journal.window.backup.copy.management.paused.title = พักการสำรองข้อมูลแล้ว
 
-journal.window.backup.copy.management.retention.hint = journal จะเก็บสำเนาล่าสุดจากแต่ละชั่วโมง วัน สัปดาห์ และเดือนไว้ไม่เกินจำนวนเหล่านี้ การล้างข้อมูลสำรองนำส่วนที่เหลือออกได้
+journal.window.backup.copy.management.retention.hint = journal จะเก็บสำเนาล่าสุดจากแต่ละชั่วโมง แต่ละวัน แต่ละสัปดาห์ และแต่ละเดือนไว้ไม่เกินจำนวนเหล่านี้ การล้างข้อมูลสำรองนำส่วนที่เหลือออกได้
 
 journal.window.backup.copy.management.retention.labels.daily = รายวัน
 
@@ -364,7 +364,7 @@ journal.window.backup.copy.management.status.labels.not.available = ยังไ
 
 journal.window.backup.copy.management.status.labels.not.yet = ยังไม่มี
 
-journal.window.backup.copy.management.status.labels.retention = จำนวนสำเนาที่เก็บไว้
+journal.window.backup.copy.management.status.labels.retention = จำนวนสำเนาที่จะเก็บ
 
 journal.window.backup.copy.management.status.labels.setup = ตั้งค่าคีย์กู้คืนของคุณ
 
@@ -374,11 +374,11 @@ journal.window.backup.copy.management.teardown.confirm.action = ลบข้อ�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ delete เพื่อยืนยัน
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ ระบบจะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ที่นี่เท่านั้นหรือยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองใหม่ โดยไม่เปลี่ยน journal ของคุณหรือหน้าบริการ
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ในข้อมูลสำรองชุดนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองใหม่ โดยไม่เปลี่ยน journal ของคุณหรือหน้าบริการ
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ ระบบจะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ที่นี่เท่านั้นหรือยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองใหม่ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะล้างที่นั่น โดยไม่เปลี่ยน journal ของคุณ
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบ และหยุดหากพบไฟล์ที่อาจอยู่ในข้อมูลสำรองชุดนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้นจะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองใหม่ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะล้างที่นั่น โดยไม่เปลี่ยน journal ของคุณ
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
 
@@ -1137,7 +1137,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ข้อมูลสำรองล็อกอยู่จากงานสำรองข้อมูลอื่นหรืองานที่ค้างไม่เสร็จ
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ข้อมูลสำรองล็อกอยู่จากงานสำรองข้อมูลอื่น หรืองานที่หยุดกลางคัน
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = เครื่องมือสำรองข้อมูลหยุดโดยไม่ระบุสาเหตุ
 
@@ -4690,7 +4690,7 @@ journal.window.backup.copy.destination.existing.back = ป้อนปลาย�
 
 journal.window.backup.copy.destination.existing.lead = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว หากเลือกใช้ สำเนาใหม่จะเพิ่มรวมเข้าไปในชุดเดิม
 
-journal.window.backup.copy.destination.existing.saved = บันทึกแล้ว journal มีข้อมูลสำรองอยู่ที่นั่นแล้ว จึงจะถามคุณอีกครั้งเมื่อเปิดการสำรองข้อมูล
+journal.window.backup.copy.destination.existing.saved = บันทึกแล้ว journal มีข้อมูลสำรองอยู่ที่นั่นแล้ว จึงจะถามคุณเมื่อเปิดการสำรองข้อมูล
 
 journal.window.backup.copy.destination.existing.shared = หาก journal ของคุณบนคอมพิวเตอร์อีกเครื่องสำรองข้อมูลไปที่นั่นด้วย ทั้งสองเครื่องจะใช้ข้อมูลสำรองร่วมกัน การปิดและลบข้อมูลสำรองจากเครื่องใดเครื่องหนึ่งจะลบให้ทั้งสองเครื่อง
 
@@ -4764,9 +4764,9 @@ journal.window.backup.status.step.get.help = ขอความช่วยเ�
 
 journal.window.backup.status.step.key.is.kept = journal เก็บคีย์นี้ไว้เอง ไม่ใช่คีย์กู้คืนของคุณ จึงไม่มีอะไรให้คุณตรวจสอบหรือเปลี่ยน ขอความช่วยเหลือสำหรับปัญหานี้
 
-journal.window.backup.status.step.leave.damaged = การสุ่มตรวจพบความเสียหายในสำเนาข้อมูลสำรอง ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะแก้ไขเสร็จ อย่าปิดหรือเปลี่ยนปลายทาง หากต้องการสำเนาแยกของสิ่งที่ยังอยู่ใน journal ให้ส่งออกข้อมูล
+journal.window.backup.status.step.leave.damaged = การสุ่มตรวจพบความเสียหายในสำเนาข้อมูลสำรอง ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมระหว่างนั้น อย่าปิดหรือเปลี่ยนปลายทาง หากต้องการสำเนาแยกของสิ่งที่ยังอยู่ใน journal ให้ส่งออกข้อมูล
 
-journal.window.backup.status.step.leave.replaced.storage = การสุ่มตรวจนี้เป็นของพื้นที่จัดเก็บที่คุณใช้ก่อนหน้า ไฟล์ต้นฉบับเก่าบางส่วนอาจอยู่ที่นั่นเท่านั้น จึงควรคงไว้ตามเดิมและขอความช่วยเหลือสำหรับปัญหานี้
+journal.window.backup.status.step.leave.replaced.storage = การสุ่มตรวจนี้เป็นของพื้นที่จัดเก็บที่คุณใช้ก่อนหน้า ไฟล์ต้นฉบับเก่าบางส่วนอาจอยู่ที่นั่นเท่านั้น จึงคงไว้ตามเดิมและขอความช่วยเหลือสำหรับปัญหานี้
 
 journal.window.backup.status.step.link.again = ในหน้าข้อมูลสำรอง ให้เลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บสำเนาเก่าของคุณไว้แล้ว จะเริ่มสำเนาชุดใหม่ หากถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
 

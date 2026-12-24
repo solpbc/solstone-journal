@@ -1554,7 +1554,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = sugestões de nomes de quem falou
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = apagamento da lixeira expirada
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = apagamento do que expirou na lixeira
 
 journal.window.health.schedule.next.duration = em { $duration }
 
@@ -4692,15 +4692,15 @@ journal.window.health.search.checked.elapsed = { $quantity ->
 journal.window.health.search.checked.recent = última verificação há menos de uma hora
 
 journal.window.health.search.checked.removed = { $quantity ->
-    [one] { $count } removido da busca
-    [many] { $count } removidos da busca
-   *[other] { $count } removidos da busca
+    [one] { $count } entrada removida da busca
+    [many] { $count } de entradas removidas da busca
+   *[other] { $count } entradas removidas da busca
     }
 
 journal.window.health.search.checked.updated = { $quantity ->
-    [one] { $count } atualizado na busca
-    [many] { $count } atualizados na busca
-   *[other] { $count } atualizados na busca
+    [one] { $count } entrada atualizada na busca
+    [many] { $count } de entradas atualizadas na busca
+   *[other] { $count } entradas atualizadas na busca
     }
 
 journal.window.health.work.hold.files.aside = { $quantity ->
@@ -4724,7 +4724,7 @@ journal.window.health.work.hold.summary.aside = { $quantity ->
     }
 
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } item separado no seu diário · { $retryable } pode ter uma nova tentativa.
-    [many] { $total } de itens separados no seu diário · { $retryable } podem ter uma nova tentativa.
-   *[other] { $total } itens separados no seu diário · { $retryable } podem ter uma nova tentativa.
+    [one] { $total } item separado no seu diário · dá para tentar { $retryable } de novo.
+    [many] { $total } de itens separados no seu diário · dá para tentar { $retryable } de novo.
+   *[other] { $total } itens separados no seu diário · dá para tentar { $retryable } de novo.
     }

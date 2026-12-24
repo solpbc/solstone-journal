@@ -4739,7 +4739,7 @@ journal.window.health.device.capture.offline.last.added = { $device } เพิ�
 
 journal.window.health.disclosure.label.review.items.on.hold = ตรวจทานรายการที่พักไว้
 
-journal.window.health.history.left.excluded = ไม่รวมชุดนำเข้า รายการที่พักไว้ และช่วงสัปดาห์ที่ผ่านมา
+journal.window.health.history.left.excluded = ไม่รวมรายการนำเข้า รายการที่พักไว้ และช่วงสัปดาห์ที่ผ่านมา
 
 journal.window.health.history.left.outputs = { $quantity ->
    *[other] เหลือผลลัพธ์รายวัน { $count } รายการ
@@ -4749,9 +4749,9 @@ journal.window.health.history.left.segments = { $quantity ->
    *[other] เหลือ { $count } ช่วง
     }
 
-journal.window.health.history.summary.current = ข้อมูลจนถึง { $through_day }: { $metrics }
+journal.window.health.history.summary.current = วันจนถึง { $through_day }: { $metrics }
 
-journal.window.health.history.summary.stale = เมื่อตรวจสอบล่าสุด ข้อมูลจนถึง { $through_day }: { $metrics }
+journal.window.health.history.summary.stale = เมื่อตรวจสอบล่าสุด วันจนถึง { $through_day }: { $metrics }
 
 journal.window.health.integrity.facets.activities = { $quantity ->
    *[other] กิจกรรม { $count } รายการ
@@ -4812,7 +4812,7 @@ journal.window.health.integrity.facets.leftover.move.submit = ย้ายกิ
 journal.window.health.integrity.facets.leftover.move.unfinished = ย้ายไม่เสร็จ และกิจกรรมบางรายการอาจอยู่ทั้งสองที่ ย้ายส่วนที่เหลือไป "{ $facet }" อีกครั้ง หากยังเกิดซ้ำ ให้ขอความช่วยเหลือ
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
-   *[other] { $count } วันในโฟลเดอร์นี้มีรายการข้อมูลเสียหาย จึงย้ายกิจกรรมของวันนั้นไม่ได้
+   *[other] { $count } วันในโฟลเดอร์นี้มีรายการข้อมูลเสียหาย จึงย้ายกิจกรรมของวันเหล่านี้ไม่ได้
     }
 
 journal.window.health.integrity.facets.leftover.name = โฟลเดอร์ "{ $folder }"
@@ -4851,7 +4851,7 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
 
 journal.window.speakers.who.voice.changed = รายการเสียงเปลี่ยนไปตั้งแต่คุณเปิดเสียงนี้ ลองค้นหาใน "เสียงที่ยังไม่มีชื่อ"
 
-journal.window.transcripts.browse.absent = ไม่มีรายการจากแหล่งข้อมูลนี้ในวันนี้
+journal.window.transcripts.browse.absent = ไม่มีรายการจากแหล่งข้อมูลนี้ในวันนั้น
 
 journal.window.transcripts.stretch.receipt.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน

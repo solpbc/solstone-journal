@@ -7431,7 +7431,7 @@ journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
 journal.window.settings.removal.history.event.trashed.by.update = การอัปเดตย้ายไปถังขยะแล้ว
 
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
-   *[other] ไฟล์ ZIP จากการรวม journal { $count } ไฟล์
+   *[other] ไฟล์ ZIP { $count } ไฟล์จากการรวม journal
     }
 
 journal.window.settings.removal.kind.merged.zip = ไฟล์ ZIP จากการรวม journal
@@ -7457,7 +7457,7 @@ journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
     }
 
 journal.window.sources.bluesky.fact.removed.count = { $quantity ->
-   *[other] { $count } รายการ (จะไม่กลับมาในการซิงก์ครั้งถัดไป)
+   *[other] { $count } รายการ (จะไม่กลับมาในการซิงก์ภายหลัง)
     }
 
 journal.window.sources.bluesky.prog.of.count = { $quantity ->

@@ -4847,7 +4847,7 @@ journal.window.health.search.checked.updated = { $quantity ->
 
 journal.window.health.work.hold.files.aside = { $quantity ->
     *[other] { $days_quantity ->
-        *[other] { $days } ရက်အတွင်းမှ ဖိုင် { $count } ဖိုင်ကို စီမံလုပ်ဆောင်မရနိုင်ဘဲ ထပ်စမ်းသော်လည်း အကျိုးရှိမည် မဟုတ်ပါ။
+        *[other] { $days } ရက်မှ ဖိုင် { $count } ဖိုင်ကို စီမံလုပ်ဆောင်မရနိုင်ဘဲ ထပ်စမ်းသော်လည်း အကျိုးရှိမည် မဟုတ်ပါ။
     }
     }
 

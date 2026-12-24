@@ -318,7 +318,7 @@ journal.window.backup.copy.management.paused.hosted.note = 暂停不会关闭服
 
 journal.window.backup.copy.management.paused.title = 备份已暂停
 
-journal.window.backup.copy.management.retention.hint = 你的 journal 会保留每小时、每天、每周和每月最新的一份副本，上限为这些数量。清理可能会移除其余副本。
+journal.window.backup.copy.management.retention.hint = 你的 journal 会保留每小时、每天、每周和每月最新的一份副本，上限为这些数量。清理可以移除其余副本。
 
 journal.window.backup.copy.management.retention.labels.daily = 每天
 
@@ -4724,7 +4724,7 @@ journal.window.backup.offload.restore.unreadable.heading = 未能恢复全部内
 
 journal.window.backup.offload.restore.unreadable.step = 选择“恢复这一天”重试。如果仍未能全部恢复，获取帮助。在全部恢复前，让备份保持原样：不要关闭它或更改目的地。它可能留着未恢复内容的唯一副本。
 
-journal.window.backup.response.backup.refusal.your.destination.changed.since = 自从向你确认以来，你的备份目的地已更改，因此没有开启或保存任何内容。
+journal.window.backup.response.backup.refusal.your.destination.changed.since = 自从向你确认以来，你的备份目的地已更改，因此没有开启，也没有保存。
 
 journal.window.backup.response.destination.result.message.saved.without.being.checked = 已保存，但未检查：备份程序未能启动
 
@@ -4780,7 +4780,7 @@ journal.window.backup.status.step.stay.online = 在备份完成前让你的 jour
 
 journal.window.backup.status.step.try.by.hand = 在备份中选择“立即备份”重试。如果再次出现，获取帮助。
 
-journal.window.backup.status.step.turn.on.in.portal = 在那里打开它，备份就会自行恢复。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
+journal.window.backup.status.step.turn.on.in.portal = 在那里打开它，备份就会自行继续。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
 
 journal.window.backup.status.step.turn.on.in.portal.then.try = 在那里打开它，然后在备份中选择“立即备份”。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
 

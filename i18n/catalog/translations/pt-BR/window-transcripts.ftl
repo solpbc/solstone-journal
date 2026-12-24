@@ -3781,7 +3781,7 @@ journal.window.map.visible.text.a.night.counts = uma noite conta quando uma visi
 
 journal.window.map.month.choice.trip.dates = na viagem ({ $date })
 
-journal.window.map.month.live.zoomed.in = zoom aproximado
+journal.window.map.month.live.zoomed.in = zoom aumentado
 
 journal.window.map.month.live.zoomed.out = zoom afastado
 
