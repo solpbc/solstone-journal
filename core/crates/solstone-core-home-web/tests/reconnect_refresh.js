@@ -20,7 +20,7 @@ ${EXPORT_ANCHOR}`,
 let firstMinutesResponse = null;
 const requests = [];
 const connectionHandlers = [];
-const window = { createViewReady: () => () => {},
+const window = { createViewReady: () => () => {}, solContinuity: { resting: () => false, onReturn: () => () => {} },
   location: { href: '' },
   document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
   addEventListener() {},
@@ -139,7 +139,7 @@ async function main() {
     const failing = [];
     const outageHandlers = [];
     let pulseFails = true;
-    const outage = { createViewReady: () => () => {},
+    const outage = { createViewReady: () => () => {}, solContinuity: { resting: () => false, onReturn: () => () => {} },
       location: { href: '' },
       document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
       addEventListener() {},
@@ -180,7 +180,7 @@ async function main() {
     const handlers = [];
     const observed = [];
     const race = {
-      createViewReady: () => () => {},
+      createViewReady: () => () => {}, solContinuity: { resting: () => false, onReturn: () => () => {} },
       location: { href: 'http://127.0.0.1/' },
       document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
       addEventListener() {},
@@ -249,7 +249,7 @@ async function main() {
     const handlers = [];
     let attempt = 0;
     const bootSec = {
-      createViewReady: () => () => {},
+      createViewReady: () => () => {}, solContinuity: { resting: () => false, onReturn: () => () => {} },
       location: { href: 'http://127.0.0.1/' },
       document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
       addEventListener() {},
@@ -290,7 +290,7 @@ async function main() {
 
   // A shell without the connection-state API keeps Home's event wiring working.
   const bareRequests = [];
-  const bare = { createViewReady: () => () => {},
+  const bare = { createViewReady: () => () => {}, solContinuity: { resting: () => false, onReturn: () => () => {} },
     location: { href: '' },
     document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; } },
     addEventListener() {},

@@ -39,6 +39,7 @@ const window = {
     requests.push(url);
     return Promise.resolve(url === '/app/home/api/pulse' ? { ...PULSE } : {});
   },
+  solContinuity: { resting: () => false, onReturn: () => () => {} },
   AppServices: { visibleInterval(fn, ms) { intervals.push({ fn, ms }); return () => {}; } },
   appEvents: {
     listen(tract, fn) { (listeners[tract] = listeners[tract] || []).push(fn); },

@@ -427,6 +427,8 @@
     const kept = new Map(); // source -> when it runs out, on its own clock
     const overdue = new Set(); // sources whose failure is showing
     let streamUp = false;
+    // The page rests, and its return is still to come (continuity.js).
+    let returnOwed = false;
     let reached = 0; // time spent in reach and in view, before `reachedSince`
     let reachedSince = null; // null while out of reach or out of view
     let keptTimer = null;
@@ -494,7 +496,7 @@
       if (askTimer !== null || !streamUp || !kept.size) return;
       askTimer = ctx.setTimeout(function () {
         askTimer = null;
-        if (!streamUp || document.hidden) return;
+        if (!streamUp || document.hidden || returnOwed) return;
         Array.from(kept.keys()).forEach(function (source) { KEPT[source].read(); });
       }, ASK_AGAIN_MS);
     }
@@ -3545,17 +3547,33 @@
     // can fall between its first read and its subscription.
     function wireRealtime() {
       if (realtimeWired) return;
-      const recover = connectionRecovery(function (wasLost) {
-        // On the first connect nothing was lost, and the read that is out may
-        // be about to answer.
-        if (wasLost) dropPulseRead();
+      const readAgain = function () {
         refreshChangedPulse();
         refreshBriefing();
         readSecurity({ fresh: true });
         refreshNoticeUnread();
+      };
+      let leftToConnect = false;
+      const recover = connectionRecovery(function (wasLost) {
+        // On the first connect nothing was lost, and the read that is out may
+        // be about to answer.
+        if (wasLost) dropPulseRead();
+        leftToConnect = false;
+        if (!returnOwed) readAgain();
       }, function () {
-        return needsRead.size > 0 || securityReadFailed || securityState === 'unconfirmed';
+        return leftToConnect || needsRead.size > 0 || securityReadFailed || securityState === 'unconfirmed';
       });
+      // The stream's events are not heard while the page rests, so the return
+      // reads what they bring. With the stream down the connect does that, once
+      // nothing more can be missed: one of the two reads, never both. This comes
+      // before the intervals below, whose own reads on a return then join these.
+      returnOwed = window.solContinuity.resting();
+      ctx.onDispose(window.solContinuity.onReturn(function () {
+        returnOwed = false;
+        if (streamUp) readAgain();
+        else leftToConnect = true;
+        askAgain();
+      }, { onRest: function () { returnOwed = true; } }));
       ctx.onConnectionState(function (state) {
         if (!state?.connected) {
           // The first HTTP read still needs to settle the page while the
@@ -3909,7 +3927,7 @@
     // Back from the originals page can restore this page from the browser's
     // cache without mounting it again, so read the total once more.
     ctx.on(window, 'pageshow', function (event) {
-      if (isFirstPage && event && event.persisted) {
+      if (isFirstPage && event && event.persisted && !returnOwed) {
         refreshVitals();
         refreshNoticeUnread();
       }
