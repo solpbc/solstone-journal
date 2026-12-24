@@ -4818,6 +4818,55 @@ module.exports = async function importContractCases(crateDir) {
     });
   }
 
+  const notebookOf = {
+    'POST /app/import/api/preview': { preview_token: 'preview-1', size: { schema: 'solstone.import.evernote.preview.v1', ready: true, lines: ['3 notes'], notebook: 'plans' } },
+  };
+  for (const [name, { at, set, open, button }] of Object.entries({
+    'the guide': { open: guidedNote, button: '#guidedStartBtn' },
+    'the dialog of one file': { open: quick, button: '#startBtn' },
+    "an import's own page": { at: `/app/import/${SAVED}`, button: '[data-saved-start-action]', set(j) {
+      staged(j);
+      Object.assign(j.rows.get(SAVED).import_json, { source_hint: 'evernote', original_filename: 'notes.enex' });
+    } },
+  })) {
+    await testLocked(`settings that ${name} looks for first, and a lock meanwhile: what follows them takes a press`, async () => {
+      for (const over of [false, true]) {
+        const j = keeping((key) => key.endsWith('/meta'));
+        set?.(j);
+        const p = await boot(env, at || '/app/import/', { answers: (url, opts) => {
+          const key = `${opts?.method || 'GET'} ${new URL(url, ORIGIN).pathname}`;
+          return set && key in notebookOf ? notebookOf[key] : j.answer(url, opts);
+        } });
+        const starts = () => p.writes().filter((call) => call.url.endsWith('/start')).length;
+        await open?.(p);
+        // Previewed, so that the next press starts it.
+        j.mode = 'commit-lost';
+        p.refusals.push([isDetail(SAVED), 500, { error: 'x', reason_code: 'internal_error' }]);
+        await pressOn(button)(p);
+        assert.strictEqual(starts(), 0, 'nobody can say that the settings were saved');
+        p.refusals.length = 0;
+        j.mode = 'ok';
+        const before = p.writes().length;
+        p.holds.push(isDetail(SAVED));
+        await pressOn(button)(p);
+        const looks = p.held().filter(isDetail(SAVED));
+        assert.strictEqual(looks.length, 1, 'it looks first');
+        p.holds.length = 0;
+        await p.lock();
+        if (over) await p.unlock();
+        looks[0].release();
+        await settle();
+        if (!over) await p.unlock();
+        await settle();
+        // The page of an import reads its own preview whenever it is drawn.
+        assert.deepStrictEqual(p.writes().slice(before).map((call) => call.url).filter((url) => !at || !url.endsWith('/preview')), []);
+        p.window.SolQuestion.yes = true;
+        for (let i = 0; i < 3 && !starts(); i += 1) await pressOn(button)(p);
+        assert.strictEqual(starts(), 1, 'and the next press works');
+      }
+    });
+  }
+
   await testLocked("two settings of an import's own page: the one that waits doesn't go after a lock", async () => {
     const j = keeping((key) => key.endsWith('/meta'));
     staged(j);
