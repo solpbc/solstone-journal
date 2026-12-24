@@ -12,7 +12,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::SystemTime;
 
 use serde::Deserialize;
 
@@ -60,16 +59,14 @@ pub(crate) type SourceKey = (String, String, String, String);
 pub(crate) type VoiceIndex = HashMap<SourceKey, BTreeMap<i64, VoiceTag>>;
 
 struct Cached {
-    path: PathBuf,
-    len: u64,
-    modified: Option<SystemTime>,
+    bytes: Vec<u8>,
     index: Arc<VoiceIndex>,
 }
 
 static CACHE: Mutex<Option<Cached>> = Mutex::new(None);
 
 fn pool_path(journal: &Path) -> PathBuf {
-    journal.join("awareness/speaker_candidates.json")
+    journal.join("awareness").join("speaker_candidates.json")
 }
 
 pub(crate) fn build_index(bytes: &[u8]) -> VoiceIndex {
@@ -124,30 +121,26 @@ pub(crate) fn build_index(bytes: &[u8]) -> VoiceIndex {
 }
 
 fn load_index(journal: &Path) -> Arc<VoiceIndex> {
-    let path = pool_path(journal);
-    let Ok(metadata) = fs::metadata(&path) else {
-        return Arc::new(VoiceIndex::new());
-    };
-    let (len, modified) = (metadata.len(), metadata.modified().ok());
     let mut cache = CACHE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
+    read_index(journal, &mut cache)
+}
+
+fn read_index(journal: &Path, cache: &mut Option<Cached>) -> Arc<VoiceIndex> {
+    let Ok(bytes) = fs::read(pool_path(journal)) else {
+        *cache = None;
+        return Arc::new(VoiceIndex::new());
+    };
+    // A replacement can have the same length and modification time as its predecessor.
     if let Some(cached) = cache.as_ref()
-        && cached.path == path
-        && cached.len == len
-        && cached.modified == modified
+        && cached.bytes == bytes
     {
         return Arc::clone(&cached.index);
     }
-    let index = Arc::new(
-        fs::read(&path)
-            .map(|bytes| build_index(&bytes))
-            .unwrap_or_default(),
-    );
+    let index = Arc::new(build_index(&bytes));
     *cache = Some(Cached {
-        path,
-        len,
-        modified,
+        bytes,
         index: Arc::clone(&index),
     });
     index
@@ -226,6 +219,45 @@ mod tests {
         let tags = segment_voice_tags(root.path(), "20260929", "mic", "100000_300", "audio");
         assert!(!tags.contains_key(&1));
         assert_eq!(tags[&2].confirmed_entity.as_deref(), Some("ryan"));
+    }
+
+    #[test]
+    fn a_same_size_replacement_at_the_same_time_changes_the_confirmed_entity() {
+        let root = tempfile::tempdir().unwrap();
+        let pool = pool_path(root.path());
+        write_pool(
+            root.path(),
+            json!([{"cand_id":7,"status":"confirmed","confirmed_entity":"quinn",
+            "source_segments":[source("100000_300",&[2])]}]),
+        );
+        let before = fs::metadata(&pool).unwrap();
+        let original = fs::read(&pool).unwrap();
+        let mut cache = None;
+        let key = (
+            "20260929".into(),
+            "mic".into(),
+            "100000_300".into(),
+            "audio".into(),
+        );
+        let index = read_index(root.path(), &mut cache);
+        assert_eq!(index[&key][&2].confirmed_entity.as_deref(), Some("quinn"));
+        let replacement = String::from_utf8(original.clone())
+            .unwrap()
+            .replace("quinn", "owner");
+        solstone_core_journal_io::atomic_replace(&pool, replacement.as_bytes(), Default::default())
+            .unwrap();
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&pool)
+            .unwrap()
+            .set_modified(before.modified().unwrap())
+            .unwrap();
+        let after = fs::metadata(&pool).unwrap();
+        assert_eq!(before.len(), after.len());
+        assert_eq!(before.modified().unwrap(), after.modified().unwrap());
+        assert_ne!(original, fs::read(&pool).unwrap());
+        let index = read_index(root.path(), &mut cache);
+        assert_eq!(index[&key][&2].confirmed_entity.as_deref(), Some("owner"));
     }
 
     #[test]
