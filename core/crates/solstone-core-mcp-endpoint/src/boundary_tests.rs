@@ -3593,6 +3593,7 @@ impl TranscriptPageCheck for CountingChecker {
         &mut self,
         _journal_root: &Path,
         _segment: &solstone_core_journal_io::paths::Segment,
+        _left_out: &BTreeSet<String>,
     ) -> Result<Option<u64>, ()> {
         self.count += 1;
         Ok(Some(12345))

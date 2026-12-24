@@ -20,24 +20,24 @@ use crate::possible_names::ConnectionPossibleNames;
 use crate::references::SegmentReference;
 
 pub(crate) trait TranscriptPageCheck {
+    /// `left_out` is the body rows this connection's read of `segment` leaves out.
     fn check_first_page(
         &mut self,
         journal_root: &Path,
         segment: &Segment,
+        left_out: &BTreeSet<String>,
     ) -> Result<Option<u64>, ()>;
 }
 
 /// Live first-page checks for one response. Who spoke is resolved once, on the
-/// first check, so every link in the response
-/// binds the same rendering. Possible names are the ones this connection's
-/// `get_transcript` shows, so a link binds the version that read will see.
+/// first check, so every link in the response is checked on the same rendering.
+/// Possible names are the ones this connection's `get_transcript` shows. A sealed
+/// link binds the version that read will see; a link by name binds none.
 pub(crate) struct LiveTranscriptPages {
     speakers: Option<Option<solstone_core_transcripts::AgentSpeakers>>,
     categories: BTreeSet<solstone_core_indexer_query::AdmittedCategory>,
     places_precision: Option<solstone_core_format::content::kinds::PlacesPrecision>,
     possible_names: Arc<ConnectionPossibleNames>,
-    /// What the owner hid of their body data, read once a body window asks.
-    hides: Option<crate::body_source::BodyHides>,
 }
 
 impl LiveTranscriptPages {
@@ -50,7 +50,6 @@ impl LiveTranscriptPages {
             categories: snapshot.categories.clone(),
             places_precision: snapshot.places_precision(),
             possible_names,
-            hides: None,
         }
     }
 
@@ -65,7 +64,6 @@ impl LiveTranscriptPages {
             categories: snapshot.categories.clone(),
             places_precision: snapshot.places_precision(),
             possible_names,
-            hides: None,
         }
     }
 
@@ -86,6 +84,7 @@ impl TranscriptPageCheck for LiveTranscriptPages {
         &mut self,
         journal_root: &Path,
         segment: &Segment,
+        left_out: &BTreeSet<String>,
     ) -> Result<Option<u64>, ()> {
         // The read numbers voices across segments whether or not this one has
         // labels, so the link resolves who spoke the same way on every segment.
@@ -94,45 +93,12 @@ impl TranscriptPageCheck for LiveTranscriptPages {
             .get_or_insert_with(|| solstone_core_talent_runtime::agent_speakers(journal_root))
             .as_ref();
         let possible_names = self.possible_names.labels(segment.path());
-        // A link reads as `get_transcript` will: a body window the owner hid
-        // gets none, and one holding a hidden night's rows leaves them out.
-        let left_out = if solstone_core_segment::is_body_only_segment(segment) {
-            let (Ok(identity), Some(day)) = (
-                segment.record_identity(),
-                segment
-                    .path()
-                    .parent()
-                    .and_then(Path::parent)
-                    .and_then(Path::file_name)
-                    .and_then(|day| day.to_str()),
-            ) else {
-                return Ok(None);
-            };
-            let include_womens_health = self
-                .categories
-                .contains(&solstone_core_indexer_query::AdmittedCategory::WomensHealth);
-            let hides = self
-                .hides
-                .get_or_insert_with(|| crate::body_source::BodyHides::read(journal_root));
-            match hides.shown(
-                journal_root,
-                day,
-                identity.stream,
-                segment,
-                include_womens_health,
-            ) {
-                Some(left_out) => left_out,
-                None => return Ok(None),
-            }
-        } else {
-            BTreeSet::new()
-        };
         match crate::body_source::read_body_aware_page(
             segment,
             None,
             speakers,
             possible_names.as_ref(),
-            &left_out,
+            left_out,
             &self.categories,
             self.places_precision,
         ) {
@@ -256,8 +222,9 @@ pub(crate) fn issue_segment_links_with_context(
             };
             // Scope comes first: a segment this connection may not read leaves
             // no trace, not even in `more_segments`. The test is the one a
-            // read of the linked segment makes again.
-            if crate::may_see::segment_shown_within(
+            // read of the linked segment makes again, and the page is checked
+            // with the same body rows left out.
+            let Some((left_out, _)) = crate::may_see::segment_shown_within(
                 journal_root,
                 transcript_boundary,
                 declarations,
@@ -266,11 +233,9 @@ pub(crate) fn issue_segment_links_with_context(
                 identity.stream,
                 identity.name,
                 &candidate,
-            )
-            .is_none()
-            {
+            ) else {
                 continue;
-            }
+            };
             if !crate::source_release::check_segment_transcript_release(
                 journal_root,
                 &day,
@@ -285,7 +250,8 @@ pub(crate) fn issue_segment_links_with_context(
             }
             subject_checks += 1;
             *response_checks += 1;
-            if let Ok(Some(version)) = checker.check_first_page(journal_root, &candidate) {
+            if let Ok(Some(version)) = checker.check_first_page(journal_root, &candidate, &left_out)
+            {
                 if !crate::source_release::check_segment_transcript_release(
                     journal_root,
                     &day,
@@ -693,7 +659,7 @@ mod tests {
         );
 
         assert_eq!(
-            checker.check_first_page(journal.path(), &segment),
+            checker.check_first_page(journal.path(), &segment, &BTreeSet::new()),
             Ok(Some(read.version.fingerprint()))
         );
     }
@@ -776,7 +742,7 @@ mod tests {
                 Arc::clone(&possible_names),
                 &snapshot,
             )
-            .check_first_page(journal.path(), &segment)
+            .check_first_page(journal.path(), &segment, &BTreeSet::new())
         };
 
         // A segment the journal never attributed.

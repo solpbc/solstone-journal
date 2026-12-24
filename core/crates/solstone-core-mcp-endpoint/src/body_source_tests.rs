@@ -2742,6 +2742,160 @@ fn a_hidden_day_lists_and_reads_no_body_window_and_its_night_leaves_the_next_mor
     }
 }
 
+/// A link opens what a read of the segment shows: the rows a connection isn't
+/// given are left out of both, in a body window and in a segment that also holds
+/// a recording. A sealed link, given when a segment can't be named, pins the same
+/// transcript.
+#[test]
+fn a_link_opens_what_a_direct_read_shows_with_rows_left_out() {
+    let mut run = BodyRow::new(
+        RowKind::Experience,
+        "loop".into(),
+        "apple_health",
+        "HKWorkoutActivityTypeRunning",
+        "running".into(),
+    );
+    run.experience = Some("workout".into());
+    run.start = Some("2026-10-11 00:30:00 -0600".into());
+    run.end = Some("2026-10-11 00:45:00 -0600".into());
+    run.words = vec!["Douro Loop".into()];
+    let mut flow = BodyRow::new(
+        RowKind::Reading,
+        "flow".into(),
+        "apple_health",
+        "HKCategoryTypeIdentifierMenstrualFlow",
+        "menstrual flow".into(),
+    );
+    flow.at = Some("2026-10-11 00:50:00 -0600".into());
+
+    for (mixed, womens_health, hidden, sealed) in [
+        (false, false, true, false),
+        (false, true, false, true),
+        (true, false, false, false),
+        (true, false, false, true),
+        (true, true, true, false),
+        (true, true, true, true),
+        (true, true, false, true),
+    ] {
+        let case = format!(
+            "mixed {mixed}, women's health {womens_health}, hidden {hidden}, sealed {sealed}"
+        );
+        let journal = journal();
+        let root = journal.path();
+        let mut kinds = vec!["transcripts", "body"];
+        if womens_health {
+            kinds.push("womens_health");
+        }
+        grant_kinds(root, &kinds, ReadScope::WholeJournal);
+        fix_zone(root, "America/Denver");
+        window(
+            root,
+            DAY,
+            "230000_3600",
+            &[night_piece(RowKind::Experience, "night", None)],
+            None,
+        );
+        window(
+            root,
+            NEXT,
+            "000000_3600",
+            &[
+                night_piece(RowKind::ExperienceTile, "night:1", Some(1)),
+                reading("early", "2026-10-11 00:20:00 -0600", "val905"),
+                run.clone(),
+                flow.clone(),
+            ],
+            None,
+        );
+        let dir = root.join("chronicle").join(NEXT).join(STREAM);
+        let dir = dir.join("000000_3600");
+        if mixed {
+            fs::write(
+                dir.join("audio.jsonl"),
+                "{\"raw\":\"audio.m4a\"}\n{\"start\":\"00:00:01\",\"text\":\"spoken neighbor\"}\n",
+            )
+            .unwrap();
+        }
+        if hidden {
+            hide_days(root, &[DAY]);
+        }
+        index(root);
+        if sealed {
+            let key = root.join(solstone_core_journal_link::root::ROOT_KEY_PATH);
+            fs::create_dir_all(key.parent().unwrap()).unwrap();
+            fs::write(key, "damaged").unwrap();
+        }
+
+        let mut listing = json!({"day": NEXT});
+        if !mixed {
+            listing["source"] = json!(LABEL);
+        }
+        let listed = call(root, "list_transcripts", listing);
+        let read = |reference: &Value| {
+            run_mcp_probe(
+                root,
+                CONNECTION,
+                "get_transcript",
+                &json!({"reference": reference}),
+            )
+        };
+        let direct = read(&listed["transcripts"][0]["reference"]).unwrap();
+        let text = direct["entries"].to_string();
+        assert!(text.contains("val905"), "{case}: {text}");
+        assert!(text.contains("Douro Loop"), "{case}: {text}");
+        assert_eq!(text.contains("spoken neighbor"), mixed, "{case}: {text}");
+        assert_eq!(text.contains("sleep"), !hidden, "{case}: {text}");
+        assert_eq!(
+            text.contains("menstrual flow"),
+            womens_health,
+            "{case}: {text}"
+        );
+
+        let search = |words: &str| call(root, "search", json!({"query": words, "day": NEXT}));
+        let words: &[&str] = if mixed {
+            &["Douro Loop", "spoken neighbor"]
+        } else {
+            &["Douro Loop"]
+        };
+        let mut link = Value::Null;
+        for words in words {
+            let found = search(words);
+            link = found["results"][0]["segments"][0]["reference"].clone();
+            let given = link
+                .as_str()
+                .unwrap_or_else(|| panic!("{case}, {words}: {found}"));
+            assert_eq!(
+                crate::names::is_segment_name_shape(given),
+                !sealed,
+                "{case}"
+            );
+            let linked = read(&link).unwrap_or_else(|error| panic!("{case}, {words}: {error:?}"));
+            assert_eq!(linked["entries"], direct["entries"], "{case}, {words}");
+        }
+
+        // The segment's own day hidden, then the segment deleted: the link opens
+        // nothing, and no answer gives another.
+        let days: &[&str] = if hidden { &[DAY] } else { &[] };
+        for deleted in [false, true] {
+            if deleted {
+                hide_days(root, days);
+                assert!(read(&link).is_ok(), "{case}");
+                fs::write(dir.join("tombstone.json"), "{}").unwrap();
+            } else {
+                hide_days(root, &[NEXT]);
+            }
+            assert!(read(&link).is_err(), "{case}, deleted {deleted}");
+            for words in words {
+                let found = search(words);
+                assert!(
+                    !found.to_string().contains("\"segments\""),
+                    "{case}, deleted {deleted}: {found}"
+                );
+            }
+        }
+    }
+}
+
 fn run_row(id: &str, by: &str, start: &str, end: &str) -> BodyRow {
     let mut row = BodyRow::new(
         RowKind::Experience,

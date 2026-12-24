@@ -656,9 +656,7 @@ pub fn permitted_segment_files_for_summary(
     segment: &Segment,
     permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
 ) -> Result<(Vec<PermittedSummaryFile>, bool), SegmentTranscriptReadError> {
-    use solstone_core_format::content::{
-        AdmittedCategory, conversation::ConversationMedium, kinds::segment_file_permission,
-    };
+    use solstone_core_format::content::AdmittedCategory;
 
     if segment.path().join("glow.json").is_file() {
         let files = if permissions.contains(&AdmittedCategory::Glows)
@@ -677,25 +675,14 @@ pub fn permitted_segment_files_for_summary(
     let origin = segment_origin(segment.path());
     let mut permitted = Vec::new();
     for path in files {
-        let relative = format!("{origin}/{}", file_inside_segment(segment.path(), &path));
-        let medium = file_medium(&path, &relative);
-        let ordinary = segment_file_permission(&relative);
-        let required: &[_] = match medium {
-            Some(medium) => medium.required_permissions(),
-            None => std::slice::from_ref(&ordinary),
-        };
-        if !required.iter().all(|kind| permissions.contains(kind))
-            || (transactions::requires_rows(&relative, ordinary)
-                && !permissions.contains(&AdmittedCategory::TransactionRows))
-        {
+        let grants = FileGrants::of(segment.path(), &origin, &path);
+        if !grants.admitted_by(permissions) {
             continue;
         }
-        let kind = match medium {
-            Some(ConversationMedium::Unresolved) => SummaryFileKind::UnresolvedConversation,
-            _ => match required {
-                [single] => SummaryFileKind::Kind(*single),
-                _ => SummaryFileKind::Kind(ordinary),
-            },
+        let kind = match grants.required() {
+            [single] => SummaryFileKind::Kind(*single),
+            // Only an unresolved conversation needs more than one.
+            _ => SummaryFileKind::UnresolvedConversation,
         };
         permitted.push(PermittedSummaryFile { path, kind });
     }
@@ -730,7 +717,6 @@ pub fn segment_withheld_kinds(
     segment: &Segment,
     permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
 ) -> BTreeSet<solstone_core_format::content::AdmittedCategory> {
-    use solstone_core_format::content::kinds::segment_file_permission;
     if segment.path().join("glow.json").is_file() {
         return BTreeSet::new();
     }
@@ -740,14 +726,9 @@ pub fn segment_withheld_kinds(
     let origin = segment_origin(segment.path());
     let mut withheld = BTreeSet::new();
     for path in files {
-        let relative = format!("{origin}/{}", file_inside_segment(segment.path(), &path));
-        let ordinary = segment_file_permission(&relative);
-        let required: &[_] = match file_medium(&path, &relative) {
-            Some(medium) => medium.required_permissions(),
-            None => std::slice::from_ref(&ordinary),
-        };
         withheld.extend(
-            required
+            FileGrants::of(segment.path(), &origin, &path)
+                .required()
                 .iter()
                 .filter(|kind| {
                     **kind != solstone_core_format::content::AdmittedCategory::Home
@@ -777,6 +758,45 @@ fn has_screen_media(segment: &Path, origin: &str) -> Result<bool, SegmentTranscr
             }))
 }
 
+/// What a connection needs to read one file of a segment.
+struct FileGrants {
+    medium: Option<ConversationMedium>,
+    ordinary: solstone_core_format::content::AdmittedCategory,
+    transaction_rows: bool,
+}
+
+impl FileGrants {
+    fn of(segment: &Path, origin: &str, file: &Path) -> Self {
+        let relative = format!("{origin}/{}", file_inside_segment(segment, file));
+        let ordinary = solstone_core_format::content::kinds::segment_file_permission(&relative);
+        Self {
+            medium: file_medium(file, &relative),
+            ordinary,
+            transaction_rows: transactions::requires_rows(&relative, ordinary),
+        }
+    }
+
+    /// The kinds that must all be granted: a conversation's own, else the file's.
+    fn required(&self) -> &[solstone_core_format::content::AdmittedCategory] {
+        match self.medium {
+            Some(medium) => medium.required_permissions(),
+            None => std::slice::from_ref(&self.ordinary),
+        }
+    }
+
+    fn admitted_by(
+        &self,
+        permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
+    ) -> bool {
+        self.required()
+            .iter()
+            .all(|kind| permissions.contains(kind))
+            && (!self.transaction_rows
+                || permissions
+                    .contains(&solstone_core_format::content::AdmittedCategory::TransactionRows))
+    }
+}
+
 struct PermittedFiles {
     paths: Vec<PathBuf>,
     media: BTreeMap<PathBuf, ConversationMedium>,
@@ -797,7 +817,7 @@ fn permitted_transcript_files(
     segment: &Segment,
     permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
 ) -> Result<PermittedFiles, SegmentTranscriptReadError> {
-    use solstone_core_format::content::{AdmittedCategory, kinds::segment_file_permission};
+    use solstone_core_format::content::AdmittedCategory;
     let mut files = transcript_files(segment.path())?;
     let origin = segment_origin(segment.path());
     let mut screen_only = false;
@@ -805,24 +825,14 @@ fn permitted_transcript_files(
     let mut media = BTreeMap::new();
     let mut content_kinds = Vec::new();
     files.retain(|path| {
-        let relative = format!("{origin}/{}", file_inside_segment(segment.path(), path));
-        let medium = file_medium(path, &relative);
-        let ordinary = segment_file_permission(&relative);
-        let required: &[_] = match medium {
-            Some(medium) => medium.required_permissions(),
-            None => std::slice::from_ref(&ordinary),
-        };
-        if permissions.is_some_and(|allowed| {
-            !required.iter().all(|kind| allowed.contains(kind))
-                || (transactions::requires_rows(&relative, ordinary)
-                    && !allowed.contains(&AdmittedCategory::TransactionRows))
-        }) {
+        let grants = FileGrants::of(segment.path(), &origin, path);
+        if permissions.is_some_and(|allowed| !grants.admitted_by(allowed)) {
             return false;
         }
-        if let Some(medium) = medium {
+        if let Some(medium) = grants.medium {
             media.insert(path.clone(), medium);
         }
-        if let [kind] = required {
+        if let [kind] = grants.required() {
             let label = kind.as_str();
             if !content_kinds.contains(&label) {
                 content_kinds.push(label);
@@ -2354,6 +2364,127 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_summary_and_a_page_admit_the_same_files() {
+        use super::SummaryFileKind::{Kind, UnresolvedConversation};
+        use solstone_core_format::content::AdmittedCategory::{
+            Messages, Notes, ScreenText, Screenshots, TransactionRows, Transactions, Transcripts,
+        };
+
+        const ROWS: &str = "transaction_rows.jsonl";
+        const SUMMARY: &str = "transaction_summary.md";
+        const CHAT: &str = "conversation_transcript.jsonl";
+        const AUDIO: &str = "audio.jsonl";
+        const NOTE: &str = "note_transcript.md";
+        let money = ("lunchmoney.123", &[ROWS, SUMMARY][..]);
+        let unresolved = ("import.text", &[CHAT][..]);
+        let written = ("import.chatgpt", &[CHAT][..]);
+        let meeting = ("laptop", &[AUDIO, NOTE][..]);
+        let screen = ("laptop", &["screen.mp4"][..]);
+        let described = ("laptop", &["screen.mp4", "talents/screen.md"][..]);
+        let empty = ("laptop", &[][..]);
+        let mut wrong = Vec::new();
+        // What each segment holds, what is granted, the files admitted with their
+        // place in a summary, whether a summary adds screen text, and the kinds a
+        // page names, or none when there is no page.
+        for ((stream, files), granted, admitted, adds_screen, page_kinds) in [
+            (money, vec![TransactionRows], vec![], false, None),
+            (
+                money,
+                vec![Transactions],
+                vec![(SUMMARY, Kind(Transactions))],
+                false,
+                Some(vec![Transactions]),
+            ),
+            (
+                money,
+                vec![Transactions, TransactionRows],
+                vec![(ROWS, Kind(Transactions)), (SUMMARY, Kind(Transactions))],
+                false,
+                Some(vec![Transactions]),
+            ),
+            (unresolved, vec![Messages], vec![], false, None),
+            (unresolved, vec![Transcripts], vec![], false, None),
+            (
+                unresolved,
+                vec![Messages, Transcripts],
+                vec![(CHAT, UnresolvedConversation)],
+                false,
+                Some(vec![]),
+            ),
+            (written, vec![Transcripts], vec![], false, None),
+            (
+                written,
+                vec![Messages],
+                vec![(CHAT, Kind(Messages))],
+                false,
+                Some(vec![Messages]),
+            ),
+            (
+                meeting,
+                vec![Notes],
+                vec![(NOTE, Kind(Notes))],
+                false,
+                Some(vec![Notes]),
+            ),
+            (
+                meeting,
+                vec![Notes, Transcripts],
+                vec![(AUDIO, Kind(Transcripts)), (NOTE, Kind(Notes))],
+                false,
+                Some(vec![Transcripts, Notes]),
+            ),
+            (screen, vec![ScreenText], vec![], false, None),
+            (
+                screen,
+                vec![ScreenText, Screenshots],
+                vec![],
+                true,
+                Some(vec![ScreenText]),
+            ),
+            (described, vec![ScreenText], vec![], true, None),
+            (empty, vec![Notes], vec![], false, None),
+            (empty, vec![Transcripts], vec![], false, Some(vec![])),
+        ] {
+            let case = format!("{stream} {files:?} {granted:?}");
+            let root = tempfile::tempdir().unwrap();
+            let dir = root
+                .path()
+                .join("chronicle/20260914")
+                .join(stream)
+                .join("090000_300");
+            fs::create_dir_all(dir.join("talents")).unwrap();
+            for file in files {
+                fs::write(dir.join(file), "{\"imported\":{\"id\":\"fixture\"}}\n").unwrap();
+            }
+            let segment = iter_segments(root.path(), PathOrDay::Day("20260914"))
+                .unwrap()
+                .pop()
+                .unwrap();
+            let granted = granted.into_iter().collect::<BTreeSet<_>>();
+            let paths = admitted.iter().map(|(name, _)| dir.join(name));
+            let paths = paths.collect::<Vec<_>>();
+            let kinds = admitted.iter().map(|(_, kind)| *kind);
+            let summary: Vec<_> = paths.iter().cloned().zip(kinds).collect();
+            let page = page_kinds.map(|kinds| {
+                let kinds = kinds.iter().map(|kind| kind.as_str()).collect::<Vec<_>>();
+                (paths, kinds)
+            });
+
+            let (listed, screen) =
+                super::permitted_segment_files_for_summary(&segment, &granted).unwrap();
+            let listed: Vec<_> = listed.into_iter().map(|f| (f.path, f.kind)).collect();
+            let read = super::permitted_transcript_files(&segment, Some(&granted)).ok();
+            let read = read.map(|page| (page.paths, page.content_kinds));
+            if (&listed, screen, &read) != (&summary, adds_screen, &page) {
+                wrong.push(format!(
+                    "{case}: summary {listed:?} {screen}, page {read:?}"
+                ));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]
