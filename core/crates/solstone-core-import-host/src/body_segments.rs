@@ -2301,12 +2301,7 @@ pub fn import_oura(
     };
     // A fetched run is known by what it asked; its pages' hash is set once fetched.
     let outcome = match run_segments(journal, &OURA, &run, &|| Ok((String::new(), String::new()))) {
-        Ok(outcome) => {
-            if request.auth == OuraAuth::Journal {
-                solstone_core_import::oura_http::clear_sync_attention(journal);
-            }
-            outcome
-        }
+        Ok(outcome) => outcome,
         Err(RunError::Stop(stop)) => {
             if request.auth == OuraAuth::Journal {
                 match stop {

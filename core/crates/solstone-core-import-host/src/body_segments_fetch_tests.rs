@@ -1684,6 +1684,97 @@ fn a_lapsed_membership_stops_the_run_and_writes_nothing() {
     );
 }
 
+fn warning(root: &Path) -> Option<String> {
+    solstone_core_import::oura_http::read_sync_attention(root).unwrap()
+}
+
+/// An Oura no request gets through to.
+fn unreachable_oura() -> Oura {
+    let oura = Oura::new();
+    for endpoint in solstone_core_import_sources::oura::ENDPOINTS {
+        oura.rule(endpoint, |_| true, 503, json!({}), None);
+    }
+    oura
+}
+
+#[test]
+fn a_sync_warning_outlasts_a_retry_oura_never_answers() {
+    let range = Some(("2026-01-01", "2026-01-10"));
+    for code in ["auth", "membership"] {
+        let journal = connected("America/Denver");
+        let root = journal.path();
+        solstone_core_import::oura_http::record_sync_attention(root, code);
+        finished(root, &unreachable_oura(), &ask("20261104_120000", range));
+        assert_eq!(warning(root).as_deref(), Some(code));
+        // Nothing to bring in is still an answer.
+        finished(root, &Oura::new(), &ask("20261104_130000", range));
+        assert_eq!(warning(root), None, "{code}");
+    }
+}
+
+#[test]
+fn a_resumed_run_does_not_count_what_it_read_before_the_warning() {
+    let journal = connected("America/Denver");
+    let root = journal.path();
+    let range = Some(("2026-01-01", "2026-01-10"));
+    let lapsed = Oura::new();
+    lapsed.rule(
+        "daily_sleep",
+        |_| true,
+        403,
+        json!({"detail": "The user's Oura membership has expired"}),
+        None,
+    );
+    let error = import(root, &lapsed, &ask("20261104_120000", range)).unwrap_err();
+    assert_eq!(error, OuraImportError::Stop(OuraStop::Membership));
+
+    let resumed = finished(root, &unreachable_oura(), &ask("20261104_121500", range));
+    assert_eq!(resumed.import_id, "20261104_120000");
+    // Asked before the stop, and still in this run's results.
+    assert_eq!(
+        result_of(&resumed, "daily_readiness").kind,
+        ResultKind::Empty
+    );
+    assert_eq!(result_of(&resumed, "daily_sleep").kind, ResultKind::Failed);
+    assert_eq!(warning(root).as_deref(), Some("membership"));
+}
+
+#[test]
+fn an_answer_ends_the_warning_even_when_the_run_stops_after_it() {
+    let journal = connected("America/Denver");
+    let root = journal.path();
+    solstone_core_import::oura_http::record_sync_attention(root, "membership");
+    let stop = |point: &str| point == "fetched";
+    let stopped = import(
+        root,
+        &Oura::new(),
+        &Ask {
+            stop_at: Some(&stop),
+            ..ask("20261104_120000", Some(("2026-01-01", "2026-01-10")))
+        },
+    );
+    assert!(stopped.is_err());
+    assert_eq!(warning(root), None);
+}
+
+#[test]
+fn an_answer_to_other_credentials_leaves_the_journals_own_warning() {
+    let journal = connected("America/Denver");
+    let root = journal.path();
+    solstone_core_import::oura_http::record_sync_attention(root, "membership");
+    let oura = Oura::new();
+    oura.0.borrow_mut().access.insert("none".to_owned());
+    let mut transport = oura.clone();
+    let mut request = OuraImportRequest::new("20261104_120000", None, &mut transport);
+    request.auth = OuraAuth::None;
+    request.range = Some((date("2026-01-01"), date("2026-01-10")));
+    request.clock = Some(&frozen);
+    let outcome = import_oura(root, request).unwrap();
+    assert!(outcome.finished);
+    assert_eq!(result_of(&outcome, "workout").kind, ResultKind::Empty);
+    assert_eq!(warning(root).as_deref(), Some("membership"));
+}
+
 #[test]
 fn a_401_after_the_one_refresh_is_the_authorization_stop_and_no_endpoint_reads_refused() {
     let journal = connected("America/Denver");

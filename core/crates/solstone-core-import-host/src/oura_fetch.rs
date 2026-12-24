@@ -845,6 +845,7 @@ fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
 /// The tokens a fetch sends, and how it answers a 401.
 struct Tokens<'j> {
     journal: &'j Path,
+    auth: OuraAuth,
     settings: OuraSettings,
     /// This run made its one refresh.
     refreshed: bool,
@@ -871,6 +872,7 @@ impl<'j> Tokens<'j> {
         };
         Ok(Self {
             journal,
+            auth: input.auth,
             settings,
             refreshed,
             renewals: 0,
@@ -909,6 +911,15 @@ impl<'j> Tokens<'j> {
                 }
                 Ok(response) => return Ok(response),
             }
+        }
+    }
+
+    /// Oura answered with a page, so the sign-in and the membership both hold. Only
+    /// that ends a warning an earlier stop left, and only for the journal's own
+    /// sign-in: a run can finish without Oura ever answering.
+    fn answered(&self) {
+        if self.auth == OuraAuth::Journal {
+            solstone_core_import::oura_http::clear_sync_attention(self.journal);
         }
     }
 
@@ -1144,6 +1155,8 @@ fn fetch_endpoint(
                             error: failure_words("api_data"),
                         });
                     };
+                    // Before the page is kept: a resumed run never asks for it again.
+                    tokens.answered();
                     let file = format!("{endpoint}/{chunk}-{n}.json");
                     let path = pages.join(&file);
                     fs::create_dir_all(path.parent().expect("a page has a folder"))
