@@ -3802,6 +3802,38 @@ module.exports = async function agentsContractCases(manifestDir) {
     }
   });
 
+  await test('a question open when a save lands still gets its answer', async () => {
+    const access = CHANGES['what an agent may see'];
+    const renamed = (j) => j.agents.find((row) => row.id === 'k1')?.name;
+    for (const [what, key, press, answer, made] of [
+      ['disconnect', 'oauth:g1', '[data-revoke]', true, (j) => !j.agents.some((row) => row.id === 'g1')],
+      ['revoke a key', 'bearer:k1', '[data-revoke]', true, (j) => !j.agents.some((row) => row.id === 'k1')],
+      ['rename a key', 'bearer:k1', '[data-rename]', 'my script', (j) => renamed(j) === 'my script'],
+    ]) {
+      for (const says of ['yes', 'no']) {
+        const said = `${what}, ${says}`;
+        const { p, j } = await keepingPage();
+        await agentPage(key)(p);
+        const name = j.agents.find((row) => key.endsWith(row.id)).name;
+        tick(p, 'places', true);
+        j.ending = 'held';
+        access.act(p);
+        await settle();
+        p.press(p.q(press));
+        await settle();
+        j.changes[0].answer(j.make(j.changes[0]));
+        await settle();
+        assert.ok(Boolean(p.q('.convey-question')) && stays(p, name), `${said}: the page stays under the question, and says what is saved (${standing(p)})`);
+        j.ending = 'ok';
+        answerQuestion(p, says === 'yes' ? answer : null);
+        await pass(p, 1000);
+        assert.ok(j.changes.length === (says === 'yes' ? 2 : 1) && made(j) === (says === 'yes'), `${said}: it counts (${j.changes.length} sent)`);
+        assert.ok(says === 'yes' ? Boolean(p.q('[data-agents-heading]')) : stays(p, name), `${said}: and leads where it always does (${p.window.location.hash})`);
+        assert.ok(ticked(p, 'places') === (says === 'no'), `${said}: with the access that was saved`);
+      }
+    }
+  });
+
   await test('a key\'s new name takes no picks away, whenever it is found saved', async () => {
     for (const [how, { ending, wait, then }] of Object.entries(HOWS).filter(([name]) => name !== 'another press\'s read')) {
       const { p, j } = await pressed(CHANGES['a key\'s name'], ending);

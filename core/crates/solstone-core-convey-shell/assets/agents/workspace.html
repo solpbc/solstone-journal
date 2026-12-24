@@ -2665,13 +2665,15 @@
     const connectionUrl = (kind, id) => `/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
     function agentIn(read, kind, id) { return (read.connections || []).find(item => item.kind === kind && item.id === id); }
     function goHome() { route = {name: 'home'}; writeRouteHistory(route, 'push'); }
-    // Where a save on an agent's page leads: home, but only for the answer to the press itself and with
-    // nothing picked since. Otherwise the picks stay, and what the journal lists now is said.
+    // A question counts an answer only at the address it was asked at.
+    const asking = () => Boolean(document.querySelector('.convey-question'));
+    // Where a save on an agent's page leads: home, but only for the answer to the press itself, with
+    // nothing picked since and no question open. Otherwise the page stays, and what the journal lists now is said.
     function afterSave(kind, id, untouched) {
       let stays = false;
       return {
         landed: (result, late) => {
-          stays = late || Boolean(result.earlier) || !untouched();
+          stays = late || Boolean(result.earlier) || asking() || !untouched();
           if (!stays) goHome();
         },
         made: () => {
