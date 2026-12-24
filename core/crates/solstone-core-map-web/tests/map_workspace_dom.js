@@ -23,6 +23,7 @@ const SOL_FOCUS = require(path.join(crateDir, '../solstone-core-convey-shell/ass
 const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
 const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
 const { writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
+const dateFormat = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8'));
 
 let focusDocument = null;
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
@@ -552,7 +553,6 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
     ...(journalClock ? { JournalClock: journalClock } : {}),
-    JournalFormat: { month: (key) => `month ${key}`, ...journalFormat },
     AppServices: { escapeHtml, notifications: { show: (notice) => notices.push(notice) } },
     appEvents: { linkLost: () => false, onLink: () => () => {} },
     solContinuity: { resting: () => false },
@@ -636,6 +636,9 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     clearTimeout,
   });
   loadWindowCatalog(context);
+  dateFormat.runInContext(context);
+  const { clockSpan, duration } = window.JournalFormat;
+  window.JournalFormat = { clockSpan, duration, month: (key) => `month ${key}`, ...journalFormat };
   vm.runInContext(writesSource, context);
   vm.runInContext(source, context);
   const registered = window.SolViews.registered;
@@ -721,7 +724,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   };
 }
 
-const time = (clock, day = '20261002') => ({ utc: 'x', clock, day });
+const time = (clock, day = '20261002') => ({ utc: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T${clock}:00Z`, clock, day });
 const day = {
   day: '20261002',
   devices: [{ phrase: 'your iphone', word: 'iphone', platform: 'ios', tier: 'light', readings: 2, visits: 2,
@@ -797,7 +800,7 @@ function clockAt(minutes) {
 
 test('readings between two stops are one line that opens in place, below the map', async () => {
   const entries = [readingsAt('07:41', 5, '08:10'), readingsAt('08:30', 7, '09:05'), stayDay.entries[0], readingsAt('19:00')];
-  const { elements, workspace } = await run({ pathname: '/app/map/20261002', responses: {
+  const { elements, workspace, page } = await run({ pathname: '/app/map/20261002', responses: {
     '/app/map/api/day/20261002': { ...stayDay, entries },
   } });
   const view = elements['map-view-root'];
@@ -806,7 +809,7 @@ test('readings between two stops are one line that opens in place, below the map
   assert.ok(map > 0 && map < list && list < devices, 'the map, then the day, then its devices');
   assert.deepStrictEqual(view.querySelectorAll('[data-map-entry]').map((row) => row.getAttribute('data-map-entry')), ['2']);
   const lines = view.querySelectorAll('.map-fold-line');
-  const span = `${workspace.moment(entries[0].first, day.day)}–\u200b${workspace.moment(entries[1].last, day.day)}`;
+  const span = page.JournalFormat.clockSpan(workspace.moment(entries[0].first, day.day), workspace.moment(entries[1].last, day.day)).replace('–', '–\u200b');
   assert.deepStrictEqual(lines.map((line) => line.textContent), [`12 readings · ${span}`, `1 reading · ${workspace.moment(entries[3].first, day.day)}`]);
 
   lines[0].click();
@@ -1260,7 +1263,7 @@ test('the week, places and a place page render from their own data', async () =>
   const at = (dayKey, clock, shown) => page.workspace.moment({ day: dayKey, clock }, shown);
   const rows = page.elements['map-view-root'].querySelectorAll('[data-place-stays-list] li').map((row) => row.querySelectorAll('span')[1].textContent);
   assert.deepStrictEqual(rows, [
-    `${at('20261009', '12:00', '20261009')}–\u200b${at('20261009', '13:00', '20261009')} · a stay your journal worked out`,
+    `${page.page.JournalFormat.clockSpan(at('20261009', '12:00', '20261009'), at('20261009', '13:00', '20261009')).replace('–', '–\u200b')} · a stay your journal worked out`,
     `${at('20261007', '21:00', null)}–\u200b${at('20261008', '07:00', null)}`,
   ], 'a stay past midnight carries both its days, and a device needs no naming');
 });
@@ -2894,6 +2897,11 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
   const dayMarkup = dayRes.elements['map-view-root'].innerHTML;
   assert.ok(dayMarkup.includes('Oct 1 6:14\u00a0PM'), dayMarkup);
   assert.ok(dayMarkup.includes('7:44\u00a0AM'), dayMarkup);
+  // Two clocks of one day share their AM or PM. An end with a date keeps its own.
+  const { entryTime } = dayRes.workspace;
+  assert.strictEqual(entryTime({ kind: 'visit', arrival: time('07:06'), departure: time('07:11') }, day.day), '7:06–\u200b7:11\u00a0AM');
+  assert.strictEqual(entryTime({ kind: 'visit', arrival: time('11:58'), departure: time('12:03') }, day.day), '11:58\u00a0AM–\u200b12:03\u00a0PM');
+  assert.strictEqual(entryTime({ kind: 'visit', arrival: time('06:14', '20261001'), departure: time('07:44') }, day.day), 'Oct 1 6:14\u00a0AM–\u200bOct 2 7:44\u00a0AM');
   assert.ok(!dayMarkup.includes('18:14'), '24-hour clock does not leak when JournalFormat formats 12-hour time');
 
   const place = {
@@ -2908,7 +2916,7 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
     journalFormat,
   });
   const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
-  assert.ok(placeMarkup.includes('2:00\u00a0PM–\u200b9:00\u00a0PM'), placeMarkup);
+  assert.ok(placeMarkup.includes('2:00–\u200b9:00\u00a0PM'), placeMarkup);
 
   const monthData = makeMonth({
     '20261002': {
@@ -2930,7 +2938,7 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
   assert.ok(areaBtn, 'month view renders an area hex');
   areaBtn.click();
   const monthMarkup = monthRes.elements['map-view-root'].innerHTML;
-  assert.ok(monthMarkup.includes('2:30\u00a0PM–4:15\u00a0PM'), monthMarkup);
+  assert.ok(monthMarkup.includes('2:30–4:15\u00a0PM'), monthMarkup);
 });
 
 (async () => {

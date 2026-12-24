@@ -1035,7 +1035,14 @@ button.map-month-row:hover { background: var(--cream); }
     if (!first && !last) return "";
     day = rangeDay(first, last, day);
     const sameZone = otherClock(first) && otherClock(first) === otherClock(last);
-    return `${moment(first, day, !sameZone)}–\u200b${moment(last, day)}`;
+    return spanOf(moment(first, day, !sameZone), moment(last, day));
+  }
+
+  // Both ends of a range as written, with room to wrap after the dash. Two
+  // bare clocks share their AM or PM; an end that carries a date or an offset
+  // stays whole, and so does the other.
+  function spanOf(from, to) {
+    return window.JournalFormat.clockSpan(from, to).replace("–", "–\u200b");
   }
 
   // A device keeps its own clock. When a time was read on a clock other than
@@ -1656,7 +1663,7 @@ button.map-month-row:hover { background: var(--cream); }
       : "";
   }
 
-  // "12 readings · 7:41 AM–9:05 AM"
+  // "12 readings · 7:41–9:05 AM"
   function foldLine(fold, data) {
     const runs = fold.indexes.map((index) => data.entries[index]);
     const count = runs.reduce((sum, run) => sum + run.count, 0);
@@ -2592,7 +2599,7 @@ button.map-month-row:hover { background: var(--cream); }
       return openTime("until", "end", s.item.departure || s.item.last, d);
     }
     if (!a && !b) return "";
-    return `${a}–\u200b${b}`;
+    return spanOf(a, b);
   }
 
   function dayInArea(es, d) {
@@ -2618,7 +2625,7 @@ button.map-month-row:hover { background: var(--cream); }
       if (a === lo && b === hi) return window.JournalI18n.render('journal.window.map.month.time.all.day');
       if (a === lo) return window.JournalI18n.render('journal.window.map.month.time.until', [['time', String(clockStr(b))]]);
       if (b === hi) return window.JournalI18n.render('journal.window.map.month.time.from', [['time', String(clockStr(a))]]);
-      return `${clockStr(a)}–${clockStr(b)}`;
+      return window.JournalFormat.clockSpan(clockStr(a), clockStr(b));
     });
     for (const s of es) {
       if (s.end == null && s.start != null) parts.push(window.JournalI18n.render('journal.window.map.entry.open.departure', [['arrival', String(clockStr(s.start))]]));
