@@ -185,10 +185,9 @@ fn queue_week_page(journal_root: &Path, week: &str) -> bool {
     if !journal_root.is_dir() {
         return false;
     }
-    let page = Path::new("reflections")
-        .join("weekly")
-        .join(format!("{week}.md"));
-    match solstone_core_indexer_todo::enqueue_path(journal_root, &page) {
+    // Search names a file with forward slashes on every system.
+    let page = format!("reflections/weekly/{week}.md");
+    match solstone_core_indexer_todo::enqueue_path(journal_root, Path::new(&page)) {
         Ok(()) => true,
         Err(error) => {
             log::warn!(

@@ -737,6 +737,55 @@ async fn every_leave_out_call_queues_the_week_page_even_when_nothing_changes() {
     assert_eq!(after["keys"], json!([]));
 }
 
+/// The files search finds `word` in.
+fn found_in(root: &Path, word: &str) -> Vec<String> {
+    rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root))
+        .unwrap()
+        .prepare("SELECT path FROM chunks WHERE chunks MATCH ? ORDER BY path")
+        .unwrap()
+        .query_map([word], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn a_week_with_something_left_out_leaves_search_until_the_undo() {
+    let journal = seeded_root();
+    let root = journal.path();
+    let page = "reflections/weekly/20260809.md";
+    let memory = "20260810/default/090000_300/talents/audio.md";
+    for file in [page.to_owned(), format!("chronicle/{memory}")] {
+        let path = root.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "kestrelmemory came back on monday.\n").unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    assert_eq!(found_in(root, "kestrelmemory"), [memory, page]);
+
+    let router = test_router(root);
+    let (_, _, _, body) = get(router.clone(), "/app/home/api/week/20260809").await;
+    let model: Value = serde_json::from_slice(&body).unwrap();
+    let key = model["rows"][0]["key"].as_str().unwrap().to_owned();
+    for (undo, left) in [(false, vec![memory]), (true, vec![memory, page])] {
+        let (status, _, body) = post(
+            router.clone(),
+            "/app/home/api/week/20260809/leave-out",
+            json!({ "key": key, "undo": undo }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let saved: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(saved["search_queued"], true);
+        let now = solstone_core_indexer_store::todo::DrainOptions {
+            force: true,
+            ..Default::default()
+        };
+        solstone_core_indexer_store::todo::drain(root, now).unwrap();
+        assert_eq!(found_in(root, "kestrelmemory"), left, "undo {undo}");
+    }
+}
+
 #[tokio::test]
 async fn week_leave_out_disk_invariants() {
     let journal = seeded_root();
