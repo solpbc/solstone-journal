@@ -4022,22 +4022,21 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }));
   }
 
-  // The changes to a filled field that were on their way when their view went,
-  // by subject. The next view may have been drawn before they were made, and an
-  // editor there starts from that. `answered` once the journal has said how one
-  // ended; without that it can still land.
+  // The changes to a filled field that the journal hadn't answered when their
+  // view went, by subject. The next view may have been drawn before they were
+  // made, and an editor there starts from that. `answered` once the journal has
+  // said how one ended; without that it can still land. `end` is when it's no
+  // longer on its way.
   const changesLeftOut = new Map();
 
   function followLeftOut(ctx, key, request, refusals) {
-    let out = true;
     const left = { answered: false };
-    ctx.onDispose(() => { if (out) changesLeftOut.set(key, left); });
+    ctx.onDispose(() => { if (!left.answered) changesLeftOut.set(key, left); });
     const ended = (answered) => {
-      out = false;
       left.answered = answered;
       if (ctx.disposed) entitiesHooks?.again();
     };
-    request.then(() => ended(true), (error) => ended(window.writeOutcome(error, { refused: refusals }) === 'refused'));
+    left.end = request.then(() => ended(true), (error) => ended(window.writeOutcome(error, { refused: refusals }) === 'refused'));
   }
 
   // A change, sent once through the shared write helper, which reads the saved
@@ -4049,22 +4048,28 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // `basis` is what else a press goes by: one with another is another change.
   // `over` is for fields filled from what the page shows: `drew` is that, and
   // `now(read)` the same of a read. If they differ after a change left out, the
-  // press isn't sent and ends with `replaced`, what the journal has instead.
+  // press isn't sent and ends with `replaced`, what the journal has instead. An
+  // owner who has just said to go on although that one is in doubt isn't asked
+  // again, but it goes only while `same()`: the fields still hold what was pressed.
   async function settleEntitiesChange(ctx, { url, method = 'POST', payload, basis = null, refused = [], already = [], from, before, first, going, shown, late, over, ...what }) {
     const { subject } = what;
     const key = `${ctx.view}\u0000${subject}`;
     const start = before ? async () => { was = await before(entitiesFirst); } : first;
+    let compared = null;
     const unlessReplaced = async (end, how) => {
       const left = changesLeftOut.get(key);
-      if (left && !how?.asked) {
+      if (left) {
+        // Behind it, or not at all: the wait has the limit of any other.
+        await left.end;
         const read = await what.check();
         const now = over.now(read);
         // Only a read that has it can say that nothing took its place.
-        if (now !== over.drew && !(now !== undefined && shown(read))) {
-          end({ state: 'not_sent', replaced: now });
+        const goes = how?.asked ? now !== undefined && over.same() : now === over.drew || (now !== undefined && shown(read));
+        if (!goes) {
+          end({ state: 'not_sent', replaced: how?.asked ? undefined : now });
           return undefined;
         }
-        if (left.answered && changesLeftOut.get(key) === left) changesLeftOut.delete(key);
+        compared = left;
       }
       return start?.(end, how);
     };
@@ -4080,6 +4085,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       first: over ? unlessReplaced : start,
       send: () => {
         sent = true;
+        if (compared?.answered && changesLeftOut.get(key) === compared) changesLeftOut.delete(key);
         const request = ctx.read(url, {
           method,
           noAuthRedirect: true,
@@ -4271,7 +4277,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
   // `keep` is the copy that stays in place of this one, so this one is hidden only
   // if a read right before shows that one, and nothing open here can hide it.
-  function changeEntityNote(ctx, entityId, note, { content, drew, hide, keep }, late) {
+  function changeEntityNote(ctx, entityId, note, { content, drew, same, hide, keep }, late) {
     const subject = noteSubject(entityId, note);
     const refused = ['missing_required_field'];
     const url = `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(entityId)}/observations/${encodeURIComponent(note.id)}`;
@@ -4302,7 +4308,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         const now = notes.get(note.id);
         return Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
       },
-      over: content === undefined ? undefined : { drew, now: (notes) => notes.get(note.id)?.content },
+      over: content === undefined ? undefined : { drew, same, now: (notes) => notes.get(note.id)?.content },
       late,
     });
   }
@@ -5770,10 +5776,11 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         saveBtn.disabled = true;
         errBox.hidden = true;
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
-        await holdNote(ctx, subjects, () => followChange((late, drew = row.content || '') => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText, drew }, ending), late), {
+        const same = () => textarea.isConnected && textarea.value.trim() === nextText;
+        await holdNote(ctx, subjects, () => followChange((late, drew = row.content || '') => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText, drew, same }, ending), late), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
-          same: () => textarea.isConnected && textarea.value.trim() === nextText,
+          same,
           done: () => {
             close();
             tray.drawOut();
@@ -9672,11 +9679,15 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
 
   const identity = (record) => JSON.stringify([record.name, record.type, record.aka || []]);
   const filled = identity(journalEditDrew);
+  const same = () => currentDetailEntity?.id === entityId
+    && document.getElementById('journal-detail-edit-name').value.trim() === name
+    && document.getElementById('journal-detail-edit-type').value === type
+    && document.getElementById('journal-detail-edit-akas').value === akasStr;
   followChange((late, drew = filled) => settleChange({
     url: `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`,
     method: 'PUT',
     payload: { name, type, aka },
-    over: { drew, now: (read) => (read ? identity(read) : undefined) },
+    over: { drew, same, now: (read) => (read ? identity(read) : undefined) },
     from: journalEntityUrl(entityId),
     subject: `identity:${entityId}`,
     repeatable: true,
@@ -9687,10 +9698,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
   }), {
     item: name,
     fallback: window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes'),
-    same: () => currentDetailEntity?.id === entityId
-      && document.getElementById('journal-detail-edit-name').value.trim() === name
-      && document.getElementById('journal-detail-edit-type').value === type
-      && document.getElementById('journal-detail-edit-akas').value === akasStr,
+    same,
     done: ({ value }) => {
       const saved = value?.entity || { name, type, aka };
       currentDetailEntity.name = saved.name;
