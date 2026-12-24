@@ -3126,7 +3126,12 @@ fn run_local_generate() -> ExitCode {
         }
     };
     let mut authority = acquire_local_inference_authority(Path::new(&input.journal_path));
-    let outcome = solstone_core_local::generate_with_authority(input, authority.as_mut());
+    // A model unloaded for being idle wakes for this call, so the call waits for
+    // it. The turn is held through the wake, as it is for the whole call.
+    let outcome =
+        solstone_core_local::generate_through_idle_wake(input, authority.as_mut(), &|journal| {
+            solstone_core_system::lifecycle::readiness_is_valid(journal)
+        });
     let mut stdout = io::stdout().lock();
     if serde_json::to_writer(&mut stdout, &outcome).is_err() || writeln!(stdout).is_err() {
         return ExitCode::from(EXIT_IOERR);

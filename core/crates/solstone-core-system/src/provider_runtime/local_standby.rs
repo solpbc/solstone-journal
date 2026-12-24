@@ -123,6 +123,12 @@ impl LocalIdleStandby {
         }
     }
 
+    #[cfg(debug_assertions)]
+    pub(super) fn unloading_after(mut self, idle_seconds: f64) -> Self {
+        self.idle_seconds = idle_seconds;
+        self
+    }
+
     /// Synchronize standby state with live policy, queue depth, and wake signals.
     /// Returns `true` when the supervisor should trigger an immediate truth pass
     /// (`state.next_truth_at = now`).

@@ -18,9 +18,17 @@ use super::{
     speakers_analyze_stub, supervisor_guard::SupervisorGuard, temporary_root::temporary_root,
 };
 
-struct TempJournal(PathBuf);
+pub(super) struct TempJournal(pub(super) PathBuf);
 impl TempJournal {
     fn new(fixture: &str) -> Self {
+        Self::with_model(fixture, |_| b"test-ready".to_vec())
+    }
+
+    /// `model` gives the bytes the fixture engine reads as its model file.
+    pub(super) fn with_model(
+        fixture: &str,
+        model: impl FnOnce(&std::path::Path) -> Vec<u8>,
+    ) -> Self {
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("clock")
@@ -32,7 +40,7 @@ impl TempJournal {
             br#"{"setup":{"completed_at":1},"providers":{"active":{"provider":"local"}},"transcribe":{"backend":"parakeet-cpp","parakeet-cpp":{"device":"cpu"}}}"#,
         )
         .expect("journal config");
-        install_native_local_readiness(&root, fixture);
+        install_native_local_readiness(&root, fixture, &model(&root));
         let parakeet_artifact_key =
             pins::parakeet_artifact_key("linux", "x86_64").expect("fixture parakeet artifact key");
         let parakeet_paths = pins::parakeet_paths(&root, &parakeet_artifact_key);
@@ -50,7 +58,7 @@ impl TempJournal {
     }
 }
 
-fn install_native_local_readiness(root: &std::path::Path, fixture: &str) {
+fn install_native_local_readiness(root: &std::path::Path, fixture: &str, model_bytes: &[u8]) {
     let cache = pins::cache_root(root);
     let key = pins::platform_key();
     let (platform_key, release_tag, _, _, binary_name) = pins::LLAMA_SERVER_PINS
@@ -62,7 +70,7 @@ fn install_native_local_readiness(root: &std::path::Path, fixture: &str) {
     fs::create_dir_all(&runtime).expect("runtime directory");
     fs::create_dir_all(&model).expect("model directory");
     fs::copy(fixture, runtime.join(binary_name)).expect("fixture runtime");
-    fs::write(model.join("Qwen3.5-4B-Q4_K_M.gguf"), b"test-ready").expect("model");
+    fs::write(model.join("Qwen3.5-4B-Q4_K_M.gguf"), model_bytes).expect("model");
     fs::write(model.join("mmproj-F16.gguf"), b"projector").expect("projector");
     let runtime_manifest = manifest::build_manifest(
         "local",
@@ -98,6 +106,14 @@ impl Drop for TempJournal {
 }
 
 fn start(journal: &TempJournal, fixture: &str) -> SupervisorGuard {
+    start_with(journal, fixture, &[])
+}
+
+pub(super) fn start_with(
+    journal: &TempJournal,
+    fixture: &str,
+    environment: &[(&str, &str)],
+) -> SupervisorGuard {
     let home = super::installation_binding::admit_for(&journal.0);
     let mut command = Command::new(env!("CARGO_BIN_EXE_solstone-core"));
     command
@@ -112,6 +128,7 @@ fn start(journal: &TempJournal, fixture: &str) -> SupervisorGuard {
             journal.0.join(".fixture-install/bin"),
         )
         .env("HOME", home)
+        .envs(environment.iter().copied())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());

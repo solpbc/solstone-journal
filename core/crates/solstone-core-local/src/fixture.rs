@@ -10,13 +10,20 @@ const LOCAL_CONTRACT: &str = include_str!("../../../fixtures/local_contract.json
 
 static CONTRACT: OnceLock<LocalContract> = OnceLock::new();
 
+fn contract() -> &'static LocalContract {
+    CONTRACT.get_or_init(|| {
+        serde_json::from_str(LOCAL_CONTRACT)
+            .expect("core/fixtures/local_contract.json must be valid")
+    })
+}
+
 pub(crate) fn local_generate() -> &'static LocalGenerateContract {
-    &CONTRACT
-        .get_or_init(|| {
-            serde_json::from_str(LOCAL_CONTRACT)
-                .expect("core/fixtures/local_contract.json must be valid")
-        })
-        .local_generate
+    &contract().local_generate
+}
+
+/// Runtime record phases that mean a launch is on its way.
+pub(crate) fn runtime_transition_phases() -> &'static [String] {
+    &contract().brain_state.runtime_transition_phases
 }
 
 pub fn local_generate_input_schema() -> &'static str {
@@ -26,6 +33,12 @@ pub fn local_generate_input_schema() -> &'static str {
 #[derive(Debug, Deserialize)]
 struct LocalContract {
     local_generate: LocalGenerateContract,
+    brain_state: RuntimePhaseContract,
+}
+
+#[derive(Debug, Deserialize)]
+struct RuntimePhaseContract {
+    runtime_transition_phases: Vec<String>,
 }
 
 #[allow(dead_code)]

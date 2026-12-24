@@ -12,6 +12,8 @@ mod speakers_analyze_stub;
 mod supervisor_boot;
 #[path = "support/supervisor_guard.rs"]
 mod supervisor_guard;
+#[path = "supervisor_idle_wake.rs"]
+mod supervisor_idle_wake;
 #[path = "supervisor_providers.rs"]
 mod supervisor_providers;
 #[path = "support/temporary_root.rs"]

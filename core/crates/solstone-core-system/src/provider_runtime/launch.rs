@@ -580,6 +580,16 @@ impl LocalTruthSeam {
         self
     }
 
+    /// Shorten the idle interval so a test supervisor reaches a real unload.
+    #[cfg(debug_assertions)]
+    #[must_use]
+    pub fn with_idle_unload_seconds(mut self, idle_seconds: f64) -> Self {
+        self.standby = self
+            .standby
+            .map(|standby| standby.unloading_after(idle_seconds));
+        self
+    }
+
     /// Shared handle for waking an `idle-unloaded` local model when a non-queued
     /// caller requests a local inference snapshot.
     pub fn standby_handle(&self) -> super::local_standby::LocalStandbyHandle {

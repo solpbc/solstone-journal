@@ -644,7 +644,93 @@ fn launch_stub(mut args: impl Iterator<Item = String>) {
             }
         }
         "test-hold" => std::thread::sleep(Duration::from_secs(30)),
-        _ => std::process::exit(64),
+        model => match model.strip_prefix("test-generate\n") {
+            Some(directory) => generate_stub(directory.as_ref(), port.expect("launch port")),
+            None => std::process::exit(64),
+        },
+    }
+}
+
+/// An engine that takes as long to start as `delay_ms` in `directory` says,
+/// wants this launch's key and answers. `log` there gets one line per start
+/// and one per request.
+fn generate_stub(directory: &std::path::Path, port: u16) {
+    let delay_ms = std::fs::read_to_string(directory.join("delay_ms"))
+        .map_or(0, |delay| delay.trim().parse().expect("start delay"));
+    let log = directory.join("log");
+    let record = |line: &str| {
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log)
+            .and_then(|mut log| log.write_all(format!("{line}\n").as_bytes()))
+            .expect("append generate stub log");
+    };
+    let key = std::env::var("LLAMA_API_KEY").expect("launch key");
+    record("start");
+    std::thread::sleep(Duration::from_millis(delay_ms));
+    let listener = TcpListener::bind(("127.0.0.1", port)).expect("bind generate stub");
+    for stream in listener.incoming() {
+        let mut stream = stream.expect("accept generate request");
+        let Some((head, body)) = read_request(&mut stream) else {
+            continue;
+        };
+        let path = head.split_whitespace().nth(1).unwrap_or_default();
+        let authorized =
+            head.lines()
+                .filter_map(|line| line.split_once(':'))
+                .any(|(name, value)| {
+                    name.eq_ignore_ascii_case("authorization")
+                        && value.trim() == format!("Bearer {key}")
+                });
+        let (status, answer) = if path != "/health" && !authorized {
+            (401, "{}")
+        } else {
+            match path {
+                "/health" => (200, r#"{"loaded_model":"served"}"#),
+                "/props" => (200, r#"{"n_ctx":16384,"total_slots":1}"#),
+                "/tokenize" => (200, r#"{"tokens":[1]}"#),
+                "/v1/chat/completions/input_tokens" => (
+                    200,
+                    r#"{"object":"response.input_tokens","input_tokens":1}"#,
+                ),
+                "/v1/chat/completions" => (
+                    200,
+                    r#"{"choices":[{"message":{"content":"hello"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}"#,
+                ),
+                _ => (404, "{}"),
+            }
+        };
+        record(&format!("{path} {status} {}", body.replace('\n', " ")));
+        let _ = stream.write_all(
+            format!(
+                "HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                answer.len()
+            )
+            .as_bytes(),
+        );
+    }
+}
+
+/// Read one request whole. `None` when the peer hung up first.
+fn read_request(stream: &mut impl Read) -> Option<(String, String)> {
+    let mut bytes = Vec::new();
+    let mut chunk = [0_u8; 4096];
+    loop {
+        let read = stream.read(&mut chunk).ok().filter(|read| *read > 0)?;
+        bytes.extend_from_slice(&chunk[..read]);
+        let text = String::from_utf8_lossy(&bytes);
+        let Some((head, body)) = text.split_once("\r\n\r\n") else {
+            continue;
+        };
+        let length = head
+            .lines()
+            .filter_map(|line| line.split_once(':'))
+            .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+            .map_or(0, |(_, value)| value.trim().parse().unwrap_or(0));
+        if body.len() >= length {
+            return Some((head.to_owned(), body.to_owned()));
+        }
     }
 }
 

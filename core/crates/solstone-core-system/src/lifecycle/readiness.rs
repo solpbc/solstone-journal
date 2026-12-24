@@ -286,6 +286,12 @@ pub fn readiness_is_valid(journal: impl AsRef<Path>) -> bool {
     )
 }
 
+/// No resident identity can be verified on this platform.
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+pub fn readiness_is_valid(_journal: impl AsRef<Path>) -> bool {
+    false
+}
+
 #[cfg(any(windows, test))]
 fn windows_marker_matches_instance(
     marker: &ReadinessMarker,
