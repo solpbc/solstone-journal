@@ -162,13 +162,14 @@
     return read && shown(read) === true ? {state: 'saved'} : result;
   }
 
-  // Asks for a change. One to the same thing that nobody could confirm gives way to it, and stays in
-  // doubt where this one never went.
+  // Asks for a change. One to the same thing that nobody could confirm gives way to it, notice and all,
+  // and stays in doubt where this one never went or was refused.
   async function inPlaceOf(doubts, subject, settling) {
     const older = doubts?.get(subject);
     doubts?.delete(subject);
     const result = await settling();
-    if (result.state === 'not_sent' && older && !doubts.has(subject)) doubts.set(subject, older);
+    if (['saved', 'unconfirmed'].includes(result.state)) unsay(older?.notice);
+    else if (result.state !== 'dropped' && older && !doubts.has(subject)) doubts.set(subject, older);
     return result;
   }
 
@@ -2002,6 +2003,9 @@
           render();
           return;
         }
+        // Told here, and not once more by the next list.
+        unsay(memoryDoubts.get(subject)?.notice);
+        memoryDoubts.delete(subject);
         let receipted = false;
         const receipt = () => {
           if (receipted) return;
@@ -2617,8 +2621,8 @@
       const asked = ++activityAsked;
       const from = routeKey();
       const result = await api(activityUrl(filters));
-      // The owner went somewhere else, or asked for other activity since.
-      if (asked !== activityAsked || routeKey() !== from) return;
+      // The owner went somewhere else, asked for other activity, or is being asked something since.
+      if (asked !== activityAsked || routeKey() !== from || asking()) return;
       activity = result;
       activityFilters = filters;
       route = {name: 'activity'};
@@ -2666,14 +2670,15 @@
     function agentIn(read, kind, id) { return (read.connections || []).find(item => item.kind === kind && item.id === id); }
     function goHome() { route = {name: 'home'}; writeRouteHistory(route, 'push'); }
     // A question counts an answer only at the address it was asked at.
-    const asking = () => Boolean(document.querySelector('.convey-question'));
+    const asking = () => document.querySelectorAll('.convey-question').length > 0;
     // Where a save on an agent's page leads: home, but only for the answer to the press itself, with
     // nothing picked since and no question open. Otherwise the page stays, and what the journal lists now is said.
     function afterSave(kind, id, untouched) {
+      const visit = savedBoxes; // another one once the owner has left, or saved again
       let stays = false;
       return {
         landed: (result, late) => {
-          stays = late || Boolean(result.earlier) || asking() || !untouched();
+          stays = late || Boolean(result.earlier) || savedBoxes !== visit || asking() || !untouched();
           if (!stays) goHome();
         },
         made: () => {

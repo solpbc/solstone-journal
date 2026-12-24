@@ -3197,6 +3197,80 @@ module.exports = async function agentsContractCases(manifestDir) {
     }
   });
 
+  await test('a door turned off twice while it closes is in doubt once, and no longer than that', async () => {
+    for (const [name, door, which] of [['your network off', 'lan_door', 'network'], ['this device off', 'local_door', 'device']]) {
+      const change = CHANGES[name];
+      let open = true;
+      const j = keeping(change.start);
+      const answers = (url, opts, call) => {
+        const answer = j.answers(url, opts, call);
+        const off = answer?.[door] && !answer[door].enabled && open;
+        return off ? { ...answer, [door]: door === 'lan_door' ? LAN_CLOSING : { ...answer[door], listening: true } } : answer;
+      };
+      const p = await boot(env, '/app/agents/', { answers });
+      for (const press of [1, 2]) {
+        await change.before(p, j);
+        await settle();
+        change.act(p);
+        await pass(p, 1000);
+        assert.ok(j.changes.length === press && standing(p).join() === unsettled(p), `${name}, press ${press}: it can't tell, once (${standing(p)})`);
+      }
+      open = false;
+      await pass(p, 21000);
+      assert.ok(onOff(p, which) === 'false' && standing(p).length === 0, `${name}: closed, and nothing is in doubt (${standing(p)})`);
+    }
+  });
+
+  await test('a change in doubt that is pressed again and made is no longer in doubt', async () => {
+    const again = async (p, change) => {
+      change.act(p);
+      await settle();
+      if (p.q('.convey-question')) answerQuestion(p);
+      await pass(p, 1000);
+    };
+    // The press that recovers a memory takes its own button away.
+    for (const [name, change] of Object.entries(CHANGES).filter(([, one]) => !one.quiet)) {
+      const { p, j } = await pressed(change, 'never');
+      await pass(p, 1000);
+      assert.ok(standing(p).join() === unsettled(p), `${name}: it can't tell (${standing(p)})`);
+      j.ending = 'ok';
+      await again(p, change);
+      assert.ok(j.changes.length === 2 && j.commits === 1 && !standing(p).includes(unsettled(p)), `${name}: made, and nothing is in doubt (${standing(p)})`);
+    }
+    // Refused, it says nothing of the one before, which can still land.
+    for (const name of ['pause', 'a memory moved to the trash']) {
+      const change = CHANGES[name];
+      const { p, j } = await pressed(change, 'never');
+      await pass(p, 1000);
+      j.ending = (call) => call.answer({ reason_code: change.refusal[0], error: 'journal says no' }, change.refusal[1]);
+      await again(p, change);
+      assert.ok(standing(p).join() === [unsettled(p), 'journal says no'].join(), `${name}: refused, with the first in doubt (${standing(p)})`);
+      j.make(j.changes[0]);
+      p.setLink(true);
+      await pass(p, 1000);
+      p.setLink(false);
+      await pass(p, 3000);
+      assert.ok(change.done(p) && !standing(p).includes(unsettled(p)), `${name}: until a read shows it (${standing(p)})`);
+    }
+  });
+
+  await test('a memory\'s deletion is told once, by the reply that came late', async () => {
+    for (const name of ['a memory moved to the trash', 'a memory erased']) {
+      const { p, j } = await pressed(CHANGES[name], 'held');
+      await pass(p, 125000);
+      j.changes[0].answer(j.make(j.changes[0]));
+      await pass(p, 1000);
+      const now = () => p.notices.filter((notice) => !notice.gone).map((notice) => notice.title);
+      const once = now();
+      assert.ok(once.length === 1 && !told(p).slice(1).includes(unsettled(p)), `${name}: no longer in doubt (${once})`);
+      p.setLink(true);
+      await pass(p, 1000);
+      p.setLink(false);
+      await pass(p, 3000);
+      assert.ok(now().join() === once.join(), `${name}: and the next list says nothing more (${now()})`);
+    }
+  });
+
   await test('ticks not saved yet outlive a redraw, and give way to a change of the journal\'s own', async () => {
     const { p, j } = await keepingPage();
     await agentPage('oauth:g1')(p);
@@ -3831,6 +3905,36 @@ module.exports = async function agentsContractCases(manifestDir) {
         assert.ok(says === 'yes' ? Boolean(p.q('[data-agents-heading]')) : stays(p, name), `${said}: and leads where it always does (${p.window.location.hash})`);
         assert.ok(ticked(p, 'places') === (says === 'no'), `${said}: with the access that was saved`);
       }
+    }
+  });
+
+  await test('activity that answers under a question leaves the page, and the question its answer', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    p.holds.push((call) => call.url.includes('/api/activity'));
+    p.press(p.q('[data-activity-connection]'));
+    await settle();
+    p.press(p.q('[data-revoke]'));
+    await settle();
+    p.holds.length = 0;
+    p.calls.find((call) => call.url.includes('/api/activity')).answer({ entries: [ENTRY], counts: { served: 1 }, examination_complete: true });
+    await settle();
+    answerQuestion(p);
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && CHANGES['disconnect an agent'].done(p), `disconnected (${j.changes.length} sent, at ${p.window.location.hash})`);
+  });
+
+  await test('a save takes nobody home from a later visit to the same page', async () => {
+    for (const [name, key] of [['what an agent may see', 'oauth:g1'], ['a key\'s name', 'bearer:k1']]) {
+      // An open network is looked at while the list is there, and shows the save before its reply does.
+      const { p, j } = await pressed({ ...CHANGES[name], start: { lan: true } }, 'held');
+      const body = j.make(j.changes[0]);
+      p.press(p.q('[data-route="home"]'));
+      await pass(p, 21000);
+      await agentPage(key)(p);
+      j.changes[0].answer(body);
+      await pass(p, 1000);
+      assert.ok(Boolean(p.q('[data-save-permission]')) && p.window.location.hash.includes(key.replace(':', '/')), `${name}: the page stays (${p.window.location.hash})`);
     }
   });
 
