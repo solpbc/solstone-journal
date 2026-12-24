@@ -254,21 +254,14 @@ pub fn build_view_in(
         .collect();
 
     let mut facet_entries = Vec::new();
-    // One activity filed under two facets counts in each, and once in the day.
-    let mut day_ids = BTreeSet::new();
+    // The day counts every activity it shows, so it is the sum of its facets.
     let mut day_count = 0;
     for f in &declared {
         let rows = load_activity_records_readable(root, f, day, false).unwrap_or_default();
         let faces = around.get(f).map_or(0, |faces| shown_on(faces, day));
         let entry = map_facet_declaration(root, f, rows.len() + faces);
         if entry["muted"] != true {
-            day_count += faces;
-            for row in &rows {
-                let id = row.get("id").and_then(Value::as_str).unwrap_or_default();
-                if id.is_empty() || day_ids.insert(id.to_owned()) {
-                    day_count += 1;
-                }
-            }
+            day_count += rows.len() + faces;
         }
         facet_entries.push(entry);
     }

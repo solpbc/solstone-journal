@@ -2073,7 +2073,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_activity_filed_under_two_facets_counts_once_in_the_day() {
+    async fn the_day_counts_every_activity_its_facets_show() {
         let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
         write(
             &root.path().join("config/journal.json"),
@@ -2101,7 +2101,9 @@ mod tests {
         )
         .await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(view["day_count"], 2);
+        // Two in work and one at home: what the page shows, whichever ids they
+        // carry.
+        assert_eq!(view["day_count"], 3);
         let count = |name: &str| {
             view["facets"]
                 .as_array()
