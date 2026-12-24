@@ -9,6 +9,7 @@ mod events;
 mod gate;
 mod launch;
 mod local_follow;
+mod local_install_blocker;
 mod local_standby;
 mod mlx_recycle;
 mod model;
