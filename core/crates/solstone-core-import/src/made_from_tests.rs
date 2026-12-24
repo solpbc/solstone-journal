@@ -829,9 +829,9 @@ fn default_stream_suffixed_activities_and_anchored_user_rows_trash_and_recover()
 #[test]
 fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
     use solstone_core_facets::{
-        ActivityRef, ComposedExperienceUpdate, ExperienceDirectPatch, ExperienceMoment,
-        apply_composed_experience, create_owner_experience, load_experiences,
-        update_experience_direct,
+        ActivityRef, ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceDirectPatch,
+        ExperienceMoment, apply_composed_experience, create_owner_experience, load_experiences,
+        mutate_experience_activities, update_experience_direct,
     };
 
     let root = journal();
@@ -940,7 +940,23 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
     )
     .unwrap();
 
+    // With nothing changed in between, both come back exactly as they were.
     let made = MadeFromIt::new();
+    let rows = || {
+        let mut rows = load_experiences(root_path, "work", DAY, false).unwrap();
+        rows.sort_by(|a, b| a.id.cmp(&b.id));
+        rows
+    };
+    let recover = |item: &solstone_core_trash::Item| {
+        crate::trash_kinds::with_kinds(root_path, |kinds| {
+            solstone_core_trash::attach(root_path, kinds, &item.id, Action::Recover, surface())
+        })
+        .unwrap();
+    };
+    let before = rows();
+    recover(&delete(root_path, D, &made));
+    assert_eq!(rows(), before);
+
     let d_item = delete(root_path, D, &made);
 
     // After trashing D: exp_one is retired, exp_two keeps meeting_090000_300 + m1 + owner-held title,
@@ -964,17 +980,67 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
         "expected OwnerAsk for surviving experience after trash cascade, got {asks:?}"
     );
 
-    // Recover D -> both experiences return intact!
-    crate::trash_kinds::with_kinds(root_path, |kinds| {
-        solstone_core_trash::attach(root_path, kinds, &d_item.id, Action::Recover, surface())
-    })
+    // The owner renames the one still showing, and adds an activity and a moment to it.
+    let walk = ActivityRef {
+        day: DAY.to_owned(),
+        stream: "laptop".to_owned(),
+        id: "walk_140000_300".to_owned(),
+        facet: None,
+    };
+    mutate_experience_activities(
+        root_path,
+        "work",
+        DAY,
+        &exp_two.id,
+        ExperienceActivitiesMutation {
+            add: vec![walk.clone()],
+            remove: vec![],
+            note: None,
+        },
+        "owner",
+        "2026-11-10T12:55:00Z",
+    )
     .unwrap();
+    let mut moments = load_experiences(root_path, "work", DAY, false)
+        .unwrap()
+        .into_iter()
+        .find(|e| e.id == exp_two.id)
+        .unwrap()
+        .moments;
+    let mut mine = moments[0].clone();
+    mine.id = "mine".to_owned();
+    mine.summary = "Coffee after.".to_owned();
+    moments.push(mine.clone());
+    let edited = update_experience_direct(
+        root_path,
+        "work",
+        DAY,
+        &exp_two.id,
+        ExperienceDirectPatch {
+            title: Some("Renamed since".to_owned()),
+            moments: Some(moments),
+            ..Default::default()
+        },
+        "owner",
+        "2026-11-10T13:00:00Z",
+    )
+    .unwrap();
+
+    // Recover D -> both experiences return, with what the owner changed since.
+    recover(&d_item);
     let restored = load_experiences(root_path, "work", DAY, false).unwrap();
     assert_eq!(restored.len(), 2);
     assert!(restored.iter().any(|e| e.id == exp_one.id));
     let restored_two = restored.iter().find(|e| e.id == exp_two.id).unwrap();
-    assert_eq!(restored_two.activities.len(), 2);
-    assert_eq!(restored_two.moments.len(), 2);
+    assert_eq!(restored_two.activities.len(), 3);
+    assert!(restored_two.activities.contains(&walk));
+    assert_eq!(restored_two.moments.len(), 3);
+    assert!(restored_two.moments.contains(&mine));
+    assert_eq!(restored_two.title, "Renamed since");
+    assert_eq!(restored_two.summary, "Edited summary");
+    assert!(restored_two.owner_holds.title && restored_two.owner_holds.summary);
+    assert_eq!(restored_two.edits.last(), edited.edits.last());
+    assert!(restored_two.revision > edited.revision);
 
     // Trash D again and erase it -> edit `before` history scrubbed on disk.
     let d_item_2 = delete(root_path, D, &made);

@@ -74,6 +74,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you merged another journal into yours, the time zone for its Garmin records was left behind, so those records could be missing from your days. this is fixed for journals you merge from now on.
 - importing a document could run forever when your journal couldn't save a file. now it stops and says so.
 - when a note in Obsidian or a synced folder was removed and written again within moments, your journal could mark it as removed and miss the new text. now it keeps the change.
+- if you changed an experience after deleting a recording it drew on, recovering that recording put the old version back over your changes. now the title, summary and moments you changed stay, and so do activities and moments you added.
 - in French, Italian and Spanish, some lines about the trash said voice data you'd cleared had been erased, when you could still recover it. they now say it was removed.
 - if you added two rules quickly on the settings view, under "what to leave out of screen descriptions", one of them could go missing. in 2.0.120, the second could run into the first in the box and stay unsaved, or be saved with it as one rule. your journal may not have left out what you meant it to. now each rule is saved by itself. if you've ever added rules one right after another, check your list for any that are missing or ran together.
 - on the settings view, pronouns that aren't in the list were cleared if you went into the pronouns field and out again. now they stay unless you change them.

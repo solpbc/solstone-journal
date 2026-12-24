@@ -2010,7 +2010,78 @@ pub fn cascade_experiences_for_removed_segments(
 /// `(primary_facet, anchor_day, experience_id)` identifier tuple.
 pub type ExperienceTriple = (String, String, String);
 
-/// Restore snapshotted Experiences when a trashed recording is recovered.
+fn add_missing<T: Clone + PartialEq>(have: &mut Vec<T>, more: &[T]) {
+    for item in more {
+        if !have.contains(item) {
+            have.push(item.clone());
+        }
+    }
+}
+
+/// A kept Experience as it comes back over the one `now` in its place: as it
+/// was, with what the owner changed since.
+fn with_later_owner_edits(kept: &ExperienceRecord, now: &ExperienceRecord) -> ExperienceRecord {
+    let mut back = kept.clone();
+    let edited = &now.owner_edit_revisions;
+    let since = |revision: u64| revision > kept.revision;
+    if since(edited.title) {
+        back.title.clone_from(&now.title);
+        back.owner_holds.title = now.owner_holds.title;
+        back.owner_edit_revisions.title = edited.title;
+    }
+    if since(edited.summary) {
+        back.summary.clone_from(&now.summary);
+        back.owner_holds.summary = now.owner_holds.summary;
+        back.owner_edit_revisions.summary = edited.summary;
+    }
+    if since(edited.locations) {
+        back.locations.clone_from(&now.locations);
+        back.owner_edit_revisions.locations = edited.locations;
+    }
+    if since(edited.activities) {
+        add_missing(&mut back.activities, &now.activities);
+        if back.activities != kept.activities {
+            back.activities.sort();
+            back.started_at = kept.started_at.clone().min(now.started_at.clone());
+            back.ended_at = kept.ended_at.clone().max(now.ended_at.clone());
+            back.membership_source = now.membership_source;
+            back.owner_holds.activities = now.owner_holds.activities;
+            back.owner_edit_revisions.activities = edited.activities;
+        }
+    }
+    for moment in &now.moments {
+        let Some(&revision) = edited.moment_ids.get(&moment.id).filter(|at| since(**at)) else {
+            continue;
+        };
+        match back.moments.iter_mut().find(|had| had.id == moment.id) {
+            Some(had) => {
+                // The delete took its links to the recording, which is back.
+                let kept = std::mem::replace(had, moment.clone());
+                add_missing(&mut had.activity_refs, &kept.activity_refs);
+                add_missing(&mut had.segment_refs, &kept.segment_refs);
+                add_missing(&mut had.media_refs, &kept.media_refs);
+            }
+            None => back.moments.push(moment.clone()),
+        }
+        back.owner_holds.moment_ids.insert(moment.id.clone());
+        back.owner_edit_revisions
+            .moment_ids
+            .insert(moment.id.clone(), revision);
+        back.owner_edit_revisions.moments = edited.moments;
+    }
+    back.hidden = now.hidden;
+    if back != *kept {
+        back.moments.sort_by(|a, b| a.started_at.cmp(&b.started_at));
+        back.edits
+            .extend(now.edits.iter().skip(kept.edits.len()).cloned());
+        back.revision = now.revision.saturating_add(1);
+        back.updated_at.clone_from(&now.updated_at);
+    }
+    back
+}
+
+/// Restore snapshotted Experiences when a trashed recording is recovered. What
+/// the owner changed in one meanwhile stays.
 pub fn restore_experiences_snapshot(
     root: &Path,
     snapshots: &[ExperienceRecord],
@@ -2028,7 +2099,7 @@ pub fn restore_experiences_snapshot(
         locked_modify_experiences(root, &facet, &anchor_day, true, true, |mut rows, _| {
             for snap in &group {
                 if let Some(existing) = rows.iter_mut().find(|row| row.id == snap.id) {
-                    *existing = snap.clone();
+                    *existing = with_later_owner_edits(snap, existing);
                 } else {
                     rows.push(snap.clone());
                 }
@@ -2284,6 +2355,57 @@ mod tests {
         )
         .expect("work facet");
         dir
+    }
+
+    #[test]
+    fn a_moment_reworded_after_a_delete_gets_its_links_back() {
+        let dir = test_journal();
+        let walk = ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: "walk_180000_300".to_owned(),
+            facet: None,
+        };
+        let recording = "20260304/watch/180000_300".to_owned();
+        let mut kept = create_owner_experience(
+            dir.path(),
+            "personal",
+            vec![walk.clone()],
+            Some("A walk".to_owned()),
+            None,
+            "owner:create",
+            "2026-03-04T21:00:00Z",
+        )
+        .unwrap();
+        kept.moments = vec![ExperienceMoment {
+            id: "m1".to_owned(),
+            started_at: "2026-03-04 18:00".to_owned(),
+            ended_at: "2026-03-04 18:05".to_owned(),
+            summary: "By the creek.".to_owned(),
+            activity_refs: vec![walk],
+            segment_refs: vec![recording.clone()],
+            media_refs: vec![recording],
+        }];
+        assert_eq!(with_later_owner_edits(&kept, &kept), kept);
+
+        // The delete takes the links, then the owner rewords what is left.
+        let mut now = kept.clone();
+        now.revision += 1;
+        now.owner_edit_revisions
+            .moment_ids
+            .insert("m1".to_owned(), now.revision);
+        now.moments[0] = ExperienceMoment {
+            summary: "By the creek, at dusk.".to_owned(),
+            activity_refs: vec![],
+            segment_refs: vec![],
+            media_refs: vec![],
+            ..now.moments[0].clone()
+        };
+        let back = with_later_owner_edits(&kept, &now);
+        let mut expected = kept.moments[0].clone();
+        expected.summary = "By the creek, at dusk.".to_owned();
+        assert_eq!(back.moments, [expected]);
+        assert!(back.owner_holds.moment_ids.contains("m1"));
     }
 
     #[test]
