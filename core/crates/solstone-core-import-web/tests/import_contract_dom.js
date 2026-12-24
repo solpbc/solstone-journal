@@ -5144,5 +5144,34 @@ module.exports = async function importContractCases(crateDir) {
     assert.deepStrictEqual([add.at(), add.error()], [isShown(SAVED), "that ZIP wasn't added"], 'not told as added');
   });
 
+  await testLocked('a commit of an added ZIP that landed, its reply lost to a lock: found, sent once, and never shown as expired', async () => {
+    for (const over of [false, true]) {
+      const add = await adding();
+      let wasExpired = false;
+      add.p.holds.push(isCommit);
+      await add.pick(zipBytes());
+      await add.pass();
+      await lockedOver(add, isCommit, { over, answer: (call) => { add.got.commit(new URL(call.url, ORIGIN).pathname); call.fail(); } });
+      await settle();
+      if (!over) await add.p.unlock();
+      wasExpired = expired(add.p);
+      await add.pass();
+      assert.deepStrictEqual([add.at(), wasExpired, said(add.p)], [isShown(NEXT), false, []]);
+    }
+  });
+
+  await test('an added ZIP that went in while nothing could be read: the next return finds the import that took its place', async () => {
+    const add = await adding();
+    add.got.mode = 'away';
+    await add.pick(zipBytes());
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.error()], [isShown(SAVED), unsettled(add.p)]);
+    add.got.mode = 'ok';
+    await add.p.lock();
+    await add.p.unlock();
+    await add.pass();
+    assert.deepStrictEqual([add.at(), expired(add.p)], [isShown(NEXT), false]);
+  });
+
   return cases;
 };

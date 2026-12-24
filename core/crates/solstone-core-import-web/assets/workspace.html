@@ -9613,12 +9613,14 @@ function navigateAfterDiscard() {
 // knows what it has of it. Its name, size and date aren't enough for that: the
 // whole file is compared.
 const addedItems = new Map();
+const addedIds = new Set();
 async function addedItem(file, importId) {
   const picked = JSON.stringify([importId, file.name, file.size, file.lastModified]);
   const before = addedItems.get(picked);
   const whole = before?.digest && await reconcileHasherToOffset(new JsSha256(), file, file.size, resumableUploadConfig?.chunkBytes || 4 * 1024 * 1024);
   const item = whole && whole.finalizeHex() === before.digest ? before : { id: crypto.randomUUID() };
   addedItems.set(picked, item);
+  addedIds.add(item.id);
   return item;
 }
 
@@ -9648,6 +9650,14 @@ function loadImportDetail(keepSavedStart = false) {
   if (returnOwed && !(returned && changesOut) && !keepSavedStart) return Promise.resolve();
   const request = ++importDetailRequest;
   return ctx.read(importDetailUrl(importDetailTimestamp))
+    .catch(async err => {
+      // Gone because a ZIP was added to it: the import that took its place is shown.
+      const made = err?.status === 404 && typeof addedIds !== 'undefined'
+        && (await Promise.all(Array.from(addedIds, savedUpload))).find(Boolean);
+      if (!made) throw err;
+      leaveDetailFor(`/app/import/${encodeURIComponent(made.timestamp)}`);
+      return never();
+    })
     .then(data => {
       if (request !== importDetailRequest) return;
       if (typeof detailLastData !== 'undefined') detailLastData = data;
