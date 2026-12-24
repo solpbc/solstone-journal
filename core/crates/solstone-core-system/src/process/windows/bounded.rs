@@ -842,6 +842,9 @@ pub fn run_bounded_helper(
         }
         if Instant::now() >= deadline {
             let quiescent = stop_and_drain(&mut owner, &mut io);
+            if let Some(Ok(said)) = stderr_result {
+                io.said = said;
+            }
             return Err(reservation.failure(
                 BoundedHelperError::DeadlineExceeded {
                     identity,
@@ -1245,6 +1248,25 @@ mod tests {
             resources: BoundedHelperResources::default(),
             stdout_sink: None,
             cancellation: None,
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn what_a_stopped_helper_wrote_is_kept_when_its_drain_comes_too_late() {
+        let now = std::time::Instant::now();
+        // The second has passed for certain: a drain given no time still looks once.
+        for deadline in [now + Duration::from_secs(5), now - Duration::from_secs(1)] {
+            let (sender, receiver) = std::sync::mpsc::channel();
+            let mut io = HelperIo {
+                stderr: Completion::new(receiver),
+                ..HelperIo::unstarted()
+            };
+            sender.send(Ok(b"damaged".to_vec())).unwrap();
+            io.drain_until(deadline);
+            io.observe();
+            assert!(io.settled());
+            assert_eq!(io.said, b"damaged");
         }
     }
 

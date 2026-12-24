@@ -608,6 +608,7 @@ fn only_proof_calls_a_restored_backup_damaged() {
     let damage = include_str!("../../../fixtures/restic-check/flipped-data.txt");
     for (returncode, stderr, reason) in [
         (1, damage, RESTORE_REASON_INTEGRITY_FAILED),
+        (124, damage, RESTORE_REASON_INTEGRITY_FAILED),
         (1, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
         (3, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),
         (10, "", RESTORE_REASON_INTEGRITY_UNVERIFIED),

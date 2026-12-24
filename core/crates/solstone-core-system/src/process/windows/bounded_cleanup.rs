@@ -243,24 +243,24 @@ impl<T> Completion<T> {
         result
     }
 
-    fn observe(&mut self) {
-        if !self.settled {
-            let _ = self.try_recv();
+    fn observe(&mut self) -> Option<T> {
+        if self.settled {
+            return None;
         }
+        self.try_recv().ok()
     }
 
-    fn drain_until(&mut self, deadline: Instant) {
+    fn drain_until(&mut self, deadline: Instant) -> Option<T> {
         if self.settled {
-            return;
+            return None;
         }
-        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
-            return;
-        };
-        if !matches!(
-            self.receiver.recv_timeout(remaining),
-            Err(RecvTimeoutError::Timeout)
-        ) {
-            self.settled = true;
+        let remaining = deadline.checked_duration_since(Instant::now())?;
+        match self.receiver.recv_timeout(remaining) {
+            Err(RecvTimeoutError::Timeout) => None,
+            received => {
+                self.settled = true;
+                received.ok()
+            }
         }
     }
 }
@@ -270,6 +270,8 @@ pub(super) struct HelperIo {
     pub(super) stdin: Completion<io::Result<()>>,
     pub(super) stdout: Completion<Result<Vec<u8>, CaptureError>>,
     pub(super) stderr: Completion<Result<Vec<u8>, CaptureError>>,
+    /// All of stderr, once a stopped helper's reader has finished.
+    pub(super) said: Vec<u8>,
 }
 
 impl HelperIo {
@@ -279,6 +281,7 @@ impl HelperIo {
             stdin: Completion::unstarted(),
             stdout: Completion::unstarted(),
             stderr: Completion::unstarted(),
+            said: Vec::new(),
         }
     }
 
@@ -286,7 +289,15 @@ impl HelperIo {
         settle_workers(&mut self.workers);
         self.stdin.observe();
         self.stdout.observe();
-        self.stderr.observe();
+        let received = self.stderr.observe();
+        self.keep(received);
+    }
+
+    // Each of these takes the result out of its channel for good.
+    fn keep(&mut self, stderr: Option<Result<Vec<u8>, CaptureError>>) {
+        if let Some(Ok(said)) = stderr {
+            self.said = said;
+        }
     }
 
     pub(super) fn settled(&self) -> bool {
@@ -296,7 +307,8 @@ impl HelperIo {
     pub(super) fn drain_until(&mut self, deadline: Instant) {
         self.stdin.drain_until(deadline);
         self.stdout.drain_until(deadline);
-        self.stderr.drain_until(deadline);
+        let received = self.stderr.drain_until(deadline);
+        self.keep(received);
         drain_workers_until(&mut self.workers, deadline);
     }
 }
@@ -534,6 +546,17 @@ fn retry_class(helper_only: bool, deadline: Instant) -> HelperAdmissionStatus {
     snapshot(helper_only)
 }
 
+/// What a helper wrote. It can name a key, so printing a failure only says how
+/// much there is.
+#[derive(Default)]
+struct Unprinted(Vec<u8>);
+
+impl fmt::Debug for Unprinted {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "<{} bytes>", self.0.len())
+    }
+}
+
 /// Private construction guarantees incomplete outcomes have real ownership.
 ///
 /// `cause` and `cleanup` are boxed so `Result<_, BoundedHelperFailure>` stays
@@ -543,6 +566,7 @@ pub struct BoundedHelperFailure {
     cause: Box<BoundedHelperError>,
     cleanup: Option<Box<BoundedHelperCleanup>>,
     blockers: Vec<BoundedHelperCleanup>,
+    stderr: Unprinted,
 }
 
 impl BoundedHelperFailure {
@@ -554,6 +578,12 @@ impl BoundedHelperFailure {
     }
     pub fn blockers(&self) -> &[BoundedHelperCleanup] {
         &self.blockers
+    }
+    /// What a helper stopped at its time limit had written by then. Empty doesn't
+    /// mean it wrote nothing: its cleanup may be incomplete, or its output too long
+    /// or unreadable.
+    pub fn stderr(&self) -> &[u8] {
+        &self.stderr.0
     }
 
     pub(super) fn prelaunch(cause: BoundedHelperError) -> Self {
@@ -574,6 +604,7 @@ impl BoundedHelperFailure {
             cause: Box::new(cause),
             cleanup: None,
             blockers: Vec::new(),
+            stderr: Unprinted::default(),
         }
     }
 }
@@ -638,6 +669,7 @@ impl Reservation {
                     cause: Box::new(BoundedHelperError::CleanupPending),
                     cleanup: None,
                     blockers,
+                    stderr: Unprinted::default(),
                 });
             }
             HelperAdmissionStatus::Contended => {
@@ -686,6 +718,7 @@ impl Reservation {
                     cause: Box::new(BoundedHelperError::CleanupPending),
                     cleanup: None,
                     blockers,
+                    stderr: Unprinted::default(),
                 },
                 _ => BoundedHelperFailure::prelaunch(BoundedHelperError::CleanupContended),
             });
@@ -794,6 +827,7 @@ impl Reservation {
                 cause: Box::new(cause),
                 cleanup: None,
                 blockers: Vec::new(),
+                stderr: Unprinted(io.said),
             };
         }
         let identity = owner.identity();
@@ -830,6 +864,7 @@ impl Reservation {
             cause: Box::new(cause),
             cleanup: Some(Box::new(cleanup)),
             blockers: Vec::new(),
+            stderr: Unprinted::default(),
         }
     }
 }

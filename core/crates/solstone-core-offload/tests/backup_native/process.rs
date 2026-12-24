@@ -343,6 +343,7 @@ fn backup_native_job_helper() {
     )
     .unwrap();
     let _child = if name == "restic" {
+        eprintln!("{}", damage());
         Some(OwnedChild(
             Command::new(
                 exe.parent()
@@ -401,6 +402,16 @@ fn backup_native_job_driver() {
     )
     .expect("admitted fake tool launch");
     assert_eq!(result.returncode, 124, "{result:?}");
+    // What it said before its limit is what the weekly check reads.
+    assert!(result.stderr.contains(damage()));
+}
+
+/// The line that says which file is damaged, as restic prints it.
+fn damage() -> &'static str {
+    include_str!("../../../solstone-core-backup-runtime/fixtures/restic-check/flipped-data.txt")
+        .lines()
+        .next()
+        .unwrap()
 }
 
 #[test]

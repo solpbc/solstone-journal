@@ -368,7 +368,21 @@ fn launch_windows_helper(
         cancellation,
     };
 
-    match solstone_core_system::process::run_bounded_helper(bounded_request) {
+    helper_output(solstone_core_system::process::run_bounded_helper(
+        bounded_request,
+    ))
+}
+
+/// A tool stopped at its limit gives back what it had said by then, as it does
+/// on the other systems.
+#[cfg(windows)]
+fn helper_output(
+    result: Result<
+        solstone_core_system::process::BoundedHelperOutput,
+        solstone_core_system::process::BoundedHelperFailure,
+    >,
+) -> io::Result<ToolOutput> {
+    match result {
         Ok(output) if output.quiescent => Ok(ToolOutput {
             returncode: output.exit_code,
             stdout: output.stdout,
@@ -389,7 +403,7 @@ fn launch_windows_helper(
             Ok(ToolOutput {
                 returncode: 124,
                 stdout: Vec::new(),
-                stderr: Vec::new(),
+                stderr: failure.stderr().to_vec(),
             })
         }
         Err(failure) => {
@@ -934,6 +948,64 @@ mod tests {
         );
         assert_eq!(spawned[0], argv[0]);
         assert_eq!(spawned[2..], argv[2..]);
+    }
+
+    /// Does nothing unless the test below started it.
+    #[cfg(all(windows, feature = "full-tests"))]
+    #[test]
+    fn child_that_outstays_its_limit() {
+        if let Some(said) = env::var_os("SOLSTONE_TEST_SAID") {
+            eprint!("{}", said.to_str().unwrap());
+            std::thread::sleep(Duration::from_secs(120));
+        }
+    }
+
+    #[cfg(all(windows, feature = "full-tests"))]
+    #[test]
+    fn a_tool_stopped_at_its_limit_gives_back_what_it_said() {
+        use solstone_core_system::process::{
+            BoundedHelperBudget, BoundedHelperRequest, run_bounded_helper,
+        };
+        let damage = include_str!("../fixtures/restic-check/flipped-data.txt");
+        let damage = damage.lines().next().unwrap();
+        for (said, seconds) in [(damage, 10), ("", 1)] {
+            let program = env::current_exe().unwrap().canonicalize().unwrap();
+            let folder = program.parent().unwrap().to_path_buf();
+            let failure = run_bounded_helper(BoundedHelperRequest {
+                package_root: folder.clone(),
+                executable: program,
+                arguments: [
+                    "runner::tests::child_that_outstays_its_limit",
+                    "--exact",
+                    "--nocapture",
+                ]
+                .map(str::to_owned)
+                .to_vec(),
+                current_directory: folder,
+                environment: BTreeMap::from([
+                    ("SystemRoot".into(), env::var_os("SystemRoot").unwrap()),
+                    ("SOLSTONE_TEST_SAID".into(), said.into()),
+                ]),
+                stdin: vec![],
+                budget: BoundedHelperBudget {
+                    stdin_limit_bytes: 1024,
+                    stdout_limit_bytes: 64 * 1024,
+                    stderr_limit_bytes: 64 * 1024,
+                    timeout: Duration::from_secs(seconds),
+                },
+                resource_limits: None,
+                resources: Default::default(),
+                stdout_sink: None,
+                cancellation: None,
+            })
+            .unwrap_err();
+            // The tool's words can name a key, and callers print a failure.
+            let printed = format!("{failure} {failure:?}");
+            assert!(said.is_empty() || !printed.contains(said), "{printed}");
+            let output = helper_output(Err(failure)).unwrap();
+            assert_eq!(output.returncode, 124);
+            assert_eq!(String::from_utf8(output.stderr).unwrap(), said);
+        }
     }
 
     #[test]
