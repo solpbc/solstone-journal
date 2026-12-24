@@ -117,7 +117,7 @@ pub(crate) fn status_with_operation(
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
         "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root),
         "last_backup": attempt, "last_backup_current_setup": result_matches_setup(attempt, current_setup.as_deref()), "last_success_current_setup": success_matches_setup,
-        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": backup.get("last_verification").cloned().unwrap_or(Value::Null), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
+        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": solstone_core_backup::check_shown(&backup), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
     })))
 }
 
@@ -712,6 +712,7 @@ mod tests {
             json!(103),
             json!("integrity_failed"),
             Value::Null,
+            None,
         )
         .unwrap();
         assert_eq!(

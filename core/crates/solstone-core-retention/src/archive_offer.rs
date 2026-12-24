@@ -1392,6 +1392,7 @@ mod tests {
                 json!(1_791_590_402),
                 serde_json::Value::Null,
                 json!("1/52"),
+                None,
             )
             .unwrap();
             let path = journal.join("config/journal.json");

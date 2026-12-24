@@ -504,15 +504,12 @@ pub enum RuntimeResolution {
     },
     Operated {
         binding: HostedBinding,
-        credentials: HostedCredentials,
     },
 }
-pub fn resolve_runtime(
-    transport: &dyn HttpTransport,
-    journal: &Path,
-    scope: &str,
-    version: &str,
-) -> Result<RuntimeResolution, HostedCredsUnavailable> {
+
+/// What the settings say to run with. Nothing is fetched, so a caller knows
+/// which storage it is for even when that can't be reached.
+pub fn resolve_runtime(journal: &Path) -> Result<RuntimeResolution, HostedCredsUnavailable> {
     let config = get_backup_config(journal).map_err(|_| HostedCredsUnavailable {
         reason: HostedCredsReason::BrokerError,
     })?;
@@ -533,11 +530,7 @@ pub fn resolve_runtime(
         let Some(binding) = load_hosted_binding(journal) else {
             return Ok(RuntimeResolution::Skip);
         };
-        let credentials = fetch_hosted_credentials(transport, &binding, scope, version)?;
-        return Ok(RuntimeResolution::Operated {
-            binding,
-            credentials,
-        });
+        return Ok(RuntimeResolution::Operated { binding });
     }
     let Some(destination) = get_destination(journal).map_err(|_| HostedCredsUnavailable {
         reason: HostedCredsReason::BrokerError,

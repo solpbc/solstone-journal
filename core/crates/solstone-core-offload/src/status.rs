@@ -9,7 +9,7 @@ use std::path::Path;
 use crate::ledger::{catalog_journal, had_a_line_cut};
 use crate::measurement::{RawMediaPopulation, measure_local_media};
 use serde_json::{Value, json};
-use solstone_core_backup::get_backup_config;
+use solstone_core_backup::{check_shown, get_backup_config};
 use solstone_core_retention::archive_catalog::{ArchiveWitness, JournalCatalog};
 
 /// Advisory metadata presence, never hash equality or restore/release authority.
@@ -144,14 +144,10 @@ pub fn checked_offload_status(journal: &Path) -> Result<OffloadStatus, OffloadSt
     // A line cut from the record may have named something the totals leave out.
     observed.catalog_degraded |= had_a_line_cut(journal);
     let mut value = checked_media_value_with_observed(&catalog, &local, observed)?;
-    for key in [
-        "offload",
-        "last_offload",
-        "last_verification",
-        "last_restore",
-    ] {
+    for key in ["offload", "last_offload", "last_restore"] {
         value[key] = config.get(key).cloned().unwrap_or(Value::Null);
     }
+    value["last_verification"] = check_shown(&config);
     value["device"] = json!({"free_bytes":null,"total_bytes":null});
     value["suggested_defaults"] = Value::Null;
     Ok(OffloadStatus { value })

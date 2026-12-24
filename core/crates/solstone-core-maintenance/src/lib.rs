@@ -1384,7 +1384,8 @@ mod resolution_tests {
             None,
         )
         .unwrap();
-        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52")).unwrap();
+        record_verification_result(journal, "ok", json!(now), Value::Null, json!("1/52"), None)
+            .unwrap();
         set_offload(
             journal,
             json!({"enabled": true, "budget_bytes": 1, "floor_bytes": 1})

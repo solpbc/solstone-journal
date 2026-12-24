@@ -528,6 +528,7 @@ mod tests {
             json!(0),
             json!("integrity_failed"),
             Value::Null,
+            None,
         )
         .unwrap();
         for hour in [0, 24, 48] {

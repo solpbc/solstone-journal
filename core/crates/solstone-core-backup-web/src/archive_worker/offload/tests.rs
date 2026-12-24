@@ -415,7 +415,15 @@ fn ready_to_offload(journal: &Path) -> PathBuf {
         None,
     )
     .unwrap();
-    record_verification_result(journal, "ok", now, serde_json::Value::Null, json!("1/52")).unwrap();
+    record_verification_result(
+        journal,
+        "ok",
+        now,
+        serde_json::Value::Null,
+        json!("1/52"),
+        None,
+    )
+    .unwrap();
     let segment = journal.join("chronicle/20261009/120000_60_fixture");
     fs::create_dir_all(&segment).unwrap();
     for name in ["file1.flac", "file2.flac"] {

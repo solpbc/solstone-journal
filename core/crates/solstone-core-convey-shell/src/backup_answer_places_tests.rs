@@ -164,7 +164,15 @@ fn attempt(journal: &Path, reason: Option<&str>) {
 }
 
 fn check_failed(journal: &Path, reason: &str) {
-    record_verification_result(journal, "error", json!(NOW), json!(reason), Value::Null).unwrap();
+    record_verification_result(
+        journal,
+        "error",
+        json!(NOW),
+        json!(reason),
+        Value::Null,
+        None,
+    )
+    .unwrap();
 }
 
 /// Another copy of this journal took hosted backup over: a try clears the

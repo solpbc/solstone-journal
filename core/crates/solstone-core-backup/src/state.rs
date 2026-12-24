@@ -17,6 +17,7 @@ use solstone_core_journal_config_write::{
 };
 use solstone_core_journal_io::JournalRoot;
 
+use crate::check::{Check, record_after};
 use crate::{
     BackupError, BackupKeys, Destination, HostedBinding, OFFLOAD_STATUSES, RESTORE_SCOPES,
     RESTORE_STATUSES, VERIFICATION_STATUSES, backup_defaults, format_recovery_key_display,
@@ -955,65 +956,40 @@ pub fn offload_marked(backup: &Map<String, Value>) -> bool {
                 .is_some_and(|files| files > 0))
 }
 
-/// Check results that stop offload: the backup is damaged, gone or can't be opened.
-pub const VERIFICATION_INTEGRITY_REASONS: [&str; 3] =
-    ["integrity_failed", "auth_failed", "repo_missing"];
-
-fn stops_offload(status: Option<&str>, reason: Option<&str>) -> bool {
-    status == Some("error")
-        && reason.is_some_and(|reason| VERIFICATION_INTEGRITY_REASONS.contains(&reason))
-}
-
-/// Record a check. Damage stays on record until a check passes. The other results
-/// that stop offload give way to each other, never to one that couldn't tell.
+/// Record a check, and the storage it was for. See [`crate::check::record_after`].
 pub fn record_verification_result(
     journal: &Path,
     status: &str,
     time: Value,
     reason: Value,
     checked_subset: Value,
+    storage: Option<&str>,
 ) -> Result<(), BackupError> {
-    if !VERIFICATION_STATUSES.contains(&status) {
+    let check = Check {
+        status,
+        time,
+        reason,
+        checked_subset,
+        storage,
+    };
+    record_checks(journal, vec![check])
+}
+
+/// Record what one check found in each part it read, in one write. A pass in one
+/// part is never on record without the damage the same check found in the next.
+pub fn record_checks(journal: &Path, checks: Vec<Check<'_>>) -> Result<(), BackupError> {
+    let known = |check: &Check<'_>| VERIFICATION_STATUSES.contains(&check.status);
+    if !checks.iter().all(known) {
         return Err(BackupError::InvalidVerificationStatus);
     }
     mutate_backup_section(journal, |backup| {
         let prior = backup.get("last_verification").and_then(Value::as_object);
-        let text = |key| {
-            prior
-                .and_then(|value| value.get(key))
-                .and_then(Value::as_str)
-        };
-        if status != "ok"
-            && stops_offload(text("status"), text("reason"))
-            && (text("reason") == Some("integrity_failed")
-                || !stops_offload(Some(status), reason.as_str()))
-        {
-            return Ok((false, ()));
+        let after =
+            |prior: Option<Map<String, Value>>, check| Some(record_after(prior.as_ref(), check));
+        match checks.into_iter().fold(prior.cloned(), after) {
+            Some(record) => set_value(backup, "last_verification", Value::Object(record)),
+            None => Ok((false, ())),
         }
-        let last_ok = if status == "ok" {
-            time.clone()
-        } else {
-            prior
-                .and_then(|value| value.get("last_ok_time"))
-                .cloned()
-                .unwrap_or(Value::Null)
-        };
-        let checked = if status == "ok" {
-            checked_subset
-        } else {
-            Value::Null
-        };
-        set_value(
-            backup,
-            "last_verification",
-            Value::Object(Map::from_iter([
-                ("time".into(), time),
-                ("status".into(), Value::String(status.into())),
-                ("reason".into(), reason),
-                ("last_ok_time".into(), last_ok),
-                ("checked_subset".into(), checked),
-            ])),
-        )
     })
 }
 
@@ -1772,6 +1748,7 @@ mod tests {
                 json!(1),
                 Value::Null,
                 json!("1/1"),
+                None,
             )
         });
     }
@@ -1783,25 +1760,47 @@ mod tests {
             journal.path(),
             json!({"backup": {"last_verification": {"last_ok_time": 99, "checked_subset": "old"}}}),
         );
-        record_verification_result(journal.path(), "ok", json!(1), Value::Null, json!("new"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            json!(1),
+            Value::Null,
+            json!("new"),
+            None,
+        )
+        .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
         assert_eq!(config["last_verification"]["last_ok_time"], 1);
         assert_eq!(config["last_verification"]["checked_subset"], "new");
-        record_verification_result(journal.path(), "ok", Value::Null, Value::Null, json!("all"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            Value::Null,
+            Value::Null,
+            json!("all"),
+            None,
+        )
+        .unwrap();
         assert_eq!(
             get_backup_config(journal.path()).unwrap()["last_verification"]["last_ok_time"],
             Value::Null
         );
-        record_verification_result(journal.path(), "ok", json!(7), Value::Null, json!("kept"))
-            .unwrap();
+        record_verification_result(
+            journal.path(),
+            "ok",
+            json!(7),
+            Value::Null,
+            json!("kept"),
+            None,
+        )
+        .unwrap();
         record_verification_result(
             journal.path(),
             "error",
             json!(8),
             json!("reason"),
             json!("cleared"),
+            None,
         )
         .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
@@ -1814,8 +1813,15 @@ mod tests {
         let journal = journal();
         write_config(journal.path(), json!({"backup": {}}));
         let record = |status: &str, time: i64, reason: Value| {
-            record_verification_result(journal.path(), status, json!(time), reason, json!("1/52"))
-                .unwrap();
+            record_verification_result(
+                journal.path(),
+                status,
+                json!(time),
+                reason,
+                json!("1/52"),
+                None,
+            )
+            .unwrap();
             get_backup_config(journal.path()).unwrap()["last_verification"].clone()
         };
         record("ok", 1, Value::Null);
