@@ -781,6 +781,32 @@ async function main() {
     assert.ok(!env.root.querySelector('[data-notice-stale="true"]'));
   });
 
+  await runner.test('a notice opened behind a lock, hidden or off the app\'s screen is marked seen once it is shown, never before', async () => {
+    const away = {
+      'behind a lock': [(env) => lock(env), (env) => unlock(env)],
+      hidden: [(env) => { env.document.hidden = true; }, (env) => { env.document.hidden = false; env.document.dispatchEvent('visibilitychange'); env.ctx.back(); }],
+      'off the screen': [(env) => { env.window.solDashboardHost = { onScreen: false }; }, (env) => {
+        env.window.solDashboardHost.onScreen = true; env.window.dispatchEvent('sol-host-state'); env.ctx.back(); }],
+    };
+    for (const [name, [leave, back]] of Object.entries(away)) {
+      const journal = noticeJournal([makeItem(ID1)]);
+      const env = mountNotifications({ fetch: journal.fetch, pathname: `/app/notifications/${ID1}` });
+      const marks = () => env.calls.filter((call) => call.url.endsWith('/view')).length;
+      leave(env);
+      await flush();
+      assert.ok(env.root.querySelector(`.notices-message[data-id="${ID1}"]`), `control: ${name}, it is drawn`);
+      for (const type of ['sol-host-state', 'solstone:notice-host', 'resize']) env.window.dispatchEvent(type);
+      await flush();
+      assert.strictEqual(marks(), 0, name);
+      back(env);
+      await flush();
+      assert.strictEqual(marks(), 1, `${name}: once it is shown`);
+      back(env);
+      await flush();
+      assert.strictEqual(marks(), 1, `${name}: and only once`);
+    }
+  });
+
   await runner.test('a lock and an unlock read the list and the open notice once, and the next change works', async () => {
     const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
     const env = await openFirst(journal);
