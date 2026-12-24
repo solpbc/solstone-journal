@@ -1244,7 +1244,7 @@ window.CUR_COPY = CUR_COPY;
   // Makes one choice, and says what became of it. With the journal's own no and
   // a read since that doesn't show the choice, it wasn't made. Where no read can
   // tell, `left` is whether the suggestion is off the list.
-  async function choose({subject, kind, path, body, refused, check, shown, left, limitMs, late}) {
+  async function choose({subject, kind, path, body, refused, first, check, shown, left, limitMs, late}) {
     let no = null;
     let looked = false;
     // What a return has read is from before this one.
@@ -1254,6 +1254,7 @@ window.CUR_COPY = CUR_COPY;
     const result = await window.SolWrites.settle(page, {
       subject, kind, refused, limitMs,
       intent: JSON.stringify([path, body]),
+      first,
       send: () => postJson(path, body, {noAuthRedirect: true}).catch((err) => {
         if (answered(err)) no = err;
         throw err;
@@ -1319,16 +1320,21 @@ window.CUR_COPY = CUR_COPY;
   const dismissFacet = facetAnswer('/app/curation/api/facet/dismiss', 'dismiss-facet', 'dismissed');
   const restoreFacet = facetAnswer('/app/curation/api/facet/restore', 'restore-facet', 'open');
   // The facet is made first and its suggestion marked after, so any answer can
-  // come with the facet already there.
+  // come with the facet already there. No facet is made of a suggestion that an
+  // earlier press turns out to have dismissed.
   const createFacet = (key) => {
     const slug = facetSlug(facetItems.get(key)?.name);
+    let read = null;
     return {
       subject: `facet-suggestion:${key}`,
       kind: 'create-facet',
       path: '/app/curation/api/facet/accept',
       body: {name_key: key},
       refused: ['missing_required_field'],
-      check: readSuggested,
+      first: (end) => {
+        if (read && dismissFacet(key).shown(read)) end({state: 'saved', value: {dismissed: true}});
+      },
+      check: async () => (read = await readSuggested()),
       shown: (read) => Object.prototype.hasOwnProperty.call(read.titles, slug)
     };
   };
@@ -1353,7 +1359,7 @@ window.CUR_COPY = CUR_COPY;
 
   // The choice behind a press. It can stand for several stored suggestions,
   // each its own change, sent in turn; the first one not saved stops the rest.
-  // `made` is told of each that was.
+  // `made` is told of each that was, and stops the rest with false.
   async function answer(button, keys, choiceFor, made, {
     refuse = (err) => showError(button, plainReason(err))
   } = {}) {
@@ -1362,8 +1368,9 @@ window.CUR_COPY = CUR_COPY;
       const draw = (result) => {
         if (result.state === 'saved') {
           clearError(button);
-          made(key, result.value);
-          return true;
+          if (made(key, result.value) !== false) return true;
+          endAction(button);
+          return false;
         }
         endAction(button);
         const unsettled = window.SolWrites.unsettledText(result.state);
@@ -1435,9 +1442,9 @@ window.CUR_COPY = CUR_COPY;
   function answerFacet(button, item, create) {
     const keys = facetKeys(item);
     const creating = create && !item.dataset.created ? keys[0] : null;
-    answer(button, keys, (key) => (key === creating ? createFacet : dismissFacet)(key), (key) => {
+    answer(button, keys, (key) => (key === creating ? createFacet : dismissFacet)(key), (key, value) => {
       const left = facetKeys(item).filter((other) => other !== key);
-      if (key === creating) item.dataset.created = 'true';
+      if (key === creating && !value?.dismissed) item.dataset.created = 'true';
       else item.dataset.dismissedKeys = JSON.stringify([...JSON.parse(item.dataset.dismissedKeys || '[]'), key]);
       item.dataset.nameKeys = JSON.stringify(left);
       if (left.length) {
@@ -1445,6 +1452,7 @@ window.CUR_COPY = CUR_COPY;
         item.querySelector('.curation-body').innerHTML = facetQuestionHtml(groupFacetItems(left.map((other) => facetItems.get(other)))[0]);
       } else if (item.dataset.created) removeItem(item);
       else showFacetReceipt(item);
+      return !value?.dismissed;
     });
   }
 
