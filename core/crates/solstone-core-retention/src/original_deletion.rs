@@ -95,6 +95,23 @@ impl RawReleaseClass {
     }
 }
 
+/// A recorded deletion of one original.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct OriginalDeletion {
+    pub class: RawReleaseClass,
+    /// Unix milliseconds, when the row says.
+    pub at_ms: Option<i64>,
+}
+
+/// The classes in [`original_deletions`].
+#[must_use]
+pub fn recorded_original_deletions(segment_dir: &Path) -> BTreeMap<String, RawReleaseClass> {
+    original_deletions(segment_dir)
+        .into_iter()
+        .map(|(name, deletion)| (name, deletion.class))
+        .collect()
+}
+
 /// Read and return all recorded original-media deletions from a segment's event log.
 ///
 /// The latest row per name decides: an [`ORIGINAL_RECOVERED_EVENT`] after a
@@ -102,7 +119,7 @@ impl RawReleaseClass {
 ///
 /// Refuses symlinked leaves and directory collisions without following links.
 #[must_use]
-pub fn recorded_original_deletions(segment_dir: &Path) -> BTreeMap<String, RawReleaseClass> {
+pub fn original_deletions(segment_dir: &Path) -> BTreeMap<String, OriginalDeletion> {
     let mut map = BTreeMap::new();
     let entries = match list_dir_entries(segment_dir) {
         Ok(entries) => entries,
@@ -163,7 +180,8 @@ pub fn recorded_original_deletions(segment_dir: &Path) -> BTreeMap<String, RawRe
         let Some(class) = RawReleaseClass::from_tag(class_str) else {
             continue;
         };
-        map.insert(name.to_owned(), class);
+        let at_ms = obj.get("ts").and_then(Value::as_i64);
+        map.insert(name.to_owned(), OriginalDeletion { class, at_ms });
     }
 
     map
@@ -309,6 +327,31 @@ mod tests {
 
         let records = recorded_original_deletions(segment_dir);
         assert_eq!(records.get("raw.flac"), Some(&RawReleaseClass::Owner));
+    }
+
+    #[test]
+    fn a_deletion_keeps_its_time_when_the_row_says() {
+        let temp = tempfile::tempdir().unwrap();
+        let row = |name: &str, ts: &str| {
+            format!(
+                r#"{{"tract":"retention","event":"original_deleted",{ts}"name":"{name}","class":"owner_raw_release"}}"#
+            ) + "\n"
+        };
+        let rows = [
+            row("timed.flac", r#""ts":2000,"#),
+            row("untimed.flac", ""),
+            row("odd.flac", r#""ts":"2000","#),
+        ];
+        fs::write(temp.path().join(EVENTS_FILE), rows.concat()).unwrap();
+        let read = original_deletions(temp.path());
+        for (name, at_ms) in [
+            ("timed.flac", Some(2000)),
+            ("untimed.flac", None),
+            ("odd.flac", None),
+        ] {
+            let class = RawReleaseClass::Owner;
+            assert_eq!(read[name], OriginalDeletion { class, at_ms }, "{name}");
+        }
     }
 
     #[test]

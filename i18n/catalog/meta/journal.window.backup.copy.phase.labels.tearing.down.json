@@ -1,12 +1,12 @@
 {
   "description": "Backup tearing down in the journal's backup view.",
-  "context": "Journal window, backup view. Backup tearing down.",
+  "context": "Journal window, backup view. Shown while a turn-off runs. It looks through the backup first, and may stop there to ask the owner.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "8c268822f6a5d53bdf002646474b9381e55d99b3e85145b4ea38439fdd9852c8",
+  "source_revision": "bc954495ff8d69764fdc5202562e5746df2cf37faabf9ffcc726e358c4de03ed",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

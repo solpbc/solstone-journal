@@ -2,8 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! Forget every snapshot in an owner's own restic repository, under the original
-//! teardown budget and the same coverage checks as operated storage. And look in
-//! either kind of storage for anything offload put there.
+//! teardown budget and the same coverage checks as operated storage.
 
 #[cfg(not(target_os = "ios"))]
 use std::collections::BTreeMap;
@@ -17,35 +16,22 @@ use solstone_core_backup::archive_admission::ArchiveCancellation;
 #[cfg(not(target_os = "ios"))]
 use solstone_core_backup::lock_wait::repository_lock_wait;
 
-#[cfg(not(target_os = "ios"))]
-use super::s3_credentials;
 use super::{
     RemoteTeardownDisposition, RemoteTeardownPhase, TeardownOperation, TeardownRemoteRefusal,
 };
 #[cfg(not(target_os = "ios"))]
-use crate::hosted_runtime::{
-    decode_hosted_credentials, hosted_credentials_request, operated_destination,
-};
-#[cfg(not(target_os = "ios"))]
 use crate::repo::listed_ids;
-#[cfg(not(target_os = "ios"))]
-use crate::restore_catalog::only_journal_backups;
 #[cfg(not(target_os = "ios"))]
 use crate::runner::{
     ResticResult, ToolOutput, ToolRequest, ToolRunner, reason_for_returncode, run_restic,
 };
 use crate::teardown_admission::{CarrierTeardownAdmission, TeardownReader};
-#[cfg(not(target_os = "ios"))]
-use solstone_core_backup::teardown_configuration::TeardownConfiguration;
 
 const RETENTION_CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 /// Snapshot ids one `forget` names. Offload makes a snapshot per recording, and
 /// the shortest command line, Windows', holds about 500 full ids.
 #[cfg(not(target_os = "ios"))]
 const FORGET_BATCH: usize = 256;
-/// How long each listing may take when it only decides whether to refuse.
-#[cfg(not(target_os = "ios"))]
-const LOOK_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// How long a delete waits for another user of the repository. This computer's
 /// own jobs are kept out, so it can only be another computer, and the owner is
 /// waiting to see backup turned off.
@@ -145,29 +131,29 @@ pub fn resolve_restic(repository: &str) -> Option<std::path::PathBuf> {
 
 /// A backup's repository and the package's restic, for one turn-off.
 #[cfg(not(target_os = "ios"))]
-struct Repository<'a> {
-    restic: &'a Path,
+pub(super) struct Repository {
+    restic: std::path::PathBuf,
     location: String,
     password: String,
     env: BTreeMap<String, Option<String>>,
 }
 
 #[cfg(not(target_os = "ios"))]
-impl<'a> Repository<'a> {
-    fn of(
+impl Repository {
+    pub(super) fn of(
         destination: &solstone_core_backup::Destination,
         keys: &solstone_core_backup::BackupKeys,
-        restic: &'a Path,
+        restic: &Path,
     ) -> Option<Self> {
         Some(Self {
-            restic,
+            restic: restic.to_owned(),
             location: destination.repository.clone(),
             password: keys.daily_key.clone(),
             env: crate::engine::value_env(destination)?,
         })
     }
 
-    fn run(
+    pub(super) fn run(
         &self,
         operation: &TeardownOperation,
         args: &[String],
@@ -186,7 +172,7 @@ impl<'a> Repository<'a> {
             args,
             &self.location,
             &self.password,
-            self.restic,
+            self.restic.as_path(),
             Some(&self.env),
             json,
             None,
@@ -203,7 +189,7 @@ impl<'a> Repository<'a> {
     /// exits 0 with an empty list when the listing failed, and leaves out a
     /// snapshot it can't read. `restic list` does neither. It takes no lock, so
     /// one that a killed delete left behind doesn't stop it.
-    fn list(
+    pub(super) fn list(
         &self,
         operation: &TeardownOperation,
         what: &str,
@@ -245,7 +231,7 @@ fn delete_retry_lock(left: Duration) -> [String; 2] {
 }
 
 #[cfg(not(target_os = "ios"))]
-fn succeeded(result: ResticResult) -> Result<ResticResult, TeardownRemoteRefusal> {
+pub(super) fn succeeded(result: ResticResult) -> Result<ResticResult, TeardownRemoteRefusal> {
     match result.returncode {
         0 => Ok(result),
         code => Err(TeardownRemoteRefusal::Restic(reason_for_returncode(code))),
@@ -253,45 +239,6 @@ fn succeeded(result: ResticResult) -> Result<ResticResult, TeardownRemoteRefusal
 }
 
 impl TeardownOperation {
-    /// Whether the backup this would delete was seen to hold nothing but backups
-    /// of a journal, so nothing that offload moved out of one. It changes nothing
-    /// there. Whatever keeps it from being sure is a no, a cancellation included.
-    #[cfg(not(target_os = "ios"))]
-    pub fn holds_only_backups(&self, configuration: &TeardownConfiguration, version: &str) -> bool {
-        self.look(configuration, version).unwrap_or(false)
-    }
-
-    #[cfg(not(target_os = "ios"))]
-    fn look(&self, configuration: &TeardownConfiguration, version: &str) -> Option<bool> {
-        let keys = configuration.keys()?;
-        let hosted;
-        let (destination, storage) = match configuration.binding() {
-            Some(binding) => {
-                let request = hosted_credentials_request(binding, "maintenance", version);
-                let credentials = decode_hosted_credentials(&self.request(request).ok()?).ok()?;
-                hosted = operated_destination(binding, &credentials);
-                (&hosted, Some((binding, s3_credentials(credentials))))
-            }
-            None => (configuration.destination()?, None),
-        };
-        let restic = resolve_restic(&destination.repository)?;
-        let repository = Repository::of(destination, keys, &restic)?;
-        let ids = match (
-            repository.list(self, "snapshots", Some(LOOK_TIMEOUT)),
-            storage,
-        ) {
-            (Ok(ids), _) => ids,
-            (Err(_), Some((binding, credentials))) => {
-                return crate::s3_wipe::owned::no_snapshots(self, binding, &credentials).ok();
-            }
-            (Err(_), None) => return None,
-        };
-        let args = ["snapshots".into(), "--no-lock".into()];
-        let listing =
-            succeeded(repository.run(self, &args, true, Some(LOOK_TIMEOUT)).ok()?).ok()?;
-        Some(only_journal_backups(listing.json.as_ref(), &ids))
-    }
-
     /// Operated storage runs the hosted wipe; own storage, with the package's restic,
     /// forgets every snapshot in the owner's repository.
     pub fn run_remote_for(
@@ -346,6 +293,7 @@ impl TeardownOperation {
             self.report.phase = RemoteTeardownPhase::Inventory;
             // First, so that storage that can't be reached is found out only once.
             let ids = repository.list(self, "snapshots", None)?;
+            self.only_what_it_may_take(ids.iter().map(String::as_str))?;
             // Clears only locks whose owner is gone, never a live one. A delete that
             // was killed leaves one behind. If this fails, the calls below say why.
             let _ = repository.run(

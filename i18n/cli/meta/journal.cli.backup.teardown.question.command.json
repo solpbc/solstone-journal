@@ -1,0 +1,21 @@
+{
+  "description": "The command that says yes to what a backup turn-off asked.",
+  "context": "Printed after the question a backup turn-off stops to ask. Running the command deletes the backup and what was asked about.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f015c6f5aca44b9ae34476576d35bf691b2af2fc4afe6c2917e72448a6552e5f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "description": "Other backups in the same storage, with their size and upload days.",
+  "context": "Journal window and terminal. Question a backup turn-off asks before deleting. The owner may have made these with another program. details is one of the details messages.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "backups_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "backups",
+      "type": "string"
+    },
+    {
+      "name": "details",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "4e61eabd569e78fb5d4c0a2d737a541f02636c74a595d1d00e678328c6b785a9",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "backups_quantity",
+    "type": "cardinal"
+  }
+}

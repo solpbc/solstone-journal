@@ -1,0 +1,34 @@
+{
+  "description": "Older originals in the backup that the journal can't match to a recording, with their size and upload days.",
+  "context": "Journal window and terminal. Question a backup turn-off asks before deleting. details is one of the details messages.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    },
+    {
+      "name": "details",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b65b30ca771799330478694783970ed221cf90585bc12b23dd7b9ab633efca02",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

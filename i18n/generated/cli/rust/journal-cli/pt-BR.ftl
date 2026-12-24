@@ -624,6 +624,8 @@ m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = a excl
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7072656c61756e63682e68656c64 = não é possível desativar e excluir seu backup por aqui. nenhuma alteração foi feita no backup.
 
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64 = to turn off your backup and delete all of this too, run: { $command }
+
 m6a6f75726e616c2e636c692e6261636b75702e75736167652e64657374696e6174696f6e = { "solstone journal backup destination" }: erro: argumentos não reconhecidos: { $arguments }
 
 m6a6f75726e616c2e636c692e6261636b75702e75736167652e6d697373696e672e64657374696e6174696f6e = { "solstone journal backup destination" }: erro: os seguintes argumentos são obrigatórios: { "command" }

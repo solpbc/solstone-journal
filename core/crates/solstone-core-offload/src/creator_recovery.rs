@@ -140,6 +140,8 @@ fn catalog_revision_facts(catalog: &JournalCatalog) -> Value {
                         restore_bindings,
                         legacy_restores,
                         active,
+                        // What the history and the restores took out of `active`.
+                        former: _,
                         skipped_records,
                         unreadable_ledgers,
                     } = segment;
@@ -1134,6 +1136,7 @@ mod revision_tests {
                     restore_bindings: Vec::new(),
                     legacy_restores: Vec::new(),
                     active: vec![witness],
+                    former: Vec::new(),
                     skipped_records: 1,
                     unreadable_ledgers: vec!["a.jsonl".into()],
                 }],

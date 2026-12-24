@@ -79,6 +79,8 @@ pub enum TeardownRunRefusal {
     Admission(TeardownAdmissionRefusal),
     CarrierPreparation,
     Remote(TeardownRemoteRefusal),
+    /// The owner is asked first. Nothing was changed.
+    Question(Box<super::TeardownQuestion>),
     Clear,
     Binding,
     #[cfg(any(unix, windows))]
@@ -481,12 +483,14 @@ fn backup_jobs_excluded(root: &JournalRoot) -> Result<storage_use::StorageUse, T
 
 /// Every journal writer that could change cataloged media takes the same exclusive
 /// activity lock this teardown holds, and the coverage reader runs again at each
-/// destructive boundary.
+/// destructive boundary. `answer` is the code of the question the owner said yes
+/// to, when an earlier turn-off asked one.
 pub fn run_owned_teardown(
     journal: &Path,
     clock: Arc<dyn Clock + Send + Sync>,
     cancellation: ArchiveCancellation,
     version: &str,
+    answer: Option<&str>,
 ) -> OwnedTeardownOutcome {
     let outside = Outside::new(clock, cancellation);
     #[cfg(any(
@@ -496,7 +500,7 @@ pub fn run_owned_teardown(
         windows
     ))]
     {
-        execute(journal, outside, version)
+        execute(journal, outside, version, answer)
     }
     #[cfg(not(any(
         target_os = "linux",
@@ -505,7 +509,7 @@ pub fn run_owned_teardown(
         windows
     )))]
     {
-        let _ = (journal, version);
+        let _ = (journal, version, answer);
         held(
             outside,
             None,
@@ -521,7 +525,12 @@ pub fn run_owned_teardown(
     target_os = "android",
     windows
 ))]
-fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardownOutcome {
+fn execute(
+    journal: &Path,
+    mut outside: Outside,
+    version: &str,
+    answer: Option<&str>,
+) -> OwnedTeardownOutcome {
     use solstone_core_journal_io::media::{
         ActivityCarrierRetirementEffect, Confirmation, Durability,
     };
@@ -612,24 +621,27 @@ fn execute(journal: &Path, mut outside: Outside, version: &str) -> OwnedTeardown
             }
         }
     };
-    // Up to 2.0.41 the nightly job left a time in the settings even with offload
-    // off, so what is in the backup decides. No job of this journal's adds to it
-    // while this turn-off has the storage.
-    let only_backups = super::record_incomplete(admitted.journal_root(), admitted.configuration())
-        && outside
-            .operation
-            .as_ref()
-            .expect("original operation")
-            .holds_only_backups(admitted.configuration(), version);
-    let mut reader = super::coverage_reader(only_backups);
-    if let Err(refusal) = outside.remaining() {
-        return held(
-            outside,
-            Some(PhaseOwner::Admission(Box::new(admitted))),
-            TeardownRunPhase::Preparation,
-            refusal,
-        );
-    }
+    // No job of this journal's adds to the backup while this turn-off has the
+    // storage, so one look at what is in it lasts until the delete.
+    let decided = super::question::decide(
+        outside.operation.as_mut().expect("original operation"),
+        admitted.journal_root(),
+        admitted.configuration(),
+        version,
+        answer,
+    );
+    let basis = match outside.remaining().and(decided) {
+        Ok(basis) => basis,
+        Err(refusal) => {
+            return held(
+                outside,
+                Some(PhaseOwner::Admission(Box::new(admitted))),
+                TeardownRunPhase::Preparation,
+                refusal,
+            );
+        }
+    };
+    let mut reader = super::coverage_reader(basis);
     let carrier = match catch_unwind(AssertUnwindSafe(|| admitted.prepare_carrier(&mut reader))) {
         Ok(Ok(carrier)) => carrier,
         Ok(Err(failure)) => {

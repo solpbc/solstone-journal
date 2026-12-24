@@ -1,0 +1,16 @@
+{
+  "description": "Question a backup turn-off asks before deleting: again.",
+  "context": "Journal window and terminal. Turn-off stopped to ask again, because what it found isn't what the owner had confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0139d23920855817e985134c21880e28c18be54afebef5f463ab88d1ba4676dc",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

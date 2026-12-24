@@ -1,0 +1,29 @@
+{
+  "description": "Question a backup turn-off asks before deleting: details range.",
+  "context": "Journal window and terminal. Goes in brackets after a number of older originals or backups. First and last upload day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    },
+    {
+      "name": "first",
+      "type": "string"
+    },
+    {
+      "name": "last",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "82e3df4d54a9a9c12de16a75a35c09d7a7302784969ca88e74506b172766961d",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

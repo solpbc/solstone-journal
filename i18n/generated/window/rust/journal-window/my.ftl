@@ -2882,11 +2882,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = အတည်ပြုရန် delete ဟု ရိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာကိုမျှ မဖျက်မီ ဂျာနယ်က ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ သိမ်းထားသည့် မူရင်းတစ်ခုခု ရှိလျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ မည်သည့်အရာကိုမျှ မဖျက်မီ ဂျာနယ်က ပြန်စစ်မည်ဖြစ်ပြီး ထိုနေရာတွင်သာ သိမ်းထားသည့် မူရင်းတစ်ခုခု ရှိလျှင် သို့မဟုတ် မစစ်နိုင်သေးလျှင် ရပ်မည်။ ထိုသို့ မဟုတ်ပါက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
 
@@ -3088,6 +3088,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e62757379 = အခြား အရန်သိမ်းလုပ်ငန်း လုပ်နေပြီးဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6368616e676564 = something changed in your backup or your journal while this was running, so this try deleted nothing. try again.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e636f6e6669726d6564 = အရန်သိမ်းခြင်း မဖွင့်မီ ပြန်ရယူကီးကို အတည်ပြုပါ။
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e68656c64 = မီဒီယာအချို့ကို အရန်မိတ္တူတွင်သာ သိမ်းထား၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ အကုန်ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
@@ -3184,7 +3186,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e73657474696e672e7570 = အရန်သိမ်းရန် ပြင်ဆင်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = ပိတ်နေသည်…
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = checking first, then turning off…
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e6578706563746174696f6e = ပမာဏများလျှင် ပြန်ယူရန် အချိန်ကြာနိုင်သည်။ ပြန်ယူနေစဉ် ဤစာမျက်နှာကို ဖွင့်ထားနိုင်သည်။
 
@@ -3749,6 +3751,32 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e796f75722e6261636b75702e64657374696e6174696f6e2e636f756c646e2e742e6265 = အရန်သိမ်းရာကို ရှာမတွေ့ပါ။
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e73746f726167652e757365722e6261636b656e64 = ကိုယ်ပိုင် သိုလှောင်ရာ · { $storage_backend }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e616761696e = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e636f70696573 = { $i18nCategory ->
+    [one] media offload copied { $files } older original ({ $details }) to your backup, and your journal can't match it to a recording it still has.
+   *[other] media offload copied { $files } older originals ({ $details }) to your backup, and your journal can't match them to recordings it still has.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, uploaded on { $date }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, uploaded from { $first } to { $last }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, upload date unknown
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6b656570 = deleting your backup deletes all of this too. your journal can't restore it from your backup, so restoring everything first won't save it. to keep it, keep your backup. to stop new backups without deleting anything, pause backup instead.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6c656164 = some of what's in your backup may exist nowhere else, so your journal stopped to check with you. this try deleted nothing.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6f7468657273 = { $i18nCategory ->
+    [one] your backup's storage also holds { $backups } backup ({ $details }) that your journal doesn't recognize.
+   *[other] your backup's storage also holds { $backups } backups ({ $details }) that your journal doesn't recognize.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e73697a652e756e6b6e6f776e = size unknown
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e756e6c6f6f6b6564 = your journal couldn't look through your whole backup, so there may be things there that it doesn't know about.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e70617274732e636865636b6564 = { $i18nCategory ->
    *[other] အရန်မိတ္တူ အပိုင်း { $parts } ပိုင်းထဲမှ 1 ပိုင်း စစ်ပြီးပါပြီ။

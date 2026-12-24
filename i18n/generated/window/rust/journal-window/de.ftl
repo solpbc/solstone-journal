@@ -2937,11 +2937,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = tippe zur Bestätigung delete ein
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. es prüft erneut, bevor es etwas löscht, und bricht ab, wenn welche nur dort liegen oder wenn es noch immer nicht prüfen kann. andernfalls löschst du damit deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. es prüft erneut, bevor es etwas löscht, und bricht ab, wenn welche nur dort liegen oder wenn es noch immer nicht prüfen kann. andernfalls löschst du damit deine verschlüsselte Sicherung und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = damit löschst du deine verschlüsselte Sicherung und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
 
@@ -3143,6 +3143,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e62757379 = eine andere Sicherungsaufgabe läuft schon. versuch es in einem Moment noch einmal.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6368616e676564 = something changed in your backup or your journal while this was running, so this try deleted nothing. try again.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e636f6e6669726d6564 = bestätige deinen Wiederherstellungsschlüssel vor dem Einschalten der Sicherung.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e68656c64 = deine Sicherung hält die einzige Kopie einiger deiner Medien. nichts wurde an ihr geändert. stelle zuerst alles wieder her, dann versuch es noch einmal.
@@ -3239,7 +3241,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e73657474696e672e7570 = deine Sicherung wird eingerichtet…
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = wird ausgeschaltet…
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = checking first, then turning off…
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e6578706563746174696f6e = eine große Wiederherstellung kann eine Weile dauern. du kannst diese Seite offen lassen, während sie läuft.
 
@@ -3808,6 +3810,32 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e796f75722e6261636b75702e64657374696e6174696f6e2e636f756c646e2e742e6265 = dein Sicherungsziel wurde nicht gefunden.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e73746f726167652e757365722e6261636b656e64 = dein eigener Speicher · { $storage_backend }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e616761696e = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e636f70696573 = { $i18nCategory ->
+    [one] media offload copied { $files } older original ({ $details }) to your backup, and your journal can't match it to a recording it still has.
+   *[other] media offload copied { $files } older originals ({ $details }) to your backup, and your journal can't match them to recordings it still has.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, uploaded on { $date }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, uploaded from { $first } to { $last }
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, upload date unknown
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6b656570 = deleting your backup deletes all of this too. your journal can't restore it from your backup, so restoring everything first won't save it. to keep it, keep your backup. to stop new backups without deleting anything, pause backup instead.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6c656164 = some of what's in your backup may exist nowhere else, so your journal stopped to check with you. this try deleted nothing.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e6f7468657273 = { $i18nCategory ->
+    [one] your backup's storage also holds { $backups } backup ({ $details }) that your journal doesn't recognize.
+   *[other] your backup's storage also holds { $backups } backups ({ $details }) that your journal doesn't recognize.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e73697a652e756e6b6e6f776e = size unknown
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e756e6c6f6f6b6564 = your journal couldn't look through your whole backup, so there may be things there that it doesn't know about.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e70617274732e636865636b6564 = { $i18nCategory ->
     [one] 1 von { $parts } Teil deiner Sicherung geprüft.

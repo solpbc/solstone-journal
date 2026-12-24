@@ -101,8 +101,9 @@ pub fn run_cli(args: &[String], journal: &Path) -> CliOutcome {
             dry_run,
         )));
     }
-    if owned_teardown_options(args) {
-        return CliOutcome::Teardown(Box::new(owned_teardown::run(journal)));
+    if let Some(answer) = owned_teardown_options(args) {
+        let run = owned_teardown::run(journal, answer.as_deref());
+        return CliOutcome::Teardown(Box::new(run));
     }
     if let Some((day, json_output)) = owned_restore_options(args) {
         return CliOutcome::Restore(Box::new(owned_restore::run(
@@ -157,16 +158,32 @@ fn owned_restore_options(args: &[String]) -> Option<(Option<String>, bool)> {
     }
 }
 
-fn owned_teardown_options(args: &[String]) -> bool {
+/// A confirmed `off`, with the code of the question it also answers. The code
+/// alone confirms nothing.
+fn owned_teardown_options(args: &[String]) -> Option<Option<String>> {
     let args = normalize_global_flags(args);
     if has_help(&args) {
-        return false;
+        return None;
     }
-    let Some(options) = args.strip_prefix(&["off".into()]) else {
-        return false;
-    };
+    let options = args.strip_prefix(&["off".into()])?;
     let (flags, positionals) = split_terminator(options);
-    positionals.is_empty() && !flags.is_empty() && flags.iter().all(|flag| flag == "--yes")
+    let (confirmed, answer) = off_options(flags)?;
+    (confirmed && positionals.is_empty()).then_some(answer)
+}
+
+/// Whether `off` was confirmed, and the code it came with.
+fn off_options(flags: &[String]) -> Option<(bool, Option<String>)> {
+    let mut confirmed = false;
+    let mut answer = None;
+    let mut flags = flags.iter();
+    while let Some(flag) = flags.next() {
+        match flag.as_str() {
+            "--yes" => confirmed = true,
+            "--also-delete" if answer.is_none() => answer = Some(flags.next()?.clone()),
+            _ => return None,
+        }
+    }
+    Some((confirmed, answer))
 }
 
 fn owned_offload_options(args: &[String]) -> Option<bool> {
@@ -687,14 +704,10 @@ fn recovery_key_command(args: &[String], journal: &Path, services: &BackupServic
 
 fn off_command(args: &[String], journal: &Path, services: &BackupServices<'_>) -> CliRun {
     let (options, positionals) = split_terminator(args);
-    if !positionals.is_empty() || options.iter().any(|argument| argument != "--yes") {
+    let Some(confirmed) = off_options(options).filter(|_| positionals.is_empty()) else {
         return usage_error(&format!("off {}", args.join(" ")));
-    }
-    turn_off(
-        options.iter().any(|argument| argument == "--yes"),
-        journal,
-        services,
-    )
+    };
+    turn_off(confirmed.0, journal, services)
 }
 
 fn enable(

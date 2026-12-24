@@ -8,11 +8,11 @@ use std::sync::Arc;
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
 use solstone_core_offload::teardown::{
-    OwnedTeardownOutcome, TeardownRunRefusal, held_reason, run_owned_teardown,
-    storage_retention_message_id, superseded,
+    Amount, OwnedTeardownOutcome, TeardownQuestion, TeardownRunRefusal, held_reason,
+    run_owned_teardown, storage_retention_message_id, superseded,
 };
 
-use super::{CliRun, ProductionClock, copy, window};
+use super::{CliRun, ProductionClock, copy, human_bytes, window};
 
 pub(super) fn prelaunch_held() -> String {
     copy::text("journal.cli.backup.teardown.prelaunch.held")
@@ -27,6 +27,7 @@ fn held_message(reason: &str) -> String {
         }
         "teardown_partial" => return copy::text("journal.cli.backup.teardown.partial"),
         "backup_only_unplaced" => "backup.only.unplaced",
+        "backup_changed" => "backup.changed",
         "offload_record_unavailable" => "offload.record.unavailable",
         "destination_unsupported" => "destination.unsupported",
         "teardown_tool_unavailable" => "teardown.tool.unavailable",
@@ -39,6 +40,71 @@ fn held_message(reason: &str) -> String {
         copy::cli_locale(),
         &format!("journal.window.backup.copy.operation.reason.labels.{label}"),
     )
+}
+
+/// The question a turn-off stopped to ask, in the page's words, and the command
+/// that says yes to it and to nothing else.
+fn question_message(question: &TeardownQuestion) -> String {
+    let locale = copy::cli_locale();
+    let render = |id: &str, arguments: &[(&str, window::Value<'_>)]| {
+        let id = format!("journal.window.backup.teardown.question.{id}");
+        window::render(locale, &id, arguments)
+    };
+    let details = |amount: &Amount| {
+        let size = amount
+            .bytes
+            .map_or_else(|| render("size.unknown", &[]), human_bytes);
+        let size = ("size", window::Value::String(&size));
+        let day = |at| {
+            let at = jiff::Timestamp::from_second(at).unwrap_or(jiff::Timestamp::UNIX_EPOCH);
+            let here = jiff::tz::TimeZone::system().to_datetime(at);
+            here.date().to_string()
+        };
+        let Some((first, last)) = amount.uploaded.map(|(first, last)| (day(first), day(last)))
+        else {
+            return render("details.undated", &[size]);
+        };
+        if first == last {
+            return render(
+                "details.day",
+                &[size, ("date", window::Value::String(&first))],
+            );
+        }
+        let days = [
+            size,
+            ("first", window::Value::String(&first)),
+            ("last", window::Value::String(&last)),
+        ];
+        render("details.range", &days)
+    };
+    let mut lines = vec![render(if question.changed { "again" } else { "lead" }, &[])];
+    for (id, name, quantity, amount) in [
+        ("copies", "files", "files_quantity", &question.copies),
+        ("others", "backups", "backups_quantity", &question.others),
+    ] {
+        if amount.count > 0 {
+            let count = i64::try_from(amount.count).unwrap_or(i64::MAX);
+            let arguments = [
+                (quantity, window::Value::Cardinal(count)),
+                (name, window::Value::String(&amount.count.to_string())),
+                ("details", window::Value::String(&details(amount))),
+            ];
+            lines.push(render(id, &arguments));
+        }
+    }
+    if !question.looked {
+        lines.push(render("unlooked", &[]));
+    }
+    lines.push(render("keep", &[]));
+    let command = format!(
+        "solstone journal backup off --yes --also-delete {}",
+        question.code
+    );
+    lines.push(copy::strings(
+        "journal.cli.backup.teardown.question.command",
+        [("command", &command)],
+    ));
+    lines.join("\n")
 }
 
 fn not_started() -> String {
@@ -80,12 +146,13 @@ impl OwnedTeardownCliRun {
     }
 }
 
-pub(super) fn run(journal: &Path) -> OwnedTeardownCliRun {
+pub(super) fn run(journal: &Path, answer: Option<&str>) -> OwnedTeardownCliRun {
     let outcome = run_owned_teardown(
         journal,
         Arc::new(ProductionClock),
         ArchiveCancellation::new(),
         env!("CARGO_PKG_VERSION"),
+        answer,
     );
     solstone_core_offload::teardown::record_backup_off(
         journal,
@@ -118,6 +185,7 @@ fn reason(outcome: &OwnedTeardownOutcome) -> &'static str {
                 | "backup_only_unplaced"
                 | "offload_record_unavailable"
                 | "backup_running"
+                | "backup_changed"
         )
     }) {
         return reason;
@@ -133,6 +201,7 @@ fn reason(outcome: &OwnedTeardownOutcome) -> &'static str {
         Some(TeardownRunRefusal::Admission(_)) => "admission_refused",
         Some(TeardownRunRefusal::CarrierPreparation) => "preparation_refused",
         Some(TeardownRunRefusal::Remote(_)) => "remote_refused",
+        Some(TeardownRunRefusal::Question(_)) => "backup_unaccounted",
         Some(TeardownRunRefusal::Clear) => "configuration_refused",
         Some(TeardownRunRefusal::Binding) => "binding_refused",
         #[cfg(any(unix, windows))]
@@ -202,6 +271,8 @@ fn render(outcome: &OwnedTeardownOutcome) -> CliRun {
             .map(|id| window::text(copy::cli_locale(), id))
     } else if outcome.phase() == solstone_core_offload::teardown::TeardownRunPhase::Prelaunch {
         Some(prelaunch_held())
+    } else if let Some(TeardownRunRefusal::Question(question)) = outcome.refusal() {
+        Some(question_message(question))
     } else if let Some(reason) = held_reason(outcome) {
         Some(held_message(reason))
     } else if outcome.refused_before_effects() {
@@ -236,6 +307,43 @@ mod tests {
         "turning off and deleting your backup couldn't start. no backup changes were made.";
     use crate::{CliOutcome, classify_tool_resolution, owned_teardown_options, run_cli};
     use solstone_core_offload::teardown::TeardownRunPhase;
+
+    /// Whatever isn't known is said to be, and only the command carries the yes.
+    #[test]
+    fn a_question_says_how_much_and_when_and_gives_its_own_command() {
+        let noon = 1_772_452_800; // 2026-03-02T12:00:00Z
+        let mut question = TeardownQuestion {
+            code: "3f9a1c27d0b84e65".into(),
+            changed: false,
+            looked: true,
+            copies: Amount {
+                count: 214,
+                bytes: Some(3_200_000_000),
+                uploaded: Some((noon, noon + 9 * 86_400)),
+            },
+            others: Amount::default(),
+        };
+        let text = question_message(&question);
+        for part in ["214", "3.2 GB", "2026-03-02", "2026-03-11"] {
+            assert!(text.contains(part), "{part}: {text}");
+        }
+        let command = "solstone journal backup off --yes --also-delete 3f9a1c27d0b84e65";
+        assert!(text.ends_with(command), "{text}");
+        assert_eq!(text.lines().count(), 4);
+
+        question.copies.bytes = None;
+        question.copies.uploaded = None;
+        question.others.count = 2;
+        question.looked = false;
+        question.changed = true;
+        let unknown = question_message(&question);
+        assert_eq!(unknown.lines().count(), 6);
+        assert_ne!(unknown.lines().next(), text.lines().next());
+        assert!(
+            !unknown.contains(" GB") && !unknown.contains("1970"),
+            "{unknown}"
+        );
+    }
 
     #[test]
     fn off_yes_retains_whole_unstarted_result_without_root_or_tools() {
@@ -443,6 +551,7 @@ mod tests {
                 "offload_record_unavailable",
                 "destination_unsupported",
                 "teardown_tool_unavailable",
+                "backup_changed",
                 "backup_running",
                 "backup_busy",
                 "locked",
@@ -453,6 +562,39 @@ mod tests {
                 reasons.into_iter().map(held_message).collect();
             assert_eq!(sentences.len(), reasons.len());
             assert!(sentences.iter().all(|sentence| sentence.contains(' ')));
+        }
+
+        #[test]
+        fn only_the_command_a_question_gives_deletes_what_it_asked_about() {
+            let (journal, repository) = own_storage();
+            let _restic = teardown_restic(
+                &repository,
+                solstone_core_backup_runtime::test_support::UnnamedUpload::default(),
+            );
+            let config = journal.path().join("config/journal.json");
+            let before = std::fs::read(&config).unwrap();
+            let run = |more: &[&str]| {
+                let args: Vec<String> = ["off", "--yes"]
+                    .iter()
+                    .chain(more)
+                    .map(ToString::to_string)
+                    .collect();
+                run_cli(&args, journal.path())
+            };
+            let mut code = String::new();
+            for more in [&[][..], &["--yes"], &["--also-delete", "0123456789abcdef"]] {
+                let asked = run(more);
+                let (stdout, stderr, exit) = asked.output();
+                assert_eq!(exit, 1, "{stdout}");
+                assert!(stdout.contains("reason=backup_unaccounted"), "{stdout}");
+                assert_eq!(std::fs::read(&config).unwrap(), before);
+                let (_, command) = stderr.trim_end().rsplit_once(": ").unwrap();
+                let (command, given) = command.rsplit_once(' ').unwrap();
+                assert_eq!(command, "solstone journal backup off --yes --also-delete");
+                code = given.to_owned();
+            }
+            let finished = run(&["--also-delete", &code]);
+            assert_eq!(finished.output().2, 0, "{}", finished.output().1);
         }
 
         #[test]
@@ -532,29 +674,32 @@ mod tests {
             )
             .unwrap();
             let broker = std::thread::spawn(move || {
-                let (mut peer, _) = listener.accept().unwrap();
-                peer.set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                // The look asks first, and then the delete does.
+                for _ in 0..2 {
+                    let (mut peer, _) = listener.accept().unwrap();
+                    peer.set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                        .unwrap();
+                    let mut head = Vec::new();
+                    while !head.ends_with(b"\r\n\r\n") {
+                        let mut byte = [0];
+                        peer.read_exact(&mut byte).unwrap();
+                        head.push(byte[0]);
+                    }
+                    let length = String::from_utf8(head)
+                        .unwrap()
+                        .lines()
+                        .filter_map(|line| line.split_once(':'))
+                        .find(|(key, _)| key.eq_ignore_ascii_case("content-length"))
+                        .map_or(0, |(_, value)| value.trim().parse().unwrap());
+                    peer.read_exact(&mut vec![0; length]).unwrap();
+                    let body = r#"{"error":"binding_superseded"}"#;
+                    write!(
+                        peer,
+                        "HTTP/1.1 401 Unauthorized\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    )
                     .unwrap();
-                let mut head = Vec::new();
-                while !head.ends_with(b"\r\n\r\n") {
-                    let mut byte = [0];
-                    peer.read_exact(&mut byte).unwrap();
-                    head.push(byte[0]);
                 }
-                let length = String::from_utf8(head)
-                    .unwrap()
-                    .lines()
-                    .filter_map(|line| line.split_once(':'))
-                    .find(|(key, _)| key.eq_ignore_ascii_case("content-length"))
-                    .map_or(0, |(_, value)| value.trim().parse().unwrap());
-                peer.read_exact(&mut vec![0; length]).unwrap();
-                let body = r#"{"error":"binding_superseded"}"#;
-                write!(
-                    peer,
-                    "HTTP/1.1 401 Unauthorized\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                    body.len()
-                )
-                .unwrap();
             });
             let run = off(journal.path());
             let (stdout, stderr, code) = run.output();
@@ -583,8 +728,14 @@ mod tests {
             vec!["off".into(), "--help".into()],
             vec!["off".into(), "--wat".into()],
             vec!["off".into(), "--".into(), "--yes".into()],
+            vec![
+                "off".into(),
+                "--also-delete".into(),
+                "0123456789abcdef".into(),
+            ],
+            vec!["off".into(), "--yes".into(), "--also-delete".into()],
         ] {
-            assert!(!owned_teardown_options(&args));
+            assert!(owned_teardown_options(&args).is_none());
             assert_eq!(classify_tool_resolution(&args), None);
         }
     }

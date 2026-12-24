@@ -60,6 +60,39 @@ impl Drop for TeardownResticFixture {
     }
 }
 
+/// An owner's storage with one upload in it that no record of the journal names,
+/// until a turn-off forgets it.
+#[derive(Default)]
+pub struct UnnamedUpload(std::sync::atomic::AtomicBool);
+
+impl ToolRunner for UnnamedUpload {
+    fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        use std::sync::atomic::Ordering;
+        let id = "b".repeat(64);
+        let gone = self.0.load(Ordering::SeqCst);
+        let words: Vec<_> = request.argv.iter().map(|word| word.to_str()).collect();
+        let stdout = match words[..] {
+            [Some("list"), Some("snapshots"), ..] if !gone => id,
+            [Some("snapshots"), ..] if !gone => serde_json::json!([{
+                "id":id, "time":"2026-03-02T12:00:00Z", "tags":["solstone-archive"],
+                "paths":["/stage/audio.flac"],
+                "summary":{"total_files_processed":1, "total_bytes_processed":12_000_000},
+            }])
+            .to_string(),
+            [Some("forget"), ..] => {
+                self.0.store(true, Ordering::SeqCst);
+                String::new()
+            }
+            _ => String::new(),
+        };
+        Ok(ToolOutput {
+            returncode: 0,
+            stdout: stdout.into_bytes(),
+            stderr: Vec::new(),
+        })
+    }
+}
+
 pub(crate) fn teardown_restic_for(repository: &str) -> Option<TeardownRestic> {
     TEARDOWN_RESTIC.lock().unwrap().get(repository).cloned()
 }

@@ -175,8 +175,19 @@ pub struct SegmentCatalog {
     pub restore_bindings: Vec<LegacyRestoreBinding>,
     pub legacy_restores: Vec<LegacyRestoreOperation>,
     pub active: Vec<ArchiveWitness>,
+    pub former: Vec<FormerCopy>,
     pub skipped_records: u64,
     pub unreadable_ledgers: Vec<String>,
+}
+/// An uploaded copy that `active` no longer lists: a restore brought it back, or
+/// a later upload of the same file took its place. Times are Unix seconds, from
+/// the lines themselves.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormerCopy {
+    pub witness: ArchiveWitness,
+    pub uploaded: u64,
+    /// The last line that took it out of `active`, or that restored it again.
+    pub left: u64,
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DayCatalog {
@@ -306,8 +317,9 @@ pub mod codec {
     use solstone_core_journal_io::paths::SegmentLayout;
 
     use super::{
-        ArchiveManifest, ArchiveWitness, DayCatalog, LegacyRestoreBinding, LegacyRestoreOperation,
-        OffloadFile, RestoreDisposition, RestoreFileV2, RestoreOperation, SegmentCatalog,
+        ArchiveManifest, ArchiveWitness, DayCatalog, FormerCopy, LegacyRestoreBinding,
+        LegacyRestoreOperation, OffloadFile, RestoreDisposition, RestoreFileV2, RestoreOperation,
+        SegmentCatalog,
     };
     use crate::archive_proof::{ArchiveFileProof, OffloadProof};
     use crate::receipt::Target;
@@ -396,8 +408,36 @@ pub mod codec {
     struct Fold {
         catalog: SegmentCatalog,
         // Layout and exact basename are part of the target, not inferred from stream/key.
-        active: BTreeMap<(Option<SegmentLayout>, Option<String>, String), ArchiveWitness>,
+        active: BTreeMap<(Option<SegmentLayout>, Option<String>, String), Uploaded>,
         latest_legacy_scope: Vec<String>,
+    }
+    struct Uploaded {
+        witness: ArchiveWitness,
+        time: u64,
+    }
+    impl Uploaded {
+        fn left(self, left: u64) -> FormerCopy {
+            FormerCopy {
+                witness: self.witness,
+                uploaded: self.time,
+                left,
+            }
+        }
+    }
+    impl Fold {
+        fn restored(&mut self, witness_id: &str, time: u64) {
+            for (_, copy) in self
+                .active
+                .extract_if(.., |_, copy| copy.witness.witness_id == witness_id)
+            {
+                self.catalog.former.push(copy.left(time));
+            }
+            for copy in &mut self.catalog.former {
+                if copy.witness.witness_id == witness_id {
+                    copy.left = copy.left.max(time);
+                }
+            }
+        }
     }
     pub fn fold_lines(day: &str, bytes: &[u8]) -> DayCatalog {
         let mut folds = BTreeMap::<(String, String), Fold>::new();
@@ -486,7 +526,7 @@ pub mod codec {
                     Event::Archive {
                         snapshot_id,
                         files,
-                        time: _time,
+                        time,
                         ..
                     } => {
                         if snapshot_id.is_empty()
@@ -518,7 +558,7 @@ pub mod codec {
                                 file,
                             })
                             .collect();
-                        Some(ArchiveManifest { manifest_id, files })
+                        Some((time, ArchiveManifest { manifest_id, files }))
                     }
                     Event::ArchiveV2 {
                         schema_version,
@@ -529,7 +569,7 @@ pub mod codec {
                         layout,
                         segment_dir,
                         files,
-                        time: _time,
+                        time,
                         ..
                     } => {
                         let proof = OffloadProof {
@@ -588,13 +628,13 @@ pub mod codec {
                                 },
                             })
                             .collect();
-                        Some(ArchiveManifest { manifest_id, files })
+                        Some((time, ArchiveManifest { manifest_id, files }))
                     }
-                    Event::Restore { time: _time, .. } => {
+                    Event::Restore { time, .. } => {
                         // Repeated historical restore records reuse this scope, never cascade backwards.
-                        let scope = &fold.latest_legacy_scope;
-                        fold.active
-                            .retain(|_, witness| !scope.contains(&witness.witness_id));
+                        for witness_id in fold.latest_legacy_scope.clone() {
+                            fold.restored(&witness_id, time);
+                        }
                         None
                     }
                     Event::RestoreBindingV1 {
@@ -633,7 +673,7 @@ pub mod codec {
                         adoption_id,
                         operation_id,
                         files,
-                        time: _time,
+                        time,
                         ..
                     } => {
                         let Some(binding) = fold
@@ -682,8 +722,7 @@ pub mod codec {
                                 file.disposition,
                                 RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
                             ) {
-                                fold.active
-                                    .retain(|_, witness| witness.witness_id != file.witness_id);
+                                fold.restored(&file.witness_id, time);
                             }
                         }
                         fold.catalog.restores.push(operation.clone());
@@ -697,7 +736,7 @@ pub mod codec {
                         schema_version,
                         operation_id,
                         files,
-                        time: _time,
+                        time,
                         ..
                     } => {
                         if schema_version != 2
@@ -733,13 +772,13 @@ pub mod codec {
                                 file.disposition,
                                 RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
                             ) {
-                                fold.active.retain(|_, w| w.witness_id != file.witness_id);
+                                fold.restored(&file.witness_id, time);
                             }
                         }
                         None
                     }
                 };
-            if let Some(archive) = archive {
+            if let Some((time, archive)) = archive {
                 // A legacy restore has authority only over a preceding legacy manifest.
                 fold.latest_legacy_scope =
                     if archive.files.iter().all(|w| w.repository_id.is_none()) {
@@ -750,14 +789,20 @@ pub mod codec {
                 manifests.insert(archive.manifest_id.clone());
                 for witness in &archive.files {
                     witnesses.insert(witness.witness_id.clone());
-                    fold.active.insert(
+                    let replaced = fold.active.insert(
                         (
                             witness.layout,
                             witness.segment_dir.clone(),
                             witness.file.name.clone(),
                         ),
-                        witness.clone(),
+                        Uploaded {
+                            witness: witness.clone(),
+                            time,
+                        },
                     );
+                    if let Some(copy) = replaced {
+                        fold.catalog.former.push(copy.left(time));
+                    }
                 }
                 fold.catalog.history.push(archive);
             }
@@ -769,7 +814,8 @@ pub mod codec {
             segments: folds
                 .into_values()
                 .map(|mut fold| {
-                    fold.catalog.active = fold.active.into_values().collect();
+                    fold.catalog.active =
+                        fold.active.into_values().map(|copy| copy.witness).collect();
                     fold.catalog.skipped_records = skipped;
                     fold.catalog
                 })

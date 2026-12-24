@@ -69,6 +69,11 @@ fn assert_original_custody(
     ));
 }
 
+fn obligations(journal: &OperatedJournal) -> usize {
+    let root = Arc::new(JournalRoot::open(journal.temp.path()).unwrap());
+    observe_obligations(&root).unwrap().entries().len()
+}
+
 fn held_dns_refusal(cancel: bool) {
     LOOKUP.set(HeldLookup::default()).ok().unwrap();
     android_dns_lookup_before_start(held_lookup).unwrap();
@@ -95,6 +100,7 @@ fn held_dns_refusal(cancel: bool) {
                 Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
                 cancellation.clone(),
                 "fixture",
+                None,
             )
         });
         let held = LOOKUP.get().unwrap();
@@ -122,7 +128,15 @@ fn held_dns_refusal(cancel: bool) {
             assert!(started.elapsed() >= budget);
             assert!(started.elapsed() < budget + Duration::from_secs(1));
         }
-        assert_original_custody(&result, &journal, &before);
+        if cancel {
+            // It was still looking, and that leaves nothing behind.
+            assert!(result.refused_before_effects());
+            assert!(result.carrier().is_none());
+            assert_eq!(journal.effects(), before);
+            assert_eq!(obligations(&journal), 0);
+        } else {
+            assert_original_custody(&result, &journal, &before);
+        }
         journal.no_request();
         // A distinct coordinator cannot queue a replacement while DNS is held.
         let other = OperatedJournal::new();
@@ -154,21 +168,24 @@ fn held_dns_refusal(cancel: bool) {
         other.no_request();
         assert_eq!(journal.effects(), before);
         assert_eq!(held.calls.load(Ordering::SeqCst), 1);
-        let root = result.journal_root().unwrap().clone();
-        let carrier_path = result.carrier().unwrap().diagnostic_path();
-        use std::os::unix::fs::MetadataExt;
-        let original = fs::metadata(&carrier_path).unwrap();
-        drop(result);
-        drop(replacement);
         // Drop closes owners only. It never certifies settlement or unlinks the
         // original reservation; a later admitted recovery must handle it.
-        assert!(!observe_obligations(&root).unwrap().entries().is_empty());
-        let retained = fs::metadata(carrier_path).unwrap();
-        assert_eq!(
-            (retained.dev(), retained.ino()),
-            (original.dev(), original.ino())
-        );
-        drop(ActivityLease::try_acquire(root).unwrap());
+        use std::os::unix::fs::MetadataExt;
+        for (result, journal) in [(result, &journal), (replacement, &other)] {
+            let root = Arc::new(JournalRoot::open(journal.temp.path()).unwrap());
+            let carrier = result.carrier().map(|carrier| carrier.diagnostic_path());
+            let file = carrier.as_ref().map(|path| {
+                let file = fs::metadata(path).unwrap();
+                (file.dev(), file.ino())
+            });
+            drop(result);
+            if let (Some(path), Some(file)) = (carrier, file) {
+                let retained = fs::metadata(path).unwrap();
+                assert_eq!((retained.dev(), retained.ino()), file);
+                assert_ne!(obligations(journal), 0);
+            }
+            drop(ActivityLease::try_acquire(root).unwrap());
+        }
     });
     println!(
         "ANDROID_OWNED_DNS_{}_NO_EFFECTS",
@@ -194,28 +211,31 @@ fn broker_response(
     let listener = journal.listener.take().unwrap();
     let before = journal.effects();
     let server = std::thread::spawn(move || {
-        let end = Instant::now() + Duration::from_secs(5);
-        let mut peer = loop {
-            match listener.accept() {
-                Ok((peer, _)) => break peer,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                    assert!(Instant::now() < end);
-                    std::thread::yield_now();
+        // It asks to look, and again to delete.
+        for _ in 0..2 {
+            let end = Instant::now() + Duration::from_secs(5);
+            let mut peer = loop {
+                match listener.accept() {
+                    Ok((peer, _)) => break peer,
+                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                        assert!(Instant::now() < end);
+                        std::thread::yield_now();
+                    }
+                    Err(error) => panic!("{error}"),
                 }
-                Err(error) => panic!("{error}"),
-            }
-        };
-        assert_eq!(
-            request(&mut peer).0.lines().next(),
-            Some("POST /backup/credentials HTTP/1.1")
-        );
-        write!(
-            peer,
-            "HTTP/1.1 {status} Fixture\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-            body.len()
-        )
-        .unwrap();
-        peer.write_all(body).unwrap();
+            };
+            assert_eq!(
+                request(&mut peer).0.lines().next(),
+                Some("POST /backup/credentials HTTP/1.1")
+            );
+            write!(
+                peer,
+                "HTTP/1.1 {status} Fixture\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            )
+            .unwrap();
+            peer.write_all(body).unwrap();
+        }
         listener
     });
     let result = journal.run();
@@ -306,14 +326,17 @@ impl solstone_core_backup_runtime::runner::ToolRunner for ResticResponses {
             .iter()
             .map(|value| value.to_str().unwrap().to_owned())
             .collect();
-        self.0.lock().unwrap().push(argv.clone());
+        let mut calls = self.0.lock().unwrap();
+        let gone = calls.iter().any(|call| call[0] == "forget");
+        calls.push(argv.clone());
+        drop(calls);
         let commands: Vec<&str> = argv
             .iter()
             .map(String::as_str)
             .filter(|arg| !matches!(*arg, "--no-cache" | "--no-lock"))
             .collect();
         let stdout = match commands.as_slice() {
-            ["list", "snapshots"] if self.0.lock().unwrap().len() == 1 => b"ab12\n".to_vec(),
+            ["list", "snapshots"] if !gone => b"ab12\n".to_vec(),
             ["list", "snapshots" | "packs"] => Vec::new(),
             ["unlock"] | ["forget", "ab12", "--retry-lock", _] | ["prune", "--retry-lock", _] => {
                 Vec::new()
@@ -469,7 +492,7 @@ fn retention_coordinator(case: &'static str) {
     });
     let calls = Arc::new(Mutex::new(Vec::new()));
     let _restic = teardown_restic(&destination.repository, ResticResponses(calls.clone()));
-    let result = run_owned_teardown(temp.path(), clock, cancellation, "fixture");
+    let result = run_owned_teardown(temp.path(), clock, cancellation, "fixture", None);
     let returned_at = Instant::now();
     let (requests, cancelled_at, stall_duration) = server.join().unwrap();
     assert_eq!(RETENTION_LOOKUPS.load(Ordering::SeqCst), requests);
@@ -505,7 +528,7 @@ fn retention_coordinator(case: &'static str) {
         if refused { 0 } else { 2 }
     );
     if refused {
-        assert_eq!(commands.len(), 2, "forget/prune must not reach the runner");
+        assert_eq!(commands.len(), 3, "forget/prune must not reach the runner");
         assert_eq!(result.phase(), TeardownRunPhase::Remote);
         assert!(
             !result.attempts().clear()
@@ -523,7 +546,7 @@ fn retention_coordinator(case: &'static str) {
             Err(ActivityAdmissionError::Busy)
         ));
     } else {
-        assert_eq!(commands.len(), 5);
+        assert_eq!(commands.len(), 7);
         assert!(matches!(result, OwnedTeardownOutcome::Finished(_)));
         assert!(result.attempts().clear() && result.attempts().retirement());
         assert!(!result.attempts().binding());

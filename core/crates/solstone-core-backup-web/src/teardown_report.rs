@@ -16,7 +16,9 @@ use solstone_core_journal_config_write::{
     BoundConfigConfirmationRefusal, BoundConfigRefusal, DirectoryFlush,
 };
 use solstone_core_journal_io::media::ActivityCarrierRetirementEffect;
-use solstone_core_offload::teardown::{OwnedTeardownOutcome, TeardownRunPhase, TeardownRunRefusal};
+use solstone_core_offload::teardown::{
+    Amount, OwnedTeardownOutcome, TeardownRunPhase, TeardownRunRefusal,
+};
 
 pub(crate) fn outcome(owner: &OwnedTeardownOutcome) -> Value {
     #[cfg(any(unix, windows))]
@@ -117,6 +119,10 @@ fn run_refusal(value: &TeardownRunRefusal) -> Value {
         TeardownRunRefusal::Remote(reason) => {
             json!({"kind":"remote", "reason":remote_refusal(reason)})
         }
+        TeardownRunRefusal::Question(question) => json!({
+            "kind":"question", "code":question.code, "changed":question.changed, "looked":question.looked,
+            "copies":amount(&question.copies), "others":amount(&question.others),
+        }),
         TeardownRunRefusal::Clear => json!({"kind":"clear"}),
         TeardownRunRefusal::Binding => json!({"kind":"binding"}),
         #[cfg(any(unix, windows))]
@@ -126,6 +132,10 @@ fn run_refusal(value: &TeardownRunRefusal) -> Value {
         TeardownRunRefusal::CarrierShared => json!({"kind":"carrier_shared"}),
         TeardownRunRefusal::RetirementUncertain => json!({"kind":"retirement_uncertain"}),
     }
+}
+
+fn amount(value: &Amount) -> Value {
+    json!({"count":value.count, "bytes":value.bytes, "uploaded":value.uploaded})
 }
 
 fn budget(value: AdmissionError) -> &'static str {
@@ -157,6 +167,7 @@ fn admission(value: TeardownAdmissionRefusal) -> Value {
             TeardownReaderRefusal::CatalogUnavailable => "catalog_unavailable", TeardownReaderRefusal::RecoveryUnavailable => "recovery_unavailable", TeardownReaderRefusal::RecoveryHeld => "recovery_held",
             TeardownReaderRefusal::BackupOnlyHeld => "backup_only_held",
             TeardownReaderRefusal::BackupOnlyUnplaced => "backup_only_unplaced",
+            TeardownReaderRefusal::Changed => "changed",
         }}),
     }
 }
@@ -185,6 +196,7 @@ fn remote_refusal(value: &TeardownRemoteRefusal) -> Value {
             }})
         }
         TeardownRemoteRefusal::Residual => json!({"kind":"residual"}),
+        TeardownRemoteRefusal::Changed => json!({"kind":"changed"}),
         TeardownRemoteRefusal::AlreadyAttempted => json!({"kind":"already_attempted"}),
     }
 }

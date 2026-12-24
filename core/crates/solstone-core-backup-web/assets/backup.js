@@ -306,6 +306,7 @@
       "backup_paused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.paused'),
       "cleanup_pending": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.cleanup.pending'),
       "backup_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.busy'),
+      "backup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.changed'),
       "backup_running": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.running'),
       "backup_not_confirmed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.not.confirmed'),
       "backup_operation_failed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.operation.failed'),
@@ -589,6 +590,7 @@
   // that result, and a backup another copy took over wasn't deleted.
   function showTeardownEnd(operation) {
     resetTeardownGate();
+    if (showTeardownQuestion(operation)) return;
     hostedBackupDeleted = teardownIsHosted && operation.phase === 'done'
       && operation.report?.remote?.phase !== 'binding_superseded';
     if (!managedMode()) showPanel('intro');
@@ -1059,6 +1061,9 @@
   }
 
   let teardownBlocked = false;
+  // What a turn-off stopped to ask. Only the code of what is on screen goes back
+  // with a yes, and the journal checks that nothing about it changed.
+  let teardownQuestion = null;
 
   function teardownConfirmPhrase() {
     return managementCopy.teardown_confirm_phrase || '';
@@ -1124,6 +1129,58 @@
     if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) return null;
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return null;
     return { days, bytes };
+  }
+
+  function teardownQuestionText(id, args) {
+    return window.JournalI18n.render('journal.window.backup.teardown.question.' + id, args);
+  }
+
+  function teardownQuestionDetails(amount) {
+    const text = teardownQuestionText;
+    const size = typeof amount.bytes === 'number' ? formatBytes(amount.bytes) : text('size.unknown');
+    if (!Array.isArray(amount.uploaded)) return text('details.undated', [['size', size]]);
+    // Whole dates: "uploaded on yesterday" doesn't read.
+    const [first, last] = amount.uploaded.map(seconds => new Date(seconds * 1000)
+      .toLocaleDateString(window.JournalI18n.formatLocale, { dateStyle: 'medium' }));
+    return first === last
+      ? text('details.day', [['size', size], ['date', first]])
+      : text('details.range', [['size', size], ['first', first], ['last', last]]);
+  }
+
+  function showTeardownQuestion(operation, moveFocus = true) {
+    const question = operation?.kind === 'teardown' && BackupStatus.operationAsks(operation)
+      ? operation.report?.refusal : null;
+    const box = root.querySelector('[data-teardown-question]');
+    if (!box || question?.kind !== 'question') return false;
+    teardownQuestion = question;
+    const text = teardownQuestionText;
+    const amount = (id, name, value) => value.count > 0 && text(id, [
+      ...backupCount(name, value.count, value.count.toLocaleString()),
+      ['details', teardownQuestionDetails(value)],
+    ]);
+    const lead = document.createElement('p');
+    lead.id = 'backup-teardown-question-lead';
+    const strong = document.createElement('strong');
+    strong.textContent = text(question.changed ? 'again' : 'lead');
+    lead.append(strong);
+    box.replaceChildren(lead, ...[
+      amount('copies', 'files', question.copies),
+      amount('others', 'backups', question.others),
+      !question.looked && text('unlooked'),
+      text('keep'),
+    ].filter(Boolean).map(function (line) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      return paragraph;
+    }));
+    box.hidden = false;
+    renderTeardownGate({ days: 0, bytes: 0 });
+    // It says the journal stays untouched, right under what may be lost for good.
+    setElementHidden('[data-teardown-stakes]', true);
+    setElementHidden('[data-teardown-gate]', false);
+    setElementHidden('[data-action="teardown-open"]', true);
+    if (moveFocus) box.focus?.();
+    return true;
   }
 
   function renderTeardownGate(totals) {
@@ -1228,6 +1285,9 @@
       gate.removeAttribute('data-teardown-mode');
     }
     teardownBlocked = false;
+    teardownQuestion = null;
+    setElementHidden('[data-teardown-question]', true);
+    setElementHidden('[data-teardown-stakes]', false);
     setElementHidden('[data-action="teardown-open"]', false);
     disarmTeardownConfirm();
     showMessage('[data-teardown-status]', '');
@@ -1497,7 +1557,7 @@
     renderOffloadDays(showProof ? payload.days : []);
     renderPreparation();
     const teardownGate = root.querySelector('[data-teardown-gate]');
-    if (teardownGate && !teardownGate.hidden) {
+    if (teardownGate && !teardownGate.hidden && !teardownQuestion) {
       renderTeardownGate(backupOnlyTotalsForTeardown());
     }
   }
@@ -2100,6 +2160,7 @@
     root.querySelector('[data-backup-loading]').hidden = true;
     showPanel(initialPanel());
     turnOnRefused(state);
+    showTeardownQuestion(state.operation, false);
     readBackupErase();
     refreshOffloadStatus().catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup offload initial status failed' });
@@ -2558,7 +2619,7 @@
   async function startOperation(path, body, kind, tell, name) {
     let before = null;
     const payload = await change(path, body, {
-      subject: kind, kind, tell, starts: true, choice: `${kind} ${body?.day || ''}`, name,
+      subject: kind, kind, tell, starts: true, choice: `${kind} ${body?.day || body?.answer || ''}`, name,
       first(now) { before = now; },
       shown: (now) => before !== null && startedSince(kind, before, now),
       // A new key that waits to be saved is shown first, and so is what runs.
@@ -3073,7 +3134,8 @@
       if (!teardownConfirmSatisfied()) return;
       teardownIsHosted = state.mode === 'operated';
       disarmTeardownConfirm();
-      await startOperation('/app/backup/teardown', null, 'teardown', tell);
+      const answer = teardownQuestion?.code;
+      await startOperation('/app/backup/teardown', answer ? { answer } : null, 'teardown', tell);
     }
     if (action === 'switch-restore-first') {
       closeDestinationEdit('');

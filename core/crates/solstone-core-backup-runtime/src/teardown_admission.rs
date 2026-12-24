@@ -29,6 +29,8 @@ pub enum TeardownReaderRefusal {
     /// Some media only in the backup has no single local recording to return to,
     /// so restoring it first is not possible here.
     BackupOnlyUnplaced,
+    /// What this turn-off was decided on is no longer so.
+    Changed,
 }
 
 pub type TeardownReader<'a> = dyn for<'carrier> FnMut(

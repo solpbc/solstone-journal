@@ -1,0 +1,16 @@
+{
+  "description": "Question a backup turn-off asks before deleting: size unknown.",
+  "context": "Journal window and terminal. Stands where a size like 1.2 GB would be, in brackets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41cb52ec4c38bab3964fb6b405f4650ceb32dfee9819b99533fb3af82038b493",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

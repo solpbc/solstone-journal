@@ -1009,7 +1009,7 @@ journal.window.backup.copy.management.teardown.cancel.action = keep backup
 
 journal.window.backup.copy.management.teardown.confirm.action = delete backup
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
@@ -8467,7 +8467,7 @@ journal.window.backup.copy.management.status.labels.setup = set up your recovery
 
 journal.window.backup.copy.management.teardown.confirm.prompt = type delete to confirm
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
@@ -8659,6 +8659,8 @@ journal.window.backup.copy.operation.reason.labels.auth.failed = that recovery k
 
 journal.window.backup.copy.operation.reason.labels.backup.busy = another backup task is already running. try again in a moment.
 
+journal.window.backup.copy.operation.reason.labels.backup.changed = something changed in your backup or your journal while this was running, so this try deleted nothing. try again.
+
 journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confirm your recovery key before turning on backup.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = your backup holds the only copy of some of your media, so no backup changes were made. restore everything first, then try again.
@@ -8755,7 +8757,7 @@ journal.window.backup.copy.phase.labels.rotating = making a new recovery key…
 
 journal.window.backup.copy.phase.labels.setting.up = setting up your backup…
 
-journal.window.backup.copy.phase.labels.tearing.down = turning off…
+journal.window.backup.copy.phase.labels.tearing.down = checking first, then turning off…
 
 journal.window.backup.copy.restore.expectation = a large restore can take a while. you can leave this page open while it runs.
 
@@ -25738,6 +25740,32 @@ journal.window.backup.status.schedule.next.due = { $state ->
     [passed] the next backup was due { $due_at } and hasn't finished yet.
    *[ahead] the next backup is due { $due_at }.
     }
+
+journal.window.backup.teardown.question.again = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+        [one] media offload copied { $files } older original ({ $details }) to your backup, and your journal can't match it to a recording it still has.
+       *[other] media offload copied { $files } older originals ({ $details }) to your backup, and your journal can't match them to recordings it still has.
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, uploaded on { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }, uploaded from { $first } to { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size }, upload date unknown
+
+journal.window.backup.teardown.question.keep = deleting your backup deletes all of this too. your journal can't restore it from your backup, so restoring everything first won't save it. to keep it, keep your backup. to stop new backups without deleting anything, pause backup instead.
+
+journal.window.backup.teardown.question.lead = some of what's in your backup may exist nowhere else, so your journal stopped to check with you. this try deleted nothing.
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+        [one] your backup's storage also holds { $backups } backup ({ $details }) that your journal doesn't recognize.
+       *[other] your backup's storage also holds { $backups } backups ({ $details }) that your journal doesn't recognize.
+    }
+
+journal.window.backup.teardown.question.size.unknown = size unknown
+
+journal.window.backup.teardown.question.unlooked = your journal couldn't look through your whole backup, so there may be things there that it doesn't know about.
 
 journal.window.facets.activities.experiences.open = open experience
 

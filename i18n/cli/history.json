@@ -5401,6 +5401,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.teardown.question.command",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64",
+      "namespace": "journal.cli.backup.teardown.question",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.usage.destination",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e75736167652e64657374696e6174696f6e",
       "namespace": "journal.cli.backup.usage",

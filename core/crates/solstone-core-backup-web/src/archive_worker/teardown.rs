@@ -36,6 +36,8 @@ struct Reservation {
     clock: Arc<dyn Clock + Send + Sync>,
     cancellation: ArchiveCancellation,
     version: &'static str,
+    /// The question the owner said yes to, by its code.
+    answer: Option<String>,
     #[allow(dead_code)]
     runner: Arc<dyn ToolRunner + Send + Sync>,
 }
@@ -105,7 +107,7 @@ fn current_matches(state: &OperationState, ticket: &Ticket) -> bool {
         })
 }
 
-fn begin(deps: &BackupWebDeps) -> Result<Ticket, Response> {
+fn begin(deps: &BackupWebDeps, answer: Option<String>) -> Result<Ticket, Response> {
     let mut state =
         operation::lock_for_begin(&deps.operations).map_err(|()| operation::busy_response())?;
     let cancellation = ArchiveCancellation::new_child(&state.cancellation);
@@ -124,6 +126,7 @@ fn begin(deps: &BackupWebDeps) -> Result<Ticket, Response> {
         clock: Arc::clone(&deps.clock),
         cancellation,
         version: deps.version,
+        answer,
         runner: Arc::clone(&deps.runner),
     }));
     state.archive.teardown.reservation = Some(Arc::clone(&ticket.0));
@@ -183,8 +186,8 @@ fn return_unused(slot: &SharedOperationSlot, ticket: &Ticket) {
     }
 }
 
-pub(crate) fn spawn(deps: &BackupWebDeps) -> Result<bool, Response> {
-    let ticket = begin(deps)?;
+pub(crate) fn spawn(deps: &BackupWebDeps, answer: Option<String>) -> Result<bool, Response> {
+    let ticket = begin(deps, answer)?;
     let mut state = deps.operations.lock().expect("operation slot lock");
     if state.closed || !current_matches(&state, &ticket) {
         drop(state);
@@ -298,6 +301,7 @@ fn execute(
                     Arc::clone(&original.clock),
                     original.cancellation.clone(),
                     original.version,
+                    original.answer.as_deref(),
                 ));
             }
         }
@@ -308,6 +312,7 @@ fn execute(
                 Arc::clone(&original.clock),
                 original.cancellation.clone(),
                 original.version,
+                original.answer.as_deref(),
             ));
         }
         let returned = outcome.as_ref().expect("actual returned outcome");
@@ -566,7 +571,7 @@ mod tests {
     }
 
     fn actual_return(deps: &BackupWebDeps) -> Returned {
-        let ticket = begin(deps).expect("reserve");
+        let ticket = begin(deps, None).expect("reserve");
         assert!(start(&deps.operations, &ticket));
         let input = take_input(&mut deps.operations.lock().unwrap(), &ticket).unwrap();
         execute(input, || {}, crate::teardown_report::outcome)
@@ -651,22 +656,69 @@ mod tests {
         }
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    #[test]
-    fn a_turn_off_that_stopped_partway_says_so_and_the_next_one_finishes_it() {
+    /// The page's own request, and the answer its operation ends with.
+    #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+    async fn turn_off(deps: &BackupWebDeps, body: &str) -> Value {
+        let started = crate::teardown_route(deps.clone(), body.to_owned().into()).await;
+        assert_eq!(started.status(), 200);
+        while operation::is_busy(&deps.operations) {
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        let state = deps.operations.lock().unwrap();
+        let view = &state.current.as_ref().unwrap().view;
+        serde_json::json!({
+            "phase":view.phase, "reason":view.reason_code,
+            "refusal":view.report.as_ref().unwrap()["refusal"],
+        })
+    }
+
+    #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+    #[tokio::test]
+    async fn the_page_is_asked_and_only_its_answer_deletes() {
         let (root, deps) = unreachable_storage();
-        fs::remove_file(root.path().join("backup/hosted/binding.json")).unwrap();
+        let repository = own_storage(root.path(), "asked");
+        let _restic = solstone_core_backup_runtime::test_support::teardown_restic(
+            &repository,
+            solstone_core_backup_runtime::test_support::UnnamedUpload::default(),
+        );
+        let nothing = serde_json::json!({"count":0, "bytes":0, "uploaded":null});
+        let day = 1_772_452_800; // 2026-03-02T12:00:00Z
+        let mut code = Value::Null;
+        for (body, changed) in [("", false), ("{}", false), (r#"{"answer":"else"}"#, true)] {
+            let asked = turn_off(&deps, body).await;
+            assert_eq!(asked["phase"], "error");
+            assert_eq!(asked["reason"], "backup_unaccounted");
+            code = asked["refusal"]["code"].clone();
+            let question = serde_json::json!({
+                "kind":"question", "code":code, "changed":changed, "looked":true,
+                "copies":{"count":1, "bytes":12_000_000, "uploaded":[day, day]},
+                "others":nothing,
+            });
+            assert_eq!(asked["refusal"], question);
+            let destination = solstone_core_backup::get_destination(root.path()).unwrap();
+            assert!(destination.is_some());
+        }
+        let answer = serde_json::json!({"answer":code}).to_string();
+        assert_eq!(turn_off(&deps, &answer).await["phase"], "done");
+        let destination = solstone_core_backup::get_destination(root.path()).unwrap();
+        assert!(destination.is_none());
+    }
+
+    /// Make the backup one in the owner's own storage.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn own_storage(root: &std::path::Path, name: &str) -> String {
+        fs::remove_file(root.join("backup/hosted/binding.json")).unwrap();
         fs::write(
-            root.path().join("config/journal.json"),
+            root.join("config/journal.json"),
             br#"{"backup":{"enabled":true}}"#,
         )
         .unwrap();
         // Nothing answers on this port, so what the bucket keeps stays unknown.
-        let repository = "s3:http://127.0.0.1:9/bucket/stopped-partway";
+        let repository = format!("s3:http://127.0.0.1:9/bucket/{name}");
         solstone_core_backup::set_destination(
-            root.path(),
+            root,
             &solstone_core_backup::Destination {
-                repository: repository.into(),
+                repository: repository.clone(),
                 backend: "s3".into(),
                 credentials:
                     serde_json::json!({"access_key_id":"made-up","secret_access_key":"made-up"})
@@ -676,10 +728,18 @@ mod tests {
             },
         )
         .unwrap();
-        solstone_core_backup::generate_and_store_keys(root.path()).unwrap();
+        solstone_core_backup::generate_and_store_keys(root).unwrap();
+        repository
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_turn_off_that_stopped_partway_says_so_and_the_next_one_finishes_it() {
+        let (root, deps) = unreachable_storage();
+        let repository = own_storage(root.path(), "stopped-partway");
         let prune = Arc::new(std::sync::atomic::AtomicI32::new(1));
         let _restic = solstone_core_backup_runtime::test_support::teardown_restic(
-            repository,
+            &repository,
             Emptied(prune.clone()),
         );
         let turn_off = || {
@@ -830,7 +890,7 @@ mod tests {
     #[test]
     fn stopped_lifetime_keeps_actual_projection_panic_owner_pending() {
         let (_root, deps, _) = fixture();
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         assert!(start(&deps.operations, &ticket));
         worker(
             &deps.operations,
@@ -940,7 +1000,7 @@ mod tests {
     #[test]
     fn teardown_worker_settlement_cancellation_unused_and_projection_panic() {
         let (_root, deps, io) = fixture();
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         assert!(start(&deps.operations, &ticket));
         let original = ticket.0.cancellation.clone();
         let (arrived, arrival) = mpsc::channel();
@@ -993,7 +1053,7 @@ mod tests {
         assert_eq!(io.0.load(Ordering::SeqCst), 0);
 
         let (_root, deps, _) = fixture();
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         deps.operations
             .lock()
             .unwrap()
@@ -1008,11 +1068,11 @@ mod tests {
 
         let (_root, deps, _) = fixture();
         operation::fail_next_worker_start();
-        assert!(!spawn(&deps).unwrap());
+        assert!(!spawn(&deps, None).unwrap());
         successor(&deps);
 
         let (_root, deps, _) = fixture();
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         assert!(start(&deps.operations, &ticket));
         let slot = Arc::clone(&deps.operations);
         std::thread::spawn(move || {
@@ -1072,6 +1132,7 @@ mod tests {
                             cancellation: original.cancellation.clone(),
                             version: original.version,
                             runner: Arc::clone(&original.runner),
+                            answer: None,
                         }));
                     }
                     "poison" => {}
@@ -1223,53 +1284,56 @@ mod tests {
         )
         .unwrap();
         let server = std::thread::spawn(move || {
-            let deadline = Instant::now() + Duration::from_secs(5);
-            let mut peer = loop {
-                match listener.accept() {
-                    Ok((peer, _)) => break peer,
-                    Err(error)
-                        if error.kind() == std::io::ErrorKind::WouldBlock
-                            && Instant::now() < deadline =>
-                    {
-                        std::thread::sleep(Duration::from_millis(1))
+            // The look asks first, and then the delete does.
+            for _ in 0..2 {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                let mut peer = loop {
+                    match listener.accept() {
+                        Ok((peer, _)) => break peer,
+                        Err(error)
+                            if error.kind() == std::io::ErrorKind::WouldBlock
+                                && Instant::now() < deadline =>
+                        {
+                            std::thread::sleep(Duration::from_millis(1))
+                        }
+                        Err(error) => panic!("bounded fixture accept: {error}"),
                     }
-                    Err(error) => panic!("bounded fixture accept: {error}"),
+                };
+                // Accepted sockets inherit the listener's nonblocking mode on Windows.
+                // Keep accept bounded above, then use the explicit I/O deadlines below.
+                peer.set_nonblocking(false).unwrap();
+                peer.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+                peer.set_write_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut head = Vec::new();
+                while !head.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    peer.read_exact(&mut byte).unwrap();
+                    head.push(byte[0]);
+                    assert!(head.len() < 65536);
                 }
-            };
-            // Accepted sockets inherit the listener's nonblocking mode on Windows.
-            // Keep accept bounded above, then use the explicit I/O deadlines below.
-            peer.set_nonblocking(false).unwrap();
-            peer.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
-            peer.set_write_timeout(Some(Duration::from_secs(5)))
+                let head = String::from_utf8(head).unwrap();
+                assert!(head.starts_with("POST "));
+                let length = head
+                    .lines()
+                    .find_map(|line| {
+                        line.split_once(':')
+                            .filter(|(key, _)| key.eq_ignore_ascii_case("content-length"))
+                            .map(|(_, value)| value.trim().parse::<usize>().unwrap())
+                    })
+                    .unwrap_or(0);
+                assert!(length < 65536);
+                let mut body = vec![0; length];
+                peer.read_exact(&mut body).unwrap();
+                let body = br#"{"error":"binding_superseded"}"#;
+                write!(
+                    peer,
+                    "HTTP/1.1 401 Unauthorized\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                )
                 .unwrap();
-            let mut head = Vec::new();
-            while !head.ends_with(b"\r\n\r\n") {
-                let mut byte = [0];
-                peer.read_exact(&mut byte).unwrap();
-                head.push(byte[0]);
-                assert!(head.len() < 65536);
+                peer.write_all(body).unwrap();
             }
-            let head = String::from_utf8(head).unwrap();
-            assert!(head.starts_with("POST "));
-            let length = head
-                .lines()
-                .find_map(|line| {
-                    line.split_once(':')
-                        .filter(|(key, _)| key.eq_ignore_ascii_case("content-length"))
-                        .map(|(_, value)| value.trim().parse::<usize>().unwrap())
-                })
-                .unwrap_or(0);
-            assert!(length < 65536);
-            let mut body = vec![0; length];
-            peer.read_exact(&mut body).unwrap();
-            let body = br#"{"error":"binding_superseded"}"#;
-            write!(
-                peer,
-                "HTTP/1.1 401 Unauthorized\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                body.len()
-            )
-            .unwrap();
-            peer.write_all(body).unwrap();
         });
         let mut deps = BackupWebDeps::production(
             root.path().to_path_buf(),
@@ -1279,7 +1343,7 @@ mod tests {
             }),
         );
         deps.clock = Arc::new(FixedClock);
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         assert!(start(&deps.operations, &ticket));
         let input = take_input(&mut deps.operations.lock().unwrap(), &ticket).unwrap();
         let (finished, ready) = mpsc::channel();
@@ -1363,7 +1427,7 @@ mod unit_tests {
             }),
         );
         deps.runner = Arc::new(PanickingRunner);
-        let ticket = begin(&deps).unwrap();
+        let ticket = begin(&deps, None).unwrap();
         let input = take_input(&mut deps.operations.lock().unwrap(), &ticket).unwrap();
         let returned = execute(input, || {}, crate::teardown_report::outcome);
         assert!(returned.projected);

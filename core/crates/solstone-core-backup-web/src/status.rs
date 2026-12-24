@@ -152,7 +152,10 @@ pub fn home_backup_observation(deps: &crate::BackupWebDeps) -> Value {
             "error" | "degraded" | "refused" | "needs_subscription"
         ) && !(phase == "error"
             // Neither the owner's own cancel nor a question for them is a fault.
-            && matches!(reason_code, Some("cancelled" | "existing_backup")))
+            && matches!(
+                reason_code,
+                Some("cancelled" | "existing_backup" | "backup_unaccounted")
+            ))
         {
             return json!({
                 "available": true,
@@ -648,7 +651,11 @@ mod tests {
             home_backup_observation(&deps),
             json!({"available": true, "issue": false})
         );
-        for (reason, issue) in [("existing_backup", false), ("failed", true)] {
+        for (reason, issue) in [
+            ("existing_backup", false),
+            ("backup_unaccounted", false),
+            ("failed", true),
+        ] {
             let mut lock = deps.operations.lock().unwrap();
             let view = &mut lock.current.as_mut().unwrap().view;
             view.reason_code = Some(reason.into());

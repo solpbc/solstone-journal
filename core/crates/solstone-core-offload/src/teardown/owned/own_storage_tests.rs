@@ -10,6 +10,7 @@ use std::net::TcpListener;
 use std::path::Path;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use serde_json::json;
 use solstone_core_backup::Destination;
@@ -28,6 +29,8 @@ use solstone_core_removals::{Page, Surface};
 
 use super::super::{held_reason, record_backup_off};
 use super::*;
+
+mod question;
 
 const NOW: i64 = 1_700_000_000;
 
@@ -53,6 +56,9 @@ fn lists(call: &[String], what: &str) -> bool {
     call[0] == "list" && call[1] == what
 }
 
+/// The folder an upload's files are in, inside the backup.
+const STORED_IN: &str = "/staging";
+
 type Step = Box<dyn Fn(&[String]) -> Option<io::Result<ToolOutput>> + Send + Sync>;
 
 /// What the owner's storage holds, and everything it was asked.
@@ -62,20 +68,25 @@ struct Storage {
     data: Mutex<bool>,
     /// What `restic snapshots` says is there.
     catalog: Mutex<serde_json::Value>,
+    /// What `restic cat tree` says is in each snapshot's folder.
+    trees: Mutex<std::collections::BTreeMap<String, serde_json::Value>>,
     /// Whether a delete that was killed left its lock behind.
     left_locked: Mutex<bool>,
     calls: Mutex<Vec<Vec<String>>>,
+    /// How long the first call was given.
+    first_limit: Mutex<Option<Duration>>,
     /// Runs before the storage answers, and may answer in its place.
     step: Mutex<Option<Step>>,
 }
 
 impl Storage {
     fn holding(snapshots: usize) -> Arc<Self> {
+        let ids: Vec<_> = (0..snapshots).map(|n| format!("{n:064x}")).collect();
+        let backup = |id| json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
         Arc::new(Self {
-            snapshots: Mutex::new((0..snapshots).map(|n| format!("{n:064x}")).collect()),
             data: Mutex::new(true),
-            // As restic answers it when the listing itself fails.
-            catalog: Mutex::new(json!([])),
+            catalog: Mutex::new(ids.iter().map(backup).collect()),
+            snapshots: Mutex::new(ids),
             ..Self::default()
         })
     }
@@ -113,6 +124,9 @@ impl ToolRunner for StandIn {
             .filter(|word| word != "--no-cache")
             .collect();
         self.0.calls.lock().unwrap().push(call.clone());
+        let mut first = self.0.first_limit.lock().unwrap();
+        *first = first.or(request.timeout);
+        drop(first);
         let step = self.0.step.lock().unwrap().take();
         if let Some(step) = step {
             let answered = step(&call);
@@ -144,6 +158,14 @@ impl ToolRunner for StandIn {
                 answer(0, &self.0.snapshots.lock().unwrap().join("\n"))
             }
             "snapshots" => answer(0, &self.0.catalog.lock().unwrap().to_string()),
+            "cat" => {
+                let (id, folder) = call[2].split_once(':').unwrap();
+                assert_eq!((call[1].as_str(), folder), ("tree", STORED_IN));
+                match self.0.trees.lock().unwrap().get(id) {
+                    Some(tree) => answer(0, &tree.to_string()),
+                    None => answer(1, ""),
+                }
+            }
             "forget" => {
                 self.0
                     .snapshots
@@ -206,11 +228,16 @@ impl OwnStorage {
     }
 
     fn turn_off(&self) -> OwnedTeardownOutcome {
+        self.turn_off_with(None)
+    }
+
+    fn turn_off_with(&self, answer: Option<&str>) -> OwnedTeardownOutcome {
         let outcome = run_owned_teardown(
             self.path(),
             Arc::new(Fixed),
             ArchiveCancellation::new(),
             "fixture",
+            answer,
         );
         record_backup_off(self.path(), &outcome, Surface::Web { page: Page::Backup });
         outcome
@@ -347,15 +374,9 @@ fn never_offloaded(tags: &serde_json::Value) -> OwnStorage {
         settings.to_string(),
     )
     .unwrap();
-    let mut catalog = json!([]);
-    for id in journal.storage.snapshots.lock().unwrap().iter() {
-        let backup = json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
-        catalog.as_array_mut().unwrap().push(backup);
-    }
     if !tags.is_null() {
-        catalog[2]["tags"] = tags.clone();
+        journal.storage.catalog.lock().unwrap()[2]["tags"] = tags.clone();
     }
-    *journal.storage.catalog.lock().unwrap() = catalog;
     journal
 }
 
@@ -369,14 +390,13 @@ fn an_old_offload_record_does_not_keep_a_backup_that_holds_no_archive() {
             ["list", "snapshots", "list"],
             "looked once, then deleted"
         );
+        let limit = journal.storage.first_limit.lock().unwrap().unwrap();
+        assert!(limit <= Duration::from_secs(5 * 60), "{limit:?}");
     }
     // Offload that is on asks the same of the list, and has the same answer.
     let journal = OwnStorage::new(Storage::holding(1));
     let on = json!({"enabled":true, "budget_bytes":1, "floor_bytes":null});
     solstone_core_backup::set_offload(journal.path(), on.as_object().unwrap()).unwrap();
-    let id = journal.storage.snapshots.lock().unwrap()[0].clone();
-    *journal.storage.catalog.lock().unwrap() =
-        json!([{"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]}]);
     journal.assert_off(journal.turn_off());
     // Nor does storage a first upload never finished to.
     let journal = never_offloaded(&json!(null));
@@ -389,7 +409,7 @@ fn an_old_offload_record_does_not_keep_a_backup_that_holds_no_archive() {
 fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
     type Change = Box<dyn Fn(&Storage)>;
     let no_change = || -> Change { Box::new(|_| ()) };
-    let cases: [(&str, serde_json::Value, Change); 10] = [
+    let cases: [(&str, serde_json::Value, Change); 11] = [
         ("an archive", json!(["solstone-archive"]), no_change()),
         (
             "an older archive",
@@ -436,6 +456,14 @@ fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
             "snapshots that couldn't be listed",
             json!(null),
             Box::new(|storage| storage.fail("snapshots", 1)),
+        ),
+        (
+            "no ids, and snapshots that couldn't be listed",
+            json!(null),
+            Box::new(|storage| {
+                storage.snapshots.lock().unwrap().clear();
+                storage.fail("snapshots", 1);
+            }),
         ),
         (
             "storage that couldn't be reached in time",
@@ -510,7 +538,7 @@ fn storage_that_lists_no_snapshots_is_still_pruned() {
     journal.assert_off(journal.turn_off());
     assert_eq!(
         journal.storage.asked(),
-        ["list", "unlock", "prune", "list", "list"]
+        ["list", "list", "unlock", "prune", "list", "list"]
     );
 }
 
@@ -530,7 +558,7 @@ fn a_prune_cut_short_leaves_the_backup_on_and_the_next_try_finishes_it() {
     journal.assert_off(journal.turn_off());
     assert_eq!(
         journal.storage.asked(),
-        ["list", "unlock", "prune", "list", "list"]
+        ["list", "list", "unlock", "prune", "list", "list"]
     );
 }
 
@@ -596,7 +624,7 @@ fn a_recording_left_only_in_the_backup_stops_the_batches_that_follow() {
     journal.assert_kept(&outcome, "teardown_partial", &settings);
     assert_eq!(
         journal.storage.asked(),
-        ["list", "unlock", "forget"],
+        ["list", "snapshots", "list", "unlock", "forget"],
         "nothing is deleted once a recording may be only in the backup"
     );
 }
@@ -675,13 +703,7 @@ fn offloading(lines: impl FnOnce(&OwnStorage) -> Vec<u8>) -> OwnStorage {
     fs::create_dir_all(ledger.parent().unwrap()).unwrap();
     fs::write(&ledger, lines).unwrap();
     // The second of the two snapshots is an upload of offload's.
-    let mut catalog = json!([]);
-    for id in journal.storage.snapshots.lock().unwrap().iter() {
-        let backup = json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
-        catalog.as_array_mut().unwrap().push(backup);
-    }
-    catalog[1]["tags"] = json!(["solstone-archive"]);
-    *journal.storage.catalog.lock().unwrap() = catalog;
+    journal.storage.catalog.lock().unwrap()[1]["tags"] = json!(["solstone-archive"]);
     journal
 }
 
@@ -818,10 +840,10 @@ fn storage_that_cannot_be_reached_changes_nothing() {
     journal.assert_kept(&outcome, "storage_unreached", &settings);
     // Each more call could keep the owner waiting for minutes.
     assert_eq!(journal.storage.asked(), ["list"]);
+    assert!(outcome.refused_before_effects());
     drop(outcome);
     let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
-    // The marker of the try that ended is retired by the next one.
-    assert!(!observe_obligations(&root).unwrap().entries().is_empty());
+    assert!(observe_obligations(&root).unwrap().entries().is_empty());
     journal.assert_free();
     journal.storage.works_again();
     journal.assert_off(journal.turn_off());

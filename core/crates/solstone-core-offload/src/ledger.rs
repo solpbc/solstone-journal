@@ -628,6 +628,61 @@ mod catalog_tests {
         assert!(day.segments[0].active.is_empty());
         assert_eq!(day.segments[0].history.len(), 2);
     }
+    /// A record as it was at each `time`, and what it says of every copy that
+    /// left it: snapshot, when it was uploaded, and when it left.
+    fn former(records: &[(u64, Value)]) -> Vec<(String, u64, u64)> {
+        let records = records.iter().map(|(time, record)| {
+            let mut record = record.clone();
+            record["time"] = json!(time);
+            record
+        });
+        let day = folded(&records.collect::<Vec<_>>());
+        assert!(!day.degraded());
+        let former = day.segments[0].former.iter();
+        former
+            .map(|copy| (copy.witness.snapshot_id.clone(), copy.uploaded, copy.left))
+            .collect()
+    }
+    #[test]
+    fn a_copy_that_was_brought_back_or_replaced_keeps_its_times() {
+        let a = || archive("a", &["raw.flac"]);
+        let b = || archive("b", &["raw.flac"]);
+        let (first, second) = (
+            || archive_v2("first", "raw.flac"),
+            || archive_v2("second", "raw.flac"),
+        );
+        let back = |operation: &str, witness: &str| {
+            json!({"event_kind":"offload_restore_v2", "schema_version":2, "day":"20260101",
+                "stream":"_default", "segment":"010000_001", "operation_id":operation,
+                "files":[{"witness_id":witness, "name":"raw.flac", "disposition":"published"}]})
+        };
+        let v2 = || "b".repeat(64);
+        assert_eq!(former(&[(1, a())]), []);
+        assert_eq!(former(&[(1, a()), (4, restore())]), [("a".into(), 1, 4)]);
+        assert_eq!(former(&[(1, a()), (4, b())]), [("a".into(), 1, 4)]);
+        assert_eq!(
+            former(&[(1, a()), (4, b()), (6, restore())]),
+            [("a".into(), 1, 4), ("b".into(), 4, 6)]
+        );
+        assert_eq!(former(&[(2, first()), (5, second())]), [(v2(), 2, 5)]);
+        assert_eq!(
+            former(&[(2, first()), (5, back("one", "w-first"))]),
+            [(v2(), 2, 5)]
+        );
+        // Brought back again: only what happened after that can have removed it.
+        assert_eq!(
+            former(&[(1, a()), (4, restore()), (9, restore())]),
+            [("a".into(), 1, 9)]
+        );
+        assert_eq!(
+            former(&[
+                (2, first()),
+                (5, back("one", "w-first")),
+                (8, back("two", "w-first"))
+            ]),
+            [(v2(), 2, 8)]
+        );
+    }
     #[test]
     fn multi_manifest_old_summary_refuses_selection_and_preserves_totals() {
         let day = folded(&[archive("a", &["a.webm"]), archive("b", &["b.webm"])]);

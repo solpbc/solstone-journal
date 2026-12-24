@@ -1,0 +1,25 @@
+{
+  "description": "Question a backup turn-off asks before deleting: details day.",
+  "context": "Journal window and terminal. Goes in brackets after a number of older originals or backups. One upload day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "72b9d30fd7e7c31cebf6dbcc88bae4b74c7b7c3e4c4ac140006263452fd3a944",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Question a backup turn-off asks before deleting: unlooked.",
+  "context": "Journal window and terminal. The journal couldn't read everything in the backup, so it can't say what else is there. May follow a line that says what it did find.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f26cbbabd8f85ed7069c82fed461d2cad2a3a46a14aba93efb4fa266888c761",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
