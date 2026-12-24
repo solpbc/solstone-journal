@@ -98,7 +98,7 @@ journal.window.dashboard.lock.now.hint = kunci dasbor sekarang
 
 journal.window.dashboard.lock.prompt = masukkan PIN jurnal Anda
 
-journal.window.dashboard.lock.recover = di perangkat tempat jurnal berada, pilih 'bersihkan PIN dasbor' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
+journal.window.dashboard.lock.recover = di perangkat tempat jurnal berada, pilih 'hapus PIN dasbor' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
 
 journal.window.dashboard.lock.retry = coba lagi
 
@@ -287,26 +287,26 @@ journal.window.map.device.detail.tier.light = tingkat detail di aplikasi solston
 
 journal.window.map.device.from = dari{ $slot1 }{ $device }
 
-journal.window.map.device.from.android.phone = dari ponsel Android Anda
+journal.window.map.device.from.android.phone = dari ponsel android Anda
 
-journal.window.map.device.from.android.phone.named = dari ponsel Android Anda ({ $device_name })
+journal.window.map.device.from.android.phone.named = dari ponsel android Anda ({ $device_name })
 
-journal.window.map.device.from.android.tablet = dari tablet Android Anda
+journal.window.map.device.from.android.tablet = dari tablet android Anda
 
-journal.window.map.device.from.android.tablet.named = dari tablet Android Anda ({ $device_name })
+journal.window.map.device.from.android.tablet.named = dari tablet android Anda ({ $device_name })
 
 journal.window.map.device.from.checkin =
     { $quantity ->
        *[other] dari check-in Anda
     }
 
-journal.window.map.device.from.ipad = dari iPad Anda
+journal.window.map.device.from.ipad = dari ipad Anda
 
-journal.window.map.device.from.ipad.named = dari iPad Anda ({ $device_name })
+journal.window.map.device.from.ipad.named = dari ipad Anda ({ $device_name })
 
-journal.window.map.device.from.iphone = dari iPhone Anda
+journal.window.map.device.from.iphone = dari iphone Anda
 
-journal.window.map.device.from.iphone.named = dari iPhone Anda ({ $device_name })
+journal.window.map.device.from.iphone.named = dari iphone Anda ({ $device_name })
 
 journal.window.map.device.from.phone = dari ponsel Anda
 
@@ -327,31 +327,31 @@ journal.window.map.device.from.watch.named = dari jam tangan Anda ({ $device_nam
 
 journal.window.map.device.interrupted.android.phone =
     { $quantity ->
-       *[other] ponsel Android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] ponsel android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.android.phone.twice = ponsel Android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.android.phone.twice = ponsel android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.android.tablet =
     { $quantity ->
-       *[other] tablet Android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] tablet android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.android.tablet.twice = tablet Android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.android.tablet.twice = tablet android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.ipad =
     { $quantity ->
-       *[other] iPad Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] ipad Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.ipad.twice = iPad Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.ipad.twice = ipad Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.iphone =
     { $quantity ->
-       *[other] iPhone Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] iphone Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.iphone.twice = iPhone Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.iphone.twice = iphone Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.phone =
     { $quantity ->
@@ -389,13 +389,13 @@ journal.window.map.device.possessive.named = { $device }{ $slot1 }Anda{ $slot2 }
 
 journal.window.map.device.precision.off = lokasi persis nonaktif untuk solstone di { $device } Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.android.phone = lokasi persis nonaktif untuk solstone di ponsel Android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.android.phone = lokasi persis nonaktif untuk solstone di ponsel android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.android.tablet = lokasi persis nonaktif untuk solstone di tablet Android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.android.tablet = lokasi persis nonaktif untuk solstone di tablet android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.ipad = lokasi persis nonaktif untuk solstone di iPad Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.ipad = lokasi persis nonaktif untuk solstone di ipad Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.iphone = lokasi persis nonaktif untuk solstone di iPhone Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.iphone = lokasi persis nonaktif untuk solstone di iphone Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
 journal.window.map.device.precision.off.phone = lokasi persis nonaktif untuk solstone di ponsel Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
@@ -403,21 +403,21 @@ journal.window.map.device.precision.off.tablet = lokasi persis nonaktif untuk so
 
 journal.window.map.device.precision.off.watch = lokasi persis nonaktif untuk solstone di jam tangan Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.stay.android.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Android Anda
+journal.window.map.device.stay.android.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel android Anda
 
-journal.window.map.device.stay.android.phone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Android Anda ({ $device_name })
+journal.window.map.device.stay.android.phone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel android Anda ({ $device_name })
 
-journal.window.map.device.stay.android.tablet = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet Android Anda
+journal.window.map.device.stay.android.tablet = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet android Anda
 
-journal.window.map.device.stay.android.tablet.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet Android Anda ({ $device_name })
+journal.window.map.device.stay.android.tablet.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet android Anda ({ $device_name })
 
-journal.window.map.device.stay.ipad = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPad Anda
+journal.window.map.device.stay.ipad = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ipad Anda
 
-journal.window.map.device.stay.ipad.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPad Anda ({ $device_name })
+journal.window.map.device.stay.ipad.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ipad Anda ({ $device_name })
 
-journal.window.map.device.stay.iphone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPhone Anda
+journal.window.map.device.stay.iphone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iphone Anda
 
-journal.window.map.device.stay.iphone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPhone Anda ({ $device_name })
+journal.window.map.device.stay.iphone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iphone Anda ({ $device_name })
 
 journal.window.map.device.stay.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Anda
 
@@ -433,21 +433,21 @@ journal.window.map.device.stay.watch.named = persinggahan yang dihitung jurnal A
 
 journal.window.map.device.tablet = tablet
 
-journal.window.map.device.visit.android.phone = kunjungan yang dilaporkan ponsel Android Anda
+journal.window.map.device.visit.android.phone = kunjungan yang dilaporkan ponsel android Anda
 
-journal.window.map.device.visit.android.phone.named = kunjungan yang dilaporkan ponsel Android Anda ({ $device_name })
+journal.window.map.device.visit.android.phone.named = kunjungan yang dilaporkan ponsel android Anda ({ $device_name })
 
-journal.window.map.device.visit.android.tablet = kunjungan yang dilaporkan tablet Android Anda
+journal.window.map.device.visit.android.tablet = kunjungan yang dilaporkan tablet android Anda
 
-journal.window.map.device.visit.android.tablet.named = kunjungan yang dilaporkan tablet Android Anda ({ $device_name })
+journal.window.map.device.visit.android.tablet.named = kunjungan yang dilaporkan tablet android Anda ({ $device_name })
 
-journal.window.map.device.visit.ipad = kunjungan yang dilaporkan iPad Anda
+journal.window.map.device.visit.ipad = kunjungan yang dilaporkan ipad Anda
 
-journal.window.map.device.visit.ipad.named = kunjungan yang dilaporkan iPad Anda ({ $device_name })
+journal.window.map.device.visit.ipad.named = kunjungan yang dilaporkan ipad Anda ({ $device_name })
 
-journal.window.map.device.visit.iphone = kunjungan yang dilaporkan iPhone Anda
+journal.window.map.device.visit.iphone = kunjungan yang dilaporkan iphone Anda
 
-journal.window.map.device.visit.iphone.named = kunjungan yang dilaporkan iPhone Anda ({ $device_name })
+journal.window.map.device.visit.iphone.named = kunjungan yang dilaporkan iphone Anda ({ $device_name })
 
 journal.window.map.device.visit.phone = kunjungan yang dilaporkan ponsel Anda
 
@@ -847,7 +847,7 @@ journal.window.map.option.label.home = rumah
 
 journal.window.map.option.label.nothing = tidak ada
 
-journal.window.map.option.label.work = kantor
+journal.window.map.option.label.work = tempat kerja
 
 journal.window.map.place.named.link = tempat yang Anda beri nama "{ $name }"
 
@@ -857,7 +857,7 @@ journal.window.map.place.recorded.range = { $first } sampai { $last }
 
 journal.window.map.place.recorded.range.today = { $first } sampai hari ini
 
-journal.window.map.place.stays.show.more = tampilkan lagi ({ $remaining } tersisa)
+journal.window.map.place.stays.show.more = tampilkan lebih banyak ({ $remaining } tersisa)
 
 journal.window.map.place.visibility.hidden = · tersembunyi
 
@@ -879,13 +879,13 @@ journal.window.map.response.day.invalid = hari itu tidak dapat dipakai.
 
 journal.window.map.response.day.invalid.detail = Hari tidak ditemukan
 
-journal.window.map.response.edit.alias = { $slot1 } harus { $slot2 }, { $slot3 }, atau { $slot4 }
+journal.window.map.response.edit.alias = { $slot1 } harus bernilai { $slot2 }, { $slot3 }, atau { $slot4 }
 
 journal.window.map.response.edit.body = Body harus berupa objek { $slot1 }
 
 journal.window.map.response.edit.failed = perubahan itu tidak dapat disimpan.
 
-journal.window.map.response.edit.hidden = { $slot1 } harus { $slot2 } atau { $slot3 }
+journal.window.map.response.edit.hidden = { $slot1 } harus bernilai { $slot2 } atau { $slot3 }
 
 journal.window.map.response.edit.invalid = perubahan itu tidak dapat dipakai.
 
@@ -1108,9 +1108,9 @@ journal.window.map.window.explanation.your.journal.couldn.t.read.part = jurnal A
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = jam tangan Anda hanya memberi lokasi perkiraan, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.oauth.callback.failure = proses masuk tidak selesai. kembali ke jurnal Anda lalu coba lagi
+journal.window.oauth.callback.failure = proses masuk tidak selesai. kembali ke jurnal Anda dan coba lagi
 
-journal.window.oauth.callback.success = berhasil masuk. Anda dapat menutup tab ini dan kembali ke jurnal Anda
+journal.window.oauth.callback.success = sudah masuk. Anda dapat menutup tab ini dan kembali ke jurnal Anda
 
 journal.window.oauth.cancel.after.code = berubah pikiran? tutup tab ini. tidak ada yang terhubung, dan kode ini tidak akan berlaku lagi.
 
@@ -1384,7 +1384,7 @@ journal.window.search.banner.build.action = bangun indeks pencarian
 
 journal.window.search.banner.failing = indeks pencarian mengalami masalah, sehingga hasil mungkin tidak lengkap atau tidak tersedia.
 
-journal.window.search.banner.open.status = buka Status
+journal.window.search.banner.open.status = buka status
 
 journal.window.search.banner.rebuilding = membangun indeks pencarian…
 
@@ -1788,7 +1788,7 @@ journal.window.transcripts.browse.minute = lompat ke menit
 
 journal.window.transcripts.browse.missing = tidak ada pratinjau
 
-journal.window.transcripts.browse.more = tampilkan lagi
+journal.window.transcripts.browse.more = tampilkan lebih banyak
 
 journal.window.transcripts.browse.nearby = entri lain pada waktu ini
 
@@ -2625,7 +2625,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = Media mentah tidak lagi tersedia
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = menentukan siapa yang mengucapkan suatu baris memerlukan pemilik
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = menentukan siapa yang mengucapkan sebuah baris memerlukan pemilik
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Direktori segmen tidak ditemukan
 
@@ -2635,7 +2635,7 @@ journal.window.transcripts.response.detail.segment.not.found = Segmen tidak dite
 
 journal.window.transcripts.response.detail.source.and.sentence.id.name.the = sumber dan { $slot1 } merujuk ke baris
 
-journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = pembicara adalah { $slot1 }, { $slot2 }, atau { $slot3 }
+journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker adalah { $slot1 }, { $slot2 }, atau { $slot3 }
 
 journal.window.transcripts.response.detail.the.delete.task.stopped = tugas penghapusan berhenti
 
@@ -2925,7 +2925,7 @@ journal.window.transcripts.speaker.copy.line.only.link = pembicara
 
 journal.window.transcripts.speaker.copy.line.owner = jurnal Anda belum mengetahui orang mana yang merupakan Anda, jadi tidak dapat menandai baris sebagai milik Anda.
 
-journal.window.transcripts.speaker.copy.line.person = orang itu tidak dapat dipilih. pilih orang lain, atau orang yang tidak Anda kenal.
+journal.window.transcripts.speaker.copy.line.person = orang itu tidak dapat dipilih. pilih orang lain, atau seseorang yang tidak Anda kenal.
 
 journal.window.transcripts.speaker.copy.line.refused = jawaban itu tidak dapat disimpan
 
@@ -2961,7 +2961,7 @@ journal.window.transcripts.speaker.copy.picker.search.placeholder = cari orang
 
 journal.window.transcripts.speaker.copy.picker.title = pilih pembicara
 
-journal.window.transcripts.speaker.copy.picker.unknown = orang yang tidak saya kenal
+journal.window.transcripts.speaker.copy.picker.unknown = seseorang yang tidak saya kenal
 
 journal.window.transcripts.speaker.copy.propagation.dismiss = tutup
 
@@ -3143,9 +3143,9 @@ journal.window.transcripts.speech.wait.missing.original.trash = audio asli rekam
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = audio asli berada di tong sampah
 
-journal.window.transcripts.speech.wait.offline.body = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat terhubung ke updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
+journal.window.transcripts.speech.wait.offline.body = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
 
-journal.window.transcripts.speech.wait.offline.body.zero.saved = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat terhubung ke updates.solstone.app. komputer akan mencoba lagi secara otomatis.
+journal.window.transcripts.speech.wait.offline.body.zero.saved = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app. komputer akan mencoba lagi secara otomatis.
 
 journal.window.transcripts.speech.wait.offline.heading = menunggu untuk mencoba lagi unduhan { $language }
 
@@ -3396,17 +3396,17 @@ journal.window.transcripts.trash.receipt.erase.none.help =
 
 journal.window.transcripts.trash.receipt.erase.partial.help =
     { $remaining_quantity ->
-       *[other] sisanya tidak dihapus permanen. cari di bawah atau di tong sampah.
+       *[other] yang lainnya tidak dihapus permanen. cari di bawah atau di tong sampah.
     }
 
 journal.window.transcripts.trash.receipt.keep.remaining =
     { $remaining_quantity ->
-       *[other] { $remaining } masih berada di jurnal Anda, ditandai di bawah.
+       *[other] { $remaining } masih ada di jurnal Anda, ditandai di bawah.
     }
 
 journal.window.transcripts.trash.receipt.marked.remaining =
     { $remaining_quantity ->
-       *[other] { $remaining } tidak dapat dipindahkan dan masih berada di jurnal Anda, ditandai di bawah.
+       *[other] { $remaining } tidak dapat dipindahkan dan masih ada di jurnal Anda, ditandai di bawah.
     }
 
 journal.window.transcripts.trash.receipt.partial.erase =
@@ -3432,16 +3432,16 @@ journal.window.transcripts.trash.receipt.partial.recovery =
 
 journal.window.transcripts.trash.receipt.recovery.partial.help =
     { $remaining_quantity ->
-       *[other] sisanya masih berada di tong sampah. Anda dapat mencoba lagi dari sana.
+       *[other] yang lainnya masih ada di tong sampah. Anda dapat mencoba lagi dari sana.
     }
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = tidak dapat menghapus permanen segmen itu
 
 journal.window.transcripts.trash.receipt.segment.erase.when =
     { $when ->
-        [today] dihapus permanen hari ini kecuali Anda pulihkan.
-        [tomorrow] dihapus permanen besok kecuali Anda pulihkan.
-       *[date] dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
+        [today] dihapus permanen hari ini kecuali Anda memulihkannya.
+        [tomorrow] dihapus permanen besok kecuali Anda memulihkannya.
+       *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
     }
 
 journal.window.transcripts.trash.receipt.segment.erased = segmen dihapus permanen dari jurnal Anda
@@ -3452,9 +3452,9 @@ journal.window.transcripts.trash.receipt.segment.recovery.failed = tidak dapat m
 
 journal.window.transcripts.trash.receipt.segments.erase.when =
     { $when ->
-        [today] dihapus permanen hari ini kecuali Anda pulihkan.
-        [tomorrow] dihapus permanen besok kecuali Anda pulihkan.
-       *[date] dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
+        [today] dihapus permanen hari ini kecuali Anda memulihkannya.
+        [tomorrow] dihapus permanen besok kecuali Anda memulihkannya.
+       *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
     }
 
 journal.window.transcripts.trash.receipt.segments.erased =
