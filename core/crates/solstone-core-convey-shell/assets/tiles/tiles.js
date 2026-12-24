@@ -377,7 +377,6 @@
         key: key || '',
         text: rawText !== undefined ? rawText : t(key, args),
       };
-      if (tone !== 'err') putAwayLater(state.receipt);
     }
 
     // What went right leaves by itself, as it lies over the page. What went
@@ -1815,6 +1814,11 @@
         band.setAttribute('aria-live', 'polite');
         band.setAttribute('data-tiles-receipt', state.receipt.key || state.receipt.tone);
         band.setAttribute('data-tiles-receipt-now', '');
+        // Its time starts when it can first be read: the list is read before that.
+        if (state.receipt.tone !== 'err' && !state.receipt.shown) {
+          state.receipt.shown = true;
+          putAwayLater(state.receipt);
+        }
         const words = el(doc, 'span');
         words.appendChild(el(doc, 'span', null, state.receipt.text));
         if (state.receipt.cleanupPending) {

@@ -1088,6 +1088,8 @@ window.CUR_COPY = CUR_COPY;
     const fresh = all.filter((item) => !here.has(idOf(item)));
     const added = fresh.slice(0, missing());
     const button = group.querySelector(MORE_BUTTON);
+    // Two reads can overlap: the first brought the last ones and took the button.
+    if (!button) return [];
     added.forEach((item) => button.insertAdjacentElement('beforebegin', item));
     if (key === 'pair' && group.open) hydratePairAudio(group);
     const unloaded = left(added, fresh);

@@ -3030,14 +3030,18 @@ impl StatusBar {
         else {
             return 0;
         };
-        let carrier = |words: &Vec<BarWord>| {
+        let carrier = |(line, words): (&&str, &Vec<BarWord>)| {
             let names = words.iter().filter(|w| **w == BarWord::Word).count();
+            // "-114" ahead of the name is how strong the signal is. Any other
+            // number can be part of the name, as in "Conference room 4".
+            let strength = line.starts_with(['-', '–', '−']) && words[0] == BarWord::Number;
             let signal = words
                 .iter()
-                .any(|w| matches!(w, BarWord::Number | BarWord::Signal | BarWord::Mark));
-            names == 0 || (names <= MOST_NAME_WORDS && signal)
+                .any(|w| matches!(w, BarWord::Signal | BarWord::Mark));
+            names == 0 || (names <= MOST_NAME_WORDS && (signal || strength))
         };
-        let bar = !lines[clock].contains(&BarWord::Word) && lines[..clock].iter().all(carrier);
+        let bar = !lines[clock].contains(&BarWord::Word)
+            && first.iter().zip(&lines[..clock]).all(carrier);
         if bar { clock } else { 0 }
     }
 
@@ -6641,6 +6645,7 @@ mod tests {
             &["9:18", ".ll 5G", "64"],
             &["•oo•o Fernwood", "7:45 AM", "1 75%"],
             &["-114 Fernwood LTE", "12:43 PM", "1X44%"],
+            &["-114 Fernwood", "12:43 PM", "44"],
         ] {
             let with_words = [bar, &["Juniper Street", "Open until late"]].concat();
             assert_eq!(
@@ -6650,6 +6655,11 @@ mod tests {
             );
             assert_eq!(title(bar, "en-US"), None, "{bar:?}");
         }
+        // A number that isn't how strong the signal is belongs to the words.
+        assert_eq!(
+            title(&["Conference room 4", "9:30 AM", "Juniper Street"], "en-US").as_deref(),
+            Some("Conference room 4")
+        );
         assert_eq!(
             title(&["10:02 So. 20. Dez. Ahornapp", "Wacholderweg"], "de").as_deref(),
             Some("Wacholderweg")

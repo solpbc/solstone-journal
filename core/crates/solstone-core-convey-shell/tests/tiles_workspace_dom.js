@@ -1614,6 +1614,22 @@ test('what became of a change is told outside the list, and good news leaves by 
   env.waits.splice(0).forEach((end) => end());
   assert(!band(), 'gone after its time');
 
+  // The list is read before it is told, and that can take longer than its time.
+  journal.mode = 'held';
+  TILE_CHANGES.pin(env);
+  await flush();
+  let answer;
+  journal.readWait = new Promise((resolve) => { answer = resolve; });
+  journal.late.splice(0).forEach((reply) => reply());
+  await flush();
+  assert(!band(), 'the list is still being read');
+  env.waits.splice(0).forEach((end) => end());
+  answer();
+  await flush();
+  assert(band(), 'told once it can be read');
+  env.waits.splice(0).forEach((end) => end());
+  assert(!band());
+
   journal.mode = 'refuse';
   TILE_CHANGES['use an update'](env);
   await flush();

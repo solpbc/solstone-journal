@@ -5062,6 +5062,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
   installRealEscapeHtml(context);
   vm.runInContext(`const sourceMetadataByName = { chatgpt: { display_name: 'CARD:chatgpt' } };
     let importsCache = ${JSON.stringify(rows)};
+    let importEvents = {};
     let listReads = 0;
     let nextList = null;
     async function loadImports() { listReads += 1; if (nextList) importsCache = nextList; return nextList !== false; }`, context);
@@ -5233,6 +5234,20 @@ async function runNeverStartedDeleteDialog() {
   await flushDelete();
   await flushDelete();
   assert.deepStrictEqual(text(listed.byId.importDeleteModalBody.children, 'import-delete-never-started'), [C.neverStarted.one]);
+
+  // One of two was started elsewhere since the list was read, and failed with
+  // some of it in: the dialog for both doesn't say that nothing came in.
+  const other = '20261104_161200';
+  const heard = importDeleteHarness({ rows: [row, { ...row, timestamp: other }] });
+  const chosen = () => {
+    heard.api.enterImportPick();
+    heard.api.selectAllImports();
+    heard.api.deleteChosenImports();
+    return ['import-delete-never-started', 'import-delete-stays'].map((name) => text(heard.byId.importDeleteModalBody.children, name).length);
+  };
+  assert.deepStrictEqual(chosen(), [1, 0]);
+  vm.runInContext(`importEvents['${other}'] = { event: 'error', import_id: '${other}' };`, heard.context);
+  assert.deepStrictEqual(chosen(), [0, 1]);
   cases += 1;
 }
 

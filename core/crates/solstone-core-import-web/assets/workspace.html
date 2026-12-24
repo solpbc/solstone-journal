@@ -4438,8 +4438,10 @@ function importSourceName(sourceType, display) {
     || '';
 }
 
+// One the page has heard of since the list was read may have started elsewhere,
+// so its dialog doesn't say that nothing came in.
 function importDeleteItem(imp) {
-  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0, neverStarted: imp.status === 'pending', at: (imp.imported_at || imp.created_at) * 1000 };
+  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0, neverStarted: imp.status === 'pending' && !importEvents[imp.timestamp], at: (imp.imported_at || imp.created_at) * 1000 };
 }
 
 // What one import's dialog lists, from its preview: nothing yet while it loads,

@@ -1946,9 +1946,12 @@ asyncTest('an answer whose group cannot be filled up again stands, and the next 
   assert.deepStrictEqual([cardsIn(root, 'pair').length, errorIn(root).length], [39, 0]);
 });
 
-asyncTest('two answers in a row each make up for one, whichever read lands first', async () => {
-  const root = await renderWorkspace(stateOfMany(45));
+// With 22 the first read to land brings the last one, and takes "show more" with it.
+for (const count of [45, 22]) asyncTest(`two answers in a row of ${count} each make up for one, whichever read lands first`, async () => {
+  const root = await renderWorkspace(stateOfMany(count));
   const held = [];
+  const wrong = [];
+  root.page.logError = (error) => wrong.push(String(error));
   root.journal.holds = (url) => {
     if (!url.includes('group=pair') || held.length > 1) return null;
     const body = root.journal.read(url);
@@ -1964,6 +1967,7 @@ asyncTest('two answers in a row each make up for one, whichever read lands first
   }
   const now = cardsIn(root, 'pair').map((card) => card.dataset.key);
   assert.deepStrictEqual([now.length, new Set(now).size, now.slice(0, 18)], [20, 20, before.slice(2)]);
+  assert.deepStrictEqual([wrong, Boolean(moreIn(root, 'pair'))], [[], count > 22]);
 });
 
 asyncTest('facet suggestions that are one facet count together, and that decides where the row stands', async () => {
