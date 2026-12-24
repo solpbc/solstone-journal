@@ -170,6 +170,8 @@
   // and the names sent for it.
   const changing = new Map();
   const sentNames = new Map();
+  // The sheet that is open. Each day has its own.
+  let openSheet = null;
 
   function jsonPost(payload) {
     return {
@@ -293,6 +295,8 @@
     destroy() {
       this.close({ restoreFocus: false });
       this.backdrop.remove();
+      // The lists it told have gone with it.
+      this.onIdentified = this.onDismissed = this.onDoubt = function noop() {};
     }
 
     setCopy(copy) {
@@ -311,6 +315,7 @@
       this.requestSignature = '';
       this.requestId = '';
       this.opened = true;
+      openSheet = this;
       this.visit += 1;
       if (this.trigger) {
         this.trigger.setAttribute('aria-haspopup', 'dialog');
@@ -325,6 +330,7 @@
       const restoreFocus = !options || options.restoreFocus !== false;
       const wasOpen = this.opened;
       this.opened = false;
+      if (openSheet === this) openSheet = null;
       this.visit += 1;
       this.presence = null;
       this.cluster = null;
@@ -360,11 +366,15 @@
       return { clusterId, cluster, lines, key: lines.join(' ') || clusterId };
     }
 
-    // The same for a change that belongs to the voice: the owner can have closed
-    // the sheet and opened that voice again.
-    hereFor({ key }) {
+    // The sheet a change is told in: this one while it is still open, and for a
+    // change that belongs to `voice` any that shows it. The owner can have closed
+    // this one and opened that voice again, also on another day.
+    sheetFor(voice) {
       const here = this.here();
-      return () => here() || Boolean(this.opened && this.presence && this.voice().key === key);
+      return () => {
+        if (here()) return this;
+        return voice && openSheet?.presence && openSheet.voice().key === voice.key ? openSheet : null;
+      };
     }
 
     // While a change of the voice is out, no other one can start.
@@ -898,38 +908,44 @@
     // of it. `record` finds it in what `check` reads, where a read can tell.
     // `done` gets the reply, or that record when the reply was lost, whatever
     // the sheet shows by then: its last argument tells whether that is still
-    // this voice. Any other ending is told where it was pressed, or in a notice
-    // that names `item`. `out` is there for a change of the voice's number: one at
-    // a time, and none once the number is another voice's. `other` finds an
-    // earlier one that was made after all, and tells it instead.
-    async change(pressed, item, { url, payload, check, record, done, declined, refused, out, other, ...what }) {
+    // this voice, and in which `sheet`. Any other ending is told where it was
+    // pressed, or in a notice that names `item`. `out` is there for a change of
+    // the voice's number: one at a time, and none once the number is another
+    // voice's. `other` finds an earlier one that was made after all, and tells it
+    // instead: `standsText` says what that one made of the voice, where nobody
+    // sees its receipt.
+    async change(pressed, item, { url, payload, check, record, done, declined, refused, out, other, standsText, ...what }) {
       const held = this.voice();
       if (out && changing.has(held.key)) return undefined;
-      const here = out ? this.hereFor(held) : this.here();
-      const buttons = () => Array.from(this.dialog.querySelectorAll(pressed));
+      const at = this.sheetFor(out && held);
+      const here = () => Boolean(at());
+      const buttons = () => Array.from((at() || this).dialog.querySelectorAll(pressed));
+      const where = window.location.pathname;
       let read = null;
       const look = async () => {
         read = await check();
         return read;
       };
       const failed = (result) => {
-        const text = result.error?.voiceChanged ? this.changedText() : this.notSavedText(result);
-        if (here()) this.renderStatus(text, buttons()[0]);
-        else this.notify(text, item);
+        const text = result.error?.voiceChanged ? result.error.serverMessage : this.notSavedText(result);
+        if (here()) at().renderStatus(text, buttons()[0]);
+        else this.notify(text, item, where);
       };
       const free = () => {
         if (out && changing.get(held.key) === out) changing.delete(held.key);
         if (!here()) return;
-        if (out) this.renderChanging();
+        if (out) at().renderChanging();
         else buttons().forEach((button) => { button.disabled = false; });
       };
       const draw = async (result) => {
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
         free();
-        if (here() && this.doc.activeElement === this.dialog) buttons()[0]?.focus();
-        if (found) return done(found, { held, here, failed });
-        if (here() && declined?.(result)) return undefined;
-        this.onDoubt();
+        const sheet = at() || this;
+        if (here() && this.doc.activeElement === sheet.dialog) buttons()[0]?.focus();
+        if (found && result.state !== 'saved' && !here()) this.notify(this.notSavedText({ state: 'not_sent' }), [item, standsText(found)].join(' · '), where);
+        if (found) return done(found, { held, sheet, here, failed });
+        if (here() && declined?.(result, sheet)) return undefined;
+        sheet.onDoubt();
         this.logError(result.error, { context: 'speakers-who-is-this:change' });
         if (!here() && !result.error?.voiceChanged) return false;
         return failed(result);
@@ -947,13 +963,13 @@
           intent: JSON.stringify(payload),
           // The journal takes the same one twice as once.
           repeatable: true,
-          refused: ({ unsent, reasonCode }) => unsent === true || refused.includes(reasonCode),
-          send: async () => {
-            if (out) await this.stillListed(held);
-            return this.read(url, { ...jsonPost(payload), noAuthRedirect: true });
-          },
+          refused,
+          // Until this has answered nothing has gone, and a lock ends it there.
+          first: out ? () => this.stillListed(held) : null,
+          send: () => this.read(url, { ...jsonPost(payload), noAuthRedirect: true }),
           ...(check ? { check: look, shown: (saved) => Boolean(record(saved)) } : {}),
           draw,
+          outlasts: Boolean(out),
         }, item);
       } finally {
         free();
@@ -964,10 +980,13 @@
     // number only, so nothing is sent once that is another voice's.
     async stillListed(held) {
       const list = await this.first(LIST_URL);
-      const now = Array.isArray(list?.clusters) ? list.clusters.find((cluster) => String(cluster.cluster_id) === held.clusterId) : null;
+      const clusters = Array.isArray(list?.clusters) ? list.clusters : [];
+      const now = clusters.find((cluster) => String(cluster.cluster_id) === held.clusterId);
       if (now && sameVoice(held, now.samples)) return;
+      const listed = clusters.some((cluster) => isVoice(held, cluster));
+      const serverMessage = listed ? this.changedText() : window.JournalI18n.render('journal.window.speakers.discovery.voice.not.found');
       throw Object.assign(new window.ApiError({
-        status: 0, statusText: '', serverMessage: this.changedText(), url: LIST_URL, timestamp: Date.now(),
+        status: 0, statusText: '', serverMessage, url: LIST_URL, timestamp: Date.now(),
       }), { unsent: true, voiceChanged: true });
     }
 
@@ -1021,23 +1040,24 @@
             return result && { ...result, entity_name: result.entity_name || result.target_entity_name || name };
           }).find(Boolean);
         },
-        declined: ({ error }) => {
+        standsText: (result) => this.namedText(result.entity_name),
+        declined: ({ error }, sheet) => {
           if (!this.shouldRefreshReviewedSet(error, target)) return false;
           this.logError(error, { context: 'speakers-who-is-this:stale-reviewed-set' });
-          this.refreshCreateNameGate(target.name);
+          sheet.refreshCreateNameGate(target.name);
           return true;
         },
-        done: (result, { held, here, failed }) => {
+        done: (result, { held, sheet, here, failed }) => {
           if (result.status !== 'identified') {
             if (here() && this.shouldRefreshReviewedSet(result, target)) {
-              this.refreshCreateNameGate(target.name);
+              sheet.refreshCreateNameGate(target.name);
               return;
             }
             failed({ state: 'refused' });
             return;
           }
-          if (here()) this.renderReceipt({ ...result, entity_name: result.entity_name || result.target_entity_name || target.name });
-          this.onIdentified({ ...held, result });
+          if (here()) sheet.renderReceipt({ ...result, entity_name: result.entity_name || result.target_entity_name || target.name });
+          sheet.onIdentified({ ...held, result });
         },
       });
     }
@@ -1059,11 +1079,15 @@
       await this.resolveCreateName(name);
     }
 
+    namedText(name) {
+      return window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', name]]);
+    }
+
     renderReceipt(result, partialMessage) {
       this.receiptResult = result;
       const body = this.renderFrame('spk-who-receipt-state');
       this.dialog.querySelector('.spk-who-title').textContent = window.JournalI18n.render('journal.window.speakers.who.identify.receipt.heading', [['person_name', result.entity_name]]);
-      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', result.entity_name]])));
+      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', this.namedText(result.entity_name)));
       if (partialMessage) {
         append(body, textEl(this.doc, 'p', 'spk-status spk-status-error spk-who-undo-partial', partialMessage));
       }
@@ -1132,9 +1156,9 @@
         out: {},
         // Only the reply can say so: a voice also leaves the list when it is
         // named, and when the journal looks for voices again.
-        done: (result, { held, here }) => {
-          if (here()) this.renderDismissed(disposition);
-          this.onDismissed({ ...held, result });
+        done: (result, { held, sheet, here }) => {
+          if (here()) sheet.renderDismissed(disposition);
+          sheet.onDismissed({ ...held, result });
         },
       });
     }

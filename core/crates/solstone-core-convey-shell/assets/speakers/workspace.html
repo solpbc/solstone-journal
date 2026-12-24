@@ -2266,11 +2266,9 @@ function changeOwnerVoice(run, action, { payload, draw }) {
     subject: 'owner-voice',
     intent: JSON.stringify([action, payload ?? null]),
     kind: action,
-    send: async () => {
-      before = await readFirst(OWNER_STATUS_URL);
-      return run.read(url, postJson(payload));
-    },
-    refused: ({ unsent, reasonCode }) => unsent === true || reasonCode === already || OWNER_VOICE_REFUSALS.includes(reasonCode),
+    first: async () => { before = await window.apiJson(OWNER_STATUS_URL, { scope: 'shell', cache: 'no-store' }); },
+    send: () => run.read(url, postJson(payload)),
+    refused: ({ reasonCode }) => reasonCode === already || OWNER_VOICE_REFUSALS.includes(reasonCode),
     check: () => run.read(OWNER_STATUS_URL, { fresh: true }),
     shown: seen,
     from: OWNER_STATUS_URL,
@@ -2416,8 +2414,9 @@ function openRun(ctx, arrival) {
     // false when the page has no place left for it. Then, and once the run has
     // ended, an ending that isn't saved goes to a notice that names `item`,
     // until it is known. `from` names the view's own read that can show the
-    // change, and `seen` finds it there.
-    async settle({ from, seen, draw, fallback, where = window.location.pathname, ...change }, item) {
+    // change, and `seen` finds it there. With `outlasts`, `draw` finds its place
+    // in a later run by itself, and is asked there too.
+    async settle({ from, seen, draw, outlasts = false, fallback, where = window.location.pathname, ...change }, item) {
       if (over()) return;
       const { subject } = change;
       const before = openDoubts.get(subject);
@@ -2429,7 +2428,7 @@ function openRun(ctx, arrival) {
         unsaid = null;
         if (ending.state === 'dropped') return;
         const result = ending.error?.unsent ? { ...ending, state: 'not_sent' } : ending;
-        const drawn = over() ? false : await draw(result);
+        const drawn = (outlasts ? ctx.disposed : over()) ? false : await draw(result);
         if (drawn === false && result.state !== 'saved' && !ctx.disposed) unsaid = notifyNotSaved(notSavedText(result, fallback), item, where);
       };
       holds += 1;
@@ -3109,7 +3108,9 @@ function runDay(ctx, page) {
     return ctx.readSince(result, 'owner') ? undefined : checkOwnerStatus();
   }
 
-  // The journal looks for the owner's voice when a read says it hasn't yet.
+  // The journal looks for the owner's voice when a read says it hasn't yet. The
+  // owner pressed nothing, so nothing is asked, and one that didn't go says
+  // nothing: the next read that says so looks again.
   async function detectOwnerVoice() {
     ownerDetectionInFlight = true;
     const draw = (result) => {
@@ -3119,6 +3120,7 @@ function runDay(ctx, page) {
         ownerStatusAfter(result);
         return;
       }
+      if (result.state === 'not_sent') return;
       const text = notSavedText(result);
       showOwnerNote(window.SolWrites.unsettledText(result.state)
         ? text
@@ -3130,6 +3132,7 @@ function runDay(ctx, page) {
       intent: 'detect',
       kind: 'detect',
       repeatable: true,
+      unasked: true,
       send: () => ctx.read('/app/speakers/api/owner/detect', postJson()),
       refused: ['speaker_owner_identity_invalid'],
       check: () => ctx.read(OWNER_STATUS_URL, { fresh: true }),

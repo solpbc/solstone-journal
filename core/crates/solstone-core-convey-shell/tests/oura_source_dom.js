@@ -381,6 +381,33 @@ module.exports = async function ouraSourceCases(manifestDir) {
     },
   });
 
+  await test('a lock while the page still reads what was there before a change: nothing is sent, what was typed stays, and it goes when pressed again', async () => {
+    const change = CHANGES['start a sign-in'];
+    for (const over of [false, true]) {
+      const h = await change.open();
+      h.readTakes = 5000;
+      change.press(h);
+      await h.advance(1000);
+      h.lock();
+      if (over) h.unlock();
+      await h.advance(20000);
+      assert.strictEqual(h.sent.length, 0);
+      h.readTakes = 0;
+      if (!over) h.unlock();
+      await h.settle();
+      assert.strictEqual(h.sent.length, 0);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      assert.deepStrictEqual(h.notices, []);
+      change.kept(h);
+      change.press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.strictEqual(h.sent.length, 1);
+      assert.ok(change.done(h), h.root.textContent);
+      h.dispose();
+    }
+  });
+
   await test('a start the journal refuses keeps the app\'s id and secret, in the form they were typed in', async () => {
     for (const status of [NOTHING, CONNECTED]) {
       const h = await ouraPage(manifestDir, status);
@@ -648,6 +675,20 @@ module.exports = async function ouraSourceCases(manifestDir) {
     assert.ok(form && h.root.querySelector('#oura-client') === form);
     assert.deepStrictEqual(told(h), [[say(h, 'expired'), 'Oura']]);
     h.dispose();
+  });
+
+  await test('a change refused after the page was left is told in the page\'s own words, with its source', async () => {
+    for (const [name, status, code, key] of [['finish a sign-in', 502, 'http_post', 'failed'], ['finish a sign-in', 502, 'sync_lock', 'failed'],
+      ['finish a sign-in', 404, 'attempt_gone', 'expired'], ['start a sign-in', 409, 'busy', 'busy'], ['disconnect', 403, 'owner_required', 'failed']]) {
+      const h = await CHANGES[name].open();
+      h.mode = { refuse: true, hold: true, status, body: { error: code } };
+      CHANGES[name].press(h);
+      await h.settle();
+      h.dispose();
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(h.notices.map((one) => one.title), [`${say(h, key)} · Oura`], `${name}, ${code}`);
+    }
   });
 
   await test('a change that ended because its page was given up draws and tells nothing', async () => {

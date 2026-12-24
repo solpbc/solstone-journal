@@ -831,6 +831,14 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
         resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status }));
       },
       fail(error = new TypeError('Failed to fetch')) { if (!call.settled) { call.settled = true; reject(error); } },
+      // A held one gets there after all.
+      release() { give(serve(url, opts)); },
+    };
+    const give = (value) => {
+      if (value === LOST) Promise.resolve().then(() => call.fail());
+      else if (value instanceof Answered) Promise.resolve().then(() => call.answer(value.body, value.status));
+      else if (value === CUT) Promise.resolve().then(() => call.cut());
+      else if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
     };
     if (opts?.signal) {
       const onAbort = () => { call.aborted = true; call.fail(abortError()); };
@@ -843,11 +851,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       Promise.resolve().then(() => call.answer(refusal[2], refusal[1]));
       return;
     }
-    const value = page.hold(call) ? undefined : serve(url, opts);
-    if (value === LOST) Promise.resolve().then(() => call.fail());
-    else if (value instanceof Answered) Promise.resolve().then(() => call.answer(value.body, value.status));
-    else if (value === CUT) Promise.resolve().then(() => call.cut());
-    else if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
+    if (!page.hold(call)) call.release();
   });
   window.fetch = (url, opts = {}) => ask(url, opts, opts.viaApi ? 'api' : 'fetch');
 
@@ -863,7 +867,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     // As the shell does it. "lock now" is told twice. When the PIN's time runs
     // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
-      window.solDashboardLock = { covered: true, beforeNavigation: async () => 'open' };
+      window.solDashboardLock = { covered: true, pinNeeded: true, beforeNavigation: async () => 'open' };
       window.fire({ type: 'sol-dashboard-pin-needed' });
       if (pinRanOut) page.shellHears.forEach(({ fn }) => fn.call(window, { type: 'sol-dashboard-lock-engaged' }));
       else window.fire({ type: 'sol-dashboard-lock-engaged' });
@@ -871,7 +875,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       await settle();
     },
     async unlock() {
-      window.solDashboardLock.covered = false;
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = false;
       window.fire({ type: 'sol-dashboard-unlocked' });
       await settle();
     },
@@ -3532,16 +3536,16 @@ module.exports = async function importContractCases(crateDir) {
   });
 
   // A file sent in chunks. The journal takes a chunk only at its own offset.
-  async function sendInChunks({ chunkReply, status = () => null, commitReply = null }) {
+  async function sendInChunks({ chunkReply, status = () => null, commitReply = null, by = 'quick', until = null }) {
     const chunk = 96 * 1024;
     const bytes = require('crypto').randomBytes(chunk + 4096);
     const j = keeping();
-    const up = { offset: 0, puts: 0, reads: 0, commits: 0, staged: 0 };
+    const up = { offset: 0, puts: 0, reads: 0, commits: 0, staged: 0, creates: 0 };
     let item;
     const at = () => ({ upload_id: 'up-1', next_offset: up.offset, total_bytes: bytes.length, chunk_bytes: chunk });
     Object.assign(j.answers, {
       'GET /app/import/api/sources': { ...sourcesAnswer(), resumable: { threshold_bytes: 64 * 1024, chunk_bytes: chunk, max_file_bytes: 1024 ** 3 } },
-      'POST /app/import/api/uploads': (_u, opts) => { item = JSON.parse(opts.body).client_item_id; return at(); },
+      'POST /app/import/api/uploads': (_u, opts) => { up.creates += 1; item = JSON.parse(opts.body).client_item_id; return at(); },
       'GET /app/import/api/uploads/up-1': () => { up.reads += 1; return status(up.reads) || at(); },
       'PUT /app/import/api/uploads/up-1': (u, opts) => {
         up.puts += 1;
@@ -3558,15 +3562,33 @@ module.exports = async function importContractCases(crateDir) {
         return commitReply || { status: 'staged', path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, detected: { timestamp: SAVED } };
       },
     });
-    const p = await boot(env, '/app/import/#guide/quick', { answers: j.answer });
-    p.byId('fileInput').onchange({ target: { files: [{
-      name: 'big-notes.md', size: bytes.length, type: 'text/markdown', lastModified: 1767225600000,
+    const p = await boot(env, { quick: '/app/import/#guide/quick', guided: '/app/import/#guide/chatgpt', drop: '/app/import/' }[by], { answers: j.answer });
+    const file = (name) => ({
+      name, size: bytes.length, type: 'text/markdown', lastModified: 1767225600000,
       slice: (from = 0, to = bytes.length) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(bytes.subarray(from, to)).buffer }),
-    }] } });
-    p.byId('importForm').onsubmit({ preventDefault() {} });
-    for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); }
-    await settle();
-    return { p, up };
+    });
+    const press = async (names = ['big-notes.md']) => {
+      if (by === 'quick') p.byId('importForm').onsubmit({ preventDefault() {} });
+      else if (by === 'guided') p.press(p.byId('guidedStartBtn'));
+      else {
+        p.byId('universalFileInput').files = names.map(file);
+        p.doc.dispatch(p.byId('universalFileInput'), { type: 'change' });
+      }
+      await settle();
+    };
+    const pass = async () => {
+      for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); }
+      await settle();
+    };
+    if (by === 'quick') p.byId('fileInput').onchange({ target: { files: [file('big-notes.md')] } });
+    if (by === 'guided') {
+      p.byId('guidedFileInput').files = [file('big-notes.md')];
+      p.doc.dispatch(p.byId('guidedFileInput'), { type: 'change' });
+    }
+    if (until) p.holds.push(until);
+    if (by !== 'drop') await press();
+    if (!until && by !== 'drop') await pass();
+    return { j, p, up, press, pass };
   }
 
   await test('an upload whose chunk went through and whose next read was dropped too goes on from where the journal is', async () => {
@@ -3581,6 +3603,104 @@ module.exports = async function importContractCases(crateDir) {
       assert.deepStrictEqual([said(p), up.staged], [[], 1]);
       assert.ok(p.byId('savedPath').value === '/journal/imports/x');
     }
+  });
+
+  const isPiece = (call) => call.method === 'PUT';
+  const isCommit = (call) => call.url.endsWith('/commit');
+  const isCreate = (call) => call.method === 'POST' && call.url.endsWith('/uploads');
+  // A lock, still there or over, while the request a case names is out.
+  async function lockedOver({ p }, held, { over = false, answer = null } = {}) {
+    const call = p.held().find(held);
+    assert.ok(call, 'it is out');
+    p.holds.length = 0;
+    await p.lock();
+    if (over) await p.unlock();
+    if (answer) answer(call);
+    else call.release();
+  }
+
+  for (const by of ['quick', 'guided']) for (const over of [false, true]) {
+    await testLocked(`a lock over the pieces of a file (${by}), ${over ? 'over again' : 'still there'}: they finish, and the rest takes a press that sends none again`, async () => {
+      const up = await sendInChunks({ chunkReply: () => null, by, until: isPiece });
+      const { p } = up;
+      await lockedOver(up, isPiece, { over });
+      await up.pass();
+      assert.deepStrictEqual([up.up.puts, up.up.commits, up.up.creates], [2, 0, 1], 'moved, and no more');
+      const told = said(p).length;
+      if (!over) {
+        assert.strictEqual(told, 0, 'nothing is told behind the lock');
+        await p.unlock();
+        await up.pass();
+      }
+      assert.deepStrictEqual([up.up.commits, said(p)], [0, [unsettled(p, 'not_sent')]]);
+      const writes = p.writes().length;
+      await up.press();
+      await up.pass();
+      assert.deepStrictEqual([up.up.puts, up.up.commits, up.up.creates, up.up.staged], [2, 1, 1, 1]);
+      assert.ok(isCommit(p.writes()[writes]), 'the commit is the first to go');
+      assert.strictEqual(said(p).length, 1);
+    });
+  }
+
+  await testLocked('a lock before the first piece of a file, or before it is begun: nothing of it goes', async () => {
+    for (const over of [false, true]) {
+      const up = await sendInChunks({ chunkReply: () => null, until: isCreate });
+      await lockedOver(up, isCreate, { over });
+      await up.pass();
+      if (!over) await up.p.unlock();
+      await up.pass();
+      assert.deepStrictEqual([up.up.creates, up.up.puts, said(up.p)], [1, 0, [unsettled(up.p, 'not_sent')]]);
+      await up.press();
+      await up.pass();
+      assert.deepStrictEqual([up.up.puts, up.up.staged], [2, 1]);
+    }
+  });
+
+  await testLocked('a commit whose reply is lost to a lock is looked for, and not sent again', async () => {
+    for (const over of [false, true]) {
+      const up = await sendInChunks({ chunkReply: () => null, until: isCommit });
+      const { p } = up;
+      await lockedOver(up, isCommit, { over, answer: (call) => { up.j.answer(call.url, { method: 'POST' }); call.fail(); } });
+      await up.pass();
+      if (!over) await p.unlock();
+      await up.pass();
+      assert.deepStrictEqual([up.up.commits, said(p)], [1, []]);
+      assert.strictEqual(p.byId('savedPath').value, '/journal/imports/x');
+    }
+  });
+
+  await testLocked("a guide's file whose commit is answered over a lock is there, and its settings and preview take a press", async () => {
+    for (const over of [false, true]) {
+      const up = await sendInChunks({ chunkReply: () => null, by: 'guided', until: isCommit });
+      const { p } = up;
+      await lockedOver(up, isCommit, { over });
+      await up.pass();
+      if (!over) await p.unlock();
+      await up.pass();
+      assert.ok(isCommit(p.writes().at(-1)), p.writes().at(-1).url);
+      assert.ok(!p.window.SolFocus.isBusy(p.byId('guidedStartBtn')) && said(p).length === 0);
+      await up.press();
+      assert.deepStrictEqual([up.up.commits, p.writes().filter((call) => call.url.endsWith('/meta')).length], [1, 1]);
+    }
+  });
+
+  await testLocked('several files dropped, and a lock over the first: it ends as it stands, and the others are told by name as not sent', async () => {
+    const up = await sendInChunks({ chunkReply: () => null, by: 'drop' });
+    const { p } = up;
+    p.holds.push(isPiece);
+    await up.press(['one.md', 'two.md', 'three.md']);
+    await lockedOver(up, isPiece);
+    await up.pass();
+    await p.unlock();
+    await up.pass();
+    assert.deepStrictEqual([up.up.creates, up.up.puts, up.up.commits], [1, 2, 0]);
+    const rows = p.qa('.import-drop-card').map((row) => row.textContent);
+    assert.deepStrictEqual(rows.map((row) => row.includes(unsettled(p, 'not_sent'))), [true, true, true]);
+    assert.ok(['one.md', 'two.md', 'three.md'].every((name, index) => rows[index].includes(name)), rows.join());
+    // Dropped again, the first goes on as the item it was.
+    await up.press(['one.md']);
+    await up.pass();
+    assert.deepStrictEqual([up.up.creates, up.up.puts, up.up.commits, up.up.staged], [1, 2, 1, 1]);
   });
 
   await test('rows brought by "load more", and what is selected among them, outlive the next read of the list', async () => {
@@ -4437,6 +4557,27 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  await test('the button of a guide opened again while its start is out works once that start has ended', async () => {
+    for (const refused of [false, true]) {
+      const { j, p, call } = await openChange(CHANGES['a start from the guide']);
+      p.window.history.back();
+      await settle();
+      await pressOn('[data-import-source="chatgpt"]')(p);
+      const input = p.byId('guidedFileInput');
+      input.files = [{ name: 'other.zip', size: 11 }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      const button = p.byId('guidedStartBtn');
+      call.answer(refused ? { error: 'the journal said no', reason_code: 'the_reason' } : j.land(), refused ? 400 : 200);
+      await settle();
+      assert.ok(p.byId('guidedStartBtn') === button && !p.window.SolFocus.isBusy(button));
+      const sent = p.writes().length;
+      p.press(button);
+      await settle();
+      assert.ok(p.writes().length > sent, 'a press is taken');
+    }
+  });
+
   await testLocked('a lock over the list: one read, what was selected stays, and the next delete works', async () => {
     const j = keeping();
     const p = await boot(env, '/app/import/', { answers: j.answer });
@@ -4496,6 +4637,86 @@ module.exports = async function importContractCases(crateDir) {
     await pressOn('[data-saved-start-discard-trigger]')(p);
     await pressOn('[data-discard-confirm]')(p);
     assert.strictEqual(p.window.location.pathname, '/app/import/');
+  });
+
+  await testLocked('a small file dropped again after a lock is staged once, and the one behind it waits for that drop', async () => {
+    const j = keeping((key) => key.endsWith('/save'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    const drop = async () => {
+      const input = p.byId('universalFileInput');
+      input.files = ['one.md', 'two.md'].map((name) => ({ name, size: 64, type: 'text/markdown', lastModified: 1767225600000 }));
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+    };
+    const items = () => p.writes().filter((call) => call.url.endsWith('/save')).map((call) => call.body.get('client_item_id'));
+    j.mode = 'held';
+    await drop();
+    await p.lock();
+    await p.unlock();
+    assert.strictEqual(items().length, 1);
+    j.mode = 'ok';
+    p.window.SolQuestion.yes = true;
+    await drop();
+    const [first, again, other] = items();
+    assert.ok(first && first === again && other && other !== first, 'the same item, and then the other');
+  });
+
+  for (const [name, only, first, again, isLook] of [
+    ['a save', '/save', (p) => validateQuick(p, false), async (p) => { p.doc.dispatch(p.byId('importForm'), { type: 'submit' }); await settle(); },
+      (call) => call.url.includes('client_item_id=')],
+    ['a delete', 'DELETE', (p) => confirmDelete(p, DONE), (p) => confirmDelete(p, DONE), (call) => call.url.endsWith('/api/trash') || isDetail(DONE)(call)],
+  ]) {
+    await testLocked(`${name} pressed again after nobody could confirm it, and a lock while it is looked for: nothing goes by itself`, async () => {
+      for (const over of [false, true]) {
+        const j = keeping((key) => key.startsWith(only) || key.endsWith(only));
+        const p = await boot(env, '/app/import/', { answers: j.answer });
+        p.window.SolQuestion.yes = true;
+        j.mode = 'never';
+        await first(p);
+        const sent = j.sent.length;
+        j.mode = 'ok';
+        p.holds.push(isLook);
+        await again(p);
+        const looks = p.held().filter(isLook);
+        assert.ok(looks.length, 'it looks first');
+        p.holds.length = 0;
+        await p.lock();
+        if (over) await p.unlock();
+        looks.forEach((call) => call.release());
+        await settle();
+        if (!over) await p.unlock();
+        await settle();
+        assert.strictEqual(j.sent.length, sent, 'nothing went by itself');
+        await again(p);
+        assert.strictEqual(j.sent.length, sent + 1, 'and the next press works');
+      }
+    });
+  }
+
+  await testLocked("two settings of an import's own page: the one that waits doesn't go after a lock", async () => {
+    const j = keeping((key) => key.endsWith('/meta'));
+    staged(j);
+    const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+    const type = async (value) => {
+      const field = p.q('[data-review-context]');
+      field.value = value;
+      p.doc.dispatch(field, { type: 'input' });
+      p.doc.dispatch(field, { type: 'change' });
+      await settle();
+    };
+    j.mode = 'held';
+    await type('one');
+    await type('two');
+    assert.strictEqual(j.sent.length, 1);
+    p.window.SolQuestion.yes = true;
+    await p.lock();
+    await p.unlock();
+    assert.strictEqual(j.sent.length, 1);
+    assert.strictEqual(ownError(p), unsettled(p, 'not_sent'));
+    assert.strictEqual(p.q('[data-review-context]').value, 'two');
+    j.mode = 'ok';
+    await type('two');
+    assert.strictEqual(j.rows.get(SAVED).import_json.setting, 'two');
   });
 
   await testLocked('after a lock, a press on a save or a start that went through sends nothing again', async () => {

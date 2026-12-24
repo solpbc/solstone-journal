@@ -647,6 +647,14 @@
     return response.json().catch(() => null);
   }
 
+  // How often the owner has typed in a field for a secret. It tells a change
+  // from the next, so that no secret is kept to compare with. A change outlives
+  // its visit to the page, so the count does too.
+  let typed = 0;
+  // The passwords sent without an answer so far, each by its count. They can still
+  // land, also in a later visit.
+  const openPasswords = new Set();
+
   function mount(ctx, root, frame) {
     const doc = global.document;
     let disposed = false;
@@ -1152,10 +1160,7 @@
       aside: false, // whether the screen has no place of its own for it
     };
     const unsureText = () => global.SolWrites.unsettledText('unconfirmed');
-
-    // How often the owner has typed in a field for a secret. It tells a change
-    // from the next, so that no secret is kept to compare with.
-    let typed = 0;
+    const notSentText = () => global.SolWrites.unsettledText('not_sent');
 
     // A page that is only hidden is covered too, and its sign-in goes on. A lock
     // is what asks for the PIN.
@@ -1300,15 +1305,20 @@
       return res.ok ? { ok: false, status: 0, body: { unanswered: unsureText(), unsure: true } } : res;
     }
 
-    // The app can hand the answer over while the page is locked. If that may
-    // still go through, or can be sent again from the page, the attempt goes on
-    // being watched.
-    async function finishForApp(seq, attemptId, callbackUrl) {
+    // If the answer may still go through, or can be sent again from the page, the
+    // attempt goes on being watched. One the app hands over once the dashboard has
+    // locked (`still`) isn't sent: it waits in its field for the owner.
+    async function finishForApp(seq, attemptId, callbackUrl, still) {
       await unlocked;
-      const res = await finishStep(attemptId, callbackUrl);
-      if (!res || !res.body || !res.body.unanswered || seq !== state.oauthSeq) return res;
+      const goes = still();
+      let res = { ok: false, status: 0, body: { unanswered: notSentText() } };
+      if (goes) res = await finishStep(attemptId, callbackUrl);
+      if (ended() || !res || !res.body || !res.body.unanswered || seq !== state.oauthSeq) return res;
       state.oauthError = res.body.unanswered;
-      if (!res.body.unsure && !state.oauthPasteMode) return res;
+      if (!goes) {
+        state.oauthPasteInput = callbackUrl;
+        state.openFolds.add('oauth-paste');
+      } else if (!res.body.unsure && !state.oauthPasteMode) return res;
       state.oauthAttemptId = attemptId;
       state.oauthWaiting = true;
       state.oauthBusy = false;
@@ -1345,22 +1355,39 @@
       renderOAuthWaitingPanel(parent, state.oauthKind, state.oauthKind === 'microsoft' ? state.microsoftPurpose : state.gmailPurpose);
     }
 
-    // Without `shows` no read can tell whether it was made, only the reply.
-    async function passwordStep({ later, shows = true, ...step }) {
+    // `inUse` tells whether a mailbox is signed in to with such a password. No read
+    // tells which one it is, so one that takes another's place is known only by its
+    // reply, and so is one that goes while another is open. An earlier one can have
+    // landed since the press.
+    async function passwordStep({ later, refusedLater, inUse, ...step }) {
       const at = typed;
+      const mine = { at };
+      let replacing = false;
       const res = await sendStep({
         // These, too, come before a password is saved.
         refused: (error) => notBegun(error)
           || refusedFor(['unreachable', 'protocol', 'sign_in_store_unavailable'])(error),
         limitMs: SIGN_IN_LIMIT_MS,
-        later({ newest, stands }) {
+        first: async () => {
+          replacing = inUse(state.status) || Array.from(openPasswords).some((one) => one.at !== at);
+          openPasswords.add(mine);
+          return state.status;
+        },
+        shown: (snap) => !replacing && inUse(snap),
+        refusedLater(answer) {
+          openPasswords.delete(mine);
+          refusedLater(answer);
+        },
+        later({ newest, stands, read }) {
+          openPasswords.delete(mine);
           if (newest) state.errorMsg = '';
           // What was typed since stays.
-          if ((stands || !shows) && typed === at) later();
+          if ((stands || inUse(read)) && typed === at) later();
           repaint();
         },
         ...step,
       });
+      if (res && !(res.body && res.body.unsure)) openPasswords.delete(mine);
       if (res && res.ok && res.body && res.body.phase) res.body = { status: res.body };
       return res;
     }
@@ -1376,7 +1403,7 @@
         url: CONNECT_API,
         body: payload,
         intent: JSON.stringify({ ...payload, [secret]: typed }),
-        shown: connected,
+        inUse: connected,
         refusedLater,
         later() {
           state.passwordInput = '';
@@ -1386,9 +1413,6 @@
     }
 
     function newPasswordStep(payload, refusedLater) {
-      // The status shows that a password is in use, never which one, so a new one
-      // for the same sign-in stays in doubt.
-      const replacing = isPasswordAuth(state.status);
       return passwordStep({
         subject: 'email password ' + mailboxOf(state.status),
         kind: 'email-password',
@@ -1396,8 +1420,7 @@
         method: 'PUT',
         body: payload,
         intent: 'password ' + typed,
-        shows: !replacing,
-        shown: (snap) => !replacing && isPasswordAuth(snap),
+        inUse: isPasswordAuth,
         refusedLater,
         later() {
           state.newPasswordInput = '';
@@ -1867,11 +1890,20 @@
           try { controller.abort(); } catch (_) {}
         }
       };
+      // Once the dashboard has locked, no further step goes by itself.
+      const still = global.solContinuity.visit();
+      const lockedOut = async () => {
+        await unlocked;
+        terminalStartError = { code: fallbackCode, detail: { unanswered: notSentText() }, isDeviceCode: false };
+        abortRun();
+        return { available: false, reason: 'cancelled' };
+      };
 
       const startAttempt = async (brokerRedirectUri) => {
         if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
           return { available: false, reason: 'cancelled' };
         }
+        if (!still()) return lockedOut();
         const res = await startStep(endpoints.start, opts.buildPayload(brokerRedirectUri));
         if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
         if (opts.kind === 'microsoft' && !res.ok) {
@@ -1907,6 +1939,7 @@
         if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
           return { available: false, reason: 'cancelled' };
         }
+        if (!still()) return lockedOut();
         state.oauthCodeStarting = true;
         paint();
         const res = await startStep(endpoints.start, opts.buildDeviceCodePayload());
@@ -1940,7 +1973,7 @@
       } : null;
 
       const releaseServerAttempt = (attemptId) => {
-        if (!attemptId) return;
+        if (!attemptId || !still()) return;
         apiRequest(
           endpoints.cancel,
           'POST',
@@ -1958,9 +1991,10 @@
             signal: controller ? controller.signal : undefined,
             allowDeviceCode: Boolean(opts.allowDeviceCode),
             start: async ({ redirectUri }) => startAttempt(redirectUri || null),
-            finish: async ({ attemptId, callbackUrl }) => {
+            finish: async ({ attemptId, callbackUrl, strategy }) => {
               finishReached = true;
-              return finishForApp(seq, attemptId, callbackUrl);
+              // The owner's own address goes at the press.
+              return finishForApp(seq, attemptId, callbackUrl, strategy === 'paste_url' ? () => true : still);
             },
             waitForCompletion: async ({ attemptId, strategy }) => {
               if (ended() || seq !== state.oauthSeq) return { ok: false, reason: 'cancelled' };
@@ -2319,6 +2353,20 @@
       });
     }
 
+    // What a connect is sent from. The reason it is given is about that.
+    const connectForm = () => [mailboxOf(state.status), state.selectedProvider, state.emailInput.trim(),
+      state.hostInput.trim(), state.portInput, state.tlsModeInput].join('\n');
+
+    // The reason for a mailbox that the page isn't about any more.
+    function tellAside(text, account) {
+      if (state.errorMsg === unsureText()) state.errorMsg = '';
+      global.AppServices?.notifications?.show({
+        icon: 'triangle-alert', title: text, message: account, action: global.location.pathname,
+      });
+      repaint();
+      schedulePollIfNeeded();
+    }
+
     async function submitConnect(pinnedFingerprint) {
       if (state.switchMode) return;
       const imapMode = state.selectedProvider === 'imap';
@@ -2389,7 +2437,14 @@
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
-      const res = await connectStep(payload, imapMode, (answer) => connectFailed(answer, imapMode, repaint));
+      const form = connectForm();
+      const failed = (answer, draw) => {
+        const code = codeOf(answer.body);
+        if (!code || form === connectForm()) connectFailed(answer, imapMode, draw);
+        // Only the form it is for can ask about a certificate.
+        else tellAside(mapErrorCode(code === 'tls_untrusted_cert' ? '' : code, imapMode), email);
+      };
+      const res = await connectStep(payload, imapMode, (answer) => failed(answer, repaint));
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
@@ -2403,7 +2458,7 @@
         applyStatus(res.body.status, false);
         return;
       }
-      connectFailed(res, imapMode);
+      failed(res);
     }
 
     function connectFailed(res, imapMode, draw = paint) {
@@ -2535,8 +2590,14 @@
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
       const at = typed;
+      const { account } = state.status;
+      const mailbox = mailboxOf(state.status);
       const reason = ({ body }) => (body && body.unanswered) || mapErrorCode(codeOf(body), imapMode);
       const res = await newPasswordStep(payload, (answer) => {
+        if (mailboxOf(state.status) !== mailbox) {
+          tellAside(reason(answer), account);
+          return;
+        }
         state.errorMsg = reason(answer);
         repaint();
       });
@@ -2609,6 +2670,7 @@
         onConfirm: async (close) => {
           if (state.busy) return;
           const signIns = state.oauthSeq;
+          const still = global.solContinuity.visit();
           await change({
             busy: 'disconnect',
             close,
@@ -2621,7 +2683,7 @@
             done() {
               // One that was begun since goes on, with what it was begun from.
               if (state.oauthSeq !== signIns) return;
-              cancelEmailOAuth(true);
+              if (still()) cancelEmailOAuth(true);
               state.widenMode = false;
               state.replacePwOpen = false;
               state.reconnectMode = false;
@@ -5418,6 +5480,11 @@
         disposed = true;
         clearPoll();
         cancelEmailOAuth(true);
+        // A change in doubt keeps hold of the page, and no secret may stay with it.
+        state.passwordInput = '';
+        state.newPasswordInput = '';
+        root.querySelectorAll('#email-app-password, #email-new-password, #email-oauth-callback-url')
+          .forEach((field) => { field.value = ''; });
         closeModal();
       },
     };

@@ -528,6 +528,32 @@ module.exports = async function plaudSourceCases(manifestDir) {
     },
   });
 
+  await test('a lock while the page still reads what was there before a change: nothing is sent, and it goes when pressed again', async () => {
+    const change = CHANGES['start a sign-in'];
+    for (const over of [false, true]) {
+      const h = await change.open();
+      h.readTakes = 5000;
+      change.press(h);
+      await h.advance(1000);
+      h.lock();
+      if (over) h.unlock();
+      await h.advance(20000);
+      assert.strictEqual(h.sent.length, 0);
+      h.readTakes = 0;
+      if (!over) h.unlock();
+      await h.settle();
+      assert.strictEqual(h.sent.length, 0);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      assert.deepStrictEqual(h.notices, []);
+      change.press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.strictEqual(h.sent.length, 1);
+      assert.ok(change.done(h), h.root.textContent);
+      h.dispose();
+    }
+  });
+
   for (const [name, id] of [['hourly sync', '#plaudSyncEnabledInput'], ['keep originals', '#plaudKeepOriginalsInput']]) {
     await test(`${name}, refused: the journal's reason, and the switch where it was`, async () => {
       const h = await plaudPage(manifestDir, CONNECTED);

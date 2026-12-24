@@ -1334,7 +1334,7 @@ window.SolViews.register('thinking', (() => {
     const validation = result?.key_validation?.[provider] || result?.validation || {};
     if (!stillHere()) {
       renderFn();
-      return {status: 'moved', failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
+      return {status: 'moved', validation, failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
     }
     if (validation.valid !== true) {
       resetDraft();
@@ -1666,6 +1666,18 @@ window.SolViews.register('thinking', (() => {
     return `${a >>> 0}.${b >>> 0}`;
   }
 
+  // The owner's last choice for each key, and for what thinks, by its mark. A
+  // press that asks a provider first goes only while that is still what it was.
+  const choices = new Map();
+  const thingOf = (subject) => (subject === 'confidential' ? 'chosen-provider' : subject);
+  const choose = (subject, choice) => choices.set(thingOf(subject), markOf(choice));
+  function chosen(subject, choice, ...also) {
+    choose(subject, choice);
+    const things = [subject, ...also].map(thingOf);
+    const then = things.map((one) => choices.get(one));
+    return () => things.every((one, i) => choices.get(one) === then[i]);
+  }
+
   // Changes the owner was told couldn't be confirmed, by subject. Any read of
   // the page's own that shows one settles it, and until then each is looked for.
   const doubts = new Map();
@@ -1727,12 +1739,14 @@ window.SolViews.register('thinking', (() => {
   // `show` puts the line right, or `done` once it is made. `reread` reads what
   // the change is about, and follows it if it runs; it is told whether the change
   // was made. `intent` tells one change from the next where `body` has a secret.
-  // `within` is for a change whose reply is still wanted once the view has gone.
+  // `choice` is what the owner chose by it, for a press that asks a provider
+  // first. `within` is for a change whose reply is still wanted once the view has gone.
   async function change(path, {
     method = 'POST', body = '', intent = body, subject, read = '', shown = null, first = null, again = false, made = (now) => now,
     line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), done = () => show(''), finish = null, reread = rereadSettings,
-    refused = [], within = ctx, ...act
+    refused = [], within = ctx, choice = `${method} ${path} ${intent}`, ...act
   }) {
+    choose(subject, choice);
     const url = addressOf(path);
     const unsentText = window.SolWrites.unsettledText('not_sent');
     if (within.disposed) {
@@ -1870,10 +1884,17 @@ window.SolViews.register('thinking', (() => {
 
   // The owner has gone to another provider or page since the press, so its own
   // line isn't there to say how it ended.
-  function tellElsewhere(what, text) {
+  function tellElsewhere(what, text, icon = 'triangle-alert') {
     window.AppServices?.notifications?.show({
-      icon: 'triangle-alert', title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
+      icon, title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
     });
+  }
+
+  // The owner chose something else while a provider was being asked. The line is
+  // about that by now, so this is told beside it.
+  function overtaken(provider) {
+    tellElsewhere(providerLabel(provider), window.SolWrites.unsettledText('not_sent'));
+    return null;
   }
 
   // Between a poll's reads. A page nobody sees, or one that has lost its link,
@@ -6402,15 +6423,17 @@ window.SolViews.register('thinking', (() => {
     const provider = laneProvider('byo');
     let value = $('byoKeyInput')?.value || '';
     const mark = markOf(value);
+    const goes = chosen(`key:${provider}`, mark);
     const body = () => {
       const all = JSON.stringify({env_var: providerEnv[provider], value});
       value = '';
       return all;
     };
-    return saveKeyOf(provider, value, api, () => change('api/keys', {
+    return saveKeyOf(provider, value, api, () => (!goes() ? overtaken(provider) : change('api/keys', {
       method: 'PUT',
       body: body(),
       intent: mark,
+      choice: mark,
       subject: `key:${provider}`,
       repeatable: true,
       refused: settingRefusals,
@@ -6425,9 +6448,13 @@ window.SolViews.register('thinking', (() => {
       again: true,
       line: 'byoKeyStatus',
       show: showKeyFailure,
+      done: () => {
+        state.byoKeyFailure = null;
+        renderByo();
+      },
       // The key was checked before it went.
       finish: (end) => saveKeyOf(provider, mark, async () => ({valid: true}), () => end, mark).catch((err) => showKeyFailure(err.message)),
-    }));
+    })));
   }
 
   async function saveKeyOf(provider, value, checkFn, saveFn, mark = markOf(value)) {
@@ -6482,8 +6509,10 @@ window.SolViews.register('thinking', (() => {
       return;
     }
     if (result.status === 'moved') {
-      if (itsStep()) setMessage('byoKeyStatus', '');
+      // On its step the line says what is saved by now.
+      if (itsStep()) renderByo();
       if (result.failure) tellElsewhere(providerLabel(provider), result.failure);
+      else if (!itsStep()) tellElsewhere(providerLabel(provider), byoKeyCheckResult(providerLabel(provider), result.validation.timestamp), 'circle-check');
       return;
     }
     if (result.status === 'invalid' && state.byoKeyOverride?.[provider]) {
@@ -6625,19 +6654,32 @@ window.SolViews.register('thinking', (() => {
     const targets = state.byoModelResolutionTargets.slice();
     // With confidential processing on, the model is only kept for afterwards.
     const kept = targets.includes('confidential_prior');
-    await saveModelOf(provider, model, targets, api, (body) => chooseProvider(body, (now) => now.byo_models?.[provider] === model
+    const choice = JSON.stringify([provider, model]);
+    const goes = chosen('chosen-provider', choice, `key:${provider}`);
+    await saveModelOf(provider, model, targets, api, (body) => (!goes() ? overtaken(provider) : chooseProvider(body, (now) => now.byo_models?.[provider] === model
       && (kept
         ? !(now.configuration_guidance?.[googleModelResolutionTargetsField] || []).includes('confidential_prior')
         : now.active?.provider === provider && now.active?.model === model), {
+      choice,
       line: 'byoModelStatus',
       show: (text) => {
         if (text) state.byoModelStatus[provider] = {model, kind: 'error', message: text};
         else delete state.byoModelStatus[provider];
         renderByo();
       },
+      done: () => {
+        delete state.byoModelStatus[provider];
+        renderByo();
+        tellModelSaved(model);
+      },
       // The model was tried before it went.
       finish: (end) => saveModelOf(provider, model, targets, async () => ({valid: true}), () => end),
-    }));
+    })));
+  }
+
+  // For an owner who isn't taken to the lanes, which show it.
+  function tellModelSaved(model) {
+    tellElsewhere(model, copy.byo_setup?.tuning?.saved || '', 'circle-check');
   }
 
   async function saveModelOf(provider, model, googleModelResolutionTargets, probeFn, saveFn) {
@@ -6684,10 +6726,15 @@ window.SolViews.register('thinking', (() => {
     if (result.status === 'saved') {
       clearByoModelResolutionTargets();
       if (stillHere() && stillViewingModel() && ['', model].includes(state.byoSelectedModel)) showView('main');
+      else tellModelSaved(model);
       renderAll();
       followBrainCheck();
     } else if (result.status === 'restored') {
       clearByoModelResolutionTargets();
+    } else if (result.status === 'dropped' && !ctx.disposed && state.byoModelStatus[provider]?.model === model) {
+      // Something else was chosen, and nothing is being tried here any more.
+      delete state.byoModelStatus[provider];
+      renderByo();
     }
   }
 
@@ -6715,6 +6762,12 @@ window.SolViews.register('thinking', (() => {
     const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
       && (!withCredential || kept.credential_configured === true);
     const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
+    const intent = JSON.stringify({...payload, credential: withCredential && mark});
+    const goes = chosen('chosen-provider', intent);
+    // Whether it is still there, as far as this page knows: once it has been
+    // cleared, the line is about that.
+    const kept = chosen('own-endpoint', intent);
+    const there = () => kept() && state.providers.local_override?.enabled !== false;
     const inUse = () => activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local';
     const stillHere = () => selectedByoProvider() === 'local' && state.byoMode === 'endpoint'
       && ['', url].includes(keptEndpointUrl($('localEndpointUrl')?.value || ''))
@@ -6732,14 +6785,20 @@ window.SolViews.register('thinking', (() => {
         unlogged = err.message;
         result = {local_endpoint: state.providers.local_override};
       }
+      if (!kept()) return;
       state.providers.local_override = result.local_endpoint || {};
       if ($('localEndpointCredential') && markOf($('localEndpointCredential').value) === mark) $('localEndpointCredential').value = '';
       if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
         setSelectedByoProvider('local');
         state.byoMode = 'endpoint';
       }
+      if (!goes()) {
+        tellElsewhere(endpointSaved, window.SolWrites.unsettledText('not_sent'));
+        await refreshProviders().catch(() => {});
+        return;
+      }
       // The endpoint is saved, whatever became of thinking with it.
-      const both = (err) => new Error([unlogged || endpointSaved, err.message].join('\n'));
+      const both = (err) => new Error([there() && (unlogged || endpointSaved), err.message].filter(Boolean).join('\n'));
       let used;
       try {
         // Only a press sends something.
@@ -6750,7 +6809,7 @@ window.SolViews.register('thinking', (() => {
           line: 'localEndpointStatus',
           finish: async (using) => {
             try {
-              if (await using) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
+              if (await using && there()) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
             } catch (err) {
               setMessage('localEndpointStatus', both(err).message, 'error');
             }
@@ -6759,11 +6818,12 @@ window.SolViews.register('thinking', (() => {
       } catch (err) {
         throw both(err);
       }
-      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere);
+      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere, there);
     };
     await useIt(change('api/local/endpoint', {
       body: JSON.stringify(payload),
-      intent: JSON.stringify({...payload, credential: withCredential && mark}),
+      intent,
+      choice: intent,
       subject: 'own-endpoint',
       kind: 'endpoint',
       repeatable: true,
@@ -6784,8 +6844,9 @@ window.SolViews.register('thinking', (() => {
   }
 
   // The endpoint is saved and in use: what its model can do.
-  async function checkLocalEndpoint(model, unlogged, stillHere) {
+  async function checkLocalEndpoint(model, unlogged, stillHere, there) {
     await Promise.all([refreshProviders(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+    if (!there()) return;
 
     // The save is busy as the press; the two clears can't be used while its
     // check is out, and stay where they are (`disabled` would drop focus).
@@ -6802,6 +6863,7 @@ window.SolViews.register('thinking', (() => {
         checkResult = {image_check: {status: 'unchecked', reason: 'unavailable'}};
       }
 
+      if (!there()) return;
       if (viewFromHash() !== 'byo-setup') {
         if ($('localEndpointStatus')?.textContent === checkingMessage) {
           setMessage('localEndpointStatus', '');

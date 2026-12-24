@@ -3,7 +3,7 @@
 
 // A link that drops for a moment changes nothing the page has confirmed, and
 // one that stays down, or an answer that is really bad, is still said. Runs the
-// page's own reads (api.js, store.js, views.js) with a clock and a network this
+// page's own reads (api.js, continuity.js, store.js, views.js) with a clock and a network this
 // file moves by hand, so every order here is exact.
 
 const assert = require('assert');
@@ -16,11 +16,14 @@ const { withViewRuntime, EXPORT_ANCHOR } = require('./view_runtime');
 const manifestDir = process.argv[2];
 if (!manifestDir) throw new Error('manifest directory required');
 const api = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
+const continuity = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/continuity.js'), 'utf8');
+const interval = /\n {2}visibleInterval\(fn, ms,[\s\S]*?\n {2}\},\n/.exec(
+  fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/app.js'), 'utf8'))[0];
 const source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').replace(EXPORT_ANCHOR, `
   window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread, keepPlace, holdPlace: (root) => keepPlace(ctx, root),
     glance: () => { const { glance, notes } = homeHealthGlance(lastPulse); return { verdict: glance.verdict, notes: notes.length }; },
     issues: () => homeHealthGlance(lastPulse).glance.issues.map((issue) => issue.text),
-    setSurface: (value) => { surface = value; },
+    setSurface: (value) => { surface = value; }, onFirstPage: () => { isFirstPage = true; },
     state: () => ({ briefing: briefingData?.sections?.yesterday ?? null, pulse: lastPulse, firstMinutes: firstMinutesPayload,
       agents: agentsPayload, notices: noticeUnread, noticesStale: noticeUnreadStale }) };
 ${EXPORT_ANCHOR}`);
@@ -35,7 +38,8 @@ const pulse = (extra = {}) => ({ health_glance: { verdict: 'ok', severity: 'gree
 const briefing = (text) => ({ exists: true, phase: 'ready', sections: { yesterday: text }, meta: {}, analysis_day: '20261221' });
 const status = (extra = {}) => ({ event: 'status', services: [], crashed: [], tasks: [], recent_tasks: [], held: [], queues: {}, ...extra });
 
-function makeHome({ outcomes = true, deaf = false } = {}) {
+// `polls`: what the page reads by the clock runs too, not only on a return.
+function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
   let now = 1_800_000_000_000;
   let timerId = 0;
   const timers = new Map();
@@ -44,6 +48,9 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   const tracts = {};
   const docListeners = {};
   const winListeners = new Set();
+  const winTypes = new Map();
+  const linkListeners = [];
+  let linkLost = false;
   const warnings = [];
   let tryAgain = null;
   class Clock extends Date {
@@ -57,6 +64,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     set innerHTML(html) { drawn = html; warnings.length = 0; },
     contains: () => false, querySelector: () => null, querySelectorAll: () => [],
   };
+  const story = { innerHTML: '' };
   const tab = { focus(how) { document.activeElement = tab; tab.how = how; } };
   const details = {}; // the notice's other control
   const elsewhere = {};
@@ -93,16 +101,23 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   const window = {
     document, console: { ...console, warn() {}, error() {}, debug() {} }, Date: Clock,
     location: { href: `${ORIGIN}/app/home/`, origin: ORIGIN, pathname: '/app/home/', search: '', hash: '' },
-    addEventListener(type, fn) { winListeners.add(fn); }, removeEventListener(type, fn) { winListeners.delete(fn); },
+    addEventListener(type, fn) { winListeners.add(fn); winTypes.set(fn, type); }, removeEventListener(type, fn) { winListeners.delete(fn); },
     createViewReady: () => () => {},
     setTimeout(fn, ms = 0) { timerId += 1; timers.set(timerId, { fn, due: now + ms }); return timerId; },
     clearTimeout(id) { timers.delete(id); },
-    setInterval() { return 0; }, clearInterval() {},
-    AppServices: {},
+    setInterval(fn, ms) {
+      if (!polls) return 0;
+      const id = timerId += 1;
+      const arm = () => timers.set(id, { due: now + ms, fn() { arm(); fn(); } });
+      arm();
+      return id;
+    },
+    clearInterval(id) { timers.delete(id); },
     SurfaceState: { error: ({ heading, retry }) => `[error ${heading}]${retry ? '[try again]' : ''}`, serverMessageFrom: () => '' },
     appEvents: {
       listen(tract, fn) { (tracts[tract] = tracts[tract] || []).push(fn); return () => {}; },
       onConnectionState(fn) { connection.push(fn); return () => {}; },
+      linkLost: () => linkLost, onLink(fn) { linkListeners.push(fn); return () => {}; }, verify: async () => !linkLost,
     },
     fetch(url, init) {
       const call = { url: new URL(url, ORIGIN).pathname, open: true };
@@ -130,13 +145,15 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   vm.runInContext(api, window, { filename: 'api.js' });
   if (!outcomes) vm.runInContext('delete window.readOutcome;', window);
   assert.strictEqual(vm.runInContext('typeof window.readOutcome', window), outcomes ? 'function' : 'undefined');
+  vm.runInContext(continuity, window, { filename: 'continuity.js' });
+  vm.runInContext(`window.AppServices = {${interval}};`, window, { filename: 'app.js' });
   vm.runInContext(withViewRuntime(source), window, { filename: 'home.js' });
-  window.__home.setSurface({ querySelector: (selector) => (selector === '#pulse-account-panel-yesterday' ? panel : null), querySelectorAll: () => [],
+  window.__home.setSurface({ querySelector: (selector) => ({ '#pulse-account-panel-yesterday': panel, '[data-account-part="narrative"]': story })[selector] ?? null, querySelectorAll: () => [],
     get innerHTML() { return drawn; }, set innerHTML(html) { drawn = html; warnings.length = 0; } }); // the page painted afresh
   window.__home.wireRealtime();
 
   const page = {
-    window, home: window.__home, calls, warnings, panel, timers, winListeners,
+    window, home: window.__home, calls, warnings, panel, story, timers, winListeners,
     tryAgain: () => tryAgain(),
     focusOn: (what) => { document.activeElement = { 'try again': button, details, elsewhere }[what]; },
     focused: () => (document.activeElement === tab ? 'tab' : document.activeElement === elsewhere ? 'elsewhere' : document.activeElement ? 'in the notice' : null),
@@ -150,6 +167,10 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     state: () => window.__home.state(),
     async send(tract, message) { (tracts[tract] || []).forEach((fn) => fn({ tract, ...message })); await flush(); },
     async stream(up) { connection.forEach((fn) => fn({ connected: up, state: up ? 'connected' : 'disconnected' })); await flush(); },
+    async link(up) { linkLost = !up; linkListeners.forEach((fn) => fn(linkLost)); await flush(); },
+    async tell(type) { [...winListeners].filter((fn) => winTypes.get(fn) === type).forEach((fn) => fn({ type, persisted: true })); await flush(); },
+    async lock() { window.solDashboardLock = { covered: true }; await page.tell('sol-dashboard-pin-needed'); },
+    async unlock() { window.solDashboardLock = { covered: false }; await page.tell('sol-dashboard-unlocked'); },
     async show(visible) { document.hidden = !visible; (docListeners.visibilitychange || []).forEach((fn) => fn()); await flush(); },
     // Runs every timer that falls due, in order, letting replies settle between.
     async pass(ms) {
@@ -199,6 +220,11 @@ const quiet = (page, why) => {
   assert.deepStrictEqual({ ...page.glance() }, { verdict: 'ok', notes: 0 }, why);
   assert.deepStrictEqual(page.warnings, [], why);
   assert.strictEqual(page.state().briefing, 'confirmed', why);
+};
+// Until the new answers are in, what was drawn stays.
+const quietly = (page, why) => {
+  assert.strictEqual(page.state().briefing, 'confirmed', why);
+  assert.ok(page.problem() === null, why);
 };
 const said = (page, notes, why) => assert.deepStrictEqual({ ...page.glance() }, { verdict: 'unavailable', notes }, why);
 
@@ -358,12 +384,123 @@ const cases = {
     await page.show(false);
     await page.pass(28000);
     await page.show(true);
-    await page.lose(BRIEFING, (call) => call.drop());
+    await page.passAnswering(5000, BRIEFING, (call) => call.drop());
     assert.deepStrictEqual(page.warnings, [], 'the page had 5 s to get it, not 33');
     await page.passAnswering(20000, BRIEFING, (call) => call.status(503));
     assert.deepStrictEqual(page.warnings, [], 'nor 53');
     await page.passAnswering(10000, BRIEFING, (call) => call.status(503));
     assert.strictEqual(page.warnings.length, 1, 'its own 30 s are up');
+  },
+  async 'a return reads once what the stream could not tell meanwhile, and nothing is read before it'() {
+    const NOTICES = '/api/notifications';
+    const good = { [PULSE]: pulse(), [BRIEFING]: briefing('confirmed'), [NOTICES]: { protocol_version: 1, unread_total: 4 },
+      '/app/home/api/first-minutes': { window_open: true, setup: {} }, '/api/system/status': { security: { state: 'ok', flags: [] } } };
+    const answer = async (page) => {
+      for (let i = 0; i < 4; i += 1) { page.calls.filter((call) => call.open && good[call.url]).forEach((call) => call.ok(good[call.url])); await flush(); }
+    };
+    const missed = async (page) => {
+      await page.send('cortex', { event: 'finish', name: 'morning_briefing' });
+      await page.send('cortex', { event: 'finish', name: 'pulse' });
+      await page.send('notifications', { event: 'changed' });
+    };
+    // What takes the page out of use, and what ends that. The last says how
+    // often pulse is read: with the stream down it is read at the return and,
+    // for what came between, at the connect.
+    const ways = {
+      'an ordinary return': [(page) => page.show(false), (page) => page.show(true), 1],
+      'a lock': [(page) => page.lock(), (page) => page.unlock(), 1],
+      'a lock the stream dropped behind': [
+        async (page) => { await page.lock(); await page.stream(false); await page.stream(true); }, (page) => page.unlock(), 1],
+      'a lock over before the stream is back': [
+        async (page) => { await page.lock(); await page.stream(false); }, async (page) => { await page.unlock(); await page.stream(true); }, 2],
+      'a lost link': [
+        async (page) => { await page.stream(false); await page.link(false); }, async (page) => { await page.link(true); await page.stream(true); }, 2],
+      'a stream that opens before the return is told': [
+        async (page) => { await page.show(false); await page.stream(false); },
+        async (page) => {
+          let told;
+          page.window.appEvents.verify = () => new Promise((resolve) => { told = resolve; });
+          await page.show(true); await page.stream(true); await answer(page); told(true); await flush();
+        }, 1],
+      'a page restored by the browser': [
+        (page) => { page.home.onFirstPage(); return page.show(false); }, async (page) => { const shown = page.show(true); await page.tell('pageshow'); await shown; }, 1],
+      'put away before the stream first opened': [
+        (page) => page.show(false), async (page) => { await page.show(true); await page.stream(true); }, 2, true],
+    };
+    for (const [way, [away, back, pulses, unopened]] of Object.entries(ways)) {
+      const page = unopened ? makeHome() : await settled();
+      if (unopened) { page.home.refreshVitals(); page.home.refreshBriefing(); page.home.refreshNoticeUnread(); await flush(); }
+      await answer(page);
+      assert.strictEqual(page.state().briefing, 'confirmed', `control: ${way}`);
+      let from = page.calls.length;
+      const reads = () => [BRIEFING, NOTICES, PULSE].map((url) => page.calls.slice(from).filter((call) => call.url === url).length);
+      await away(page);
+      await missed(page);
+      await page.pass(5000);
+      assert.deepStrictEqual(reads(), [0, 0, 0], `${way}: nothing before the return`);
+      from = page.calls.length;
+      await back(page);
+      quietly(page, way);
+      good[PULSE] = pulse({ narrative_content: `written during ${way}` });
+      await answer(page);
+      await page.pass(5000);
+      assert.ok(page.story.innerHTML.includes(`written during ${way}`), `${way}: and the story is drawn again`);
+      assert.deepStrictEqual(reads(), [1, 1, pulses], `${way}: once each`);
+      // In use again, the stream is heard as before.
+      from = page.calls.length;
+      await missed(page);
+      assert.deepStrictEqual(reads(), [1, 1, 1], `${way}: and then each event`);
+    }
+
+    // A read that was lost just before a lock is not asked again behind it.
+    const page = await settled();
+    await answer(page);
+    page.home.refreshNoticeUnread(); await flush();
+    await page.lose(NOTICES);
+    await page.lock();
+    const before = page.of(NOTICES).length;
+    await page.pass(10000);
+    assert.strictEqual(page.of(NOTICES).length, before, 'behind the lock');
+    await page.unlock();
+    assert.strictEqual(page.of(NOTICES).length, before + 1, 'after it');
+  },
+  async 'the first downloads are followed every 15 s, only while the page is in use'() {
+    const MINUTES = '/app/home/api/first-minutes';
+    const loading = { window_open: true, setup: { downloads: { thinking: { state: 'downloading', bytes_done: 1, bytes_total: 10 } } } };
+    const following = async () => {
+      const page = makeHome({ polls: true });
+      await page.stream(true);
+      page.home.readFirstMinutes();
+      await page.passAnswering(1000, MINUTES, (call) => call.ok(loading));
+      return page;
+    };
+    const during = async (page, ms, said = loading) => {
+      const before = page.of(MINUTES).length;
+      await page.passAnswering(ms, MINUTES, (call) => call.ok(said));
+      return page.of(MINUTES).length - before;
+    };
+    const ways = {
+      hidden: [(page) => page.show(false), (page) => page.show(true)],
+      locked: [(page) => page.lock(), (page) => page.unlock()],
+      offline: [(page) => page.link(false), (page) => page.link(true)],
+    };
+    for (const [way, [away, back]] of Object.entries(ways)) {
+      const page = await following();
+      assert.strictEqual(await during(page, 30000), 2, `control: ${way}`);
+      await away(page);
+      assert.strictEqual(await during(page, 90000), 0, way);
+      const before = page.of(MINUTES).length;
+      await back(page);
+      await during(page, 1000);
+      assert.strictEqual(page.of(MINUTES).length, before + 1, `${way}: once at the return`);
+      assert.strictEqual(await during(page, 30000), 2, `${way}: and then as before`);
+    }
+    let page = await following();
+    page.window.SolViews.dispose();
+    assert.strictEqual(await during(page, 90000), 0, 'after the view has gone');
+    page = await following();
+    assert.strictEqual(await during(page, 15000, { window_open: true, setup: {} }), 1);
+    assert.strictEqual(await during(page, 30000), 0, 'with nothing left to follow');
   },
   async 'one lost pulse read is asked again without a word'() {
     for (const lose of [(call) => call.status(503), (call) => call.drop()]) {

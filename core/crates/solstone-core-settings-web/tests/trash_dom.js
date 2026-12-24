@@ -92,7 +92,7 @@ const sandbox = {
   // The mount's read and write, and its state, as the trash block sees them.
   TRASH_URL: '/app/settings/api/trash',
   settingsApi: (url, options) => window.apiJson(url, options),
-  settingsChange: (url, { method, body }) => window.apiJson(url, { method, body: JSON.stringify(body) }).then(
+  settingsChange: (url, { method, body }) => window.apiJson(url, { method, body: JSON.stringify(body()) }).then(
     (value) => ({ state: 'saved', value }),
     (error) => ({ state: error.status === 400 ? 'refused' : 'unconfirmed', error }),
   ),

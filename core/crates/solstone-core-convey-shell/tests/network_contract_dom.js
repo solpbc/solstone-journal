@@ -3441,6 +3441,28 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     }
   });
 
+  await test('a link that ran out while nobody could say whether it was used is asked about until the journal does', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    for (const used of [true, false]) {
+      const { p, j, dialog, open } = await openCode({ keyed: true });
+      j.ending = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark: { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] } } : body); };
+      await open();
+      p.press(p.q('[data-pairing-action="updated"]'));
+      await settle();
+      const checks = () => p.writes().filter((call) => call.body && JSON.parse(call.body).invitation === 'check').length;
+      p.statuses.push([(call) => Boolean(call.body) && JSON.parse(call.body).invitation === 'check', 500]);
+      await pass(p, 140000);
+      assert.ok(!dialog('expired').hidden, `${used}: its time is over`);
+      p.statuses.length = 0;
+      j.usedKeyed = used;
+      await pass(p, 6000);
+      assert.ok(dialog('complete').hidden === !used && dialog('expired').hidden === used, `${used}: the page says what became of it`);
+      const asked = checks();
+      await pass(p, 20000);
+      assert.ok(checks() === asked, `${used}: and asks no more`);
+    }
+  });
+
   await test('a link that ran out unheard is nothing to the next one', async () => {
     const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
     const { p, j, dialog, open } = await openCode({ keyed: true });
@@ -3627,6 +3649,92 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     await pass(p, 40000);
     assert.ok(headline(p) === said(p, 'journal.window.network.free.pending.headline') && p.byId('link-private-link-operation-detail').textContent !== unsettled(p), `it waits (says "${headline(p)}")`);
     assert.ok(j.changes.length === 1, 'sent once');
+  });
+
+  await test('a pairing told the network is closed is offered again once an earlier press has opened it', async () => {
+    const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+    for (const how of ['ok', 'commit-lost-body']) {
+      const { p, j, dialog, open, reason } = await openCode({ open: false, ending: closed });
+      await open();
+      j.ending = 'held';
+      p.press(p.q('[data-pairing-action="local-network-open"]'));
+      await settle();
+      const opening = j.changes.at(-1);
+      p.press(p.q('[data-pairing-action="close"]'));
+      await settle();
+      j.ending = closed;
+      await open();
+      const [opener, again] = ['local-network-open', 'regenerate'].map((action) => dialog('unavailable').querySelector(`[data-pairing-action="${action}"]`));
+      assert.ok(!opener.hidden && again.hidden, `${how}: closed, as far as anyone knows`);
+      const sent = j.changes.length;
+      await pass(p, 100);
+      opener.focus();
+      ENDINGS[how](opening, () => { j.open = true; return j.local(); });
+      await pass(p, 3000);
+      assert.ok(dialog('unavailable').contains(p.doc.activeElement) && p.doc.activeElement !== opener, `${how}: focus stays in the dialog (on ${focusOn(p)})`);
+      assert.ok(reason() === copy.PAIR_START_FAIL_BODY && opener.hidden && !again.hidden, `${how}: the pairing is what's left (says "${reason()}")`);
+      assert.ok(j.changes.length === sent, `${how}: and nothing is made by itself`);
+      j.ending = 'ok';
+      p.press(again);
+      await settle();
+      assert.ok(dialog('link-value').textContent === material().pair_link, `${how}: the next press makes a code`);
+    }
+  });
+
+  await test('a link to pair a device opens nothing once the page has been locked', async () => {
+    for (const over of [false, true]) {
+      const said = over ? 'over' : 'locked';
+      const j = keeping();
+      const p = makePage(env, '/app/network/?pair=phone', { answers: j.answers });
+      p.holds.push((call) => call.url === '/app/network/api/state');
+      p.loadScript();
+      p.place();
+      await p.mount();
+      await settle();
+      await lock(p);
+      if (over) await unlock(p);
+      p.holds.length = 0;
+      p.calls.filter((call) => call.url === '/app/network/api/state' && !call.settled).forEach((call) => call.answer(j.answers(call.url, {}, call)));
+      await pass(p, 1000);
+      if (!over) await unlock(p);
+      await pass(p, 5000);
+      assert.ok(p.writes().length === 0 && p.byId('link-pairing-dialog').hidden, `${said}: no code is asked for (${p.writes().length} sent)`);
+      p.press(p.q('[data-pairing-action="open"]'));
+      await settle();
+      assert.ok(p.byId('link-pairing-link-value').textContent === material().pair_link, `${said}: the button makes one`);
+    }
+  });
+
+  await test('what was to follow a request that was out at a lock never goes', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const mark = { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] };
+    const marked = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark } : body); };
+    const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+    const FOLLOWS = {
+      'the network opened, then a code': [{ open: false, ending: closed }, ({ open }) => open(), '[data-pairing-action="local-network-open"]'],
+      'a link closed, then another': [{ keyed: true, ending: marked }, async ({ p, open }) => { await open(); p.press(p.q('[data-pairing-action="updated"]')); await settle(); }, '[data-pairing-action="older"]'],
+    };
+    for (const [name, [start, before, press]] of Object.entries(FOLLOWS)) {
+      for (const over of [false, true]) {
+        const said = `${name}, ${over ? 'over' : 'locked'}`;
+        const at = await openCode(start);
+        const { p, j } = at;
+        await before(at);
+        let make;
+        j.ending = (call, commit) => { make = () => call.answer(commit()); };
+        p.press(p.q(press));
+        await settle();
+        const sent = j.changes.length;
+        j.ending = 'ok';
+        await lock(p);
+        if (over) await unlock(p);
+        make();
+        await pass(p, 1000);
+        if (!over) await unlock(p);
+        await pass(p, 5000);
+        assert.ok(j.changes.length === sent, `${said}: ${j.changes.length - sent} more sent (${j.changes.slice(sent).map((call) => `${call.url} ${call.body}`)})`);
+      }
+    }
   });
 
   await test('a control stays busy while the press that took it over is out', async () => {

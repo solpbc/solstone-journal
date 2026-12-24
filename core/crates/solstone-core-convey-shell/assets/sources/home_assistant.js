@@ -11,8 +11,6 @@
   const CHECK_POLL_MS = 5000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const errors = new Set(['date', 'address', 'login', 'trust', 'changed', 'unsupported', 'history',
     'gap', 'selection', 'tracker', 'cancelled', 'busy', 'storage', 'response', 'large']);
   const known = code => code === 'offline' || errors.has(code);
@@ -34,6 +32,7 @@
     // Changes on their way, and whether a return came meanwhile. It is read for
     // when they have ended, unless the page has read again by itself since.
     let changing = 0, owed = false;
+    let pressed = 0; // the screen of the last press
     let look = null; // what a poll reads
     // What was typed and picked, for a screen that is drawn again.
     let draft = null, picks = null;
@@ -94,7 +93,6 @@
       subject, kind, of, done, repeatable, limitMs, shown, compared = false, anew = false, read = readStatus,
       refused = [], already = [], final = false, made = () => {}, send = () => request(action, values),
     }) {
-      const where = global.location.pathname;
       let proves = null;
       const settle = () => {
         let before = null;
@@ -105,15 +103,20 @@
           // The journal's store can fail after the change was made.
           refused: error => refused.includes(error.reasonCode) || already.includes(error.reasonCode)
             || (final && error.reasonCode !== 'storage' && known(error.reasonCode)),
-          send: async () => {
+          ...(compared ? { first: async end => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
-            if (compared) before = await readBefore();
-            if (compared && ended()) {
-              notify(global.SolWrites.unsettledText('not_sent'), of, where);
-              return UNSENT;
-            }
-            return send();
+            before = await readBefore();
+            if (ended()) end({ state: 'not_sent' });
+          } } : {}),
+          send: () => {
+            unconfirmed.delete(subject);
+            return send().catch(error => {
+              // The journal gives only a code. The helper tells this when nobody
+              // waits for the refusal any more.
+              if (error?.payload) error.serverMessage = [words(error.reasonCode), of].filter(Boolean).join(' · ');
+              throw error;
+            });
           },
           ...(shown ? { check: () => read(), shown: proves } : {}),
           late: result => takeLate(subject, result, { made, of, done }),
@@ -121,7 +124,6 @@
       };
       let result = await settle();
       if (anew && result.earlier && !ended()) result = await settle();
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = result.error?.reasonCode;
       let saved = result.state === 'saved';
       if (result.state === 'refused' && already.includes(code)) saved = await read().then(proves, () => false);
@@ -144,8 +146,8 @@
       throw error;
     }
     const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
-    function notify(title, of, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action });
+    function notify(title, of) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action: global.location.pathname });
     }
     // A change was made, and the owner has gone on since: only the list shows it.
     function passed(done, of) {
@@ -202,7 +204,7 @@
         if (btn.disabled || ended()) return;
         btn.disabled = true;
         changing += 1;
-        const at = screens;
+        const at = pressed = screens;
         try { await action(); }
         catch (err) {
           const text = err.words ?? words();
@@ -299,7 +301,8 @@
       stopPoll = ctx.visibleInterval(() => readAgain(), ms);
     }
     function readAgain() {
-      if (changing) {
+      // A wait goes on while a change from another screen is out.
+      if (changing && (!stopPoll || pressed === screens)) {
         owed = true;
         return undefined;
       }
@@ -444,10 +447,11 @@
         throw err;
       }
     }
-    // Of one that was cancelled: the same address pressed again is the same one.
-    const unwanted = () => !starting || starting.signal.aborted;
+    // Of one that was cancelled: the same pressed again is the same one.
+    const unwanted = asks => starting?.asks !== asks || starting.signal.aborted;
     // Starts a sign-in. The status lists it, unless it comes back in the app.
-    async function start(values, { signal }) {
+    async function start(values, press) {
+      const asks = press.asks = JSON.stringify(values);
       let waited = true;
       try {
         const reply = await change('start', values, {
@@ -457,7 +461,7 @@
             : (data, before) => Boolean(data.pending_setup) && data.pending_setup.attempt !== before.pending_setup?.attempt,
           send: async () => {
             const data = await request('start', values);
-            if (ended() || (!waited && (values.redirect || (signal.aborted && unwanted())))) free(data.attempt);
+            if (ended() || (!waited && (values.redirect || (press.signal.aborted && unwanted(asks))))) free(data.attempt);
             return data;
           },
         });
@@ -507,7 +511,7 @@
                 start: async ({ redirectUri }) => {
                   started = await start({ ...params, redirect: redirectUri }, controller);
                   if (controller.signal.aborted) {
-                    if (unwanted()) await drop(started.attempt);
+                    if (unwanted(controller.asks)) await drop(started.attempt);
                     throw new Error('cancelled');
                   }
                   attempt = started.attempt;
@@ -537,13 +541,13 @@
                 attempt = null;
                 returned = null;
               }
-              if (result.outcome === 'cancelled') return;
+              if (result.outcome === 'cancelled' || controller.signal.aborted) return;
             } finally { nativeAttempt = null; }
           }
           const data = await start(params, controller);
           if (ended()) return;
           if (!controller.signal.aborted) wait(data, existing);
-          else if (unwanted()) await drop(data.attempt).catch(() => {});
+          else if (unwanted(controller.asks)) await drop(data.attempt).catch(() => {});
         } finally { if (starting === controller) starting = null; }
       }, true);
       if (canCancel) { cancel(row); address.focus(); }
@@ -663,7 +667,8 @@
       const gone = pending && seen.pending_setup?.attempt !== pending;
       if (gone) global.SolWrites.settled(ctx, 'home-assistant cancel ' + pending);
       const further = pending && seen.pending_setup?.state !== state;
-      if (gone || further || doubts.some(subject => !unconfirmed.has(subject)) || (listed && JSON.stringify(seen) !== before)) draw();
+      // One that isn't drawn here goes on in another window, and closes nothing.
+      if ((about === pending && (gone || further)) || doubts.some(subject => !unconfirmed.has(subject)) || (listed && JSON.stringify(seen) !== before)) draw();
       return undefined;
     }
     function draw(failure) {

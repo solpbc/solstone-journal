@@ -3756,6 +3756,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         <a class="entity-detail-back" href="#" data-entities-action="list">{{journal.window.entities.link.label.back.to.entities}}</a>
         <a class="entity-detail-allfacets" href="#" data-entities-action="all-facets">{{journal.window.entities.link.label.edit}} <span id="detail-allfacets-name"></span> {{journal.window.entities.link.label.in.all.facets}}</a>
       </div>
+      <div id="detail-error-slot" hidden></div>
       <div class="entity-detail-title">
         <h2 class="entity-detail-name" id="detail-name"></h2>
         <span class="entity-detail-type" id="detail-type"></span>
@@ -3988,18 +3989,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   }
 
   // Reads what is there right before a change goes, for a proof that needs
-  // comparing with it. Without that nothing is sent. The owner may leave
-  // meanwhile, and the change they pressed still goes.
-  const entitiesFirst = {
-    read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }).then((now) => {
-      if (window.solDashboardLock?.covered === true) throw new Error('locked');
-      return now;
-    }).catch((cause) => {
-      throw Object.assign(new window.ApiError({
-        status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
-      }), { unsent: true });
-    }),
-  };
+  // comparing with it. Without that nothing is sent.
+  const entitiesFirst = { read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }) };
 
   // Changes nobody could speak for yet, by view and subject. `from` is the read
   // of the view's own that can show it; on a return any other is asked by its
@@ -4046,13 +4037,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     let was;
     let sent = false;
     const seen = before ? (read) => was !== undefined && shown(read, was) : shown;
-    const told = (result) => (result.error?.unsent ? { ...result, state: 'not_sent' } : result);
-    const result = told(await window.SolWrites.settle(ctx, {
+    const result = await window.SolWrites.settle(ctx, {
       ...what,
       intent: JSON.stringify([method, url, payload ?? null]),
-      send: async () => {
+      first: before && (async () => { was = await before(entitiesFirst); }),
+      send: () => {
         sent = true;
-        if (before) was = await before(entitiesFirst);
         return ctx.read(url, {
           method,
           noAuthRedirect: true,
@@ -4060,17 +4050,16 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         });
       },
       shown: seen,
-      refused: (error) => error.unsent === true || [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
-      late: late && ((ending) => { entityDoubts.delete(key); late(told(ending)); }),
-    }));
+      refused: (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
+      late: late && ((ending) => { entityDoubts.delete(key); late(ending); }),
+    });
     // Unsent, it leaves the one before it as open as it was.
-    const went = sent && !result.error?.unsent;
-    if (went && result.state === 'unconfirmed') {
+    if (sent && result.state === 'unconfirmed') {
       const open = { view: ctx.view, subject, from, seen, check: what.check, late, since: entityPageReads };
       entityDoubts.set(key, open);
       // A view that has gone reads and draws nothing any more.
       ctx.onDispose(() => { open.check = open.late = null; });
-    } else if (!went && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
+    } else if (!sent && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
     if (result.state !== 'refused' || !already.some((code) => code === result.error.status || code === result.error.reasonCode)) return result;
     try {
       if (shown(await what.check())) return { state: 'saved', earlier: true };
@@ -4204,7 +4193,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // leaves the ones after it unsent.
   async function changeNoteCopies(copies, change, late) {
     const done = [];
+    const still = window.solContinuity.visit();
     for (const copy of copies) {
+      if (!still()) return { state: 'not_sent', done };
       const result = await change(copy, (ending) => {
         if (ending.state === 'saved') done.push(copy);
         late({ ...ending, state: ending.state === 'saved' && done.length < copies.length ? 'not_sent' : ending.state, done });
@@ -5690,7 +5681,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
-          const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
+          // With any copy hidden, the choice it offers is no longer the one there
+          // is: another facet kept from here would hide the note in all of them.
+          const close = () => { if (editorSlot.contains(panel)) editorSlot.replaceChildren(); };
+          const failed = failedCopies(submitBtn, errBox);
           await followChange((late) => setHidden(otherCopies, true, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
@@ -5713,7 +5707,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
                 onClick: () => restoreCopies(otherCopies),
               }],
             }),
-            failed: failedCopies(submitBtn, errBox),
+            failed: (text, result) => {
+              if (result.done?.length) close();
+              return failed(text, result);
+            },
           });
         };
         actions.append(submitBtn, cancelBtn);
@@ -5972,13 +5969,41 @@ function keepingField(draw) {
 
 let journalReload = 0;
 
+// Says over an entity's page that it couldn't be read again. The page stays
+// under it with what is typed there, also when the entity is gone, and so it
+// does when it is read once more.
+function sayDetailNotRead(slotId, error, again) {
+  console.error('Error reading entity details again:', error);
+  const slot = document.getElementById(slotId);
+  const focused = slot.contains(document.activeElement);
+  slot.hidden = false;
+  slot.innerHTML = window.SurfaceState.error({
+    heading: window.JournalI18n.render('journal.window.entities.heading.this.entity.couldn.t.be.loaded'),
+    desc: '',
+    serverMessage: entityErrorMessage(error),
+    detail: error,
+    retry: true,
+  });
+  const retry = slot.querySelector('.surface-state-retry');
+  retry.onclick = again;
+  if (focused) retry.focus({ preventScroll: true });
+}
+
+function clearDetailNotRead(slotId) {
+  const slot = document.getElementById(slotId);
+  if (slot.contains(document.activeElement)) placeEntityFocus(restoredFocusTarget());
+  slot.hidden = true;
+  slot.replaceChildren();
+}
+
 // After a change on the entity's page, or on a return. The page stays as it is
 // until its record has been read, and what is open, typed or playing on it
 // stays. A read that got no answer changes nothing: the next return asks again.
-async function reloadCurrentJournalEntity() {
+// `again` is the owner's own try after a return whose read failed.
+async function reloadCurrentJournalEntity({ again = false } = {}) {
   const id = currentDetailEntity?.id;
   if (!id || currentFacet || readDraws) return;
-  const returned = pageReadBegins();
+  const returned = pageReadBegins() || again;
   if (!returned) refreshEntitiesAfterMutation({ behind: true });
   journalReload += 1;
   const reload = journalReload;
@@ -5990,7 +6015,10 @@ async function reloadCurrentJournalEntity() {
   } catch (error) {
     if (!current()) return;
     if (error?.reasonCode === 'entity_not_found') entitiesShowed(journalEntityUrl(id), null);
-    if (window.readOutcome(error) !== 'transient' && location.hash.slice(1) === id) renderJournalDetailFailed(id, error);
+    const outcome = window.readOutcome(error);
+    if (outcome === 'transient' || location.hash.slice(1) !== id) return;
+    if (outcome === 'denied') renderJournalDetailFailed(id, error);
+    else sayDetailNotRead('journal-detail-error-slot', error, () => reloadCurrentJournalEntity({ again: returned }));
     return;
   }
   if (!current()) return;
@@ -5999,6 +6027,7 @@ async function reloadCurrentJournalEntity() {
   adoptJournalDetail(data);
   // What it showed can have taken the owner on, as hiding does.
   if (location.hash.slice(1) !== id) return;
+  clearDetailNotRead('journal-detail-error-slot');
   // On a return the open tab is read again too, and each other when it opens.
   if (returned) journalDetailTabState.loaded = {};
   const drawn = holdFocus(false, keepingField(() => renderJournalDetailView(currentDetailEntity, {
@@ -6024,10 +6053,14 @@ async function reloadFacetEntity() {
   try {
     data = await apiJson(facetEntityUrl(facet, id));
   } catch (error) {
-    if (detailObservationTokenCurrent(token) && window.readOutcome(error) !== 'transient') renderFacetDetailFailed(id, error);
+    const outcome = window.readOutcome(error);
+    if (!detailObservationTokenCurrent(token) || outcome === 'transient' || currentFacet !== facet || location.hash.slice(1) !== id) return;
+    if (outcome === 'denied') renderFacetDetailFailed(id, error);
+    else sayDetailNotRead('detail-error-slot', error, () => reloadFacetEntity());
     return;
   }
   if (!detailObservationTokenCurrent(token) || currentFacet !== facet || location.hash.slice(1) !== id) return;
+  clearDetailNotRead('detail-error-slot');
   currentDetailEntity = data.entity;
   const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true })), () => document.getElementById('detail-name'));
   scopeMetadataDirty = true;
@@ -7631,6 +7664,7 @@ function showFacetDetailView(entityId) {
   const openToken = beginDetailObservationOpen();
   // Show loading state
   currentDetailEntity = null;
+  clearDetailNotRead('detail-error-slot');
   loadLinkedinConnection(null, 'detail-linkedin');
   document.getElementById('detail-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-allfacets-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
@@ -8477,6 +8511,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   if (!isBlocked) {
     const attachedNames = new Set(facets.map((f) => f.name));
     const unattachedActiveFacets = activeRoster.filter((f) => !attachedNames.has(f.name));
+    // Open on a facet the entity still isn't in, it stays as it is.
+    const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
+    if (!kept) {
+      addSlot.hidden = true;
+      addSlot.replaceChildren();
+    }
     if (unattachedActiveFacets.length > 0) {
       const addBar = document.createElement('div');
       addBar.className = 'facet-add-bar';
@@ -8492,12 +8532,6 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
       const composer = addSlot;
       composer.className = 'facet-add-composer';
-      // Open on a facet the entity still isn't in, it stays as it is.
-      const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
-      if (!kept) {
-        composer.hidden = true;
-        composer.replaceChildren();
-      }
 
       const composerRow = document.createElement('div');
       composerRow.className = 'facet-add-composer-row';
@@ -8542,8 +8576,10 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           item: entity.name,
           fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
           done: ({ value }) => {
+            submitBtn.disabled = false;
+            errBox.hidden = true;
             // Only the journal's own answer says that these words went with it.
-            if (value && contextInput.value.trim() === description) composer.hidden = true;
+            if (value && select.value === targetFacet && contextInput.value.trim() === description) composer.hidden = true;
             reloadCurrentJournalEntity();
           },
           failed: failIn(errBox, submitBtn),
@@ -10274,12 +10310,16 @@ function exitEntityPick() {
 // Once a press on what was picked has its answer: that is let go, but for those
 // `left` to try again. What the owner has picked since stays.
 function endPicked(pick, items, left, notes) {
+  // One the owner has let go of meanwhile isn't picked again.
+  const again = left.filter(({ id }) => pick.items.has(id));
   items.forEach(({ id }) => {
     pick.items.delete(id);
     pick.notes.delete(id);
   });
-  left.forEach(item => pick.items.set(item.id, item));
-  notes.forEach((note, id) => pick.notes.set(id, note));
+  again.forEach(item => {
+    pick.items.set(item.id, item);
+    if (notes.has(item.id)) pick.notes.set(item.id, notes.get(item.id));
+  });
   pick.on = pick.items.size > 0;
 }
 
@@ -10560,8 +10600,9 @@ async function detachFacetSet(items) {
     window.AppServices.notifications.dismiss(unsaid);
     unsaid = tell();
   };
+  const still = window.solContinuity.visit();
   for (const entity of items) {
-    result = await changeEntityLink(ctx, entity, facet, false, { late });
+    result = still() ? await changeEntityLink(ctx, entity, facet, false, { late }) : { state: 'not_sent' };
     if (result.state === 'dropped') return;
     if (result.state !== 'saved') break;
     done += 1;
@@ -10802,9 +10843,10 @@ async function executeFacetMove(state, toFacet) {
     unsaid = tell();
   };
   // One after another, stopping at the first that isn't moved.
+  const still = window.solContinuity.visit();
   for (const item of items) {
     const id = item.id || item.entity_id;
-    result = await settleChange({
+    result = !still() ? { state: 'not_sent' } : await settleChange({
       url: '/app/entities/api/move',
       payload: {
         entity_id: id,
@@ -12573,19 +12615,11 @@ const tidyState = {
   running: false,
 };
 
-function tidyPostJson(path, payload) {
-  return apiJson(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-}
-
-/// A thrown error with a 4xx status is the server answering "no"; anything
-/// else (a network error, a timeout, a 5xx, an unreadable body) leaves the
-/// outcome unknown.
-function tidyIsRefusal(err) {
-  return Boolean(err && err.status >= 400 && err.status < 500 && err.cause !== 'parse');
+// One batch of a change to many. It goes once, and the next only when it is
+// saved. Pressed again it carries the same operation, or the same pairs, so what
+// it did already isn't done twice. `still` is of the press.
+function settleTidyBatch(still, change) {
+  return still() ? settleChange({ repeatable: true, limitMs: 300000, ...change }) : { state: 'not_sent' };
 }
 
 async function fetchTidyPage(offset) {
@@ -12936,7 +12970,7 @@ function newTidyOperationId() {
 
 function saveTidyOp() {
   const op = tidyState.op;
-  if (!op) {
+  if (!op || op.phase === 'finished') {
     try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ }
     return;
   }
@@ -12974,6 +13008,7 @@ function restoreTidyOp() {
       restored: new Set(stored.undo.restored || []),
       failed: new Set(stored.undo.failed || []),
       skipped: new Set(stored.undo.skipped || []),
+      unsure: true,
     } : null,
     view: null,
   };
@@ -13018,43 +13053,48 @@ async function runBulkHide(fromBatch) {
   renderTidyToast();
   renderJournalEntities();
   const batches = Math.ceil(op.selection.length / TIDY_HIDE_BATCH);
+  const still = window.solContinuity.visit();
+  const count = (response, b) => {
+    (response.hidden || []).forEach(id => op.hidden.add(id));
+    (response.already_hidden || []).forEach(id => op.other.add(id));
+    (response.missing || []).forEach(id => op.other.add(id));
+    (response.unreadable || []).forEach(entry => op.other.add(entry.id));
+    op.done = Math.min(op.selection.length, (b + 1) * TIDY_HIDE_BATCH);
+  };
   let outcome = 'done';
   for (let b = fromBatch; b < batches; b += 1) {
     if (b > fromBatch) await tidyClock.sleep(TIDY_GAP_MS);
     const ids = op.selection.slice(b * TIDY_HIDE_BATCH, (b + 1) * TIDY_HIDE_BATCH);
-    let response = null;
-    let refusal = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        response = await tidyPostJson('/app/entities/api/journal/block', {operation: op.id, ids});
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) { refusal = err; break; }
-        op.unanswered = true;
-      }
-    }
     op.nextBatch = b;
-    if (response) {
-      (response.hidden || []).forEach(id => op.hidden.add(id));
-      (response.already_hidden || []).forEach(id => op.other.add(id));
-      (response.missing || []).forEach(id => op.other.add(id));
-      (response.unreadable || []).forEach(entry => op.other.add(entry.id));
-      op.done = Math.min(op.selection.length, (b + 1) * TIDY_HIDE_BATCH);
+    const { state, value: response, error } = await settleTidyBatch(still, {
+      url: '/app/entities/api/journal/block',
+      payload: {operation: op.id, ids},
+      subject: `tidy-hide:${op.id}:${b}`,
+      kind: 'tidy-hide',
+      refused: ['missing_required_field', 'invalid_request_value', 'operation_undone', 'principal_entity_protected', 'entity_record_damaged'],
+      late: (ending) => lateTidyAnswer(op, ending, (answer) => {
+        count(answer, b);
+        if (answer.stopped) return;
+        op.nextBatch = b + 1;
+        if (op.nextBatch < batches) return;
+        op.phase = 'done';
+        op.view = 'hide-done';
+      }),
+    });
+    if (state === 'dropped') return;
+    if (state === 'saved') {
+      count(response, b);
       saveTidyOp();
       if (response.stopped) { outcome = 'hide-stopped'; break; }
       renderTidyToast();
       renderJournalEntities();
       continue;
     }
-    if (!refusal) { outcome = 'hide-stopped'; break; }
-    if (op.unanswered) { outcome = 'hide-stopped'; break; }
-    if (b === 0) {
-      op.refusal = refusal;
+    if (state === 'unconfirmed') op.unanswered = true;
+    if (!op.unanswered && b === 0) {
+      op.refusal = error;
       outcome = 'hide-failed';
-      break;
-    }
-    outcome = 'hide-partial';
+    } else outcome = !op.unanswered && state === 'refused' ? 'hide-partial' : 'hide-stopped';
     break;
   }
   tidyState.running = false;
@@ -13071,9 +13111,20 @@ async function runBulkHide(fromBatch) {
     op.view = 'hide-stopped';
   }
   saveTidyOp();
-  if (op.phase === 'finished') { tidyState.op = op; try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ } }
   renderTidyToast();
   await refreshAfterTidyAction();
+}
+
+// The answer to a batch nobody could speak for. It counts, and nothing more is
+// sent: going on with the rest is the owner's press.
+async function lateTidyAnswer(op, ending, count) {
+  if (ctx.disposed || ending.state !== 'saved') return;
+  if (tidyState.op === op && !tidyState.running) {
+    count(ending.value);
+    saveTidyOp();
+    renderTidyToast();
+  }
+  await Promise.allSettled([loadJournalEntities({refresh: true, silent: true}), loadTidyGroups({force: true})]);
 }
 
 async function runTidyUndo() {
@@ -13081,27 +13132,12 @@ async function runTidyUndo() {
   if (!op || tidyState.running) return;
   tidyState.running = true;
   op.phase = 'undoing';
-  if (!op.undo) op.undo = {total: null, restored: new Set(), failed: new Set(), skipped: new Set()};
+  if (!op.undo) op.undo = {total: null, restored: new Set(), failed: new Set(), skipped: new Set(), unsure: false};
   op.view = 'undoing';
   saveTidyOp();
   renderTidyToast();
-  let outcome = 'undo-done';
-  let previousRemaining = null;
-  let first = true;
-  for (;;) {
-    if (!first) await tidyClock.sleep(TIDY_GAP_MS);
-    first = false;
-    let response = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        response = await tidyPostJson('/app/entities/api/journal/unblock', {operation: op.id, limit: TIDY_HIDE_BATCH});
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) break;
-      }
-    }
-    if (!response) { outcome = 'undo-stopped'; break; }
+  // Answers whether it put any back.
+  const count = (response) => {
     const restored = response.restored || [];
     const failed = response.failed || [];
     if (op.undo.total === null) op.undo.total = restored.length + failed.length + (response.remaining || 0);
@@ -13112,6 +13148,43 @@ async function runTidyUndo() {
     });
     failed.forEach(entry => op.undo.failed.add(entry.id));
     (response.skipped || []).forEach(path => op.undo.skipped.add(path));
+    if (op.undo.unsure && !response.remaining && !response.stopped) {
+      // None is left hidden, so the batch without an answer put its own back.
+      op.hidden.forEach(id => { if (!op.undo.failed.has(id)) op.undo.restored.add(id); });
+      op.undo.total = Math.max(op.undo.total, op.undo.restored.size + op.undo.failed.size);
+    }
+    op.undo.unsure = false;
+    return progressed;
+  };
+  const finish = () => {
+    op.view = 'undo-done';
+    op.phase = 'finished';
+  };
+  const still = window.solContinuity.visit();
+  let outcome = 'undo-done';
+  let previousRemaining = null;
+  let first = true;
+  for (;;) {
+    if (!first) await tidyClock.sleep(TIDY_GAP_MS);
+    first = false;
+    const { state, value: response } = await settleTidyBatch(still, {
+      url: '/app/entities/api/journal/unblock',
+      payload: {operation: op.id, limit: TIDY_HIDE_BATCH},
+      subject: `tidy-undo:${op.id}`,
+      kind: 'tidy-undo',
+      refused: ['missing_required_field', 'invalid_request_value'],
+      late: (ending) => lateTidyAnswer(op, ending, (answer) => {
+        count(answer);
+        if (!answer.stopped && !answer.remaining) finish();
+      }),
+    });
+    if (state === 'dropped') return;
+    if (state !== 'saved') {
+      if (state === 'unconfirmed') op.undo.unsure = true;
+      outcome = 'undo-stopped';
+      break;
+    }
+    const progressed = count(response);
     saveTidyOp();
     renderTidyToast();
     if (response.stopped) { outcome = 'undo-stopped'; break; }
@@ -13120,13 +13193,9 @@ async function runTidyUndo() {
     previousRemaining = response.remaining;
   }
   tidyState.running = false;
-  op.view = outcome;
-  if (outcome === 'undo-done') {
-    op.phase = 'finished';
-    try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ }
-  } else {
-    saveTidyOp();
-  }
+  if (outcome === 'undo-done') finish();
+  else op.view = outcome;
+  saveTidyOp();
   renderTidyToast();
   await refreshAfterTidyAction();
 }
@@ -13196,6 +13265,7 @@ function tidyToastContent(op) {
       return {text, small};
     }
     case 'undo-stopped': {
+      if (op.undo?.unsure) return {text: window.SolWrites.unsettledText('unconfirmed'), actions: ['retry-undo']};
       const restored = op.undo?.restored.size || 0;
       return {
         text: restored > 0
@@ -13584,13 +13654,14 @@ async function runDuplicateMerge(plan) {
   let told = false;
   tidyState.dupStatus = window.JournalI18n.render('journal.window.entities.merge.progress.initial', [...entityCountArgs('total', t)]);
   renderDupsPanel();
+  const still = window.solContinuity.visit();
   // One pair at a time, so each has its own proof.
   for (const [index, member] of plan.kept.entries()) {
     if (index > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const key = dupKey(member.pair);
     const [item] = member.rows;
     const proof = mergeProof(item.source_slug, item.target_slug);
-    const {state, value: data, error} = await settleChange({
+    const {state, value: data, error} = !still() ? {state: 'not_sent'} : await settleChange({
       url: '/app/curation/api/entity/accept-batch',
       payload: {items: [item]},
       subject: `pairs:${key}`,
@@ -13644,32 +13715,48 @@ async function keepDuplicatesSeparate() {
   renderDupsPanel();
   const rows = members.flatMap(member => member.rows);
   const kept = new Set();
+  let unsettled = '';
+  let told = false;
+  const still = window.solContinuity.visit();
+  const count = (data, items) => (data?.results || []).forEach((result, index) => {
+    if (['dismissed', 'already_dismissed'].includes(result.status)) kept.add(items[index]);
+  });
   for (let start = 0; start < rows.length; start += TIDY_HIDE_BATCH) {
     if (start > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const items = rows.slice(start, start + TIDY_HIDE_BATCH);
-    let answered = false;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        const data = await tidyPostJson('/app/curation/api/entity/dismiss-batch', {items});
-        (data?.results || []).forEach((result, index) => {
-          if (['dismissed', 'already_dismissed'].includes(result.status)) kept.add(items[index]);
-        });
-        answered = true;
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) { answered = true; break; }
-      }
+    const { state, value: data, error } = await settleTidyBatch(still, {
+      url: '/app/curation/api/entity/dismiss-batch',
+      payload: {items},
+      subject: `keep-separate:${JSON.stringify(items)}`,
+      kind: 'keep-separate',
+      refused: ['missing_required_field'],
+      late: async (ending) => {
+        if (ctx.disposed || ending.state !== 'saved') return;
+        count(ending.value, items);
+        unsettled = '';
+        if (told) await finishDuplicateReport(report(), { again: true });
+      },
+    });
+    if (state === 'dropped') return;
+    if (state !== 'saved') {
+      window.logError(error || new Error(state), { context: 'entities: keep separate failed' });
+      unsettled = window.SolWrites.unsettledText(state);
+      break;
     }
-    if (!answered) break;
+    count(data, items);
   }
   tidyState.dupBusy = false;
-  await finishDuplicateReport({
-    kind: 'keep',
-    keys: members.map(member => dupKey(member.pair)),
-    statuses: new Map(members.filter(member => member.rows.every(row => kept.has(row))).map(member => [dupKey(member.pair), 'kept'])),
-    unsettled: '',
-  });
+  told = true;
+  await finishDuplicateReport(report());
+
+  function report() {
+    return {
+      kind: 'keep',
+      keys: members.map(member => dupKey(member.pair)),
+      statuses: new Map(members.filter(member => member.rows.every(row => kept.has(row))).map(member => [dupKey(member.pair), 'kept'])),
+      unsettled,
+    };
+  }
 }
 
 /// Re-read the groups, then report. Only the journal's word for a pair says it

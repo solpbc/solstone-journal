@@ -627,14 +627,14 @@ function createHarness(options = {}) {
     // As the shell does it. "lock now" is told twice. When the PIN's time runs
     // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
-      window.solDashboardLock = { covered: true };
+      window.solDashboardLock = { covered: true, pinNeeded: true };
       fire('sol-dashboard-pin-needed');
       fire('sol-dashboard-lock-engaged', pinRanOut ? shellListeners : windowListeners);
       window.SolWrites.lock();
       await settle();
     },
     async unlock() {
-      window.solDashboardLock.covered = false;
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = false;
       fire('sol-dashboard-unlocked');
       await settle(40);
     },
@@ -4426,46 +4426,120 @@ for (const group of CHOICES) {
         assert.ok(pressed);
       });
 
-      asyncCase(`${second} waits while ${first} is out, which is told as ever`, async () => {
+      asyncCase(`${second}, pressed while ${first} is out, is made once that is answered`, async () => {
         const { journal, h } = await openChoices(group, first);
         journal.mode = 'held';
         await h.choose(first);
         assert.strictEqual(journal.sent(group.paths[first]), 1);
         h.button(second).disabled = false;
-        await h.press(second);
+        await h.choose(second);
         assert.strictEqual(journal.sent(group.paths[second]), 0);
         journal.mode = 'ok';
         journal.answer();
         await settle(40);
-        if (group.paths.resume) assert.strictEqual(h.pausedSection.hidden, first !== 'pause');
-        else assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
-        if (!h.offers(second)) return;
-        await h.choose(second);
         assert.strictEqual(journal.sent(group.paths[second]), 1);
+        assert.ok(group.holds[second](journal.saved));
+        if (group.paths.resume) assert.strictEqual(h.pausedSection.hidden, second !== 'pause');
+        else assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
+        assert.ok(!busy(h) && h.note() === '');
       });
     }
   }
 }
 
-asyncCase('a second day waits until the first one asked for is answered, and what is said of that one stays', async () => {
+asyncCase('a number changed and saved again while the first save is out is the one that is kept', async () => {
+  const { journal, h, says } = await openLocked(LOCKED['how long copies stay']);
+  journal.mode = 'held';
+  await submit(h.retention);
+  await submit(h.retention);
+  h.daily.value = '30';
+  await submit(h.retention);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.daily), ['14']);
+  const first = journal.answer;
+  first();
+  await settle(40);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.daily), ['14', '30']);
+  assert.ok(says() === '' && busy(h), 'the second is still out');
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(journal.saved.retention.daily, 30);
+  assert.ok(h.daily.value === '30' && says() && !busy(h));
+});
+
+for (const [name, selector, sent, next] of [
+  ['how long copies stay', '[data-retention-field]', '14', '30'],
+  ['media limits', '[data-offload-budget-input]', '64', '80'],
+]) {
+  asyncCase(`${name}: saved is said only while the field holds what was`, async () => {
+    for (const when of ['before the answer', 'before a late answer', 'after it']) {
+      const { journal, h, press, says } = await openLocked(LOCKED[name]);
+      const field = h.root.querySelector(selector);
+      const type = () => { field.value = next; field.dispatchEvent(event('input', { bubbles: true })); };
+      // Drawn as saved, and then typed.
+      h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+      await settle(40);
+      field.value = sent;
+      const before = journal.saved;
+      journal.mode = when === 'after it' ? 'ok' : 'held';
+      await press(h);
+      const made = journal.saved;
+      if (when === 'before a late answer') {
+        journal.saved = before;
+        h.advance(61000);
+        await settle(40);
+        assert.strictEqual(says(), messageOf(h, UNCONFIRMED));
+      }
+      if (when === 'after it') assert.ok(says());
+      type();
+      journal.saved = made;
+      if (when !== 'after it') journal.answer();
+      await settle(40);
+      assert.strictEqual(says(), '', when);
+      assert.strictEqual(field.value, next);
+    }
+  });
+}
+
+asyncCase('a second day asked for while the first is out goes after it, and says it was turned down', async () => {
   const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
   const media = journal.media;
   journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
   const h = await openBackup(journal);
   add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
   const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  const said = line('[data-offload-restore-status]');
   journal.mode = 'held';
   click(one);
+  click(one);
   await settle();
-  const said = line('[data-offload-restore-status]')(h);
-  assert.ok(said);
   click(two);
   await settle();
-  assert.strictEqual(line('[data-offload-restore-status]')(h), said);
+  const expects = said(h);
+  assert.ok(expects);
+  journal.refusal = [400, { error: 'x', reason_code: 'backup_busy' }];
   journal.answer();
   await settle(40);
-  assert.ok(shows('restoring')(h));
-  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [one.getAttribute('data-offload-day-value')]);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [one, two].map((day) => day.getAttribute('data-offload-day-value')));
+  assert.ok(said(h) && said(h) !== expects);
+  assert.ok(shows('restoring')(h) && !busy(h), 'the first is shown as it runs');
+  assert.deepStrictEqual(h.notices, []);
+});
+
+asyncCase('a day that another one overtook before it was sent is said not to have been sent', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
+  const h = await openBackup(journal);
+  add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
+  const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  click(one);
+  click(two);
+  const expects = line('[data-offload-restore-status]')(h);
+  await settle(40);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [two.getAttribute('data-offload-day-value')]);
+  assert.deepStrictEqual(h.notices, [messageOf(h, NOT_SENT)]);
+  assert.strictEqual(line('[data-offload-restore-status]')(h), expects);
+  assert.ok(shows('restoring')(h) && !busy(h));
 });
 
 asyncCase('a destination that landed after all is saved when it is pressed again', async () => {
@@ -4746,6 +4820,119 @@ asyncCase('no key and no password stays with a change that is told from the next
     assert.ok(intents[0] === intents[1] && intents[1] !== intents[2], 'and still told from another');
   }
 });
+
+for (const [name, leave, stays] of [
+  ['while something else is typed', (h) => typeDestination(h, 's3:host/bucket/another'), 's3:host/bucket/another'],
+  ['once its edit is closed and begun again', beginAnother, 's3:host/bucket/another'],
+]) {
+  asyncCase(`a destination saved ${name} is told by name, and what is typed stays`, async () => {
+    const journal = backupJournal(on(), movesTo);
+    const h = await openBackup(journal);
+    await editTo(h, journal, 'held');
+    leave(h);
+    journal.answer();
+    await settle(40);
+    assert.strictEqual(h.noticed.length, 1);
+    assert.ok(h.noticed[0].title && h.noticed[0].icon !== 'triangle-alert');
+    assert.strictEqual(h.noticed[0].message, 's3:host/bucket/new');
+    assert.strictEqual(h.panelShown(), 'destination');
+    assert.strictEqual(h.destinationForm.elements.repository.value, stays);
+    assert.strictEqual(h.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+    assert.ok(!busy(h));
+  });
+}
+
+asyncCase('a key that nobody can say is still the one is taken off the page, with the way to the current one', async () => {
+  const { journal, keys, h, blank, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+  journal.copy();
+  journal.ends();
+  keys.lost = true;
+  await comeBack(h, journal);
+  assert.ok(blank() && h.panelShown() === 'management' && waits(h));
+  keys.lost = false;
+  await h.press('view-key');
+  assert.ok(current());
+});
+
+for (const [name, typedSecret] of [
+  ['a key confirmed', (h) => h.root.querySelector('[data-confirm-input]')],
+  ['a first destination', (h) => h.destinationForm.elements.secret_access_key],
+  ['a destination moved', (h) => h.destinationForm.elements.secret_access_key],
+]) {
+  asyncCase(`${name}: its key or password leaves the form once it is accepted, and not before`, async () => {
+    for (const mode of ['ok', 'made-lost', 'lost']) {
+      const { journal, h, press, done } = await openLocked(LOCKED[name]);
+      const field = typedSecret(h);
+      if (name === 'a key confirmed') field.value = 'made up words';
+      const typed = field.value;
+      assert.ok(typed);
+      journal.mode = mode;
+      await press(h);
+      await settle(40);
+      assert.strictEqual(field.value, mode === 'lost' ? typed : '', mode);
+      if (mode !== 'lost') assert.ok(done(h), mode);
+    }
+  });
+}
+
+asyncCase('a first destination saved while another is typed: only the line that names the saved one says so', async () => {
+  const { journal, h, press } = await openLocked(LOCKED['a first destination']);
+  journal.mode = 'held';
+  await press(h);
+  typeDestination(h, 's3:host/bucket/another');
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(h.destinationStatus.textContent, '');
+  assert.strictEqual(line('[data-destination-in-use-repository]')(h), 's3:host/bucket/new');
+  assert.ok(h.enableBackup.disabled, 'what is typed has to be saved first');
+  assert.strictEqual(h.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+});
+
+// The browser sent the first step twice, and the refusal of the second copy is
+// checked against the status, which a lock can cut in two.
+for (const [name, { from, path, next, make, start, says }] of [
+  ['limits saved on the way to turning media on', {
+    from: () => media(false), path: 'offload/config', next: 'offload/enable',
+    make(url, body, it) { it.saved = { ...it.saved, offload: { ...it.saved.offload, ...body } }; },
+    async start(h) {
+      add(h.offloadForm, 'p', { 'data-offload-config-status': '' });
+      h.root.querySelector('[data-offload-budget-input]').value = '64';
+      return () => h.press('offload-enable');
+    },
+    says: (h) => line('[data-offload-config-status]')(h) === messageOf(h, NOT_SENT) && h.offers('offload-enable'),
+  }],
+  ['a key confirmed on the way to turning on', {
+    from: () => ({ ...on({ recovery_key_confirmed: false }), enabled: false }), path: 'confirm', next: 'enable',
+    make(url, body, it) { it.saved = { ...it.saved, recovery_key_confirmed: true }; },
+    async start(h) { await toConfirm(h); return () => submit(h.confirmForm); },
+    says: (h) => h.panelShown() === 'destination' && !h.enableBackup.disabled,
+  }],
+]) {
+  lockCase(`${name}: after a lock the next step takes a press`, async () => {
+    const journal = backupJournal(from(), make);
+    const h = await openBackup(journal, { respond: (call) => {
+      const answer = journal.respond(call);
+      if (call.url !== `/app/backup/${path}`) return answer;
+      journal.slow = true;
+      return response({ error: 'x', reason_code: 'already_there' }, 409);
+    } });
+    h.offers = (action) => !h.button(action).disabled && !h.button(action).hidden;
+    const press = await start(h);
+    await press();
+    assert.ok(journal.answerRead && journal.sent(path) === 1, 'the status is asked');
+    journal.slow = false;
+    await h.lock();
+    await h.unlock();
+    journal.answerRead();
+    await settle(40);
+    assert.strictEqual(journal.sent(next), 0);
+    assert.ok(says(h) && !busy(h));
+  });
+}
 
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();

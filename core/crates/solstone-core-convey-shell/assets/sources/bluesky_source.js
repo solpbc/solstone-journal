@@ -264,7 +264,7 @@
       handleDraft: '',
       connectError: '',
       actionNotice: null, // { tone, text }
-      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri, callbackUrl, handed }
+      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri, callbackUrl, handed, unsent }
       brokerAbort: null,
       pasteDraft: '',
       pasteError: '',
@@ -583,8 +583,9 @@
     }
 
     // Asks the journal to start a sign-in. Answers with the attempt, or throws
-    // with the owner's words for why there is none.
-    async function beginSignIn(handle, redirectUri) {
+    // with the owner's words for why there is none. `still`, here and below, is
+    // false once the PIN was needed after the owner's press: then nothing goes.
+    async function beginSignIn(handle, redirectUri, still) {
       const before = state.pendingId;
       let attempt = null;
       let reason = null;
@@ -593,6 +594,7 @@
         kind: 'start',
         path: '/signin',
         body: redirectUri ? { handle, redirect_uri: redirectUri } : { handle },
+        first: still && (async () => still()),
         who: handle,
         refused: [400, 409],
         // One that comes back to an address of the app's own isn't in the status.
@@ -625,12 +627,13 @@
 
     // Hands the journal the address the sign-in came back to. Without an answer
     // the sign-in goes on being watched, since the journal may have it.
-    async function sendCallback(attempt, callbackUrl, failed) {
+    async function sendCallback(attempt, callbackUrl, failed, still) {
       const waiting = () => state.pendingAttempt === attempt && state.step === 'waiting';
       if (callbackUrl !== attempt.callbackUrl) {
         attempt.callbackUrl = callbackUrl;
         attempt.handed = (attempt.handed || 0) + 1;
       }
+      attempt.unsent = false;
       let answer = null;
       await change({
         subject: callbackOf(attempt),
@@ -638,6 +641,7 @@
         path: '/callback',
         body: { attempt_id: attempt.id, callback_url: callbackUrl },
         intent: 'address ' + attempt.handed,
+        first: still && (async () => still()),
         who: attempt.handle,
         refused: [400, 410],
         check: () => readAttempt(attempt.id),
@@ -654,6 +658,7 @@
         failed(text, error, how) {
           const code = codeOf(error);
           if (how === 'refused') attempt.callbackUrl = '';
+          attempt.unsent = how === 'not_sent';
           if (!waiting()) return;
           if (how === 'denied') forgetCallback();
           state.busy = false;
@@ -686,6 +691,7 @@
       const broker = global.solstoneOAuthBroker;
       if (broker && typeof broker.run === 'function') {
         const controller = new AbortController();
+        const still = global.solContinuity.visit();
         state.brokerAbort = controller;
         try {
           const preferences = [{ mode: 'loopback', host: '127.0.0.1', path: '/callback' }];
@@ -697,7 +703,7 @@
             allowJournalLoopback: true,
             signal: controller.signal,
             start: async ({ redirectUri }) => {
-              const attempt = await beginSignIn(handle, redirectUri);
+              const attempt = await beginSignIn(handle, redirectUri, still);
               state.busy = false;
               waitFor(attempt);
               return {
@@ -707,7 +713,7 @@
                 redirectUri: attempt.redirectUri,
               };
             },
-            finish: ({ callbackUrl }) => sendCallback(state.pendingAttempt, callbackUrl, endAttempt),
+            finish: ({ callbackUrl }) => sendCallback(state.pendingAttempt, callbackUrl, endAttempt, still),
             onPasteFallback: ({ openUrl, authorizeUrl }) => new Promise((resolve) => {
               if (controller.signal.aborted) { resolve({ cancelled: true }); return; }
               controller.signal.addEventListener('abort', () => resolve({ cancelled: true }), { once: true });
@@ -1766,9 +1772,10 @@
       setRoot(shell.card);
     }
 
-    // Only an address the owner typed is still there after a lock.
+    // An address the owner typed is still there after a lock, and so is one the
+    // journal was never sent: the owner's next press sends it.
     ctx.on(global, 'sol-dashboard-pin-needed', () => {
-      if (state.pendingAttempt) state.pendingAttempt.callbackUrl = '';
+      if (state.pendingAttempt && !state.pendingAttempt.unsent) state.pendingAttempt.callbackUrl = '';
     });
 
     // One read, which starts the poll again: a poll reads on return by itself.
@@ -1784,6 +1791,7 @@
       dispose() {
         stopAllPolls();
         closeModal();
+        forgetCallback();
         if (state.brokerAbort) {
           try { state.brokerAbort.abort(); } catch (_) {}
           state.brokerAbort = null;

@@ -23,6 +23,7 @@ const HOME = {
 };
 const PEOPLE = [{ key: 'alex', name: 'Alex', tracked: true }, { key: 'sam', name: 'Sam', tracked: true }];
 const CALLBACK = 'http://127.0.0.1:8124/callback?code=c';
+const BAD = 'http://bad.local:8123/page';
 
 // A journal that keeps its accounts and one sign-in attempt.
 async function homePage(dir, { accounts = [], attempt = null, broker = null } = {}) {
@@ -38,6 +39,7 @@ async function homePage(dir, { accounts = [], attempt = null, broker = null } = 
       return { body: {} };
     };
     if (body.action === 'start') {
+      if (body.address === BAD) return { status: 400, body: { error: 'address', reason_code: 'address' } };
       h.attempt = { id: `att-${h.sent.length}`, state: 'waiting', existing: body.id, native: Boolean(body.redirect), address: body.address };
       return { body: { attempt: h.attempt.id, url: 'http://ha.local:8123/auth/authorize', redirect: 'http://127.0.0.1:8124/callback', expectedState: 'st' } };
     }
@@ -692,6 +694,33 @@ module.exports = async function homeAssistantCases(dir) {
     h.dispose();
   });
 
+  await test('a lock while the page still reads what was there before a change: nothing is sent, what was typed stays, and it goes when pressed again', async () => {
+    const change = CHANGES['start a sign-in'];
+    for (const over of [false, true]) {
+      const h = await change.open();
+      h.readTakes = 5000;
+      change.press(h);
+      await h.advance(1000);
+      h.lock();
+      if (over) h.unlock();
+      await h.advance(20000);
+      assert.strictEqual(h.sent.length, 0);
+      h.readTakes = 0;
+      if (!over) h.unlock();
+      await h.settle();
+      assert.strictEqual(h.sent.length, 0);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      assert.deepStrictEqual(h.notices, []);
+      change.kept(h);
+      change.press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.strictEqual(h.sent.length, 1);
+      assert.ok(change.done(h), h.root.textContent);
+      h.dispose();
+    }
+  });
+
   await test('a page left before its check was sent sends nothing, and a notice says so', async () => {
     const h = await homePage(dir, { accounts: [HOME] });
     h.readTakes = 3000;
@@ -998,6 +1027,36 @@ module.exports = async function homeAssistantCases(dir) {
     h.dispose();
   });
 
+  await test('a sign-in the owner cancelled is freed when it is there, also when the one pressed since fails', async () => {
+    for (const both of [false, true]) {
+      const h = await homePage(dir, { accounts: [HOME] });
+      h.mode = 'slow';
+      for (const typed of ['http://one.local:8123', BAD]) {
+        if (button(h, 'cancel')) press('cancel')(h);
+        await h.settle();
+        press('add')(h);
+        h.type('input[type="url"]', typed);
+        press('connect')(h);
+        await h.settle();
+      }
+      if (both) press('cancel')(h);
+      await h.settle();
+      h.mode = 'ok';
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(h.sent.map((call) => call.body.action), ['start', 'cancel', 'start']);
+      assert.strictEqual(h.attempt, null);
+      assert.strictEqual(h.alerts(), both ? '' : say(h, 'error.address'));
+      assert.deepStrictEqual(told(h), both ? [[say(h, 'error.address'), BAD]] : []);
+      if (!both) press('cancel')(h);
+      await h.settle();
+      press('check')(h);
+      await h.settle();
+      assert.deepStrictEqual(listed(h), [HOME.address], 'and never shown');
+      h.dispose();
+    }
+  });
+
   await test('a sign-in cancelled before it was there and pressed again with the same address is the one that is waited for', async () => {
     for (const broker of [null, { ...app, run: async ({ start }) => {
       await start({ redirectUri: 'solstone://oauth/callback' });
@@ -1040,10 +1099,31 @@ module.exports = async function homeAssistantCases(dir) {
     h.dispose();
   });
 
+  const editor = { open: (h) => { nth(h, 'edit', 1).click(); h.type('input[type="url"]', 'http://moved.local'); }, there: (h) => address(h)?.value === 'http://moved.local' };
+  const question = { open: (h) => nth(h, 'disconnect', 1).click(), there: (h) => h.root.textContent.includes(say(h, 'remove')) };
+  await test('a sign-in going on in another window closes nothing that is open here', async () => {
+    for (const { open, there } of [editor, question]) {
+      for (const next of [{ id: 'att-other', state: 'choose' }, null]) {
+        const h = await homePage(dir, { accounts: [HOME, OTHER] });
+        open(h);
+        for (const attempt of [{ id: 'att-other', state: 'waiting' }, next]) {
+          h.attempt = attempt;
+          h.setHidden(true);
+          h.setHidden(false);
+          await h.settle();
+          assert.ok(there(h), JSON.stringify(attempt));
+        }
+        press('cancel')(h);
+        await h.settle();
+        assert.strictEqual(h.sent.length, 0, 'the other one goes on');
+        assert.strictEqual(Boolean(h.root.querySelector('select')), Boolean(next));
+        h.dispose();
+      }
+    }
+  });
+
   await test('a disconnect that ends after the owner went on leaves what is open, and a notice tells it with its home', async () => {
     const GONE = { refuse: true, hold: true, status: 403, body: { reason_code: 'cancelled' } };
-    const editor = { open: (h) => { nth(h, 'edit', 1).click(); h.type('input[type="url"]', 'http://moved.local'); }, there: (h) => address(h)?.value === 'http://moved.local' };
-    const question = { open: (h) => nth(h, 'disconnect', 1).click(), there: (h) => h.root.textContent.includes(say(h, 'remove')) };
     for (const [mode, revoked, notice] of [['slow', true, 'off'], ['slow', false, 'revoke'], [GONE, true, 'error.cancelled']]) {
       for (const { open, there } of [editor, question]) {
         const h = await homePage(dir, { accounts: [HOME, OTHER] });
@@ -1090,6 +1170,62 @@ module.exports = async function homeAssistantCases(dir) {
     h.held.shift()();
     await h.settle();
     assert.strictEqual(h.root.querySelectorAll('button').filter((one) => one.textContent === say(h, 'resume')).length, 2);
+    assert.strictEqual(h.notices.length, 0);
+    h.dispose();
+  });
+
+  await test('a change refused after the page was left is told in the page\'s own words, with its address', async () => {
+    for (const [name, status, code, key] of [['check now', 503, 'offline', 'unavailable'], ['check now', 503, 'history', 'error.history'],
+      ['start a sign-in', 400, 'trust', 'error.trust'], ['pause', 400, 'selection', 'error.selection']]) {
+      const h = await CHANGES[name].open();
+      h.mode = { refuse: true, hold: true, status, body: { error: code, reason_code: code } };
+      CHANGES[name].press(h);
+      await h.settle();
+      h.dispose();
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(h.notices.map((one) => one.title), [`${say(h, key)} · ${HOME.address}`], `${name}, ${code}`);
+    }
+  });
+
+  await test('the wait for a sign-in goes on while a change to another home is out', async () => {
+    const h = await homePage(dir, { accounts: [HOME] });
+    h.mode = 'slow';
+    press('pause')(h);
+    await h.settle();
+    h.mode = 'ok';
+    press('add')(h);
+    h.type('input[type="url"]', 'http://new.local:8123');
+    press('connect')(h);
+    await h.settle();
+    assert.ok(button(h, 'finish'));
+    h.attempt.state = 'choose';
+    await h.advance(2000);
+    assert.ok(h.root.querySelector('select'));
+    h.held.shift()();
+    await h.settle();
+    assert.ok(h.root.querySelector('select'));
+    h.dispose();
+  });
+
+  await test('a sign-in in the app that failed, cancelled while it is freed, isn\'t started again in the browser', async () => {
+    const h = await homePage(dir, {
+      accounts: [HOME],
+      broker: { ...app, async run({ start }) {
+        await start({ redirectUri: 'solstone://oauth/callback' });
+        h.mode = 'slow';
+        return { ok: false, outcome: 'failed' };
+      } },
+    });
+    press('add')(h);
+    connectInApp(h);
+    await h.settle();
+    press('cancel')(h);
+    h.mode = 'ok';
+    h.held.shift()();
+    await h.settle();
+    assert.deepStrictEqual(h.sent.map((call) => call.body.action), ['start', 'cancel']);
+    assert.deepStrictEqual(listed(h), [HOME.address]);
     assert.strictEqual(h.notices.length, 0);
     h.dispose();
   });

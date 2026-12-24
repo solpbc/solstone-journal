@@ -4709,11 +4709,13 @@ async function readTrashed() {
 }
 // Whether `rows` of the trash left it the way `event` names. Being gone doesn't
 // say which: only the history does, whose entries carry the id of their item.
+// What a recover replaced is there as erased, under the id of what came back.
 function leftTrash({ items, entries }, rows, event) {
   const flat = id => String(id).replaceAll('-', '');
   return !rows.some(row => items.some(item => item.id === row.id))
     && rows.flatMap(row => row.ids || [row.id])
-      .every(id => entries.some(entry => entry.event === event && flat(entry.id).includes(flat(id))));
+      .every(id => entries.some(entry => entry.event === event && (event !== 'erased' || entry.action !== 'recover')
+        && flat(entry.id).includes(flat(id))));
 }
 
 // The receipt's recover is the trash page's recover; the facet list reloads.
@@ -4865,7 +4867,6 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
   const options = { method, noAuthRedirect: true, ...request };
   if (keepalive) options.keepalive = true;
   if (body !== undefined) options.headers = { 'Content-Type': 'application/json' };
-  const where = `${window.location.pathname}${window.location.hash}`;
   const section = document.getElementById(`section-${currentSettingsSection}`);
   const { subject, check, shown, refused = [] } = change;
   const seen = async () => Boolean(check) && shown(await check()) === true;
@@ -4888,43 +4889,33 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
     takeNotices(notices);
     return late({ ...await told(result), section });
   };
+  // Of what was read since the page came back, only what is read as the change
+  // goes, or after it, is known to hold.
+  const now = look => {
+    if (!returned?.sharing) returned?.reads.clear();
+    return look();
+  };
   const settle = async () => {
-    // How it ends as long as nothing has been sent.
-    let unsent = null;
-    let over = false;
+    let instead = null;
     const result = await window.SolWrites.settle(on, {
       intent: `${method} ${url} ${typeof body === 'object' ? JSON.stringify(body) : ''}`,
-      send: async () => {
-        if (first) {
-          unsent = { state: 'not_sent' };
-          const instead = await first().catch(error => {
-            const outcome = window.readOutcome(error);
-            if (outcome === 'denied') return { state: 'denied', error };
-            return outcome === 'transient' ? unsent : null;
-          });
-          if (on.disposed) {
-            window.AppServices.notifications.show({ icon: 'triangle-alert', title: window.SolWrites.unsettledText('not_sent'), action: where });
-          }
-          unsent = instead || null;
-          // Nothing goes once this has ended, or behind a lock.
-          if (on.disposed || over || (window.solContinuity.resting() && window.solDashboardLock?.covered)) unsent ||= { state: 'not_sent' };
-          if (unsent) throw new window.ApiError({ status: 0, reasonCode: 'never_left', serverMessage: '', url });
-        }
+      send: () => {
         const sent = typeof body === 'function' ? body() : body;
         return on.read(url, { ...options, ...(sent && { body: JSON.stringify(sent) }) });
       },
       ...change,
-      // Of what was read since the page came back, only what a look reads
-      // after the change went out is known to be from after it.
-      check: check && (() => {
-        if (!returned?.sharing) returned?.reads.clear();
-        return check();
+      first: first && (async end => {
+        // What the journal answers that it can't read holds no change back.
+        instead = await now(first).catch(error => {
+          if (window.readOutcome(error) !== 'failed') throw error;
+        });
+        if (instead) end(instead);
       }),
-      refused: error => error.reasonCode === 'never_left' || isRefusal(error),
-      late: result => (result.error?.reasonCode === 'never_left' ? undefined : tell(result)),
+      check: check && (() => now(check)),
+      refused: isRefusal,
+      late: tell,
     });
-    over = true;
-    return unsent && result.state !== 'dropped' ? unsent : told(result);
+    return result === instead ? result : told(result);
   };
   const answered = changeOut(subject);
   let result = await settle();
@@ -16491,13 +16482,37 @@ async function readTrash(again) {
   return drawn;
 }
 
+// What became of each row an act was for, by the journal's answer and by what
+// was read of the trash after it. The journal answers an erase of something that
+// had left the trash already as done, so only the history says that a row was
+// erased. Its answer to a recover does say that the row was recovered.
+function trashOutcome(act, chosen, sent, answer, read) {
+  const recovering = act === 'recover';
+  const parts = item => [item.id, ...(item.ids || [])];
+  const done = answer?.done || [];
+  const known = chosen.flatMap(parts);
+  const rows = [...chosen, ...done.filter(id => !known.includes(id)).map(id => ({ id }))];
+  const answered = item => done.includes(item.id) || Boolean(item.ids?.length && item.ids.every(id => done.includes(id)));
+  const says = (item, event) => Boolean(read) && leftTrash(read, [item], event);
+  const made = rows.filter(item => (recovering && answered(item)) || says(item, recovering ? 'recovered' : 'erased'));
+  const other = rows.filter(item => !made.includes(item) && says(item, recovering ? 'erased' : 'recovered'));
+  const rest = rows.filter(item => !made.includes(item) && !other.includes(item));
+  const gone = rest.filter(item => !answer || answered(item) || !sent.includes(item));
+  const failed = rest.filter(item => !gone.includes(item)).flatMap(item => {
+    const entry = answer.failed?.find(refused => parts(item).includes(refused.id));
+    return entry ? [{ ...entry, id: item.id }] : [];
+  });
+  return { rows, made, other, gone, failed, left: new Set([...made, ...other, ...gone].map(item => item.id)) };
+}
+
 // What an act's answer says, checked against what the reloaded list still holds.
-function trashResultLine(act, chosen, answer, listedIds) {
+// `other` left the trash the other way, and of `left` nothing says which.
+function trashResultLine(act, chosen, answer, listedIds, { other = [], gone: left = [] } = {}) {
   const done = answer && Array.isArray(answer.done) ? answer.done : [];
   const failed = answer && Array.isArray(answer.failed) ? answer.failed : chosen.map(item => ({ id: item.id }));
   const still = failed.filter(entry => listedIds && listedIds.has(entry.id));
   // Without a reloaded list there's nothing to check these against.
-  const gone = listedIds ? failed.filter(entry => !listedIds.has(entry.id)) : [];
+  const gone = [...left, ...(listedIds ? failed.filter(entry => !listedIds.has(entry.id)) : [])];
   const doneItems = chosen.filter(item => done.includes(item.id));
   const n = done.length + still.length;
   const recovering = act === 'recover';
@@ -16513,6 +16528,7 @@ function trashResultLine(act, chosen, answer, listedIds) {
     const stuck = recovering && still.every(entry => TRASH_STUCK.has(entry.reason));
     lines.push(TRASH_COPY[`${stuck ? 'recoverStuck' : recovering ? 'recoverFailed' : 'eraseFailed'}${still.length === 1 ? 'One' : 'Many'}`]);
   }
+  if (other.length) lines.push(trashKindMessage(recovering ? 'erase' : 'recover', other, other.length));
   if (gone.length) {
     const key = `gone${lines.length ? 'More' : ''}${gone.length === 1 ? 'One' : 'Many'}`;
     lines.push(TRASH_COPY[key]({ n: gone.length }));
@@ -16655,28 +16671,30 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
   const event = act === 'recover' ? 'recovered' : 'erased';
   const order = trashItems.map(item => item.id);
   const ids = chosen.map(item => item.id);
+  const backups = act !== 'recover' && window.BackupErase ? window.BackupErase.chosen(choice) : false;
+  // The rows that were still in the trash as this went, and what was last read
+  // of the trash and its history.
+  let sent = chosen;
+  let read = null;
   markTrashActing(opener, true);
   const draw = async (change, late = false) => {
     if (change.state === 'dropped') {
       markTrashActing(opener, false);
       return;
     }
-    // Where only the history says so, it says it of every one of them.
-    let answer = change.value || (change.state === 'saved' ? { done: ids, failed: [] } : null);
+    const { value } = change;
+    if (value && (act !== 'recover' || value.failed?.length || sent.length < chosen.length)) {
+      read = await readTrashed().catch(() => null);
+    }
+    const outcome = change.state === 'saved' ? trashOutcome(act, chosen, sent, value, read) : null;
+    const answer = outcome && { done: outcome.made.map(item => item.id), failed: outcome.failed };
+    const says = listed => trashResultLine(act, outcome?.rows || chosen, answer, listed, outcome || {});
     // Something else is being done by now: its line isn't this one's to take.
     if (late && trashActing) {
-      if (change.state !== 'saved') tellUnsaved(change);
-      else if (answer?.failed?.length) notifyError(trashResultLine(act, chosen, answer, null), '');
+      if (!outcome) tellUnsaved(change);
+      else if (outcome.made.length < outcome.rows.length) notifyError(says(read && new Set(read.items.map(item => item.id))), '');
       loadTrash();
       return;
-    }
-    // The browser can send this twice by itself. The answer is then the second
-    // one's, that nothing was left to do: the history says what the first did.
-    const left = chosen.filter(item => answer?.failed?.some(entry => entry.id === item.id));
-    const read = left.length ? await readTrashed().catch(() => null) : null;
-    const made = read ? left.filter(item => leftTrash(read, [item], event)).map(item => item.id) : [];
-    if (made.length) {
-      answer = { ...answer, done: [...(answer.done || []), ...made], failed: answer.failed.filter(entry => !made.includes(entry.id)) };
     }
     // What nothing can vouch for stays picked.
     const unsettled = window.SolWrites.unsettledText(change.state);
@@ -16684,41 +16702,49 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
     if (!unsettled && !late) ids.forEach(id => trashSelected.delete(id));
     // Each refused row says why, beside it, once the list reloads.
     trashNotes.clear();
-    (answer && Array.isArray(answer.failed) ? answer.failed : []).forEach(entry => {
-      const note = entry && trashRowNote(entry);
+    (outcome?.failed || []).forEach(entry => {
+      const note = trashRowNote(entry);
       if (note) trashNotes.set(entry.id, note);
     });
     // Focus the act took: on its opener, or on the trash, when the answer comes.
     const section = document.getElementById('section-trash');
     const held = !late && (document.activeElement === opener || section.contains(document.activeElement));
-    const done = answer && Array.isArray(answer.done) ? answer.done : [];
     const loaded = await loadTrash();
-    // The list couldn't be read, but what the answer says is done is gone from it.
-    if (!loaded && trashDrawn && done.length) renderTrash({ ...trashDrawn, items: trashDrawn.items.filter(item => !done.includes(item.id)) });
+    // The list couldn't be read, but what has left the trash is gone from it.
+    if (!loaded && trashDrawn && outcome?.left.size) renderTrash({ ...trashDrawn, items: trashDrawn.items.filter(item => !outcome.left.has(item.id)) });
     if (!late) markTrashActing(opener, false);
-    const listed = loaded ? new Set(trashItems.map(item => item.id)) : null;
     const line = document.getElementById('trashResult');
-    const clause = done.length && window.BackupErase ? window.BackupErase.receipt(choice, done.length) : '';
-    line.textContent = unsettled || (change.state === 'denied' && settingsUnsaved(change)) || [trashResultLine(act, chosen, answer, listed), clause].filter(Boolean).join(' ');
+    // Nothing the journal answers says that the backups were asked for one row:
+    // the line under the list says what waits to be removed from them.
+    line.textContent = unsettled || (change.state === 'denied' && settingsUnsaved(change)) || says(loaded ? new Set(trashItems.map(item => item.id)) : null);
     line.hidden = !line.textContent;
-    if (unsettled || !done.length) tellIfLeft(line, line.textContent, change);
+    if (unsettled || !outcome?.made.length) tellIfLeft(line, line.textContent, change);
     settingsLand(held, trashLandings(act, chosen, order, loaded));
     loadRemovalHistory();
-  };
-  const body = {
-    ...(act !== 'empty' && { ids }),
-    ...(act !== 'recover' && { backups: window.BackupErase ? window.BackupErase.chosen(choice) : false }),
   };
   await draw(await settingsChange(`${TRASH_URL}/${act}`, {
     method: 'POST',
     subject: `trash:${act === 'empty' ? 'all' : ids.join()}`,
     kind: `trash-${act}`,
     // An empty names nothing it erases, so the next one would pass for this one.
-    intent: JSON.stringify([act, body, ids]),
-    body,
+    intent: JSON.stringify([act, backups, ids]),
+    // What has left the trash since the list was drawn isn't sent.
+    first: async () => {
+      const { items = [], stopped = [] } = await readNow(TRASH_URL);
+      const there = new Set([...items, ...stopped].map(item => item.id));
+      sent = chosen.filter(item => [item.id, ...(item.ids || [])].some(id => there.has(id)));
+      if (sent.length) return null;
+      const { entries = [] } = await readNow(REMOVALS_URL).catch(() => ({}));
+      read = { items, entries };
+      return { state: 'saved' };
+    },
+    body: () => ({
+      ...(act !== 'empty' && { ids: sent.map(item => item.id) }),
+      ...(act !== 'recover' && { backups }),
+    }),
     refused: [400],
-    check: readTrashed,
-    shown: read => leftTrash(read, chosen, event),
+    check: async () => (read = await readTrashed()),
+    shown: now => leftTrash(now, sent, event),
     limitMs: 300000,
     late: change => draw(change, true),
   }));

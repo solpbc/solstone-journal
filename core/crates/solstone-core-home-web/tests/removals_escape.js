@@ -15,8 +15,12 @@ const HOME_STANDIN = "window.SolViews.register('home', { mount(ctx) { window.Hom
 // What the shell gives a view besides its reads.
 function asRouted(window) {
   const returns = new Set();
-  const env = { resting: false, returned: async () => { for (const fn of returns) await fn(); await settle(); } };
-  window.solContinuity = { resting: () => env.resting, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } };
+  const env = { resting: false, visits: 0, returned: async () => { for (const fn of returns) await fn(); await settle(); } };
+  window.solContinuity = {
+    resting: () => env.resting,
+    onReturn(fn) { returns.add(fn); return () => returns.delete(fn); },
+    visit() { const now = env.visits; return () => now === env.visits; }
+  };
   window.asRouted = (ctx) => {
     ctx.write = (url, options) => window.apiJson(url, options);
     env.ctx = addMoves(ctx);
@@ -273,7 +277,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
       if (url === '/app/home/api/approve') return Promise.resolve(typeof responses.approve === 'function' ? responses.approve(options) : responses.approve);
       if (url.startsWith('/app/home/api/approve/')) return Promise.resolve(responses.receive(url, options));
       if (url === '/app/home/api/decline') return Promise.resolve(typeof responses.decline === 'function' ? responses.decline(options) : responses.decline);
-      if (url === '/app/home/api/recover') return Promise.resolve(responses.recover);
+      if (url === '/app/home/api/recover') return Promise.resolve(typeof responses.recover === 'function' ? responses.recover(options) : responses.recover);
       throw new Error(`unexpected URL: ${url}`);
     }
   };
@@ -329,6 +333,16 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     page.visibility = visibility;
     for (const listener of listeners.visibilitychange || []) listener();
     await settle();
+  };
+  // `pin` is false for a device's own lock, which covers the page without asking for the PIN.
+  card.lock = function (pin = true) {
+    window.solDashboardLock = { covered: true };
+    routed.resting = true;
+    if (pin) routed.visits += 1;
+  };
+  card.unlock = async function () {
+    window.solDashboardLock.covered = routed.resting = false;
+    await routed.returned();
   };
   card.refresh = async function () {
     window.HomeOriginals.refresh();
@@ -1106,6 +1120,7 @@ async function main() {
   await heldAndReadAgain(source);
   await movesOnlyToAList(source);
   await neverSent(source);
+  await lostReplies(source);
   await readAgainAfterADeletion(source);
   await asyncReceiving(source);
   await groupRuns(source);
@@ -1280,6 +1295,120 @@ async function neverSent(source) {
   }
   await press.approve();
   assert.strictEqual(posts(card, '/app/home/api/approve').length, 2, 'it can be pressed again');
+}
+
+// The reply to a change was lost, and the owner presses again. Whether the first
+// one arrived, never did, or arrives only now, it is done once: the second is
+// asked with the list as it is then, and nothing goes out without a press.
+async function lostReplies(source) {
+  const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+  const offered = (card, action, id) => card.controls.some((item) => item.dataset.removalAction === action && (!id || item.dataset.markId === id));
+  for (const first of ['arrived', 'never arrived', 'arrives only now']) {
+    // One original kept.
+    {
+      let waiting = ['one', 'two'].map((id) => marked(id, 'policy', 1, 'mic'));
+      const kept = [];
+      const keep = (options) => {
+        const body = JSON.parse(options.body);
+        const asked = JSON.parse(body.review_context).marks.filter((mark) => body.mark_ids.includes(mark.id));
+        if (!asked.length || asked.some((mark) => !waiting.some((row) => row.id === mark.id))) return { state: 'declined.refused' };
+        kept.push(...body.mark_ids);
+        waiting = waiting.filter((row) => !body.mark_ids.includes(row.id));
+        return { state: 'declined.done' };
+      };
+      let late = null;
+      const card = await boot(source, () => ({ state: waiting.length ? 'list.ready' : 'list.empty', removals: waiting }), {
+        decline(options) {
+          if (posts(card, '/app/home/api/decline').length > 1) return keep(options);
+          if (first === 'arrived') keep(options);
+          if (first === 'arrives only now') late = () => keep(options);
+          return lost();
+        }
+      });
+      click(card, 'decline', 'one'); await settle();
+      assert(outcome(card).includes(ORIGINALS_ENGLISH['done.declined_unknown']), `keep, ${first}: it is unclear`);
+      assert.strictEqual(posts(card, '/app/home/api/decline').length, 1, `keep, ${first}: not sent again by itself`);
+      assert.strictEqual(offered(card, 'decline', 'one'), first !== 'arrived', `keep, ${first}: offered as long as it is listed`);
+      late?.();
+      if (first !== 'arrived') { click(card, 'decline', 'one'); await settle(); }
+      assert.deepStrictEqual(kept, ['one'], `keep, ${first}: once`);
+      assert(!offered(card, 'decline', 'one') && offered(card, 'decline', 'two'), `keep, ${first}: the other still waits`);
+    }
+    // Deletions that stopped, finished.
+    {
+      let stopped = true, finished = 0, late = null, calls = 0;
+      const finish = () => {
+        if (!stopped) return { state: 'recover.none', finished_count: 0 };
+        stopped = false; finished += 1;
+        return { state: 'recover.done', finished_count: 1 };
+      };
+      const card = await boot(source, () => ({
+        state: stopped ? 'list.ready' : 'list.empty', removals: stopped ? [{ ...marked('one', 'policy', 1, 'mic'), state: 'failed' }] : []
+      }), {
+        recover() {
+          calls += 1;
+          if (calls > 1) return finish();
+          if (first === 'arrived') finish();
+          if (first === 'arrives only now') late = finish;
+          return lost();
+        }
+      });
+      const press = async () => { click(card, 'finish'); await settle(); click(card, 'confirm-finish'); await settle(); };
+      await press();
+      assert(outcome(card).includes(ORIGINALS_ENGLISH['done.recover_unknown']), `finish, ${first}: it is unclear`);
+      assert.strictEqual(calls, 1, `finish, ${first}: not sent again by itself`);
+      assert.strictEqual(offered(card, 'finish'), first !== 'arrived', `finish, ${first}: offered as long as one is listed`);
+      late?.();
+      if (first !== 'arrived') await press();
+      assert.strictEqual(finished, 1, `finish, ${first}: once`);
+      assert(outcome(card).includes(ORIGINALS_ENGLISH[{ arrived: 'done.recover_unknown', 'never arrived': 'done.recovered', 'arrives only now': 'done.recovered_none' }[first]]));
+      assert(!offered(card, 'finish'), `finish, ${first}: nothing is left to finish`);
+    }
+    // A group: the second part's reply is lost, and the group is answered again.
+    for (const act of ['group-delete', 'group-keep']) {
+      const name = `${act}, ${first}`;
+      let late = null, attempts = 0;
+      const j = standInJournal({ each(_, ids, journal) {
+        attempts += 1;
+        if (attempts !== 2) return {};
+        const land = () => {
+          journal[act === 'group-delete' ? 'sent' : 'kept'].push(ids);
+          ids.forEach((id) => journal.waiting.delete(id));
+        };
+        if (first === 'arrived') land();
+        if (first === 'arrives only now') late = land;
+        return { start: lost() };
+      } });
+      const done = () => (act === 'group-delete' ? j.sent : j.kept).flat();
+      const card = await answerGroup(source, j, act);
+      assert(!going(card) && runSection(card).includes('it&#39;s unclear'), `${name}: it is over, and unclear`);
+      assert.strictEqual(attempts, 2, `${name}: nothing more goes out by itself`);
+      const again = async () => {
+        click(card, act); await settle();
+        late?.(); late = null;
+        click(card, 'confirm');
+        for (let turn = 0; turn < 12; turn += 1) await settle();
+      };
+      const overtaken = first === 'arrives only now';
+      await again();
+      if (overtaken) {
+        assert.strictEqual(attempts, 2, `${name}: what was asked about has changed, so nothing goes out`);
+        await again();
+      }
+      assert.deepStrictEqual(done().sort(), Array.from({ length: 6 }, (_, index) => String(100000 + index)), `${name}: each once`);
+      assert.strictEqual(j.waiting.size, 0, `${name}: nothing is left`);
+    }
+  }
+  // Deleting one: whatever became of it, there is no second press while this
+  // page doesn't know, also after the list is read again.
+  const card = await boot(source, { state: 'list.ready', removals: ['one', 'two'].map((id) => marked(id, 'policy', 1, 'mic')) }, { approve: lost });
+  await approve(card, 'one');
+  await card.refresh();
+  assert(card.innerHTML.includes(ORIGINALS_ENGLISH['operation.unknown']));
+  for (const control of card.controls.filter((item) => ['approve', 'decline'].includes(item.dataset.removalAction))) control.click();
+  await settle();
+  assert(!confirmSection(card), 'no dialog opens');
+  assert.deepStrictEqual([posts(card, '/app/home/api/approve').length, posts(card, '/app/home/api/decline').length], [1, 0]);
 }
 
 async function focusStays(source) {
@@ -1684,6 +1813,37 @@ async function groupRuns(source) {
     await settle(); await card.view('hidden');
     await card.view('visible'); await settle(); await settle();
     assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Locked while a request is out: what it asked for is counted, nothing goes
+  // out behind the lock or by itself after it, and the page says it stopped.
+  for (const act of ['group-delete', 'group-keep']) {
+    for (const out of ['the review', 'the change']) {
+      for (const lock of ['stays', 'is over first', 'is the device\'s own']) {
+        const name = `${act}, ${out} is out, the lock ${lock}`;
+        const j = standInJournal();
+        const reply = deferred();
+        const change = act === 'group-delete' ? 'approve' : 'decline';
+        const { group, [change]: make } = j.responses;
+        const later = answer => reply.promise.then(() => answer);
+        if (out === 'the change') j.responses[change] = options => later(make(options));
+        else j.responses.group = (url, options) => { const answer = group(url, options); return j.reviews === 2 ? later(answer) : answer; };
+        const card = await answerGroup(source, j, act);
+        const made = () => [act === 'group-delete' ? j.sent.length : j.kept.length, j.reviews];
+        const before = made();
+        card.lock(lock !== 'is the device\'s own');
+        if (lock === 'is over first') await card.unlock();
+        reply.resolve();
+        for (let turn = 0; turn < 6; turn += 1) await settle();
+        if (lock !== 'is over first') await card.unlock();
+        for (let turn = 0; turn < 6; turn += 1) await settle();
+        assert.deepStrictEqual(before, out === 'the change' ? [1, 1] : [1, 2], name);
+        assert.deepStrictEqual(made(), before, `${name}: nothing more goes out`);
+        assert(!going(card), `${name}: it is over`);
+        const text = runSection(card);
+        assert(text.includes('it stopped because this page was out of view.') && text.includes('4 originals are left.'), `${name}: and says so`);
+        assert(choices(card).every(item => !item.disabled), `${name}: the rest can be answered again`);
+      }
+    }
   }
   // Gone to another page: nothing more is sent, and coming back says so.
   for (const replay of [false, true]) {

@@ -1250,6 +1250,13 @@
       && mountedRoot === document.querySelector('[data-home-root]');
   }
 
+  // What keeps the rest of a run from going out, if anything does. A lock counts
+  // as out of view, also one that came and went while a request was out.
+  function stopped(going) {
+    if (!going.still() || window.solDashboardLock?.covered === true) going.stopping ||= 'hidden';
+    return going.stopping;
+  }
+
   // Rejects when the reply takes longer than `ms`. The request itself is left
   // alone: a write may still be done, and is never sent a second time. A reply
   // that comes after that goes to `late`.
@@ -1292,7 +1299,7 @@
   async function startRun() {
     const { act, group, set } = confirmation;
     const going = {
-      act: act, group: group, set: set, name: groupName(group), epoch: mountEpoch,
+      act: act, group: group, set: set, name: groupName(group), epoch: mountEpoch, still: window.solContinuity.visit(),
       going: true, stopping: null, sent: false, removed: 0, trashed: 0, unplaced: 0, kept: 0, eraseAt: null, halt: null, left: null
     };
     run = going;
@@ -1326,7 +1333,7 @@
   // nothing is ever sent a second time. Answers null when all of it is done.
   async function workThrough(going) {
     for (const batch of going.set.batches) {
-      if (going.stopping) return { why: going.stopping };
+      if (stopped(going)) return { why: going.stopping };
       let review;
       try {
         review = await post(REVIEW_URL, { marks: batch.map(function (mark) { return { id: mark.id, revision: mark.revision }; }) }, READ_WAIT_MS);
@@ -1334,7 +1341,7 @@
         review = null;
       }
       if (!currentRun(going)) return { why: 'left' };
-      if (going.stopping) return { why: going.stopping };
+      if (stopped(going)) return { why: going.stopping };
       if (review?.state === 'review.changed') {
         return { why: 'changed', at: batch.find(function (mark) { return review.changed?.includes(mark.id); }) };
       }

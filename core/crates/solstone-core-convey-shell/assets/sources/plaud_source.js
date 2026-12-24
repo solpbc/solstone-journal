@@ -18,8 +18,6 @@
   const POLL_SYNCING_MS = 2000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const POLL_ATTEMPT_MS = 1500;
   const MAX_POLL_ERRORS = 12;
   // The journal exchanges the address with Plaud, then waits its turn to save.
@@ -234,8 +232,7 @@
     // Settles a change that is `compared` with what was so right before it.
     // `shown` gets that too, or null when no read said so, and `keep` the test
     // for this one change. With `anew` each press is a change of its own.
-    async function settleCompared({ shown, send, keep = () => {}, anew = false, ...change }) {
-      const where = global.location.pathname;
+    async function settleCompared({ shown, keep = () => {}, anew = false, ...change }) {
       const settle = () => {
         let before = null;
         const proves = (read) => shown(read, before);
@@ -243,24 +240,18 @@
         return global.SolWrites.settle(ctx, {
           ...change,
           shown: proves,
-          send: async () => {
+          first: async (end) => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(change.subject);
             before = await readBefore();
-            if (ended()) {
-              global.AppServices?.notifications?.show({
-                icon: 'triangle-alert', title: global.SolWrites.unsettledText('not_sent'), action: where,
-              });
-              return UNSENT;
-            }
-            return send();
+            if (ended()) end({ state: 'not_sent' });
           },
         });
       };
       let result = await settle();
       // The one before was made after all, and this press asks for one of its own.
       if (anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
-      return result.value === UNSENT ? { state: 'not_sent' } : result;
+      return result;
     }
 
     // Sends one change. The journal can make it and then lose the reply or

@@ -1489,6 +1489,7 @@
     // `undo` puts the control back to the saved choice when this one isn't saved.
     async function updateMetaAndRepreview(patch, undo = null) {
       if (!savedEligible(flow.data) || !current()) return;
+      const still = window.solContinuity.visit();
       const metadata = flow.data.import_json;
       const drafted = flow.draftSelection;
       if (patch.bulk_selection) flow.draftSelection = patch.bulk_selection;
@@ -1534,7 +1535,7 @@
         await runPreview();
       };
       try {
-        const write = () => saves.meta(importRef, metaBody, told);
+        const write = () => saves.meta(importRef, metaBody, told, still);
         flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
         await told(await flow.pendingMeta);
       } catch (err) {

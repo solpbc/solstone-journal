@@ -572,9 +572,12 @@
 
     // It is open after all: what's left to try again is the pairing.
     function localNetworkOpened() {
-      if (disposed || dialog.hidden || ceremony.state !== 'unavailable' || !ceremony.openInDoubt) return;
+      if (disposed || dialog.hidden || ceremony.state !== 'unavailable') return;
+      if (!ceremony.openInDoubt && !ceremony.localNetworkClosedRecovery) return;
       ceremony.openInDoubt = false;
+      const held = dialog.contains(documentRef.activeElement);
       renderUnavailable({});
+      refocus(documentRef, held, landingFor('unavailable'));
     }
 
     function openRecovery(kind, why = {}) {
@@ -671,6 +674,10 @@
         if (reportBusy) options.showToast?.(global.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED
           || global.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
         endCovered();
+        if (ended) {
+          clearTimer();
+          ceremony.timer = timers.setTimeout(() => checkCurrentNonce(generation), 5000);
+        }
         return;
       }
       if (body.used) {

@@ -1753,6 +1753,24 @@ async function run(name, fn) {
     h.dispose();
   });
 
+  await run('a copy discarded while the next one got ready is not told when that one goes', async () => {
+    const j = exportJournal(readyState('full', 'exp_1'));
+    const h = await open(j);
+    const answer = heldChange(h, j);
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    j.state = readyState('full', 'exp_2');
+    h.poll().fn();
+    await flush();
+    await answer({ status: 200, body: {} });
+    assert.ok(h.root.querySelector('#exportDiscardOpenBtn'), 'the next one shows');
+    j.state = { ...idle, other_requester_busy: true };
+    h.poll().fn();
+    await flush();
+    assert.ok(!h.root.querySelector('#exportDiscardOpenBtn') && !h.root.querySelector('[data-export-discarded="1"]'));
+    h.dispose();
+  });
+
   await run('a start found under way is shown though the next read fails', async () => {
     const j = exportJournal();
     j.mode = 'commit-lost';

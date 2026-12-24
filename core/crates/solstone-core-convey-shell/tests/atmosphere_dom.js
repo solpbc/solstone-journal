@@ -1013,6 +1013,69 @@ module.exports = async function atmosphereCases(crateDir) {
     });
   }
 
+  // The journal can be busy with the very change nobody could confirm.
+  for (const locked of [false, true]) {
+    for (const how of ['the journal is busy', 'what is there can\'t be read']) {
+      await test(`a restore still at work while ${how} on the next press${locked ? ', after a lock' : ''}, shows once it is done`, async () => {
+        const t = await open(none(), { change: 'restore', mode: locked ? 'held' : 'late' });
+        await toRestore(t);
+        await timed(t, async () => {
+          await t.press('backup.restore.cta');
+          const land = locked ? t.answer : t.land;
+          if (locked) {
+            t.p.lock();
+            await run(t.p, 3000);
+            t.p.unlock();
+            await run(t.p, 3000);
+          }
+          assert.ok(t.alert().startsWith(t.unsure()), `unconfirmed first (${t.alert()})`);
+          Object.assign(t, { mode: 'refused', yes: true });
+          const cut = (call) => {
+            if (call.url !== STATE) return false;
+            Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+            return true;
+          };
+          if (how !== 'the journal is busy') t.p.holds.unshift(cut);
+          await t.press('backup.restore.cta', {}, 12000);
+          assert.ok(t.alert() !== '' && t.free(), 'the press has ended');
+          if (how === 'the journal is busy') assert.ok(t.sent === 2 && t.alert().startsWith(t.say('wait')), `busy (${t.sent}, ${t.alert()})`);
+          else t.p.holds.splice(t.p.holds.indexOf(cut), 1);
+          t.p.doc.activeElement.blur();
+          land();
+          await run(t.p, 35000, 1000);
+          assert.ok(t.commits === 1 && changes['restore a backup'].done(t) && t.alert() === '', `the server, and nothing over it (${t.alert()})`);
+        });
+      });
+    }
+  }
+
+  for (const name of ['start the server', 'move an account in']) {
+    const one = changes[name];
+    await test(`${name}: "this takes a little longer" isn't said any more once the server runs`, async () => {
+      const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: 'start_pending' } });
+      await one.to?.(t);
+      t.partway = () => {
+        if (name === 'start the server') t.j.state.paused = false;
+        else t.j.state = live({ identity: null, running: false, plan: { host: HOST, ingress: '', purpose: 'move', kind: 'default', handle: HOST } });
+      };
+      await t.press(...one.press);
+      assert.ok(t.alert().includes(t.say('wait')), `it is said first (${t.alert()})`);
+      t.j.state.running = true;
+      t.p.doc.activeElement.blur();
+      await run(t.p, 32000, 1000);
+      assert.ok(t.commits === 0 && t.sent === 1 && one.done(t) && t.alert() === '', `it runs, and that is all (${t.alert()})`);
+    });
+  }
+
+  await test('an account that is there, on a server that takes longer to start, says so', async () => {
+    const one = changes['create an account'];
+    const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: 'start_pending' } });
+    await one.to(t);
+    t.partway = () => { t.j.state = live({ running: false }); };
+    await t.press(...one.press);
+    assert.ok(one.done(t) && t.alert().startsWith(t.say('wait')), t.alert());
+  });
+
   // ---- the reply that comes after all
 
   await test('a refusal that comes while the owner is doing something else is told afterwards', async () => {

@@ -97,6 +97,24 @@ function makeCtx(win, opts = {}) {
   return ctx;
 }
 
+// What a view asks of the shell about locks: whether the PIN was needed since.
+function addVisits(win) {
+  let locks = 0;
+  win.addEventListener('sol-dashboard-pin-needed', () => { locks += 1; });
+  win.solContinuity = { visit() { const now = locks; return () => now === locks; } };
+}
+
+function lock(env) {
+  env.window.solDashboardLock.covered = true;
+  env.window.dispatchEvent('sol-dashboard-pin-needed');
+}
+
+function unlock(env) {
+  env.window.solDashboardLock.covered = false;
+  env.window.dispatchEvent('sol-dashboard-unlocked');
+  env.ctx.back();
+}
+
 function mountNotifications(opts = {}) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
@@ -124,6 +142,7 @@ function mountNotifications(opts = {}) {
       ...(opts.extra || {}),
     },
   });
+  addVisits(env.window);
   const root = env.document.createElement('main');
   root.id = 'notices-root';
   root.clientWidth = opts.clientWidth ?? 1024;
@@ -133,7 +152,7 @@ function mountNotifications(opts = {}) {
   const ctx = makeCtx(env.window, { fetch: fetchImpl, appEvents, history: opts.history, storage: opts.storage });
   if (opts.loadWeek) {
     // What the week's own changes use of the shell.
-    env.window.solContinuity = { resting: () => false, onReturn: () => () => {} };
+    Object.assign(env.window.solContinuity, { resting: () => false, onReturn: () => () => {} });
     env.window.SolStore = { createAbort: () => new AbortController() };
     Object.assign(appEvents, { linkLost: () => false, onLink: () => () => {} });
     env.runFile(writesJsPath);
@@ -762,6 +781,32 @@ async function main() {
     assert.ok(!env.root.querySelector('[data-notice-stale="true"]'));
   });
 
+  await runner.test('a notice opened behind a lock, hidden or off the app\'s screen is marked seen once it is shown, never before', async () => {
+    const away = {
+      'behind a lock': [(env) => lock(env), (env) => unlock(env)],
+      hidden: [(env) => { env.document.hidden = true; }, (env) => { env.document.hidden = false; env.document.dispatchEvent('visibilitychange'); env.ctx.back(); }],
+      'off the screen': [(env) => { env.window.solDashboardHost = { onScreen: false }; }, (env) => {
+        env.window.solDashboardHost.onScreen = true; env.window.dispatchEvent('sol-host-state'); env.ctx.back(); }],
+    };
+    for (const [name, [leave, back]] of Object.entries(away)) {
+      const journal = noticeJournal([makeItem(ID1)]);
+      const env = mountNotifications({ fetch: journal.fetch, pathname: `/app/notifications/${ID1}` });
+      const marks = () => env.calls.filter((call) => call.url.endsWith('/view')).length;
+      leave(env);
+      await flush();
+      assert.ok(env.root.querySelector(`.notices-message[data-id="${ID1}"]`), `control: ${name}, it is drawn`);
+      for (const type of ['sol-host-state', 'solstone:notice-host', 'resize']) env.window.dispatchEvent(type);
+      await flush();
+      assert.strictEqual(marks(), 0, name);
+      back(env);
+      await flush();
+      assert.strictEqual(marks(), 1, `${name}: once it is shown`);
+      back(env);
+      await flush();
+      assert.strictEqual(marks(), 1, `${name}: and only once`);
+    }
+  });
+
   await runner.test('a lock and an unlock read the list and the open notice once, and the next change works', async () => {
     const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
     const env = await openFirst(journal);
@@ -1272,6 +1317,39 @@ async function main() {
     }
   });
 
+  await runner.test('several being marked, or undone, stop at a lock, also at one that is over by then: the rest is told as not sent and goes at the next press', async () => {
+    for (const action of ['mark-shown', 'undo']) {
+      for (const over of [false, true]) {
+        const ids = [ID1, ID2, ID3];
+        const journal = noticeJournal(ids.map((id) => makeItem(id)));
+        let held = false;
+        const hold = holding(journal, () => held);
+        const env = mountNotifications({ fetch: (url, init) => hold.fetch(url, init), ...withPage([]) });
+        await flush();
+        if (action === 'undo') await press(env, 'mark-shown');
+        const before = manual(journal).length;
+        const name = `${action}, the lock ${over ? 'is over first' : 'stays'}`;
+        held = true;
+        await press(env, action);
+        assert.strictEqual(hold.waiting.length, 1, name);
+        lock(env);
+        if (over) unlock(env);
+        held = false;
+        await hold.give();
+        await flush();
+        assert.strictEqual(manual(journal).length - before, 1, `${name}: nothing more goes out`);
+        if (!over) unlock(env);
+        await flush();
+        assert.strictEqual(manual(journal).length - before, 1, `${name}: nor by itself afterwards`);
+        assert.ok(env.root.querySelector('[data-notice-batch="unsent"]'), `${name}: the rest is told as not sent`);
+        await press(env, action);
+        assert.strictEqual(manual(journal).length - before, 3, `${name}: the next press sends the rest`);
+        assert.ok(journal.rows.every((row) => row.read === (action === 'mark-shown')), name);
+        assert.ok(!env.root.querySelector('[data-notice-batch]'), `${name}: and nothing is left to say`);
+      }
+    }
+  });
+
   await runner.test('a doubt about several outlives a list that leaves the row out, until its own address says it was read or is gone', async () => {
     const newer = Array.from({ length: 25 }, (_, i) => makeItem((i + 16).toString(16).padStart(32, 'e'), { created_at: '2026-04-06T12:00:00Z' }));
     for (const ends of ['read', 'gone']) {
@@ -1387,7 +1465,7 @@ async function main() {
   });
 
   await runner.test('a change that waits for the one before it is not sent once the view has gone or is locked, and that is told', async () => {
-    for (const away of ['left', 'locked']) {
+    for (const away of ['left', 'locked', 'locked and opened again']) {
       const said = [];
       const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
       const hold = holding(journal, (url) => url.includes(ID1));
@@ -1396,13 +1474,17 @@ async function main() {
       await press(env, 'remove-ask');
       await press(env, 'remove');
       if (away === 'left') env.ctx.dispose();
-      else env.window.solDashboardLock.covered = true;
+      else if (away === 'locked') env.window.solDashboardLock.covered = true;
+      else {
+        lock(env);
+        unlock(env);
+      }
       await hold.give();
       assert.strictEqual(hold.waiting.length, 0, away);
       assert.strictEqual(manual(journal).length, 1);
       const name = makeItem(ID1).title;
       assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), away === 'left' ? [[words(env, UNCONFIRMED), name], [words(env, NOT_SENT), name]] : []);
-      if (away === 'locked') assert.strictEqual(noteOf(env, 'write'), 'unsent');
+      if (away !== 'left') assert.strictEqual(noteOf(env, 'write'), 'unsent');
     }
   });
 

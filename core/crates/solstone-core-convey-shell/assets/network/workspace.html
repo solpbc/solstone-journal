@@ -2684,11 +2684,12 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     async function initLinkWorkspace() {
+      const still = window.solContinuity.visit();
       showWorkspaceLoading();
       try {
         await loadNetworkState();
         revealWorkspace();
-        initLink();
+        initLink(still);
         reportNetworkReady('content');
         revealed = true;
         maybeLandOnDevices();
@@ -2700,7 +2701,7 @@ solstone-linux setup &lt; pairing-link.txt
       }
     }
 
-    function initLink() {
+    function initLink(still) {
       if (linkInitialized) return;
       linkInitialized = true;
       pairing = window.NetworkRender?.initPairingCeremony?.({
@@ -2764,7 +2765,7 @@ solstone-linux setup &lt; pairing-link.txt
       // and opening it again would ask for a new pairing link.
       const pairType = new URLSearchParams(location.search).get('pair');
       const firstView = !window.solRouter?.arrival?.();
-      if (firstView && ['phone', 'computer'].includes(pairType)) pairing?.open(pairType);
+      if (firstView && still() && ['phone', 'computer'].includes(pairType)) pairing?.open(pairType);
       const identityCopyBtn = document.getElementById('link-identity-id-copy');
       if (identityCopyBtn) {
         identityCopyBtn.addEventListener('click', async () => {

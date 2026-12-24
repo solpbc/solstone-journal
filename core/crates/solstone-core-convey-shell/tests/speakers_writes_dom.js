@@ -678,23 +678,33 @@ module.exports = async function speakersWritesCases(manifestDir) {
       assert.deepStrictEqual(p.j.commits, [change.commit]);
     });
 
-    await test(`${name}, with the page left while what is there is read: it still goes, or a notice says that it didn't`, async () => {
-      for (const lost of [false, true]) {
-        const p = await start();
-        p.holds.push((call) => call.url === `${API}/owner/status`);
-        change.press(p);
-        await settle();
-        const first = p.reads(`${API}/owner/status`).at(-1);
-        p.leave();
-        await settle();
-        if (lost) p.j.get[`${API}/owner/status`] = () => { throw new TypeError('Failed to fetch'); };
-        p.holds.length = 0;
-        if (lost) first.fail(noAnswer());
-        else first.answer(change.before);
-        await wait(p);
-        assert.deepStrictEqual(p.j.commits, lost ? [] : [change.commit]);
-        assert.deepStrictEqual(p.notices.map((notice) => notice.title), lost ? [notSent(p)] : []);
-      }
+    await test(`${name}, with the page left while what is there is read: it doesn't go, and a notice says so`, async () => {
+      const p = await start();
+      p.holds.push((call) => call.url === `${API}/owner/status`);
+      change.press(p);
+      await settle();
+      const first = p.reads(`${API}/owner/status`).at(-1);
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      first.answer(change.before);
+      await wait(p);
+      assert.deepStrictEqual(p.j.sent, []);
+      assert.deepStrictEqual(p.notices.map((notice) => notice.title), [notSent(p)]);
+    });
+
+    await test(`${name}, a lock while what is there is read, over again before the answer: nothing goes, and it says so`, async () => {
+      const p = await start();
+      p.holds.push((call) => call.url === `${API}/owner/status`);
+      change.press(p);
+      await settle();
+      const first = p.reads(`${API}/owner/status`).at(-1);
+      p.lock();
+      p.unlock();
+      first.answer(change.before);
+      await settle();
+      assert.deepStrictEqual(p.j.sent, []);
+      assert.ok(voiceHost(p).textContent.includes(notSent(p)), voiceHost(p).textContent);
     });
 
     await test(`${name}, with the next read of the voice lost: the card stays usable, says nothing is wrong, and is drawn on return`, async () => {
@@ -754,6 +764,27 @@ module.exports = async function speakersWritesCases(manifestDir) {
     const p = await open(`/app/speakers/${DAY}`, j);
     assert.ok(voiceHost(p).textContent.includes(unconfirmed(p)), voiceHost(p).textContent);
     assert.ok(p.byId('spkOwnerHelp'));
+  });
+
+  await test('looking for the owner\'s voice, asked for behind a lock: nothing goes, nothing is said, and it goes on return', async () => {
+    const p = await open(`/app/speakers/${DAY}`, Object.assign(voiceJournal(env), { voice: NOT_READY }));
+    const status = (call) => call.method === 'GET' && call.url.startsWith(`${API}/owner/status`);
+    const held = () => p.calls.filter((call) => status(call) && !call.settled);
+    p.holds.push(status);
+    p.lock();
+    p.unlock();
+    await settle();
+    p.lock();
+    p.j.voice = { status: 'needs_detection', manual_tags_count: 3 };
+    held()[0].answer(p.j.voice);
+    await settle();
+    p.unlock();
+    await settle();
+    assert.deepStrictEqual([p.j.sent.length, voiceHost(p).textContent.includes(notSent(p)), p.notices.length], [0, false, 0]);
+    p.holds.length = 0;
+    held().forEach((call) => call.answer(p.j.voice));
+    await settle();
+    assert.deepStrictEqual(p.j.commits, ['voice detect']);
   });
 
   // ---- "that's me" on a statement
@@ -2015,6 +2046,31 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual([p.j.sent, p.writes().length], [[], 0]);
   });
 
+  for (const [what, ready, press, commit] of [
+    ['a name', pickPerson, '.spk-who-confirm', 'name c1'],
+    ['"not a person"', () => {}, '.spk-who-exit-not-person', 'dismiss c1 not_a_person'],
+  ]) {
+    await test(`a lock while the list is read before ${what} goes, and the list answered only after it: nothing goes by itself, it says so, and the next press sends it`, async () => {
+      const p = await open('/app/speakers/');
+      await openVoice(p, 'c1');
+      await ready(p);
+      p.holds.push((call) => call.url === `${API}/discovery/cache`);
+      p.q(press).click();
+      await settle();
+      const list = p.reads(`${API}/discovery/cache`).at(-1);
+      p.holds.length = 0;
+      await locked(p);
+      assert.ok(sheet(p).textContent.includes(notSent(p)), sheet(p).textContent);
+      assert.ok(!sheet(p).textContent.includes(unconfirmed(p)) && !p.q(press).disabled);
+      list.answer(p.j.answers(list.url));
+      await wait(p);
+      assert.deepStrictEqual([p.j.sent, p.writes().length, p.notices.length], [[], 0, 0]);
+      p.q(press).click();
+      await settle();
+      assert.deepStrictEqual([p.asked.length, p.j.commits], [0, [commit]]);
+    });
+  }
+
   // ---- one change of a voice at a time
 
   await test('while a name is out no other can start for that voice: not by "back", nor by closing the sheet and opening it again', async () => {
@@ -2162,6 +2218,152 @@ module.exports = async function speakersWritesCases(manifestDir) {
       });
     }
   }
+
+  // The same with the sheet closed by then: nobody sees a receipt.
+  const says = (p, notMade, holds) => {
+    assert.strictEqual(p.notices.length, 1, JSON.stringify(p.notices));
+    assert.strictEqual(p.notices[0].title, notSent(p));
+    assert.ok(p.notices[0].message.includes(notMade), p.notices[0].message);
+    assert.ok(p.notices[0].message.includes(say(p, 'journal.window.speakers.who.identify.receipt.conversations', [['person_name', holds]])), p.notices[0].message);
+  };
+  for (const listsNamed of [false, true]) {
+    await test(`a name nobody could speak for, made after all, and the sheet closed on another one (${listsNamed ? 'the voice stays listed' : 'the voice leaves the list'}): a notice says whose the voice is, and which name wasn't made`, async () => {
+      const p = await open('/app/speakers/');
+      p.j.listsNamed = listsNamed;
+      p.yes = true;
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      p.j.next = { late: true, reply: noAnswer };
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.j.next = null;
+      p.q('.spk-who-preview-return').click();
+      await pickFound(p);
+      const second = p.q('.spk-who-title').textContent;
+      p.holds.push((call) => call.url === `${API}/discovery/cache`);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.holds.length = 0;
+      const list = p.reads(`${API}/discovery/cache`).at(-1);
+      await closeSheet(p);
+      p.j.late.shift()();
+      list.answer(p.j.answers(list.url));
+      await settle();
+      assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+      says(p, second, 'Near c1');
+      assert.ok(p.q('.spk-who-backdrop').hidden && !card(p, 'c1') && card(p, 'c2'));
+    });
+  }
+
+  await test('a voice that has a name and is still listed, and the sheet closed on another one: a notice says whose the voice is, and which name wasn\'t made', async () => {
+    const p = await open('/app/speakers/');
+    p.j.listsNamed = true;
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    await closeSheet(p);
+    await locked(p);
+    await openVoice(p, 'c1');
+    await pickFound(p);
+    const second = p.q('.spk-who-title').textContent;
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.holds.length = 0;
+    await closeSheet(p);
+    p.writes().at(-1).answer({ error: 'no: conflict', reason_code: 'speaker_identify_conflict' }, 409);
+    await settle();
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    says(p, second, 'Near c1');
+  });
+
+  // A step to another day, whose sheet is its own, with the same voice open there.
+  const openNextDay = async (p) => {
+    p.window.solRouter.navigate(`/app/speakers/${TODAY}`);
+    await settle();
+    for (let i = 0; i < 4; i += 1) await pass(p, 100);
+    assert.strictEqual(p.location.pathname, `/app/speakers/${TODAY}`);
+    p.q('.spk-who-trigger').click();
+    await settle();
+  };
+  const usable = (p) => !sheet(p).querySelectorAll('button').some((button) => button.disabled);
+  for (const [what, ready, press, done] of [
+    ['a name', pickPerson, '.spk-who-confirm', (p) => p.q('.spk-who-undo') && sheet(p).textContent.includes('Near c1')],
+    ['"not a person"', () => {}, '.spk-who-exit-not-person', (p) => p.q('.spk-who-dismissed')],
+  ]) {
+    await test(`${what} that is out over a step to another day: the sheet opened there says how it ended, and its buttons work`, async () => {
+      for (const saved of [true, false]) {
+        const p = await open(`/app/speakers/${DAY}`);
+        p.q('.spk-who-trigger').click();
+        await settle();
+        await ready(p);
+        p.holds.push((call) => call.method === 'POST');
+        p.q(press).click();
+        await settle();
+        await openNextDay(p);
+        assert.ok(p.q(press).disabled, 'it is still out');
+        p.holds.length = 0;
+        const call = p.writes()[0];
+        if (saved) await answer(p, call);
+        else {
+          call.answer({ error: 'x' }, 500);
+          await settle();
+        }
+        assert.ok(usable(p), sheet(p).innerHTML);
+        assert.strictEqual(p.notices.length, 0);
+        const cards = p.byId('spkDiscoveryBanner').querySelectorAll('.spk-discovery-cluster').map((one) => one.dataset.clusterId);
+        assert.deepStrictEqual(cards, saved ? ['c2'] : ['c1', 'c2']);
+        if (!saved) {
+          assert.ok(sheet(p).textContent.includes(unconfirmed(p)), sheet(p).textContent);
+          p.q(press).click();
+          await settle();
+          assert.strictEqual(JSON.stringify(p.writes()[1].body), JSON.stringify(call.body), 'the same press is the same request');
+        }
+        assert.ok(done(p), sheet(p).textContent);
+        assert.strictEqual(p.j.commits.length, 1);
+      }
+    });
+  }
+
+  await test('a name that is out over a step to another day, with no sheet or another voice\'s open there: only a notice, once, and that sheet stays', async () => {
+    for (const other of [false, true]) {
+      const p = await open(`/app/speakers/${DAY}`);
+      p.q('.spk-who-trigger').click();
+      await settle();
+      await pickPerson(p);
+      const title = p.q('.spk-who-title').textContent;
+      p.holds.push((call) => call.method === 'POST');
+      p.q('.spk-who-confirm').click();
+      await settle();
+      await openNextDay(p);
+      await closeSheet(p);
+      if (other) {
+        p.doc.querySelectorAll('.spk-who-trigger')[1].click();
+        await settle();
+      }
+      const drawn = sheet(p).innerHTML;
+      p.writes()[0].answer({ error: 'x' }, 500);
+      await settle();
+      assert.ok(sheet(p).innerHTML === drawn);
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message, notice.action]), [[unconfirmed(p), title, `/app/speakers/${DAY}`]]);
+    }
+  });
+
+  await test('"not a person", made with its reply lost, and pressed again: it doesn\'t send the owner to a list the voice has left', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    p.j.next = { reply: refusal(500, 'speaker_command_failed') };
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(unconfirmed(p)));
+    p.j.next = null;
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(say(p, 'journal.window.speakers.discovery.voice.not.found')), sheet(p).textContent);
+    assert.ok(!sheet(p).textContent.includes(changed(p)) && usable(p));
+    assert.strictEqual(p.j.sent.length, 1);
+  });
 
   await test('a lock over the overview: an open question about a sample or the voice stays, with the sound and the focus', async () => {
     const p = await openSamples();

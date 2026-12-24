@@ -931,13 +931,19 @@
   }
 
   // What is typed now, and a way to say it was saved: unless it has changed
-  // since, the next draw shows the saved value.
+  // since, the next draw shows the saved value. `held` is false once the owner
+  // has typed something else, which nothing said of this press is about.
   function typedFields(fields) {
     const typed = Array.from(fields).filter(Boolean).map((field) => [field, field.value]);
-    return () => {
-      for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
+    return {
+      saved() {
+        for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
+      },
+      held: () => typed.every(([field, value]) => field.value === value || field.value === drawnFields.get(field)),
     };
   }
+
+  const limitFields = () => ['budget', 'floor'].map((name) => root.querySelector(`[data-offload-${name}-input]`));
 
   function gbFieldBytes(field) {
     const saved = savedGbFields.get(field);
@@ -2002,6 +2008,13 @@
     if (result.earlier && workspaceCurrent() && over?.(read)) result = await settle();
     closed = true;
     stopRest();
+    if (result.state === 'dropped' && workspaceCurrent()) {
+      // Another press took over, and may end without a status that shows this
+      // one. Where each starts something of its own, it doesn't stand for it.
+      returnOwed = true;
+      if (starts && unsent) tellElsewhere({ state: 'not_sent' }, where);
+      throw { dropped: true };
+    }
     result = result.value?.instead || (unsent ? { state: 'not_sent' } : await readBack(result));
     ended(result);
     if (!workspaceCurrent()) {
@@ -2269,28 +2282,20 @@
     return Array.from(root.querySelectorAll('[data-backup-panel]')).find((item) => !item.hidden);
   }
 
-  // One press of each control at a time, and one of those that change the same thing.
-  const ONE_AT_A_TIME = {
-    pause: 'paused',
-    resume: 'paused',
-    'offload-enable': 'offload',
-    'offload-save': 'offload',
-    'offload-disable': 'offload',
-    'offload-restore-day': 'restore',
-    'switch-restore-first': 'restore',
-    'teardown-restore-first': 'restore',
-  };
-  const pressing = new Set();
+  // Only the very same press again does nothing while the first is out: `press`
+  // names the control and what it sends. Another choice goes on, and waits its
+  // turn in writes.js.
+  const pressing = new Map();
 
   async function once(press, button, act) {
     if (pressing.has(press)) return;
-    pressing.add(press);
+    pressing.set(press, button);
     button?.setAttribute('aria-busy', 'true');
     try {
       await act();
     } finally {
       pressing.delete(press);
-      button?.removeAttribute('aria-busy');
+      if (!Array.from(pressing.values()).includes(button)) button?.removeAttribute('aria-busy');
     }
   }
 
@@ -2372,7 +2377,8 @@
       else if (!currentRecoveryDisplay) renderRecoveryGrid(now);
     } catch (error) {
       if (window.logError) window.logError(error, { context: 'backup recovery key check failed' });
-      if (keyStatus && !currentRecoveryDisplay) showPanel(initialPanel());
+      // Nobody can say that it is still the one. The button shows the current one.
+      if (keyStatus) showPanel(initialPanel());
     }
   }
 
@@ -2581,9 +2587,23 @@
     });
   }
 
+  // Secrets that were accepted have no more use in the form.
+  function clearCredentials(form) {
+    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
+      if (form.elements[name]) form.elements[name].value = '';
+    }
+  }
+
   async function saveDestination(form, tell) {
     const body = destinationBody(form);
-    const mark = markOf(JSON.stringify(body));
+    const typed = () => markOf(JSON.stringify(destinationBody(form)));
+    const mark = typed();
+    const keep = () => {
+      destinationSaved = mark;
+      if (typed() !== mark) return;
+      clearCredentials(form);
+      destinationSaved = typed();
+    };
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
@@ -2591,16 +2611,18 @@
     try {
       const payload = await changeDestination(body, movedTo(body), (err) => {
         if (err === null) {
-          destinationSaved = mark;
+          keep();
           syncDestinationInUse();
         }
         tell(err);
       });
       const status = payload.destination_status || {};
       const saved = status.saved !== false;
-      if (saved) destinationSaved = mark;
+      if (saved) keep();
       applyPayload(payload);
       if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      // Something else is typed by now: the line below names what was saved.
+      else if (typed() !== destinationSaved) destinationMessage('', null);
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
       else destinationMessage(destinationLabels[status.reason_code] || status.message || '', null);
     } finally {
@@ -2733,9 +2755,7 @@
     const destination = state.destination || {};
     form.elements.repository.value = destination.repository || '';
     form.elements.backend.value = destination.backend === 'b2' ? 'b2' : 's3';
-    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
-      if (form.elements[name]) form.elements[name].value = '';
-    }
+    clearCredentials(form);
     setMode('byo');
     syncBackendFields();
     setDestinationEditMode(true);
@@ -2745,6 +2765,7 @@
   }
 
   function closeDestinationEdit(savedMessage) {
+    clearCredentials(root.querySelector('[data-destination-form]'));
     setDestinationEditMode(false);
     destinationMessage('', null);
     showPanel('management');
@@ -2809,21 +2830,21 @@
     const { credentials: _secret, ...edit } = body;
     const opened = destinationEdits;
     const isOpen = () => destinationEditing && destinationEdits === opened;
-    // The check can take minutes. What was typed or opened since is left alone.
+    const notice = (icon, title) => window.AppServices?.notifications?.show({
+      icon, title, message: edit.repository, action: window.location.pathname,
+    });
+    // The check can take minutes. What was typed or opened since is left alone,
+    // and a notice names the place this is about.
     const close = (savedMessage) => {
+      if (isOpen()) destinationMessage('', null);
       if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
-      if (!isOpen()) return;
-      destinationMessage('', null);
-      if (markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else if (isOpen() && markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else notice('circle-check', savedMessage);
     };
     const tell = (err) => {
       if (err === null) close(offloadMessages.saved);
       else if (!isOpen()) {
-        if (!err.dropped) {
-          window.AppServices?.notifications?.show({
-            icon: 'triangle-alert', title: editRefusal(err), message: edit.repository, action: window.location.pathname,
-          });
-        }
+        if (!err.dropped) notice('triangle-alert', editRefusal(err));
       } else if (err.dropped) destinationMessage('', null);
       else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
       else destinationMessage(editRefusal(err), 'refused');
@@ -2863,7 +2884,8 @@
         applyCleanupFence();
         return;
       }
-      const tell = (err) => tellAction(button, action, err);
+      const limits = typedFields(limitFields());
+      const tell = (err) => tellAction(button, action, err, limits);
       try {
         if (action === 'offload-prepare') {
           await prepareCopies();
@@ -2889,12 +2911,13 @@
           return;
         }
         const day = button.getAttribute('data-offload-day-value') || '';
-        await once(ONE_AT_A_TIME[action] || `${action} ${day}`, button, () => {
+        const sent = ['offload-save', 'offload-enable'].includes(action) ? JSON.stringify(offloadConfigBody()) : day;
+        await once(`${action} ${sent}`, button, () => {
           showActionNote(button, null);
           return act(action, day, tell);
         });
       } catch (err) {
-        if (['offload-restore-day', 'teardown-restore-first', 'switch-restore-first'].includes(action)) {
+        if (!err?.dropped && ['offload-restore-day', 'teardown-restore-first', 'switch-restore-first'].includes(action)) {
           showMessage('[data-offload-restore-status]', '');
         }
         tell(err);
@@ -2903,7 +2926,7 @@
   }
 
   // Where each control's errors are said.
-  function tellAction(button, action, err) {
+  function tellAction(button, action, err, limits) {
     if (err?.dropped) return;
     if (['copy-key', 'save-key'].includes(action)) {
       showError('[data-recovery-error]', err);
@@ -2912,7 +2935,7 @@
     } else if (action === 'offload-restore-day' || action === 'switch-restore-first') {
       showMessage('[data-offload-restore-status]', err === null ? '' : offloadActionError(err));
     } else if (action.startsWith('offload-')) {
-      showMessage('[data-offload-config-status]', err === null ? offloadMessages.saved : offloadActionError(err));
+      showMessage('[data-offload-config-status]', err === null ? limits.held() && offloadMessages.saved : offloadActionError(err));
     } else if (['enable-backup', 'existing-confirm'].includes(action)) {
       destinationMessage(errorText(err), 'refused');
     } else {
@@ -2924,7 +2947,7 @@
   }
 
   async function changeOffload(path, body, options) {
-    const saved = typedFields(['budget', 'floor'].map((name) => root.querySelector(`[data-offload-${name}-input]`)));
+    const { saved } = typedFields(limitFields());
     const payload = await change(path, body, {
       subject: 'offload',
       // The status has the settings, and the media is as it was drawn.
@@ -2953,6 +2976,7 @@
   }
 
   async function act(action, day, tell) {
+    const still = window.solContinuity.visit();
     if (action === 'destination-edit') openDestinationEdit();
     if (action === 'destination-edit-cancel') closeDestinationEdit('');
     if (action === 'switch-cancel') hideSwitchGate();
@@ -3038,31 +3062,27 @@
       resetTeardownGate();
       root.querySelector('[data-action="teardown-open"]')?.focus?.();
     }
+    if (['offload-enable', 'offload-save', 'offload-disable'].includes(action)) showMessage('[data-offload-config-status]', '');
     if (action === 'offload-enable') {
       const limits = offloadLimitState();
       if (limits.exactlyOnePositive) {
         showMessage('[data-offload-config-status]', offloadCopy.invalid_limits || '');
         return;
       }
-      if (limits.bothPositive && !await saveOffloadLimits(tell)) return;
+      if (limits.bothPositive) {
+        if (!await saveOffloadLimits(tell)) return;
+        if (!still()) throw unsaved({ state: 'not_sent' });
+      }
       // This also starts the first check, so it isn't sent again unasked.
       if (await changeOffload('/app/backup/offload/enable', null, {
         kind: 'offload-on', shown: ({ offload }) => offload?.enabled === true, tell,
-      })) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
+      })) tell(null);
     }
-    if (action === 'offload-save') {
-      if (await saveOffloadLimits(tell)) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
-    }
+    if (action === 'offload-save' && await saveOffloadLimits(tell)) tell(null);
     if (action === 'offload-disable') {
       if (await changeOffload('/app/backup/offload/disable', null, {
         kind: 'offload-off', repeatable: true, shown: ({ offload }) => offload?.enabled === false, tell,
-      })) {
-        showMessage('[data-offload-config-status]', offloadMessages.saved || '');
-      }
+      })) tell(null);
     }
     if (action === 'offload-restore-day') {
       const entry =
@@ -3090,21 +3110,29 @@
         const from = shownPanel();
         const tell = (err) => {
           showError('[data-confirm-error]', err);
+          if (err === null) matched();
           if (err === null && shownPanel() === from) showPanel(managedMode() ? 'management' : 'destination');
         };
-        await once('confirm', root.querySelector('[data-confirm-submit]'), async function () {
+        const input = root.querySelector('[data-confirm-input]');
+        const typed = markOf(input.value);
+        // Once it has matched, the key has no more use here.
+        const matched = () => { if (markOf(input.value) === typed) input.value = ''; };
+        const still = window.solContinuity.visit();
+        await once(`confirm ${typed}`, root.querySelector('[data-confirm-submit]'), async function () {
           try {
-            const entered = root.querySelector('[data-confirm-input]').value || '';
             // Already confirmed, no read can say that this key matched.
             let was = true;
-            const payload = await change('/app/backup/confirm', { recovery_key: entered }, {
+            const payload = await change('/app/backup/confirm', { recovery_key: input.value }, {
               subject: 'recovery-key-confirmed', kind: 'confirm', repeatable: true, tell,
               first(read) { was = read.recovery_key_confirmed === true; },
               shown: (read) => !was && read.recovery_key_confirmed === true,
             });
+            matched();
             applyPayload(payload);
             showMessage('[data-confirm-error]', '');
             if (shownPanel() !== from) return;
+            // It matched. Turning on takes a press of its own after a lock.
+            if (!still()) { tell(null); return; }
             if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
               if (state.mode !== 'operated' && !state.enabled) await turnOn(undefined, tell);
               else showPanel('management');
@@ -3150,12 +3178,13 @@
         for (const input of fields) {
           body[input.getAttribute('data-retention-field')] = input.value;
         }
-        const saved = typedFields(fields);
+        const { saved, held } = typedFields(fields);
         const tell = (err) => {
           if (err === null) saved();
           showError('[data-retention-status]', err);
         };
-        await once('retention', retentionForm.querySelector('button[type="submit"]'), async function () {
+        await once(`retention ${JSON.stringify(body)}`, retentionForm.querySelector('button[type="submit"]'), async function () {
+          showMessage('[data-retention-status]', '');
           try {
             const payload = await change('/app/backup/retention', body, {
               subject: 'retention', kind: 'retention', repeatable: true, tell,
@@ -3163,11 +3192,21 @@
             });
             saved();
             applyPayload(payload);
-            showMessage('[data-retention-status]', phaseLabels.done || '');
+            showMessage('[data-retention-status]', held() && phaseLabels.done);
           } catch (err) {
             tell(err);
           }
         });
+      });
+    }
+
+    // What was saved is said only until something else is typed.
+    for (const [form, line, said] of [
+      ['[data-retention-form]', '[data-retention-status]', phaseLabels.done],
+      ['[data-offload-enable-form]', '[data-offload-config-status]', offloadMessages.saved],
+    ]) {
+      root.querySelector(form)?.addEventListener('input', function () {
+        if (root.querySelector(line)?.textContent === said) showMessage(line, '');
       });
     }
 
