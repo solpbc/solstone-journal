@@ -561,6 +561,8 @@
   min-height: var(--touch-min);
   display: flex;
   align-items: center;
+  gap: 0.35rem;
+  list-style: none;
 }
 
 .map-details p {
@@ -579,7 +581,7 @@
   font-size: 0.9rem;
 }
 
-.map-why summary {
+.map-why > summary {
   cursor: pointer;
   min-height: var(--touch-min);
   display: inline-flex;
@@ -589,17 +591,20 @@
   color: var(--orange-text-aa);
 }
 
-.map-why summary::-webkit-details-marker {
+.map-why > summary::-webkit-details-marker,
+.map-details > summary::-webkit-details-marker {
   display: none;
 }
 
-.map-why summary::before {
+.map-why > summary::before,
+.map-details > summary::before {
   content: "▸";
   font-size: 0.85em;
   transition: transform 0.15s ease;
 }
 
-.map-why[open] summary::before {
+.map-why[open] > summary::before,
+.map-details[open] > summary::before {
   transform: rotate(90deg);
 }
 
@@ -2195,7 +2200,7 @@ button.map-month-row:hover { background: var(--cream); }
         <p class="map-muted">${escapeHtml(recorded(place))}</p>
         ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</li>`).join("");
     const body = places.length
-      ? `<section class="map-card">${places.some((place) => place.night_dates) ? nightsCounted() : ""}<ol class="map-places">${items}</ol></section>`
+      ? `<section class="map-card"><ol class="map-places">${items}</ol>${places.some((place) => place.night_dates) ? nightsCounted() : ""}</section>`
       : `<section class="map-card"><p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.places.yet')}</p><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.is.a.spot.your')}</p></section>`;
     const [title, nav] = placesHead();
     pageShell(title, `${body}
