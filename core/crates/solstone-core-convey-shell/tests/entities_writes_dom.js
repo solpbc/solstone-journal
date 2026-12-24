@@ -1091,9 +1091,27 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         if (CHANGES[change].kept && !away) assert.ok(CHANGES[change].kept(p));
       }
     });
+
+    await test(`${change}, a lock while what is there is read, over again before the answer: nothing goes, and it says so`, async () => {
+      const p = await open(CHANGES[change].at, CHANGES[change].prepare);
+      await drawn(p);
+      const known = p.calls.length;
+      p.holds.push((call) => call.method === 'GET');
+      await CHANGES[change].press(p);
+      await settle();
+      const reading = p.calls.slice(known).filter((call) => !call.settled);
+      assert.ok(reading.length > 0 && p.j.sent.length === 0, 'it is read before anything goes');
+      p.lock();
+      p.unlock();
+      p.holds.length = 0;
+      reading.forEach((call) => call.answer(p.j.answers(call.url, {})));
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.j.sent, CHANGES[change].failed(p)], [[], notSent(p)]);
+      if (CHANGES[change].kept) assert.ok(CHANGES[change].kept(p));
+    });
   }
 
-  await test('a change pressed right before the view is left still goes, once what is there was read', async () => {
+  await test('a change pressed right before the view is left, with what is there still being read: it doesn\'t go, and a notice says so', async () => {
     const p = await open('/app/entities/#p1');
     p.holds.push((call) => call.method === 'GET');
     CHANGES['adding a note'].press(p);
@@ -1103,7 +1121,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.holds.length = 0;
     first.answer({ total: 0, all_count: 0, offset: 0, limit: 200, has_more: false, items: [], hidden_items: [], hidden_count: 0 });
     await settle();
-    assert.deepStrictEqual([p.j.commits, p.notices.length], [['note work'], 0]);
+    assert.deepStrictEqual([p.j.commits, p.notices.map((notice) => notice.title)], [[], [notSent(p)]]);
   });
 
   // ---- a lock over the page, and the one read after it
@@ -2357,7 +2375,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         p.byId('journal-ids-panel').querySelector('[data-action="ids-select-all"]').click();
         p.byId('journal-ids-panel').querySelector('[data-action="tidy-hide"]').click();
       },
-      says: toastText, stopped: () => 'hiding stopped partway. undo puts back everything it hid.', again: (p) => toastDo(p, 'retry-hide'),
+      says: toastText, stopped: () => 'hiding stopped partway. undo puts back everything it hid.', again: (p) => toastDo(p, 'retry-hide'), partly: (p) => toastText(p).startsWith('hiding stopped'),
       done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p).startsWith('hid 60')], [60, true]), batches: 2,
     },
     'putting many back': {
@@ -2369,7 +2387,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         return p;
       },
       press: async (p) => toastDo(p, 'undo'),
-      says: toastText, stopped: unconfirmed, again: (p) => toastDo(p, 'retry-undo'),
+      says: toastText, stopped: unconfirmed, again: (p) => toastDo(p, 'retry-undo'), partly: (p) => toastText(p).startsWith('undo stopped after putting back 50 of 60'),
       done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 60 entities.']), batches: 2,
     },
     'keeping many separate': {
@@ -2378,7 +2396,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         p.byId('journal-dups-panel').querySelectorAll('.journal-dup-row input').forEach((box) => { box.checked = true; p.doc.dispatch(box, { type: 'change' }); });
         p.byId('journal-dups-panel').querySelector('[data-action="dup-keep"]').click();
       },
-      says: (p) => p.byId('journal-dups-panel').textContent, stopped: unconfirmed, again(p) { return this.press(p); },
+      says: (p) => p.byId('journal-dups-panel').textContent, stopped: unconfirmed, again(p) { return this.press(p); }, partly: (p) => /kept 50 of 60/.test(p.byId('journal-dups-panel').textContent) && p.byId('journal-dups-panel').textContent.includes(notSent(p)),
       done: (p) => assert.deepStrictEqual([p.j.pairs.length, p.byId('journal-dups-panel').textContent.includes(unconfirmed(p))], [0, false]), batches: 2,
     },
   };
@@ -2414,6 +2432,18 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       for (let i = 0; i < 6; i += 1) await pass(p, 1000);
       assert.strictEqual(p.writes().length, known, 'after it');
       assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+    });
+
+    await test(`${name}, a lock between two batches, over again before the next: it doesn't go`, async () => {
+      const p = await tidy.open();
+      await tidy.press(p);
+      await settle();
+      assert.strictEqual(sentTo(p, tidy.path).length, 1);
+      p.lock();
+      p.unlock();
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(sentTo(p, tidy.path).length, 1);
+      assert.ok(tidy.partly(p), tidy.says(p));
     });
 
     await test(`${name}, answered after nobody could tell: counted, and nothing more goes by itself`, async () => {

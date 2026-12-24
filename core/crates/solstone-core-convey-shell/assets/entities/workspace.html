@@ -3989,18 +3989,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   }
 
   // Reads what is there right before a change goes, for a proof that needs
-  // comparing with it. Without that nothing is sent. The owner may leave
-  // meanwhile, and the change they pressed still goes.
-  const entitiesFirst = {
-    read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }).then((now) => {
-      if (window.solDashboardLock?.covered === true) throw new Error('locked');
-      return now;
-    }).catch((cause) => {
-      throw Object.assign(new window.ApiError({
-        status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
-      }), { unsent: true });
-    }),
-  };
+  // comparing with it. Without that nothing is sent.
+  const entitiesFirst = { read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }) };
 
   // Changes nobody could speak for yet, by view and subject. `from` is the read
   // of the view's own that can show it; on a return any other is asked by its
@@ -4047,13 +4037,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     let was;
     let sent = false;
     const seen = before ? (read) => was !== undefined && shown(read, was) : shown;
-    const told = (result) => (result.error?.unsent ? { ...result, state: 'not_sent' } : result);
-    const result = told(await window.SolWrites.settle(ctx, {
+    const result = await window.SolWrites.settle(ctx, {
       ...what,
       intent: JSON.stringify([method, url, payload ?? null]),
-      send: async () => {
+      first: before && (async () => { was = await before(entitiesFirst); }),
+      send: () => {
         sent = true;
-        if (before) was = await before(entitiesFirst);
         return ctx.read(url, {
           method,
           noAuthRedirect: true,
@@ -4061,17 +4050,16 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         });
       },
       shown: seen,
-      refused: (error) => error.unsent === true || [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
-      late: late && ((ending) => { entityDoubts.delete(key); late(told(ending)); }),
-    }));
+      refused: (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
+      late: late && ((ending) => { entityDoubts.delete(key); late(ending); }),
+    });
     // Unsent, it leaves the one before it as open as it was.
-    const went = sent && !result.error?.unsent;
-    if (went && result.state === 'unconfirmed') {
+    if (sent && result.state === 'unconfirmed') {
       const open = { view: ctx.view, subject, from, seen, check: what.check, late, since: entityPageReads };
       entityDoubts.set(key, open);
       // A view that has gone reads and draws nothing any more.
       ctx.onDispose(() => { open.check = open.late = null; });
-    } else if (!went && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
+    } else if (!sent && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
     if (result.state !== 'refused' || !already.some((code) => code === result.error.status || code === result.error.reasonCode)) return result;
     try {
       if (shown(await what.check())) return { state: 'saved', earlier: true };
@@ -4205,7 +4193,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // leaves the ones after it unsent.
   async function changeNoteCopies(copies, change, late) {
     const done = [];
+    const still = window.solContinuity.visit();
     for (const copy of copies) {
+      if (!still()) return { state: 'not_sent', done };
       const result = await change(copy, (ending) => {
         if (ending.state === 'saved') done.push(copy);
         late({ ...ending, state: ending.state === 'saved' && done.length < copies.length ? 'not_sent' : ending.state, done });
@@ -10610,8 +10600,9 @@ async function detachFacetSet(items) {
     window.AppServices.notifications.dismiss(unsaid);
     unsaid = tell();
   };
+  const still = window.solContinuity.visit();
   for (const entity of items) {
-    result = await changeEntityLink(ctx, entity, facet, false, { late });
+    result = still() ? await changeEntityLink(ctx, entity, facet, false, { late }) : { state: 'not_sent' };
     if (result.state === 'dropped') return;
     if (result.state !== 'saved') break;
     done += 1;
@@ -10852,9 +10843,10 @@ async function executeFacetMove(state, toFacet) {
     unsaid = tell();
   };
   // One after another, stopping at the first that isn't moved.
+  const still = window.solContinuity.visit();
   for (const item of items) {
     const id = item.id || item.entity_id;
-    result = await settleChange({
+    result = !still() ? { state: 'not_sent' } : await settleChange({
       url: '/app/entities/api/move',
       payload: {
         entity_id: id,
@@ -12625,9 +12617,9 @@ const tidyState = {
 
 // One batch of a change to many. It goes once, and the next only when it is
 // saved. Pressed again it carries the same operation, or the same pairs, so what
-// it did already isn't done twice.
-function settleTidyBatch(change) {
-  return settleChange({ repeatable: true, limitMs: 300000, ...change });
+// it did already isn't done twice. `still` is of the press.
+function settleTidyBatch(still, change) {
+  return still() ? settleChange({ repeatable: true, limitMs: 300000, ...change }) : { state: 'not_sent' };
 }
 
 async function fetchTidyPage(offset) {
@@ -13061,6 +13053,7 @@ async function runBulkHide(fromBatch) {
   renderTidyToast();
   renderJournalEntities();
   const batches = Math.ceil(op.selection.length / TIDY_HIDE_BATCH);
+  const still = window.solContinuity.visit();
   const count = (response, b) => {
     (response.hidden || []).forEach(id => op.hidden.add(id));
     (response.already_hidden || []).forEach(id => op.other.add(id));
@@ -13073,7 +13066,7 @@ async function runBulkHide(fromBatch) {
     if (b > fromBatch) await tidyClock.sleep(TIDY_GAP_MS);
     const ids = op.selection.slice(b * TIDY_HIDE_BATCH, (b + 1) * TIDY_HIDE_BATCH);
     op.nextBatch = b;
-    const { state, value: response, error } = await settleTidyBatch({
+    const { state, value: response, error } = await settleTidyBatch(still, {
       url: '/app/entities/api/journal/block',
       payload: {operation: op.id, ids},
       subject: `tidy-hide:${op.id}:${b}`,
@@ -13167,13 +13160,14 @@ async function runTidyUndo() {
     op.view = 'undo-done';
     op.phase = 'finished';
   };
+  const still = window.solContinuity.visit();
   let outcome = 'undo-done';
   let previousRemaining = null;
   let first = true;
   for (;;) {
     if (!first) await tidyClock.sleep(TIDY_GAP_MS);
     first = false;
-    const { state, value: response } = await settleTidyBatch({
+    const { state, value: response } = await settleTidyBatch(still, {
       url: '/app/entities/api/journal/unblock',
       payload: {operation: op.id, limit: TIDY_HIDE_BATCH},
       subject: `tidy-undo:${op.id}`,
@@ -13660,13 +13654,14 @@ async function runDuplicateMerge(plan) {
   let told = false;
   tidyState.dupStatus = window.JournalI18n.render('journal.window.entities.merge.progress.initial', [...entityCountArgs('total', t)]);
   renderDupsPanel();
+  const still = window.solContinuity.visit();
   // One pair at a time, so each has its own proof.
   for (const [index, member] of plan.kept.entries()) {
     if (index > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const key = dupKey(member.pair);
     const [item] = member.rows;
     const proof = mergeProof(item.source_slug, item.target_slug);
-    const {state, value: data, error} = await settleChange({
+    const {state, value: data, error} = !still() ? {state: 'not_sent'} : await settleChange({
       url: '/app/curation/api/entity/accept-batch',
       payload: {items: [item]},
       subject: `pairs:${key}`,
@@ -13722,13 +13717,14 @@ async function keepDuplicatesSeparate() {
   const kept = new Set();
   let unsettled = '';
   let told = false;
+  const still = window.solContinuity.visit();
   const count = (data, items) => (data?.results || []).forEach((result, index) => {
     if (['dismissed', 'already_dismissed'].includes(result.status)) kept.add(items[index]);
   });
   for (let start = 0; start < rows.length; start += TIDY_HIDE_BATCH) {
     if (start > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const items = rows.slice(start, start + TIDY_HIDE_BATCH);
-    const { state, value: data, error } = await settleTidyBatch({
+    const { state, value: data, error } = await settleTidyBatch(still, {
       url: '/app/curation/api/entity/dismiss-batch',
       payload: {items},
       subject: `keep-separate:${JSON.stringify(items)}`,

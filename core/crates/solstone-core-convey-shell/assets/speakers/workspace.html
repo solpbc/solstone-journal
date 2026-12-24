@@ -2266,11 +2266,9 @@ function changeOwnerVoice(run, action, { payload, draw }) {
     subject: 'owner-voice',
     intent: JSON.stringify([action, payload ?? null]),
     kind: action,
-    send: async () => {
-      before = await readFirst(OWNER_STATUS_URL);
-      return run.read(url, postJson(payload));
-    },
-    refused: ({ unsent, reasonCode }) => unsent === true || reasonCode === already || OWNER_VOICE_REFUSALS.includes(reasonCode),
+    first: async () => { before = await window.apiJson(OWNER_STATUS_URL, { scope: 'shell', cache: 'no-store' }); },
+    send: () => run.read(url, postJson(payload)),
+    refused: ({ reasonCode }) => reasonCode === already || OWNER_VOICE_REFUSALS.includes(reasonCode),
     check: () => run.read(OWNER_STATUS_URL, { fresh: true }),
     shown: seen,
     from: OWNER_STATUS_URL,

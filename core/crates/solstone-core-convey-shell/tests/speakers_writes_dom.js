@@ -678,23 +678,33 @@ module.exports = async function speakersWritesCases(manifestDir) {
       assert.deepStrictEqual(p.j.commits, [change.commit]);
     });
 
-    await test(`${name}, with the page left while what is there is read: it still goes, or a notice says that it didn't`, async () => {
-      for (const lost of [false, true]) {
-        const p = await start();
-        p.holds.push((call) => call.url === `${API}/owner/status`);
-        change.press(p);
-        await settle();
-        const first = p.reads(`${API}/owner/status`).at(-1);
-        p.leave();
-        await settle();
-        if (lost) p.j.get[`${API}/owner/status`] = () => { throw new TypeError('Failed to fetch'); };
-        p.holds.length = 0;
-        if (lost) first.fail(noAnswer());
-        else first.answer(change.before);
-        await wait(p);
-        assert.deepStrictEqual(p.j.commits, lost ? [] : [change.commit]);
-        assert.deepStrictEqual(p.notices.map((notice) => notice.title), lost ? [notSent(p)] : []);
-      }
+    await test(`${name}, with the page left while what is there is read: it doesn't go, and a notice says so`, async () => {
+      const p = await start();
+      p.holds.push((call) => call.url === `${API}/owner/status`);
+      change.press(p);
+      await settle();
+      const first = p.reads(`${API}/owner/status`).at(-1);
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      first.answer(change.before);
+      await wait(p);
+      assert.deepStrictEqual(p.j.sent, []);
+      assert.deepStrictEqual(p.notices.map((notice) => notice.title), [notSent(p)]);
+    });
+
+    await test(`${name}, a lock while what is there is read, over again before the answer: nothing goes, and it says so`, async () => {
+      const p = await start();
+      p.holds.push((call) => call.url === `${API}/owner/status`);
+      change.press(p);
+      await settle();
+      const first = p.reads(`${API}/owner/status`).at(-1);
+      p.lock();
+      p.unlock();
+      first.answer(change.before);
+      await settle();
+      assert.deepStrictEqual(p.j.sent, []);
+      assert.ok(voiceHost(p).textContent.includes(notSent(p)), voiceHost(p).textContent);
     });
 
     await test(`${name}, with the next read of the voice lost: the card stays usable, says nothing is wrong, and is drawn on return`, async () => {

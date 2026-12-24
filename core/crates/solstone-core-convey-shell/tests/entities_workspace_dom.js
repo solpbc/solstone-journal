@@ -338,10 +338,11 @@ function changesOver(context, read) {
   Object.assign(context.ctx, { disposed: false, read, onReturn: () => {} });
   Object.assign(context.window.location, { pathname: '/app/entities/', search: '', hash: '' });
   context.window.SurfaceState.serverMessageFrom ||= (error) => error?.serverMessage || '';
+  context.window.solContinuity = { visit: () => () => true };
   context.window.SolWrites = {
-    settle: async (_ctx, { send, refused, check: look, shown }) => {
+    settle: async (_ctx, { first, send, refused, check: look, shown }) => {
       try {
-        return { state: 'saved', value: await send() };
+        return { state: 'saved', value: await send(await first?.()) };
       } catch (error) {
         const given = typeof refused === 'function' ? refused(error) : refused.includes(error.status) || refused.includes(error.reasonCode);
         const made = !given && look ? await look().then(shown).catch(() => false) : false;
@@ -1851,6 +1852,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
       pageReadBegins() {},
       window: { createViewReady: () => () => {},
         SolWrites: { unsettledText: (state) => (state === 'unconfirmed' ? UNSETTLED : '') },
+        solContinuity: { visit: () => () => true },
         logError: () => {},
         crypto: {getRandomValues: (bytes) => bytes.fill(7)},
         sessionStorage: {
