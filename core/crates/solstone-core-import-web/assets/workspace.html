@@ -8324,8 +8324,8 @@ async function startGuidedImport(source, options) {
 
     const meta = await saveImportMeta(saved, metaBody);
     if (revision !== previewRevisions.guided || meta.state === 'dropped') return;
-    // Pressed before the owner was away: a start takes another press.
-    if (meta.state === 'saved' && meta.drawn && !meta.value) return;
+    // Pressed before the owner was away, or before a lock: a start takes another press.
+    if (meta.state === 'saved' && (!still() || (meta.drawn && !meta.value))) return;
     if (meta.state !== 'saved') {
       // A start whose reply was lost leaves the import running, and its settings refused.
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
@@ -8702,6 +8702,7 @@ function showProgressView(importId, eventData = null) {
 startBtn.addEventListener('click', async () => {
   if (importInFlight.quick || window.SolFocus.isBusy(startBtn)) return;
   if (document.getElementById('quickOriginals')?.dataset?.originalsPending === "true") return;
+  const still = window.solContinuity.visit();
   const revision = previewRevisions.quick;
   // On to another file, or the dialog is closed.
   const hasMovedOn = () => revision !== previewRevisions.quick || document.getElementById('detectModal').style.display === 'none';
@@ -8727,8 +8728,8 @@ startBtn.addEventListener('click', async () => {
     const saved = importDraft.quickSaved || { timestamp: ts };
     const meta = await saveImportMeta(saved, { path, setting, import_id: importDraft.quickSaved?.timestamp });
     if (revision !== previewRevisions.quick || meta.state === 'dropped') return;
-    // Pressed before the owner was away: a start takes another press.
-    if (meta.state === 'saved' && meta.drawn && !meta.value) return;
+    // Pressed before the owner was away, or before a lock: a start takes another press.
+    if (meta.state === 'saved' && (!still() || (meta.drawn && !meta.value))) return;
     if (meta.state !== 'saved') {
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
       if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));

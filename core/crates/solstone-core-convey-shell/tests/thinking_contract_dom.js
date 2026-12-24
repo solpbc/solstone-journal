@@ -4418,7 +4418,7 @@ module.exports = async function thinkingContractCases(crateDir) {
         if (when === 'after the unlock') answer();
         await run(p, 3000);
         assert.ok(t.sent === 0 && t.free(), `nothing goes (${t.sent})`);
-        assert.ok(change.line(p).includes(unsent(p)), `and it says so (${change.line(p)})`);
+        assert.ok(change.line(p).includes(unsent(p)) && p.notices.length === 0, `and it says so, once (${change.line(p)}, ${p.notices.length})`);
       });
     }
   }
@@ -5030,6 +5030,35 @@ module.exports = async function thinkingContractCases(crateDir) {
       assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [['gpt-lab', 'says saved']]);
     });
   }
+
+  for (const [name, change] of Object.entries(changes).filter(([one]) => !replyOnly.includes(one))) {
+    await test(`${name}: one that lands after the owner has left its page isn't called unconfirmed there any more`, async () => {
+      const { p, t } = await lossy(change);
+      const goTo = async (hash) => { p.window.history.pushState(null, '', hash); p.window.fire({ type: 'hashchange' }); await run(p, 1500); };
+      t.mode = 'late';
+      await t.press();
+      assert.ok(change.line(p).includes(unconfirmed(p)), 'unconfirmed first');
+      await goTo(`#runs/${RUN_DAY}`);
+      t.land();
+      p.doc.activeElement.blur?.();
+      await run(p, 40000);
+      await goTo(change.address || '#main');
+      await run(p, 2000);
+      assert.ok(t.settled.length === 1 && !change.line(p).includes(unconfirmed(p)), `${t.settled.length}, ${change.line(p)}`);
+    });
+  }
+
+  await test('a model that lands after the owner went on to another provider isn\'t called unconfirmed there any more', async () => {
+    const { p, t } = await lossy(changes['use a model']);
+    t.mode = 'late';
+    await t.press();
+    await toProvider(p, 'google');
+    t.land();
+    p.doc.activeElement.blur?.();
+    await run(p, 40000);
+    await toProvider(p, 'openai');
+    assert.ok(t.settled.length === 1 && p.byId('byoModelStatus').textContent === '', p.byId('byoModelStatus').textContent);
+  });
 
   // ---- an endpoint saved after all, while the owner is typing the next one
 

@@ -1414,7 +1414,7 @@ module.exports = async function atmosphereCases(crateDir) {
         if (when === 'after the unlock') answer();
         await run(t.p, 3000, 500);
         assert.ok(t.sent === 0 && t.free(), `nothing goes (${t.sent})`);
-        assert.ok(t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')), `and it says so (${t.alert()})`);
+        assert.ok(t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')) && t.p.notices.length === 0, `and it says so, once (${t.alert()}, ${t.p.notices.length})`);
       });
     }
   }
