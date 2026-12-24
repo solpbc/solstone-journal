@@ -2693,6 +2693,56 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  await test('putting 170 back, the first answer lost: all of them are counted, once none is left', async () => {
+    const p = await open('/app/entities/?folder=ids', withIds(170));
+    await TIDY['hiding many'].press(p);
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    p.j.next = { reply: noAnswer };
+    toastDo(p, 'undo');
+    await settle();
+    p.j.next = null;
+    for (let i = 0; i < 4; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [120, unconfirmed(p)]);
+    toastDo(p, 'retry-undo');
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 170 entities.']);
+  });
+
+  await test('putting 170 back, one answer lost for good and the next one late: that one doesn\'t settle the first', async () => {
+    const p = await open('/app/entities/?folder=ids', withIds(170));
+    await TIDY['hiding many'].press(p);
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    p.j.next = { reply: noAnswer };
+    toastDo(p, 'undo');
+    await settle();
+    p.j.next = null;
+    for (let i = 0; i < 4; i += 1) await pass(p, 1000);
+    const call = await pressed(p, () => toastDo(p, 'retry-undo'));
+    for (let i = 0; i < 12 && toast(p).dataset.tidyState !== 'undo-stopped'; i += 1) await pass(p, 60000);
+    await answered(p, call);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [70, unconfirmed(p)]);
+    toastDo(p, 'retry-undo');
+    for (let i = 0; i < 8; i += 1) await pass(p, 200);
+    assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 170 entities.']);
+  });
+
+  for (const [how, no] of Object.entries({ 'the link was lost': null, 'the journal refused it': refusal(409, 'principal_entity_protected') })) {
+    await test(`hiding a few, and ${how}: they stay picked, and "try again" hides them`, async () => {
+      const p = await open('/app/entities/?folder=ids', withIds(10));
+      if (no) p.j.next = { commit: false, reply: no };
+      else p.link(false);
+      await TIDY['hiding many'].press(p);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      p.j.next = null;
+      if (!no) p.link(true);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([toastText(p), p.j.hiddenBy.size], ['couldn\'t hide them.', 0]);
+      toastDo(p, 'retry-new');
+      for (let i = 0; i < 6; i += 1) await pass(p, 200);
+      assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p).startsWith('hid 10')], [10, true]);
+    });
+  }
+
   await test('hiding a few that the journal says it can\'t, or that never left the page: told as not hidden', async () => {
     for (const no of [refusal(409, 'principal_entity_protected'), refusal(409, 'entity_record_damaged')]) {
       const p = await open('/app/entities/?folder=ids', withIds(2));

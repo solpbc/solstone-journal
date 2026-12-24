@@ -12744,11 +12744,12 @@ async function loadTidyPanelPages() {
 /// After any hide, undo, merge or keep separate: refresh rows, folder counts
 /// and the band. Capture resets only after fresh tidy-up data returns so a
 /// concurrent entity-list refresh never re-captures stale rows.
-async function refreshAfterTidyAction() {
+/// `picked` keeps the ticks, for a press that hid nothing.
+async function refreshAfterTidyAction({ picked = false } = {}) {
   if (typeof entityCadenceCache !== 'undefined') entityCadenceCache.clear();
   await Promise.allSettled([
     loadJournalEntities({refresh: true, silent: true}),
-    loadTidyGroups({ force: true, resetCapture: true }),
+    loadTidyGroups({ force: true, resetCapture: !picked }),
   ]);
 }
 
@@ -13179,7 +13180,7 @@ async function runBulkHide(fromBatch) {
   }
   saveTidyOp();
   renderTidyToast();
-  await refreshAfterTidyAction();
+  await refreshAfterTidyAction({ picked: outcome === 'hide-failed' });
 }
 
 // The answer to a batch nobody could speak for. It counts, and nothing more is
@@ -13219,8 +13220,8 @@ async function runTidyUndo() {
       // None is left hidden, so the batch without an answer put its own back.
       op.hidden.forEach(id => { if (!op.undo.failed.has(id)) op.undo.restored.add(id); });
       op.undo.total = Math.max(op.undo.total, op.undo.restored.size + op.undo.failed.size);
+      op.undo.unsure = false;
     }
-    op.undo.unsure = false;
     return progressed;
   };
   const finish = () => {
@@ -13234,6 +13235,7 @@ async function runTidyUndo() {
   for (;;) {
     if (!first) await tidyClock.sleep(TIDY_GAP_MS);
     first = false;
+    const { unsure } = op.undo;
     const { state, value: response } = await settleTidyBatch(still, {
       url: '/app/entities/api/journal/unblock',
       payload: {operation: op.id, limit: TIDY_HIDE_BATCH},
@@ -13241,6 +13243,7 @@ async function runTidyUndo() {
       kind: 'tidy-undo',
       refused: ['missing_required_field', 'invalid_request_value'],
       late: (ending) => lateTidyAnswer(op, ending, (answer) => {
+        op.undo.unsure = unsure;
         count(answer);
         if (!answer.stopped && !answer.remaining) finish();
       }),
