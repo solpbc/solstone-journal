@@ -415,6 +415,75 @@ test('a change the page starts by itself asks nothing and tells nothing', async 
   }
 });
 
+test('a lock that is found out only as a change wants to go ends it before it counts as sent', async () => {
+  const page = await makePage();
+  let found = false;
+  const lock = page.window.solDashboardLock;
+  const was = Object.getOwnPropertyDescriptor(lock, 'pinNeeded');
+  Object.defineProperty(lock, 'pinNeeded', { configurable: true, get() {
+    if (!found) {
+      found = true;
+      page.lock();
+    }
+    return true;
+  }, set() {} });
+  const press = page.add('one');
+  await flush();
+  Object.defineProperty(lock, 'pinNeeded', was);
+  page.unlock();
+  await flush();
+  assert.deepStrictEqual([found, page.journal.writes, press.state], [true, 0, 'not_sent']);
+  page.add('two');
+  await flush();
+  assert.deepStrictEqual([page.questions.length, page.journal.writes], [0, 1], 'nothing is left in doubt');
+});
+
+test('a change the page starts by itself tells nothing either when it never went', async () => {
+  for (const unasked of [true, false]) {
+    const reading = await makePage();
+    reading.add('new', { unasked, first: () => new Promise(() => {}) });
+    await flush();
+    reading.leave();
+    await flush();
+    assert.deepStrictEqual([reading.journal.writes, reading.notices.length], [0, unasked ? 0 : 1], `reading, unasked ${unasked}`);
+
+    const waiting = await makePage();
+    waiting.journal.next = 'hold';
+    waiting.add('old', { unasked: true });
+    await flush();
+    waiting.add('new', { unasked });
+    await flush();
+    waiting.leave();
+    await flush();
+    assert.deepStrictEqual([waiting.journal.writes, waiting.notices.length], [1, unasked ? 0 : 1], `waiting, unasked ${unasked}`);
+  }
+});
+
+test('the owner\'s yes counts only once the change goes: until then the earlier one stays in doubt', async () => {
+  for (const cut of ['link', 'time', 'read', 'view']) {
+    const page = await makePage();
+    page.journal.next = 'no-answer';
+    page.add('one');
+    await flush();
+    await page.clock.advance(120000);
+    page.answers.push(true);
+    let fail;
+    const press = page.add('one', { first: () => new Promise((_, reject) => { fail = reject; }) });
+    await flush();
+    assert.strictEqual(page.questions.length, 1, cut);
+    if (cut === 'link') { page.setLink(false); page.setLink(true); }
+    if (cut === 'time') await page.clock.advance(30000);
+    if (cut === 'read') fail(new Error('no'));
+    if (cut === 'view') { page.leave(); await page.comeBack(); }
+    await flush();
+    assert.deepStrictEqual([page.journal.writes, press.state], [1, cut === 'view' ? 'dropped' : 'not_sent'], cut);
+    page.answers.push(false);
+    page.add('one');
+    await flush();
+    assert.deepStrictEqual([page.questions.length, page.journal.writes], [2, 1], `${cut}: the next press asks again`);
+  }
+});
+
 test('the read before a change is told when the owner has just said to go on after one in doubt', async () => {
   const page = await makePage();
   const told = [];
@@ -463,6 +532,11 @@ test('behind the PIN no change leaves the page, by any way, and nothing asks for
   page.lock();
   for (const [name, send] of Object.entries(way)) assert.strictEqual(await outcome(send), 'not_sent', name);
   assert.deepStrictEqual([page.journal.writes, page.stopped], [0, []]);
+  // Only entering the PIN goes. The settings that change it are changes like any other.
+  for (const leaf of ['set', 'change', 'disable', 'timeout', 'verify/more', '']) {
+    assert.strictEqual(await outcome(() => page.window.fetch(`/api/dashboard-lock/${leaf}`, { method: 'POST', body: '{"value":"pin"}' })), 'not_sent', leaf);
+  }
+  assert.strictEqual(page.journal.writes, 0);
   // Unlocking goes, and so does what is left of an upload.
   assert.strictEqual(await outcome(() => page.window.fetch('/api/dashboard-lock/verify', { method: 'POST', body: '{"value":"pin"}' })), 'sent');
   assert.strictEqual(await outcome(() => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"piece"}', resumes: true })), 'sent');

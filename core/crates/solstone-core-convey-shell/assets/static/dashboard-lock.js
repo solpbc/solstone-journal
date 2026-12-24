@@ -83,6 +83,7 @@
   let restoredThrough = 0;
   let restoring = null;
   let pinNeeded = false;
+  let leftAt = 0;
   let movesAsking = 0;
   let describeView;
   const viewKnown = new Promise(resolve => { describeView = resolve; });
@@ -256,7 +257,7 @@
     deviceActivity = null;
     supersede();
     if (!policy || policy.enabled || deviceEnabled) cover();
-    if (deviceEnabled) needPin();
+    needPin();
     if (!policy) refresh();
     render(); assess();
   }
@@ -601,6 +602,23 @@
     pinNeeded = true;
     window.dispatchEvent(new Event('sol-dashboard-pin-needed'));
   }
+  // Whether a change has to wait for the PIN or the device's own lock. Judged when
+  // something asks: a grant can run out on a page that is hidden, or is back with
+  // the policy still being read, and nothing says so until that read is answered.
+  // The app is not asked whether the device was locked meanwhile, so that counts as
+  // locked until it says otherwise. What a view saves as the page is being hidden
+  // still goes, and so does what is sent under the short cover of a move.
+  function judgeLock() {
+    if (pinNeeded) return true;
+    const time = now();
+    const open = !policy ? !covered()
+      : deviceEnabled ? deviceActivity !== null && time - deviceActivity < lifetime()
+        : !policy.enabled || (!pinRequiredHere && valid(grant(), time));
+    if (open || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
+    if (!covered()) assess();
+    else if (!movesAsking) needPin();
+    return covered();
+  }
   function lock() {
     if (deviceEnabled) {
       deviceActivity = null;
@@ -708,6 +726,7 @@
   function suspend() {
     if (suspended) return;
     suspended = true; clearTimeout(coldTimer); supersede();
+    leftAt = covered() ? 0 : now();
     // A native veil can hide the WebView before the first policy read finishes.
     // Complete discovery behind that veil; reveal() still requires visibility.
     if (deviceHost() && !policy) refresh();
@@ -795,7 +814,7 @@
     deviceActivity: deviceActivityFromHost,
     deviceUnlockVersion: 1,
     // Nothing here may be seen, or done, until the PIN is entered.
-    get pinNeeded() { return pinNeeded; },
+    get pinNeeded() { return judgeLock(); },
     get deviceSupported() { return deviceSupported; },
     get deviceEnabled() { return deviceEnabled; },
     openDeviceSettings() {

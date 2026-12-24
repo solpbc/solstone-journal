@@ -160,6 +160,7 @@ async function main(directory, completePath, copyRuntime, localeList) {
       document: { documentElement: { lang: locale === ENGLISH ? 'en' : locale } },
       AbortController, DOMException,
       isLoopbackRefusal: (response) => response.status === 403 && response.headers.has('X-SPL-Loopback-Refused'),
+      isGatewayFailure: (response) => [502, 503, 504].includes(response.status),
       // What api.js notes as an answer that never came, so a move waits for the link.
       unanswered: [],
       noteUnanswered(error) { sandbox.unanswered.push(error); return error; },

@@ -507,7 +507,11 @@ it before each further change. A lock may have come and gone since the last one,
 the owner who is there now didn't start this.
 
 **A change isn't sent while the link is known lost or the PIN is needed, then or
-later.** It rejects at once as `not_sent`. For a lost link the shell tells the owner
+later.** It rejects at once as `not_sent`. Whether the PIN is needed is judged when the
+change wants to go, not when the policy was last read: its time can run out on a page
+that is hidden. With the device's own lock in use, a page that is back counts as locked
+until the app says it is open. What a view saves as the page is being hidden still goes.
+Behind the PIN only `POST /api/dashboard-lock/verify` leaves the page. For a lost link the shell tells the owner
 that it wasn't saved. `resumes: true` is only for a sender that finds its own place
 again: the pieces of an upload that has started, never its commit, and the notices'
 seen marks, which wait by themselves until the notice is on screen.
