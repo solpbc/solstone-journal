@@ -49,6 +49,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you changed which kinds of email to bring in, the estimate could miss older messages. the confirmation could show more messages than actually moved to the trash.
 - your journal could skip a photo after you marked it as a favorite or changed which devices had access to your photos. it could also get stuck importing a photo from Google Takeout that you'd already added from a folder.
 - moving a message to another folder could remove it from your journal. if the folder's name is the only sign that a message is in the trash, your journal now checks twice, at least 55 minutes apart, before removing it.
 - one message your journal couldn't read could hold up the rest of the mailbox check. after several tries, your journal checks the rest and comes back to that message later.

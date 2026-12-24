@@ -807,7 +807,7 @@
 
     function emailDraftKey(snap) {
       const acct = (snap && snap.account) ? String(snap.account) : '';
-      return 'solstone.email.chooseDraft.' + acct;
+      return 'solstone.email.chooseDraft.' + acct + (snap && snap.connection ? '.' + snap.connection : '');
     }
 
     function readChooseDraft(snap) {
@@ -937,12 +937,15 @@
 
     async function fetchPreview() {
       const seq = ++state.previewSeq;
+      state.preview = null;
       state.previewError = '';
       const qs = '?range=' + encodeURIComponent(state.selectedRange) +
-        '&types=' + encodeURIComponent(state.selectedTypes.join(','));
+        '&types=' + encodeURIComponent(state.selectedTypes.join(',')) +
+        (state.status.connection ? '&connection=' + encodeURIComponent(state.status.connection) : '');
       const res = await apiRequest(CHOICE_PREVIEW_API + qs, 'GET');
       if (ended() || !res || seq !== state.previewSeq) return;
-      if (res.ok && res.body && typeof res.body === 'object') {
+      if (res.ok && res.body && [res.body.selected_messages, res.body.delta_messages]
+        .every((n) => Number.isSafeInteger(n) && n >= 0)) {
         state.preview = res.body;
         state.previewError = '';
       } else {
@@ -956,6 +959,14 @@
     }
 
     function applyStatus(snap, fromPoll) {
+      const replaced = mailboxOf(state.status) !== mailboxOf(snap);
+      if (replaced) {
+        state.previewSeq++;
+        state.runReceipt = null;
+        state.preview = null;
+        state.previewError = '';
+        state.widenMode = false;
+      }
       const prevPhase = state.status ? state.status.phase : null;
       const prevState = state.status ? state.status.state : null;
       const prevSyncing = isSyncing(state.status);
@@ -1004,7 +1015,7 @@
           state.aliasesInput = snap.extra_owner_aliases.join(', ');
         }
       }
-      if (snap && snap.phase === 'awaiting_choice' && prevPhase !== 'awaiting_choice') {
+      if (snap && snap.phase === 'awaiting_choice' && (replaced || prevPhase !== 'awaiting_choice')) {
         const draft = readChooseDraft(snap);
         state.selectedRange = (draft && draft.range) || '30d';
         state.selectedTypes = (draft && draft.types) || ['replies', 'new_messages', 'forwards'];
@@ -1101,7 +1112,7 @@
     }
 
     // Whose mailbox a change is about.
-    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account].join(' ');
+    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account, snap && snap.connection].join(' ');
 
     // Takes the page's one turn. Answers what ends it.
     function begin(busy, close) {
@@ -2606,13 +2617,14 @@
     }
 
     async function submitChoice() {
-      if (state.busy || state.selectedTypes.length === 0) return;
+      if (!state.preview || state.busy || state.selectedTypes.length === 0) return;
       const choice = {
         range: state.selectedRange,
         types: state.selectedTypes.slice(),
         attachments: state.selectedFiles,
         keep_originals: state.keepOriginals,
       };
+      if (state.status.connection) choice.connection = state.status.connection;
       const before = state.status && state.status.choice && state.status.choice.updated_at;
       const listed = (types) => (Array.isArray(types) ? types.slice().sort().join() : '');
       const picks = () => [state.selectedRange, listed(state.selectedTypes), state.selectedFiles, state.keepOriginals].join(' ');
@@ -2624,7 +2636,8 @@
         url: CHOICE_API,
         body: choice,
         refused: refusedFor(['invalid_input', 'not_connected', 'busy']),
-        shown: ({ choice: saved }) => Boolean(saved)
+        shown: ({ choice: saved, connection }) => Boolean(saved)
+          && connection === choice.connection
           && saved.updated_at !== before
           && saved.range === choice.range
           && listed(saved.types) === listed(choice.types)
@@ -2841,6 +2854,7 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
+          state.runReceipt = null;
           await changes.send({
             ends: begin('trash', close),
             subject: 'email run ' + run.id,
@@ -2853,11 +2867,17 @@
             shown: (status) => !listedRun(status, run.id) && !listIsFull(status),
             async saved(answer, { newest, read }) {
               if (newest) state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
-              if (answer.moved_segments !== 0 && (newest || !state.runReceipt)) {
-                const moved = Number(answer.moved_messages || msgCount);
+              const moved = answer.moved_messages;
+              const showReceipt = newest || !state.runReceipt;
+              if (Array.isArray(answer.runs) && !listedRun(answer, run.id) && !listIsFull(answer)) {
+                // Only a deletion reply can supply a count and recovery IDs.
+                if (showReceipt) state.runReceipt = { messages: null, trashIds: [], runId: run.id };
+              } else if (!Number.isSafeInteger(moved) || moved < 0) {
+                if (newest) state.errorMsg = t('journal.window.sources.email.error.action');
+              } else if (showReceipt && answer.moved_segments !== 0 && (answer.moved_segments > 0 || moved > 0)) {
                 state.runReceipt = {
                   messages: moved,
-                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids : [],
+                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids.filter((id) => typeof id === 'string' && id) : [],
                   runId: run.id,
                   recovered: false,
                   recoverError: false,
@@ -3102,6 +3122,16 @@
       body.appendChild(band);
     }
 
+    function choiceRangeLabel(preset, saved) {
+      if (preset !== 'none' || !saved) return rangeLabel(preset);
+      const ms = saved.confirmed_at_ms;
+      if (!Number.isSafeInteger(ms) || !Number.isFinite(new Date(ms).getTime())) {
+        return t('journal.window.sources.photos.fact.range.today');
+      }
+      const date = frame.formatShortDate(new Date(ms).toISOString(), timeZone);
+      return t('journal.window.sources.selective.range.all.since', [['month', date]]);
+    }
+
     function renderChoiceControls(body, isWiden) {
       const snap = state.status;
       const preview = state.preview;
@@ -3114,6 +3144,14 @@
 
       if (state.previewError) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.previewError }));
+        const retry = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), {
+          type: 'button', 'data-email-action': 'retry-preview',
+        });
+        retry.addEventListener('click', () => {
+          fetchPreview();
+          paint();
+        });
+        body.appendChild(retry);
       }
 
       const rangeOptions = RANGE_ORDER.map((preset) => {
@@ -3126,7 +3164,16 @@
         let rightPrimary = '';
         let rightSub = '';
         let rightDelta = false;
-        if (preset === 'none') {
+        if (preset === 'none' && isWiden) {
+          const delta = preview && (state.selectedRange === preset
+            ? preview.delta_messages : preview.range_deltas && preview.range_deltas.none);
+          if (Number.isSafeInteger(delta) && delta >= 0) {
+            rightDelta = delta > 0;
+            rightPrimary = rightDelta
+              ? t('journal.window.sources.email.choose.range.delta', [['quantity', delta], ['count', frame.formatCount(delta)]])
+              : t('journal.window.sources.email.choose.range.count', [['quantity', delta], ['count', frame.formatCount(delta)]]);
+          }
+        } else if (preset === 'none') {
           rightPrimary = t('journal.window.sources.email.choose.range.none.count');
         } else if (isCovered) {
           rightPrimary = t('journal.window.sources.selective.range.already.brought.in');
@@ -3144,10 +3191,10 @@
         }
         return {
           value: preset,
-          label: rangeLabel(preset),
+          label: choiceRangeLabel(preset, isWiden && snap && snap.choice),
           subLabel,
-          covered: isCovered,
-          rightPrimary,
+          covered: !!preview && isCovered,
+          rightPrimary: preview ? rightPrimary : '',
           rightSub,
           rightDelta,
         };
@@ -3162,8 +3209,8 @@
         onChange: (nextRange) => {
           state.selectedRange = nextRange;
           saveChooseDraft();
-          paint();
           fetchPreview();
+          paint();
         },
       }));
 
@@ -3185,8 +3232,8 @@
           if (idx === -1) state.selectedTypes = state.selectedTypes.concat([mt]);
           else state.selectedTypes = state.selectedTypes.filter((x) => x !== mt);
           saveChooseDraft();
-          paint();
           fetchPreview();
+          paint();
         });
         left.appendChild(cb);
         const textWrap = frame.el(doc, 'span', null);
@@ -3194,7 +3241,7 @@
         textWrap.appendChild(frame.text(doc, 'span', 'ss-choice-row-d', typeDesc(mt)));
         left.appendChild(textWrap);
         row.appendChild(left);
-        row.appendChild(frame.text(doc, 'span', 'ss-choice-row-r', frame.formatCount(typeCounts[mt] || 0)));
+        if (preview) row.appendChild(frame.text(doc, 'span', 'ss-choice-row-r', frame.formatCount(typeCounts[mt] || 0)));
         typeList.appendChild(row);
       });
       typeSec.appendChild(typeList);
@@ -3243,7 +3290,7 @@
           t('journal.window.sources.selective.estimate.thoughts', [['quantity', est.thoughts], ['count', frame.formatCount(est.thoughts)]]),
         ];
 
-      body.appendChild(frame.renderEstimateBand(doc, {
+      if (preview) body.appendChild(frame.renderEstimateBand(doc, {
         heading: isWiden
           ? t('journal.window.sources.selective.estimate.delta.heading')
           : t('journal.window.sources.selective.estimate.heading'),
@@ -3253,7 +3300,7 @@
         glossNodes,
       }));
 
-      renderFileEstimate(body, files);
+      if (preview) renderFileEstimate(body, files);
 
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
@@ -3261,7 +3308,10 @@
 
       const actions = frame.el(doc, 'div', 'ss-act-row');
       let primaryLabel;
-      if (isWiden) {
+      if (!preview) {
+        primaryLabel = state.previewError ? t('journal.window.sources.selective.action.save.choice')
+          : t('journal.window.sources.email.discover.checking');
+      } else if (isWiden) {
         if (effectiveCount > 0) {
           primaryLabel = t('journal.window.sources.email.widen.confirm', [['quantity', effectiveCount], ['count', frame.formatCount(effectiveCount)]]);
         } else if (files.newFiles > 0) {
@@ -3278,7 +3328,7 @@
         type: 'button',
         'data-email-action': 'confirm-choice',
       });
-      if (noTypes || state.busy) {
+      if (!preview || noTypes || state.busy) {
         confirmBtn.disabled = true;
         confirmBtn.setAttribute('disabled', 'disabled');
       }
@@ -4874,7 +4924,7 @@
           actSpan.appendChild(frame.link(doc, 'ss-action-link', t('journal.window.sources.email.runs.receipt.open.trash'), TRASH_HREF));
           body.appendChild(frame.renderNotice(doc, {
             tone: 'ok',
-            children: [
+            children: movedCount === null ? [actSpan] : [
               frame.text(doc, 'span', null, t('journal.window.sources.email.runs.receipt.moved', [
                 ['quantity', movedCount],
                 ['count', frame.formatCount(movedCount)],
@@ -4959,7 +5009,7 @@
         facts.push({
           key: 'choice',
           label: t('journal.window.sources.email.steady.fact.choice'),
-          value: rangeLabel(choice.range) + (typesStr ? ' \u00b7 ' + typesStr : ''),
+          value: choiceRangeLabel(choice.range, choice) + (typesStr ? ' \u00b7 ' + typesStr : ''),
         });
       }
       if (choice) {
@@ -5050,8 +5100,8 @@
           : ['replies', 'new_messages', 'forwards'];
         state.selectedFiles = normalizeFiles(choice && choice.attachments);
         state.keepOriginals = !!(choice && choice.keep_originals);
-        paint();
         fetchPreview();
+        paint();
       });
       actions.appendChild(widenBtn);
 
@@ -5173,7 +5223,9 @@
         runs.forEach((run) => {
           const row = frame.el(doc, 'div', 'ss-batch-row', { 'data-run-id': run.id });
           const datePart = frame.formatShortDate(run.synced_at, timeZone);
-          const rangePart = run.range_label ? rangeLabel(run.range_label) : '';
+          // Older runs only carry the preset. The present connection's
+          // confirmation date cannot establish an earlier run's cutoff.
+          const rangePart = run.range_label ? choiceRangeLabel(run.range_label, run) : '';
           const msgCount = Number(run.live_messages != null ? run.live_messages : run.messages || 0);
           const msgPart = t('journal.window.sources.email.choose.range.count', [
             ['quantity', msgCount],

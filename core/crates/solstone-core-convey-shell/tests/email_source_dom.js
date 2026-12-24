@@ -3063,11 +3063,11 @@ module.exports = async function emailSourceDomCases(manifestDir) {
           },
         };
       }
-      if (url.startsWith('/app/sources/api/email/choice/preview') && method === 'GET') {
+      if (url.startsWith('/app/sources/api/email/choice-preview') && method === 'GET') {
         return {
           status: 200,
           body: {
-            counts: { '30d': 3, '6m': 5, '1y': 5, all: 5, none: 0 },
+            selected_messages: 3, delta_messages: 3, ranges: { '30d': 3, '6m': 5, '1y': 5, all: 5, none: 0 },
             earliest_month: 'november 2026',
             left_out: { total: 0 },
           },
@@ -4353,6 +4353,105 @@ module.exports = async function emailSourceDomCases(manifestDir) {
   };
   const CHECKED = { ...STEADY, sync: { ...STEADY.sync, last_checked_at: iso(NOW) } };
   const CHOOSE = { ...STEADY, state: 'setting_up', phase: 'awaiting_choice', choice: null, runs: [] };
+  await test('only the current estimate can confirm a choice, including zero', async () => {
+    const pending = [];
+    const posts = [];
+    let connection = 'first';
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url.includes('/choice-preview')) {
+        assert.ok(url.includes('connection=' + connection));
+        return new Promise((resolve) => pending.push(resolve));
+      }
+      if (method === 'POST') {
+        posts.push(body);
+        return { status: 200, body: { success: true, status: STEADY } };
+      }
+      return { status: 200, body: { ...CHOOSE, connection } };
+    });
+    const estimate = (n) => ({ status: 200, body: { selected_messages: n, delta_messages: n,
+      ranges: {}, estimate: { segments: n, days: n, thoughts: n } } });
+    const choose = (range) => h.root.querySelector('[data-range="' + range + '"]').querySelector('input').change();
+    const button = () => h.root.querySelector('[data-email-action="confirm-choice"]');
+    await settle();
+    assert.strictEqual(button().disabled, true);
+    pending.shift()(estimate(0));
+    await settle();
+    assert.strictEqual(button().textContent, 'start from today');
+    choose('6m');
+    assert.strictEqual(button().disabled, true);
+    assert.ok(!h.root.textContent.includes('0 older segments'));
+    choose('all');
+    await settle();
+    pending.pop()({ status: 503, body: {} });
+    await settle();
+    pending.shift()(estimate(412));
+    await settle();
+    assert.strictEqual(button().disabled, true);
+    assert.ok(!h.root.textContent.includes('412'));
+    button().click();
+    assert.strictEqual(posts.length, 0);
+    h.root.querySelector('[data-email-action="retry-preview"]').click();
+    await settle();
+    pending.shift()(estimate(0));
+    await settle();
+    assert.strictEqual(button().disabled, false);
+    choose('6m');
+    await settle();
+    connection = 'second';
+    await h.shell.show(false);
+    await h.shell.show(true);
+    await settle();
+    assert.strictEqual(button().disabled, true);
+    pending.shift()(estimate(412));
+    await settle();
+    assert.ok(!h.root.textContent.includes('412'));
+    assert.strictEqual(button().disabled, true);
+    pending.shift()(estimate(0));
+    await settle();
+    button().click();
+    await settle();
+    assert.strictEqual(posts[0].connection, 'second');
+    assert.strictEqual(posts[0].range, '30d');
+    h.handle.dispose();
+  });
+
+  await test('editing from the first confirmation keeps the local day and adds only new types', async () => {
+    for (const old of [false, true]) {
+      const choice = { ...STEADY.choice, range: 'none', types: ['replies'], covered_ranges: [],
+        updated_at: '2026-11-28T12:00:00Z', confirmed_at_ms: old ? undefined : Date.parse('2026-11-16T00:30:00Z') };
+      let posted;
+      const h = harness(manifestDir, async ({ url, method, body }) => {
+        if (url.includes('/choice-preview')) {
+          const n = url.includes('forwards') ? 2 : 0;
+          return { status: 200, body: { selected_messages: 10 + n, delta_messages: n, ranges: { none: 10 + n },
+            range_deltas: old ? undefined : { none: n }, delta_estimate: { segments: n, days: n, thoughts: n } } };
+        }
+        if (method === 'POST') posted = body;
+        return { status: 200, body: method === 'POST' ? { success: true, status: STEADY } : { ...STEADY, choice,
+          connection: '2026-11-16T00:00:00Z',
+          runs: [{ ...RUNS[0], synced_at: '2026-10-05T12:00:00Z', range_label: 'none' }] } };
+      });
+      await settle();
+      const past = h.root.querySelector('[data-run-id="run_1"]').textContent.toLowerCase();
+      assert.ok(past.includes('from when you started') && !past.includes('nov 15'), past);
+      const label = old ? 'from when you started' : 'since nov 15, 2026';
+      assert.ok(h.root.textContent.toLowerCase().includes(label), h.root.textContent);
+      h.root.querySelector('[data-email-action="open-widen"]').click();
+      await settle();
+      const row = () => h.root.querySelector('[data-range="none"]').textContent.toLowerCase();
+      assert.ok(row().includes(label) && row().includes('0 messages'), row());
+      h.root.querySelector('[data-type="forwards"]').querySelector('input').change();
+      await settle();
+      assert.ok(row().includes('+2 more messages'), row());
+      const button = h.root.querySelector('[data-email-action="confirm-choice"]');
+      assert.strictEqual(button.textContent, 'bring in 2 more messages');
+      button.click();
+      await settle();
+      assert.deepStrictEqual([posted.range, ...posted.types], ['none', 'replies', 'forwards']);
+      h.handle.dispose();
+    }
+  });
+
   const NONE = { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false };
 
   // A journal in memory. `fate` is what becomes of the next change: carried out
@@ -4412,7 +4511,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
           await hold;
           return fails || { status: 200, body: now };
         }
-        if (url.includes('/choice-preview')) return { status: 200, body: { covered_ranges: [], ranges: {}, range_deltas: {} } };
+        if (url.includes('/choice-preview')) return { status: 200, body: { selected_messages: 0, delta_messages: 0, covered_ranges: [], ranges: {}, range_deltas: {} } };
         if (url.endsWith('/delete')) {
           await j.wait;
           return { status: 200, body: { id: 'run_1', messages: 12, synced_at: RUNS[0].synced_at } };
@@ -4737,7 +4836,17 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await MADE.trash.press(some.h);
     assert.ok(says(some.h, FAILED));
     assert.strictEqual(some.h.root.querySelectorAll('.ss-notice.ok').length, 1);
+    assert.ok(some.h.root.querySelector('.ss-notice.ok').textContent.includes('5'));
+    assert.ok(some.h.root.querySelector('[data-email-action="recover-run"]'));
     some.h.handle.dispose();
+
+    const zero = await open(STEADY);
+    zero.j.fate = { status: 200, body: { success: true, moved_messages: 0, moved_segments: 1, failed_segments: 2, trash_ids: ['t1'] } };
+    await MADE.trash.press(zero.h);
+    assert.ok(says(zero.h, FAILED));
+    assert.ok(!zero.h.root.querySelector('.ss-notice.ok').textContent.includes('12 messages'));
+    assert.ok(zero.h.root.querySelector('.ss-notice.ok').textContent.includes('0 messages'));
+    zero.h.handle.dispose();
 
     // The journal knows none by that name, and still lists it.
     const odd = await open(STEADY);
@@ -4751,6 +4860,8 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     gone.j.fate = { status: 404, body: { code: 'not_found' } };
     await MADE.trash.press(gone.h);
     assert.ok(MADE.trash.made(gone.h), 'it was gone already');
+    assert.ok(!gone.h.root.querySelector('[data-email-action="recover-run"]'));
+    assert.ok(!gone.h.root.querySelector('.ss-notice.ok').textContent.includes('12'));
     gone.h.handle.dispose();
   });
 
