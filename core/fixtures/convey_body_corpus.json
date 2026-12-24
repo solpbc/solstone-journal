@@ -170,6 +170,7 @@
                   null,
                   null,
                   null,
+                  null,
                   {
                     "day": "20260110",
                     "count": 1,
@@ -177,7 +178,9 @@
                     "title": "Jan 10, 2026 · Apple Health",
                     "earlier": false,
                     "hidden": false
-                  },
+                  }
+                ],
+                [
                   {
                     "day": "20260111",
                     "count": 1,
@@ -185,7 +188,13 @@
                     "title": "Jan 11, 2026 · Oura",
                     "earlier": false,
                     "hidden": false
-                  }
+                  },
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
                 ]
               ],
               "month_labels": [

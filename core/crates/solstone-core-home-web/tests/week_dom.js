@@ -1664,6 +1664,9 @@ async function runTests() {
         }
       ]
     });
+    model.cells = ['20260308', '20260309'].map((day, index) => ({
+      day, state: 'memory', day_number: String(8 + index), weekday: ['sun', 'mon'][index], accessible_name: `${day}, memory`
+    }));
     const { surface } = render(model);
     const expLink = surface.querySelector('.week-day-exp');
     assert.ok(expLink, 'week day experience card rendered');
