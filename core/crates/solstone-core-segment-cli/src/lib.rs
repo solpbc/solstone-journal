@@ -703,6 +703,12 @@ mod tests {
                 [format!("{rel}/talents/audio.md")],
             )
             .unwrap();
+        connection
+            .execute(
+                "INSERT INTO chunk_sources(rowid, path, stream) SELECT rowid, path, stream FROM chunks WHERE path=?1",
+                [format!("{rel}/talents/audio.md")],
+            )
+            .unwrap();
     }
 
     fn index_rows(root: &Path, rel: &str) -> i64 {

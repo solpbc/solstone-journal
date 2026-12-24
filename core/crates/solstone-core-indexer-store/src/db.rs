@@ -291,6 +291,48 @@ pub(crate) mod statement_log {
             LOG.take().expect("the log stays open during capture"),
         )
     }
+
+    /// The statements among `log` whose query plan reads all of an FTS table,
+    /// or all of a table named in `tables`. SQLite prints a table's alias, so
+    /// this reads the shape of the step, not the name in it: a whole FTS read
+    /// has nothing after its index number, where a row id probe is `0:=`.
+    pub(crate) fn whole_reads(
+        conn: &rusqlite::Connection,
+        log: &[String],
+        tables: &[&str],
+    ) -> Vec<String> {
+        log.iter()
+            .filter(|sql| {
+                let verb = sql.split_whitespace().next().unwrap_or_default();
+                ["SELECT", "INSERT", "UPDATE", "DELETE", "REPLACE"]
+                    .iter()
+                    .any(|planned| verb.eq_ignore_ascii_case(planned))
+            })
+            .filter(|sql| {
+                let named = sql
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .any(|word| tables.contains(&word));
+                let mut plan = conn
+                    .prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
+                    .expect("explain traced statement");
+                plan.query_map([], |row| row.get::<_, String>(3))
+                    .expect("query plan")
+                    .map(|step| step.expect("plan step"))
+                    // SQLite's own catalog doesn't grow with the index.
+                    .filter(|step| {
+                        !step.starts_with("SCAN sqlite_") && !step.starts_with("SCAN pragma_")
+                    })
+                    .any(|step| {
+                        if step.contains(" VIRTUAL TABLE ") {
+                            step.ends_with(':')
+                        } else {
+                            named && step.starts_with("SCAN ") && step != "SCAN CONSTANT ROW"
+                        }
+                    })
+            })
+            .cloned()
+            .collect()
+    }
 }
 
 /// Fixture seeding only; not a production mutation entry point.
@@ -556,10 +598,10 @@ pub(crate) fn prune_by_paths_admitted(
     };
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut calendar_identities = BTreeSet::new();
-    for path in filter.select::<String>(&tx, "SELECT DISTINCT path FROM calendar_notes")? {
+    for path in filter.select::<String>(&tx, "SELECT DISTINCT path FROM calendar_notes WHERE")? {
         calendar_identities.extend(forget_calendar_path(&tx, &path)?);
     }
-    let rowids = filter.select::<i64>(&tx, "SELECT rowid FROM chunks")?;
+    let rowids = filter.select::<i64>(&tx, filter.chunk_rowids)?;
     delete_activity_provenance(&tx, &rowids)?;
     delete_chunk_source_rowids(&tx, &rowids)?;
     let mut counts = StreamPruneCounts::default();
@@ -1033,8 +1075,19 @@ pub(crate) enum PruneOrigin {
 
 struct PruneFilter {
     predicate: &'static str,
-    args: Vec<String>,
+    /// The predicate runs once with each of these.
+    args: Vec<Vec<String>>,
+    /// Selects the row ids of indexed text, up to where the predicate goes.
+    chunk_rowids: &'static str,
 }
+
+/// `chunks` has no index on its path, so this reads every row's text.
+const CHUNK_ROWIDS_BY_READING_CHUNKS: &str = "SELECT rowid FROM chunks WHERE";
+
+/// The same rows through the path index. A row id an older writer reused for
+/// another path is left alone, so that file keeps everything filed under it.
+const CHUNK_ROWIDS_BY_PATH_LOOKUP: &str = "SELECT rowid FROM chunk_sources AS s WHERE \
+     NOT EXISTS (SELECT 1 FROM chunks AS c WHERE c.rowid=s.rowid AND c.path IS NOT s.path) AND";
 
 impl PruneFilter {
     fn new(
@@ -1046,18 +1099,23 @@ impl PruneFilter {
         let Some(first) = shapes.next() else {
             return Ok(None);
         };
+        if matches!(origin, PruneOrigin::Reconciliation) {
+            // A binary range matches literal descendants: slash and '0' are
+            // adjacent bytes. One path at a time, it can use the path indexes,
+            // so the cost follows the paths being removed, not the index.
+            return Ok(Some(Self {
+                predicate: "path=?1 OR (path>=?1||'/' AND path<?1||'0')",
+                args: std::iter::once(first)
+                    .chain(shapes)
+                    .flat_map(|p| {
+                        std::iter::once(p.shape1_exact).chain(p.shape2.map(|(exact, _)| exact))
+                    })
+                    .map(|exact| vec![exact])
+                    .collect(),
+                chunk_rowids: CHUNK_ROWIDS_BY_PATH_LOOKUP,
+            }));
+        }
         let Some(second) = shapes.next() else {
-            if matches!(origin, PruneOrigin::Reconciliation) {
-                // Slash and '0' are adjacent bytes. A binary range matches literal descendants.
-                let mut args = vec![first.shape1_exact];
-                let predicate = if let Some((exact, _)) = first.shape2 {
-                    args.push(exact);
-                    "path=?1 OR (path>=?1||'/' AND path<?1||'0') OR path=?2 OR (path>=?2||'/' AND path<?2||'0')"
-                } else {
-                    "path=?1 OR (path>=?1||'/' AND path<?1||'0')"
-                };
-                return Ok(Some(Self { predicate, args }));
-            }
             let mut args = vec![first.shape1_exact, first.shape1_prefix];
             let predicate = if let Some((exact, prefix)) = first.shape2 {
                 args.extend([exact, prefix]);
@@ -1065,22 +1123,24 @@ impl PruneFilter {
             } else {
                 "path=?1 OR path LIKE ?2 ESCAPE '\\'"
             };
-            return Ok(Some(Self { predicate, args }));
+            return Ok(Some(Self {
+                predicate,
+                args: vec![args],
+                chunk_rowids: CHUNK_ROWIDS_BY_READING_CHUNKS,
+            }));
         };
-        // Test each stored path once, regardless of how many files in a
-        // directory were declined. '=' is byte-exact; SQLite LIKE on the
-        // slash-delimited prefix folds ASCII letters only.
+        // Test each stored path once, however many paths were given. '=' is
+        // byte-exact; SQLite LIKE on the slash-delimited prefix folds ASCII
+        // letters only.
         let exact: std::collections::HashSet<String> = [first, second]
             .into_iter()
             .chain(shapes)
             .flat_map(|p| std::iter::once(p.shape1_exact).chain(p.shape2.map(|(exact, _)| exact)))
             .collect();
-        let folded_prefixes = matches!(origin, PruneOrigin::Explicit).then(|| {
-            exact
-                .iter()
-                .map(|key| key.to_ascii_lowercase())
-                .collect::<std::collections::HashSet<_>>()
-        });
+        let folded_prefixes = exact
+            .iter()
+            .map(|key| key.to_ascii_lowercase())
+            .collect::<std::collections::HashSet<_>>();
         conn.create_scalar_function(
             "pruned_path",
             1,
@@ -1093,37 +1153,45 @@ impl PruneFilter {
                 if exact.contains(&path) {
                     return Ok(true);
                 }
-                let (path, prefixes) = match &folded_prefixes {
-                    Some(prefixes) => (path.to_ascii_lowercase(), prefixes),
-                    None => (path, &exact),
-                };
+                let path = path.to_ascii_lowercase();
                 Ok(path
                     .match_indices('/')
-                    .any(|(i, _)| prefixes.contains(&path[..i])))
+                    .any(|(i, _)| folded_prefixes.contains(&path[..i])))
             },
         )?;
         Ok(Some(Self {
             predicate: "pruned_path(path)",
-            args: vec![],
+            args: vec![vec![]],
+            chunk_rowids: CHUNK_ROWIDS_BY_READING_CHUNKS,
         }))
     }
 
+    /// Run `select`, which ends where its predicate goes. A row under two of
+    /// the paths being removed comes back once for each.
     fn select<T: rusqlite::types::FromSql>(
         &self,
         conn: &Connection,
         select: &str,
     ) -> Result<Vec<T>, StoreError> {
-        let mut statement = conn.prepare(&format!("{select} WHERE {}", self.predicate))?;
-        Ok(statement
-            .query_map(rusqlite::params_from_iter(&self.args), |row| row.get(0))?
-            .collect::<Result<_, _>>()?)
+        let mut statement = conn.prepare(&format!("{select} ({})", self.predicate))?;
+        let mut found = Vec::new();
+        for args in &self.args {
+            let rows = statement.query_map(rusqlite::params_from_iter(args), |row| row.get(0))?;
+            for row in rows {
+                found.push(row?);
+            }
+        }
+        Ok(found)
     }
 
     fn delete(&self, conn: &Connection, table: &str) -> Result<u64, StoreError> {
-        Ok(conn.execute(
-            &format!("DELETE FROM {table} WHERE {}", self.predicate),
-            rusqlite::params_from_iter(&self.args),
-        )? as u64)
+        let mut statement =
+            conn.prepare(&format!("DELETE FROM {table} WHERE {}", self.predicate))?;
+        let mut deleted = 0;
+        for args in &self.args {
+            deleted += statement.execute(rusqlite::params_from_iter(args))? as u64;
+        }
+        Ok(deleted)
     }
 }
 
@@ -2336,7 +2404,7 @@ CREATE TABLE edge_files(path TEXT PRIMARY KEY, mtime INTEGER);
             db.execute("INSERT INTO paths VALUES (?)", [path]).unwrap();
         }
         let roots = ["facets/MiX", "facets/ß_%", "chronicle/Ä"];
-        let select = "SELECT path FROM paths";
+        let select = "SELECT path FROM paths WHERE";
         let mut expected = std::collections::BTreeSet::new();
         for root in roots {
             expected.extend(

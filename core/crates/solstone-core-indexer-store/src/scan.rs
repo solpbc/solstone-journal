@@ -1546,12 +1546,12 @@ fn reconcile_directory_admitted(
         .map(str::to_owned)
         .unwrap_or_else(|| format!("chronicle/{rel}"));
     // '/' and '0' are adjacent bytes. These ranges include only descendants
-    // and can use the path indexes. Legacy FTS-only rows cost one scan here.
+    // and use the path indexes; `chunks` itself has none on its path.
     let paths = {
         let range = "(path >= ?1 AND path < ?2) OR (path >= ?3 AND path < ?4)";
         let mut statement = conn.prepare(&format!(
             "SELECT path FROM files WHERE {range} UNION SELECT path FROM edge_files WHERE {range}
-             UNION SELECT path FROM chunks WHERE {range}"
+             UNION SELECT path FROM chunk_sources WHERE {range}"
         ))?;
         statement
             .query_map(
@@ -10182,28 +10182,9 @@ not json
         assert_eq!(ghost_edge_count(&conn), 0);
     }
 
-    /// The statements among `log` whose query plan reads all of `chunks`. A full
-    /// FTS scan has an empty index constraint; a rowid probe is `0:=`.
     fn whole_chunk_scans(root: &Path, log: &[String]) -> Vec<String> {
         let conn = Connection::open(db_path(root)).expect("open index");
-        log.iter()
-            .filter(|sql| {
-                let verb = sql.split_whitespace().next().unwrap_or_default();
-                ["SELECT", "INSERT", "UPDATE", "DELETE", "REPLACE"]
-                    .iter()
-                    .any(|planned| verb.eq_ignore_ascii_case(planned))
-            })
-            .filter(|sql| {
-                let mut plan = conn
-                    .prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
-                    .expect("explain traced statement");
-                plan.query_map([], |row| row.get::<_, String>(3))
-                    .expect("query plan")
-                    .map(|step| step.expect("plan step"))
-                    .any(|step| step.contains("chunks VIRTUAL TABLE") && step.ends_with("INDEX 0:"))
-            })
-            .cloned()
-            .collect()
+        crate::db::statement_log::whole_reads(&conn, log, &[])
     }
 
     #[test]

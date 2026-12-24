@@ -51,17 +51,28 @@ fn indexed_row(journal: &Path, rel: &str) {
         [rel],
     )
     .expect("a chunk row");
+    conn.execute(
+        "INSERT INTO chunk_sources(rowid, path, stream) SELECT rowid, path, stream FROM chunks WHERE path=?1",
+        [rel],
+    )
+    .expect("the chunk's path lookup row");
 }
 
+/// The indexed files, whose searchable text must come and go with them.
 fn indexed_paths(journal: &Path) -> Vec<String> {
     let conn = open_index(journal).expect("an index");
-    let mut statement = conn
-        .prepare("SELECT path FROM files ORDER BY path")
-        .expect("a query");
-    let rows = statement
-        .query_map([], |row| row.get::<_, String>(0))
-        .expect("rows");
-    rows.map(|row| row.expect("a path")).collect()
+    let paths = |table: &str| -> Vec<String> {
+        let mut statement = conn
+            .prepare(&format!("SELECT path FROM {table} ORDER BY path"))
+            .expect("a query");
+        let rows = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .expect("rows");
+        rows.map(|row| row.expect("a path")).collect()
+    };
+    let files = paths("files");
+    assert_eq!(paths("chunks"), files, "text and file rows leave together");
+    files
 }
 
 /// The whole composition, with the index observed between the steps.

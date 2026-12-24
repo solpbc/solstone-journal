@@ -39,6 +39,16 @@ impl Drop for Journal {
 
 const NOTE: &str = "20260101/desktop/120000_300/talents/activity.md";
 
+/// Index text under a path the way a writer does, file or no file.
+fn seed_text(conn: &rusqlite::Connection, path: &str, text: &str) {
+    conn.execute(
+        "INSERT INTO chunks(content,path) VALUES (?,?)",
+        [text, path],
+    )
+    .unwrap();
+    crate::chunk_sources::record_chunk_source(conn, None, Some(path), None).unwrap();
+}
+
 #[test]
 fn screen_text_path_hints_build_timed_pins_and_remove_all_derived_rows() {
     let journal = Journal::new();
@@ -296,11 +306,7 @@ fn deletion_prunes_every_family_both_path_shapes_and_only_the_directory_prefix()
                 [&path],
             )
             .unwrap();
-            conn.execute(
-                "INSERT INTO chunks(content,path) VALUES ('old alternate shape',?1)",
-                [&path],
-            )
-            .unwrap();
+            seed_text(&conn, &path, "old alternate shape");
             conn.execute("INSERT INTO edge_files(path,mtime) VALUES (?1,0)", [&path])
                 .unwrap();
             conn.execute("INSERT INTO edges(src,dst,kind,directed,source,path,weight) VALUES ('a','b','cooccur',0,'fixture',?1,1)", [&path]).unwrap();
@@ -400,12 +406,10 @@ fn directory_retries_then_prunes_declined_and_missing_paths_in_one_pass() {
     }
     let conn = open_index(journal.path()).unwrap();
     for path in [&declined, &gone, &retained] {
-        conn.execute(
-            "INSERT INTO chunks(content,path) VALUES ('raw legacy row',?)",
-            [path],
-        )
-        .unwrap();
+        seed_text(&conn, path, "text with no file row");
     }
+    // The one-time check for old segment rows, which reads all of `chunks`.
+    crate::db::write_segment_aggregate_migration(&conn, "", true).unwrap();
     drop(conn);
     enqueue_path(journal.path(), Path::new(directory)).unwrap();
     let checks = std::cell::Cell::new(0);
@@ -441,11 +445,136 @@ fn directory_retries_then_prunes_declined_and_missing_paths_in_one_pass() {
             .iter()
             .any(|s| s.contains("resume kestrel"))
     );
-    let scans = sql
-        .iter()
-        .filter(|s| s.starts_with("SELECT rowid FROM chunks WHERE"))
-        .count();
-    assert_eq!(scans, 1, "all declined files share a single FTS prune");
+    let conn = open_index(journal.path()).unwrap();
+    assert_eq!(
+        crate::db::statement_log::whole_reads(&conn, &sql, &PRUNED_TABLES),
+        Vec::<String>::new()
+    );
+}
+
+const PRUNED_TABLES: [&str; 14] = [
+    "chunk_sources",
+    "activity_provenance",
+    "activity_membership",
+    "calendar_notes",
+    "calendar_hits",
+    "chunk_classification_facets",
+    "chunk_classification",
+    "memory_originals",
+    "chunk_group_offset",
+    "screen_text_source",
+    "edges",
+    "edge_lookups",
+    "edge_files",
+    "files",
+];
+
+#[test]
+fn queued_removals_cost_the_same_however_large_the_index_is() {
+    let journal = Journal::new();
+    let kept = journal.save(&NOTE.replace("120000", "130000"), "retained heron");
+    let removed = journal.save(NOTE, "removed kestrel");
+    let folder = "20260101/desktop/140000_300";
+    let inside = journal.save(&format!("{folder}/talents/brief.md"), "folder osprey");
+    for path in [&kept, &removed, &inside] {
+        enqueue_path(journal.path(), path).unwrap();
+    }
+    assert_eq!(drain_now(journal.path()).unwrap().processed, 3);
+
+    // Text indexed under paths that hold nothing to index any more: one queued
+    // by itself, and several inside a folder that is still there.
+    let alone = "facets/home/entities/alone.lock";
+    let present = "facets/work/entities";
+    let children = ["a.lock", "b.lock", "gone-a.md", "gone-b.md"].map(|c| format!("{present}/{c}"));
+    for path in [alone, &children[0], &children[1]] {
+        journal.save(path, "lock");
+    }
+    let conn = open_index(journal.path()).unwrap();
+    for path in children.iter().map(String::as_str).chain([alone]) {
+        seed_text(&conn, path, "stale plover");
+    }
+    let matches = |word: &str| -> i64 {
+        conn.query_row(
+            "SELECT count(*) FROM chunks WHERE chunks MATCH ?",
+            [word],
+            |row| row.get(0),
+        )
+        .unwrap()
+    };
+    assert_eq!(matches("kestrel"), 1);
+    assert_eq!(matches("osprey"), 1);
+    assert_eq!(matches("plover"), 5);
+
+    fs::remove_file(&removed).unwrap();
+    fs::remove_dir_all(inside.parent().unwrap().parent().unwrap()).unwrap();
+    let never_held = "20260101/desktop/150000_300/talents/activity.md";
+    for path in [NOTE, folder, never_held, alone, present] {
+        enqueue_path(journal.path(), Path::new(path)).unwrap();
+    }
+    let (report, sql) = crate::db::statement_log::capture(|| drain_now(journal.path()).unwrap());
+    assert_eq!((report.processed, report.failed), (5, 0));
+    for word in ["kestrel", "osprey", "plover"] {
+        assert_eq!(matches(word), 0, "{word} is still found");
+    }
+    assert_eq!(matches("heron"), 1);
+    assert_eq!(
+        crate::db::statement_log::whole_reads(&conn, &sql, &PRUNED_TABLES),
+        Vec::<String>::new()
+    );
+
+    // The check sees the reads it is here to keep out.
+    let whole = [
+        "SELECT c.rowid FROM chunks AS c WHERE c.path='a'",
+        "SELECT c.rowid FROM chunks AS c WHERE c.path='a' ORDER BY c.rowid DESC",
+        "SELECT s.rowid FROM chunk_sources AS s WHERE s.path LIKE 'a%'",
+    ]
+    .map(str::to_owned);
+    assert_eq!(
+        crate::db::statement_log::whole_reads(&conn, &whole, &PRUNED_TABLES),
+        whole
+    );
+}
+
+#[test]
+fn a_removal_leaves_a_row_an_older_writer_filed_under_another_path() {
+    let journal = Journal::new();
+    let source = journal.save(NOTE, "current kestrel");
+    enqueue_path(journal.path(), &source).unwrap();
+    drain_now(journal.path()).unwrap();
+    // A writer from before the path lookup gave this file a row id the lookup
+    // still lists under a file that is gone.
+    let gone = NOTE.replace("activity.md", "gone.md");
+    let conn = open_index(journal.path()).unwrap();
+    conn.execute(
+        "UPDATE chunk_sources SET path=? WHERE path=?",
+        [&gone, NOTE],
+    )
+    .unwrap();
+    conn.execute_batch(
+        "INSERT OR IGNORE INTO activity_membership SELECT rowid,0 FROM chunks;
+         INSERT OR IGNORE INTO activity_provenance SELECT rowid,zeroblob(32),0 FROM chunks;",
+    )
+    .unwrap();
+    let rows = || {
+        [
+            "chunks",
+            "chunk_sources",
+            "activity_membership",
+            "activity_provenance",
+        ]
+        .map(|table| {
+            conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .unwrap()
+        })
+    };
+    let before = rows();
+    assert!(before.iter().all(|count| *count > 0), "{before:?}");
+    enqueue_path(journal.path(), Path::new(&gone)).unwrap();
+    assert_eq!(drain_now(journal.path()).unwrap().processed, 1);
+    assert_eq!(rows(), before);
+    assert!(!chunks(journal.path(), NOTE).is_empty());
 }
 
 #[test]
@@ -465,7 +594,7 @@ fn a_directory_replaced_by_a_file_retires_its_old_search_results() {
         if distinct {
             journal.save(&alternate_child, "case-distinct sibling");
         }
-        // Exercise the multi-root matcher during the directory sweep.
+        // Give the directory sweep more than one path to remove.
         journal.save(&NOTE.replace("activity.md", "scratch_%.lock"), "unindexed");
         let control = journal.save(&sibling, "retained heron");
         enqueue_path(journal.path(), &control).unwrap();
@@ -475,26 +604,11 @@ fn a_directory_replaced_by_a_file_retires_its_old_search_results() {
         drain_now(journal.path()).unwrap();
         assert_eq!(chunks(journal.path(), NOTE).is_empty(), hint == parent);
         let cached = open_index(journal.path()).unwrap();
-        cached
-            .execute(
-                "INSERT INTO chunks(content,path) VALUES ('old result',?)",
-                [&old],
-            )
-            .unwrap();
+        seed_text(&cached, &old, "old result");
         let legacy = format!("chronicle/{old}");
-        cached
-            .execute(
-                "INSERT INTO chunks(content,path) VALUES ('prefixed result',?)",
-                [&legacy],
-            )
-            .unwrap();
+        seed_text(&cached, &legacy, "prefixed result");
         if distinct || hint == parent {
-            cached
-                .execute(
-                    "INSERT INTO chunks(content,path) VALUES ('alternate spelling',?)",
-                    [&alternate_child],
-                )
-                .unwrap();
+            seed_text(&cached, &alternate_child, "alternate spelling");
         }
         drop(cached);
         assert_eq!(chunks(journal.path(), &old), ["old result"]);

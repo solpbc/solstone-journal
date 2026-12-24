@@ -79,6 +79,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, previews of text from your screen now start at words, not at symbols.
 - on the body view, the note that Apple Health, Oura and Garmin need a journal on a computer now shows only when your journal isn't on one.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.
+- in a large journal, after you removed a lot, search could take hours to catch up, and daily thinking could take about an hour longer. now search catches up much sooner.
 
 - once you've left, a stay over several nights now shows on every day it covers in search, beside your activities and to connected agents that can see your places. before, the first day had you arriving and never leaving, and the days between had nothing.
 - when a stay began or ended on another day, your connected agents now see which day. before, they saw only the time.
