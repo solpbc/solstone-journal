@@ -650,7 +650,7 @@ journal.window.facets.activities.copy.state.removed = dikeluarkan
 
 journal.window.facets.activities.copy.state.removed.by.you = dikeluarkan oleh Anda
 
-journal.window.facets.activities.copy.stop.showing.hidden = sembunyikan lagi yang tersembunyi
+journal.window.facets.activities.copy.stop.showing.hidden = berhenti menampilkan yang tersembunyi
 
 journal.window.facets.activities.copy.unhide = tampilkan lagi
 
@@ -920,7 +920,7 @@ journal.window.facets.activities.response.error.detail.playback.must.be.true.or.
 
 journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = position, timestamp, dan actor menunjukkan edit yang akan dikeluarkan
 
-journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = mengeluarkan edit memerlukan pemilik
+journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = mencabut edit memerlukan pemilik
 
 journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = menentukan siapa yang mengucapkan sebuah baris memerlukan pemilik
 
@@ -934,7 +934,7 @@ journal.window.facets.activities.response.error.detail.title.must.not.be.empty =
 
 journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = aktivitas tidak dapat diperbarui saat ini karena sedang sibuk. coba lagi sebentar lagi.
 
-journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = hanya Anda yang dapat mengeluarkan koreksi dari aktivitas.
+journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = hanya Anda yang dapat mencabut koreksi dari aktivitas.
 
 journal.window.facets.activities.response.error.message.only.you.can.say.who.said = hanya Anda yang dapat menentukan siapa yang mengucapkan baris ini.
 
@@ -1088,7 +1088,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = cerita 
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = jawaban Anda sebelumnya tentang siapa yang berbicara di sini tidak dapat dibaca, jadi jawaban ini tidak disimpan.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = jurnal Anda belum tahu orang mana yang merupakan Anda, jadi tidak dapat menandai baris sebagai milik Anda.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = jurnal Anda belum mengetahui orang mana yang merupakan Anda, jadi tidak dapat menandai baris sebagai milik Anda.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = jurnal Anda akan memikirkan ulang hal ini sebagai sesuatu yang Anda tonton atau dengarkan, tanpa ada orang lain yang ikut serta.
 
@@ -1672,7 +1672,7 @@ journal.window.facets.experiences.action.share = bagikan
 
 journal.window.facets.experiences.action.show.hidden = tampilkan yang tersembunyi
 
-journal.window.facets.experiences.action.stop.showing.hidden = sembunyikan lagi yang tersembunyi
+journal.window.facets.experiences.action.stop.showing.hidden = berhenti menampilkan yang tersembunyi
 
 journal.window.facets.experiences.action.undo = urungkan
 
@@ -2782,7 +2782,7 @@ journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.thi
 
 journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = navigasi menghentikan pembacaan:
 
-journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = ada bagian di halaman ini yang tidak berfungsi.
+journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = ada sesuatu di halaman ini yang tidak berfungsi.
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
     *[other] rekaman dengan audio: { $count }
@@ -2794,7 +2794,7 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
 
 journal.window.shared.gate.drawer.median.length = panjang median
 
-journal.window.shared.gate.drawer.not.measured = tidak tersedia
+journal.window.shared.gate.drawer.not.measured = t/a
 
 journal.window.shared.gate.drawer.open.label = mengapa belum?
 
@@ -2856,7 +2856,7 @@ journal.window.shared.import.item.label = { $kind } · { $source }
 
 journal.window.shared.import.item.source.apple.journal = Apple Journal
 
-journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.apple.notes = Catatan (Apple)
 
 journal.window.shared.import.item.source.chatgpt = ChatGPT
 
@@ -3100,7 +3100,7 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = status perangkat tidak tersedia saat ini.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = perangkat sedang menambahkan ke jurnal Anda
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = perangkat sedang menambahkan data ke jurnal Anda
 
 journal.window.shared.status.pane.visible.text.hide.details = sembunyikan detail
 
@@ -3134,7 +3134,7 @@ journal.window.shared.status.pane.visible.text.view.device.health = lihat keseha
 
 journal.window.shared.status.pane.visible.text.view.device.status = lihat status perangkat →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ada perangkat yang belum menambahkan ke jurnal Anda baru-baru ini.
+journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ada perangkat yang belum menambahkan data ke jurnal Anda baru-baru ini.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ada perangkat yang perlu perhatian
 
