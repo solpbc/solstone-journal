@@ -901,8 +901,9 @@
     // this voice. Any other ending is told where it was pressed, or in a notice
     // that names `item`. `out` is there for a change of the voice's number: one at
     // a time, and none once the number is another voice's. `other` finds an
-    // earlier one that was made after all, and tells it instead.
-    async change(pressed, item, { url, payload, check, record, done, declined, refused, out, other, ...what }) {
+    // earlier one that was made after all, and tells it instead: `standsText` says
+    // what that one made of the voice, where nobody sees its receipt.
+    async change(pressed, item, { url, payload, check, record, done, declined, refused, out, other, standsText, ...what }) {
       const held = this.voice();
       if (out && changing.has(held.key)) return undefined;
       const here = out ? this.hereFor(held) : this.here();
@@ -927,6 +928,7 @@
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
         free();
         if (here() && this.doc.activeElement === this.dialog) buttons()[0]?.focus();
+        if (found && result.state !== 'saved' && !here()) this.notify(this.notSavedText({ state: 'not_sent' }), [item, standsText(found)].join(' · '));
         if (found) return done(found, { held, here, failed });
         if (here() && declined?.(result)) return undefined;
         this.onDoubt();
@@ -1021,6 +1023,7 @@
             return result && { ...result, entity_name: result.entity_name || result.target_entity_name || name };
           }).find(Boolean);
         },
+        standsText: (result) => this.namedText(result.entity_name),
         declined: ({ error }) => {
           if (!this.shouldRefreshReviewedSet(error, target)) return false;
           this.logError(error, { context: 'speakers-who-is-this:stale-reviewed-set' });
@@ -1059,11 +1062,15 @@
       await this.resolveCreateName(name);
     }
 
+    namedText(name) {
+      return window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', name]]);
+    }
+
     renderReceipt(result, partialMessage) {
       this.receiptResult = result;
       const body = this.renderFrame('spk-who-receipt-state');
       this.dialog.querySelector('.spk-who-title').textContent = window.JournalI18n.render('journal.window.speakers.who.identify.receipt.heading', [['person_name', result.entity_name]]);
-      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', window.JournalI18n.render('journal.window.speakers.who.identify.receipt.conversations', [['person_name', result.entity_name]])));
+      append(body, textEl(this.doc, 'p', 'spk-who-receipt-body', this.namedText(result.entity_name)));
       if (partialMessage) {
         append(body, textEl(this.doc, 'p', 'spk-status spk-status-error spk-who-undo-partial', partialMessage));
       }

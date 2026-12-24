@@ -2163,6 +2163,65 @@ module.exports = async function speakersWritesCases(manifestDir) {
     }
   }
 
+  // The same with the sheet closed by then: nobody sees a receipt.
+  const says = (p, notMade, holds) => {
+    assert.strictEqual(p.notices.length, 1, JSON.stringify(p.notices));
+    assert.strictEqual(p.notices[0].title, notSent(p));
+    assert.ok(p.notices[0].message.includes(notMade), p.notices[0].message);
+    assert.ok(p.notices[0].message.includes(say(p, 'journal.window.speakers.who.identify.receipt.conversations', [['person_name', holds]])), p.notices[0].message);
+  };
+  for (const listsNamed of [false, true]) {
+    await test(`a name nobody could speak for, made after all, and the sheet closed on another one (${listsNamed ? 'the voice stays listed' : 'the voice leaves the list'}): a notice says whose the voice is, and which name wasn't made`, async () => {
+      const p = await open('/app/speakers/');
+      p.j.listsNamed = listsNamed;
+      p.yes = true;
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      p.j.next = { late: true, reply: noAnswer };
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.j.next = null;
+      p.q('.spk-who-preview-return').click();
+      await pickFound(p);
+      const second = p.q('.spk-who-title').textContent;
+      p.holds.push((call) => call.url === `${API}/discovery/cache`);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.holds.length = 0;
+      const list = p.reads(`${API}/discovery/cache`).at(-1);
+      await closeSheet(p);
+      p.j.late.shift()();
+      list.answer(p.j.answers(list.url));
+      await settle();
+      assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+      says(p, second, 'Near c1');
+      assert.ok(p.q('.spk-who-backdrop').hidden && !card(p, 'c1') && card(p, 'c2'));
+    });
+  }
+
+  await test('a voice that has a name and is still listed, and the sheet closed on another one: a notice says whose the voice is, and which name wasn\'t made', async () => {
+    const p = await open('/app/speakers/');
+    p.j.listsNamed = true;
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    await closeSheet(p);
+    await locked(p);
+    await openVoice(p, 'c1');
+    await pickFound(p);
+    const second = p.q('.spk-who-title').textContent;
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.holds.length = 0;
+    await closeSheet(p);
+    p.writes().at(-1).answer({ error: 'no: conflict', reason_code: 'speaker_identify_conflict' }, 409);
+    await settle();
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    says(p, second, 'Near c1');
+  });
+
   await test('a lock over the overview: an open question about a sample or the voice stays, with the sound and the focus', async () => {
     const p = await openSamples();
     p.q('[data-spk-play]').click();
