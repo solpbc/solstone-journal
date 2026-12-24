@@ -6745,6 +6745,12 @@ window.SolViews.register('thinking', (() => {
     const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
       && (!withCredential || kept.credential_configured === true);
     const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
+    const intent = JSON.stringify({...payload, credential: withCredential && mark});
+    const goes = chosen('chosen-provider', intent);
+    // Whether it is still there, as far as this page knows: once it has been
+    // cleared, the line is about that.
+    const kept = chosen('own-endpoint', intent);
+    const there = () => kept() && state.providers.local_override?.enabled !== false;
     const inUse = () => activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local';
     const stillHere = () => selectedByoProvider() === 'local' && state.byoMode === 'endpoint'
       && ['', url].includes(keptEndpointUrl($('localEndpointUrl')?.value || ''))
@@ -6762,14 +6768,20 @@ window.SolViews.register('thinking', (() => {
         unlogged = err.message;
         result = {local_endpoint: state.providers.local_override};
       }
+      if (!kept()) return;
       state.providers.local_override = result.local_endpoint || {};
       if ($('localEndpointCredential') && markOf($('localEndpointCredential').value) === mark) $('localEndpointCredential').value = '';
       if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
         setSelectedByoProvider('local');
         state.byoMode = 'endpoint';
       }
+      if (!goes()) {
+        tellElsewhere(endpointSaved, window.SolWrites.unsettledText('not_sent'));
+        await refreshProviders().catch(() => {});
+        return;
+      }
       // The endpoint is saved, whatever became of thinking with it.
-      const both = (err) => new Error([unlogged || endpointSaved, err.message].join('\n'));
+      const both = (err) => new Error([there() && (unlogged || endpointSaved), err.message].filter(Boolean).join('\n'));
       let used;
       try {
         // Only a press sends something.
@@ -6780,7 +6792,7 @@ window.SolViews.register('thinking', (() => {
           line: 'localEndpointStatus',
           finish: async (using) => {
             try {
-              if (await using) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
+              if (await using && there()) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
             } catch (err) {
               setMessage('localEndpointStatus', both(err).message, 'error');
             }
@@ -6789,11 +6801,12 @@ window.SolViews.register('thinking', (() => {
       } catch (err) {
         throw both(err);
       }
-      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere);
+      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged, stillHere, there);
     };
     await useIt(change('api/local/endpoint', {
       body: JSON.stringify(payload),
-      intent: JSON.stringify({...payload, credential: withCredential && mark}),
+      intent,
+      choice: intent,
       subject: 'own-endpoint',
       kind: 'endpoint',
       repeatable: true,
@@ -6814,8 +6827,9 @@ window.SolViews.register('thinking', (() => {
   }
 
   // The endpoint is saved and in use: what its model can do.
-  async function checkLocalEndpoint(model, unlogged, stillHere) {
+  async function checkLocalEndpoint(model, unlogged, stillHere, there) {
     await Promise.all([refreshProviders(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+    if (!there()) return;
 
     // The save is busy as the press; the two clears can't be used while its
     // check is out, and stay where they are (`disabled` would drop focus).
@@ -6832,6 +6846,7 @@ window.SolViews.register('thinking', (() => {
         checkResult = {image_check: {status: 'unchecked', reason: 'unavailable'}};
       }
 
+      if (!there()) return;
       if (viewFromHash() !== 'byo-setup') {
         if ($('localEndpointStatus')?.textContent === checkingMessage) {
           setMessage('localEndpointStatus', '');

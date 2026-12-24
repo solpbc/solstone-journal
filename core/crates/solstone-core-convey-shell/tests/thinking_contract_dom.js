@@ -4581,7 +4581,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     p.window.fire({ type: 'hashchange' });
     await run(p, 1500);
     await pressFrom(p, 'localActivate', 1000);
-    await pressFrom(p, p.q('[data-switch-lane]'), 3000);
+    if (shows(p, 'switchConfirmPrimary')) await pressFrom(p, 'switchConfirmPrimary', 3000);
   };
   for (const [what, elsewhere, log] of [
     ['local is chosen', toLocal, 'local'],
@@ -4611,6 +4611,118 @@ module.exports = async function thinkingContractCases(crateDir) {
       assert.ok(!p.byId('byoModelStatus').textContent, `and nothing is said to be under way (${p.byId('byoModelStatus').textContent})`);
     });
   }
+
+  // An endpoint that is saved, and thinking being switched to it.
+  const switching = async (more = {}) => {
+    const save = changes['save an endpoint'];
+    const { p, t, j } = await lossy(Object.assign({}, save, {
+      gets: { ...changes['turn on local'].gets, ...save.gets },
+      journal: () => Object.assign(changes['turn on local'].journal(), { log: [] }),
+      before: async (page) => {
+        page.window.history.pushState(null, '', '#byo-setup');
+        page.window.fire({ type: 'hashchange' });
+        await save.before(page);
+      },
+    }, more));
+    const held = {};
+    p.holds.unshift((call) => {
+      if (call.method === 'DELETE' && call.url === at('local/endpoint')) {
+        changes['clear an endpoint'].commit(j);
+        Promise.resolve().then(() => call.answer(changes['clear an endpoint'].reply(j)));
+        return true;
+      }
+      if (call.method !== 'PUT' || call.url.split('?')[0] !== at('providers')) return false;
+      const { lane } = JSON.parse(call.body);
+      j.log.push(lane);
+      j.providers.active_lane.lane = lane;
+      j.providers.active = { provider: 'local', model: 'lab' };
+      const then = clone(j.providers);
+      held.reply = () => call.answer(then);
+      held.fail = () => call.answer({ error: 'that setting stays as it was.', reason_code: 'invalid_config_value' }, 400);
+      if (lane !== 'byo') Promise.resolve().then(held.reply);
+      return true;
+    });
+    return { p, t, j, held };
+  };
+  // The form has gone by then, and shows this line when it is opened again.
+  const endpointLine = (p) => p.byId('localEndpointStatus').textContent;
+  const endpointCleared = (p) => p.window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.cleared');
+  for (const [how, elsewhere, end, says] of [
+    ['cleared', (p) => pressFrom(p, 'localEndpointClear', 3000), 'reply', endpointCleared],
+    ['cleared', (p) => pressFrom(p, 'localEndpointClear', 3000), 'fail', () => 'that setting stays as it was.'],
+    ['cleared on another page', (p, j) => { changes['clear an endpoint'].commit(j); }, 'reply', () => ''],
+  ]) {
+    await test(`an endpoint that is ${how} while thinking is being switched to it isn't told as saved (${end})`, async () => {
+      const { p, t, j, held } = await switching();
+      await t.press(2000);
+      assert.ok(held.reply && j.providers.local_override.enabled, 'it is saved, and the switch is out');
+      await elsewhere(p, j);
+      held[end]();
+      await run(p, 8000);
+      assert.strictEqual(endpointLine(p), says(p));
+      assert.ok(t.free() && t.sent === 1, 'and the button can be used');
+    });
+  }
+
+  await test('an endpoint that is cleared while its model is being checked isn\'t told as saved', async () => {
+    const { p, t, held } = await switching();
+    await pressFrom(p, 'localEndpointSave', 500);
+    held.reply();
+    const check = heldCheck(p, at('local/endpoint/check'));
+    await run(p, 1000);
+    p.byId('localEndpointClearConfirm').hidden = false;
+    await pressFrom(p, 'localEndpointClearConfirmBtn', 2000);
+    check.answer({ image_check: { status: 'read' } });
+    await run(p, 3000);
+    assert.strictEqual(endpointLine(p), endpointCleared(p));
+    assert.strictEqual(t.sent, 1);
+  });
+
+  await test('an endpoint that is cleared before thinking is switched to it isn\'t switched to', async () => {
+    const { p, t, j } = await switching();
+    const isKeys = (call) => call.method === 'GET' && call.url === at('keys');
+    p.holds.unshift((call) => {
+      if (call.method !== 'POST' || call.url !== at('local/endpoint')) return false;
+      changes['save an endpoint'].commit(j);
+      p.holds.unshift(isKeys);
+      Promise.resolve().then(() => call.answer({ error: 'saved, and not noted.', reason_code: 'settings_saved_unlogged' }, 500));
+      return true;
+    });
+    await t.press(1000);
+    await pressFrom(p, 'localEndpointClear', 2000);
+    p.holds.splice(p.holds.indexOf(isKeys), 1);
+    answerHeld(p, isKeys, clone(noKeys));
+    await run(p, 5000);
+    assert.ok(j.log.join() === '' && endpointLine(p) === endpointCleared(p), `${j.log.join()}, ${endpointLine(p)}`);
+  });
+
+  await test('an endpoint nobody knows to be cleared isn\'t told as saved when the switch to it shows', async () => {
+    const { p, t, j } = await switching();
+    p.holds.unshift((call) => {
+      if (!['PUT', 'DELETE'].includes(call.method)) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    await t.press(3000);
+    await pressFrom(p, 'localEndpointClear', 3000);
+    assert.strictEqual(endpointLine(p), unconfirmed(p));
+    Object.assign(j.providers, { active: { provider: 'local', model: 'lab' } }).active_lane.lane = 'byo';
+    p.doc.activeElement.blur?.();
+    await run(p, 36000);
+    assert.strictEqual(endpointLine(p), unconfirmed(p));
+  });
+
+  await test('an endpoint whose save is answered after local was chosen isn\'t put to use, and the owner is told', async () => {
+    const { p, t, j } = await switching();
+    t.mode = 'held';
+    await t.press(1500);
+    await toLocal(p);
+    assert.strictEqual(j.log.join(), 'local');
+    t.answer();
+    await run(p, 5000);
+    assert.strictEqual(j.log.join(), 'local');
+    assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [[endpointSaved(p), unsent(p)]]);
+  });
 
   for (const [name, change] of Object.entries(changes).filter(([, one]) => one.asks)) {
     await test(`${name}: one that lands while the owner is asked about it isn't sent again, and shows as done`, async () => {
