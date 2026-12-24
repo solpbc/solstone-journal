@@ -3696,7 +3696,7 @@ test('steps that failed on one day share a row, and one press retries each of th
   env.render();
   await env.doc.querySelectorAll('.held-work-row')[0].querySelector('button').onclick();
   assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u4']);
-  assert.ok(env.doc.querySelectorAll('.held-work-row')[0].querySelector('[data-retry-feedback]').textContent.endsWith(env.text('journal.window.shared.write.unconfirmed')));
+  assert.ok(env.doc.querySelectorAll('.held-work-row')[0].querySelector('[data-retry-feedback]').textContent.endsWith(`${unconfirmedText(env.context)} ${notSentText(env.context)}`));
   assert.strictEqual(env.reloads.length, 2, 'the list still reloads');
 });
 
@@ -5067,6 +5067,7 @@ const UNSHOWN_CHANGES = {
 };
 
 const unconfirmedText = context => messageOf(context, 'journal.window.shared.write.unconfirmed');
+const notSentText = context => messageOf(context, 'journal.window.shared.write.not.sent');
 // The page's own question before a change is always answered yes here. Whether
 // one that may be done already goes again is answered no.
 function answerQuestions(change) {
@@ -5248,7 +5249,7 @@ test('try all stops at the first request nobody answered, and says what was save
   await env.retry.go.onclick();
   assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
   const result = env.retry.result.textContent;
-  assert.ok(result.includes('1') && result.includes('3') && result.endsWith(unconfirmedText(env.context)), result);
+  assert.ok(result.includes('1') && result.includes('3') && result.endsWith(`${unconfirmedText(env.context)} ${notSentText(env.context)}`), result);
   const row = env.doc.querySelectorAll('.held-work-row').find(item => item.dataset.key === 'unit:u2');
   assert.strictEqual(row.querySelector('[data-retry-feedback]').textContent, unconfirmedText(env.context));
   assert.strictEqual(env.reloads.length, 1);
@@ -6791,7 +6792,7 @@ test('a step whose answer says nothing of it stops the row, as a lost one does',
   env.setRespond(async () => ({ ok: true, json: async () => ({}) }));
   await env.press();
   assert.deepStrictEqual(sentUnits(env), ['u1']);
-  assert.strictEqual(env.said(), `${counted(env, 0, 2)} ${unconfirmedText(env.context)}`);
+  assert.strictEqual(env.said(), `${counted(env, 0, 2)} ${unconfirmedText(env.context)} ${notSentText(env.context)}`);
 });
 
 // Three steps on one row, of which the second gets no answer in time.
@@ -6846,7 +6847,7 @@ test('a late answer for one step counts the whole row again', async () => {
   ];
   for (const [reply, saved] of cases) {
     const { env, answer } = await lateSecond(reply);
-    assert.strictEqual(env.said(), `${counted(env, 1, 3)} ${unconfirmedText(env.context)}`);
+    assert.strictEqual(env.said(), `${counted(env, 1, 3)} ${unconfirmedText(env.context)} ${notSentText(env.context)}`);
     answer();
     await settled();
     assert.ok(env.said().startsWith(counted(env, saved, 3)), env.said());
@@ -7284,7 +7285,8 @@ async function lockedWith(name, change, lands) {
   assert.ok(page.free(), `${name}: its controls can be used`);
   return { page, late };
 }
-const saysUnconfirmed = (page, change) => change.said(page).endsWith(word(page, 'journal.window.shared.write.unconfirmed'));
+// Of several, the rest is told as not sent after it.
+const saysUnconfirmed = (page, change) => change.said(page).replace(` ${notSentText(page.context)}`, '').endsWith(unconfirmedText(page.context));
 
 test('a page locked and unlocked with nothing out is read once, is current, and takes the next press', async () => {
   const change = READABLE['a check'];
@@ -7387,61 +7389,78 @@ test('what was open before a lock is still open after it, over a new read', asyn
 });
 
 // Trying work again, with one request open from an earlier press: what `press`
-// goes on to ask for by itself once a lock has ended the first of them.
-async function lockedInQuestion(page, press) {
+// goes on to ask for by itself once a lock has ended the first of them, as its
+// question was open or as it was on its way.
+async function lockedAtFirst(at, holds, press) {
+  const page = await openWell({ [STATE_READ]: heldWork(...holds) });
   const retry = '/app/health/api/retry-work';
   page.answers[retry] = 500;
-  await press();
+  await press(page);
   assert.strictEqual(page.count(retry), 1);
-  page.answers[retry] = TOOK.retry;
+  page.answers[retry] = at === 'request' ? NO_ANSWER : TOOK.retry;
   let asked = 0;
   page.context.window.SolQuestion.ask = ({ signal }) => new Promise((resolve) => {
     asked += 1;
+    if (at === 'request' && asked === 1) resolve(true);
     signal.addEventListener('abort', () => resolve(null));
   });
-  await press();
-  assert.strictEqual(asked, 1, 'the open one waits for the owner');
+  await press(page);
+  const sent = at === 'request' ? 2 : 1;
+  assert.deepStrictEqual([page.count(retry), asked], [sent, 1], 'the open one waits for the owner');
   await page.lock(true);
   await page.lock(false);
   await page.stay(60000);
-  assert.deepStrictEqual([page.count(retry), asked], [1, 1], 'nothing goes, or is asked about, by itself');
-  assert.ok(page.doc.querySelectorAll('button').every(button => button.getAttribute('aria-busy') !== 'true'));
-  // The next press does.
-  page.context.window.SolQuestion.ask = async () => true;
-  await press();
-  assert.strictEqual(page.count(retry), 3);
+  assert.deepStrictEqual([page.count(retry), asked], [sent, 1], `${at}: nothing goes, or is asked about, by itself`);
+  assert.ok(page.doc.querySelectorAll('button').every(button => button.getAttribute('aria-busy') !== 'true'), at);
+  page.locked = `${counted(page, 0, 2)} ${unconfirmedText(page.context)} ${notSentText(page.context)}`;
+  page.again = async () => {
+    page.answers[retry] = TOOK.retry;
+    page.context.window.SolQuestion.ask = async () => true;
+    await press(page);
+    assert.strictEqual(page.count(retry), sent + 2, at);
+  };
+  return page;
 }
 
 test('a day with several steps asks for no further one after a lock', async () => {
-  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2')) });
-  await lockedInQuestion(page, () => press(page, '.held-work-row button'));
-  assert.strictEqual(heldSaid(page), counted(page, 2, 2));
+  for (const at of ['question', 'request']) {
+    const page = await lockedAtFirst(at, [unitHold('u1'), unitHold('u2')], item => press(item, '.held-work-row button'));
+    assert.strictEqual(heldSaid(page), page.locked, at);
+    await page.again();
+    assert.strictEqual(heldSaid(page), counted(page, 2, 2), at);
+  }
 });
 
 test('trying all that is set aside asks for no further one after a lock', async () => {
-  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2', '20261121')) });
-  const { press: all } = UNREADABLE['everything set aside tried again'];
-  await lockedInQuestion(page, () => all(page));
-  assert.strictEqual(shownText(page, '[data-held-retry-all-result]'), counted(page, 2, 2));
+  const said = page => shownText(page, '[data-held-retry-all-result]');
+  for (const at of ['question', 'request']) {
+    const page = await lockedAtFirst(at, [unitHold('u1'), unitHold('u2', '20261121')], UNREADABLE['everything set aside tried again'].press);
+    assert.strictEqual(said(page), page.locked, at);
+    await page.again();
+    assert.strictEqual(said(page), counted(page, 2, 2), at);
+  }
 });
 
 test('recording every older missing original sends nothing when a lock comes while its list is read again', async () => {
   const change = UNREADABLE['recording every older missing original'];
-  const page = await openChange(change);
-  const saved = page.answers[STATE_READ];
-  let read;
-  page.answers[change.route] = change.reply;
-  page.answers[STATE_READ] = new Promise(resolve => { read = resolve; });
-  await change.press(page);
-  await page.lock(true);
-  await page.lock(false);
-  // The lock is over by the time the read is answered.
-  read(saved);
-  await settled();
-  assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.shared.write.not.sent')]);
-  assert.ok(page.free());
-  await change.press(page);
-  assert.strictEqual(page.count(change.route), 1);
+  for (const reads of ['behind the lock', 'after the unlock']) {
+    const page = await openChange(change);
+    const saved = page.answers[STATE_READ];
+    let read;
+    page.answers[change.route] = change.reply;
+    page.answers[STATE_READ] = new Promise(resolve => { read = resolve; });
+    await change.press(page);
+    await page.lock(true);
+    if (reads === 'behind the lock') read(saved);
+    await settled();
+    await page.lock(false);
+    read(saved);
+    await settled();
+    assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, notSentText(page.context)], reads);
+    assert.ok(page.free(), reads);
+    await change.press(page);
+    assert.strictEqual(page.count(change.route), 1, reads);
+  }
 });
 
 // ========== What a change must never mistake ==========
@@ -7875,6 +7894,62 @@ test('a day tried again keeps what became of it when something else holds the da
   await settled();
   const said = page.doc.querySelectorAll('.held-work-row').map(row => [row.dataset.key.split(':').at(-1), row.querySelector('[data-retry-feedback]').textContent !== '']);
   assert.deepStrictEqual(said, [['segment_prerequisites', true], ['corrupt_input', false]]);
+});
+
+test('a press on several that stops at a lost reply says what was saved, what is not known and what was not sent', async () => {
+  const retry = '/app/health/api/retry-work';
+  const open = async (press, ...holds) => {
+    const page = await openWell({ [STATE_READ]: heldWork(...holds) });
+    page.sent = [];
+    page.out = [];
+    page.answers[retry] = ({ body }) => { page.sent.push(JSON.parse(body).unit); return new Promise(resolve => page.out.push(resolve)); };
+    page.end = async (reply) => { page.out.shift()(reply); await settled(); };
+    page.said = (saved, total) => `${counted(page, saved, total)} ${unconfirmedText(page.context)} ${notSentText(page.context)}`;
+    await press(page);
+    return page;
+  };
+  const row = page => press(page, '.held-work-row button');
+  const { press: all } = UNREADABLE['everything set aside tried again'];
+
+  // The first has run, and left the list, by the time its reply is lost. The
+  // page may also see it leave only after that.
+  for (const leaves of ['before', 'after']) {
+    const page = await open(row, unitHold('u1'), unitHold('u2'), unitHold('u3'));
+    const ran = async () => {
+      page.answers[STATE_READ] = heldWork(unitHold('u2'), unitHold('u3'));
+      await page.back();
+    };
+    if (leaves === 'before') await ran();
+    await page.end(500);
+    if (leaves === 'after') {
+      assert.strictEqual(heldSaid(page), page.said(0, 3));
+      await ran();
+    }
+    assert.strictEqual(heldSaid(page), page.said(0, 2), leaves);
+    await page.stay(200000);
+    assert.deepStrictEqual([page.sent, heldSaid(page)], [['u1'], page.said(0, 2)], `${leaves}: nothing goes by itself`);
+    // The next press asks for the rest, and says only what became of that.
+    page.answers[retry] = ({ body }) => { page.sent.push(JSON.parse(body).unit); return TOOK.retry; };
+    page.context.window.SolQuestion.ask = async () => true;
+    await row(page);
+    assert.deepStrictEqual([page.sent, heldSaid(page)], [['u1', 'u2', 'u3'], counted(page, 2, 2)], leaves);
+  }
+
+  // One that was saved before it is counted.
+  const second = await open(row, unitHold('u1'), unitHold('u2'), unitHold('u3'));
+  await second.end(TOOK.retry);
+  await second.end(500);
+  assert.deepStrictEqual([second.sent, heldSaid(second)], [['u1', 'u2'], second.said(1, 3)]);
+
+  // All that is set aside, on one row and on three.
+  for (const days of [['20261120', '20261120', '20261120'], ['20261120', '20261121', '20261122']]) {
+    const page = await open(all, ...days.map((day, i) => unitHold(`u${i + 1}`, day)));
+    page.answers[STATE_READ] = heldWork(unitHold('u2', days[1]), unitHold('u3', days[2]));
+    await page.back();
+    await page.end(500);
+    await page.stay(200000);
+    assert.deepStrictEqual([page.sent, shownText(page, '[data-held-retry-all-result]')], [['u1'], page.said(0, 3)]);
+  }
 });
 
 test('a day whose request was lost still says so when a step of it is listed', async () => {
