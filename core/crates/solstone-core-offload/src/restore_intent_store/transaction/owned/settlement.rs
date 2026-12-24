@@ -272,6 +272,14 @@ impl DetachedTransaction {
             .map_err(|_| SettlementFailure::refused("settlement_destination_changed"))
     }
 
+    /// Its stage is gone and that is confirmed.
+    pub(crate) fn cleaned_up(&self) -> bool {
+        self.receipts
+            .settlement_cleanup
+            .as_ref()
+            .is_some_and(NoEffectCleanup::confirmed)
+    }
+
     pub(crate) fn cleanup_settlement(&mut self) -> Result<(), SettlementFailure> {
         // Never retries a failed settlement cleanup using an old success report.
         if self.receipts.settlement_cleanup.is_some() {

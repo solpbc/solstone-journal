@@ -130,6 +130,10 @@ fn qualify_files(
             FileOwner::None | FileOwner::Staging(_) | FileOwner::Review(_) => {
                 Some(SettlementFailure::refused("unsettled_file"))
             }
+            // It qualified before it was cleaned up.
+            FileOwner::Transaction(transaction) if transaction.cleaned_up() => {
+                transaction.revalidate_settlement(carrier).err()
+            }
             FileOwner::Transaction(transaction) => transaction
                 .qualify_settlement(
                     carrier,
@@ -271,6 +275,7 @@ fn cleanup_file(
     carrier: &Arc<RootActivityCarrier>,
 ) -> Result<(), NativeRefusal> {
     if let FileOwner::Transaction(transaction) = &mut file.owner
+        && !transaction.cleaned_up()
         && let Err(failure) = transaction
             .revalidate_settlement(carrier)
             .and_then(|()| transaction.cleanup_settlement())

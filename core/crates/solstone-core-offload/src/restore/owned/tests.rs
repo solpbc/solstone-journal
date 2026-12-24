@@ -5,6 +5,9 @@
 
 use super::*;
 
+#[cfg(target_os = "linux")]
+mod passed_over;
+
 fn selected() -> SegmentCatalog {
     let intent = crate::test_restore_intent::fixture(false);
     SegmentCatalog {
