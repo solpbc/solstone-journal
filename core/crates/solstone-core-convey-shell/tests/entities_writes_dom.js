@@ -862,8 +862,9 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     await settle();
   };
   // Answers a request that was held back, as the journal does.
-  const answered = async (p, call) => {
-    call.answer(p.j.answers(call.url, { method: call.method, body: call.body ? JSON.stringify(call.body) : undefined }));
+  const answered = async (p, call, no) => {
+    if (no) call.answer({ error: 'no', reason_code: no[1] }, no[0]);
+    else call.answer(p.j.answers(call.url, { method: call.method, body: call.body ? JSON.stringify(call.body) : undefined }));
     await settle();
   };
   // Presses something, and holds back its answer.
@@ -2877,6 +2878,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       set: (p, text) => { p.j.notes[0].content = text; },
       open: (p) => noteDo(p, 'edit'),
       read: /\/journal\/entity\/p1\/observations$/,
+      refuse: [400, 'missing_required_field'],
     },
     'an entity\'s name': {
       prepare: () => {},
@@ -2888,6 +2890,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       box: lineOf('journal-detail-edit-error'),
       has: (p) => p.j.entities.get('p1').name,
       set: (p, text) => { p.j.entities.get('p1').name = text; },
+      refuse: [400, 'invalid_entity_type'],
       read: /\/journal\/entity\/p1$/,
     },
     'a facet\'s context': {
@@ -2903,6 +2906,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       box: (p) => facetsBox(p).querySelector('.facet-rel-inline-edit .error-message')?.textContent || '',
       has: (p) => facetNamed(p, 'p1', 'work').description,
       set: (p, text) => { facetNamed(p, 'p1', 'work').description = text; },
+      refuse: [400, 'missing_request_body'],
       open: (p) => facetDo(p, 'context'),
       read: /\/journal\/entity\/p1$/,
     },
@@ -2923,6 +2927,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       look: (p) => described(p).querySelector('.btn-secondary').click(),
       has: (p) => facetNamed(p, 'p1', 'work').description,
       set: (p, text) => { facetNamed(p, 'p1', 'work').description = text; },
+      refuse: [400, 'missing_request_body'],
       open: (p) => described(p).querySelector('.entity-desc-display').click(),
       read: /\/journal\/entity\/p1$/,
     },
@@ -3222,6 +3227,43 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         assert.strictEqual(form.has(p), form.first);
         assert.strictEqual(form.holds(p), 'typed meanwhile');
       });
+    }
+
+    // The entity is open all along. A lock leaves nothing to say what was sent.
+    for (const typed of ['before the lock', 'after the unlock']) {
+      for (const ends of ['lands', 'is refused', 'never ends', 'lands, with more typed meanwhile']) {
+        await test(`${name}, typed anew ${typed} with the first save still out, which ${ends}: a yes never goes before it`, async () => {
+          const p = await open(at, form.prepare);
+          const old = form.has(p);
+          const call = await pressed(p, () => { form.write(p, form.first); form.press(p); });
+          if (typed === 'before the lock') form.write(p, form.then);
+          p.lock();
+          await settle();
+          p.unlock();
+          await settle();
+          await wait(p);
+          if (typed !== 'before the lock') { reopen(p); form.write(p, form.then); }
+          const known = p.writes().length;
+          await again(p);
+          assert.ok(asking(p));
+          answerQuestion(p, true);
+          await wait(p);
+          assert.deepStrictEqual([p.writes().length, form.has(p)], [known, old], 'nothing goes yet');
+          if (/meanwhile/.test(ends)) form.write(p, 'more still');
+          if (ends === 'never ends') {
+            await wait(p, 64);
+            assert.match(form.box(p), /wasn't saved/);
+            assert.deepStrictEqual([p.writes().length, form.has(p), form.holds(p)], [known, old, form.then]);
+            return;
+          }
+          await answered(p, call, ends === 'is refused' ? form.refuse : undefined);
+          await wait(p);
+          assert.deepStrictEqual([p.writes().length, form.has(p)], [known + 1, form.then], 'once, and last');
+          if (/meanwhile/.test(ends)) assert.strictEqual(form.holds(p), 'more still');
+          await wait(p, 20);
+          assert.deepStrictEqual([p.writes().length, form.has(p)], [known + 1, form.then]);
+        });
+      }
     }
 
     // After a lock nobody but the owner can say what was sent before it.

@@ -35,6 +35,7 @@
 // The kind and the view's name are all that a reload or a lock leaves of a
 // change still open. Afterwards the first press of each change of that kind
 // asks: once for each setting, and for a setting with its own kind just once.
+// If the one from before the lock is still on its way, a yes waits for it to end.
 //
 // `first` is for what has to be known before the change can go, such as what was
 // there before. It only reads, and `send` is given what it answers with. Until
@@ -427,6 +428,7 @@
         }
         return answer;
       });
+      sent.over = sent.answer.then(() => {});
       return sent;
     }
 
@@ -448,6 +450,20 @@
       if (answer.state === 'unknown') act.unsent();
       act.unsent = null;
       return open;
+    }
+
+    // Those from before a lock that were still on their way when the owner was
+    // asked. What they were is gone, so this one only goes once they have ended,
+    // and what can be made twice only if none of them was made.
+    async function sealedOver(out) {
+      if (out.some((sent) => !sent.answered)) {
+        act.held = true;
+        waitUnsent();
+        await Promise.all(out.map((sent) => sent.over));
+        act.unsent = null;
+      }
+      if (out.some((sent) => sent.answered === 'unknown')) act.end({ state: 'not_sent' });
+      else if (!repeatable && out.some((sent) => sent.answered === 'saved')) act.end({ state: 'unconfirmed' });
     }
 
     // True when the saved state shows that the last change was made.
@@ -513,12 +529,14 @@
         act.end({ state: 'not_sent' });
         return false;
       }
+      const out = last ? [] : Array.from(sealed).filter((sent) => sent.mark === mark && !sent.answered);
       act.held = false;
       if (!(await acknowledged())) {
         held(last);
         return false;
       }
       insisted = true;
+      await sealedOver(out);
       // It may have landed while the question was open.
       if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
       // The owner has answered for it.

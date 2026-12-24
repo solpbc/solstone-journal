@@ -134,6 +134,7 @@ async function makePage(after = null) {
   const storage = after?.storage || new Map();
   const questions = [];
   const answers = [];
+  let sayYes = null;
   const linkFollowers = new Set();
   const documentFollowers = new Set();
   const listeners = new Map();
@@ -173,7 +174,7 @@ async function makePage(after = null) {
     SolQuestion: {
       ask({ signal }) {
         questions.push(signal);
-        return answers.length ? Promise.resolve(answers.shift()) : new Promise(() => {});
+        return answers.length ? Promise.resolve(answers.shift()) : new Promise((answer) => { sayYes = () => answer(true); });
       },
     },
     appEvents: {
@@ -210,6 +211,7 @@ async function makePage(after = null) {
     clock, journal, window, notices, stopped, storage, questions, answers,
     get ctx() { return ctx; },
     leave: () => window.SolViews.dispose(),
+    sayYes: () => sayYes(),
     // As dashboard-lock.js and moves.js do it.
     lock() {
       window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = true;
@@ -1983,7 +1985,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
   });
 
   test(`the next ${name} after that asks, as a late answer from before the lock doesn't say what it was`, async () => {
-    for (const late of [null, 'ok']) {
+    for (const late of ['no-answer', 'ok']) {
       const page = await makePage();
       page.journal.next = 'hold';
       const open = page[press]('new');
@@ -1991,7 +1993,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
       page.lock();
       page.unlock();
       await flush();
-      if (late) page.journal.waiting.shift()(late);
+      page.journal.waiting.shift()(late);
       await flush();
       assert.strictEqual(open.state, 'unconfirmed');
       assert.strictEqual(page.notices.length, 0, 'nothing more is said of it');
@@ -2000,7 +2002,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
       const next = page[press]('new');
       await flush();
       // A value may be set again, once nothing older can still land after it.
-      assert.strictEqual(page.questions.length, late && press === 'press' ? 0 : 1, `${late}`);
+      assert.strictEqual(page.questions.length, late === 'ok' && press === 'press' ? 0 : 1, late);
       assert.strictEqual(next.state, 'saved');
       assert.strictEqual(page.journal.writes, 2);
     }
@@ -2028,6 +2030,170 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(page.journal.writes, press === 'add' ? 1 : 2);
   });
 }
+
+// Still on its way when the owner says to go on with another one, and when that is.
+async function overtaking({ press = 'press', first = ['old one'], ask = true } = {}) {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  for (const [what, options] of first.map((one) => [].concat(one))) page[press](what, options);
+  await flush();
+  page.lock();
+  await flush();
+  page.unlock();
+  await flush();
+  page.journal.next = 'ok';
+  if (ask) page.answers.push(true);
+  const next = page[press]('newer');
+  await flush();
+  return {
+    page, next,
+    ends: async (how) => { page.journal.waiting.splice(0).forEach((end) => end(how)); await flush(); },
+    is: (state, writes, commits, what) => assert.deepStrictEqual([next.state, page.journal.writes, page.journal.commits], [state, writes, commits], what),
+  };
+}
+
+for (const [press, how, state, commits] of [
+  ['press', 'ok', 'saved', ['old one', 'newer']],
+  ['press', 'refuse', 'saved', ['newer']],
+  ['press', 'no-answer', 'not_sent', []],
+  ['press', 'commit-500', 'not_sent', ['old one']],
+  ['add', 'ok', 'unconfirmed', ['old one']],
+  ['add', 'refuse', 'saved', ['newer']],
+  ['add', 'no-answer', 'not_sent', []],
+]) {
+  test(`a yes to a ${press === 'add' ? 'thing added' : 'value'} waits for one from before a lock that is still on its way, answered ${how}`, async () => {
+    const { page, next, ends, is } = await overtaking({ press });
+    assert.strictEqual(page.questions.length, 1);
+    await page.clock.advance(20000);
+    is(null, 1, [], 'nothing goes while it is on its way');
+    await ends(how);
+    const sent = state === 'saved' ? 2 : 1;
+    is(state, sent, commits);
+    await page.clock.advance(120000);
+    is(state, sent, commits, 'nor later, by itself');
+    if (state === 'saved') return;
+    // Pressed again, it is known to be over. Only what may be there is asked about.
+    page.answers.push(true);
+    const again = page[press]('newer');
+    await flush();
+    assert.deepStrictEqual([again.state, page.questions.length, page.journal.writes], ['saved', 2, 2]);
+    assert.strictEqual(page.journal.commits.at(-1), 'newer');
+    assert.strictEqual(next.state, state);
+  });
+
+  test(`a ${press === 'add' ? 'thing added' : 'value'} before a lock, answered ${how} while the question is up`, async () => {
+    const { page, ends, is } = await overtaking({ press, ask: false });
+    is(null, 1, []);
+    assert.strictEqual(page.questions.length, 1);
+    await ends(how);
+    is(null, 1, how === 'ok' || how.startsWith('commit') ? ['old one'] : [], 'only the owner sends it');
+    page.sayYes();
+    await flush();
+    is(state, state === 'saved' ? 2 : 1, commits);
+  });
+}
+
+test('one from before a lock that never ends: after half a minute the next isn\'t sent, and nothing goes when it lands', async () => {
+  const { page, ends, is } = await overtaking();
+  await page.clock.advance(29000);
+  is(null, 1, []);
+  await page.clock.advance(1500);
+  is('not_sent', 1, []);
+  // Again, and the same: the control is free in between.
+  page.answers.push(true);
+  const again = page.press('newer');
+  await page.clock.advance(31000);
+  assert.deepStrictEqual([again.state, page.questions.length], ['not_sent', 2]);
+  await ends('ok');
+  await page.clock.advance(120000);
+  is('not_sent', 1, ['old one']);
+  const last = page.press('newer');
+  await flush();
+  assert.deepStrictEqual([last.state, page.questions.length, page.journal.commits], ['saved', 2, ['old one', 'newer']]);
+});
+
+for (const [what, stop, state] of [
+  ['another lock', async (page) => { page.lock(); await flush(); page.unlock(); }, 'not_sent'],
+  ['a lost link', (page) => page.setLink(false), 'not_sent'],
+  ['leaving', (page) => page.leave(), 'dropped'],
+]) {
+  test(`${what} during that wait ends it, and nothing goes when the first lands`, async () => {
+    const { page, ends, is } = await overtaking();
+    await stop(page);
+    await flush();
+    is(state, 1, []);
+    if (what === 'leaving') assert.deepStrictEqual(page.notices.map((one) => one.title), [page.window.SolWrites.unsettledText('not_sent')]);
+    if (what === 'a lost link') page.setLink(true);
+    await ends('ok');
+    await page.clock.advance(120000);
+    is(state, 1, ['old one']);
+  });
+}
+
+test('one from before two locks is waited for too, and so is each of several', async () => {
+  const { page, next, ends, is } = await overtaking({ first: ['old one', ['another', { subject: 'two' }]], ask: false });
+  page.lock();
+  await flush();
+  page.unlock();
+  await flush();
+  assert.notStrictEqual(next.state, 'saved');
+  page.answers.push(true);
+  const again = page.press('newest');
+  await flush();
+  assert.strictEqual(page.journal.writes, 2);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([again.state, page.journal.writes], [null, 2], 'the other is still on its way');
+  await ends('ok');
+  assert.deepStrictEqual([again.state, page.journal.commits], ['saved', ['old one', 'another', 'newest']]);
+});
+
+test('once it has gone behind the first, the time it waited for that is over', async () => {
+  const { page, next, ends } = await overtaking();
+  await page.clock.advance(25000);
+  page.journal.next = 'hold';
+  await ends('ok');
+  assert.strictEqual(page.journal.writes, 2);
+  await page.clock.advance(10000);
+  assert.strictEqual(next.state, null, 'it was sent');
+  await ends('ok');
+  assert.deepStrictEqual([next.state, page.journal.commits], ['saved', ['old one', 'newer']]);
+});
+
+test('one of another kind may still be on its way', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  for (const kind of ['colour', 'size']) page.press(`old ${kind}`, { subject: kind, kind });
+  await flush();
+  page.lock();
+  page.unlock();
+  await flush();
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  const next = page.press('newer', { subject: 'colour', kind: 'colour' });
+  await flush();
+  assert.strictEqual(next.state, null);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([next.state, page.journal.commits], ['saved', ['old colour', 'newer']]);
+});
+
+test('only one of the same kind is waited for', async () => {
+  for (const [kind, waits] of [['colour', true], ['size', false], [undefined, false]]) {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.press('old one', { subject: 'colour of a', kind: 'colour' });
+    await flush();
+    page.lock();
+    page.unlock();
+    await flush();
+    page.journal.next = 'ok';
+    page.answers.push(true);
+    const next = page.press('newer', { subject: 'of b', kind });
+    await flush();
+    assert.deepStrictEqual([next.state, page.questions.length], waits ? [null, 1] : ['saved', 0], `${kind}`);
+  }
+});
 
 for (const [mode, state] of [['ok', 'unconfirmed'], ['refuse', 'unconfirmed'], ['no-answer', 'unconfirmed'], ['proxy-refused', 'not_sent']]) {
   test(`answered ${mode} behind the lock with its view still there: the view says it, and no notice does`, async () => {
