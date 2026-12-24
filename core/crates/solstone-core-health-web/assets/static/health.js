@@ -2609,6 +2609,11 @@
       late: tell,
       ...settling,
     });
+    // Its `first` found that the question has to be asked again.
+    if (outcome.state === 'changed') {
+      triggerBtn.textContent = idleLabel;
+      return outcome;
+    }
     if (outcome.state === 'refused') {
       if (already && outcome.error.reasonCode === already) outcome = { state: 'saved' };
       // What it was about may not be there any more.
@@ -2617,6 +2622,7 @@
     triggerBtn.textContent = idleLabel;
     holdIntegrity(false);
     tell(outcome);
+    return outcome;
   }
 
   async function postIntegritySearchAction(url, triggerBtn) {
@@ -3253,9 +3259,9 @@
         // The journal records all that its list holds by then. So the question
         // names that list, and is asked again if it isn't the same any more.
         const listed = () => (state.integrity?.older_missing_originals || []).map(entry => entry.path);
-        let named;
+        let outcome;
         do {
-          named = listed();
+          const named = listed();
           if (!named.length) return;
           const ok = await askIntegrityConfirm({
             title: renderCount('journal.window.health.integrity.older.missing.bulk.confirm.title', named.length),
@@ -3268,23 +3274,25 @@
             opener: btn,
           });
           if (!ok) return;
-          unshare();
-          try {
-            await readState();
-          } catch (error) {
-            showIntegrityResult(null, window.SolWrites.unsettledText('not_sent'), true);
-            return;
-          }
-        } while (String(listed()) !== String(named));
-        await postIntegrityJson(
-          '/app/health/api/integrity/record-missing',
-          { older_missing_originals: true },
-          btn,
-          window.JournalI18n.render('journal.window.health.integrity.action.working'),
-          window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
-          // One it can't record is refused after others have been.
-          { subject: 'older-missing', kind: 'record-missing', refused: ['invalid_request'] },
-        );
+          outcome = await postIntegrityJson(
+            '/app/health/api/integrity/record-missing',
+            { older_missing_originals: true },
+            btn,
+            window.JournalI18n.render('journal.window.health.integrity.action.working'),
+            window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
+            {
+              subject: 'older-missing',
+              kind: 'record-missing',
+              // One it can't record is refused after others have been.
+              refused: ['invalid_request'],
+              first: async (end) => {
+                unshare();
+                await readState();
+                if (String(listed()) !== String(named)) end({ state: 'changed' });
+              },
+            },
+          );
+        } while (outcome.state === 'changed');
       },
     ));
     details.appendChild(controls);
@@ -4265,6 +4273,14 @@
     return left.length ? { units: left, anew: false } : { units, anew: true };
   }
 
+  // A press on several stops at a lock, also at one that is over by then. What
+  // it hadn't asked for is told as not sent.
+  function leftUnsent(units, told = retries) {
+    const message = window.SolWrites.unsettledText('not_sent');
+    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open)
+      .forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
+  }
+
   // Asks for one piece of work again. No read shows a request that was saved,
   // so a lost reply stays unconfirmed. `settled`: the journal has answered for
   // this one, whatever it said. `late` hears an answer that came after all.
@@ -4660,7 +4676,12 @@
             if (left.anew) units.forEach(unit => retries.delete(unit));
             // What the row said of the whole day has been read.
             if (hold.unit && tellsWhole(hold, holds)) retries.delete(hold.day);
-            for (const unit of left.units) {
+            const still = window.solContinuity.visit();
+            for (const [index, unit] of left.units.entries()) {
+              if (!still()) {
+                leftUnsent(left.units.slice(index));
+                break;
+              }
               const wasOpen = retries.get(unit)?.open;
               const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
               const answer = await postRetryWork(unit || wholeOf(hold), body, endpoint, (late) => {
@@ -4754,7 +4775,12 @@
       result.hidden = false;
       const told = retriedAll = new Map();
       const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
+      const still = window.solContinuity.visit();
       for (const [index, unit] of units.entries()) {
+        if (!still()) {
+          leftUnsent(units.slice(index), told);
+          break;
+        }
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
           ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
         // Saved meanwhile, by its own row.

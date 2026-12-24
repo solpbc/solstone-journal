@@ -5579,7 +5579,7 @@ async function openHealth(reads = {}) {
     },
     // The cover comes down over the page, and goes up for the same owner.
     async lock(covered) {
-      window.solDashboardLock = { covered };
+      window.solDashboardLock = { covered, pinNeeded: covered };
       const types = covered ? ['sol-dashboard-lock-engaged', 'sol-dashboard-pin-needed'] : ['sol-dashboard-unlocked'];
       types.forEach(type => (heard.get(type) || []).forEach(fn => fn({ type })));
       if (covered) window.SolWrites.lock();
@@ -7384,6 +7384,64 @@ test('what was open before a lock is still open after it, over a new read', asyn
   await settled();
   assert.ok(card.el('[data-integrity-action="facet-add"]'), 'and is drawn after it');
   assert.strictEqual(card.count('/app/health/api/integrity/trash-original'), 0);
+});
+
+// Trying work again, with one request open from an earlier press: what `press`
+// goes on to ask for by itself once a lock has ended the first of them.
+async function lockedInQuestion(page, press) {
+  const retry = '/app/health/api/retry-work';
+  page.answers[retry] = 500;
+  await press();
+  assert.strictEqual(page.count(retry), 1);
+  page.answers[retry] = TOOK.retry;
+  let asked = 0;
+  page.context.window.SolQuestion.ask = ({ signal }) => new Promise((resolve) => {
+    asked += 1;
+    signal.addEventListener('abort', () => resolve(null));
+  });
+  await press();
+  assert.strictEqual(asked, 1, 'the open one waits for the owner');
+  await page.lock(true);
+  await page.lock(false);
+  await page.stay(60000);
+  assert.deepStrictEqual([page.count(retry), asked], [1, 1], 'nothing goes, or is asked about, by itself');
+  assert.ok(page.doc.querySelectorAll('button').every(button => button.getAttribute('aria-busy') !== 'true'));
+  // The next press does.
+  page.context.window.SolQuestion.ask = async () => true;
+  await press();
+  assert.strictEqual(page.count(retry), 3);
+}
+
+test('a day with several steps asks for no further one after a lock', async () => {
+  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2')) });
+  await lockedInQuestion(page, () => press(page, '.held-work-row button'));
+  assert.strictEqual(heldSaid(page), counted(page, 2, 2));
+});
+
+test('trying all that is set aside asks for no further one after a lock', async () => {
+  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2', '20261121')) });
+  const { press: all } = UNREADABLE['everything set aside tried again'];
+  await lockedInQuestion(page, () => all(page));
+  assert.strictEqual(shownText(page, '[data-held-retry-all-result]'), counted(page, 2, 2));
+});
+
+test('recording every older missing original sends nothing when a lock comes while its list is read again', async () => {
+  const change = UNREADABLE['recording every older missing original'];
+  const page = await openChange(change);
+  const saved = page.answers[STATE_READ];
+  let read;
+  page.answers[change.route] = change.reply;
+  page.answers[STATE_READ] = new Promise(resolve => { read = resolve; });
+  await change.press(page);
+  await page.lock(true);
+  await page.lock(false);
+  // The lock is over by the time the read is answered.
+  read(saved);
+  await settled();
+  assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.shared.write.not.sent')]);
+  assert.ok(page.free());
+  await change.press(page);
+  assert.strictEqual(page.count(change.route), 1);
 });
 
 // ========== What a change must never mistake ==========
