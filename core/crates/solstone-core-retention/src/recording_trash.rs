@@ -176,12 +176,7 @@ impl Kind for Recordings<'_> {
     }
 
     fn present(&self, journal: &Path, path: &str) -> bool {
-        if path.starts_with("config/evernote-imports/")
-            || path.starts_with("config/apple-notes-imports/")
-            || ENTRY_STORES
-                .iter()
-                .any(|(_, store)| path.starts_with(&format!("config/{store}/entries/")))
-        {
+        if RECORD_STORES.iter().any(|store| store.has(path)) {
             return journal.join(path).is_file();
         }
         // A live segment: there, and not only the tombstone a removal left or
@@ -201,11 +196,7 @@ impl Kind for Recordings<'_> {
     }
 
     fn companions(&self, journal: &Path, item: &Item) -> Result<Vec<String>, String> {
-        let mut companions = evernote_companions(journal, &item.paths)?;
-        companions.extend(apple_notes_companions(journal, &item.paths)?);
-        companions.extend(apple_journal_companions(journal, &item.paths)?);
-        companions.sort();
-        Ok(companions)
+        record_companions(journal, &item.paths)
     }
 
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
@@ -271,183 +262,159 @@ impl Kind for Recordings<'_> {
     }
 }
 
-/// Evernote's full-text comparison records for the whole note segments moving
-/// now. A shared import segment is absent from `paths`, so its records stay.
-/// Record paths come from the private store, never from fields in its JSON.
-pub fn evernote_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
-    use std::collections::BTreeSet;
-    use std::fs;
-
-    let segments: BTreeSet<_> = paths
-        .iter()
-        .filter_map(|path| crate::layout::parse_segment_rel(path))
-        .filter(|(_, stream, _)| stream == "import.evernote")
-        .map(|(day, _, segment)| (day, segment))
-        .collect();
-    if segments.is_empty() {
-        return Ok(Vec::new());
-    }
-    let store = journal.join("config/evernote-imports");
-    let notebooks = match fs::read_dir(&store) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("{}: {error}", store.display())),
-    };
-    let mut found = Vec::new();
-    for notebook in notebooks {
-        let notebook = notebook.map_err(|error| error.to_string())?;
-        if !notebook
-            .file_type()
-            .map_err(|error| error.to_string())?
-            .is_dir()
-        {
-            continue;
-        }
-        let notes_dir = notebook.path().join("notes");
-        let notes = match fs::read_dir(&notes_dir) {
-            Ok(entries) => entries,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
-            Err(error) => return Err(format!("{}: {error}", notes_dir.display())),
-        };
-        for entry in notes {
-            let entry = entry.map_err(|error| error.to_string())?;
-            let path = entry.path();
-            if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
-                continue;
-            }
-            let read = || -> Result<serde_json::Value, String> {
-                let bytes = fs::read(&path).map_err(|error| error.to_string())?;
-                serde_json::from_slice(&bytes).map_err(|error| error.to_string())
-            };
-            let note = read().map_err(|error| format!("{}: {error}", path.display()))?;
-            let day = note.get("day").and_then(serde_json::Value::as_str);
-            let segment = note.get("segment").and_then(serde_json::Value::as_str);
-            let (Some(day), Some(segment)) = (day, segment) else {
-                return Err(format!("{}: missing note placement", path.display()));
-            };
-            if segments.contains(&(day.to_owned(), segment.to_owned())) {
-                let notebook_name = notebook.file_name();
-                let note_name = entry.file_name();
-                let notebook_name = notebook_name.to_str().ok_or("invalid notebook filename")?;
-                let note_name = note_name.to_str().ok_or("invalid note filename")?;
-                found.push(format!(
-                    "config/evernote-imports/{notebook_name}/notes/{note_name}"
-                ));
-            }
-        }
-    }
-    found.sort();
-    Ok(found)
-}
-
-/// Apple Notes deduplication records for whole note segments moving to trash.
-/// Record paths come from the private store, never from fields inside JSON.
-pub fn apple_notes_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
-    use std::collections::BTreeSet;
-    use std::fs;
-
-    let segments: BTreeSet<_> = paths
-        .iter()
-        .filter_map(|path| crate::layout::parse_segment_rel(path))
-        .filter(|(_, stream, _)| stream == "import.apple_notes")
-        .map(|(day, _, segment)| (day, segment))
-        .collect();
-    if segments.is_empty() {
-        return Ok(Vec::new());
-    }
-    let notes_dir = journal.join("config/apple-notes-imports/notes");
-    let entries = match fs::read_dir(&notes_dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("{}: {error}", notes_dir.display())),
-    };
-    let mut found = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let path = entry.path();
-        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
-            continue;
-        }
-        let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-        let note: serde_json::Value = serde_json::from_slice(&bytes)
-            .map_err(|error| format!("{}: {error}", path.display()))?;
-        let day = note.get("day").and_then(serde_json::Value::as_str);
-        let segment = note.get("segment").and_then(serde_json::Value::as_str);
-        let (Some(day), Some(segment)) = (day, segment) else {
-            return Err(format!("{}: missing note placement", path.display()));
-        };
-        if segments.contains(&(day.to_owned(), segment.to_owned())) {
-            let note_name = entry.file_name();
-            let note_name = note_name.to_str().ok_or("invalid note filename")?;
-            found.push(format!("config/apple-notes-imports/notes/{note_name}"));
-        }
-    }
-    found.sort();
-    Ok(found)
-}
-
-/// Each stream whose entries keep a record of their own, and its store's folder.
-const ENTRY_STORES: [(&str, &str); 3] = [
-    ("import.apple_journal", "apple-journal-imports"),
-    ("import.day_one", "day-one-imports"),
-    ("import.daylio", "daylio-imports"),
+/// Every source that keeps a private record of each note or entry it brought in. A record names
+/// the segment its note was placed in, and leaves and comes back with that segment.
+const RECORD_STORES: [RecordStore; 5] = [
+    RecordStore {
+        stream: "import.evernote",
+        folder: "evernote-imports",
+        layout: Layout::Notebooks,
+    },
+    RecordStore {
+        stream: "import.apple_notes",
+        folder: "apple-notes-imports",
+        layout: Layout::Notes,
+    },
+    RecordStore {
+        stream: "import.apple_journal",
+        folder: "apple-journal-imports",
+        layout: Layout::Entries,
+    },
+    RecordStore {
+        stream: "import.day_one",
+        folder: "day-one-imports",
+        layout: Layout::Entries,
+    },
+    RecordStore {
+        stream: "import.daylio",
+        folder: "daylio-imports",
+        layout: Layout::Entries,
+    },
 ];
 
-/// Entry identity records move with their journal segments.
-/// Record paths come from the private store, never from fields inside JSON.
-pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
-    let mut files = Vec::new();
-    for (stream, store) in ENTRY_STORES {
-        files.extend(entry_journal_companions(journal, paths, stream, store)?);
-    }
-    Ok(files)
+struct RecordStore {
+    stream: &'static str,
+    /// Its folder under `config`.
+    folder: &'static str,
+    layout: Layout,
 }
 
-fn entry_journal_companions(
-    journal: &Path,
-    paths: &[String],
-    stream_name: &str,
-    store: &str,
-) -> Result<Vec<String>, String> {
-    use std::collections::BTreeSet;
-    use std::fs;
+/// Where a store keeps its records.
+enum Layout {
+    /// In `notes`, in a folder for each notebook.
+    Notebooks,
+    /// In `notes`.
+    Notes,
+    /// In `entries`, beside files that belong to the source and never to a segment.
+    Entries,
+}
 
-    let segments: BTreeSet<_> = paths
-        .iter()
-        .filter_map(|path| crate::layout::parse_segment_rel(path))
-        .filter(|(_, stream, _)| stream == stream_name)
-        .map(|(day, _, segment)| (day, segment))
-        .collect();
-    if segments.is_empty() {
-        return Ok(Vec::new());
-    }
-    let entries_dir = journal.join("config").join(store).join("entries");
-    let entries = match fs::read_dir(&entries_dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("{}: {error}", entries_dir.display())),
-    };
+/// The records that go with the whole segments in `paths`, sorted. A segment losing only some of
+/// its files isn't one of those, so its records stay. Each path comes from its store's listing,
+/// never from a field in the record.
+pub fn record_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
     let mut found = Vec::new();
-    for entry in entries {
+    for store in &RECORD_STORES {
+        let segments: Segments = paths
+            .iter()
+            .filter_map(|path| crate::layout::parse_segment_rel(path))
+            .filter(|(_, stream, _)| stream == store.stream)
+            .map(|(day, _, segment)| (day, segment))
+            .collect();
+        // Only a store with something to give is read, so damage in one holds up no other source.
+        if !segments.is_empty() {
+            found.extend(store.records_of(journal, &segments)?);
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Segments of one stream, by day and name.
+type Segments = std::collections::BTreeSet<(String, String)>;
+
+impl RecordStore {
+    /// Whether `path` is a place in this store.
+    fn has(&self, path: &str) -> bool {
+        let folder = self.folder;
+        let place = match self.layout {
+            Layout::Notebooks | Layout::Notes => format!("config/{folder}/"),
+            Layout::Entries => format!("config/{folder}/entries/"),
+        };
+        path.starts_with(&place)
+    }
+
+    fn records_of(&self, journal: &Path, segments: &Segments) -> Result<Vec<String>, String> {
+        let folder = self.folder;
+        let mut found = Vec::new();
+        match self.layout {
+            Layout::Notebooks => {
+                let store = journal.join(format!("config/{folder}"));
+                for notebook in listing(&store)?.into_iter().flatten() {
+                    let notebook = notebook.map_err(|error| error.to_string())?;
+                    let kind = notebook.file_type().map_err(|error| error.to_string())?;
+                    if !kind.is_dir() {
+                        continue;
+                    }
+                    let names = records_in(&notebook.path().join("notes"), "note", segments)?;
+                    if names.is_empty() {
+                        continue;
+                    }
+                    let notebook = notebook.file_name();
+                    let notebook = notebook.to_str().ok_or("invalid notebook filename")?;
+                    let place = format!("config/{folder}/{notebook}/notes");
+                    found.extend(names.iter().map(|name| format!("{place}/{name}")));
+                }
+            }
+            Layout::Notes => {
+                let place = format!("config/{folder}/notes");
+                let names = records_in(&journal.join(&place), "note", segments)?;
+                found.extend(names.iter().map(|name| format!("{place}/{name}")));
+            }
+            Layout::Entries => {
+                let place = format!("config/{folder}/entries");
+                let entries = journal.join("config").join(folder).join("entries");
+                let names = records_in(&entries, "entry", segments)?;
+                found.extend(names.iter().map(|name| format!("{place}/{name}")));
+            }
+        }
+        Ok(found)
+    }
+}
+
+/// What's in a folder; nothing when it isn't there.
+fn listing(dir: &Path) -> Result<Option<std::fs::ReadDir>, String> {
+    match std::fs::read_dir(dir) {
+        Ok(entries) => Ok(Some(entries)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("{}: {error}", dir.display())),
+    }
+}
+
+/// The names of the records in `dir` placed in one of `segments`. A record that can't be read
+/// could be one of them, so it stops the removal. `what` is a record's word in that error.
+fn records_in(dir: &Path, what: &str, segments: &Segments) -> Result<Vec<String>, String> {
+    let mut found = Vec::new();
+    for entry in listing(dir)?.into_iter().flatten() {
         let entry = entry.map_err(|error| error.to_string())?;
         let path = entry.path();
         if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
             continue;
         }
-        let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        let bytes = std::fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         let record: serde_json::Value = serde_json::from_slice(&bytes)
             .map_err(|error| format!("{}: {error}", path.display()))?;
-        let day = record.get("day").and_then(serde_json::Value::as_str);
-        let segment = record.get("segment").and_then(serde_json::Value::as_str);
-        let (Some(day), Some(segment)) = (day, segment) else {
-            return Err(format!("{}: missing entry placement", path.display()));
+        let field = |name: &str| record.get(name).and_then(serde_json::Value::as_str);
+        let (Some(day), Some(segment)) = (field("day"), field("segment")) else {
+            return Err(format!("{}: missing {what} placement", path.display()));
         };
         if segments.contains(&(day.to_owned(), segment.to_owned())) {
-            let entry_name = entry.file_name();
-            let entry_name = entry_name.to_str().ok_or("invalid entry filename")?;
-            found.push(format!("config/{store}/entries/{entry_name}"));
+            let name = entry.file_name();
+            let name = name
+                .to_str()
+                .ok_or_else(|| format!("invalid {what} filename"))?;
+            found.push(name.to_owned());
         }
     }
-    found.sort();
     Ok(found)
 }

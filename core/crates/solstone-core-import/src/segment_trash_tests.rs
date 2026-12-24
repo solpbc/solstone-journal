@@ -90,6 +90,10 @@ fn unit(path: &str) -> Unit {
 }
 
 fn delete(root: &Path, path: &str) -> (Item, Option<String>) {
+    try_delete(root, path).unwrap()
+}
+
+fn try_delete(root: &Path, path: &str) -> Result<(Item, Option<String>), TrashError> {
     trash_segment(
         root,
         &NoIndex,
@@ -99,7 +103,11 @@ fn delete(root: &Path, path: &str) -> (Item, Option<String>) {
         Action::SegmentDelete,
         surface(),
     )
-    .unwrap()
+}
+
+fn delete_import(root: &Path) -> Result<Item, TrashError> {
+    crate::import_trash::Imports::new(&NoIndex, &solstone_core_retention::made_from::NothingMade)
+        .trash(root, ID, Action::ImportDelete, surface())
 }
 
 fn recover(root: &Path, id: &str) -> Result<Item, TrashError> {
@@ -162,47 +170,164 @@ fn a_segment_that_isnt_the_last_leaves_the_upload_and_names_it() {
     assert_eq!(last.waiting, 1);
 }
 
-#[test]
-fn an_imported_entrys_record_goes_and_comes_back_with_its_segment_alone() {
-    for (source, store) in [
-        ("apple_journal", "apple-journal-imports"),
-        ("day_one", "day-one-imports"),
-        ("daylio", "daylio-imports"),
-    ] {
+/// Every source that keeps a private record of each note or entry, and the folder they're in.
+const RECORDS: [(&str, &str); 5] = [
+    ("evernote", "config/evernote-imports/notebook/notes"),
+    ("apple_notes", "config/apple-notes-imports/notes"),
+    ("apple_journal", "config/apple-journal-imports/entries"),
+    ("day_one", "config/day-one-imports/entries"),
+    ("daylio", "config/daylio-imports/entries"),
+];
+
+/// An import of `source` with two segments, a record of each in `folder`, and files beside them
+/// that are no record.
+struct Recorded {
+    root: TempDir,
+    first: String,
+    last: String,
+    records: [(String, Vec<u8>); 2],
+    beside: Vec<String>,
+}
+
+impl Recorded {
+    fn new(source: &str, folder: &str) -> Self {
         let first = format!("chronicle/20260801/import.{source}/090000_300");
         let last = format!("chronicle/20260801/import.{source}/090500_300");
-        let entry = |name: &str| format!("config/{store}/entries/{name}.json");
+        let written = |segment: &str| {
+            json!({"day": "20260801", "segment": segment, "import_id": ID})
+                .to_string()
+                .into_bytes()
+        };
+        // Evernote's are in two notebooks, among some with no notes.
+        let another = folder.replace("/notebook/", "/another/");
+        let records = [
+            (format!("{folder}/one.json"), written("090000_300")),
+            (format!("{another}/two.json"), written("090500_300")),
+        ];
+        let mut beside = vec![format!("{folder}/unrelated.txt")];
         let root = journal(&[]);
-        let root = root.path();
-        import(root, ID, source, &[&first, &last]);
-        for (name, segment) in [("one", "090000_300"), ("two", "090500_300")] {
-            let record = json!({"day": "20260801", "segment": segment, "import_id": ID});
-            write(root, &entry(name), record.to_string().as_bytes());
+        let empty = |name: &str| {
+            if source == "evernote" {
+                let notebook = format!("config/evernote-imports/{name}");
+                fs::create_dir_all(root.path().join(notebook)).unwrap();
+            }
+        };
+        empty("a");
+        empty("m");
+        import(root.path(), ID, source, &[&first, &last]);
+        for (record, bytes) in &records {
+            write(root.path(), record, bytes);
         }
-        let there = |name: &str| root.join(entry(name)).is_file();
-        let one = fs::read(root.join(entry("one"))).unwrap();
+        empty("b");
+        empty("z");
+        if source == "evernote" {
+            beside.push("config/evernote-imports/unrelated.json".to_owned());
+        }
+        for path in &beside {
+            write(root.path(), path, b"{");
+        }
+        Self {
+            root,
+            first,
+            last,
+            records,
+            beside,
+        }
+    }
 
-        let (item, took) = delete(root, &first);
-        assert_eq!(took, None, "{source}");
-        assert!(!there("one") && there("two"), "{source}");
-        recover(root, &item.id).unwrap();
-        assert_eq!(fs::read(root.join(entry("one"))).unwrap(), one, "{source}");
-        assert!(root.join(&first).join("audio.flac").is_file());
-        let (item, _) = delete(root, &first);
-        erase(root, &item.id);
-        assert!(!there("one") && there("two"), "{source}");
-        assert!(solstone_core_trash::list(root).unwrap().is_empty());
-        if source == "daylio" {
-            // A whole Daylio import comes back through a hook its importer registers.
-            continue;
+    /// Whether each record is in the journal. One that is must read as it was written.
+    fn there(&self) -> [bool; 2] {
+        for path in &self.beside {
+            assert_eq!(fs::read(self.root.path().join(path)).unwrap(), b"{");
         }
+        self.records.each_ref().map(|(record, written)| {
+            fs::read(self.root.path().join(record)).is_ok_and(|bytes| {
+                assert_eq!(&bytes, written, "{record}");
+                true
+            })
+        })
+    }
+
+    fn sound(&self) -> [bool; 2] {
+        [&self.first, &self.last]
+            .map(|path| self.root.path().join(path).join("audio.flac").is_file())
+    }
+}
+
+#[test]
+fn a_notes_or_entrys_record_goes_and_comes_back_with_its_segment() {
+    for (source, folder) in RECORDS {
+        let recorded = Recorded::new(source, folder);
+        let root = recorded.root.path();
+        let (item, took) = delete(root, &recorded.first);
+        assert_eq!(took, None, "{source}");
+        assert_eq!(recorded.there(), [false, true], "{source}");
+        recover(root, &item.id).unwrap();
+        assert_eq!(recorded.there(), [true, true], "{source}");
+        assert_eq!(recorded.sound(), [true, true], "{source}");
+        let (item, _) = delete(root, &recorded.first);
+        erase(root, &item.id);
+        assert_eq!(recorded.there(), [false, true], "{source}");
+        assert!(solstone_core_trash::list(root).unwrap().is_empty());
 
         // The last one takes the import whole, and its record too.
-        let (item, took) = delete(root, &last);
+        let (mut item, took) = delete(root, &recorded.last);
         assert_eq!(took.as_deref(), Some(ID), "{source}");
-        assert!(!there("two"), "{source}");
-        recover(root, &item.id).unwrap();
-        assert!(there("two") && root.join(&last).join("audio.flac").is_file());
+        assert_eq!(recorded.there(), [false, false], "{source}");
+        // A whole Daylio import comes back through a hook its importer registers.
+        if source != "daylio" {
+            recover(root, &item.id).unwrap();
+            assert_eq!(recorded.there(), [false, true], "{source}");
+            assert_eq!(recorded.sound(), [false, true], "{source}");
+            item = delete(root, &recorded.last).0;
+        }
+        erase(root, &item.id);
+        assert_eq!(recorded.there(), [false, false], "{source}");
+        assert!(solstone_core_trash::list(root).unwrap().is_empty());
+    }
+}
+
+#[test]
+fn a_whole_import_takes_the_record_of_every_note_or_entry() {
+    for (source, folder) in RECORDS {
+        let recorded = Recorded::new(source, folder);
+        let root = recorded.root.path();
+        let mut item = delete_import(root).unwrap();
+        assert_eq!(recorded.there(), [false, false], "{source}");
+        if source != "daylio" {
+            recover(root, &item.id).unwrap();
+            assert_eq!(recorded.there(), [true, true], "{source}");
+            assert_eq!(recorded.sound(), [true, true], "{source}");
+            item = delete_import(root).unwrap();
+        }
+        erase(root, &item.id);
+        assert_eq!(recorded.there(), [false, false], "{source}");
+        assert!(solstone_core_trash::list(root).unwrap().is_empty());
+    }
+}
+
+#[test]
+fn a_damaged_record_refuses_a_delete_from_its_own_source_and_no_other() {
+    for (source, folder) in RECORDS {
+        for damage in ["{", r#"{"segment":"090000_300"}"#, r#"{"day":"20260801"}"#] {
+            let recorded = Recorded::new(source, folder);
+            let root = recorded.root.path();
+            write(root, &format!("{folder}/damaged.json"), damage.as_bytes());
+            assert!(try_delete(root, &recorded.first).is_err(), "{source}");
+            assert!(delete_import(root).is_err(), "{source}");
+            assert_eq!(recorded.there(), [true, true], "{source}");
+            assert_eq!(recorded.sound(), [true, true], "{source}");
+            assert!(solstone_core_trash::list(root).unwrap().is_empty());
+        }
+        let recorded = Recorded::new(source, folder);
+        let root = recorded.root.path();
+        for (_, other) in RECORDS.iter().filter(|(other, _)| *other != source) {
+            write(root, &format!("{other}/damaged.json"), b"{");
+        }
+        delete(root, &recorded.first);
+        assert_eq!(recorded.there(), [false, true], "{source}");
+        delete_import(root).unwrap();
+        assert_eq!(recorded.there(), [false, false], "{source}");
     }
 }
 

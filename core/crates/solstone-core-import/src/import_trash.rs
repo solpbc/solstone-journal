@@ -1078,19 +1078,7 @@ impl Kind for Imports<'_> {
                 fetched.record(journal, &day, ids.iter().map(String::as_str))?;
             }
         }
-        let mut companions =
-            solstone_core_retention::recording_trash::evernote_companions(journal, &item.paths)?;
-        companions.extend(
-            solstone_core_retention::recording_trash::apple_notes_companions(journal, &item.paths)?,
-        );
-        companions.extend(
-            solstone_core_retention::recording_trash::apple_journal_companions(
-                journal,
-                &item.paths,
-            )?,
-        );
-        companions.sort();
-        Ok(companions)
+        solstone_core_retention::recording_trash::record_companions(journal, &item.paths)
     }
 
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
