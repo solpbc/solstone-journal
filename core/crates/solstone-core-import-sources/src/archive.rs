@@ -4,8 +4,9 @@
 //! Safe, journal-root-explicit merge of a portable journal archive.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, BufRead, BufReader, Read};
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -33,9 +34,10 @@ use solstone_core_format::content::body_hidden_days::{
 use solstone_core_import::ImportPreview;
 use solstone_core_ingest_resolve::segment_key_candidates;
 use solstone_core_journal_io::{
-    AtomicWriteOptions, DirectoryIdentityWitness, FileLock, JournalRootError, LockError,
-    LockOptions, PathOrDay, RecordIdentity, Segment, StagedDirOptions, StreamLocation,
-    append_jsonl, atomic_replace, contained_path, hold_lock, is_day_key, iter_segments,
+    AtomicWriteOptions, DirectoryIdentityWitness, FileLock, HealthMarker, HealthMarkerKind,
+    JournalRootError, LockError, LockOptions, PathError, PathOrDay, RecordIdentity, Segment,
+    StagedDirOptions, StreamLocation, append_jsonl, atomic_replace, contained_path,
+    health_marker_path, hold_lock, is_day_key, is_publication_candidate_name, iter_segments,
     publish_staged_dir, realpath_non_strict, write_bytes_exclusive,
 };
 use solstone_core_location::body_hidden::{BodyHiddenError, merge_hidden_body_days};
@@ -628,8 +630,19 @@ pub fn archive_merge_working_root(journal_root: &Path) -> PathBuf {
     journal_root.join("imports").join("archive-merge-work")
 }
 
-/// Where a run keeps its copy of each path it is about to publish.
+/// Where a run keeps its copy of each path it is about to publish. It goes when
+/// the run ends, so a run that still has one was stopped.
 const STAGED_PUBLISH: &str = "staged-publish";
+
+/// A run's record of what it did, kept after it ends. A later merge marks days,
+/// and a sweep removes a folder, on what its rows say.
+const DECISION_LOG: &str = "decision-log.jsonl";
+
+/// The state of the row a run writes just before it fills a folder beside the
+/// place it will land. Its detail holds the `destination`, the folder's name as
+/// `staging_name`, and for a segment the `marker_generation` its day was at,
+/// null when the marker couldn't be read.
+const PLACING: &str = "placing";
 
 fn archive_merge_lock_path(journal_root: &Path) -> PathBuf {
     journal_root.join("health/locks/archive-merge")
@@ -654,44 +667,134 @@ pub struct MergeLeftovers {
     pub kept: Vec<(PathBuf, io::Error)>,
 }
 
-/// Remove the copies of recordings that merges left in the journal's merge
-/// working root. A merge holds the merge lock for its whole life and the system
-/// releases it when the holder dies, so a lock taken here proves no copy is in
-/// use; a busy lock removes nothing.
+/// Remove the copies of recordings that stopped merges left in the journal's
+/// merge working root and beside where they were landing. A merge holds the
+/// merge lock for its whole life and the system releases it when the holder
+/// dies, so a lock taken here proves no copy is in use; a busy lock removes
+/// nothing.
 pub fn sweep_merge_leftovers(journal_root: &Path) -> MergeLeftovers {
     let working_root = archive_merge_working_root(journal_root);
     if !working_root.is_dir() {
         return MergeLeftovers::default();
     }
     match hold_lock_if_no_merge_running(journal_root) {
-        Some(_lock) => clear_merge_leftovers(&working_root),
+        Some(_lock) => clear_merge_leftovers(journal_root, &working_root),
         None => MergeLeftovers::default(),
     }
 }
 
-/// Remove every extraction, and every run's staged copy of what it published.
-/// The caller holds the merge lock. A run's records stay: what it set aside,
-/// its decision log, what it had replaced and hadn't put back, and the folder's
-/// own name, which an erase uses to find the staged copy in older backups.
-fn clear_merge_leftovers(working_root: &Path) -> MergeLeftovers {
+/// Remove every extraction, every run's staged copy of what it published, and
+/// the copy a stopped run was part-way through placing. The caller holds the
+/// merge lock. A run's records stay: what it set aside, its decision log, what
+/// it had replaced and hadn't put back, and the folder's own name, which an
+/// erase uses to find the staged copy in older backups.
+fn clear_merge_leftovers(journal_root: &Path, working_root: &Path) -> MergeLeftovers {
     let mut cleared = MergeLeftovers::default();
-    let extractions = folders(working_root, &mut cleared.kept)
-        .into_iter()
-        .filter(|path| {
-            path.file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("extract-"))
-        });
-    let staged = folders(&working_root.join("runs"), &mut cleared.kept)
-        .into_iter()
-        .map(|run| run.join(STAGED_PUBLISH));
-    for path in extractions.collect::<Vec<_>>().into_iter().chain(staged) {
-        match fs::remove_dir_all(&path) {
-            Ok(()) => cleared.removed += 1,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-            Err(error) => cleared.kept.push((path, error)),
+    for path in folders(working_root, &mut cleared.kept) {
+        if path
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with("extract-"))
+        {
+            cleared.clear(path);
+        }
+    }
+    for run in folders(&working_root.join("runs"), &mut cleared.kept) {
+        let staged = run.join(STAGED_PUBLISH);
+        if fs::symlink_metadata(&staged).is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
+        {
+            continue;
+        }
+        let again = match part_placed_copy(journal_root, &run) {
+            Ok(None) => false,
+            Ok(Some(path)) => !cleared.clear(path),
+            Err(unread) => {
+                cleared.kept.push(unread);
+                true
+            }
+        };
+        if cleared.clear(staged.clone()) && again {
+            // Empty, it still says the run was stopped, so the next sweep tries
+            // the part-placed copy again.
+            let _ = fs::create_dir(&staged);
         }
     }
     cleared
+}
+
+impl MergeLeftovers {
+    /// Remove one leftover folder. Whether it's gone.
+    fn clear(&mut self, path: PathBuf) -> bool {
+        match fs::remove_dir_all(&path) {
+            Ok(()) => self.removed += 1,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => {
+                self.kept.push((path, error));
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// The hidden folder a stopped run was filling, if it's still there. Only the
+/// run's own log says the folder is the run's: other writers make folders with
+/// names like it, and one that landed was renamed. An error comes with the path
+/// that couldn't be read.
+fn part_placed_copy(
+    journal_root: &Path,
+    run: &Path,
+) -> Result<Option<PathBuf>, (PathBuf, io::Error)> {
+    let mut last = None;
+    read_decisions(run, |row| {
+        if row["state"] == PLACING {
+            last = Some(row["detail"].clone());
+        }
+    })
+    .map_err(|error| (run.join(DECISION_LOG), error))?;
+    let Some(placing) = last else {
+        return Ok(None);
+    };
+    let (Some((parent, _)), Some(name)) = (
+        placing["destination"]
+            .as_str()
+            .and_then(|destination| destination.rsplit_once('/')),
+        placing["staging_name"].as_str(),
+    ) else {
+        return Ok(None);
+    };
+    let single = Path::new(name).file_name() == Some(OsStr::new(name));
+    if !single || !is_publication_candidate_name(OsStr::new(name)) {
+        return Ok(None);
+    }
+    let parent = match contained_path(journal_root, parent) {
+        Ok(parent) => parent,
+        Err(PathError::Io { path, source }) if source.kind() != io::ErrorKind::NotFound => {
+            return Err((path, source));
+        }
+        Err(_) => return Ok(None),
+    };
+    let path = parent.join(name);
+    match fs::symlink_metadata(&path) {
+        Ok(metadata) => Ok(metadata.is_dir().then_some(path)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err((path, error)),
+    }
+}
+
+/// Give `each` every row of a run's decision log. A run that wrote none has
+/// none, and a last line a stopped run cut short is passed over.
+fn read_decisions(run: &Path, mut each: impl FnMut(&Value)) -> io::Result<()> {
+    let log = match File::open(run.join(DECISION_LOG)) {
+        Ok(log) => log,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    for line in BufReader::new(log).split(b'\n') {
+        if let Ok(row) = serde_json::from_slice::<Value>(&line?) {
+            each(&row);
+        }
+    }
+    Ok(())
 }
 
 /// The folders directly in `parent`. One that isn't there holds none.
@@ -819,7 +922,7 @@ pub fn merge_journal_archive(
     })?;
     write_owner_metadata(&owner_path)?;
     // What a killed merge left. The hourly sweep reports what can't be removed.
-    clear_merge_leftovers(&options.working_root);
+    clear_merge_leftovers(target_journal_root, &options.working_root);
     // A merged journal may hold old Strava records again, and they must stay
     // hidden from the moment they land.
     if let Err(detail) = crate::strava::reopen_strava_conversion(target_journal_root) {
@@ -1335,7 +1438,7 @@ fn merge_extracted(
     run_dir: &Path,
     reindexer: Option<&dyn FullReindexRequester>,
 ) -> Result<ArchiveMergeResult, ImportSourcesError> {
-    let decision_log_path = run_dir.join("decision-log.jsonl");
+    let decision_log_path = run_dir.join(DECISION_LOG);
     let staging_path = run_dir.join("staged-entities");
     let staged_publish = run_dir.join(STAGED_PUBLISH);
     let publish_undo = run_dir.join("publish-undo");
@@ -1582,6 +1685,9 @@ struct MergeState {
     facet_units: PublishUnits,
     import_units: PublishUnits,
     moved: MovedSegments,
+    /// Where this journal already held a segment of the archive, by its path
+    /// under the journal.
+    held: BTreeSet<String>,
     pending_ambiguities: Vec<AmbiguityObservation>,
     published: Vec<UndoRecord>,
     ancestor_witnesses: AncestorWitnesses,
@@ -1627,6 +1733,7 @@ impl MergeState {
             facet_units: PublishUnits::new(),
             import_units: PublishUnits::new(),
             moved: MovedSegments::new(),
+            held: BTreeSet::new(),
             pending_ambiguities: Vec::new(),
             published: Vec::new(),
             ancestor_witnesses: AncestorWitnesses::default(),
@@ -1714,8 +1821,12 @@ fn stage_segments(
                 match place_colliding_segment(
                     target, &day_name, &segment, identity, &own_paths, state,
                 )? {
-                    CollisionPlacement::Held { segment: landed } => {
+                    CollisionPlacement::Held {
+                        relative: held,
+                        segment: landed,
+                    } => {
                         state.note_moved(&day_name, identity, &landed);
+                        state.held.insert(held);
                         state.summary.segments_skipped += 1;
                         state.segment_dispositions.push(SegmentDisposition {
                             day: day_name.clone(),
@@ -1775,7 +1886,7 @@ fn stage_segments(
 
 enum CollisionPlacement {
     /// The journal already holds this segment's exact content at one of its keys.
-    Held { segment: String },
+    Held { relative: String, segment: String },
     /// The first key ingest would choose that nothing holds or claims.
     Free { relative: String, segment: String },
     /// Every key ingest would try holds different content.
@@ -1815,6 +1926,7 @@ fn place_colliding_segment(
         if candidate == KeyState::Live {
             if segment_contains(segment.path(), &destination)? {
                 return Ok(CollisionPlacement::Held {
+                    relative,
                     segment: name.clone(),
                 });
             }
@@ -3459,29 +3571,28 @@ fn publish_staged(
     touch_stream_markers(target, state)
 }
 
+/// Mark every day this merge brought something to: the days it placed a segment
+/// in, and the days of segments an earlier run placed and was stopped before
+/// marking.
 fn touch_stream_markers(target: &Path, state: &MergeState) -> Result<(), ImportSourcesError> {
-    let published_days = state
+    let mut days = state
         .chronicle_units
         .keys()
-        .filter_map(|relative| {
-            let mut components = relative.split('/');
-            match (components.next(), components.next()) {
-                (Some("chronicle"), Some(day)) if is_day_key(day) => Some(day.to_owned()),
-                _ => None,
-            }
-        })
+        .filter_map(|relative| chronicle_day(relative))
+        .map(str::to_owned)
         .collect::<BTreeSet<_>>();
-    let marker_failures = published_days
-        .into_iter()
-        .filter_map(|day| {
-            touch_stream_health_marker(target, &day).err().map(|error| {
+    days.extend(days_left_unmarked(target, state));
+    let mut marker_failures = Vec::new();
+    for day in days {
+        if let Err(error) = touch_stream_health_marker(target, &day) {
+            marker_failures.push(
                 solstone_core_journal_io::cli_diagnostics::atomic_message(&error).context_with(
                     "journal.cli.journal.archive.import.marker.day",
                     [("day", &(day))],
-                )
-            })
-        })
-        .collect::<Vec<_>>();
+                ),
+            );
+        }
+    }
     if !marker_failures.is_empty() {
         return Err(ImportSourcesError::MergePublishFailed {
             detail: MessageDetail::joined(marker_failures, "; ")
@@ -3490,6 +3601,66 @@ fn touch_stream_markers(target: &Path, state: &MergeState) -> Result<(), ImportS
         });
     }
     Ok(())
+}
+
+/// The days of segments already here that some run placed and didn't get to
+/// mark. A run's log names each segment it brought, and how far the day's marker
+/// had moved when it placed it. A day with no marker, or one still where a run
+/// found it, was never marked for that run. A segment no log names was never a
+/// merge's, so its day is left alone.
+fn days_left_unmarked(target: &Path, state: &MergeState) -> BTreeSet<String> {
+    let mut placed_at = BTreeMap::<String, BTreeSet<Option<u64>>>::new();
+    if state.held.is_empty() {
+        return BTreeSet::new();
+    }
+    let runs = state
+        .decision_log_path
+        .ancestors()
+        .nth(2)
+        .expect("a run's log is in its folder under the runs");
+    for run in folders(runs, &mut Vec::new()) {
+        // One that can't be read names nothing. Another run's log mustn't fail
+        // this merge.
+        let _ = read_decisions(&run, |row| {
+            let detail = &row["detail"];
+            if let Some(relative) = detail["destination"].as_str()
+                && state.held.contains(relative)
+                && let Some(day) = chronicle_day(relative)
+            {
+                let found = placed_at
+                    .entry(day.to_owned())
+                    .or_insert_with(|| BTreeSet::from([Some(0)]));
+                if row["state"] == PLACING {
+                    found.insert(detail["marker_generation"].as_u64());
+                }
+            }
+        });
+    }
+    placed_at.retain(|day, found| found.contains(&marker_generation(target, day)));
+    placed_at.into_keys().collect()
+}
+
+/// How far a day's stream marker has moved: 0 with none, `None` when it can't be
+/// read. The marker's own reader sets a damaged one aside, and this runs once a
+/// segment, so it only looks.
+fn marker_generation(target: &Path, day: &str) -> Option<u64> {
+    match fs::read(health_marker_path(target, day, HealthMarkerKind::Stream)) {
+        Ok(bytes) if bytes.is_empty() => Some(0),
+        Ok(bytes) => serde_json::from_slice::<HealthMarker>(&bytes)
+            .ok()
+            .map(|marker| marker.generation),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Some(0),
+        Err(_) => None,
+    }
+}
+
+/// The day a path under the journal's `chronicle` is in.
+fn chronicle_day(relative: &str) -> Option<&str> {
+    let mut components = relative.split('/');
+    match (components.next(), components.next()) {
+        (Some("chronicle"), Some(day)) if is_day_key(day) => Some(day),
+        _ => None,
+    }
 }
 
 fn publish_owned_files(target: &Path, state: &mut MergeState) -> Result<(), ImportSourcesError> {
@@ -3624,7 +3795,10 @@ fn publish_one(
             let mut segment_binding = None;
             let mut live_name = None;
             publish_staged_dir(&destination, StagedDirOptions::default(), |staging| {
+                record_placing(target, state, &relative, staging).map_err(io::Error::other)?;
                 copy_tree(&staged, staging)?;
+                #[cfg(test)]
+                run_while_placing(staging);
                 if is_segment {
                     let staged_claims =
                         solstone_core_segment::output_attempt::OutputClaims::discover(
@@ -3699,6 +3873,28 @@ fn publish_one(
     maybe_crash_publish(state.published.len());
     maybe_fail_publish(state.published.len())?;
     Ok(())
+}
+
+/// Write down the hidden folder about to be filled and, for a segment, how far
+/// its day's marker has moved. If the run is stopped, this is what says the
+/// folder is its own, and which days it never got to mark.
+fn record_placing(
+    target: &Path,
+    state: &MergeState,
+    relative: &str,
+    staging: &Path,
+) -> Result<(), ImportSourcesError> {
+    let day = chronicle_day(relative);
+    let family = relative.split('/').next().unwrap_or_default();
+    state.decision(
+        PLACING,
+        if day.is_some() { "segments" } else { family },
+        json!({
+            "destination": relative,
+            "staging_name": file_name(staging)?,
+            "marker_generation": day.and_then(|day| marker_generation(target, day)),
+        }),
+    )
 }
 
 fn publish_file(
@@ -4184,6 +4380,24 @@ thread_local! {
     static BEFORE_PUBLISH: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
     static WHILE_LOCKED: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
     static AFTER_HIDDEN_DAYS: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
+    static WHILE_PLACING: std::cell::RefCell<Option<PlacingHook>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+type PlacingHook = Box<dyn FnOnce(&Path)>;
+
+/// Run `action` once, on the first hidden folder a merge has filled and not yet
+/// placed.
+#[cfg(test)]
+pub fn inject_while_placing(action: Option<PlacingHook>) {
+    WHILE_PLACING.with(|cell| *cell.borrow_mut() = action);
+}
+
+#[cfg(test)]
+fn run_while_placing(staging: &Path) {
+    if let Some(action) = WHILE_PLACING.with(|cell| cell.borrow_mut().take()) {
+        action(staging);
+    }
 }
 
 /// Run `action` once, after segments and imports are staged and before they
@@ -4509,6 +4723,7 @@ mod tests {
             inject_before_publish(None);
             inject_while_locked(None);
             inject_after_hidden_days(None);
+            inject_while_placing(None);
             #[cfg(feature = "full-tests")]
             {
                 BEFORE_RAW_UNDO.with(|slot| *slot.borrow_mut() = None);
@@ -6145,6 +6360,535 @@ mod tests {
             find_named(&work, "publish-undo").is_some(),
             "what the first one had replaced stays"
         );
+    }
+
+    /// Merge `archive` and stop the run dead once it has placed `count` things.
+    fn stop_after_placing(
+        archive: &Path,
+        target: &Path,
+        options: &ArchiveMergeOptions,
+        count: usize,
+    ) {
+        inject_publish_crash_after(Some(count));
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| {
+                merge_journal_archive(archive, target, options, None)
+            }))
+            .is_err()
+        );
+        inject_publish_crash_after(None);
+    }
+
+    fn generations(target: &Path, days: &[&str]) -> Vec<Option<u64>> {
+        days.iter()
+            .map(|day| marker_generation(target, day))
+            .collect()
+    }
+
+    #[test]
+    fn a_retry_marks_the_days_a_stopped_merge_brought_and_a_repeat_marks_none() {
+        use solstone_core_journal_io::{
+            DayMarkerPairStatus, day_marker_pair_status, publish_daily_marker_if_current,
+        };
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        // A new day, one already marked, one where a key is taken and another
+        // segment is still to come, and one the stopped run never reached.
+        let days = ["20260311", "20260312", "20260313", "20260314"];
+        write_target(
+            &target,
+            "chronicle/20260312/110000_60/value",
+            b"here before",
+        );
+        write_target(&target, "chronicle/20260313/120000_60/value", b"another");
+        for day in &days[1..3] {
+            touch_stream_health_marker(&target, day).unwrap();
+        }
+        let read = || Ok("read".to_owned());
+        publish_daily_marker_if_current(&target, days[1], 1, "read", read).unwrap();
+        let brought = b"brought".as_slice();
+        let archive = write_zip(
+            &tree.path,
+            &[
+                ("chronicle/20260311/120000_60/value", brought),
+                ("chronicle/20260312/120000_60/value", brought),
+                ("chronicle/20260313/120000_60/value", brought),
+                ("chronicle/20260313/130000_60/value", brought),
+                ("chronicle/20260314/120000_60/value", brought),
+            ],
+        );
+        let options = merge_options(&tree);
+        let stopped = [Some(0), Some(1), Some(1), Some(0)];
+
+        stop_after_placing(&archive, &target, &options, 3);
+        assert_eq!(generations(&target, &days), stopped);
+        assert!(target.join("chronicle/20260313/120000_61/value").is_file());
+        for day in &days[..2] {
+            let status = day_marker_pair_status(&target, day).unwrap();
+            assert_eq!(status, DayMarkerPairStatus::Complete, "{day}");
+        }
+
+        // A merge of something else marks only what it brings, though it finds a
+        // segment already here on a day the stopped run was in.
+        let other = write_zip(
+            &tree.path,
+            &[
+                ("chronicle/20260312/110000_60/value", b"here before"),
+                ("chronicle/20260401/120000_60/value", b"other"),
+            ],
+        );
+        merge_journal_archive(&other, &target, &options, None).unwrap();
+        assert_eq!(marker_generation(&target, "20260401"), Some(1));
+        assert_eq!(generations(&target, &days), stopped);
+
+        let retry = merge_journal_archive(&archive, &target, &options, None).unwrap();
+        assert_eq!(retry.retry_disposition, RetryDisposition::Applied);
+        assert_eq!(retry.merge_summary.segments_skipped, 3);
+        assert_eq!(retry.merge_summary.segments_copied, 2);
+        assert_eq!(
+            generations(&target, &days),
+            [Some(1), Some(2), Some(2), Some(1)]
+        );
+        for day in days {
+            let status = day_marker_pair_status(&target, day).unwrap();
+            assert_eq!(status, DayMarkerPairStatus::Dirty, "{day}");
+        }
+
+        let settled = journal_family_snapshot(&target);
+        let repeat = merge_journal_archive(&archive, &target, &options, None).unwrap();
+        assert_eq!(repeat.retry_disposition, RetryDisposition::IdempotentNoop);
+        assert_eq!(journal_family_snapshot(&target), settled);
+    }
+
+    #[test]
+    fn a_marker_that_would_not_write_is_refused_again_until_it_can_be() {
+        const DAY: &str = "20260311";
+        for damaged in [true, false] {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            let archive = write_zip(
+                &tree.path,
+                &[
+                    ("chronicle/20260311/120000_60/value", b"day"),
+                    ("chronicle/20260311/130000_60/value", b"day"),
+                ],
+            );
+            let options = merge_options(&tree);
+            let health = target.join("chronicle/20260311/health");
+            let marker = health.join("stream.updated");
+            if damaged {
+                write_target(&health, "stream.updated", b"damaged");
+            } else {
+                fs::create_dir_all(&marker).unwrap();
+            }
+            for attempt in 1..=2 {
+                let error = merge_journal_archive(&archive, &target, &options, None).unwrap_err();
+                assert_eq!(
+                    error.mutation_state(),
+                    MergeMutationState::MayHaveMutated,
+                    "{attempt}: {error}"
+                );
+                assert!(error.to_string().contains(DAY), "{attempt}: {error}");
+                // Marking sets a damaged marker aside. Placing segments doesn't.
+                let aside = fs::read_dir(&health)
+                    .unwrap()
+                    .filter(|entry| {
+                        let name = entry.as_ref().unwrap().file_name();
+                        name.to_string_lossy().contains("wedged")
+                    })
+                    .count();
+                assert_eq!(aside, if damaged { attempt } else { 0 });
+            }
+            if damaged {
+                fs::remove_file(&marker).unwrap();
+            } else {
+                fs::remove_dir(&marker).unwrap();
+            }
+            merge_journal_archive(&archive, &target, &options, None).unwrap();
+            assert_eq!(marker_generation(&target, DAY), Some(1));
+        }
+    }
+
+    #[test]
+    fn damage_to_a_marker_after_a_merge_finished_does_not_fail_its_repeat() {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let archive = write_zip(
+            &tree.path,
+            &[("chronicle/20260311/120000_60/value", b"day")],
+        );
+        let options = merge_options(&tree);
+        merge_journal_archive(&archive, &target, &options, None).unwrap();
+        write_target(
+            &target,
+            "chronicle/20260311/health/stream.updated",
+            b"damaged",
+        );
+        let settled = journal_family_snapshot(&target);
+        let repeat = merge_journal_archive(&archive, &target, &options, None).unwrap();
+        assert_eq!(repeat.retry_disposition, RetryDisposition::IdempotentNoop);
+        assert_eq!(journal_family_snapshot(&target), settled);
+    }
+
+    /// A log from before runs recorded their placements says which segments it
+    /// brought, and not how far a marker had moved.
+    #[test]
+    fn a_stopped_merge_that_recorded_no_placements_gets_its_missing_markers() {
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let days = ["20260311", "20260312"];
+        touch_stream_health_marker(&target, days[1]).unwrap();
+        let archive = write_zip(
+            &tree.path,
+            &[
+                ("chronicle/20260311/120000_60/value", b"day"),
+                ("chronicle/20260312/120000_60/value", b"day"),
+            ],
+        );
+        let options = merge_options(&tree);
+        stop_after_placing(&archive, &target, &options, 2);
+        let log = find_named(&options.working_root, DECISION_LOG).unwrap();
+        let rows = fs::read_to_string(&log).unwrap();
+        let older = rows
+            .lines()
+            .filter(|row| !row.contains(PLACING))
+            .map(|row| format!("{row}\n"))
+            .collect::<String>();
+        assert!(older.len() < rows.len());
+        fs::write(&log, older).unwrap();
+
+        merge_journal_archive(&archive, &target, &options, None).unwrap();
+        assert_eq!(generations(&target, &days), [Some(1), Some(1)]);
+    }
+
+    /// Runs' folders have random names, so no log is the latest.
+    #[test]
+    fn any_runs_record_of_an_unmarked_day_is_enough() {
+        for (case, recorded, now, marked) in [
+            ("one run stopped here", vec![json!(1), json!(2)], 2, 3),
+            ("read in the other order", vec![json!(2), json!(1)], 2, 3),
+            ("the marker went", vec![json!(5)], 0, 1),
+            ("marked since", vec![json!(0), json!(1), json!(null)], 2, 2),
+        ] {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            let path = "chronicle/20260311/120000_60/value";
+            write_target(&target, path, b"day");
+            for _ in 0..now {
+                touch_stream_health_marker(&target, "20260311").unwrap();
+            }
+            let options = merge_options(&tree);
+            for (run, generation) in recorded.iter().enumerate() {
+                let detail = json!({
+                    "destination": "chronicle/20260311/120000_60",
+                    "staging_name": ".stage_7_8.tmp",
+                    "marker_generation": generation,
+                });
+                let row = json!({"state": PLACING, "domain": "segments", "detail": detail});
+                let log = format!("runs/{run}/{DECISION_LOG}");
+                write_target(&options.working_root, &log, format!("{row}\n").as_bytes());
+            }
+            // One that can't be read stops nothing.
+            fs::create_dir_all(options.working_root.join("runs/unread").join(DECISION_LOG))
+                .unwrap();
+            let archive = write_zip(&tree.path, &[(path, b"day")]);
+            merge_journal_archive(&archive, &target, &options, None).unwrap();
+            assert_eq!(
+                marker_generation(&target, "20260311"),
+                Some(marked),
+                "{case}"
+            );
+        }
+    }
+
+    #[test]
+    fn nothing_is_placed_without_a_record_of_it() {
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        fs::create_dir(&target).unwrap();
+        let archive = write_zip(
+            &tree.path,
+            &[("chronicle/20260311/120000_60/value", b"day")],
+        );
+        let options = merge_options(&tree);
+        let working_root = options.working_root.clone();
+        inject_before_publish(Some(Box::new(move || {
+            let log = find_named(&working_root, DECISION_LOG).unwrap();
+            fs::remove_file(&log).unwrap();
+            fs::create_dir(&log).unwrap();
+        })));
+        inject_while_placing(Some(Box::new(|_| panic!("copied without a record"))));
+        merge_journal_archive(&archive, &target, &options, None).unwrap_err();
+        assert!(!target.join("chronicle/20260311/120000_60").exists());
+    }
+
+    #[test]
+    fn segments_no_merge_brought_are_never_marked_by_one() {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let days = ["20260311", "20260312"];
+        let members = [
+            ("chronicle/20260311/120000_60/value", b"own".as_slice()),
+            ("chronicle/20260312/120000_60/value", b"own"),
+        ];
+        for (path, bytes) in members {
+            write_target(&target, path, bytes);
+        }
+        touch_stream_health_marker(&target, days[1]).unwrap();
+        let archive = write_zip(&tree.path, &members);
+        for _ in 0..2 {
+            merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+            assert_eq!(generations(&target, &days), [Some(0), Some(1)]);
+        }
+        assert!(!target.join("chronicle/20260311/health").exists());
+    }
+
+    #[test]
+    fn a_copy_a_stopped_merge_was_placing_goes_and_one_like_it_stays() {
+        for (path, landing, domain) in [
+            (
+                "chronicle/20260311/mic/120000_60/audio.flac",
+                "chronicle/20260311/mic",
+                "segments",
+            ),
+            (
+                "imports/20260311_120000/imported.json",
+                "imports",
+                "imports",
+            ),
+            ("facets/work/facet.json", "facets", "facets"),
+        ] {
+            let _reset = FaultReset;
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            fs::create_dir(&target).unwrap();
+            let archive = write_zip(&tree.path, &[(path, b"{}")]);
+            let options = ArchiveMergeOptions {
+                working_root: archive_merge_working_root(&target),
+                ..ArchiveMergeOptions::default()
+            };
+            // A stop runs no cleanup, so keep the folder out of its way.
+            let aside = tree.path.join("aside");
+            let kept = aside.clone();
+            let name = std::rc::Rc::new(std::cell::RefCell::new(None));
+            let seen = name.clone();
+            inject_while_placing(Some(Box::new(move |staging| {
+                *seen.borrow_mut() = Some(staging.file_name().unwrap().to_owned());
+                fs::rename(staging, &kept).unwrap();
+                panic!("stopped while placing");
+            })));
+            assert!(
+                catch_unwind(AssertUnwindSafe(|| {
+                    merge_journal_archive(&archive, &target, &options, None)
+                }))
+                .is_err()
+            );
+            inject_while_placing(None);
+            let landing = target.join(landing);
+            let left = landing.join(name.borrow_mut().take().unwrap());
+            let alike = landing.join(".stage_1_2.tmp");
+            fs::create_dir(&alike).unwrap();
+            for entry in walk_files(&aside) {
+                fs::copy(&entry, alike.join(entry.file_name().unwrap())).unwrap();
+            }
+            fs::rename(&aside, &left).unwrap();
+            let run = find_named(&options.working_root, STAGED_PUBLISH)
+                .unwrap()
+                .parent()
+                .unwrap()
+                .to_path_buf();
+
+            let mut placing = Vec::new();
+            read_decisions(&run, |row| {
+                if row["state"] == PLACING {
+                    placing.push(row["domain"].clone());
+                }
+            })
+            .unwrap();
+            assert_eq!(placing, [domain], "{path}");
+
+            let swept = sweep_merge_leftovers(&target);
+            assert_eq!((swept.removed, swept.kept.len()), (3, 0), "{path}");
+            assert!(!left.exists(), "{path}");
+            assert!(!walk_files(&alike).is_empty(), "{path}");
+            assert!(run.join("publish-undo").is_dir() && run.join(DECISION_LOG).is_file());
+
+            merge_journal_archive(&archive, &target, &options, None).unwrap();
+            assert!(target.join(path).is_file(), "{path}");
+            assert!(alike.is_dir(), "{path}");
+            assert_eq!(sweep_merge_leftovers(&target).removed, 0, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_folder_is_left_alone_unless_a_stopped_runs_last_placement_names_it() {
+        const NAME: &str = ".stage_7_8.tmp";
+        let landing = "chronicle/20260311/mic";
+        let row = |name: &str| {
+            let detail =
+                json!({"destination": format!("{landing}/120000_60"), "staging_name": name});
+            format!(
+                "{}\n",
+                json!({"state": PLACING, "domain": "segments", "detail": detail})
+            )
+        };
+        for (case, log, stopped, goes) in [
+            ("named", row(NAME), true, true),
+            (
+                "after a line cut short",
+                format!("{}{{\"sta", row(NAME)),
+                true,
+                true,
+            ),
+            ("the run ended", row(NAME), false, false),
+            (
+                "placed something later",
+                row(NAME) + &row(".stage_7_9.tmp"),
+                true,
+                false,
+            ),
+            ("not a hidden folder's name", row("120000_60"), true, false),
+            ("not one name", row(&format!("../mic/{NAME}")), true, false),
+            (
+                "outside the journal",
+                row(NAME).replace(landing, "../outside"),
+                true,
+                false,
+            ),
+            ("no record", String::new(), true, false),
+        ] {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            for name in [NAME, "120000_60"] {
+                write_target(&target, &format!("{landing}/{name}/audio.flac"), b"x");
+            }
+            let outside = tree.path.join("outside");
+            write_target(&outside, &format!("{NAME}/audio.flac"), b"x");
+            let run = archive_merge_working_root(&target).join("runs/one");
+            fs::create_dir_all(&run).unwrap();
+            fs::write(run.join(DECISION_LOG), log).unwrap();
+            if stopped {
+                fs::create_dir(run.join(STAGED_PUBLISH)).unwrap();
+            }
+            assert!(sweep_merge_leftovers(&target).kept.is_empty(), "{case}");
+            assert_eq!(!target.join(landing).join(NAME).exists(), goes, "{case}");
+            assert!(outside.join(NAME).is_dir(), "{case}");
+            assert!(target.join(landing).join("120000_60").is_dir(), "{case}");
+            assert!(!run.join(STAGED_PUBLISH).exists(), "{case}");
+        }
+    }
+
+    #[test]
+    fn an_archive_cannot_bring_a_run_whose_log_this_journal_would_act_on() {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let here = "chronicle/20260311/120000_60";
+        write_target(&target, &format!("{here}/value"), b"own");
+        write_target(&target, "chronicle/20260311/.stage_7_8.tmp/value", b"x");
+        let detail = json!({
+            "destination": here,
+            "staging_name": ".stage_7_8.tmp",
+            "marker_generation": 0,
+        });
+        let log = json!({"state": PLACING, "domain": "segments", "detail": detail}).to_string();
+        let run = "imports/archive-merge-work/runs/one";
+        let archive = write_zip(
+            &tree.path,
+            &[
+                (&format!("{here}/value"), b"own"),
+                (&format!("{run}/{DECISION_LOG}"), log.as_bytes()),
+                (&format!("{run}/{STAGED_PUBLISH}/value"), b"x"),
+            ],
+        );
+        let options = ArchiveMergeOptions {
+            working_root: archive_merge_working_root(&target),
+            ..ArchiveMergeOptions::default()
+        };
+        for _ in 0..2 {
+            merge_journal_archive(&archive, &target, &options, None).unwrap();
+            assert_eq!(sweep_merge_leftovers(&target).removed, 0);
+        }
+        assert!(!target.join(run).exists());
+        assert!(
+            target
+                .join("chronicle/20260311/.stage_7_8.tmp/value")
+                .is_file()
+        );
+        assert_eq!(marker_generation(&target, "20260311"), Some(0));
+    }
+
+    #[test]
+    fn a_stopped_runs_staged_copy_goes_though_its_log_cannot_be_read() {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let run = archive_merge_working_root(&target).join("runs/one");
+        fs::create_dir_all(run.join(DECISION_LOG)).unwrap();
+        write_target(&run, &format!("{STAGED_PUBLISH}/value"), b"x");
+        let swept = sweep_merge_leftovers(&target);
+        assert_eq!((swept.removed, swept.kept.len()), (1, 1));
+        assert_eq!(swept.kept[0].0, run.join(DECISION_LOG));
+        assert!(!run.join(STAGED_PUBLISH).join("value").exists());
+
+        // Read again, the log still gets the part-placed copy cleared.
+        let left = "chronicle/20260311/.stage_7_8.tmp";
+        write_target(&target, &format!("{left}/value"), b"x");
+        let detail = json!({
+            "destination": "chronicle/20260311/120000_60",
+            "staging_name": ".stage_7_8.tmp",
+        });
+        let log = json!({"state": PLACING, "domain": "segments", "detail": detail}).to_string();
+        fs::remove_dir(run.join(DECISION_LOG)).unwrap();
+        fs::write(run.join(DECISION_LOG), log).unwrap();
+        let swept = sweep_merge_leftovers(&target);
+        assert_eq!((swept.removed, swept.kept.len()), (2, 0));
+        assert!(!target.join(left).exists() && !run.join(STAGED_PUBLISH).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_part_placed_copy_that_will_not_go_is_tried_again_and_a_link_is_left() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let landing = target.join("chronicle/20260311");
+        let run = archive_merge_working_root(&target).join("runs/one");
+        let staged = run.join(STAGED_PUBLISH);
+        let detail = json!({
+            "destination": "chronicle/20260311/120000_60",
+            "staging_name": ".stage_7_8.tmp",
+        });
+        let log = json!({"state": PLACING, "domain": "segments", "detail": detail}).to_string();
+        write_target(&staged, "audio.flac", b"x");
+        fs::write(run.join(DECISION_LOG), log).unwrap();
+        let left = landing.join(".stage_7_8.tmp");
+        write_target(&left, "audio.flac", b"x");
+        fs::set_permissions(&left, fs::Permissions::from_mode(0o500)).unwrap();
+        let swept = sweep_merge_leftovers(&target);
+        fs::set_permissions(&left, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!((swept.removed, swept.kept.len()), (1, 1));
+        assert_eq!(swept.kept[0].0, left);
+        assert!(!staged.join("audio.flac").exists());
+        assert_eq!(sweep_merge_leftovers(&target).removed, 2);
+        assert!(!left.exists() && !staged.exists());
+
+        // Neither the folder itself nor the one it was in may be a link out.
+        let elsewhere = tree.path.join("elsewhere");
+        write_target(&elsewhere, "audio.flac", b"x");
+        symlink(&elsewhere, &left).unwrap();
+        fs::create_dir(&staged).unwrap();
+        assert_eq!(sweep_merge_leftovers(&target).removed, 1);
+        assert!(fs::symlink_metadata(&left).unwrap().is_symlink());
+        assert!(elsewhere.join("audio.flac").is_file());
+
+        fs::remove_dir_all(&landing).unwrap();
+        fs::create_dir(elsewhere.join(".stage_7_8.tmp")).unwrap();
+        symlink(&elsewhere, &landing).unwrap();
+        fs::create_dir(&staged).unwrap();
+        assert_eq!(sweep_merge_leftovers(&target).removed, 1);
+        assert!(elsewhere.join(".stage_7_8.tmp").is_dir());
     }
 
     #[test]
