@@ -48,6 +48,7 @@ mod grep_compile;
 mod index_health;
 mod indexing_observation;
 pub mod integrity;
+mod kept_reading;
 mod loader;
 mod not_yet;
 mod observations;
