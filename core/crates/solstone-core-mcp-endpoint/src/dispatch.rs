@@ -8983,10 +8983,15 @@ pub(crate) fn available_facets(
         else {
             continue;
         };
-        if matches!(&snapshot.scope, ConnectionScope::ChosenFacets { ids } if !ids.contains(&id)) {
-            continue;
-        }
         facets.push((id, name, Some(declaration)));
+    }
+    if let ConnectionScope::ChosenFacets { ids } = &snapshot.scope {
+        // An ID two folders declare names neither of them, as in the index.
+        let mut folders = BTreeMap::<String, usize>::new();
+        for (id, _, _) in &facets {
+            *folders.entry(id.clone()).or_default() += 1;
+        }
+        facets.retain(|(id, _, _)| ids.contains(id) && folders[id] == 1);
     }
     Ok(facets)
 }

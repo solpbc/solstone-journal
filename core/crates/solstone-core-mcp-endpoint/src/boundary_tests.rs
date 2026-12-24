@@ -33315,5 +33315,100 @@ fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
     );
 }
 
+#[test]
+fn two_folders_with_one_facet_id_are_both_out_of_a_chosen_grant() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    for (facet, name) in [("alpha", "One"), ("beta", "Two")] {
+        let id = name.to_lowercase();
+        write_entity_fixture(root, facet, &id, &id, name, Some("Person"), None, None);
+        write_activity_line(
+            root,
+            facet,
+            "20260308",
+            &format!("act_{id}"),
+            name,
+            100,
+            Some("work"),
+            Some(&["090000_300"]),
+            None,
+            None,
+            None,
+            None,
+            None,
+        );
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let declare_beta = |id: &str| {
+        fs::write(
+            root.join("facets/beta/facet.json"),
+            json!({"id": id, "title": "Beta"}).to_string(),
+        )
+        .unwrap();
+    };
+    let grant = |scope| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: ["facets", "entities", "transcripts"].map(Into::into).into(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+    let names = |tool: &str, rows: &str, field: &str| {
+        let args = match tool {
+            "list_activities" => json!({"day": "20260308"}),
+            _ => json!({}),
+        };
+        let mut names: Vec<_> = probe(&journal, tool, args).unwrap()[rows]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row[field].as_str().unwrap().to_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    let listed = || {
+        (
+            names("list_entities", "entities", "name"),
+            names("list_activities", "activities", "title"),
+            names("list_facets", "facets", "id"),
+        )
+    };
+    let offers_facet_a = || {
+        let permission = crate::permissions::evaluate_connection_read(root, CONNECTION);
+        crate::registry::advertised_tools_list(root, &permission)
+            .to_string()
+            .contains(FACET_A)
+    };
+    let one = || vec!["One".to_owned()];
+    let both = || vec!["One".to_owned(), "Two".to_owned()];
+
+    grant(ReadScope::Facets {
+        ids: vec![FACET_A.to_owned()],
+    });
+    let person =
+        probe(&journal, "list_entities", json!({})).unwrap()["entities"][0]["reference"].clone();
+    let opens = || probe(&journal, "get_entity", json!({"reference": person})).is_ok();
+    assert_eq!(listed(), (one(), one(), vec![FACET_A.to_owned()]));
+    assert!(offers_facet_a() && opens());
+
+    declare_beta(FACET_A);
+    assert_eq!(listed(), (vec![], vec![], vec![]));
+    assert!(!offers_facet_a() && !opens());
+
+    declare_beta(FACET_B);
+    assert_eq!(listed(), (one(), one(), vec![FACET_A.to_owned()]));
+    assert!(offers_facet_a() && opens());
+
+    // An agent allowed the whole journal reads both folders either way.
+    declare_beta(FACET_A);
+    grant(ReadScope::WholeJournal);
+    assert_eq!((listed().0, listed().1), (both(), both()));
+}
+
 #[cfg(feature = "glow-dev")]
 mod glow_tests;
