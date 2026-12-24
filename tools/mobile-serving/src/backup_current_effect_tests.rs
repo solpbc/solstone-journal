@@ -190,13 +190,14 @@ fn configured(journal: &Path, operated: bool) {
         None,
     )
     .unwrap();
-    solstone_core_backup::record_prune_result(journal, "ok", json!(1), Value::Null).unwrap();
+    solstone_core_backup::record_prune_result(journal, "ok", json!(1), Value::Null, None).unwrap();
     solstone_core_backup::record_verification_result(
         journal,
         "ok",
         json!(1),
         Value::Null,
         json!("old-subset"),
+        None,
     )
     .unwrap();
 }
