@@ -4177,6 +4177,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // answer of their own, by the copy's subject. One without can land at any time,
   // whatever a read, an undo or a later hide says.
   const noteHides = new Map();
+  // The owner was asked about a change to a note that is still open, maybe from
+  // before a reload. It can be a hide of any copy, and one yes also speaks for
+  // later presses, so from then on this page is sure of none.
+  let noteChangeOpen = false;
   const noteSubject = (entityId, { facet, id }) => `note:${facet}:${entityId}:${id}`;
   function noteHidesOf(subject) {
     if (!noteHides.has(subject)) noteHides.set(subject, { sent: 0, answered: 0 });
@@ -4191,7 +4195,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const { answered } = hides;
     const notes = await readEntitiesNotes(entitiesFirst, entityId, copy.facet);
     if (notes.get(copy.id)?.hidden !== false) return 'hidden';
-    return hides.sent > answered ? 'open' : 'shown';
+    return noteChangeOpen || hides.sent > answered ? 'open' : 'shown';
   }
 
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
@@ -4208,14 +4212,15 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       repeatable: true,
       refused,
       basis: keep && noteSubject(entityId, keep),
-      first: keep && (async (end, { asked } = {}) => {
+      first: async (end, { asked } = {}) => {
+        if (asked) noteChangeOpen = true;
+        if (!keep) return;
         const now = await readNoteCopy(entityId, note);
         const kept = await readNoteCopy(entityId, keep);
         if (kept === 'hidden') end({ state: 'not_sent', stale: true });
-        // Asked, the owner was told of an open change that may be a hide of it.
-        else if (kept === 'open' || asked) end({ state: 'unconfirmed' });
+        else if (kept === 'open') end({ state: 'unconfirmed' });
         else if (now === 'hidden') end({ state: 'saved', earlier: true, hidden: true });
-      }),
+      },
       going: hide ? (request) => {
         const hides = noteHidesOf(subject);
         const answered = () => { hides.answered += 1; };

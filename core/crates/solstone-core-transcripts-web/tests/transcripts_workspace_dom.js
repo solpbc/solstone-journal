@@ -9810,8 +9810,8 @@ test('receipt: every answer to a set and to a stretch has its own card', async (
       assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be'));
       assert.ok(!notice.autoDismiss);
     }],
-    [true, (record) => madeStretch(record, { erased: true, moved: 0, refused: [{ reason: 'other' }, { reason: 'other' }] }), (_env, notice) => {
-      assert.strictEqual(notice.title, TRASH_COPY.receipt.eraseRefused.title);
+    [true, (record) => madeStretch(record, { erased: true, moved: 0, refused: [{ reason: 'other' }, { reason: 'other' }] }), (env, notice) => {
+      assert.strictEqual(notice.title, render(env, 'journal.window.transcripts.stretch.copy.title.nothing.was.moved'));
       assert.strictEqual(notice.message, TRASH_COPY.receipt.eraseRefused.message);
     }],
     [false, (record) => madeStretch(record, { moved: 0, refused: [{ reason: 'other' }] }), (_env, notice) => {
