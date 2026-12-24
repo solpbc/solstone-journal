@@ -927,7 +927,9 @@ fn check_restored_catalog(
     Ok(())
 }
 
-/// One short phase under the existing register protocol. Never spans bookkeeping.
+/// The register's lock over the checked rows. An approval holds it from its
+/// first removal to its final write, with the events and the days' markers
+/// written in between.
 #[cfg(any(unix, windows))]
 pub(crate) struct CheckedMarkGuard<'a> {
     checked: &'a CheckedReviewContext,
@@ -989,6 +991,14 @@ impl<'a> CheckedMarkGuard<'a> {
     }
 
     pub(crate) fn revalidate(&self) -> Result<Register, BoundMutationRefusal> {
+        if let Some(archive) = self.archive {
+            Self::check_archive(self.checked, archive)?;
+        }
+        self.current()
+    }
+
+    /// The register as it is under this lock, with the checked rows unchanged.
+    fn current(&self) -> Result<Register, BoundMutationRefusal> {
         let root = self.checked.root();
         let health = self.checked.health();
         revalidate_health(root, health)?;
@@ -997,9 +1007,6 @@ impl<'a> CheckedMarkGuard<'a> {
             .map_err(BoundMutationRefusal::Lock)?;
         let register = read_at_health(health)?
             .ok_or(BoundMutationRefusal::Review(ReviewRefusal::RootChanged))?;
-        if let Some(archive) = self.archive {
-            Self::check_archive(self.checked, archive)?;
-        }
         check_marks(
             &register,
             self.checked.marks(),
@@ -1016,7 +1023,25 @@ impl<'a> CheckedMarkGuard<'a> {
         self,
         plans: &[PlannedMarkMutation],
     ) -> Result<BoundMutationOutcome, BoundMutationRefusal> {
-        let mut register = self.revalidate()?;
+        let register = self.revalidate()?;
+        self.write(register, plans)
+    }
+
+    /// The same once something was removed. A stop or a time limit that came
+    /// since must not leave it on the list.
+    pub(crate) fn publish_removed(
+        self,
+        plans: &[PlannedMarkMutation],
+    ) -> Result<BoundMutationOutcome, BoundMutationRefusal> {
+        let register = self.current()?;
+        self.write(register, plans)
+    }
+
+    fn write(
+        self,
+        mut register: Register,
+        plans: &[PlannedMarkMutation],
+    ) -> Result<BoundMutationOutcome, BoundMutationRefusal> {
         let mut changed = false;
         for plan in plans {
             if !self.checked.marks().contains(plan.expected()) {

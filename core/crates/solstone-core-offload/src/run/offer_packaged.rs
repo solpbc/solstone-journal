@@ -375,10 +375,10 @@ mod owned_creation_qualification {
             assert_eq!(file.sha256, raw[index]["sha256"]);
         }
         let reads=verified.archive_reads().map(|read| {
-            let ArchiveReadState::Prepared { file,target_identity,media,cleanup }=read else { panic!("missing original prepared read") };
-            assert_eq!(cleanup,Some(Cleanup::Complete)); assert_eq!(*target_identity,media.identity());
+            let ArchiveReadState::Prepared { file,target_identity,digest,cleanup }=read else { panic!("missing original prepared read") };
+            assert_eq!(cleanup,Some(Cleanup::Complete));
             json!({"name":file.name,"repository":file.repository_id,"snapshot":file.snapshot_id,"path":file.archive_path,
-                "identity":target_identity,"digest":media.digest(),"cleanup":cleanup})
+                "identity":target_identity,"digest":digest,"cleanup":cleanup})
         }).collect::<Vec<_>>();
         assert_eq!(reads.len(), selection.names.len());
         let ledger = ledger_facts(creation.ledger_writes());
@@ -1046,8 +1046,8 @@ mod owned_planner_qualification {
                     assert_eq!(file.bytes, raw[index]["bytes"]);
                     assert_eq!(file.sha256, raw[index]["sha256"]);
                 }
-                reads=verified.archive_reads().map(|read|{let ArchiveReadState::Prepared{file,target_identity,media,cleanup}=read else{panic!("original prepared read missing")};
-                    assert_eq!(cleanup,Some(Cleanup::Complete));assert_eq!(*target_identity,media.identity());json!({"name":file.name,"repository":file.repository_id,"snapshot":file.snapshot_id,"path":file.archive_path,"identity":target_identity,"digest":media.digest(),"cleanup":cleanup})}).collect();
+                reads=verified.archive_reads().map(|read|{let ArchiveReadState::Prepared{file,target_identity,digest,cleanup}=read else{panic!("original prepared read missing")};
+                    assert_eq!(cleanup,Some(Cleanup::Complete));json!({"name":file.name,"repository":file.repository_id,"snapshot":file.snapshot_id,"path":file.archive_path,"identity":target_identity,"digest":digest,"cleanup":cleanup})}).collect();
                 assert_eq!(reads.len(), 2);
                 ledger = ledger_facts(creation.ledger_writes());
                 assert_eq!(ledger.len(), 1);

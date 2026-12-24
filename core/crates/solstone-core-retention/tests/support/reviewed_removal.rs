@@ -23,6 +23,18 @@ use solstone_core_journal_io::media::{
 use solstone_core_journal_io::{FlatDirectory, JournalRoot, acquire_existing_parent_lock_bound};
 use std::{ffi::OsStr, fs, sync::Arc, time::Duration};
 
+mod one_at_a_time;
+
+/// What this process holds open under `folder`. Other tests open their own.
+#[cfg(target_os = "linux")]
+pub(crate) fn open_files(folder: &Path) -> usize {
+    fs::read_dir("/proc/self/fd")
+        .unwrap()
+        .filter_map(|entry| fs::read_link(entry.ok()?.path()).ok())
+        .filter(|open| open.starts_with(folder))
+        .count()
+}
+
 struct Fixture {
     temp: tempfile::TempDir,
     root: Arc<JournalRoot>,
@@ -781,15 +793,8 @@ fn register_handoff_preserves_unrelated_updates_and_refuses_selected_drift() {
         let mut fired = false;
         let result = f.with(checked, |point, _| {
             if point == ReviewedCheckpoint::BeforeBookkeeping {
-                // Real acquisition proves the raw-phase register guard has ended.
-                let health = FlatDirectory::open(&f.root, Path::new("health")).unwrap();
-                let _guard = acquire_existing_parent_lock_bound(
-                    &health,
-                    OsStr::new("retention-marks.json.lock"),
-                    Duration::ZERO,
-                    Duration::ZERO,
-                )
-                .unwrap();
+                // The run holds the list's lock, so this is something that
+                // writes without it.
                 let mut register = load_at_root(&f.root).unwrap();
                 if change == 0 {
                     let mut other = mark.clone();
@@ -825,26 +830,12 @@ fn register_handoff_preserves_unrelated_updates_and_refuses_selected_drift() {
                 result.mutation(),
                 Some(Ok(BoundMutationOutcome::Published(_)))
             ));
-        } else if change == 1 {
+        } else {
+            // Another answer for the row, or a lock that isn't the one the run
+            // holds any more: the list is left as it is.
             assert!(result.mutation().unwrap().is_err());
             assert!(register.marks.contains_key(&mark.id));
             assert!(result.outcome().targets[0].post_commit_failure.is_some());
-        } else {
-            // A replaced lock entry is a fresh lock, not register drift: it is
-            // made private in place and the unchanged register retires the mark.
-            use std::os::unix::fs::PermissionsExt;
-            assert!(matches!(
-                result.mutation(),
-                Some(Ok(BoundMutationOutcome::Published(_)))
-            ));
-            assert!(!register.marks.contains_key(&mark.id));
-            assert!(result.outcome().targets[0].post_commit_failure.is_none());
-            let lock = f.path("health/retention-marks.json.lock");
-            assert_eq!(fs::read(&lock).unwrap(), b"competitor");
-            assert_eq!(
-                fs::metadata(&lock).unwrap().permissions().mode() & 0o777,
-                0o600
-            );
         }
     }
 }

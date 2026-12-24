@@ -50,6 +50,8 @@ use crate::remove_marked::{
     remove_reviewed_with_owned_archive_at,
 };
 
+mod one_at_a_time;
+
 /// 2026-10-10T12:00:00Z, the day after the recordings: far too young for the
 /// 30 days the journal keeps originals. Only the archive lets them go.
 const NOW: i64 = 1_791_633_600;
@@ -513,17 +515,19 @@ fn assert_stopped(reason: &ArchiveApprovalError, stop: Stop) {
     );
 }
 
-/// Each named file was read back exactly and its copy removed.
+/// Each named file was read back exactly and its copy removed, and nothing of
+/// it is still open.
 fn assert_read_back(held: &[HeldResource], names: &[&str]) {
     let read = held
         .iter()
         .map(|held| {
-            let HeldResource::Prepared(prepared) = held else {
+            let HeldResource::Read(read) = held else {
                 panic!("a file was not read back")
             };
-            check_prepared(prepared);
-            assert_eq!(prepared.cleanup, Some(Cleanup::Complete));
-            prepared.file.name.as_str()
+            assert_eq!(read.file().bytes, read.digest().size);
+            assert_eq!(read.file().sha256, read.digest().sha256);
+            assert_eq!(read.cleanup(), Some(Cleanup::Complete));
+            read.file().name.as_str()
         })
         .collect::<Vec<_>>();
     assert_eq!(read, names);
