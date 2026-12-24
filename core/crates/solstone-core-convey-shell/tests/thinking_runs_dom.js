@@ -2006,7 +2006,7 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel');
 
   thinking.state.install = {
     install_state: 'failed',
@@ -2020,7 +2020,7 @@ async function main() {
     'failed status with memory_insufficient renders the memory_failed payload value',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for memory_failed class');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for memory_failed class');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for memory_failed class');
 
   thinking.state.install = {
     install_state: 'idle',
@@ -2060,7 +2060,7 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for failed class');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for failed class');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for failed class');
 
   thinking.state.install = {
     install_state: 'failed',
@@ -2074,7 +2074,25 @@ async function main() {
     'no img element exists in the DOM',
   );
   assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'retry control is present for install_interrupted');
-  assert.strictEqual(nodes.get('localCancel').hidden, false, 'cancel control is present for install_interrupted');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'nothing is left to cancel for install_interrupted');
+
+  // An install that failed next to a model that failed to start: the page's one
+  // way on is the install, and the runtime's own retry stays out of it.
+  const localLaneProviders = thinking.state.providers;
+  const failedToStart = {phase: 'failed', status: 'failed', can_retry: true, retry_pending: false, poll: false};
+  thinking.state.providers = {...localLaneProviders, active_lane: {...localLaneProviders.active_lane, lane: 'local'}, local_runtime: failedToStart};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localBootstrap').hidden, false, 'the failed install can be tried again');
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'and has nothing to cancel');
+  assert.strictEqual(nodes.get('localRuntimeRetry').hidden, true, 'nor a retry of the model it is replacing');
+  thinking.state.providers = localLaneProviders;
+
+  thinking.state.install = {install_state: 'downloading', attempt_id: 'attempt-1'};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localCancel').hidden, false, 'an install in flight can be cancelled');
+  thinking.state.install = {install_state: 'downloading', attempt_id: null};
+  thinking.renderLocal();
+  assert.strictEqual(nodes.get('localCancel').hidden, true, 'one that names no attempt cannot');
 
   thinking.state.install = null;
 

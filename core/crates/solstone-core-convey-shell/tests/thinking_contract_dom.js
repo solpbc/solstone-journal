@@ -1019,7 +1019,7 @@ const isProviders = (call) => call.method === 'GET' && call.url.startsWith('/app
 // What a full load of thinking's states needs, on top of the recorded answers.
 function installing(answers) {
   const status = clone(answers.get('/app/thinking/api/local/bootstrap/status'));
-  return Object.assign(status || {}, { install_state: 'downloading' });
+  return Object.assign(status || {}, { install_state: 'downloading', attempt_id: 'attempt-1' });
 }
 
 function confidentialTurningOn(answers) {
@@ -3779,8 +3779,11 @@ module.exports = async function thinkingContractCases(crateDir) {
   readyLocal.active_lane = Object.assign({}, readyLocal.active_lane, { lane: 'none' });
   readyLocal.provider_status = Object.assign({}, readyLocal.provider_status, { local: { generate_ready: true, issues: [], selected: false } });
   const failedRuntime = Object.assign(clone(local.get(at('local/runtime')) || {}), {
-    status: 'failed', phase: 'failed', reason_code: 'start-failed', health_revision: 4, retry_revision: 1, retry_pending: false, can_retry: true, poll: false, desired_fingerprint_sha256: 'print',
+    status: 'failed', phase: 'failed', reason_code: 'launch-budget-exhausted', health_revision: 4, retry_revision: 1, retry_pending: false, can_retry: true, poll: false, desired_fingerprint_sha256: 'print',
   });
+  // What the journal says from the press until its supervisor takes the request:
+  // the failure is still the last thing that was written down.
+  const retryAsked = (from = failedRuntime) => Object.assign(clone(from), { retry_revision: from.retry_revision + 1, retry_pending: true, can_retry: false, poll: true });
   const savedSchedule = {
     mode: 'deferred',
     gate: { time_window: { enabled: true, start: '02:00', end: '06:00' }, display_powersave: { enabled: false } },
@@ -3977,7 +3980,7 @@ module.exports = async function thinkingContractCases(crateDir) {
         [`GET ${at('providers')}`]: (j) => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: j.runtime }),
         [`GET ${at('local/availability')}`]: () => ({ available: true, reason_code: 'ready' }), [`GET ${at('local/bootstrap/status')}`]: () => setupStatus('installed'),
       },
-      commit: (j) => { j.runtime = Object.assign(clone(failedRuntime), { status: 'starting', phase: 'starting', retry_revision: 2, retry_pending: true, can_retry: false, poll: true }); },
+      commit: (j) => { j.runtime = retryAsked(); },
       reply: (j) => j.runtime,
       control: 'localRuntimeRetry',
       done: (p) => !shows(p, 'localRuntimeRetry') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
@@ -5555,6 +5558,162 @@ module.exports = async function thinkingContractCases(crateDir) {
       });
     }
   }
+
+  // ---- trying the local model again, and stopping its setup
+
+  // The setup page of a bundled model that is installed and is what thinks.
+  // `says.runtime` and `says.setup` are what the journal answers from then on.
+  const localSetupPage = async (says, overrides = {}) => {
+    says.setup = says.setup || setupStatus('installed');
+    const p = await boot(env, '/app/thinking/#local-setup', { phase: 'bundled_local', overrides: {
+      [`GET ${at('local/runtime')}`]: () => clone(says.runtime),
+      [`GET ${at('providers')}`]: () => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: clone(says.runtime) }),
+      [`GET ${at('local/availability')}`]: { available: true, reason_code: 'ready' },
+      [`GET ${at('local/bootstrap/status')}`]: () => clone(says.setup),
+      [`POST ${at('local/runtime/retry')}`]: () => { says.runtime = retryAsked(says.runtime); return clone(says.runtime); },
+      ...overrides,
+    } });
+    await run(p, 2000);
+    return p;
+  };
+  const verdict = (p, state) => p.byId('localSetupSub').textContent === p.window.JournalI18n.render({
+    retrying: 'journal.window.thinking.copy.trying.local.thinking.again',
+    failed: 'journal.window.thinking.copy.local.thinking.couldn.t.start',
+    memory: 'journal.window.thinking.copy.local.thinking.ran.out.of.memory',
+    starting: 'journal.window.thinking.copy.starting.local.thinking',
+  }[state]);
+  const retriesOf = (p) => p.calls.filter((call) => call.method === 'POST' && call.url === at('local/runtime/retry'));
+  const phase = (from, name, more = {}) => Object.assign(clone(from), { status: 'ok', phase: name, reason_code: name, health_revision: from.health_revision + 1, retry_pending: false, can_retry: false, poll: true }, more);
+
+  await test('one press to try local again is followed until the model runs', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    assert.ok(verdict(p, 'failed') && shows(p, 'localRuntimeRetry'), 'it failed, and can be tried again');
+    await pressFrom(p, 'localRuntimeRetry', 9000);
+    assert.ok(verdict(p, 'retrying') && !shows(p, 'localRuntimeRetry'), `it says it is trying, for as long as nobody has taken it (${p.byId('localSetupSub').textContent})`);
+    // Its supervisor takes it at last.
+    says.runtime = phase(says.runtime, 'observing', { retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(!verdict(p, 'retrying') && !verdict(p, 'failed'), 'it has moved on');
+    says.runtime = phase(says.runtime, 'starting');
+    await run(p, 3000);
+    assert.ok(verdict(p, 'starting'), 'it is starting');
+    says.runtime = phase(says.runtime, 'ready', { poll: false });
+    await run(p, 3000);
+    assert.ok(!verdict(p, 'starting') && !shows(p, 'localRuntimeRetry'), 'it runs');
+    const asked = p.reads(at('local/runtime')).length;
+    await run(p, 9000);
+    assert.ok(p.reads(at('local/runtime')).length === asked, 'and nothing more is asked');
+    assert.ok(retriesOf(p).length === 1, 'all from one press');
+  });
+
+  await test('a model that fails again can be tried again, for what it is now', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    says.runtime = phase(says.runtime, 'backoff', { retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(!shows(p, 'localRuntimeRetry'), 'not while it is still trying');
+    says.runtime = Object.assign(clone(failedRuntime), { health_revision: 9, retry_revision: 3 });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'failed') && shows(p, 'localRuntimeRetry'), 'it failed again, and the button is back');
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    assert.ok(verdict(p, 'retrying'), 'the second press is followed too');
+    const sent = retriesOf(p).map((call) => JSON.parse(call.body));
+    assert.deepStrictEqual(sent.map((body) => [body.health_revision, body.retry_revision]), [[4, 1], [9, 3]], 'each names what it was pressed on');
+  });
+
+  await test('a request nothing takes stops being asked about, and the failure stands with no dead button', async () => {
+    const says = { runtime: clone(failedRuntime) };
+    const p = await localSetupPage(says);
+    await pressFrom(p, 'localRuntimeRetry', 6000);
+    assert.ok(verdict(p, 'retrying'), 'followed at first');
+    says.runtime = Object.assign(clone(says.runtime), { poll: false });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'failed') && !shows(p, 'localRuntimeRetry'), 'then the failure, without a button the journal would refuse');
+    const asked = p.reads(at('local/runtime')).length;
+    await run(p, 30000);
+    assert.ok(p.reads(at('local/runtime')).length === asked, 'and no more reads');
+    // Asking again picks it up from wherever it is by then.
+    says.runtime = phase(says.runtime, 'starting', { retry_revision: 3 });
+    await pressFrom(p, 'localRefresh', 3000);
+    assert.ok(verdict(p, 'starting'), '"check again" does');
+  });
+
+  await test('a model out of graphics memory offers a retry only when the journal would take one', async () => {
+    const says = { runtime: Object.assign(clone(failedRuntime), { reason_code: 'gpu-allocation-failed' }) };
+    const p = await localSetupPage(says);
+    assert.ok(verdict(p, 'memory') && shows(p, 'localRuntimeRetry'), 'it can be tried again');
+    await pressFrom(p, 'localRuntimeRetry', 3000);
+    assert.ok(retriesOf(p).length === 1, 'the press is sent');
+    assert.ok(verdict(p, 'retrying') && !shows(p, 'localRuntimeRetry'), 'and followed');
+    says.runtime = Object.assign(clone(says.runtime), { poll: false });
+    await run(p, 3000);
+    assert.ok(verdict(p, 'memory') && !shows(p, 'localRuntimeRetry'), 'no button that does nothing');
+  });
+
+  // An install in flight that ends as installed, and what the journal says of
+  // the model before and after.
+  const installEnding = async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { reason_code: 'install-in-progress', status: 'blocked', poll: false }), setup: setupStatus('verifying', { attempt_id: 'attempt-9' }), installed: false };
+    const end = () => { says.installed = true; says.setup = setupStatus('installed', { revision: 6 }); };
+    const p = await localSetupPage(says, {
+      [`GET ${at('providers')}`]: () => Object.assign(clone(says.installed ? readyLocal : missingProviders), { local_runtime: clone(says.runtime) }),
+      [`GET ${at('local/availability')}`]: () => (says.installed ? { available: true, reason_code: 'ready' } : { available: false, reason_code: 'model_missing', reason: 'the model is not installed' }),
+      // The record as it is written down, which keeps the attempt it was.
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { end(); return Object.assign(clone(says.setup), { attempt_id: 'attempt-9' }); },
+    });
+    assert.ok(shows(p, 'localCancel') && !shows(p, 'localActivate'), 'it is still being set up');
+    return { p, end };
+  };
+  const showsInstalled = (p) => {
+    assert.ok(!shows(p, 'localCancel') && !shows(p, 'localBootstrap'), 'nothing left to cancel or install');
+    assert.ok(shows(p, 'localActivate'), 'it can be used');
+    assert.ok(p.byId('localSetupMessage').getAttribute('data-tone') !== 'error', 'and nothing is called failed');
+  };
+
+  await test('an install that finishes by itself shows the installed model', async () => {
+    const { p, end } = await installEnding();
+    end();
+    await run(p, 4000);
+    showsInstalled(p);
+  });
+
+  await test('a cancel that comes after the install finished shows the installed model', async () => {
+    const { p } = await installEnding();
+    const asked = p.reads(at('local/runtime')).length;
+    await pressFrom(p, 'localCancel', 4000);
+    showsInstalled(p);
+    assert.ok(p.reads(at('local/runtime')).length > asked, 'and how it runs is read again');
+  });
+
+  await test('a cancel that comes after the install failed leaves only trying again', async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { status: 'blocked', poll: false }), setup: setupStatus('downloading', { attempt_id: 'attempt-9' }) };
+    const p = await localSetupPage(says, {
+      ...notInstalled,
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { says.setup = setupStatus('failed', { revision: 6, error_code: 'install_interrupted' }); return Object.assign(clone(says.setup), { attempt_id: 'attempt-9' }); },
+    });
+    await pressFrom(p, 'localCancel', 4000);
+    assert.ok(!shows(p, 'localCancel') && shows(p, 'localBootstrap'), 'try again, and no cancel');
+    assert.ok(p.doc.activeElement === p.byId('localBootstrap'), `focus is on it (${focusOn(p)})`);
+    assert.strictEqual(p.byId('localSetupMessage').textContent, '', 'the cancel itself is not called a failure');
+  });
+
+  await test('a cancel stops only the install it was pressed on, and the one that took over is followed', async () => {
+    const says = { runtime: phase(failedRuntime, 'artifact-not-ready', { status: 'blocked', poll: false }), setup: setupStatus('downloading', { attempt_id: 'attempt-9' }) };
+    const p = await localSetupPage(says, {
+      ...notInstalled,
+      [`POST ${at('local/bootstrap/cancel')}`]: () => { says.setup = setupStatus('downloading', { revision: 8, attempt_id: 'attempt-10' }); return { error: 'those settings couldn\'t be saved.', reason_code: 'settings_operation_failed', detail: 'setup changed.' }; },
+    });
+    p.statuses.push([(call) => call.method === 'POST' && call.url.startsWith(at('local/bootstrap/cancel')), 500]);
+    await pressFrom(p, 'localCancel', 4000);
+    const cancels = p.calls.filter((call) => call.method === 'POST' && call.url.startsWith(at('local/bootstrap/cancel')));
+    assert.deepStrictEqual(cancels.map((call) => new URL(call.url, ORIGIN).searchParams.get('attempt_id')), ['attempt-9'], 'only the old one is named');
+    assert.ok(shows(p, 'localCancel') && !shows(p, 'localBootstrap'), 'the new install is shown');
+    says.setup = setupStatus('failed', { revision: 9, error_code: 'install_interrupted' });
+    await run(p, 4000);
+    assert.ok(!shows(p, 'localCancel') && shows(p, 'localBootstrap'), 'and followed to its end');
+  });
 
   await test('a ChatGPT sign-in isn\'t asked about without a link, and its poll goes on when it is back', async () => {
     const { p } = await lossy(changes['finish signing in']);

@@ -49,6 +49,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the thinking view, after you pressed "try starting local again", the view could stop checking and keep showing the old failure while the built-in model was starting. now it follows the new try until the model is ready or has failed again. it also no longer shows a "cancel" or "try starting local again" button that can't do anything. if you cancel setup for the built-in model just as it finishes, it now shows that the model is installed. before, it offered to install it again.
 - when you changed which kinds of email to bring in, the estimate could miss older messages. the confirmation could show more messages than actually moved to the trash.
 - your journal could skip a photo after you marked it as a favorite or changed which devices had access to your photos. it could also get stuck importing a photo from Google Takeout that you'd already added from a folder.
 - moving a message to another folder could remove it from your journal. if the folder's name is the only sign that a message is in the trash, your journal now checks twice, at least 55 minutes apart, before removing it.

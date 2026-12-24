@@ -751,7 +751,8 @@ window.SolViews.register('thinking', (() => {
         activate: false,
         bootstrap: false,
         bootstrapLabel: text?.install || '',
-        cancel: true,
+        // A cancel names the attempt it stops.
+        cancel: Boolean(status.attempt_id),
         cancelLabel: text?.cancel || window.JournalI18n.render('journal.window.thinking.button.label.cancel'),
         tone: '',
       };
@@ -772,8 +773,7 @@ window.SolViews.register('thinking', (() => {
           activate: false,
           bootstrap: true,
           bootstrapLabel: text?.retry || '',
-          cancel: true,
-          cancelLabel: text?.cancel || window.JournalI18n.render('journal.window.thinking.button.label.cancel'),
+          cancel: false,
           tone: 'bad',
         };
       }
@@ -808,8 +808,7 @@ window.SolViews.register('thinking', (() => {
         activate: false,
         bootstrap: true,
         bootstrapLabel: text?.retry || '',
-        cancel: true,
-        cancelLabel: text?.cancel || window.JournalI18n.render('journal.window.thinking.button.label.cancel'),
+        cancel: false,
         tone: 'bad',
       };
     }
@@ -853,9 +852,15 @@ window.SolViews.register('thinking', (() => {
         : null;
     }
 
+    // A retry was asked for and the supervisor hasn't taken it yet. The journal
+    // stops asking for reads when nothing takes it, and then the failure stands.
+    if (runtime.phase === 'failed' && runtime.retry_pending === true && runtime.poll === true) {
+      return view('retrying');
+    }
+
     if (runtime.reason_code === 'gpu-allocation-failed') {
       return view('gpu_allocation_failed', {
-        retryRuntime: runtime.can_retry === true || runtime.phase === 'failed',
+        retryRuntime: runtime.can_retry === true,
         tone: 'bad',
       });
     }
@@ -5841,6 +5846,15 @@ window.SolViews.register('thinking', (() => {
     return true;
   }
 
+  // What an install that has finished changes besides its own status.
+  function readInstalledModel() {
+    return Promise.all([
+      refreshProviders(),
+      refreshLocalAvailability(),
+      refreshLocalRuntime({autoResume: true}),
+    ]).catch(showLocalSetupFailure);
+  }
+
   function startInstallPoll(initialStatus = null, {afterCancel = false} = {}) {
     const model = selectedLocalModelId();
     if (!model) return null;
@@ -5868,15 +5882,7 @@ window.SolViews.register('thinking', (() => {
             clearLocalSetupError();
             renderLocal();
           }
-          if (status?.install_state === 'installed') {
-            Promise.all([
-              refreshProviders(),
-              refreshLocalAvailability(),
-              refreshLocalRuntime({autoResume: true}),
-            ]).catch((err) => {
-              showLocalSetupFailure(err);
-            });
-          }
+          if (status?.install_state === 'installed') readInstalledModel();
         }
       })
       .catch((err) => {
@@ -7129,6 +7135,9 @@ window.SolViews.register('thinking', (() => {
       renderAll();
       if (installIsInFlight(status)) {
         startInstallPoll(status, {afterCancel: true});
+      } else if (status?.install_state === 'installed') {
+        // It finished before the cancel reached it.
+        await readInstalledModel();
       }
       if (error) throw error;
     };

@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use jiff::{SignedDuration, Timestamp};
 use serde_json::{Map, Value, json};
 pub use solstone_core_brain::RuntimeRetryError;
 use solstone_core_brain::derive_active_brain_lane;
@@ -218,7 +219,21 @@ fn idle_bootstrap_status() -> Value {
     json!({"name":"local","revision":0,"install_state":"idle","attempt_id":null,"last_transition_at":null,"last_progress_at":null,"progress_bytes_received":null,"progress_bytes_total":null,"install_error":null,"error_code":null,"admission_warning":null})
 }
 
+/// How long a requested retry is followed while the runtime still reads
+/// `failed`. A running supervisor takes the request on its next pass, normally
+/// within a second. This allows for a stalled pass, and ends the follow when no
+/// supervisor is there to take it.
+const RETRY_FOLLOW: SignedDuration = SignedDuration::from_secs(120);
+
 pub fn runtime(journal: &Path) -> Value {
+    runtime_at(journal, Timestamp::now)
+}
+
+fn runtime_at(journal: &Path, now: impl FnOnce() -> Timestamp) -> Value {
+    // The supervisor publishes health first and clears the token second. Read
+    // in the other order, a cleared token is never paired with the failure it
+    // was requested for, which would show that failure as final.
+    let retry_inspection = inspect_runtime_retry_token(journal, "local");
     let inspection = inspect_runtime_health(journal);
     if inspection.status != "ok" {
         return json!({"status":inspection.status,"phase":if inspection.status == "corrupt" {"state-corrupt"} else {"state-unavailable"},"reason_code":inspection.reason_code,"health_revision":null,"desired_fingerprint_sha256":null,"retry_revision":null,"retry_pending":false,"can_retry":false,"poll":false,"updated_at":null});
@@ -231,29 +246,48 @@ pub fn runtime(journal: &Path) -> Value {
             reason_code,
             Some("deferred-window-closed" | "paused-on-battery" | "idle-unloaded")
         );
-    let poll = !is_standby
-        && matches!(
-            phase,
-            "observing"
-                | "artifact-not-ready"
-                | "host-blocked"
-                | "starting"
-                | "warming"
-                | "backoff"
-                | "retry-requested"
-                | "stop-deferred"
-                | "stopping"
-        );
-    let retry_inspection = inspect_runtime_retry_token(journal, "local");
-    let retry_record = retry_inspection.record.unwrap_or(Value::Null);
-    let retry_revision = retry_record["revision"].as_u64().unwrap_or(0);
-    let retry_pending = !retry_record["token_id"].is_null();
+    // Without a readable token the writer refuses a retry, so none is offered.
+    let retry_record = retry_inspection.record;
+    let retry_revision = retry_record
+        .as_ref()
+        .map(|record| record["revision"].as_u64().unwrap_or(0));
+    let desired = record["desired_fingerprint_sha256"].as_str();
+    // The writer's rule: a token requested for another model neither blocks a
+    // new request nor is taken by the supervisor.
+    let pending_retry = retry_record.as_ref().filter(|record| {
+        !record["token_id"].is_null()
+            && desired.is_some()
+            && record["desired_fingerprint_sha256"].as_str() == desired
+    });
+    let can_retry =
+        phase == "failed" && desired.is_some() && retry_record.is_some() && pending_retry.is_none();
+    let retry_followed = phase == "failed"
+        && pending_retry
+            .and_then(|record| record["requested_at"].as_str()?.parse::<Timestamp>().ok())
+            .is_some_and(|requested_at| {
+                let waited = now().duration_since(requested_at);
+                !waited.is_negative() && waited < RETRY_FOLLOW
+            });
+    let poll = retry_followed
+        || (!is_standby
+            && matches!(
+                phase,
+                "observing"
+                    | "artifact-not-ready"
+                    | "host-blocked"
+                    | "starting"
+                    | "warming"
+                    | "backoff"
+                    | "retry-requested"
+                    | "stop-deferred"
+                    | "stopping"
+            ));
     let status = if is_standby {
         "standby"
     } else {
         runtime_status_for_phase(phase)
     };
-    json!({"status":status,"phase":phase,"reason_code":record["reason_code"],"health_revision":record["revision"],"desired_fingerprint_sha256":record["desired_fingerprint_sha256"],"retry_revision":retry_revision,"retry_pending":retry_pending,"can_retry":phase=="failed" && !record["desired_fingerprint_sha256"].is_null() && !retry_pending,"poll":poll,"updated_at":record["updated_at"]})
+    json!({"status":status,"phase":phase,"reason_code":record["reason_code"],"health_revision":record["revision"],"desired_fingerprint_sha256":record["desired_fingerprint_sha256"],"retry_revision":retry_revision,"retry_pending":pending_retry.is_some(),"can_retry":can_retry,"poll":poll,"updated_at":record["updated_at"]})
 }
 
 /// `status` is whether the runtime can run, not whether the health record was readable.
@@ -573,13 +607,20 @@ fn bytes_to_gb(bytes: u64) -> f64 {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::path::Path;
+    use std::sync::Arc;
 
+    use jiff::{SignedDuration, Timestamp};
     use serde_json::json;
+    use solstone_core_system::provider_runtime::{
+        FileRuntimeStore, LocalRuntimeShared, ProviderName, RuntimeStore, SystemRuntimeClock,
+    };
 
     use super::{
-        BlockedCapabilityRefusal, BootstrapResponse,
+        BlockedCapabilityRefusal, BootstrapResponse, RuntimeRetryError,
         blocked_capability_refusal as check_blocked_capability_refusal, classify_bootstrap,
-        default_model, runtime, runtime_status_for_phase, start_bootstrap,
+        default_model, request_runtime_retry, runtime, runtime_at, runtime_status_for_phase,
+        start_bootstrap,
     };
 
     #[test]
@@ -1059,6 +1100,189 @@ mod tests {
         assert_eq!(payload["status"], "ok");
         assert_eq!(payload["phase"], "ready");
         let _ = fs::remove_dir_all(journal);
+    }
+
+    const REQUESTED_AT: &str = "2026-08-18T00:00:00+00:00";
+
+    fn write_desired_health(journal: &Path, revision: u64, phase: &str, desired: &str) {
+        write_runtime_health(journal, phase, "launch-budget-exhausted");
+        let path = journal.join("health/providers/runtime/local.json");
+        let mut record: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        record["revision"] = json!(revision);
+        record["desired_fingerprint_sha256"] = json!(desired);
+        fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
+    }
+
+    fn write_retry_token(journal: &Path, revision: u64, desired: &str, requested_at: &str) {
+        let directory = journal.join("health/providers/runtime");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(
+            directory.join("local.retry-token.json"),
+            serde_json::to_vec(&json!({
+                "schema_version": 1,
+                "provider": "local",
+                "revision": revision,
+                "token_id": "requested-token",
+                "desired_fingerprint_sha256": desired,
+                "requested_at": requested_at,
+                "reason_code": "retry-token-requested",
+                "owner": {},
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn after_request(seconds: i64) -> impl Fn() -> Timestamp {
+        move || REQUESTED_AT.parse::<Timestamp>().unwrap() + SignedDuration::from_secs(seconds)
+    }
+
+    /// Press Retry with exactly what the projection offers, as the page does.
+    fn retry_as_shown(
+        journal: &Path,
+        shown: &serde_json::Value,
+    ) -> Result<serde_json::Value, RuntimeRetryError> {
+        request_runtime_retry(
+            journal,
+            shown["health_revision"].as_u64().unwrap(),
+            shown["retry_revision"].as_u64().unwrap_or(0),
+            shown["desired_fingerprint_sha256"].as_str().unwrap(),
+        )
+    }
+
+    #[test]
+    fn a_requested_retry_is_followed_until_the_supervisor_takes_it() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        write_desired_health(journal, 7, "failed", "model-a");
+        let failed = runtime(journal);
+        assert_eq!(failed["can_retry"], true);
+        assert_eq!(failed["retry_pending"], false);
+        assert_eq!(failed["poll"], false);
+
+        // The supervisor hasn't looked yet, so the health record still says failed.
+        let requested = retry_as_shown(journal, &failed).unwrap();
+        assert_eq!(requested["phase"], "failed");
+        assert_eq!(requested["retry_pending"], true);
+        assert_eq!(requested["can_retry"], false);
+        assert_eq!(requested["poll"], true);
+        assert!(matches!(
+            retry_as_shown(journal, &requested),
+            Err(RuntimeRetryError::RetryAlreadyRequested)
+        ));
+
+        // The supervisor takes it, and the model fails to start again.
+        let mut store = FileRuntimeStore::new(
+            journal,
+            ProviderName::Local,
+            Arc::new(LocalRuntimeShared::default()),
+            Arc::new(SystemRuntimeClock::default()),
+        );
+        let token = store
+            .read_retry_token(ProviderName::Local)
+            .unwrap()
+            .expect("the requested token");
+        write_desired_health(journal, 8, "observing", "model-a");
+        store
+            .consume_retry_token(ProviderName::Local, &token.token_id)
+            .unwrap();
+        let taken = runtime(journal);
+        assert_eq!(taken["retry_pending"], false);
+        assert_eq!(taken["poll"], true);
+
+        write_desired_health(journal, 9, "failed", "model-a");
+        let again = runtime(journal);
+        assert_eq!(again["retry_pending"], false);
+        assert_eq!(again["can_retry"], true);
+        assert_eq!(again["poll"], false);
+        retry_as_shown(journal, &again).expect("a second retry is taken");
+    }
+
+    #[test]
+    fn a_retry_nothing_takes_is_followed_for_a_bounded_time() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        write_desired_health(journal, 7, "failed", "model-a");
+        write_retry_token(journal, 1, "model-a", REQUESTED_AT);
+        for (seconds, followed) in [(0, true), (119, true), (120, false), (-1, false)] {
+            let payload = runtime_at(journal, after_request(seconds));
+            assert_eq!(payload["poll"], followed, "{seconds} seconds after");
+            assert_eq!(payload["retry_pending"], true, "{seconds} seconds after");
+            assert_eq!(payload["can_retry"], false, "{seconds} seconds after");
+        }
+        write_retry_token(journal, 1, "model-a", "some time ago");
+        assert_eq!(runtime_at(journal, after_request(0))["poll"], false);
+    }
+
+    #[test]
+    fn a_retry_requested_for_another_model_does_not_stand_in_the_way() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        write_desired_health(journal, 7, "failed", "model-b");
+        write_retry_token(journal, 4, "model-a", REQUESTED_AT);
+        let payload = runtime_at(journal, after_request(1));
+        assert_eq!(payload["retry_pending"], false);
+        assert_eq!(payload["can_retry"], true);
+        assert_eq!(payload["poll"], false);
+        assert_eq!(payload["retry_revision"], 4);
+        let requested = retry_as_shown(journal, &payload).expect("the writer takes it");
+        assert_eq!(requested["retry_revision"], 5);
+        assert_eq!(requested["retry_pending"], true);
+    }
+
+    #[test]
+    fn no_retry_is_offered_when_its_token_cannot_be_read() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        write_desired_health(journal, 7, "failed", "model-a");
+        fs::write(
+            journal.join("health/providers/runtime/local.retry-token.json"),
+            b"{",
+        )
+        .unwrap();
+        let payload = runtime(journal);
+        assert_eq!(payload["phase"], "failed");
+        assert_eq!(payload["retry_revision"], json!(null));
+        assert_eq!(payload["retry_pending"], false);
+        assert_eq!(payload["can_retry"], false);
+        assert_eq!(payload["poll"], false);
+        assert!(matches!(
+            retry_as_shown(journal, &payload),
+            Err(RuntimeRetryError::Malformed(_))
+        ));
+    }
+
+    #[test]
+    fn a_requested_retry_changes_only_how_a_failure_is_followed() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        for (phase, reason) in [
+            ("not-desired", "idle-unloaded"),
+            ("not-desired", "paused-on-battery"),
+            ("not-desired", "deferred-window-closed"),
+            ("not-desired", "launch-budget-exhausted"),
+            ("ready", "probe-ready"),
+            ("cleanup-failed", "launch-budget-exhausted"),
+            ("stopped", "launch-budget-exhausted"),
+        ] {
+            write_desired_health(journal, 7, phase, "model-a");
+            let path = journal.join("health/providers/runtime/local.json");
+            let mut record: serde_json::Value =
+                serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            record["reason_code"] = json!(reason);
+            fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
+            write_retry_token(journal, 1, "model-a", REQUESTED_AT);
+            let payload = runtime_at(journal, after_request(1));
+            assert_eq!(payload["phase"], phase);
+            assert_eq!(payload["poll"], false, "{phase} {reason}");
+            assert_eq!(payload["can_retry"], false, "{phase} {reason}");
+        }
+        fs::write(journal.join("health/providers/runtime/local.json"), b"{").unwrap();
+        let payload = runtime_at(journal, after_request(1));
+        assert_eq!(payload["phase"], "state-corrupt");
+        assert_eq!(payload["poll"], false);
+        assert_eq!(payload["can_retry"], false);
     }
 
     #[test]
