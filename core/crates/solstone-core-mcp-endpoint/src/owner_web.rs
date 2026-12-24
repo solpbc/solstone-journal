@@ -2853,12 +2853,12 @@ fn activity_this_week_at(
     root: &std::path::Path,
     now: jiff::Timestamp,
 ) -> Result<(ConnectionActivity, bool), String> {
-    // Audit records are filed under owner-zone days, so the week starts on the owner-zone Monday.
+    // Audit records are filed under owner-zone days, so the week starts on the owner-zone Sunday.
     let zone = solstone_core_journal_config::owner_zone(root);
     let today = now.to_zoned_datetime(zone).date();
-    let monday = today - Span::new().days(i64::from(today.weekday().to_monday_zero_offset()));
+    let sunday = today - Span::new().days(i64::from(today.weekday().to_sunday_zero_offset()));
     let mut query = ActivityQuery {
-        day_from: Some(solstone_core_time::day_key(monday)),
+        day_from: Some(solstone_core_time::day_key(sunday)),
         limit: usize::MAX,
         ..ActivityQuery::default()
     };
@@ -4171,7 +4171,7 @@ mod tests {
     }
 
     #[test]
-    fn activity_this_week_uses_owner_zone_monday_window() {
+    fn activity_this_week_starts_on_the_owner_zone_sunday() {
         use solstone_core_journal_config::owner_zone;
         use solstone_core_mcp_audit::{Admission, ToolName, write_interaction_record};
 
@@ -4186,11 +4186,11 @@ mod tests {
             .unwrap();
 
             let zone = owner_zone(root);
-            let monday_civil = jiff::civil::date(2026, 8, 31).at(0, 0, 5, 0);
-            let monday_dt = solstone_core_time::from_local(&zone, monday_civil)
+            let sunday_civil = jiff::civil::date(2026, 8, 30).at(0, 0, 5, 0);
+            let sunday_dt = solstone_core_time::from_local(&zone, sunday_civil)
                 .single()
                 .unwrap();
-            let monday_utc = monday_dt.timestamp();
+            let sunday_utc = sunday_dt.timestamp();
 
             let admission = Admission {
                 connection: "operator",
@@ -4200,10 +4200,10 @@ mod tests {
                 permission: None,
             };
 
-            write_interaction_record(root, &monday_dt, &admission)
+            write_interaction_record(root, &sunday_dt, &admission)
                 .expect("write interaction record");
 
-            let query_utc = monday_utc + SignedDuration::from_hours(2);
+            let query_utc = sunday_utc + SignedDuration::from_hours(2);
             let (activity, complete) =
                 activity_this_week_at(root, query_utc).expect("activity this week");
             assert!(complete);
@@ -4220,11 +4220,11 @@ mod tests {
         let temp_host = TempDir::new_in(crate::test_scratch()).unwrap();
         let root_host = temp_host.path();
         let zone = owner_zone(root_host);
-        let monday_civil = jiff::civil::date(2026, 8, 31).at(0, 0, 5, 0);
-        let monday_dt = solstone_core_time::from_local(&zone, monday_civil)
+        let sunday_civil = jiff::civil::date(2026, 8, 30).at(0, 0, 5, 0);
+        let sunday_dt = solstone_core_time::from_local(&zone, sunday_civil)
             .single()
             .unwrap();
-        let monday_utc = monday_dt.timestamp();
+        let sunday_utc = sunday_dt.timestamp();
 
         let admission = Admission {
             connection: "operator",
@@ -4233,10 +4233,10 @@ mod tests {
             arguments: serde_json::Map::new(),
             permission: None,
         };
-        write_interaction_record(root_host, &monday_dt, &admission)
+        write_interaction_record(root_host, &sunday_dt, &admission)
             .expect("write interaction record");
 
-        let query_utc = monday_utc + SignedDuration::from_hours(2);
+        let query_utc = sunday_utc + SignedDuration::from_hours(2);
         let (activity, complete) =
             activity_this_week_at(root_host, query_utc).expect("activity this week");
         assert!(complete);
@@ -4248,6 +4248,11 @@ mod tests {
                 >= 1,
             "connection count for operator must be at least 1 in host zone"
         );
+        // The same request belongs to last week once the next Sunday starts.
+        let next_week = sunday_utc + SignedDuration::from_hours(7 * 24 + 2);
+        let (activity, _) =
+            activity_this_week_at(root_host, next_week).expect("activity this week");
+        assert!(activity.is_empty());
     }
 
     #[test]

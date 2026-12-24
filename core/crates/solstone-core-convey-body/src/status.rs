@@ -167,7 +167,7 @@ fn day_grid(root: &Path, days: &BodyDays, locale: &str) -> Vec<Value> {
             let start = first.max(jiff::civil::date(year, 1, 1));
             let end = last.min(jiff::civil::date(year, 12, 31));
             let mut weeks = Vec::<Vec<Value>>::new();
-            let lead = start.weekday().to_monday_zero_offset().unsigned_abs();
+            let lead = start.weekday().to_sunday_zero_offset().unsigned_abs();
             let mut week = vec![Value::Null; usize::from(lead)];
             for current in days_through(start, end) {
                 let key = solstone_core_time::day_key(current);

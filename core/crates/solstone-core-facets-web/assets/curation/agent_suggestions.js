@@ -161,7 +161,7 @@
 
   function clock(value) {
     const m = /^(\d{2}):(\d{2})/.exec(String(value || ''));
-    return m ? `${m[1]}:${m[2]}` : '';
+    return m ? global.JournalFormat.segmentTimeOfDay(`${m[1]}${m[2]}00`) : '';
   }
 
   function when(instant) {
@@ -178,9 +178,7 @@
     if (place.kind === 'entity') {
       return [place.name, place.type].filter(Boolean).join(SEP);
     }
-    const start = clock(place.start);
-    const end = clock(place.end);
-    const span = start && end ? `${start}–${end}` : start;
+    const span = global.JournalFormat.clockSpan(clock(place.start), clock(place.end));
     const when = [place.day ? day(place.day) : '', span].filter(Boolean).join(', ');
     return [place.title, when].filter(Boolean).join(SEP);
   }

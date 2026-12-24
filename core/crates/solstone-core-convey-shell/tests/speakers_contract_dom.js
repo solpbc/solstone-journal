@@ -827,11 +827,12 @@ module.exports = async function speakersContractCases(manifestDir) {
         ? { segments: rows, total: rows.length }
         : base(url, opts)),
     });
-    const { segmentTimeOfDay, duration } = p.window.JournalFormat;
+    const { segmentTimeOfDay, clockSpan, duration } = p.window.JournalFormat;
     const items = segmentItems(p);
     [['092000', '092500'], ['140000', '140100'], ['235800', '000300']].forEach(([start, end], i) => {
+      const span = clockSpan(segmentTimeOfDay(start), segmentTimeOfDay(end));
+      assert.ok(items[i].textContent.includes(span), `row ${i} says ${span}: ${items[i].textContent}`);
       for (const clock of [segmentTimeOfDay(start), segmentTimeOfDay(end)]) {
-        assert.ok(items[i].textContent.includes(clock), `row ${i} says ${clock}: ${items[i].textContent}`);
         assert.ok(items[i].getAttribute('aria-label').includes(clock), `row ${i} is named ${clock}`);
       }
       assert.ok(items[i].textContent.includes(duration(rows[i].duration)), `row ${i} says how long it is`);

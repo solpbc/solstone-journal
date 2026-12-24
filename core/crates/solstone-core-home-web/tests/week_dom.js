@@ -1151,11 +1151,12 @@ async function runTests() {
     const missingLine = surface.querySelector('.week-missing-line');
     assert.strictEqual(missingLine.textContent, primaryModel.missing_line, 'exact missing_line');
 
-    // 7 cells with role="img" and accessible names
+    // 7 named cells: a button where the day has a block, an image where not
     const cells = surface.querySelectorAll('.week-cell');
     assert.strictEqual(cells.length, 7, '7 cells in grid');
     cells.forEach((cell, idx) => {
-      assert.strictEqual(cell.getAttribute('role'), 'img', `cell ${idx} role="img"`);
+      if (cell.getAttribute('data-week-go')) assert.strictEqual(cell.tagName, 'BUTTON', `cell ${idx} goes to its day`);
+      else assert.strictEqual(cell.getAttribute('role'), 'img', `cell ${idx} role="img"`);
       assert.strictEqual(cell.getAttribute('aria-label'), primaryModel.cells[idx].accessible_name, `cell ${idx} aria-label`);
     });
 
@@ -1240,7 +1241,8 @@ async function runTests() {
     const cells = surface.querySelectorAll('.week-cell');
     assert.strictEqual(cells.length, 7, '7 cells in all_states model');
     cells.forEach((cell, idx) => {
-      assert.strictEqual(cell.getAttribute('role'), 'img', `cell ${idx} role="img"`);
+      if (cell.getAttribute('data-week-go')) assert.strictEqual(cell.tagName, 'BUTTON', `cell ${idx} goes to its day`);
+      else assert.strictEqual(cell.getAttribute('role'), 'img', `cell ${idx} role="img"`);
       assert.strictEqual(cell.getAttribute('aria-label'), allStatesModel.cells[idx].accessible_name, `cell ${idx} aria-label`);
     });
   }

@@ -5450,7 +5450,7 @@ function runDay(ctx, page) {
   }
 
   function segmentTimesHtml(seg) {
-    return window.JournalI18n.renderHtml('journal.window.speakers.segment.times', segmentTimeArgs(seg));
+    return escapeHtml(window.JournalFormat.clockSpan(...segmentTimeArgs(seg).map(([, clock]) => clock)));
   }
 
   function formatOffset(seconds) {

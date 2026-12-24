@@ -4840,7 +4840,7 @@ test('the day switch shows only on days with messages, filters by kind, and live
   assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'imported' })) && row.includes(date)), rows.join(' | '));
   assert.ok(rows.some(row => row.includes(fmt.conversationItem({ conversation_state: 'unresolved', source: 'imported' }))), rows.join(' | '));
   // A chat with send times reads by them, on the journal's clock.
-  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'ChatGPT' })) && row.includes(`${readerTime(env, '18:31')} – ${readerTime(env, '18:44')}`)), rows.join(' | '));
+  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'ChatGPT' })) && row.includes(`${env.window.JournalFormat.clockSpan(readerTime(env, '18:31'), readerTime(env, '18:44'))}`)), rows.join(' | '));
   assert.ok(!rows.some(row => row.includes('10:02')), 'an untimed message never shows its filing time');
 
   nav.querySelector('[data-show="messages"]').dispatchEvent({ type: 'click', preventDefault() {} });
@@ -5002,7 +5002,7 @@ test('also at this time links timed overlapping items, and never an item with no
   assert.ok(also, env.doc.querySelector('#tr-tabpanel-transcript').innerHTML);
   const links = also.querySelectorAll('a');
   assert.deepStrictEqual(links.map(link => link.dataset.alsoKey), ['100100_300'], 'the untimed sidebar has no time to overlap');
-  assert.ok(links[0].textContent.includes(`${readerTime(env, '10:01')} – ${readerTime(env, '10:03')}`), links[0].textContent);
+  assert.ok(links[0].textContent.includes(`${env.window.JournalFormat.clockSpan(readerTime(env, '10:01'), readerTime(env, '10:03'))}`), links[0].textContent);
   assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes(`>${readerTime(env, '00:00:02')}<`), 'a cue clock shows seconds');
 });
 
