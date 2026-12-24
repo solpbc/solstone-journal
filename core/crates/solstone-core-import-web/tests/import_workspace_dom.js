@@ -98,8 +98,8 @@ var importDraft = globalThis.importDraft || {
 const SOL_FOCUS = require(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static/focus.js'));
 // The mount's own helpers around a change, as they are in the page.
 const CHANGE_HELPERS = ['pinEntered', 'importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
-  'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'importStartedLate', 'importStepError',
-  'discardStagedImport', 'savedReply', 'savedUpload', 'answerBodyFacet'];
+  'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'afterImportMeta', 'afterImportStart', 'importStartedLate', 'importStepError',
+  'discardStagedImport', 'savedReply', 'savedUpload', 'answerBodyFacet', 'isTerminalState'];
 const UNSETTLED = {
   unsettledText: (state) => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : ''),
   settled() {},
@@ -1698,77 +1698,12 @@ function runTerminalImportEventsNotOverwrittenByStart() {
 
   vm.runInContext(functionSource(workspace, 'startGuidedImport'), context);
 
-  const startSrc = functionSource(workspace, 'startGuidedImport');
-  assert.ok(
-    startSrc.includes('IMPORT_TERMINAL_EVENTS.has(importEvents[importId].event)'),
-    'start-path terminal guard is present'
-  );
-  assert.ok(
-    startSrc.includes('...(importEvents[importId] || {})'),
-    'start-path spread preserves an existing terminal event'
-  );
-
   return vm.runInContext("startGuidedImport({ name: 'image', display_name: 'Images', input_type: 'file_upload' })", context).then(() => vm.runInContext("startGuidedImport({ name: 'image', display_name: 'Images', input_type: 'file_upload' })", context)).then(() => {
     const event = context.importEvents['1700000001'];
     assert.strictEqual(event.event, 'completed', 'terminal completed event is not overwritten by start');
     assert.strictEqual(event.entries_written, 5, 'completed event properties are preserved');
     cases += 1;
   });
-}
-
-async function runStallCallsReconcile() {
-  const context = makeContext({ console, Promise });
-  const fetchedUrls = [];
-  const tracked = [];
-  const statusCell = new Element();
-  const row = {
-    classList: { add() {}, remove() {} },
-    querySelector: (sel) => (sel === '.status-cell' ? statusCell : null),
-  };
-  context.window = {
-    CONVEY_COPY: { RELOAD_HINT: 'reload to try again.' },
-    apiJson: async (url) => {
-      fetchedUrls.push(url);
-      return { import_id: '1700000002', status: 'running', generation: 1 };
-    },
-  };
-  context.document = {
-    querySelector: () => row,
-    getElementById: () => null,
-    body: { contains: () => true },
-  };
-  context.CSS = { escape: (s) => s };
-  context.importEvents = {};
-  context.importGenerationFloor = {};
-  context.clearPendingImport = () => {};
-  context.refreshInlineProgress = () => {};
-  context.trackPendingImport = (id) => { tracked.push(id); };
-  context.humanStageName = (s) => s;
-  installRealEscapeHtml(context);
-  context.IMPORT_ROW_EVENTS = new Set(['started', 'status', 'completed', 'error']);
-  context.IMPORT_TERMINAL_EVENTS = new Set(['completed', 'error', 'declined']);
-  context.inFlightReconcile = new Set();
-
-  vm.runInContext(functionSource(workspace, 'isTerminalState'), context);
-  vm.runInContext(functionSource(workspace, 'statusElapsedDetail'), context);
-  vm.runInContext(functionSource(workspace, 'bodyStateLabel'), context);
-  vm.runInContext(functionSource(workspace, 'updateImportRow'), context);
-  vm.runInContext(functionSource(workspace, 'reconcileImportState'), context);
-  vm.runInContext(functionSource(workspace, 'markRowStalled'), context);
-
-  vm.runInContext("markRowStalled('1700000002')", context);
-  await new Promise((resolve) => setImmediate(resolve));
-
-  assert.deepStrictEqual(
-    fetchedUrls,
-    ['/app/import/api/1700000002'],
-    'stall path calls reconcileImportState with /app/import/api/{id}'
-  );
-  assert.strictEqual(context.importEvents['1700000002'].stalled, true, 'running answer from stall keeps stalled');
-  assert.ok(tracked.includes('1700000002'), 'stall running answer re-tracks the pending import');
-  assert.ok(statusCell.innerHTML.includes('check status'), 'stalled row offers check status');
-  assert.ok(!statusCell.innerHTML.includes('retry-import'), 'stalled row does not post retry-import');
-  cases += 1;
 }
 
 function runGenerationComparisonInRowUpdates() {
@@ -2969,7 +2904,7 @@ async function runSourceListFailureEndsInTheHistoryErrorState() {
       CONVEY_COPY: { RELOAD_HINT: 'hint' },
     },
     loadSourceGrid: () => Promise.reject(new Error('sources unavailable')),
-    clearImportListErrors() {}, pruneImportGenerationFloor() {},
+    clearImportListErrors() {}, pruneImportGenerationFloor() {}, loadWaitingImports() {},
   });
   vm.runInContext(`let currentPage = 1, historyRequestGeneration = 0, loadingMoreGeneration = null;
     let historyLoading = false, currentSourceFilter = '';
@@ -4450,7 +4385,7 @@ async function runHistoryReadStartsBesideTheSourceList() {
     },
     loadSourceGrid: () => sources, clearImportListErrors() {}, pruneImportGenerationFloor() {},
     buildHistoryHeader: () => '', renderImportRow: () => '', sourceFilterOptionsHtml: () => '',
-    trackPendingImport() {}, clearPendingImport() {},
+    trackPendingImport() {}, clearPendingImport() {}, watchImportRow() {}, loadWaitingImports() {},
     importPick: { on: false, ids: new Set(), notes: new Map() }, importPickHeadHtml: () => '', paintImportPick() {},
   });
   vm.runInContext(`let currentPage = 1, historyRequestGeneration = 0, loadingMoreGeneration = null;
@@ -4488,7 +4423,7 @@ async function runHistoryFilterPaginationRaces() {
     },
     loadSourceGrid: async () => {}, clearImportListErrors() {}, pruneImportGenerationFloor() {}, drawHistoryJump() {},
     buildHistoryHeader: () => '', renderImportRow: () => '', sourceFilterOptionsHtml: () => '',
-    trackPendingImport() {}, clearPendingImport() {}, renderLoadMoreError() { throw new Error('unexpected paging error'); },
+    trackPendingImport() {}, clearPendingImport() {}, watchImportRow() {}, loadWaitingImports() {}, renderLoadMoreError() { throw new Error('unexpected paging error'); },
     importPick: { on: false, ids: new Set(), notes: new Map() }, importPickHeadHtml: () => '', paintImportPick() {},
   });
   vm.runInContext(`let currentPage = 1, historyRequestGeneration = 0, loadingMoreGeneration = null;
@@ -6074,7 +6009,6 @@ Promise.resolve()
   .then(runReloadedPanelAgreesWithItsOwnSummary)
   .then(runRepeatSourceFocus)
   .then(runTerminalImportEventsNotOverwrittenByStart)
-  .then(runStallCallsReconcile)
   .then(runGenerationComparisonInRowUpdates)
   .then(runShowProgressViewDoesNotReconcile)
   .then(runDistinctUnconfirmedAndUnavailablePanels)

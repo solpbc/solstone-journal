@@ -1,4 +1,4 @@
-<!-- first-read: /app/import/ -> /app/import/api/sources /app/import/api/list?page=1&per_page=100&source= -->
+<!-- first-read: /app/import/ -> /app/import/api/sources /app/import/api/list?page=1&per_page=100&source= /app/import/api/list?needs_review=1&per_page=100 -->
 <!-- view-contract -->
 <script src="/static/vendor/marked/marked.min.js"></script>
 <script src="/static/vendor/dompurify/dompurify.min.js"></script>
@@ -2035,6 +2035,9 @@
     return part ? decodeURIComponent(part) : null;
   };
   const importDetailUrl = id => `/app/import/api/${encodeURIComponent(id)}`;
+  // What waits for review across the whole history, and how many there are. The
+  // page opens without it, so it isn't among the view's needs.
+  const IMPORTS_WAITING_URL = `/app/import/api/list?needs_review=1&per_page=${IMPORT_PAGE_SIZE}`;
   const importListUrl = (page, source) => `/app/import/api/list?page=${page}&per_page=${IMPORT_PAGE_SIZE}&source=${encodeURIComponent(source)}`;
 
   // What an address of this view can't be drawn without, asked for as the
@@ -2749,6 +2752,42 @@ async function startSavedImport(saved, body, late) {
   if (result.state === 'saved' && !result.value) result.value = { import_id: read?.timestamp || saved.timestamp, replay: true };
   return result;
 }
+// What follows a start's settings save: `go` on to the start; `running`, the
+// import that turned out to have started already; or neither, when the page
+// has gone or the owner has to press again.
+async function afterImportMeta(saved, meta, still) {
+  if (meta.state === 'dropped') return {};
+  // Pressed before the owner was away, or before a lock: a start takes another press.
+  if (meta.state === 'saved') return { go: still() && !(meta.drawn && !meta.value) };
+  // A start whose reply was lost leaves the import running, and its settings refused.
+  const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
+  if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
+  loadImports();
+  return { running };
+}
+// What follows a start: the id of the import to show, or null when the page has
+// gone or the owner has moved on. `source` names it until its events do.
+function afterImportStart(saved, start, hasMovedOn, source) {
+  if (start.state === 'dropped') return null;
+  if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
+  // It runs, and the list shows it.
+  if (hasMovedOn()) { loadImports(start); return null; }
+  const importId = start.value.import_id || saved.timestamp;
+  // A replayed start found the import already started or finished, so the progress view
+  // shows the journal's own status for it instead of a fresh start.
+  if (start.value.replay !== true && !IMPORT_TERMINAL_EVENTS.has(importEvents[importId]?.event)) {
+    trackPendingImport(importId);
+    importEvents[importId] = {
+      import_id: importId,
+      event: 'started',
+      stage: 'initialization',
+      ...source,
+      ...(importEvents[importId] || {})
+    };
+  }
+  loadImports(start);
+  return importId;
+}
 // A start answered after its owner was told that nobody knows.
 function importStartedLate(result) {
   loadImports(result);
@@ -2910,6 +2949,13 @@ function clearPendingImport(importId) {
   importEventsCleanup.pending.clear(importId);
 }
 
+// Only an import that has started can stall. A pending one waits for its owner;
+// a live event starts its clock.
+function watchImportRow(imp) {
+  if (imp.status === 'running') trackPendingImport(imp.timestamp);
+  else if (imp.status !== 'pending') clearPendingImport(imp.timestamp);
+}
+
 async function navigateTo(view, options = {}) {
   const { updateHash = true } = options;
   // Focus this navigation takes away from import's markup goes to the part it
@@ -3040,6 +3086,9 @@ async function navigateTo(view, options = {}) {
   }
   if (updateHash && !ctx.disposed && (window.location.hash !== storedHash || nextSearch !== (window.location.search || ''))) {
     ctx.history.push(`${window.location.pathname}${nextSearch}${nextHash || ''}`);
+    // An import found finished on the way here had no panel to say so yet.
+    const shown = cleanView.startsWith('progress/') ? cleanView.split('/')[1] : null;
+    if (shown && isTerminalState(importEvents[shown]?.event)) refreshInlineProgress(shown);
   }
   landShownPart(cleanView || 'grid', held, leftSource);
 }
@@ -4145,22 +4194,15 @@ function bodyStateLabel(state) {
   }[state];
 }
 
-function importRowNeedsReview(imp) {
-  return Boolean(imp && imp.status === 'pending' && (
-    imp.needs_review === true || (imp.source_hint === 'apple_health' && imp.needs_review !== false)
-  ));
-}
-
 function renderWaitingStrip(rows) {
   const strip = document.getElementById('importWaitingStrip');
   if (!strip) return;
-  const waiting = Array.isArray(rows) ? rows.filter(importRowNeedsReview) : [];
-  if (!waiting.length) {
+  if (!rows.length) {
     drawMarkup(strip, '');
     if (!strip.hidden) strip.hidden = true;
     return;
   }
-  const itemsHtml = waiting.map(imp => {
+  const itemsHtml = rows.map(imp => {
     const id = String(imp.timestamp || '');
     const sourceName = importSourceName(imp.source_type || imp.source_hint, imp.source_display) || imp.source_display || imp.source_type || '';
     const fileLabel = imp.original_filename || imp.file || id;
@@ -4181,9 +4223,8 @@ function renderWaitingStrip(rows) {
   if (strip.hidden) strip.hidden = false;
 }
 
-function updateImportReviewPill(rows) {
+function updateImportReviewPill(count) {
   const pill = document.getElementById('importReviewCount');
-  const count = Array.isArray(rows) ? rows.filter(importRowNeedsReview).length : 0;
   if (pill) {
     if (count > 0) {
       const sr = window.JournalI18n.render('journal.window.import.switcher.review.sr', [['count', String(count)]]);
@@ -4194,7 +4235,22 @@ function updateImportReviewPill(rows) {
       if (!pill.hidden) pill.hidden = true;
     }
   }
-  renderWaitingStrip(rows);
+}
+
+// The count and the strip are the journal's own list of what waits for review,
+// whatever pages or source the history shows. Until it answers, what is shown stays.
+async function loadWaitingImports(generation, sourcesDrawn) {
+  try {
+    const waiting = await ctx.read(IMPORTS_WAITING_URL);
+    if (!Array.isArray(waiting.imports) || typeof waiting.total !== 'number') throw malformedImportHistoryResponse(IMPORTS_WAITING_URL);
+    // The source list names what waits.
+    await sourcesDrawn.catch(() => {});
+    if (generation !== historyRequestGeneration) return;
+    updateImportReviewPill(waiting.total);
+    renderWaitingStrip(waiting.imports);
+  } catch (err) {
+    if (generation === historyRequestGeneration && !ctx.disposed) window.logError?.(err, { context: 'import: waiting imports' });
+  }
 }
 
 function renderImportRow(imp, picking = false) {
@@ -4205,9 +4261,7 @@ function renderImportRow(imp, picking = false) {
   let statusClass;
   let statusText;
   let statusDetail = '';
-  const needsReview = imp.status === 'pending' && (
-    imp.needs_review === true || (imp.source_hint === 'apple_health' && imp.needs_review !== false)
-  );
+  const needsReview = imp.status === 'pending' && imp.needs_review === true;
   if (imp.status === 'success') {
     statusClass = 'success';
     statusText = imp.body_state === 'saved' ? bodyStateLabel('saved') : window.JournalI18n.render('journal.window.import.status.completed');
@@ -5233,7 +5287,9 @@ async function loadImports(after = null) {
     // never resolves.
     const listRead = Promise.all(Array.from({ length: currentPage }, (_, index) => ctx.read(importListUrl(index + 1, currentSourceFilter))));
     listRead.catch(() => {});
-    await loadSourceGrid();
+    const sourcesDrawn = loadSourceGrid();
+    loadWaitingImports(generation, sourcesDrawn);
+    await sourcesDrawn;
     if (generation !== historyRequestGeneration) return false;
     const [data, ...more] = await listRead;
     if (generation !== historyRequestGeneration) return false;
@@ -5252,9 +5308,6 @@ async function loadImports(after = null) {
     clearImportListErrors();
     if (typeof syncTransferStripFromList === 'function') {
       syncTransferStripFromList(Array.isArray(data.active_uploads) ? data.active_uploads : []);
-    }
-    if (!currentSourceFilter && typeof updateImportReviewPill === 'function') {
-      updateImportReviewPill(importsCache);
     }
 
     if (imports.length === 0 && !currentSourceFilter) {
@@ -5324,13 +5377,7 @@ async function loadImports(after = null) {
     }
     paintImportPick();
 
-    imports.forEach(imp => {
-      if (imp.status === 'running' || imp.status === 'pending') {
-        trackPendingImport(imp.timestamp);
-      } else {
-        clearPendingImport(imp.timestamp);
-      }
-    });
+    imports.forEach(watchImportRow);
     if (typeof reconcileHandoffWithHistory === 'function') reconcileHandoffWithHistory(importsCache);
     isListRead = true;
     return true;
@@ -5390,9 +5437,6 @@ async function loadMoreImports() {
     currentPage = data.page;
     importSourceOptions = data.source_options;
     importsCache = importsCache.concat(data.imports);
-    if (!currentSourceFilter && typeof updateImportReviewPill === 'function') {
-      updateImportReviewPill(importsCache);
-    }
     const sourceFilter = document.getElementById('importSourceFilter');
     if (sourceFilter) sourceFilter.innerHTML = sourceFilterOptionsHtml();
     const existingError = document.getElementById('importLoadMoreError');
@@ -5425,13 +5469,7 @@ async function loadMoreImports() {
       }
     }
 
-    data.imports.forEach(imp => {
-      if (imp.status === 'running' || imp.status === 'pending') {
-        trackPendingImport(imp.timestamp);
-      } else {
-        clearPendingImport(imp.timestamp);
-      }
-    });
+    data.imports.forEach(watchImportRow);
   } catch (err) {
     if (generation === historyRequestGeneration) renderLoadMoreError(err);
   } finally {
@@ -5667,7 +5705,8 @@ function updateImportRow(importId, eventData, options = {}) {
       drawMarkup(statusCell, `<span class="import-status running">${escapeHtml(humanStageName(eventData.stage, eventSourceName(eventData)))}</span>${gapDetail}`);
     }
   } else if (eventData.event === 'status') {
-    if (statusCell) {
+    // Still running and still silent: the row keeps saying that it stalled.
+    if (statusCell && !importEvents[importId]?.stalled) {
       const progressStats = formatProgressStats(eventData);
       const detailParts = [statusElapsedDetail(eventData)];
       if (progressStats.length) {
@@ -8491,17 +8530,10 @@ async function startGuidedImport(source, options) {
     }
 
     const meta = await saveImportMeta(saved, metaBody);
-    if (revision !== previewRevisions.guided || meta.state === 'dropped') return;
-    // Pressed before the owner was away, or before a lock: a start takes another press.
-    if (meta.state === 'saved' && (!still() || (meta.drawn && !meta.value))) return;
-    if (meta.state !== 'saved') {
-      // A start whose reply was lost leaves the import running, and its settings refused.
-      const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
-      if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
-      loadImports();
-      if (!hasMovedOn()) await navigateTo(`progress/${running.timestamp}`);
-      return;
-    }
+    if (revision !== previewRevisions.guided) return;
+    const { go, running } = await afterImportMeta(saved, meta, still);
+    if (running && !hasMovedOn()) await navigateTo(`progress/${running.timestamp}`);
+    if (!go) return;
 
     const payload = { path, timestamp: ts, import_id: saved.timestamp };
     if (source.name === 'audio_archive') {
@@ -8523,28 +8555,11 @@ async function startGuidedImport(source, options) {
     // The Apple Health card's go-ahead is the preview its owner saw.
     if (source.name === 'apple_health') startBody.body_confirmed = previewToken;
     const start = await startSavedImport(saved, startBody, importStartedLate);
-    if (start.state === 'dropped') return;
-    if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
-    const started = start.value;
-    // It runs, and the list shows it.
-    if (hasMovedOn()) { loadImports(start); return; }
-    const importId = started.import_id || saved.timestamp;
-    // A replayed start found the import already started or finished, so the progress view
-    // shows the journal's own status for it instead of a fresh start.
-    if (started.replay !== true && (!importEvents[importId] || !IMPORT_TERMINAL_EVENTS.has(importEvents[importId].event))) {
-      trackPendingImport(importId);
-      importEvents[importId] = {
-        import_id: importId,
-        event: 'started',
-        stage: 'initialization',
-        source_type: source.name,
-        source_display: source.display_name,
-        ...(importEvents[importId] || {})
-      };
-    }
-    loadImports(start);
+    const importId = afterImportStart(saved, start, hasMovedOn, { source_type: source.name, source_display: source.display_name });
+    if (!importId) return;
     await navigateTo(`progress/${importId}`);
-    if (source.name === 'apple_health') {
+    // One found finished on the way there isn't running any more.
+    if (source.name === 'apple_health' && !isTerminalState(importEvents[importId]?.event)) {
       const note = document.querySelector('.import-thinking-progress');
       if (note) note.insertAdjacentHTML('beforebegin', `<p class="import-field-hint">${escapeHtml(APPLE_WORDS.keeps_running)}</p>`);
     }
@@ -8908,19 +8923,16 @@ startBtn.addEventListener('click', async () => {
   try {
     const saved = importDraft.quickSaved || { timestamp: ts };
     const meta = await saveImportMeta(saved, { path, setting, import_id: importDraft.quickSaved?.timestamp });
-    if (revision !== previewRevisions.quick || meta.state === 'dropped') return;
-    // Pressed before the owner was away, or before a lock: a start takes another press.
-    if (meta.state === 'saved' && (!still() || (meta.drawn && !meta.value))) return;
-    if (meta.state !== 'saved') {
-      const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
-      if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
-      loadImports();
-      if (hasMovedOn()) return;
+    if (revision !== previewRevisions.quick) return;
+    // The dialog and the guide behind it go; the progress panel takes their place.
+    const showProgress = importId => {
       closeDetectModal(false);
       window.ConveyModalLayer?.reconcile?.({ restore: false });
-      navigateTo(`progress/${running.timestamp}`, { held: startBtn });
-      return;
-    }
+      navigateTo(`progress/${importId}`, { held: startBtn });
+    };
+    const { go, running } = await afterImportMeta(saved, meta, still);
+    if (running && !hasMovedOn()) showProgress(running.timestamp);
+    if (!go) return;
 
     const payload = { path, timestamp: ts, import_id: importDraft.quickSaved?.timestamp,
       timestamp_override: ts !== (importDraft.quickSaved?.source_timestamp || importDraft.quickSaved?.timestamp) };
@@ -8928,30 +8940,11 @@ startBtn.addEventListener('click', async () => {
     preparedPreview = !previewToken && revision === previewRevisions.quick && Boolean(importPreviews.quick?.ready);
     if (!previewToken || revision !== previewRevisions.quick) return;
     const start = await startSavedImport(saved, { ...payload, preview_token: previewToken }, importStartedLate);
-    if (start.state === 'dropped') return;
-    if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
-    const started = start.value;
-    if (hasMovedOn()) { loadImports(start); return; }
-    const importId = started.import_id || importDraft.quickSaved?.timestamp || ts;
+    const importId = afterImportStart(saved, start, hasMovedOn,
+      { source_type: 'quick', source_display: window.JournalI18n.render('journal.window.import.source.quick.name') });
+    if (!importId) return;
     restoreImportButton('quick', startBtn);
-    // The dialog and the guide behind it go; the progress panel takes their place.
-    closeDetectModal(false);
-    window.ConveyModalLayer?.reconcile?.({ restore: false });
-    // A replayed start found the import already started or finished, so the progress view
-    // shows the journal's own status for it instead of a fresh start.
-    if (started.replay !== true && (!importEvents[importId] || !IMPORT_TERMINAL_EVENTS.has(importEvents[importId].event))) {
-      trackPendingImport(importId);
-      importEvents[importId] = {
-        import_id: importId,
-        event: 'started',
-        stage: 'initialization',
-        source_type: 'quick',
-        source_display: window.JournalI18n.render('journal.window.import.source.quick.name'),
-        ...(importEvents[importId] || {})
-      };
-    }
-    loadImports(start);
-    navigateTo(`progress/${importId}`, { held: startBtn });
+    showProgress(importId);
   } catch (err) {
     if (!err?.previewStands) invalidateImportPreview('quick');
     loadImports(err);
@@ -9070,7 +9063,9 @@ async function reconcileImportState(importId, options = {}) {
     } else if (canonicalStatus === 'running') {
       trackPendingImport(importId);
     }
-    updateImportRow(importId, eventData, { authoritative: true });
+    // One that never started has no progress: its row still says what it waits for.
+    const neverStarted = canonicalStatus === 'pending' && res.saved_start?.state === 'eligible';
+    if (!neverStarted) updateImportRow(importId, eventData, { authoritative: true });
     const errEl = typeof document !== 'undefined' && typeof document.getElementById === 'function'
       ? document.getElementById('progressReconcileError')
       : null;

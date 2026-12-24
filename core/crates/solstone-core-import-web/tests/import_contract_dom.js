@@ -350,6 +350,7 @@ class Element extends Target {
     const kids = [...holder.childNodes];
     if (position === 'beforeend') kids.forEach((k) => this.append(k));
     else if (position === 'afterbegin') { const kept = this.childNodes.splice(0); kids.forEach((k) => this.append(k)); kept.forEach((k) => this.childNodes.push(k)); }
+    else if (position === 'beforebegin') kids.forEach((k) => this.parentNode.insertBefore(k, this));
     else throw new Error(`insertAdjacentHTML ${position} isn't modelled`);
   }
   getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }
@@ -641,8 +642,20 @@ const LOST = Symbol('no answer');
 const CUT = Symbol('cut off');
 class Answered { constructor(status, body) { this.status = status; this.body = body; } }
 
+// As the journal does it: `needs_review=1` lists only what waits for review, and counts that.
+function asListed(u, answer) {
+  if (u.searchParams.get('needs_review') !== '1' || !Array.isArray(answer?.imports)) return answer;
+  const imports = answer.imports.filter((row) => row.status === 'pending' && row.needs_review === true);
+  return { ...answer, imports, total: imports.length, page: 1, pages: 1 };
+}
+
 // Answers by address and method. `undefined` leaves the request out.
 function journal(overrides = {}) {
+  const answers = journalAnswers(overrides);
+  return (url, opts) => asListed(new URL(url, ORIGIN), answers(url, opts));
+}
+
+function journalAnswers(overrides) {
   return (url, opts) => {
     const u = new URL(url, ORIGIN);
     const method = String(opts?.method || 'GET').toUpperCase();
@@ -1093,7 +1106,7 @@ module.exports = async function importContractCases(crateDir) {
 
   await test('the fragment is a contract view with its first reads, one script, and no handler naming a global', async () => {
     assert.ok(workspace.includes('<!-- view-contract -->'));
-    assert.ok(workspace.includes('<!-- first-read: /app/import/ -> /app/import/api/sources /app/import/api/list?page=1&per_page=100&source= -->'));
+    assert.ok(workspace.includes('<!-- first-read: /app/import/ -> /app/import/api/sources /app/import/api/list?page=1&per_page=100&source= /app/import/api/list?needs_review=1&per_page=100 -->'));
     assert.ok(inline.length === 1, 'one inline script');
     const handlers = [...workspace.matchAll(/\son[a-z]+="([^"]*)"/g)].map((m) => m[1]);
     assert.deepStrictEqual(handlers, ['return false;'], "the guided form's submit guard is the only inline handler, and it calls nothing");
@@ -1447,54 +1460,129 @@ module.exports = async function importContractCases(crateDir) {
     assert.ok(hidden.style.display === '', 'back on the cards it shows again');
   });
 
-  await test('the imports pending-review pill counts needsReview rows on unfiltered loads and survives source filtering', async () => {
-    let unfilteredRows = [
-      importRow('20261101_101500', 'success'),
-      importRow('20261102_110000', 'pending', { needs_review: true, source_type: 'apple_health', source_display: 'Apple Health' }),
-      importRow('20261103_120000', 'pending', { source_hint: 'apple_health', source_type: 'apple_health', source_display: 'Apple Health' }),
-      importRow('20261104_130000', 'pending', { needs_review: false, source_type: 'chatgpt', source_display: 'ChatGPT' }),
-    ];
-    const p = makePage(env, '/app/import/', {
-      answers: journal({
-        'GET /app/import/api/list': (u) => {
-          const src = u.searchParams.get('source') || '';
-          const rows = src ? unfilteredRows.filter((r) => r.source_type === src) : unfilteredRows;
-          return {
-            imports: rows,
-            source_options: ['apple_health', 'chatgpt'],
-            total: rows.length,
-            page: 1,
-            pages: 1,
-            total_entries_written: 5,
-          };
-        },
-      }),
-    });
-    p.loadScripts();
-    p.place();
-    await p.mount();
-    await settle();
-    const pill = p.byId('importReviewCount');
-    assert.strictEqual(pill.hidden, false, 'pill shows on unfiltered load with review rows');
-    assert.strictEqual(pill.querySelector('[aria-hidden="true"]').textContent, '2');
-    assert.strictEqual(pill.querySelector('.sr-only').textContent.trim(), JournalI18n.render('journal.window.import.switcher.review.sr', [['count', '2']]));
+  // ---- what waits for review
 
-    // Filtering history to chatgpt (0 needsReview rows) must NOT erase the top-level badge.
+  const REVIEW = '20261001_090000';
+  const reviewRow = (extra = {}) => importRow(REVIEW, 'pending', { needs_review: true, source_type: 'google_takeout', source_display: 'Google Takeout', original_filename: 'takeout.zip', ...extra });
+  const shownCount = (p) => (p.byId('importReviewCount').hidden ? null : p.q('#importReviewCount [aria-hidden="true"]').textContent);
+  const shownWaiting = (p) => p.qa('#importWaitingStrip a').map((link) => link.getAttribute('href'));
+  const chooseSource = async (p, source) => {
     const filter = p.byId('importSourceFilter');
-    filter.value = 'chatgpt';
+    filter.value = source;
     filter.fire({ type: 'change', target: filter });
     await settle();
-    assert.strictEqual(pill.hidden, false, 'pill persists when filtered to another source');
-    assert.strictEqual(pill.querySelector('[aria-hidden="true"]').textContent, '2');
+  };
+  // A list of any length, newest first, by page and source.
+  const paged = (state) => ({
+    'GET /app/import/api/list': (u) => {
+      const source = u.searchParams.get('source') || '';
+      const rows = state.rows.filter((row) => !source || row.source_type === source);
+      const page = Number(u.searchParams.get('page')) || 1;
+      return { ...listAnswer(rows), source_options: ['chatgpt', 'google_takeout'], page, pages: Math.max(1, Math.ceil(rows.length / 100)),
+        imports: u.searchParams.get('needs_review') ? rows : rows.slice((page - 1) * 100, page * 100) };
+    },
+  });
 
-    // Returning to unfiltered when review rows are resolved clears and hides the pill.
-    unfilteredRows = [importRow('20261101_101500', 'success')];
-    const filterAgain = p.byId('importSourceFilter');
-    filterAgain.value = '';
-    filterAgain.fire({ type: 'change', target: filterAgain });
+  await test('a review behind a full page of newer imports is counted and linked, whatever source is chosen, until it is started', async () => {
+    const newer = Array.from({ length: 100 }, (_, i) => importRow(`20261102_${100000 + i}`, 'success'));
+    const state = { rows: [...newer, reviewRow()] };
+    const p = await boot(env, '/app/import/', { answers: journal(paged(state)) });
+    const waits = () => assert.deepStrictEqual([shownCount(p), shownWaiting(p)], ['1', [`/app/import/${REVIEW}`]]);
+    assert.ok(!p.q(`tr[data-import-id="${REVIEW}"]`), 'its row is on the next page');
+    waits();
+    assert.strictEqual(p.q('#importReviewCount .sr-only').textContent.trim(), JournalI18n.render('journal.window.import.switcher.review.sr', [['count', '1']]));
+    await chooseSource(p, 'chatgpt');
+    waits();
+    await chooseSource(p, '');
+    p.press(p.q('[data-import-load-more]'));
     await settle();
-    assert.strictEqual(pill.hidden, true, 'pill hides when unfiltered load has zero review rows');
-    assert.strictEqual(pill.textContent, '');
+    assert.ok(p.q(`tr[data-import-id="${REVIEW}"]`));
+    waits();
+    state.rows = [...newer, importRow(REVIEW, 'running')];
+    await chooseSource(p, 'chatgpt');
+    assert.deepStrictEqual([shownCount(p), shownWaiting(p)], [null, []]);
+  });
+
+  await test("the review count is the journal's total, not the rows it sent", async () => {
+    const p = await boot(env, '/app/import/', { answers: (url, opts) => (/needs_review=1/.test(url)
+      ? { ...listAnswer([reviewRow()]), total: 140 } : journal()(url, opts)) });
+    assert.deepStrictEqual([shownCount(p), shownWaiting(p).length], ['140', 1]);
+  });
+
+  await test('an Apple Health import the journal offers no review for is pending, with no review link', async () => {
+    const id = '20261103_120000';
+    const p = await boot(env, '/app/import/', { answers: journal({
+      'GET /app/import/api/list': listAnswer([importRow(id, 'pending', { source_hint: 'apple_health', source_type: 'apple_health' }), reviewRow()]),
+    }) });
+    const row = p.q(`tr[data-import-id="${id}"]`);
+    assert.ok(row.querySelector('.import-status.pending') && !row.classList.contains('import-row--review'));
+    assert.deepStrictEqual([shownCount(p), shownWaiting(p)], ['1', [`/app/import/${REVIEW}`]]);
+  });
+
+  await test('a waiting list that fails leaves the history and the last count as they are', async () => {
+    const bad = [new Answered(500, { error: 'no', reason_code: 'the_reason' }), { ...listAnswer([reviewRow()]), total: undefined }];
+    for (const first of bad) {
+      let waiting = first;
+      const rows = listAnswer([reviewRow(), importRow(DONE, 'success')]);
+      const p = await boot(env, '/app/import/', { answers: (url, opts) => (/needs_review=1/.test(url)
+        ? waiting : journal({ 'GET /app/import/api/list': rows })(url, opts)) });
+      const drawn = () => assert.ok(p.qa('tr[data-import-id]').length === 2 && !p.q('.surface-error'));
+      drawn();
+      assert.deepStrictEqual([p.ready, shownCount(p), p.errors.map((e) => e.context.context)], [['content'], null, ['import: waiting imports']]);
+      waiting = { ...listAnswer([reviewRow()]), total: 1 };
+      await chooseSource(p, '');
+      assert.strictEqual(shownCount(p), '1');
+      for (waiting of bad) {
+        await chooseSource(p, '');
+        drawn();
+        assert.deepStrictEqual([shownCount(p), shownWaiting(p).length], ['1', 1]);
+      }
+    }
+  });
+
+  await test('only an import that has started can stall, and one waiting for review stays so when it is read', async () => {
+    const rows = [reviewRow({ deletable: true }), importRow(RUNNING, 'running'), importRow(DONE, 'success')];
+    const p = await boot(env, `/app/import/#progress/${REVIEW}`, { answers: journal({
+      'GET /app/import/api/list': listAnswer(rows),
+      [`GET /app/import/api/${REVIEW}`]: detailAnswer(REVIEW, { status: 'pending', saved_start: { state: 'eligible', active: false } }),
+    }) });
+    const row = () => p.q(`tr[data-import-id="${REVIEW}"]`);
+    const before = row().innerHTML;
+    assert.deepStrictEqual([...p.streams.find((s) => s.kind === 'listen' && !s.stopped).pending.tracked], [RUNNING]);
+    await p.away();
+    assert.ok(p.calls.filter(isDetail(REVIEW)).length > 1, 'it was read again');
+    assert.strictEqual(row().innerHTML, before);
+    assert.ok(row().querySelector('.import-status.review'));
+    // It still counts as never started when it is deleted, before the journal says so too.
+    p.holds.push((call) => call.url.endsWith(`/imports/${REVIEW}/delete`));
+    p.press(p.byId('importSelectBtn'));
+    const box = p.q(`tr[data-import-id="${REVIEW}"] input[data-import-pick]`);
+    box.checked = true;
+    p.press(box);
+    p.press(p.byId('importPickDelete'));
+    await settle();
+    assert.ok(p.q('.import-delete-never-started'));
+  });
+
+  await test('an import with no news for ten minutes says it stalled, also once the journal says it is still running, until it moves', async () => {
+    const p = await boot(env, '/app/import/', { answers: journal({ [`GET /app/import/api/${RUNNING}`]: detailAnswer(RUNNING, { status: 'running' }) }) });
+    const stream = p.streams.find((s) => s.kind === 'listen' && !s.stopped);
+    const row = p.q(`tr[data-import-id="${RUNNING}"]`);
+    const stalled = () => [row.classList.contains('import-row--stalled'), Boolean(row.querySelector('.import-status.stalled')), Boolean(row.querySelector('[data-import-check-status]'))];
+    stream.options.onTimeout(RUNNING);
+    await settle();
+    assert.strictEqual(p.calls.filter(isDetail(RUNNING)).length, 1);
+    assert.deepStrictEqual(stalled(), [true, true, true]);
+    assert.ok(stream.pending.tracked.has(RUNNING), 'and it is watched again');
+    stream.fn({ event: 'status', import_id: RUNNING, stage: 'importing', elapsed_ms: 1000 });
+    await settle();
+    assert.deepStrictEqual(stalled(), [false, false, false]);
+    // The owner's own check is an answer too.
+    stream.options.onTimeout(RUNNING);
+    await settle();
+    p.press(row.querySelector('[data-import-check-status]'));
+    await settle();
+    assert.deepStrictEqual(stalled(), [false, false, false]);
   });
 
   await test("each markup handler acts by its own event after an in-page mount, and the router's press stays out of it", async () => {
@@ -2337,15 +2425,16 @@ module.exports = async function importContractCases(crateDir) {
       const p = await open();
       const select = find(p);
       const gets = () => p.calls.filter((c) => c.method === 'GET').length;
-      const start = gets();
+      // The history comes with what waits for review.
+      const due = gets() + (name === 'the source filter' ? 2 : 1);
       pickFrom(p, select, value);
       await settle();
-      assert.ok(p.calls.filter(t).length === 1 && gets() === start + 1, `one read for the pick (${gets() - start})`);
+      assert.ok(p.calls.filter(t).length === 1 && gets() === due, `one read for the pick (${gets() - due} over)`);
       p.clock.advance(PHONE_BLUR_MS);
       phoneBlur(p, select);
       p.clock.advance(0);
       await settle();
-      assert.ok(gets() === start + 1, `nothing more is read (${gets() - start})`);
+      assert.ok(gets() === due, `nothing more is read (${gets() - due})`);
     });
   }
 
@@ -3154,8 +3243,8 @@ module.exports = async function importContractCases(crateDir) {
         if (u.pathname === '/app/import/api/list') {
           const item = u.searchParams.get('client_item_id');
           const rows = [...j.rows].filter(([, row]) => !item || row.import_json?.client_item_id === item)
-            .map(([id, row]) => importRow(id, row.status, { client_item_id: row.import_json?.client_item_id }));
-          return { ...listAnswer(rows), active_uploads: j.active };
+            .map(([id, row]) => importRow(id, row.status, { client_item_id: row.import_json?.client_item_id, needs_review: row.needs_review }));
+          return asListed(u, { ...listAnswer(rows), active_uploads: j.active });
         }
         if (u.pathname === '/app/settings/api/trash') return { items: j.trash, unfinished: 0, stopped: [] };
         if (u.pathname === '/app/import/api/keep-originals') return { keep_originals: j.keep };
@@ -3968,7 +4057,7 @@ module.exports = async function importContractCases(crateDir) {
     filter.value = 'document';
     filter.onchange({ target: filter });
     await settle();
-    const asked = p.calls.slice(from).filter((call) => call.url.startsWith('/app/import/api/list')).map((call) => new URL(call.url, ORIGIN).searchParams.get('page'));
+    const asked = p.calls.slice(from).filter((call) => call.url.startsWith('/app/import/api/list?page=')).map((call) => new URL(call.url, ORIGIN).searchParams.get('page'));
     assert.deepStrictEqual(asked, ['1'], 'another source starts at its first page');
   });
 
@@ -4815,6 +4904,108 @@ module.exports = async function importContractCases(crateDir) {
       assert.strictEqual(said(p).length, 0);
     }
   });
+
+  const STARTS = ['a start from the guide', 'a start of one file'];
+  for (const name of STARTS) {
+    for (const mode of LOST_REPLIES) {
+      await test(`${name}, ${mode}: shown running, asked for once`, async () => {
+        const j = keeping((key) => key.endsWith('/start'));
+        j.mode = mode;
+        const p = await boot(env, '/app/import/', { answers: j.answer });
+        await CHANGES[name].press(p);
+        assert.ok(CHANGES[name].done(p), p.window.location.hash);
+        assert.ok(p.q(`tr[data-import-id="${SAVED}"] .import-status.running`), 'the list has it');
+        assert.deepStrictEqual([j.sent.length, j.commits.length, said(p)], [1, 1, []]);
+      });
+    }
+
+    // The reads after the start are held back in these: they would put right what it got wrong.
+    const after = (call) => isList(call) || isDetail(SAVED)(call);
+    const watched = (p) => p.streams.find((s) => s.kind === 'listen' && !s.stopped).pending.tracked.has(SAVED);
+    const tellOf = (p, event) => p.streams.find((s) => s.kind === 'listen' && !s.stopped).fn({ import_id: SAVED, generation: 1, ...event });
+
+    await test(`${name} that ends before its answer arrives is shown as completed`, async () => {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      const reply = j.land();
+      j.rows.get(SAVED).status = 'success';
+      p.holds.push(after);
+      tellOf(p, { event: 'completed', entries_written: 7 });
+      call.answer(reply);
+      await settle();
+      assert.strictEqual(p.q('.import-progress-panel .import-completion-summary')?.className, 'import-completion-summary', p.byId('guideSteps').textContent);
+      assert.ok(!watched(p), 'nothing waits for it');
+      p.held().filter(isDetail(SAVED)).forEach((one) => one.release());
+      await settle();
+      assert.ok(CHANGES[name].done(p), 'on its progress view');
+      assert.deepStrictEqual([j.sent.length, said(p)], [1, []]);
+    });
+
+    await test(`${name} that gets on before its answer arrives keeps the stage it is at`, async () => {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      const reply = j.land();
+      p.holds.push(after);
+      tellOf(p, { event: 'status', stage: 'writing', elapsed_ms: 1000 });
+      call.answer(reply);
+      await settle();
+      assert.ok(p.byId('guideSteps').textContent.includes(JournalI18n.render('journal.window.import.stage.names.writing.writing.to.journal')), p.byId('guideSteps').textContent);
+      assert.ok(watched(p));
+    });
+
+    await test(`${name} that finds the import finished already makes no progress up`, async () => {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      j.land();
+      j.rows.get(SAVED).status = 'success';
+      p.holds.push(after);
+      call.answer({ import_id: SAVED, replay: true });
+      await settle();
+      assert.ok(!watched(p));
+      p.held().find(isDetail(SAVED)).release();
+      await settle();
+      assert.ok(CHANGES[name].done(p) && !watched(p));
+      assert.strictEqual(p.q('.import-progress-panel .import-completion-summary')?.className, 'import-completion-summary');
+    });
+  }
+
+  for (const finished of [false, true]) {
+    await test(`an Apple Health start found ${finished ? 'finished' : 'running'} ${finished ? "doesn't say" : 'says'} it keeps running`, async () => {
+      const sources = sourcesAnswer();
+      sources.items.push({ ...sources.items[0], name: 'apple_health', display_name: 'Apple Health', catalog_rank: 3 });
+      const { j, p, call } = await openChange({ only: '/start',
+        set: (one) => Object.assign(one.answers, {
+          'GET /app/import/api/sources': sources,
+          'POST /app/import/api/preview': { import_id: SAVED, preview_token: 'seen', size: { apple_health: true, recordings: 0, days: 3, other_units: ['readings', 5] } },
+        }),
+        press: async (one) => {
+          await pressOn('[data-import-source="apple_health"]')(one);
+          one.byId('guidedFileInput').files = [{ name: 'export.zip', size: 10 }];
+          one.doc.dispatch(one.byId('guidedFileInput'), { type: 'change' });
+          await pressOn('#guidedStartBtn')(one);
+          await pressOn('#guidedStartBtn')(one);
+        } });
+      const reply = j.land();
+      if (finished) j.rows.get(SAVED).status = 'success';
+      call.answer(finished ? { import_id: SAVED, replay: true } : reply);
+      await settle();
+      assert.strictEqual(p.window.location.hash, `#progress/${SAVED}`);
+      const line = p.byId('guideSteps').textContent.includes(JournalI18n.render('journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close'));
+      assert.strictEqual(line, !finished, p.byId('guideSteps').textContent);
+    });
+  }
+
+  for (const [name, button] of [['settings from the guide', 'guidedStartBtn'], ['settings of one file', 'startBtn']]) {
+    await test(`${name}, found saved only when their owner comes back: the start takes another press`, async () => {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      const previews = () => p.calls.filter((one) => one.url === '/app/import/api/preview').length;
+      j.land();
+      await p.away();
+      call.fail();
+      await settle();
+      assert.deepStrictEqual([previews(), said(p)], [0, []]);
+      p.press(p.byId(button));
+      await settle();
+      assert.strictEqual(previews(), 1);
+    });
+  }
 
   await test('the button of a guide opened again while its start is out works once that start has ended', async () => {
     for (const refused of [false, true]) {
