@@ -67,16 +67,26 @@
   cursor: pointer;
 }
 
-.curation-select--single {
-  cursor: default;
-}
-
 .curation-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.55em;
   margin-top: 0.85em;
+}
+
+.curation-actions--even .curation-button {
+  flex: 0 1 8em;
+}
+
+.curation-names {
+  display: flex;
+  flex-direction: column;
+  margin: 0.35em 0 0;
+}
+
+.curation-names .curation-select {
+  min-height: 44px;
 }
 
 .curation-button {
@@ -163,12 +173,6 @@
   border-radius: 8px;
   padding: 0.8em;
   background: var(--cream-bright);
-}
-
-.curation-ambiguity-origin {
-  margin: 0.45em 0 0;
-  color: var(--ink-faint);
-  font-size: 0.9em;
 }
 
 .curation-pair-evidence {
@@ -258,12 +262,6 @@
   font-size: 0.9em;
 }
 
-.curation-group-families {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55em;
-}
-
 .curation-set-aside-note {
   display: block;
   margin: 0.25em 0 0;
@@ -290,32 +288,24 @@
     padding: 0.75em;
   }
 
-  .curation-select {
-    align-items: flex-start;
-    gap: 0.4em;
-  }
-
-  .curation-tap-target {
-    min-width: 32px;
-    min-height: 32px;
-    margin-left: -4px;
-    padding-top: 2px;
-  }
-
-  .curation-group-families {
-    gap: 0.75em;
-  }
-
   .curation-actions {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .curation-actions--even {
+    flex-flow: row nowrap;
+  }
+
+  .curation-actions--even .curation-button {
+    flex: 1 1 0;
   }
 
   .curation-button {
     width: 100%;
   }
 }
-.curation-group{border:1px solid var(--hairline);border-radius:12px;background:var(--paper)}.curation-group[data-review-group="set_aside"]{margin-top:.75em;border-style:dashed;background:var(--cream)}.curation-group-hint{margin:0 0 .65em;color:var(--ink-soft);font-size:.9em;line-height:1.4}.curation-group>summary{display:flex;align-items:baseline;gap:.45em;padding:18px;cursor:pointer;font-weight:600;min-height:48px;list-style:none}.curation-group>summary::-webkit-details-marker{display:none}.curation-group>summary::before{content:'\25B8';color:var(--ink-faint);flex:none}.curation-group[open]>summary::before{content:'\25BE'}.curation-group-summary-text{min-width:0;flex:1 1 auto}.curation-group-items{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.curation-group-items .curation-item{min-width:0;overflow-wrap:anywhere}.curation-group-items .curation-item{content-visibility:auto;contain-intrinsic-block-size:auto 240px}.curation-group:focus-within{outline-color:var(--focus)}.curation-group>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.curation-group{border:1px solid var(--hairline);border-radius:12px;background:var(--paper)}.curation-group[data-review-group="set_aside"]{margin-top:.75em;border-style:dashed;background:var(--cream)}.curation-group-hint{margin:.25em 0 0;color:var(--ink-soft);font-size:.9em;line-height:1.4}.curation-group>summary{display:flex;align-items:baseline;gap:.45em;padding:18px;cursor:pointer;font-weight:600;min-height:48px;list-style:none}.curation-group>summary::-webkit-details-marker{display:none}.curation-group>summary::before{content:'\25B8';color:var(--ink-faint);flex:none}.curation-group[open]>summary::before{content:'\25BE'}.curation-group-summary-text{min-width:0;flex:1 1 auto}.curation-group-items{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.curation-group-items .curation-item{min-width:0;overflow-wrap:anywhere}.curation-group-items .curation-item{content-visibility:auto;contain-intrinsic-block-size:auto 240px}.curation-group:focus-within{outline-color:var(--focus)}.curation-group>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* Every disclosure inside a curation item is a tap target. The existing
    min-height only ever reached a group's own summary, so the per-interval
    and source-evidence disclosures measured 29-33px on phone (G2-B07). The
@@ -642,81 +632,72 @@ window.CUR_COPY = CUR_COPY;
     return formatReviewList(facets.map(facetDisplayName));
   }
 
-  function ambiguityItemHtml(item) {
-    const origins = item?.evidence?.origins || [];
-    const days = [...new Set(origins.map(origin => origin.day).filter(day => /^\d{8}$/.test(day)))].sort();
-    const sourceIds = [...new Set(origins.map(origin => [origin.lane, origin.field].filter(Boolean).join(' · ')).filter(Boolean))];
-    const evidence = origins.length ? `<details class="curation-origin-details">
-      <summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.source.evidence')}</summary>
-      <div class="curation-source-dates">${days.map(day => `<a href="/app/transcripts/${day}">${escapeHtml(window.JournalFormat.day(day))}</a>`).join('')}</div>
-      ${sourceIds.length ? `<details><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.source.identifiers')}</summary><ul>${sourceIds.map(id => `<li>${escapeHtml(id)}</li>`).join('')}</ul></details>` : ''}
-    </details>` : '';
-    const candidates = item?.evidence?.ranked_candidates || [];
-    return `
-      <article class="curation-item" data-curation-item data-kind="entity_ambiguity" data-ambiguity-id="${escapeHtml(item.key)}">
-        <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.question', [['ambiguous_name', String(item.name || item.source || '')]])}</p>
-        <div class="curation-actions">
-          ${candidates.map((candidate) => `
-            <button class="curation-button curation-button-primary" type="button" data-action="ambiguity-resolve" data-ambiguity-id="${escapeHtml(item.key)}" data-entity-id="${escapeHtml(candidate.id)}">
-              ${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.choose.name', [['candidate_name', String(candidate.name ?? '')]])}
-            </button>
-          `).join('')}
-          <button class="curation-button" type="button" data-action="ambiguity-dismiss" data-ambiguity-id="${escapeHtml(item.key)}">${escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION)}</button>
-        </div>
-        ${evidence}
-      </article>
-    `;
+  // The facets and days behind some of a card's names.
+  function originsHtml(members) {
+    const facets = [...new Set(members.flatMap((m) => [m.scope?.facet, ...(m.origins || []).map((o) => o.facet)]).filter(Boolean))];
+    return `${facets.length ? `<p class="curation-item-facets">${escapeHtml(formatFacetList(facets))}</p>` : ''}${renderOriginDaysHtml(members.flatMap((m) => m.origins || []))}`;
   }
 
+  // One card asks one thing. One name and one possible match is a yes or a no;
+  // one name and several matches is which of them; several names have a box each
+  // and stay on the list when it isn't ticked.
   function ambiguityGroupHtml(group) {
     const candidates = group.candidates || [];
-    const members = group.members || [];
     const families = new Map();
-    members.forEach((m) => {
+    (group.members || []).forEach((m) => {
       const q = m.normalized_query || '';
       if (!families.has(q)) families.set(q, []);
       families.get(q).push(m);
     });
+    const names = Array.from(families, ([normalized, members]) => ({name: String(members[0].query || normalized), members}));
+    const only = candidates.length === 1 ? candidates[0] : null;
+    const several = names.length > 1;
+    const match = ['candidate_name', String(only?.name ?? '')];
+    let question;
+    if (only && !several) {
+      question = window.JournalI18n.renderHtml(only.type === 'Person'
+        ? 'journal.window.facets.curation.ambiguity.same.person'
+        : 'journal.window.facets.curation.ambiguity.same', [['ambiguous_name', names[0]?.name ?? ''], match]);
+    } else if (only) {
+      question = window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.which.names', [match]);
+    } else if (several) {
+      question = window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.which.ticked');
+    } else {
+      question = window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.question', [['ambiguous_name', names[0]?.name ?? '']]);
+    }
 
-    const multipleFamilies = families.size > 1;
-    const familiesHtml = Array.from(families.entries()).map(([normQuery, fMembers]) => {
-      const memberIds = fMembers.map((m) => m.ambiguity_id);
-      const displayQuery = fMembers[0]?.query || normQuery;
-      const facets = [...new Set(fMembers.flatMap(m => [m.scope?.facet, ...(m.origins || []).map(o => o.facet)]).filter(Boolean))];
-      const count = fMembers.reduce((n, m) => n + m.occurrence_count, 0);
-      const bodyHtml = `<span class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.question', [['ambiguous_name', String(displayQuery)]])}<span class="curation-item-facets"> · ${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.occurrences', curationCount(count))} · ${escapeHtml(facets.length ? formatFacetList(facets) : window.JournalI18n.render('journal.window.facets.curation.status.text.journal'))}</span></span>`;
-      if (!multipleFamilies) {
-        return `<div class="curation-select curation-select--single" data-single-member-ids='${escapeHtml(JSON.stringify(memberIds))}'>${bodyHtml}</div>`;
-      }
-      return `
-        <label class="curation-select">
-          <span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" data-member-ids='${escapeHtml(JSON.stringify(memberIds))}'></span>
-          ${bodyHtml}
-        </label>
-      `;
+    const key = (group.candidate_ids || []).join(' ');
+    const questionId = `clarify-${key.replace(/\s+/g, '--')}`;
+    const memberIds = (members) => `data-member-ids="${escapeHtml(JSON.stringify(members.map((m) => m.ambiguity_id)))}"`;
+    const choose = (candidate, label, off = '') => `<button class="curation-button" type="button" data-action="ambiguity-group-resolve" data-entity-id="${escapeHtml(candidate.id)}" data-candidate-name="${escapeHtml(String(candidate.name ?? ''))}"${off}>${label}</button>`;
+    const none = (label, off = '') => `<button class="curation-button" type="button" data-action="ambiguity-dismiss"${off}>${label}</button>`;
+    const noneOfThese = escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION);
+    let choices;
+    if (only && !several) {
+      choices = choose(only, window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.yes'))
+        + none(window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.no'));
+    } else if (only) {
+      choices = choose(only, window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.apply'), ' disabled') + none(noneOfThese);
+    } else {
+      const off = several ? ' disabled' : '';
+      choices = candidates.map((candidate) => choose(candidate, escapeHtml(String(candidate.name ?? '')), off)).join('') + none(noneOfThese, off);
+    }
+
+    const cameUp = names.map(({name, members}) => {
+      const html = originsHtml(members);
+      return html && `<div>${several ? `<p class="curation-body">${escapeHtml(name)}</p>` : ''}${html}</div>`;
     }).join('');
-    const batchHint = multipleFamilies
-      ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.batch.hint')}</p>`
-      : '';
-
     return `
-      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-group-key="${escapeHtml((group.candidate_ids || []).join(' '))}" data-revision="${escapeHtml(group.revision)}">
-        ${batchHint}
-        <div class="curation-group-families">
-          ${familiesHtml}
+      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-group-key="${escapeHtml(key)}" data-revision="${escapeHtml(group.revision)}">
+        <p class="curation-body" id="${escapeHtml(questionId)}"${several ? '' : ` ${memberIds(names[0]?.members || [])}`}>${question}</p>
+        ${several ? `<div class="curation-names" role="group" aria-labelledby="${escapeHtml(questionId)}">
+          ${names.map(({name, members}) => `<label class="curation-select"><span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" ${memberIds(members)}></span><span class="curation-body">${escapeHtml(name)}</span></label>`).join('')}
         </div>
-        <div class="curation-actions">
-          ${candidates.map((candidate) => `
-            <button class="curation-button curation-button-primary" type="button" data-action="ambiguity-group-resolve" data-entity-id="${escapeHtml(candidate.id)}" data-candidate-name="${escapeHtml(String(candidate.name ?? ''))}"${multipleFamilies ? ' disabled' : ''}>
-              ${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.choose.name', [['candidate_name', String(candidate.name ?? '')]])}
-            </button>
-          `).join('')}
+        <p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.unticked')}</p>` : ''}
+        <div class="curation-actions${only && !several ? ' curation-actions--even' : ''}" role="group" aria-labelledby="${escapeHtml(questionId)}">
+          ${choices}
         </div>
-        <details class="curation-origin-details"><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.disclosure.label.individual.questions.and.sources')}</summary>
-          ${members.map(m => `<div><p>${escapeHtml(m.query)} · ${escapeHtml(m.scope?.facet ? formatFacetList([m.scope.facet]) : window.JournalI18n.render('journal.window.facets.curation.status.text.journal'))} · ${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.member.occurrences', curationCount(m.occurrence_count))}</p>
-            <button class="curation-button" type="button" data-action="ambiguity-dismiss" data-ambiguity-id="${escapeHtml(m.ambiguity_id)}">${escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION)}</button>
-            ${renderOriginDaysHtml(m.origins)}</div>`).join('')}
-        </details>
+        ${cameUp ? `<details class="curation-origin-details"><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.origins')}</summary>${cameUp}</details>` : ''}
       </article>
     `;
   }
@@ -1437,14 +1418,25 @@ window.CUR_COPY = CUR_COPY;
     });
   }
 
+  // The stored questions a card's names still stand for.
+  function memberIdsOf(names) {
+    return names.flatMap((name) => JSON.parse(name.dataset.memberIds));
+  }
+
+  function tickedNames(card) {
+    return Array.from(card.querySelectorAll('input[data-action="ambiguity-family-select"]:checked'));
+  }
+
+  // With several names, a choice is about the ones that are ticked. "none of
+  // these" says it of the names themselves where there is one match, so it goes
+  // with no tick, and of the matches where there are more.
   function syncAmbiguityGroupButtons(card) {
-    if (!card) return;
-    const boxes = card.querySelectorAll('input[data-action="ambiguity-family-select"]');
-    if (!boxes.length) return;
-    const anyChecked = Array.from(boxes).some((box) => box.checked);
-    card.querySelectorAll('button[data-action="ambiguity-group-resolve"]').forEach((btn) => {
-      if (btn.dataset.busy !== 'true') btn.disabled = !anyChecked;
-    });
+    if (!card?.querySelector('input[data-action="ambiguity-family-select"]')) return;
+    const ticked = tickedNames(card).length > 0;
+    const matches = Array.from(card.querySelectorAll('button[data-action="ambiguity-group-resolve"]'));
+    const set = (button, off) => { if (button.dataset.busy !== 'true') button.disabled = off; };
+    matches.forEach((button) => set(button, !ticked));
+    set(card.querySelector('button[data-action="ambiguity-dismiss"]'), matches.length > 1 ? !ticked : ticked);
   }
 
   function appendStatusOutcome(message) {
@@ -1600,20 +1592,6 @@ window.CUR_COPY = CUR_COPY;
       return;
     }
 
-    if (action === 'ambiguity-resolve') {
-      const entity = button.dataset.entityId;
-      answer(button, [button.dataset.ambiguityId], (id) => ({
-        subject: `ambiguities:${id}`,
-        kind: 'choose-name',
-        path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/resolve`,
-        body: {entity_id: entity},
-        refused: [400],
-        check: () => fresh(AMBIGUITIES),
-        shown: clarified([id], (row) => row.status === 'resolved' && row.resolved_entity_id === entity)
-      }), () => removeItem(item), {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
-      return;
-    }
-
     if (action === 'pair-sample-listen') {
       const url = button.dataset.audioSrc;
       if (!url) return;
@@ -1630,36 +1608,16 @@ window.CUR_COPY = CUR_COPY;
 
     if (action === 'ambiguity-group-resolve') {
       const card = item;
-      const revision = card?.dataset?.revision || '';
+      const revision = card.dataset.revision;
       const entityId = button.dataset.entityId;
-      const checkedBoxes = Array.from(card.querySelectorAll('input[data-action="ambiguity-family-select"]:checked'));
-      let memberIds = [];
-      if (checkedBoxes.length) {
-        checkedBoxes.forEach((box) => {
-          try {
-            const ids = JSON.parse(box.dataset.memberIds || '[]');
-            memberIds.push(...ids);
-          } catch (e) {}
-        });
-      } else {
-        card.querySelectorAll('[data-single-member-ids]').forEach((node) => {
-          try {
-            const ids = JSON.parse(node.dataset.singleMemberIds || '[]');
-            memberIds.push(...ids);
-          } catch (e) {}
-        });
-      }
-      if (!memberIds.length) {
-        showError(button, window.JournalI18n.render('journal.window.facets.curation.status.text.please.select.at.least.one.question'));
-        return;
-      }
-      const totalBoxes = card.querySelectorAll('input[data-action="ambiguity-family-select"]').length;
-      const resolvedQuestions = checkedBoxes.length || 1;
-      const remainingQuestions = Math.max(0, totalBoxes - checkedBoxes.length);
+      const ticked = tickedNames(card);
+      const memberIds = memberIdsOf(ticked.length ? ticked : [card.querySelector('[data-member-ids]')]);
+      const resolvedQuestions = ticked.length || 1;
+      const remainingQuestions = card.querySelectorAll('[data-member-ids]').length - resolvedQuestions;
       const candidateName = button.dataset.candidateName || '';
       // A 400 can be the journal finding this very choice already made.
       answer(button, [memberIds], () => ({
-        subject: `ambiguities:${memberIds.join(' ')}`,
+        subject: `ambiguities:${card.dataset.groupKey}`,
         kind: 'choose-name',
         path: '/app/entities/api/ambiguities/group-resolve',
         body: {entity_id: entityId, member_ids: memberIds, revision},
@@ -1702,19 +1660,34 @@ window.CUR_COPY = CUR_COPY;
       return;
     }
 
-    // G2-B05: the durable "none of these". The row leaves the queue because
-    // the served list filters to status == "open"; a re-observation of the
-    // same name updates the dismissed row in place and does not reopen it.
+    // G2-B05: the durable "none of these", and the no of a yes or no. The row
+    // leaves the queue because the served list filters to status == "open"; a
+    // re-observation of the same name updates the dismissed row in place and
+    // does not reopen it. A name can stand for several stored questions, each
+    // its own change; a second press asks only about what is left.
     if (action === 'ambiguity-dismiss') {
-      answer(button, [button.dataset.ambiguityId], (id) => ({
-        subject: `ambiguities:${id}`,
+      const card = item;
+      const ticked = tickedNames(card);
+      const names = ticked.length ? ticked : Array.from(card.querySelectorAll('[data-member-ids]'));
+      answer(button, memberIdsOf(names), (id) => ({
+        subject: `ambiguities:${card.dataset.groupKey}`,
         kind: 'none-of-these',
         path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/dismiss`,
         body: {},
         refused: [400],
         check: () => fresh(AMBIGUITIES),
         shown: clarified([id], (row) => row.status === 'dismissed')
-      }), () => refreshAfterAnswer(button, 'ambiguity'), {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
+      }), (id) => {
+        // The last one stays named, for a press after a read that failed.
+        if (memberIdsOf(names).length === 1) {
+          refreshAfterAnswer(button, 'ambiguity');
+          return;
+        }
+        const name = names.find((one) => memberIdsOf([one]).includes(id));
+        const left = memberIdsOf([name]).filter((other) => other !== id);
+        name.dataset.memberIds = JSON.stringify(left);
+        if (!left.length) name.closest('.curation-select').remove();
+      }, {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
       return;
     }
 

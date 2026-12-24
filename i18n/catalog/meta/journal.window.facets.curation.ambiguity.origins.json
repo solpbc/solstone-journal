@@ -1,0 +1,16 @@
+{
+  "description": "Label of the closed fold with the days and facets the names were seen in.",
+  "context": "Journal window, Suggestions view, names to clarify. \"they\" is the names the question is about.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

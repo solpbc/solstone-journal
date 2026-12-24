@@ -1082,14 +1082,111 @@ asyncTest("a redraw keeps what is typed, picked, open and playing, the keyboard,
   assert.ok(act(root.querySelector('[data-facet-receipt]'), 'facet-restore'));
 });
 
+const tick = (root, box, on = true) => {
+  box.checked = on;
+  change(root, box);
+};
+const clarify = (candidates, members) => ({
+  ...populatedState,
+  ambiguity_groups: [{
+    candidate_ids: candidates.map((one) => one.id),
+    revision: 'r1',
+    candidates,
+    members: members.map(([ambiguity_id, query]) => ({
+      ambiguity_id, normalized_query: query, query, occurrence_count: 1, scope: { kind: 'facet', facet: 'work' },
+      origins: [{ day: '20260510', facet: 'work' }],
+    })),
+  }],
+});
+const [ALEX, OTHER] = [{ id: 'alex-smith', name: 'Alex Smith', type: 'Person' }, { id: 'alex-jones', name: 'Alex Jones', type: 'Person' }];
+// The answers on a card that no fold hides.
+const inSight = (card, name) => card.querySelectorAll(`[data-action="${name}"]`).filter((button) => button.closest('.curation-origin-details') === null);
+
+asyncTest('a card about names asks what its matches call for, says "person" only of one, and folds only where the names came up', async () => {
+  for (const [candidates, members, id, args, answers] of [
+    [[ALEX], [['a1', 'alex']], 'same.person', { ambiguous_name: 'alex', candidate_name: 'Alex Smith' }, 1],
+    [[{ ...ALEX, type: 'Company' }], [['a1', 'alex']], 'same', { ambiguous_name: 'alex', candidate_name: 'Alex Smith' }, 1],
+    [[{ id: 'alex-smith', name: 'Alex Smith' }], [['a1', 'alex']], 'same', { ambiguous_name: 'alex', candidate_name: 'Alex Smith' }, 1],
+    [[ALEX, OTHER], [['a1', 'alex']], 'question', { ambiguous_name: 'alex' }, 2],
+    [[ALEX], [['a1', 'alex'], ['a2', 'al']], 'which.names', { candidate_name: 'Alex Smith' }, 1],
+    [[ALEX, OTHER], [['a1', 'alex'], ['a2', 'al']], 'which.ticked', {}, 2],
+  ]) {
+    const root = await renderWorkspace(clarify(candidates, members));
+    const card = itemOf(root, 'ambiguity_group');
+    const asked = root.page.JournalI18n.render(`journal.window.facets.curation.ambiguity.${id}`, Object.entries(args));
+    assert.strictEqual(card.querySelector('.curation-body').textContent, asked);
+    assert.deepStrictEqual([inSight(card, 'ambiguity-group-resolve').length, inSight(card, 'ambiguity-dismiss').length], [answers, 1], id);
+    assert.strictEqual(card.querySelectorAll('input').length, members.length > 1 ? members.length : 0, id);
+    const folds = card.querySelectorAll('details');
+    assert.deepStrictEqual([folds.length, folds[0].open, folds[0].querySelectorAll('a').length], [1, false, members.length], id);
+  }
+});
+
+asyncTest('a yes answers every question a name stands for at once, and a no each in turn, the rest again after one that failed', async () => {
+  const asked = clarify([ALEX], [['a1', 'alex'], ['a2', 'alex'], ['a3', 'alex']]);
+  let root = await renderWorkspace(asked);
+  await press(root, act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve'));
+  assert.deepStrictEqual(root.journal.sent.map(({ body }) => body), [{ entity_id: 'alex-smith', member_ids: ['a1', 'a2', 'a3'], revision: 'r1' }]);
+  assert.ok(itemOf(root, 'ambiguity_group') === null);
+
+  root = await renderWorkspace(asked);
+  const sentTo = () => root.journal.sent.splice(0).map(({ url }) => url.split('/').at(-2));
+  const card = itemOf(root, 'ambiguity_group');
+  root.journal.mode = [null, 'none'];
+  await press(root, act(card, 'ambiguity-dismiss'));
+  assert.deepStrictEqual([sentTo(), errorIn(card).map((note) => note.textContent)], [['a1', 'a2'], [root.unsettled('unconfirmed')]]);
+  root.question.yes = true;
+  root.journal.mode = null;
+  await press(root, act(card, 'ambiguity-dismiss'));
+  assert.deepStrictEqual(sentTo(), ['a2', 'a3']);
+  assert.ok(itemOf(root, 'ambiguity_group') === null);
+  assert.deepStrictEqual(root.journal.kept.ambiguities.map((row) => row.status), ['dismissed', 'dismissed', 'dismissed']);
+});
+
+asyncTest('of several names only the ticked ones are answered, and the others stay to be asked about', async () => {
+  const root = await renderWorkspace(clarify([ALEX], [['a1', 'alex'], ['a2', 'al'], ['a3', 'lex']]));
+  const statuses = () => root.journal.kept.ambiguities.map((row) => row.status);
+  let card = itemOf(root, 'ambiguity_group');
+  const off = () => ['ambiguity-group-resolve', 'ambiguity-dismiss'].map((name) => act(card, name).disabled);
+  assert.deepStrictEqual(off(), [true, false], 'nothing to save yet');
+  tick(root, card.querySelectorAll('input')[1]);
+  assert.deepStrictEqual(off(), [false, true], 'one of them is, so "none of these" is off');
+  await press(root, act(card, 'ambiguity-group-resolve'));
+  assert.deepStrictEqual(root.journal.sent[0].body.member_ids, ['a2']);
+  assert.deepStrictEqual(statuses(), ['open', 'resolved', 'open']);
+  card = itemOf(root, 'ambiguity_group');
+  assert.strictEqual(card.querySelectorAll('input').length, 2, 'the rest are still asked about');
+
+  // None of the rest: each is told to the journal, and one that is leaves.
+  root.journal.mode = [null, 'refuse'];
+  await press(root, act(card, 'ambiguity-dismiss'));
+  assert.deepStrictEqual([statuses(), card.querySelectorAll('input').length, errorIn(card).length], [['dismissed', 'resolved', 'open'], 1, 1]);
+  root.journal.mode = null;
+  await press(root, act(card, 'ambiguity-dismiss'));
+  assert.deepStrictEqual(statuses(), ['dismissed', 'resolved', 'dismissed']);
+  assert.ok(itemOf(root, 'ambiguity_group') === null);
+});
+
+asyncTest('several names with several matches: every answer is about the ticked names', async () => {
+  const root = await renderWorkspace(clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'al']]));
+  const card = itemOf(root, 'ambiguity_group');
+  const buttons = card.querySelectorAll('button');
+  assert.ok(buttons.length === 3 && buttons.every((button) => button.disabled));
+  tick(root, card.querySelectorAll('input')[0]);
+  assert.ok(buttons.every((button) => !button.disabled));
+  await press(root, act(card, 'ambiguity-dismiss'));
+  assert.deepStrictEqual(root.journal.kept.ambiguities.map((row) => row.status), ['dismissed', 'open']);
+  await press(root, act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve'));
+  assert.deepStrictEqual(root.journal.kept.ambiguities.map((row) => row.status), ['dismissed', 'resolved'], 'one name is left, so it is asked plainly');
+});
+
 asyncTest('ticks come along when their group is drawn anew', async () => {
-  const state = { ...populatedState, set_aside_items: stateWithEveryGroup().set_aside_items, ambiguity_groups: [clone(TWO_FAMILIES)] };
-  const root = await renderWorkspace(state);
+  const root = await renderWorkspace({ ...populatedState, ambiguity_groups: [TWO_FAMILIES] });
   const group = itemOf(root, 'ambiguity_group');
-  group.querySelectorAll('input')[2].checked = true;
-  change(root, group.querySelectorAll('input')[2]);
-  // "None of these" on another of its questions changes the group.
-  await press(root, group.querySelectorAll('[data-action="ambiguity-dismiss"]')[0]);
+  tick(root, group.querySelectorAll('input')[2]);
+  // Another of its names, answered elsewhere, changes the group.
+  root.journal.commit('/app/entities/api/ambiguities/amb-alex/dismiss', {});
+  await root.comeBack();
   const now = itemOf(root, 'ambiguity_group');
   assert.ok(!group.isConnected && now !== null);
   assert.deepStrictEqual(now.querySelectorAll('input').map((one) => one.checked), [false, true]);

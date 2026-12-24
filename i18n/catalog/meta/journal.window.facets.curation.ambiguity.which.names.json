@@ -1,0 +1,21 @@
+{
+  "description": "Question over several names, each with a checkbox, that may all be the same person or thing.",
+  "context": "Journal window, Suggestions view, names to clarify. The names are listed below it. $candidate_name is the one they may match, as recorded; it is not always a person.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "candidate_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

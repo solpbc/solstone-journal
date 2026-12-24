@@ -1,0 +1,25 @@
+{
+  "description": "Yes or no question whether a name in the journal is a person the journal knows.",
+  "context": "Journal window, Suggestions view, names to clarify. Both names are as recorded. Answered with \"yes\" or \"no\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "ambiguous_name",
+      "type": "string"
+    },
+    {
+      "name": "candidate_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

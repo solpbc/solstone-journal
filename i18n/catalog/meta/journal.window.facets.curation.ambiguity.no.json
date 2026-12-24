@@ -1,0 +1,16 @@
+{
+  "description": "Button that says the two names are not the same.",
+  "context": "Journal window, Suggestions view, names to clarify. Beside \"yes\", under a question that names both.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

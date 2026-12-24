@@ -2429,19 +2429,25 @@ journal.window.facets.awareness.response.detail.unknown.section = no awareness s
 
 journal.window.facets.awareness.response.detail.unreadable.settings = your settings file at { $settings_path } couldn't be read. your settings were not changed. repair the file or restore { $slot3 } from a backup, then try again.
 
-journal.window.facets.curation.ambiguity.choose.name = choose { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-        [one] { $count } occurrence
-       *[other] { $count } occurrences
-    }
-
-journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-        [one] { $count } occurrence
-       *[other] { $count } occurrences
-    }
-
 journal.window.facets.curation.ambiguity.question = which one matches "{ $ambiguous_name }"?
+
+journal.window.facets.curation.ambiguity.apply = save
+
+journal.window.facets.curation.ambiguity.no = no
+
+journal.window.facets.curation.ambiguity.origins = where they came up
+
+journal.window.facets.curation.ambiguity.same = is "{ $ambiguous_name }" the same as { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.same.person = is "{ $ambiguous_name }" the same person as { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.unticked = names you don't tick stay here for later.
+
+journal.window.facets.curation.ambiguity.which.names = which of these are { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = which one matches the names you tick?
+
+journal.window.facets.curation.ambiguity.yes = yes
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
         [one] showing { $shown } of { $total_quantity ->
@@ -10780,11 +10786,7 @@ journal.window.facets.awareness.response.one.import.answer = provide exactly one
 
 journal.window.facets.curation.button.label.try.again = try again
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = individual questions and sources
-
 journal.window.facets.curation.disclosure.label.source.evidence = source evidence
-
-journal.window.facets.curation.disclosure.label.source.identifiers = source identifiers
 
 journal.window.facets.curation.disclosure.label.technical.details = technical details
 
@@ -10941,10 +10943,6 @@ journal.window.facets.curation.response.pair.below.threshold = candidate pair is
 journal.window.facets.curation.response.pair.rejected = cannot merge rejected candidate
 
 journal.window.facets.curation.response.speaker.busy.detail = speaker suggestions are busy; try again
-
-journal.window.facets.curation.status.text.journal = journal
-
-journal.window.facets.curation.status.text.please.select.at.least.one.question = please select at least one question to resolve.
 
 journal.window.facets.curation.status.text.restore.to.review = restore to review
 
@@ -32193,8 +32191,6 @@ journal.window.home.status.devices.awaiting.count = { $quantity ->
     [one] 1 device with nothing added yet
    *[other] { $count } devices with nothing added yet
 }
-
-journal.window.facets.curation.ambiguity.batch.hint = check only the names that refer to the same entry before choosing.
 
 journal.window.speakers.filter.clear = show all speakers
 

@@ -1,0 +1,16 @@
+{
+  "description": "Button that saves which of the listed names are the one asked about.",
+  "context": "Journal window, Suggestions view, names to clarify. Under a list of names with checkboxes. Off until one is ticked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Question over several names, each with a checkbox, and several possible matches as buttons.",
+  "context": "Journal window, Suggestions view, names to clarify. The names are listed below it, and the matches after them.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

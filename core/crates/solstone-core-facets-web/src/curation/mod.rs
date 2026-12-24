@@ -136,7 +136,12 @@ async fn state(
             Json(page).into_response()
         }
         Some(group) => match group_page(value, group, query.offset.unwrap_or(0), query.limit) {
-            Some(page) => Json(page).into_response(),
+            Some(mut page) => {
+                if group == "ambiguity" && query.owner_view {
+                    type_candidates(&root, &mut page["items"]);
+                }
+                Json(page).into_response()
+            }
             None => http::error(
                 "unknown_group",
                 "journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation",
@@ -568,8 +573,33 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
             state["totals"]["pair"] = json!(total);
         }
         state["speaker_candidate_pair_items"] = Value::Array(items);
+        if owner_view {
+            type_candidates(root, &mut state["ambiguity_groups"]);
+        }
     }
     Ok(state)
+}
+
+/// Puts on each candidate of these groups the type its entity record gives, so
+/// the page says "person" only of one. Without a readable record of its own it
+/// stays without a type. Only for the groups on a page: it reads a file each.
+fn type_candidates(root: &Path, groups: &mut Value) {
+    for candidate in groups
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .filter_map(|group| group.get_mut("candidates").and_then(Value::as_array_mut))
+        .flatten()
+        .filter_map(Value::as_object_mut)
+    {
+        let kind = candidate.get("id").and_then(Value::as_str).and_then(|id| {
+            let identity = read_entity_identity(root, id).ok().flatten()?;
+            (identity.entity_id() == id).then(|| identity.value().get("type").cloned())?
+        });
+        if let Some(kind) = kind {
+            candidate.insert("type".to_owned(), kind);
+        }
+    }
 }
 
 // G2-35: resolve facet slugs to the owner-declared title through the same
@@ -2230,6 +2260,52 @@ mod tests {
         assert_eq!(paged["facet_items"], full["facet_items"]);
         let (status, _) = get("/app/curation/api/state?group=facet").await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn a_name_to_clarify_carries_the_type_its_match_is_recorded_with() {
+        let root = crate::test_support::phase_root("populated");
+        crate::test_support::write(
+            &root.path().join("entities/jordan-vance/entity.json"),
+            r#"{"id":"jordan-vance","name":"Jordan Vance","type":"Person"}"#,
+        );
+        for (record, second) in [
+            (
+                r#"{"id":"jordan-vancey","type":"Company"}"#,
+                json!("Company"),
+            ),
+            (r#"{"id":"jordan-vancey"}"#, Value::Null),
+            // Another entity's record in a folder by that name says nothing.
+            (r#"{"id":"someone-else","type":"Person"}"#, Value::Null),
+            ("not json", Value::Null),
+        ] {
+            crate::test_support::write(
+                &root.path().join("entities/jordan-vancey/entity.json"),
+                record,
+            );
+            for (uri, groups) in [
+                (
+                    "/app/curation/api/state?limit=20&owner_view=true",
+                    "/ambiguity_groups",
+                ),
+                (
+                    "/app/curation/api/state?group=ambiguity&limit=20&owner_view=true",
+                    "/items",
+                ),
+            ] {
+                let response = routes(root.path().to_path_buf())
+                    .oneshot(Request::get(uri).body(Body::empty()).expect("request"))
+                    .await
+                    .expect("response");
+                let bytes = to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .expect("body");
+                let body: Value = serde_json::from_slice(&bytes).expect("JSON");
+                let candidates = &body.pointer(groups).expect("groups")[0]["candidates"];
+                assert_eq!(candidates[0]["type"], "Person", "{uri} {record}");
+                assert_eq!(candidates[1]["type"], second, "{uri} {record}");
+            }
+        }
     }
 
     #[test]
