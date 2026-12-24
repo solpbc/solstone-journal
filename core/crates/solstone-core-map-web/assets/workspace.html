@@ -439,6 +439,35 @@
   border: 2px dotted var(--ink-soft);
 }
 
+.map-row-lasted {
+  display: block;
+  white-space: nowrap;
+}
+
+/* On a phone the times go above the words, so the words have the row's width. */
+@media (max-width: 599px) {
+  .map-row {
+    grid-template-columns: 1.2rem minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .map-row-time,
+  .map-row-body {
+    grid-column: 2;
+  }
+  .map-row-time:empty {
+    display: none;
+  }
+  .map-row-mark {
+    grid-area: 1 / 1;
+  }
+  .map-row-lasted {
+    display: inline;
+  }
+  .map-row-lasted::before {
+    content: "· ";
+  }
+}
+
 .map-row-title {
   margin: 0;
   font-weight: 700;
@@ -611,6 +640,29 @@
 .map-why ul {
   margin: 0 0 var(--space-2);
   padding-left: var(--space-4);
+}
+
+/* A stop's button and its closed details share a line. What the details hold
+   starts below both. */
+.map-row-show {
+  float: inline-start;
+  margin: calc(-1 * var(--space-2)) var(--space-4) 0 0;
+}
+
+.map-row-show button {
+  margin: 0;
+}
+
+.map-row-more {
+  margin: calc(-1 * var(--space-2)) 0;
+}
+
+.map-row-more > summary + * {
+  clear: both;
+}
+
+.map-row-more > .map-muted {
+  margin: 0 0 var(--space-1);
 }
 
 .map-accuracy-actions {
@@ -1370,15 +1422,58 @@ button.map-month-row:hover { background: var(--cream); }
     return entry.at ? moment(entry.at, day) : "";
   }
 
+  function isStop(entry) {
+    return entry.kind === "visit" || entry.kind === "stay";
+  }
+
+  // The two ends of a stop, or of one device's report of it. A device can say
+  // it left on a later day than the one its report is kept under.
+  function endsOf(stop) {
+    return stop.kind === "stay" ? [stop.first, stop.last] : [stop.arrival, stop.departure || stop.left];
+  }
+
+  // How long a stop went on, in the minutes its ends are written in. It's
+  // counted between the two instants, so a midnight or a change of zone in
+  // between doesn't alter it. One end alone, or one moment, has no length.
+  function lasted(stop) {
+    const [start, end] = endsOf(stop).map((time) => Math.floor(Date.parse(time?.utc) / 60000));
+    return end > start ? window.JournalFormat.duration((end - start) * 60) : "";
+  }
+
+  // A device as the week's answer names it.
+  function deviceName(device) {
+    if (device.platform === "photo" || device.word_key === "photo") return "photo";
+    if (device.platform === "check_in") return "check-in";
+    return device.visible_name ? `${device.word} (${device.visible_name})` : device.word;
+  }
+
+  // The devices a stop rests on, in one short line: "iphone and ipad". A day
+  // with one device has nothing to tell apart; a photo or check-in says so
+  // either way. `devices` are the day's, by name.
+  function stopSource(stop, devices) {
+    const own = devices[stop.device];
+    if (own === "photo") return window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo');
+    if (own === "check-in") return window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin');
+    if (devices.length < 2) return "";
+    return listed([...new Set((stop.reports || [stop]).map((report) => devices[report.device]).filter(Boolean))]);
+  }
+
   // What a row rests on: each device's own report of the stop, then the
   // readings that count with it.
   function entryMetaLines(entry, data) {
-    const lines = (entry.reports || [entry]).map((report) => entryMeta(report, data));
+    const lines = (entry.reports || [entry]).map((report) => entryMeta(report, data, entry)).filter(Boolean);
     if (entry.readings) lines.push(plural(entry.readings, "reading"));
     return lines;
   }
 
-  function entryMeta(entry, data) {
+  // An end a device gives in the same words as the stop is on the row already.
+  // Without it here, the device agrees.
+  function sameEnd(end, other) {
+    return Boolean(end && other) && moment(end, null) === moment(other, null);
+  }
+
+  // `stop` is the stop a visit or stay is a report of.
+  function entryMeta(entry, data, stop) {
     const device = asArray(data.devices)[entry.device] || {};
     const many = asArray(data.devices).length > 1;
     const parts = [];
@@ -1387,22 +1482,21 @@ button.map-month-row:hover { background: var(--cream); }
       if (entry.precision === "approximate" || entry.precision === "reduced") parts.push(window.JournalI18n.render('journal.window.map.entry.precision.approximate'));
       if (many) parts.push(deviceDescription('from', device, 'journal.window.map.device.from'));
     } else if (entry.kind === "stay") {
+      const [start, end] = endsOf(stop);
       parts.push(deviceDescription('stay', device, 'journal.window.map.entry.stay.recorded.device'));
+      if (!sameEnd(entry.first, start) || !sameEnd(entry.last, end)) parts.push(range(entry.first, entry.last, data.day));
       parts.push(plural(entry.count, "reading"));
     } else if (entry.kind === "visit") {
-      if (device.platform === "photo" || device.word_key === "photo" || device.platform === "check_in") {
-        parts.push(window.JournalI18n.render(device.platform === "check_in"
-          ? 'journal.window.map.window.explanation.from.a.checkin'
-          : 'journal.window.map.window.explanation.from.a.photo'));
-        if (entry.arrival) parts.push(moment(entry.arrival, data.day));
-      } else {
-        // A device can say it left on a later day than this one.
-        const left = entry.departure || entry.left;
-        const displayDay = rangeDay(entry.arrival, left, data.day);
-        parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
-        parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
-        parts.push(left ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(left, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
-      }
+      // A photo or check-in is one moment, and its row says all there is.
+      if (["photo", "check-in"].includes(deviceName(device))) return "";
+      const [start, end] = endsOf(stop);
+      const [arrived, left] = endsOf(entry);
+      const displayDay = rangeDay(arrived, left, data.day);
+      parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
+      if (!arrived) parts.push(window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
+      else if (!sameEnd(arrived, start)) parts.push(window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(arrived, displayDay))]]));
+      if (!left) parts.push(window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
+      else if (!sameEnd(left, end)) parts.push(window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(left, displayDay))]]));
     } else {
       parts.push(deviceDescription('from', device, 'journal.window.map.device.from'));
       parts.push(window.JournalI18n.render('journal.window.map.window.explanation.open.it.in.transcripts.to.see'));
@@ -1410,26 +1504,27 @@ button.map-month-row:hover { background: var(--cream); }
     return parts.join(" · ");
   }
 
-  function entryActions(entry, index) {
-    const segments = asArray(entry.segments);
-    const actions = [];
+  function showButton(entry, index) {
     const drawn = entry.kind === "readings"
       ? asArray(entry.map_points ?? entry.points).length > 0
       : entry.on_map !== false;
-    if (entry.kind !== "unreadable" && drawn) {
-      actions.push(`<button type="button" data-map-show="${index}">${window.JournalI18n.renderHtml('journal.window.map.button.label.show.on.the.map')}</button>`);
-    }
-    if (segments.length === 1) {
-      actions.push(`<a class="map-link" href="${escapeHtml(segments[0].url)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.open.in.transcripts')}</a>`);
-    }
-    let pieces = "";
-    if (segments.length > 1) {
-      const items = segments
-        .map((segment) => `<li><a class="map-link" href="${escapeHtml(segment.url)}">${escapeHtml(pieceTime(segment.segment))}</a></li>`)
-        .join("");
-      pieces = `<details class="map-pieces"><summary>${window.JournalI18n.renderHtml('journal.window.map.entry.transcripts.segments', quantityArgs(segments.length))}</summary><ul>${items}</ul></details>`;
-    }
-    return `<div class="map-row-actions">${actions.join("")}</div>${pieces}`;
+    return entry.kind !== "unreadable" && drawn
+      ? `<button type="button" data-map-show="${index}">${window.JournalI18n.renderHtml('journal.window.map.button.label.show.on.the.map')}</button>`
+      : "";
+  }
+
+  function onlyEntryLink(segments) {
+    return segments.length === 1
+      ? `<a class="map-link" href="${escapeHtml(segments[0].url)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.open.in.transcripts')}</a>`
+      : "";
+  }
+
+  function entryLinks(segments, open = false) {
+    if (segments.length < 2) return "";
+    const items = segments
+      .map((segment) => `<li><a class="map-link" href="${escapeHtml(segment.url)}">${escapeHtml(pieceTime(segment.segment))}</a></li>`)
+      .join("");
+    return `<details class="map-pieces"${open ? " open" : ""}><summary>${window.JournalI18n.renderHtml('journal.window.map.entry.transcripts.segments', quantityArgs(segments.length))}</summary><ul>${items}</ul></details>`;
   }
 
   function markClass(entry) {
@@ -1439,23 +1534,61 @@ button.map-month-row:hover { background: var(--cream); }
     return `map-row-mark-${entry.kind === "stay" ? "visit" : entry.kind}`;
   }
 
-  function renderEntry(entry, index, data) {
-    const where = entryWhere(entry).map((line) => `<p class="map-row-where">${escapeHtml(line)}</p>`).join("");
+  // A long night can rest on hundreds of entries, so past this many their
+  // links wait for their own line to be opened.
+  const LINKS_SHOWN = 12;
+
+  // A stop says where and when it was and which devices were there. How the
+  // journal knows is one closed part under it.
+  function stopParts(entry, index, data) {
+    const segments = asArray(entry.segments);
+    const line = [
+      stopSource(entry, asArray(data.devices).map(deviceName)),
+      entry.on_map === false ? window.JournalI18n.render('journal.window.map.window.explanation.hidden.from.the.map') : "",
+    ].filter(Boolean).join(" · ");
+    const show = showButton(entry, index);
+    const reasons = entryWhy(entry, data);
+    const link = onlyEntryLink(segments);
+    return `${line ? `<p class="map-muted">${escapeHtml(line)}</p>` : ""}
+      ${show ? `<div class="map-row-actions map-row-show">${show}</div>` : ""}
+      <details class="map-why map-row-more"><summary>${window.JournalI18n.renderHtml('journal.window.speakers.quality.details')}</summary>
+        ${placeLink(entry.place_ref)}${metaMarkup(entry, data)}
+        ${reasons.length ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.why.these.words')}</p>${reasonList(reasons)}` : ""}
+        ${link ? `<div class="map-row-actions">${link}</div>` : ""}${entryLinks(segments, segments.length <= LINKS_SHOWN)}</details>`;
+  }
+
+  // Loose readings, and records that couldn't be read.
+  function recordParts(entry, index, data) {
+    const segments = asArray(entry.segments);
     const reasons = entryWhy(entry, data);
     const why = reasons.length
-      ? `<details class="map-why"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.why.these.words')}</summary><ul>${reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></details>`
+      ? `<details class="map-why"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.why.these.words')}</summary>${reasonList(reasons)}</details>`
       : "";
+    return `${metaMarkup(entry, data)}${why}<div class="map-row-actions">${showButton(entry, index)}${onlyEntryLink(segments)}</div>${entryLinks(segments)}`;
+  }
+
+  function metaMarkup(entry, data) {
+    return entryMetaLines(entry, data).map((line) => `<p class="map-muted">${escapeHtml(line)}</p>`).join("");
+  }
+
+  function reasonList(reasons) {
+    return `<ul>${reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul>`;
+  }
+
+  function renderEntry(entry, index, data) {
+    const where = entryWhere(entry).map((line) => `<p class="map-row-where">${escapeHtml(line)}</p>`).join("");
     // In the narrow time column, let the offset wrap as a unit and
     // start the second date on its own line for overnight records.
     const first = entry.arrival || entry.first;
     const last = entry.departure || entry.last;
     let time = entryTime(entry, data.day).replaceAll('\u00a0UTC', ' UTC');
     if (rangeDay(first, last, data.day) === null) time = time.replace('–\u200b', '–\n');
+    const long = isStop(entry) ? lasted(entry) : "";
     return `<li class="map-row" data-map-entry="${index}">
-      <span class="map-row-time">${escapeHtml(time)}</span>
+      <span class="map-row-time">${escapeHtml(time)}${long ? ` <span class="map-row-lasted">${escapeHtml(long)}</span>` : ""}</span>
       <span class="map-row-mark ${markClass(entry)}" aria-hidden="true"></span>
-      <div><p class="map-row-title">${escapeHtml(entryTitle(entry))}</p>${where}${placeLink(entry.place_ref)}
-      ${entryMetaLines(entry, data).map((line) => `<p class="map-muted">${escapeHtml(line)}</p>`).join("")}${why}${entryActions(entry, index)}</div></li>`;
+      <div class="map-row-body"><p class="map-row-title">${escapeHtml(entryTitle(entry))}</p>${where}
+      ${isStop(entry) ? stopParts(entry, index, data) : recordParts(entry, index, data)}</div></li>`;
   }
 
   function accuracyCard(status) {
@@ -2371,16 +2504,8 @@ button.map-month-row:hover { background: var(--cream); }
         const to = Math.max(minute(end, day.day === now?.day ? minute(now, 1440) : 1440), from + 1);
         return `<span data-kind="${escapeHtml(item.kind)}" style="left:${(from / 14.4).toFixed(2)}%;width:${((to - from) / 14.4).toFixed(2)}%"></span>`;
       }).join("");
-      const dayDevices = asArray(day.devices);
-      const manyDevices = dayDevices.length > 1;
       const rows = items.map((item) => {
-        const rawDev = Number.isInteger(item.device) ? dayDevices[item.device] : null;
-        const names = new Set(asArray(item.reports || [item]).map((report) => dayDevices[report.device]).filter(Boolean));
-        const devLabel = rawDev === "photo"
-          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
-          : rawDev === "check-in"
-          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
-          : (manyDevices ? listed([...names]) : null);
+        const devLabel = stopSource(item, asArray(day.devices));
         const metaParts = [];
         if (devLabel) metaParts.push(`<span class="map-muted">${escapeHtml(devLabel)}</span>`);
         if (item.place_ref?.id) {

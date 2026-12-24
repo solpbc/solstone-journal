@@ -785,6 +785,13 @@ test('every supporting segment is linked from its record', async () => {
   assert.strictEqual((markup.match(/data-map-entry=/g) || []).length, day.entries.length);
 });
 
+// What a row says before anything in it is opened.
+function shownText(node) {
+  if (node.nodeType === 3) return node.text;
+  const closed = node.tagName === 'DETAILS' && !node.hasAttribute('open');
+  return node.children.filter((child) => !closed || child.tagName === 'SUMMARY').map(shownText).join('');
+}
+
 // A run of readings, `count` of them, all on the day shown.
 function readingsAt(clock, count = 1, last = clock) {
   const at = (hhmm) => ({ utc: `2026-10-02T${hhmm}:00Z`, clock: hhmm, day: '20261002' });
@@ -855,29 +862,105 @@ test('a link from transcripts opens the fold its record is in, as far as the rec
   assert.deepStrictEqual(await opened('000000_300'), ['0', 1], 'a stop leads the loose readings that share its segment');
 });
 
-test('a stop two devices reported is one row that says what each reported', async () => {
-  const devices = [day.devices[0], { ...day.devices[0], phrase: 'your ipad', word: 'ipad' }];
-  const arrival = time('08:30');
+test('a stop two devices reported is one row that names both, and holds what each reported until it is opened', async () => {
+  const devices = [day.devices[0], { ...day.devices[0], phrase: 'your ipad', word: 'ipad' }, { ...day.devices[0], phrase: 'your watch', word: 'watch' }];
+  const [arrival, departure] = [time('08:30'), time('09:10')];
   const reports = [
     { kind: 'visit', device: 0, arrival, departure: null },
-    { kind: 'stay', device: 1, first: time('08:35'), last: time('09:10'), count: 14 },
+    { kind: 'stay', device: 1, first: time('08:35'), last: departure, count: 14 },
   ];
-  const stop = { ...day.entries[0], arrival, departure: time('09:10'), reports, readings: 3 };
-  const { elements, workspace } = await run({ pathname: '/app/map/20261002', responses: {
-    '/app/map/api/day/20261002': { ...day, devices, entries: [stop] },
-  } });
-  const row = elements['map-view-root'].querySelectorAll('[data-map-entry]');
-  assert.strictEqual(row.length, 1);
-  const lines = row[0].querySelectorAll('.map-muted').map((line) => line.textContent);
-  const data = { ...day, devices };
-  assert.deepStrictEqual(lines, [workspace.entryMeta(reports[0], data), workspace.entryMeta(reports[1], data), '3 readings'].map(escapeHtml));
-  assert.ok(lines[0].includes('iphone') && lines[1].includes('ipad'));
+  const stop = { ...day.entries[0], arrival, departure, reports, readings: 3 };
+  const open = async (entry) => {
+    const { elements, workspace, page } = await run({ pathname: '/app/map/20261002', responses: {
+      '/app/map/api/day/20261002': { ...day, devices, entries: [entry] },
+    } });
+    const rows = elements['map-view-root'].querySelectorAll('[data-map-entry]');
+    assert.strictEqual(rows.length, 1);
+    const more = rows[0].querySelectorAll('details').filter((node) => !node.parentNode.closest('details'));
+    assert.strictEqual(more.length, 1, 'one part to open');
+    return { shown: shownText(rows[0]), held: more[0].querySelectorAll('.map-muted').map((line) => line.textContent), workspace, page };
+  };
+  const { shown, held, workspace, page } = await open(stop);
+  const words = (id, args) => page.JournalI18n.render(`journal.window.map.${id}`, args);
+  assert.ok(shown.includes('iphone and ipad') && !shown.includes('watch'), shown);
+  assert.ok(held.every((line) => !shown.includes(line)), 'what each reported waits');
+  const at = (moment) => workspace.moment(moment, day.day);
+  const [phone, tablet, readings] = held;
+  assert.ok(phone.includes('iphone') && phone.includes(words('entry.time.missing.departure')), phone);
+  assert.ok(!phone.includes(at(arrival)), 'an end it shares with the stop is on the row already');
+  assert.ok(tablet.includes('ipad') && tablet.includes('8:35'), 'an end of its own is said');
+  assert.ok(tablet.includes('14') && readings.includes('3'));
 
-  const week = { start: '20260928', previous: '20260921', next: '20261005', days: [
+  // Two devices that agree with the stop add no times to it.
+  const same = await open({ ...stop, reports: [{ kind: 'visit', device: 0, arrival, departure }, { kind: 'stay', device: 1, first: arrival, last: departure, count: 14 }] });
+  assert.ok(!same.held.slice(0, 2).some((line) => line.includes(at(arrival)) || line.includes(at(departure))), String(same.held));
+  // One device alone is named when the day has others.
+  assert.ok((await open({ ...stop, device: 1, reports: undefined })).shown.includes('ipad'));
+
+  const week = { start: '20260927', previous: '20260920', next: '20261004', days: [
     { day: '20261002', readings: 3, devices: ['iphone', 'ipad', 'watch'], items: [stop] },
   ] };
   const weekPage = await run({ pathname: '/app/map/week/20261002', responses: { '/app/map/api/week/20261002': week } });
   assert.ok(weekPage.elements['map-view-root'].innerHTML.includes('>iphone and ipad<'));
+});
+
+test('a stop says how long it went on, whatever its clocks did in between', async () => {
+  // The journal keeps UTC-7.
+  const journalClock = { zone: () => 'Etc/GMT+7', parts: (instant) => {
+    const [hour, minute] = new Date(new Date(instant).getTime() - 7 * 3600 * 1000).toISOString().slice(11, 16).split(':');
+    return { hour, minute };
+  } };
+  const at = (utc, offset = -7) => {
+    const local = new Date(Date.parse(utc) + offset * 3600 * 1000).toISOString();
+    return { utc, clock: local.slice(11, 16), day: local.slice(0, 10).replaceAll('-', '') };
+  };
+  const visit = (arrival, departure, extra) => ({ kind: 'visit', device: 0, area: { label: 'near Denver, Colorado' },
+    arrival, departure, point: [39.75, -105.0, 40], segments: day.entries[0].segments, ...extra });
+  const devices = [day.devices[0], { phrase: 'a photo', word: 'photo', word_key: 'photo', platform: 'photo', readings: 0, visits: 1 }];
+  const cases = [
+    ['by the minutes shown, not the seconds', visit(at('2026-10-02T18:01:50Z'), at('2026-10-02T18:47:10Z')), 46],
+    ['a worked-out stay', { ...visit(), kind: 'stay', first: at('2026-10-02T15:30:00Z'), last: at('2026-10-02T16:01:00Z'), count: 18 }, 31],
+    ['past midnight', visit(at('2026-10-02T01:14:00Z'), at('2026-10-02T14:44:00Z')), 13 * 60 + 30],
+    ['into another zone', visit(at('2026-10-02T16:00:00Z'), at('2026-10-02T17:15:00Z', -5)), 75],
+    ['one end', visit(at('2026-10-02T18:00:00Z'), null), null],
+    ['the other end', visit(null, at('2026-10-02T18:00:00Z')), null],
+    ['no end', visit(null, null), null],
+    ['a photo', visit(at('2026-10-02T18:00:00Z'), at('2026-10-02T18:00:00Z'), { device: 1 }), null],
+    ['readings', { ...readingsAt('12:00', 4, '12:40') }, null],
+  ];
+  for (const [name, entry, minutes] of cases) {
+    const { elements, page } = await run({ pathname: '/app/map/20261002', journalClock, responses: {
+      '/app/map/api/day/20261002': { ...day, devices, entries: [entry] },
+    } });
+    const said = elements['map-view-root'].querySelector('.map-row-lasted');
+    assert.strictEqual(said && said.textContent, minutes && page.JournalFormat.duration(minutes * 60), name);
+  }
+});
+
+test('a stop off the map says so, a photo says it is one, and a record to look into keeps its link in sight', async () => {
+  const devices = [day.devices[0], { phrase: 'a photo', word: 'photo', word_key: 'photo', platform: 'photo', readings: 0, visits: 1 }];
+  const taken = time('12:00');
+  const entries = [stayDay.entries[1], { ...stayDay.entries[1], device: 1, on_map: true, place_ref: null, arrival: taken, departure: taken }, day.entries[3]];
+  const { elements, page } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': { ...day, devices, entries } } });
+  const words = (id) => page.JournalI18n.render(`journal.window.map.window.explanation.${id}`);
+  const [hidden, photo, unreadable] = elements['map-view-root'].querySelectorAll('[data-map-entry]');
+  assert.ok(shownText(hidden).includes(words('hidden.from.the.map')) && !hidden.querySelector('[data-map-show]'));
+  assert.ok(shownText(photo).includes(words('from.a.photo')) && photo.querySelector('[data-map-show]'));
+  assert.ok(!shownText(photo).includes(words('hidden.from.the.map')));
+  assert.ok(unreadable.querySelector('.map-link') && !unreadable.querySelector('.map-link').closest('details'));
+});
+
+test('a stop that rests on many entries keeps their links behind one more line', async () => {
+  const segments = (count) => Array.from({ length: count }, (_, index) => readingsAt(clockAt(index * 5)).segments[0]);
+  const links = async (count) => {
+    const { elements } = await run({ pathname: '/app/map/20261002', responses: {
+      '/app/map/api/day/20261002': { ...day, entries: [{ ...stayDay.entries[0], segments: segments(count) }] },
+    } });
+    const list = elements['map-view-root'].querySelector('.map-pieces');
+    assert.strictEqual(list.querySelectorAll('a').length, count);
+    return list.hasAttribute('open');
+  };
+  assert.deepStrictEqual([await links(3), await links(150)], [true, false]);
 });
 
 test('a link from transcripts brings only a unique matching record into view', async () => {
@@ -921,7 +1004,7 @@ test('overnight records, visit details and device summaries date both endpoints'
   const data = { ...day, devices: [{ ...day.devices[0], first: arrival, last: departure }], entries: [visit] };
   const { workspace, elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': data } });
   const device = elements['map-view-root'].querySelector('.map-device-count').innerHTML;
-  for (const text of [workspace.entryTime(visit, day.day), workspace.entryMeta(visit, data), device]) {
+  for (const text of [workspace.entryTime(visit, day.day), workspace.entryMeta(visit, data, { kind: 'visit' }), device]) {
     assert.ok(text.includes(workspace.moment(arrival, null)), text);
     assert.ok(text.includes(workspace.moment(departure, null)), text);
   }
@@ -2081,7 +2164,9 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   const photoMarkup = photoRes.elements['map-view-root'].innerHTML;
   const photoTime = photoRes.workspace.moment(photoDay.entries[0].arrival, '20261002');
   const openTime = photoRes.workspace.moment(photoDay.entries[1].arrival, '20261002');
-  assert.ok(photoMarkup.includes(`from a photo · ${photoTime}`), 'photo visit renders single timestamp attribution');
+  const says = (page, id) => shownText(page.elements['map-view-root'].querySelector('[data-map-entry="0"]')).includes(page.page.JournalI18n.render(`journal.window.map.window.explanation.${id}`));
+  const timed = (markup) => markup.includes(`<span class="map-row-time">${photoTime}</span>`);
+  assert.ok(timed(photoMarkup) && says(photoRes, 'from.a.photo'), 'photo visit renders single timestamp attribution');
   assert.ok(photoMarkup.includes('the photo&#39;s location is within 12 m'), 'photo explanation uses photo wording');
   const checkInDay = {
     ...photoDay,
@@ -2091,7 +2176,7 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   const checkInRes = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': checkInDay } });
   const checkInMarkup = checkInRes.elements['map-view-root'].innerHTML;
   assert.ok(checkInMarkup.includes('from your check-in<'), 'a check-in heads its own card');
-  assert.ok(checkInMarkup.includes(`from a check-in · ${photoTime}`), 'a check-in is one moment, not a visit with an end');
+  assert.ok(timed(checkInMarkup) && says(checkInRes, 'from.a.checkin'), 'a check-in is one moment, not a visit with an end');
   assert.ok(checkInMarkup.includes('the check-in&#39;s location is within 12 m'), 'a check-in explains its own margin');
   assert.ok(!/photo|your device\b|reported|1 visit/.test(checkInMarkup), 'a check-in is never a photo, a visit or a device report');
   const townDay = {
