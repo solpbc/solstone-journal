@@ -4669,8 +4669,10 @@ function importNoteKey(key, erase) {
 }
 
 // Where a deleted import is: still in the journal, in the trash, or in neither.
+// The trash is read last: an import on its way there is then in one of the two.
 async function importWhereabouts(id) {
-  const [here, trash] = await Promise.all([importIsHere(ctx.read, id), importTrash(ctx.read)]);
+  const here = await importIsHere(ctx.read, id);
+  const trash = await importTrash(ctx.read);
   const item = trash.items.find(entry => entry.kind === 'import' && entry.import_id === id) || null;
   return { here, item, moving: Boolean(trash.unfinished) || (trash.stopped || []).some(entry => entry.import_id === id) };
 }
@@ -5031,11 +5033,12 @@ async function deleteSetFromList(items, erase) {
       check: async () => {
         // Gone doesn't say whether the backups go too.
         if (erase && chosen) return null;
+        // The trash last, as for one import.
+        for (const id of ids) if (await importIsHere(ctx.read, id)) return null;
         const trash = await importTrash(ctx.read);
         const items = new Map(trash.items.filter(entry => entry.kind === 'import').map(entry => [entry.import_id, entry]));
         const done = ids.filter(id => items.has(id));
         if (done.length !== (erase ? 0 : ids.length) || (erase && trash.unfinished)) return null;
-        for (const id of ids) if (await importIsHere(ctx.read, id)) return null;
         shownAs = { failed: [], done: ids.map(id => ({ id, result: erase ? { erased: true } : { trash: items.get(id) } })) };
         return shownAs;
       },

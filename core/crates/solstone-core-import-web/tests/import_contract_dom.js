@@ -3100,7 +3100,7 @@ module.exports = async function importContractCases(crateDir) {
   const refuseFirst = (p) => p.writes().find((call) => !call.settled).answer({ error: 'the journal said no', reason_code: 'the_reason' }, 400);
   const said = (p) => p.errors.filter((e) => e.context === 'showError').map((e) => e.error.message);
   const unsettled = (p, state = 'unconfirmed') => p.window.SolWrites.unsettledText(state);
-  async function confirmDelete(p, id) {
+  async function confirmDelete(p, id, erase = false) {
     p.press(p.byId('importSelectBtn'));
     for (const one of [id].flat()) {
       const box = p.q(`tr[data-import-id="${one}"] input[data-import-pick]`);
@@ -3109,7 +3109,8 @@ module.exports = async function importContractCases(crateDir) {
     }
     p.press(p.byId('importPickDelete'));
     await settle();
-    p.press(p.byId('importDeleteModalConfirm'));
+    if (erase) p.press(p.byId('importDeleteModalErase'));
+    p.press(p.byId(erase ? 'importDeleteModalEraseConfirm' : 'importDeleteModalConfirm'));
     await settle();
   }
   // Chooses a file for the chatgpt guide, then previews and starts it.
@@ -3321,6 +3322,38 @@ module.exports = async function importContractCases(crateDir) {
       await settle();
       const gone = p.window.location.pathname === '/app/import/' || p.loads.some((url) => url.endsWith('/app/import/'));
       assert.ok(gone === settled, `in the trash: ${left}`);
+    }
+  });
+
+  await test('an erase whose reply is lost is not told as erased when the import goes to the trash between the two reads', async () => {
+    for (const ids of [[DONE], [DONE, '20261031_080000']]) {
+      for (const erased of [false, true]) {
+        const j = keeping((key) => !key.startsWith('GET'));
+        j.mode = 'never';
+        const asksTrash = (call) => call.url === '/app/settings/api/trash';
+        const asks = (call) => asksTrash(call) || ids.some((id) => call.url === `/app/import/api/${id}`);
+        const p = await boot(env, '/app/import/', { answers: (url, opts) => (asks({ url }) ? undefined : j.answer(url, opts)) });
+        const leave = (id) => {
+          j.rows.delete(id);
+          if (!erased) j.trash.push({ id: `t-${id}`, kind: 'import', import_id: id });
+        };
+        if (erased) ids.forEach(leave);
+        await confirmDelete(p, ids, true);
+        // Of the reads that are out, the journal answers the one of the trash
+        // first. The import goes there right after the first answer.
+        for (let round = 0; round < 10; round += 1) {
+          const out = p.calls.filter((call) => asks(call) && !call.settled);
+          if (!out.length) break;
+          const call = out.find(asksTrash) || out[0];
+          const answer = j.answer(call.url);
+          if (answer instanceof Answered) call.answer(answer.body, answer.status);
+          else call.answer(answer);
+          ids.filter((id) => j.rows.has(id)).forEach(leave);
+          await settle();
+        }
+        const { icon, autoDismiss } = p.notices.at(-1);
+        assert.deepStrictEqual([icon, Boolean(autoDismiss)], erased ? ['trash-2', true] : ['triangle-alert', false], `${ids.length} imports, erased: ${erased}`);
+      }
     }
   });
 
