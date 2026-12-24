@@ -1526,6 +1526,21 @@ impl JournalPhotoReceiptStore {
         Ok(records.into_values().collect())
     }
 
+    /// A positive hint for streams outside the photo writers. A missing
+    /// index cannot rule out legacy receipts for a photo.
+    pub fn has_segment_index(
+        &self,
+        coord: &PhotoSegmentCoordinate,
+    ) -> Result<bool, PhotoReceiptError> {
+        validate_coordinate(coord)?;
+        let Some(_lock) = self.lock_for_read_if_present()? else {
+            return Ok(false);
+        };
+        Ok(self
+            .read_index_unlocked(INDEX_KIND_SEG, &segment_coord_hash(coord))?
+            .is_some())
+    }
+
     /// Fail-closed enumeration of all 2-hex-sharded primary receipt hashes on disk
     /// (for bulk wanted/dashboard snapshots).
     pub fn read_present_shard_hashes(&self) -> Result<HashSet<String>, PhotoReceiptError> {

@@ -4217,3 +4217,313 @@ fn managed_removal_recognizes_only_consistent_prescan_links() {
     );
     assert_eq!(remove_collections(root, cid, true).unwrap(), 0);
 }
+
+#[test]
+fn erase_inline_folder_rechecks_receipts_without_an_index() {
+    use solstone_core_segment::photo_receipt::{
+        OriginalDigest, OriginalDigestTrust, PhotoSegmentCoordinate, verified_original_shard_hash,
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let stream = "desk_folder_deadbeef0011";
+    let rel = format!("chronicle/20261205/{stream}/130000_300");
+    let dir = root.join(&rel);
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    fs::write(
+        dir.join("talents/folder_activity.json"),
+        br#"{"v":1,"folder_id":"camera","folder_name":"Camera","events":[]}"#,
+    )
+    .unwrap();
+    let img = exif_rotated_jpeg(12);
+    fs::write(dir.join("photo_1.jpg"), &img).unwrap();
+    let item = trash_one_segment(root, "20261205", stream, "130000_300");
+    let coord = PhotoSegmentCoordinate {
+        day: "20261205".into(),
+        stream: stream.into(),
+        segment: "130000_300".into(),
+    };
+    let receipts = root.join("config/photos/received");
+    fs::remove_dir_all(receipts.join("idx/seg")).unwrap();
+    let store = JournalPhotoReceiptStore::new(root);
+    let records = store.lookup_segment_receipts(&coord).unwrap();
+    assert!(records.iter().any(|r| r.owner_suppressed));
+    let key = verified_original_shard_hash(&OriginalDigest {
+        sha256: sha256_hex(&img),
+        bytes: Some(img.len() as u64),
+        trust: OriginalDigestTrust::JournalVerifiedOriginal,
+    })
+    .unwrap();
+    let primary = receipts.join(&key[..2]).join(format!("{key}.json"));
+    let before = fs::read(&primary).unwrap();
+    fs::write(&primary, b"{").unwrap();
+    let erase = || {
+        with_kinds(root, |kinds| {
+            solstone_core_trash::erase(root, kinds, &item.id, Action::Erase, surface())
+        })
+    };
+    assert!(erase().is_err());
+    assert_eq!(
+        fs::read(
+            solstone_core_trash::held_file(root, &item.id, &rel)
+                .unwrap()
+                .join("photo_1.jpg")
+        )
+        .unwrap(),
+        img
+    );
+    fs::write(primary, before).unwrap();
+    erase().unwrap();
+    assert!(
+        store
+            .lookup_segment_receipts(&coord)
+            .unwrap()
+            .iter()
+            .any(|r| r.owner_suppressed)
+    );
+}
+
+#[test]
+fn erase_audio_with_retained_original_still_suppresses_photo() {
+    use solstone_core_segment::photo_receipt::PhotoSegmentCoordinate;
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let dir = journal.join("chronicle/20261205/recorder/130000_300");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("audio.flac"), b"audio").unwrap();
+    let bytes = exif_rotated_jpeg(30);
+    fs::write(dir.join("retained_original.jpg"), &bytes).unwrap();
+    let item = trash_one_segment(journal, "20261205", "recorder", "130000_300");
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::erase(journal, kinds, &item.id, Action::Erase, surface())
+    })
+    .unwrap();
+    let coord = PhotoSegmentCoordinate {
+        day: "20261205".into(),
+        stream: "recorder".into(),
+        segment: "130000_300".into(),
+    };
+    let found = JournalPhotoReceiptStore::new(journal)
+        .lookup_segment_receipts(&coord)
+        .unwrap();
+    assert!(
+        found.iter().any(|r| r.owner_suppressed
+            && r.verified_original_sha256() == Some(sha256_hex(&bytes).as_str()))
+    );
+}
+
+#[test]
+fn erase_audio_ignores_damage_to_an_unrelated_photo() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let rel = "chronicle/20261205/recorder/130000_300";
+    let dir = journal.join(rel);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("audio.flac"), b"audio").unwrap();
+    let item = trash_one_segment(journal, "20261205", "recorder", "130000_300");
+    let shard = journal.join(format!("config/photos/received/aa/{}.json", "a".repeat(64)));
+    fs::create_dir_all(shard.parent().unwrap()).unwrap();
+    fs::write(&shard, b"{").unwrap();
+    let held = solstone_core_trash::held_file(journal, &item.id, rel).unwrap();
+    assert!(held.join("audio.flac").is_file());
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::erase(journal, kinds, &item.id, Action::Erase, surface())
+    })
+    .unwrap();
+    assert!(!held.exists());
+    assert_eq!(fs::read(shard).unwrap(), b"{");
+}
+
+#[test]
+fn erase_same_second_import_keeps_the_next_photos_links() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let store = default_photo_receipt_store(journal);
+    let publish = |id: &str, bytes: &[u8]| {
+        let path = journal.join(format!("{id}.jpg"));
+        fs::write(&path, bytes).unwrap();
+        let seg =
+            direct_import_with_fallback(&path, journal, id, &CountingWire::kept()).created_segment;
+        let imp = journal.join("imports").join(id);
+        fs::create_dir_all(&imp).unwrap();
+        fs::write(
+            imp.join("import.json"),
+            serde_json::json!({"import_id":id,"source_type":"image","status":"completed"})
+                .to_string(),
+        )
+        .unwrap();
+        fs::write(imp.join("imported.json"),serde_json::json!({"segments":[{"day":seg.day,"stream":seg.stream,"segment":seg.segment}],"all_created_files":[]}).to_string()).unwrap();
+        (seg.day, seg.segment)
+    };
+    let deliver = |id: &str, bytes: &[u8]| {
+        receive_collection_photo(
+            journal,
+            &CollectionCopyRequest {
+                collection: &folder_collection("cid-c", id),
+                submitter_cid: "cid-c",
+                device_name: None,
+                candidate_id: "cand-1c",
+                submitter_local_id: None,
+                cloud_id: None,
+                wanted_revision: Some("r1"),
+                delivery_mode: DeliveryMode::Original,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Original,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                sender_original_sha256: None,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes,
+                submitted_filename: "photo_original.jpg",
+            },
+            &sample_metadata("2026-12-06T16:00:00Z"),
+            store.as_ref(),
+        )
+        .unwrap()
+    };
+    let first = exif_rotated_jpeg(25);
+    let second = exif_rotated_jpeg(55);
+    let a = publish("20261203_080100", &first);
+    let old = trash_one_import(journal, "20261203_080100");
+    // A stop after moving the files can leave an unmarked space. Hide
+    // both the tombstone and receipt index so only Trash knows the claim.
+    let place = journal
+        .join("chronicle")
+        .join(&a.0)
+        .join("import.image")
+        .join(&a.1);
+    let marker = journal.join("saved-marker");
+    fs::rename(&place, &marker).unwrap();
+    let receipts = journal.join("config/photos/received");
+    let saved = journal.join("first-receipts");
+    fs::rename(&receipts, &saved).unwrap();
+    let b = publish("20261203_080101", &second);
+    assert_ne!(a, b);
+    // Simulate a recording written by an older journal over this claim.
+    // Neither Trash nor its receipt suppression may take the replacement.
+    let b_dir = journal
+        .join("chronicle")
+        .join(&b.0)
+        .join("import.image")
+        .join(&b.1);
+    fs::rename(&b_dir, &place).unwrap();
+    let file_b = place.join(
+        read_photo_observation(&place)
+            .unwrap()
+            .source
+            .artifact_selector,
+    );
+    let bytes = fs::read(&file_b).unwrap();
+    let refused = trash_segment(
+        journal,
+        &RetentionIndex::new(journal),
+        &MadeFromIt::new(),
+        Unit::Segment {
+            day: a.0.clone(),
+            stream: "import.image".into(),
+            segment: a.1.clone(),
+        },
+        format!("chronicle/{}/import.image/{}", a.0, a.1),
+        Action::SegmentDelete,
+        surface(),
+    );
+    assert!(matches!(
+        refused,
+        Err(solstone_core_trash::TrashError::Held(_))
+    ));
+    assert_eq!(fs::read(&file_b).unwrap(), bytes);
+    assert_eq!(
+        solstone_core_trash::ids(journal).unwrap(),
+        vec![old.id.clone()]
+    );
+    fs::rename(&place, &b_dir).unwrap();
+    fs::rename(&marker, &place).unwrap();
+    fn merge_receipts(saved: &Path, live: &Path) {
+        fs::create_dir_all(live).unwrap();
+        for entry in fs::read_dir(saved).unwrap() {
+            let entry = entry.unwrap();
+            let dest = live.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                merge_receipts(&entry.path(), &dest);
+            } else {
+                fs::rename(entry.path(), dest).unwrap();
+            }
+        }
+    }
+    merge_receipts(&saved, &receipts);
+    assert_eq!(a.0, b.0);
+    assert_ne!(a, b, "two different originals at one capture second");
+    let check = |id: &str| {
+        assert!(
+            matches!(deliver(id,&second),CollectionPhotoReceiptOutcome::AlreadyReceived{coordinate,..} if coordinate.stream=="import.image" && coordinate.segment==b.1)
+        )
+    };
+    check("before");
+    let work = journal.join("facets/work");
+    fs::create_dir_all(work.join("activities")).unwrap();
+    fs::write(
+        work.join("facet.json"),
+        r#"{"name":"work","description":"Work"}"#,
+    )
+    .unwrap();
+    let file = work.join("activities/20261204.jsonl");
+    let correction = |seg: &(String, String)| serde_json::json!({"key":{"day":seg.0,"stream":"import.image","segment":seg.1,"artifact_selector":"original.jpg"},"action":"removed","timestamp":"2026-12-04T10:00:00Z"});
+    let row = serde_json::json!({"id":"one","media_corrections":[correction(&a),correction(&b)]});
+    fs::write(&file, format!("{row}\n")).unwrap();
+    let marker = place.join("tombstone.json");
+    let original = fs::read(&marker).unwrap();
+    let mut wrong: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    wrong["cid"] = "someone-else".into();
+    fs::write(&marker, wrong.to_string()).unwrap();
+    assert!(
+        with_kinds(journal, |kinds| {
+            solstone_core_trash::erase(journal, kinds, &old.id, Action::Erase, surface())
+        })
+        .is_err()
+    );
+    assert_eq!(
+        solstone_core_trash::item(journal, &old.id)
+            .unwrap()
+            .unwrap()
+            .state,
+        solstone_core_trash::State::Trashed
+    );
+    assert!(
+        with_kinds(journal, |kinds| {
+            solstone_core_trash::attach(journal, kinds, &old.id, Action::Recover, surface())
+        })
+        .is_err()
+    );
+    assert_eq!(fs::read_to_string(&file).unwrap(), format!("{row}\n"));
+    fs::write(marker, original).unwrap();
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::erase(journal, kinds, &old.id, Action::Erase, surface())
+    })
+    .unwrap();
+    let saved: serde_json::Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    assert_eq!(
+        saved["media_corrections"],
+        serde_json::json!([correction(&b)])
+    );
+    check("after");
+    assert!(matches!(
+        deliver("old", &first),
+        CollectionPhotoReceiptOutcome::SuppressedByOwner { .. }
+    ));
+    let newer = trash_one_import(journal, "20261203_080101");
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::attach(journal, kinds, &newer.id, Action::Recover, surface())
+    })
+    .unwrap();
+    check("restored");
+    let c = publish("20261203_080102", &exif_rotated_jpeg(95));
+    assert_ne!(c, a);
+    let reimport = publish("20261203_080103", &first);
+    assert!(
+        matches!(deliver("again",&first),CollectionPhotoReceiptOutcome::AlreadyReceived{coordinate,..} if coordinate.segment==reimport.1)
+    );
+}

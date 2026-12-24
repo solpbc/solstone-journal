@@ -1030,9 +1030,6 @@ fn allocate_image_segment(
                 path: candidate_path.clone(),
                 detail: error.to_string(),
             };
-        // A key the owner removed is free again: what arrives is new data. Only
-        // a removal still in progress steps on. A preview does not touch the
-        // tombstone; a publish lets it give way before the write lock is taken.
         let removed = match solstone_core_segment::owner_deletion_state(&candidate_path)
             .map_err(candidate_io)?
         {
@@ -1041,6 +1038,34 @@ fn allocate_image_segment(
             solstone_core_segment::OwnerDeletionState::Staged
             | solstone_core_segment::OwnerDeletionState::Occupied => continue,
         };
+        // Activity corrections and receipt suppression address a photo by
+        // coordinate. Keep a removed import's place reserved, even after its
+        // trash item expires. A deliberate new import gets a fresh place.
+        if removed && stream == "import.image" {
+            use solstone_core_segment::photo_receipt::{
+                JournalPhotoReceiptStore, PhotoSegmentCoordinate,
+            };
+            let io = |detail: String| ImageImportError::JournalIo {
+                path: candidate_path.clone(),
+                detail,
+            };
+            let marker =
+                fs::read(candidate_path.join("tombstone.json")).map_err(|e| io(e.to_string()))?;
+            let marker: serde_json::Value =
+                serde_json::from_slice(&marker).map_err(|e| io(e.to_string()))?;
+            if marker.get("cid").is_some()
+                || !JournalPhotoReceiptStore::new(journal_root)
+                    .lookup_segment_receipts(&PhotoSegmentCoordinate {
+                        day: day.clone(),
+                        stream: stream.to_owned(),
+                        segment: segment.clone(),
+                    })
+                    .map_err(|e| io(e.to_string()))?
+                    .is_empty()
+            {
+                continue;
+            }
+        }
         let reclaimed = removed && publish && {
             match solstone_core_segment::reclaim_for_arrival(&candidate_path)
                 .map_err(candidate_io)?
@@ -1066,6 +1091,36 @@ fn allocate_image_segment(
         } else {
             None
         };
+        if stream == "import.image"
+            && !candidate_path
+                .try_exists()
+                .map_err(|e| ImageImportError::JournalIo {
+                    path: candidate_path.clone(),
+                    detail: e.to_string(),
+                })?
+        {
+            use solstone_core_segment::photo_receipt::{
+                JournalPhotoReceiptStore, PhotoSegmentCoordinate,
+            };
+            let io = |detail: String| ImageImportError::JournalIo {
+                path: candidate_path.clone(),
+                detail,
+            };
+            let coord = PhotoSegmentCoordinate {
+                day: day.clone(),
+                stream: stream.into(),
+                segment: segment.clone(),
+            };
+            if JournalPhotoReceiptStore::new(journal_root)
+                .has_segment_index(&coord)
+                .map_err(|e| io(e.to_string()))?
+                || solstone_core_trash::claimed_paths(journal_root, "")
+                    .map_err(|e| io(e.to_string()))?
+                    .contains(&format!("chronicle/{day}/{stream}/{segment}"))
+            {
+                continue;
+            }
+        }
         let create = if reclaimed {
             // Under the lock, the reclaimed folder is ours only while it is
             // still empty; anything written into it meanwhile steps us on.
