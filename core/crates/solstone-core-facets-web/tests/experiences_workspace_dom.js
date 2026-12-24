@@ -85,6 +85,7 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
   const returns = new Set();
   const listeners = new Map();
   const ready = [];
+  let locks = 0;
   const env = { doc, ready, clock, reads: [], posts: [], questions: [], notices: [], list, answers: { ...sharing }, offline: false, polls };
   const timers = { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, setInterval() {}, clearInterval() {} };
   const fetch = async (target, { method = 'GET', body } = {}) => {
@@ -118,7 +119,11 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
       error: () => '<div class="is-error"><button type="button" class="surface-state-retry"></button></div>',
     },
     appEvents: { linkLost: () => false, onLink: () => () => {} },
-    solContinuity: { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } },
+    solContinuity: {
+      resting: () => false,
+      visit() { const at = locks; return () => at === locks; },
+      onReturn(fn) { returns.add(fn); return () => returns.delete(fn); },
+    },
     AppServices: {
       visibleInterval(fn) { polls.add(fn); return () => polls.delete(fn); },
       notifications: { show: (notice) => env.notices.push(notice) },
@@ -191,6 +196,7 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
     // Until the page has told the owner it can't say.
     giveUp: () => clock.advance(61000),
     async lockAndUnlock(meanwhile = () => {}) {
+      locks += 1;
       win.SolWrites.lock();
       await meanwhile();
       (listeners.get('sol-dashboard-unlocked') || []).forEach((fn) => fn({ type: 'sol-dashboard-unlocked' }));
@@ -1276,6 +1282,117 @@ test('sharing: a sign-in refused late is said once', async () => {
   await reply(answered(410, 'that sign-in is over'));
   assert.ok(said(env).includes('that sign-in is over'));
   assert.strictEqual(env.notices.length, 0);
+});
+
+// A sign-in in the app: it gets ready, and brings back the address the sign-in
+// page ended on, each when the test says so.
+const BACK = 'app.solstone:/callback?code=zq7';
+async function appSignin() {
+  const env = await createPage({ sharing: social(SHARING['signing in'].start) });
+  const stored = [];
+  env.win.sessionStorage = { getItem: () => null, setItem: (key, value) => { stored.push(value); }, removeItem() {} };
+  const step = () => { let done; const wait = new Promise((resolve) => { done = resolve; }); return { wait, done: async (value) => { done(value); await env.settle(); } }; };
+  const ready = step();
+  const back = step();
+  env.win.solstoneOAuthBroker = {
+    async run({ start, finish }) {
+      await ready.wait;
+      const started = await start({ redirectUri: 'app.solstone:/callback' });
+      if (!started.available) return { ok: false, outcome: 'unavailable' };
+      return { ok: true, result: await finish({ attemptId: started.attemptId, callbackUrl: await back.wait }) };
+    },
+    cancelActive: async () => null,
+  };
+  const people = async () => {
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click('[data-share-tab="people"]');
+  };
+  await people();
+  await env.typeInto('[data-share-signin-handle]', 'me.example');
+  await submit(env, '[data-share-signin-form]');
+  return {
+    env,
+    people,
+    ready: ready.done,
+    back: () => back.done(BACK),
+    sent: (path) => env.posts.filter(({ url }) => url === `${SOCIAL}${path}`).map(({ body }) => body),
+    // The address is nowhere but in the page's memory.
+    hidden: () => !said(env).includes('zq7') && !env.win.location.href.includes('zq7') && !stored.join().includes('zq7')
+      && !env.doc.querySelectorAll('input').some((input) => `${input.value} ${input.getAttribute('value')}`.includes('zq7')),
+  };
+}
+const unsent = (env) => said(env).includes(env.win.SolWrites.unsettledText('not_sent'));
+const LOCKS = {
+  'a lock that stays': (env, next) => env.lockAndUnlock(next),
+  'a lock that is over': async (env, next) => { await env.lockAndUnlock(); await next(); },
+};
+for (const [lock, during] of Object.entries(LOCKS)) {
+  test(`sharing: a sign-in in the app isn't begun after ${lock}, until the owner presses again`, async () => {
+    const { env, ready, sent } = await appSignin();
+    await during(env, async () => {
+      await ready();
+      assert.strictEqual(sent('/signin').length, 0);
+    });
+    assert.strictEqual(sent('/signin').length, 0);
+    assert.ok(unsent(env));
+    assert.strictEqual(env.q('[data-share-signin-handle]').value, 'me.example');
+    await submit(env, '[data-share-signin-form]');
+    assert.strictEqual(sent('/signin').length, 1);
+  });
+
+  test(`sharing: the address a sign-in in the app came back with goes after ${lock} only when the owner presses, and once`, async () => {
+    const { env, ready, back, sent, hidden } = await appSignin();
+    await ready();
+    await during(env, async () => {
+      await back();
+      assert.ok(hidden());
+      assert.strictEqual(sent('/signin/finish').length, 0);
+    });
+    assert.strictEqual(sent('/signin/finish').length, 0);
+    assert.ok(unsent(env) && hidden());
+    await env.lockAndUnlock();
+    assert.strictEqual(sent('/signin/finish').length, 0);
+    env.answers[`POST ${SOCIAL}/signin/finish`] = SHARING['signing in'].answer;
+    await submit(env, '[data-share-signin-paste]');
+    assert.deepStrictEqual(sent('/signin/finish'), [{ attempt_id: 'one', callback_url: BACK }]);
+    assert.ok(env.q('[data-share-signout]') && hidden());
+  });
+}
+
+test('sharing: an address that was held goes with its sign-in: sent, called off, or left', async () => {
+  const held = async () => {
+    const page = await appSignin();
+    await page.ready();
+    await page.env.lockAndUnlock();
+    await page.back();
+    assert.ok(unsent(page.env));
+    return page;
+  };
+  const begins = async ({ env, sent }) => {
+    env.win.solstoneOAuthBroker = null;
+    await submit(env, '[data-share-signin-form]');
+    const before = sent('/signin/finish').length;
+    await submit(env, '[data-share-signin-paste]');
+    assert.strictEqual(sent('/signin/finish').length, before, 'there is no address to send');
+  };
+  for (const answer of [() => answered(410, 'that sign-in is over'), LOST[0]]) {
+    const page = await held();
+    page.env.answers[`POST ${SOCIAL}/signin/finish`] = answer;
+    await submit(page.env, '[data-share-signin-paste]');
+    assert.strictEqual(page.sent('/signin/finish').length, 1);
+    assert.ok(!unsent(page.env));
+    await begins(page);
+  }
+  const cancelled = await held();
+  await cancelled.env.click('[data-share-signin-cancel]');
+  await begins(cancelled);
+
+  const left = await held();
+  left.env.win.SolViews.dispose();
+  await left.env.win.SolViews.mount('experiences', { reportReady() {} });
+  await left.env.settle();
+  await left.people();
+  await begins(left);
 });
 
 test('sharing: a read that was out while a change was answered is not taken for what there is now', async () => {
