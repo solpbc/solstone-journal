@@ -927,6 +927,8 @@
     let debounceTimer = 0;
     let slowTimer = 0;
     let slow = false;
+    // The list read that is out, so the next one can cut it off.
+    let listRead = null;
     let reported = null;
     // The kind the journal chose for an address that names none.
     let defaultKind = null;
@@ -975,6 +977,7 @@
         filtersOpen,
       }, opts);
 
+      markStale();
       if (focusKey) restoreFocus(focusKey);
       if (selStart != null && selEnd != null) {
         const nextInput = root.querySelector('[data-focus-key="query"]');
@@ -1059,6 +1062,25 @@
       slow = false;
       if (slowTimer) ctx.clearTimeout(slowTimer);
       slowTimer = 0;
+      markStale();
+    }
+
+    // Dims the list while it still answers the words before these, and says it
+    // is busy.
+    function markStale() {
+      const stale = Boolean(payload && (debounceTimer || listStatus === 'loading'));
+      if (stale) root.setAttribute('data-stale', '');
+      else root.removeAttribute('data-stale');
+      const shown = ['.items-list-col', '.items-gallery', '.items-empty'].map((sel) => root.querySelector(sel)).find(Boolean);
+      if (stale && shown) shown.setAttribute('aria-busy', 'true');
+      else if (shown) shown.removeAttribute('aria-busy');
+    }
+
+    // Cuts off the list read that is out. The journal stops looking too.
+    function cutListRead() {
+      if (!listRead) return;
+      listRead.abort();
+      listRead = null;
     }
 
     function isGallery() {
@@ -1073,6 +1095,7 @@
     // Draws a first page of the list, and what it leaves selected.
     function takeList(body) {
       listSerial += 1;
+      cutListRead();
       payload = body;
       setListStatus('ready');
       loadMoreError = false;
@@ -1095,6 +1118,9 @@
     async function readList() {
       listSerial += 1;
       const ask = listSerial;
+      cutListRead();
+      const reading = global.SolStore.createAbort();
+      listRead = reading;
       loadMoreError = false;
       const noted = listStatus === 'error';
       setListStatus('loading');
@@ -1107,11 +1133,15 @@
         }, SLOW_MS);
       }
       try {
-        const body = await ctx.read(listApiUrl(state, 0));
+        // A read that was cut off can still be on its way out for these words,
+        // so this one never shares another's answer.
+        const body = await ctx.read(listApiUrl(state, 0), { signal: reading.signal, fresh: true });
         if (ctx.disposed || ask !== listSerial) return;
+        listRead = null;
         takeList(body);
       } catch (error) {
         if (ctx.disposed || ask !== listSerial) return;
+        listRead = null;
         setListStatus('error');
         if (global.readOutcome(error) === 'denied') {
           payload = null;
@@ -1144,6 +1174,7 @@
       const typing = Boolean(debounceTimer);
       if (typing) ctx.clearTimeout(debounceTimer);
       debounceTimer = 0;
+      markStale();
       return typing;
     }
 
@@ -1256,6 +1287,7 @@
         state = Object.assign({}, state, { q, item: null });
         stopTyping();
         debounceTimer = ctx.setTimeout(filterNow, 160);
+        markStale();
       },
       clearFilter() {
         state = Object.assign({}, state, { q: '', item: null });

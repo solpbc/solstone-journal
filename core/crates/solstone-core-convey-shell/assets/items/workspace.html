@@ -173,6 +173,10 @@
   .items-sub-tab[aria-selected="true"] .items-sub-count {
     color: var(--orange-text-aa);
   }
+  .items-state + :is(.items-split, .items-gallery-wrap, .items-empty) { margin-top: 16px; }
+  /* What answers the words before the ones being typed. */
+  .items-page :is(.items-split, .items-gallery-wrap, .items-empty) { transition: opacity 0.12s ease; }
+  .items-page[data-stale] :is(.items-split, .items-gallery-wrap, .items-empty) { opacity: 0.6; }
   .items-split {
     display: grid;
     grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);

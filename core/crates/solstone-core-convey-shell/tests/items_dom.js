@@ -2,11 +2,14 @@
 // Copyright (c) 2026 sol pbc
 
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
 globalThis.JournalI18n = journalContext({}).JournalI18n;
 const { addMoves } = require('./view_moves.js');
 const { firstReads } = require('./view_needs.js');
+globalThis.SolStore = { createAbort: () => new AbortController() };
 const items = require(path.join(__dirname, '../assets/items/items.js'));
 
 function matches(node, sel) {
@@ -447,9 +450,9 @@ function viewCtx(answer, extra) {
     entries,
     setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; },
     clearTimeout: () => {},
-    read: async (url) => {
+    read: async (url, opts) => {
       ctx.asked.push(url);
-      return answer(url);
+      return answer(url, opts);
     },
     history: {
       push: (url) => {
@@ -675,6 +678,122 @@ test('a list read that gets no answer leaves the list drawn, and is asked again 
   await type('map');
   assert.strictEqual(root.querySelectorAll('.items-row').length, 0, 'a refusal leaves nothing drawn');
   assert.strictEqual(root.querySelector('.items-reader-title'), null);
+});
+
+test('typing dims the list at once, and each new word cuts off the read before it', async () => {
+  const root = page();
+  const timers = [];
+  const reads = [];
+  const ctx = viewCtx((url, opts) => {
+    if (!isList(url)) return SAMPLE_DETAIL;
+    if (!url.includes('q=')) return SAMPLE_LIST;
+    return new Promise((resolve, reject) => {
+      reads.push({ url, fresh: opts.fresh, signal: opts.signal, answer: () => resolve(SAMPLE_LIST) });
+      opts.signal.addEventListener('abort', () => reject(new DOMException('cut', 'AbortError')));
+    });
+  }, {
+    setTimeout: (fn, ms) => { timers.push({ fn, ms, on: true }); return timers.length; },
+    clearTimeout: (id) => { timers[id - 1].on = false; },
+  });
+  items.mount(ctx);
+  await ticks();
+  const dimmed = () => {
+    const busy = root.querySelector('.items-list-col').getAttribute('aria-busy') === 'true';
+    assert.strictEqual(root.hasAttribute('data-stale'), busy, 'what is seen is also said');
+    return busy;
+  };
+  const pause = async () => {
+    const typing = timers.filter((timer) => timer.on && timer.ms === 160);
+    typing.forEach((timer) => { timer.on = false; timer.fn(); });
+    await ticks();
+  };
+  const type = (text) => {
+    root.querySelector('#items-filter').value = text;
+    root.querySelector('#items-filter').fire('input');
+  };
+  assert.strictEqual(dimmed(), false);
+
+  type('trail');
+  assert.strictEqual(dimmed(), true, 'before anything is asked');
+  assert.strictEqual(reads.length, 0);
+  await pause();
+  assert.strictEqual(dimmed(), true);
+  assert.strictEqual(reads.length, 1);
+
+  type('trails');
+  await pause();
+  assert.strictEqual(reads[0].signal.aborted, true, 'the read for the word before is cut off');
+  assert.strictEqual(root.querySelector('.items-error'), null, 'which is not a failure');
+  assert.strictEqual(dimmed(), true);
+
+  // The same words again: the read that was cut off can't answer for them.
+  type('trail');
+  type('trails');
+  await pause();
+  assert.strictEqual(reads.length, 3);
+  assert.strictEqual(reads[2].fresh, true);
+  reads[2].answer();
+  await ticks();
+  assert.strictEqual(dimmed(), false);
+  assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+  assert.strictEqual(root.querySelector('.items-error'), null);
+});
+
+test('words a move cut the read for are read again, not shared with it', async () => {
+  const root = page();
+  const timers = [];
+  const out = [];
+  // The page's own reads, which share an answer that is still on its way.
+  const window = {
+    location: new URL('https://journal.example/app/items/'),
+    apiJson: (url, opts) => new Promise((resolve, reject) => {
+      out.push({ url, resolve, signal: opts.signal });
+      opts.signal.addEventListener('abort', () => reject(new DOMException('cut', 'AbortError')));
+      if (!isList(url)) resolve(SAMPLE_DETAIL);
+      else if (!url.includes('q=')) resolve(SAMPLE_LIST);
+    }),
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/static/store.js'), 'utf8'), {
+    window, URL, Map, Object, Promise, AbortController, AbortSignal, DOMException,
+  });
+  const scope = window.SolStore.scope(new AbortController().signal);
+  const moves = [];
+  const ctx = viewCtx(() => SAMPLE_LIST, {
+    read: (url, opts) => scope.read(url, opts),
+    setTimeout: (fn, ms) => { timers.push({ fn, ms, on: true }); return timers.length; },
+    clearTimeout: (id) => { timers[id - 1].on = false; },
+  });
+  const { move } = ctx;
+  ctx.move = (url, opts, handler) => move(url, opts, (step) => handler({
+    commit: () => step.commit(),
+    read: () => new Promise((resolve) => { moves.push(() => resolve(SAMPLE_LIST)); }),
+  }));
+  items.mount(ctx);
+  await ticks();
+  const type = async (text) => {
+    root.querySelector('#items-filter').value = text;
+    root.querySelector('#items-filter').fire('input');
+    timers.filter((timer) => timer.on && timer.ms === 160).forEach((timer) => { timer.on = false; timer.fn(); });
+    await ticks();
+  };
+  const reads = () => out.filter((read) => read.url.includes('q=trails'));
+
+  root.querySelectorAll('.items-row')[1].click();
+  await type('trail');
+  globalThis.history.back();
+  await ticks();
+  assert.strictEqual(moves.length, 1, 'going back is still being read');
+  await type('trails');
+  assert.strictEqual(reads().length, 1);
+  moves[0]();
+  await ticks();
+  assert.strictEqual(reads()[0].signal.aborted, true);
+  assert.strictEqual(reads().length, 2, 'the words are asked for again');
+  assert.strictEqual(root.querySelector('.items-error'), null);
+  reads()[1].resolve(SAMPLE_LIST);
+  await ticks();
+  assert.strictEqual(root.querySelector('.items-error'), null);
+  assert.strictEqual(root.hasAttribute('data-stale'), false);
 });
 
 test('a first list that failed and is then read reports itself as content', async () => {
