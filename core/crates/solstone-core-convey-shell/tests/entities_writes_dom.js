@@ -2737,6 +2737,281 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  // A field filled before a change from an earlier visit was made puts back what
+  // that change took away. So its answer has the page read again, and a press on
+  // what was open already is asked about first.
+  const REPLACED = {
+    'the words of a note': {
+      prepare: (j) => { j.notes = [{ id: 1, entity: 'p1', facet: 'work', content: 'runs planning' }]; },
+      write: (p, text) => { typeWords(p, text); },
+      press: (p) => noteRow(p).querySelector('.btn-primary').click(),
+      first: 'runs the planning', then: 'runs planning twice',
+      shows: (p) => noteRow(p).textContent.includes('runs the planning'),
+      holds: (p) => noteRow(p).querySelector('textarea')?.value,
+      box: (p) => noteRow(p).querySelector('.error-message')?.textContent || '',
+      has: (p) => p.j.notes[0].content,
+      read: /\/journal\/entity\/p1\/observations$/,
+    },
+    'an entity\'s name': {
+      prepare: () => {},
+      write: (p, text) => { p.byId('journal-detail-edit-name').value = text; },
+      press: (p) => submit(p, 'journal-detail-edit-form'),
+      first: 'Person One', then: 'Person 1',
+      shows: (p) => p.byId('journal-detail-name').textContent === 'Person One',
+      holds: (p) => p.byId('journal-detail-edit-name').value,
+      box: lineOf('journal-detail-edit-error'),
+      has: (p) => p.j.entities.get('p1').name,
+      read: /\/journal\/entity\/p1$/,
+    },
+  };
+  for (const [name, form] of Object.entries(REPLACED)) {
+    const wait = async (p, n = 4) => { for (let i = 0; i < n; i += 1) await pass(p, 500); };
+    // Changed, left before the answer, and opened again, with the new text typed unless told.
+    const back = async ({ typed = true } = {}) => {
+      const p = await open('/app/entities/#p1', form.prepare);
+      const call = await pressed(p, () => { form.write(p, form.first); form.press(p); });
+      p.leave();
+      await settle();
+      p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/entities/#p1');
+      p.place();
+      await p.mount();
+      await wait(p);
+      assert.strictEqual(form.shows(p), false);
+      if (typed) form.write(p, form.then);
+      return [p, call, p.writes().length];
+    };
+    const land = async (p, call) => { await answered(p, call); await wait(p); };
+    const again = async (p) => { form.press(p); await wait(p); };
+    const kept = (p, known) => {
+      assert.strictEqual(p.writes().length, known, 'nothing is sent');
+      assert.strictEqual(form.has(p), form.first);
+      assert.strictEqual(form.holds(p), form.then, 'what was typed stays');
+    };
+
+    await test(`${name}, saved after its view had gone and come back: it is shown, and the fields start from it`, async () => {
+      const [p, call, known] = await back({ typed: false });
+      await land(p, call);
+      assert.strictEqual(form.shows(p), true);
+      if (!form.holds(p)) noteDo(p, 'edit');
+      assert.strictEqual(form.holds(p), form.first);
+      form.write(p, form.then);
+      await again(p);
+      assert.strictEqual(asking(p), false);
+      assert.strictEqual(p.writes().length, known + 1);
+      assert.strictEqual(form.has(p), form.then);
+    });
+
+    await test(`${name}, saved by an earlier visit while the view is being built again: it is shown`, async () => {
+      const p = await open('/app/entities/#p1', form.prepare);
+      const call = await pressed(p, () => { form.write(p, form.first); form.press(p); });
+      p.leave();
+      await settle();
+      p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/entities/#p1');
+      p.place();
+      const before = p.calls.length;
+      const state = (one) => one.method === 'GET' && one.url.endsWith('/app/entities/api/state');
+      p.holds.push(state);
+      const built = p.mount();
+      await settle();
+      const [held] = p.calls.slice(before).filter(state);
+      assert.ok(held && !held.settled, 'the view waits for its first read');
+      await answered(p, call);
+      p.holds.length = 0;
+      await answered(p, held);
+      await built;
+      await wait(p);
+      assert.strictEqual(form.shows(p), true);
+    });
+
+    for (const order of ['before the press', 'after the press']) {
+      for (const yes of [true, false]) {
+        await test(`${name}, typed anew over what an earlier visit saved ${order}: asked first, ${yes ? 'then sent once' : 'and not sent'}`, async () => {
+          const [p, call, known] = await back();
+          if (order === 'before the press') {
+            await land(p, call);
+            assert.strictEqual(form.holds(p), form.then, 'the page read again leaves what is typed');
+            await again(p);
+          } else {
+            await again(p);
+            assert.strictEqual(p.writes().length, known, 'it waits for the one before it');
+            await land(p, call);
+          }
+          kept(p, known);
+          assert.match(p.q('.convey-question').textContent, /journal\.window\.shared\.write\.again\.question|an earlier change here/);
+          answerQuestion(p, yes ? true : null);
+          await wait(p);
+          if (yes) {
+            assert.strictEqual(p.writes().length, known + 1);
+            assert.strictEqual(form.has(p), form.then);
+            return;
+          }
+          kept(p, known);
+          assert.strictEqual(form.shows(p), true, 'the page shows what the journal has');
+          assert.notStrictEqual(form.box(p), '');
+        });
+      }
+    }
+
+    await test(`${name}, over what an earlier visit saved, and changed once more while the question is open: asked again`, async () => {
+      const [p, call, known] = await back();
+      await land(p, call);
+      await again(p);
+      const now = form.has(p);
+      if (p.j.notes.length) p.j.notes[0].content = 'by someone else'; else p.j.entities.get('p1').name = 'by someone else';
+      assert.notStrictEqual(form.has(p), now);
+      answerQuestion(p, true);
+      await wait(p);
+      assert.strictEqual(p.writes().length, known, 'the yes was for the other one');
+      assert.ok(asking(p));
+      answerQuestion(p, true);
+      await wait(p);
+      assert.strictEqual(p.writes().length, known + 1);
+      assert.strictEqual(form.has(p), form.then);
+    });
+
+    for (const [end, act] of Object.entries({
+      'the PIN is needed': async (p) => { p.lock(); await settle(); p.unlock(); await settle(); if (asking(p)) answerQuestion(p, true); },
+      'the text is changed': async (p) => { form.write(p, `${form.then}, or so`); answerQuestion(p, true); },
+      'the view is left': async (p) => { p.leave(); },
+    })) {
+      await test(`${name}, over what an earlier visit saved, and ${end} at the question: nothing is sent`, async () => {
+        const [p, call, known] = await back();
+        await land(p, call);
+        await again(p);
+        assert.ok(asking(p));
+        await act(p);
+        await wait(p);
+        assert.strictEqual(p.writes().length, known);
+        assert.strictEqual(form.has(p), form.first);
+      });
+    }
+
+    for (const [end, fails] of Object.entries({
+      'fails': (one) => one.answer({ error: 'x', reason_code: 'entity_operation_failed' }, 500),
+      'gets no answer': (one) => one.fail(noAnswer()),
+      'says nothing of it': (one) => one.answer({}),
+    })) await test(`${name}, over what an earlier visit saved, when reading that ${end}: nothing is sent`, async () => {
+      const [p, call, known] = await back();
+      await land(p, call);
+      const before = p.calls.length;
+      p.holds.push((one) => one.method === 'GET' && form.read.test(new URL(one.url, ORIGIN).pathname));
+      form.press(p);
+      await settle();
+      const reads = p.calls.slice(before).filter((one) => !one.settled);
+      assert.ok(reads.length, 'it is read first');
+      // The shell asks again by itself for a read that got no answer.
+      for (let i = 0; i < 12; i += 1) {
+        p.calls.slice(before).filter((one) => !one.settled).forEach(fails);
+        await pass(p, 1000);
+      }
+      p.holds.length = 0;
+      await wait(p);
+      kept(p, known);
+      assert.strictEqual(asking(p), false);
+      assert.notStrictEqual(form.box(p), '');
+    });
+
+    await test(`${name}, over what an earlier visit saved, when the journal no longer has it: nothing is sent`, async () => {
+      const [p, call, known] = await back();
+      await land(p, call);
+      if (p.j.notes.length) p.j.notes = []; else p.j.entities.delete('p1');
+      form.press(p);
+      await wait(p, 1);
+      assert.strictEqual(p.writes().length, known);
+      assert.strictEqual(asking(p), false);
+    });
+
+    await test(`${name}, after an earlier visit's was refused: sent without a question`, async () => {
+      const [p, call, known] = await back();
+      call.answer(refusal(400, name.startsWith('the words') ? 'missing_required_field' : 'invalid_entity_type')());
+      await wait(p);
+      await again(p);
+      assert.strictEqual(asking(p), false);
+      assert.strictEqual(p.writes().length, known + 1);
+      assert.strictEqual(form.has(p), form.then);
+    });
+
+    // What the journal does with a change whose reply was lost, whenever it gets to it.
+    const landsLate = (p, call) => { p.j.answers(call.url, { method: call.method, body: JSON.stringify(call.body) }); };
+    const anew = async (p, text) => {
+      if (form.holds(p) === undefined) noteDo(p, 'edit');
+      form.write(p, text);
+      await again(p);
+    };
+    await test(`${name}, after an earlier visit's got no answer, and it lands while the question is open: one yes is enough`, async () => {
+      const [p, call, known] = await back();
+      call.fail(noAnswer());
+      await wait(p);
+      await again(p);
+      assert.ok(asking(p));
+      landsLate(p, call);
+      answerQuestion(p, true);
+      await wait(p);
+      assert.strictEqual(asking(p), false);
+      assert.strictEqual(p.writes().length, known + 1);
+      assert.strictEqual(form.has(p), form.then);
+    });
+
+    await test(`${name}, after an earlier visit's got no answer, and it lands two saves later: the next one is asked about it`, async () => {
+      const [p, call, known] = await back();
+      call.fail(noAnswer());
+      await wait(p);
+      await again(p);
+      answerQuestion(p, true);
+      await wait(p);
+      await anew(p, 'the third');
+      assert.strictEqual(asking(p), false);
+      assert.deepStrictEqual([p.writes().length, form.has(p)], [known + 2, 'the third']);
+      landsLate(p, call);
+      assert.strictEqual(form.has(p), form.first);
+      await anew(p, 'the fourth');
+      assert.ok(asking(p));
+      assert.deepStrictEqual([p.writes().length, form.has(p)], [known + 2, form.first]);
+    });
+
+    await test(`${name}, after an earlier visit's got no answer and isn't there: it can still land, so it is asked, once`, async () => {
+      const [p, call, known] = await back();
+      call.fail(noAnswer());
+      await wait(p);
+      await again(p);
+      assert.ok(asking(p));
+      assert.strictEqual(p.writes().length, known);
+      answerQuestion(p, true);
+      await wait(p);
+      assert.strictEqual(asking(p), false);
+      assert.strictEqual(p.writes().length, known + 1);
+      assert.strictEqual(form.has(p), form.then);
+    });
+  }
+
+  await test('another note than the one an earlier visit changed: sent at once, and nothing is read for it', async () => {
+    const p = await open('/app/entities/#p1', (j) => {
+      j.notes = [1, 2].map((id) => ({ id, entity: 'p1', facet: 'work', content: `note ${id}` }));
+    });
+    const row = (n) => p.byId('journal-detail-moments').querySelectorAll('.observation-item')[n];
+    const write = (n, text) => {
+      row(n).querySelector('.note-menu-btn').click();
+      row(n).querySelector('[data-note-action="edit"]').click();
+      row(n).querySelector('textarea').value = text;
+      row(n).querySelector('.btn-primary').click();
+    };
+    const call = await pressed(p, () => write(0, 'note one'));
+    p.leave();
+    await settle();
+    p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/entities/#p1');
+    p.place();
+    await p.mount();
+    for (let i = 0; i < 4; i += 1) await pass(p, 500);
+    const before = p.calls.length;
+    const sent = await pressed(p, () => write(1, 'note two'));
+    assert.deepStrictEqual(p.calls.slice(before).map((one) => one.method), ['PATCH']);
+    assert.match(sent.url, /observations\/2$/);
+    assert.strictEqual(asking(p), false);
+    await answered(p, sent);
+    await answered(p, call);
+    assert.deepStrictEqual(p.j.notes.map((one) => one.content), ['note one', 'note two']);
+  });
+
   for (const [name, [item, start]] of Object.entries(RUNS)) {
     await test(`${name}, and the view left while the first is out: what never went is told, by name`, async () => {
       const [p, out] = await start();
