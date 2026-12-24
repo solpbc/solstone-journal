@@ -626,6 +626,12 @@ fn install_rfdetr_with_sources(
     };
     if !force && let Ok(record) = check_rfdetr_model_with_rows(locale, journal, key, engine, model)
     {
+        // The check covers bytes, not permissions, so a verified engine may
+        // still have lost its execute bits. If they can't be put back, the
+        // caller's launch check reports the engine as unrunnable.
+        if let Err(error) = archive::make_executable(&binary_path(journal, key)) {
+            log::warn!("rf-detr.cpp could not restore execute permission: {error}");
+        }
         return Ok(record);
     }
     let report = report_override
@@ -682,17 +688,8 @@ fn install_rfdetr_with_sources(
         })?;
         require_expected_member_path(locale, &extract, &found, engine.expected_member_path)?;
         verify(locale, &found, engine.binary_sha256, None, BINARY)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let mut permissions = fs::metadata(&found)
-                .map_err(|error| RfdetrInstallError::new("install_failed", error.to_string(), 74))?
-                .permissions();
-            permissions.set_mode(permissions.mode() | 0o111);
-            fs::set_permissions(&found, permissions).map_err(|error| {
-                RfdetrInstallError::new("install_failed", error.to_string(), 74)
-            })?;
-        }
+        archive::make_executable(&found)
+            .map_err(|error| RfdetrInstallError::new("install_failed", error.to_string(), 74))?;
         let final_binary = binary_path(journal, key);
         fs::create_dir_all(final_binary.parent().unwrap())
             .map_err(|error| RfdetrInstallError::new("install_failed", error.to_string(), 74))?;
@@ -822,7 +819,7 @@ mod tests {
         let mut archive = tar::Builder::new(encoder);
         let mut header = tar::Header::new_gnu();
         header.set_size(binary.len() as u64);
-        header.set_mode(0o755);
+        header.set_mode(0o644);
         header.set_cksum();
         archive
             .append_data(&mut header, member_path, binary)
@@ -1127,6 +1124,74 @@ mod tests {
             "sha256_mismatch"
         );
     }
+    #[cfg(unix)]
+    #[test]
+    fn an_ordinary_install_restores_execute_permission_after_verification() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let journal = tempfile::tempdir().unwrap();
+        let (assets, engine, model) = fixture(b"engine", b"model");
+        let install =
+            |assets: &Path| install_fixture(journal.path(), assets, &engine, &model, false);
+        let program = binary_path(journal.path(), "linux-cpu-x64");
+        let mode = || fs::metadata(&program).unwrap().permissions().mode() & 0o777;
+        let strip = || fs::set_permissions(&program, fs::Permissions::from_mode(0o644)).unwrap();
+        install(assets.path()).unwrap();
+        assert_eq!(mode() & 0o111, 0o111);
+
+        let record = || {
+            let metadata = fs::metadata(sidecar_path(journal.path())).unwrap();
+            (metadata.ino(), metadata.modified().unwrap())
+        };
+        let (inode, recorded) = (fs::metadata(&program).unwrap().ino(), record());
+        strip();
+        check_rfdetr_model_with_rows(ENGLISH, journal.path(), "linux-cpu-x64", &engine, &model)
+            .unwrap();
+        assert_eq!(mode(), 0o644, "a check leaves permissions alone");
+        install(assets.path()).unwrap();
+        assert_eq!(mode(), 0o755);
+        assert_eq!(fs::metadata(&program).unwrap().ino(), inode);
+        assert_eq!(record(), recorded, "a verified engine is not reinstalled");
+
+        // Bytes that don't verify are replaced or removed, never made runnable.
+        strip();
+        fs::write(&program, b"damage").unwrap();
+        let error = install_rfdetr_with_sources(
+            ENGLISH,
+            journal.path(),
+            "linux",
+            "x86_64",
+            false,
+            Some(fit_report::build_rfdetr_fit_report_with_free_bytes(
+                journal.path(),
+                "linux",
+                "x86_64",
+                Ok(1),
+            )),
+            Some((&engine, &model)),
+            Some(assets.path()),
+        )
+        .unwrap_err();
+        assert_eq!(error.reason_code, "host_unfit");
+        assert_eq!(
+            (fs::read(&program).unwrap(), mode()),
+            (b"damage".to_vec(), 0o644)
+        );
+        install(assets.path()).unwrap();
+        assert_eq!(
+            (fs::read(&program).unwrap(), mode()),
+            (b"engine".to_vec(), 0o755)
+        );
+
+        strip();
+        fs::write(&program, b"damage").unwrap();
+        let empty = tempfile::tempdir().unwrap();
+        assert_eq!(
+            install(empty.path()).unwrap_err().reason_code,
+            "bundled_payload_missing"
+        );
+        assert!(!program.exists());
+    }
+
     #[test]
     fn install_check_and_repair_use_bundled_inputs_without_network() {
         let journal = tempfile::tempdir().unwrap();

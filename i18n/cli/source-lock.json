@@ -119740,6 +119740,13 @@
       ]
     },
     {
+      "id": "journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record",
+      "source": "2672b86e902b9a22a875496abc6b1a7ee187e51454c681f5fa094e51dc2b5d5c",
+      "contract": "4c6eb2d32c82b93d0a43c4e488fe6257ceededfc212cf4aaad12f5401d303af3",
+      "protected": "8ce72cd6bcc53b2e8a1b17d3b0525b47280a7d5a626ffc4c9ee87d4085e47845",
+      "locales": []
+    },
+    {
       "id": "journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing",
       "source": "79fa52d4fbfa19a351d09a8e65ac216893b58812c0bb6aaa00c3a248c29b9d10",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

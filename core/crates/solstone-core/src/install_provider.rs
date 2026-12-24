@@ -918,8 +918,7 @@ where
         progress_interval,
         |state| progress(state, &mut stderr),
     ) {
-        Ok(status::ObserveAttempt::Terminal(status))
-        | Ok(status::ObserveAttempt::DifferentTarget(status)) => {
+        Ok(status::ObserveAttempt::Terminal(status)) => {
             // Python observation succeeds only after an installed terminal
             // record, even if a direct result reports an in-flight state.
             let exit_code = u8::from(status.install_state != "installed");
@@ -929,6 +928,13 @@ where
                 stderr,
             }
         }
+        // The install being watched was replaced, so its own result is
+        // unknown even when the replacement reads as installed.
+        Ok(status::ObserveAttempt::DifferentTarget(status)) => InstallProviderOutcome {
+            exit_code: 1,
+            stdout: vec![render_status(&status)],
+            stderr,
+        },
         Ok(status::ObserveAttempt::TimedOut) => {
             stderr.push(solstone_core_cli_copy::display_for(crate::host_locale(), "journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install", [("provider", &provider)]));
             InstallProviderOutcome {
@@ -1395,6 +1401,116 @@ mod tests {
             serde_json::from_str::<Value>(&outcome.stdout[0]).unwrap()["install_state"],
             "installed"
         );
+    }
+
+    #[test]
+    fn a_replaced_install_never_reads_as_the_watched_one_succeeding() {
+        fn begin(journal: &Path, provider: &str, target: &str) -> status::InstallStatus {
+            status::begin_or_replace(
+                journal,
+                provider,
+                "{}".into(),
+                target.into(),
+                None,
+                "downloading",
+                None,
+            )
+            .unwrap()
+        }
+        fn end(journal: &Path, current: status::InstallStatus, state: &str) {
+            let next = status::transition(current, state, None, None).unwrap();
+            status::write_status(journal, next).unwrap();
+        }
+        type Change = fn(&Path, &str);
+        let cases: [(&str, Change, u8, Option<&str>); 7] = [
+            (
+                "another target downloading",
+                |journal, provider| drop(begin(journal, provider, "other")),
+                1,
+                Some("downloading"),
+            ),
+            (
+                "another target installed",
+                |journal, provider| end(journal, begin(journal, provider, "other"), "installed"),
+                1,
+                Some("installed"),
+            ),
+            (
+                "another target failed",
+                |journal, provider| end(journal, begin(journal, provider, "other"), "failed"),
+                1,
+                Some("failed"),
+            ),
+            (
+                "record removed",
+                |journal, provider| {
+                    fs::remove_file(status::status_path(journal, provider)).unwrap();
+                },
+                1,
+                Some("idle"),
+            ),
+            (
+                "record unreadable",
+                |journal, provider| {
+                    fs::write(status::status_path(journal, provider), b"{").unwrap();
+                },
+                1,
+                None,
+            ),
+            (
+                "same target installed by a new attempt",
+                |journal, provider| end(journal, begin(journal, provider, "watched"), "installed"),
+                0,
+                Some("installed"),
+            ),
+            (
+                "same target failed",
+                |journal, provider| {
+                    let current = status::read_status(journal, provider).unwrap();
+                    end(journal, current, "failed");
+                },
+                1,
+                Some("failed"),
+            ),
+        ];
+        for provider in status::PROVIDERS {
+            for (name, change, exit_code, shown) in cases {
+                let root = tempfile::tempdir().unwrap();
+                let journal = root.path();
+                let _lease = lease::acquire(journal, provider).unwrap().unwrap();
+                begin(journal, provider, "watched");
+                let record = || fs::read(status::status_path(journal, provider)).ok();
+                let mut left = None;
+                let outcome = observe_existing_with(
+                    journal,
+                    provider,
+                    "watched",
+                    Vec::new(),
+                    Duration::ZERO,
+                    OBSERVE_TIMEOUT,
+                    OBSERVE_PROGRESS_INTERVAL,
+                    |_, _| {
+                        if left.is_none() {
+                            change(journal, provider);
+                            left = Some(record());
+                        }
+                    },
+                );
+                assert_eq!(outcome.exit_code, exit_code, "{provider}: {name}");
+                assert_eq!(
+                    outcome
+                        .stdout
+                        .first()
+                        .map(
+                            |line| serde_json::from_str::<Value>(line).unwrap()["install_state"]
+                                .clone()
+                        ),
+                    shown.map(Value::from),
+                    "{provider}: {name}"
+                );
+                assert_eq!(left, Some(record()), "{provider}: {name}");
+            }
+        }
     }
 
     #[cfg(feature = "full-tests")]

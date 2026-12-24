@@ -30,7 +30,7 @@ use solstone_core_assets::canonical_host_pair;
 use solstone_core_local::install::rfdetr_readiness::RfdetrReadiness;
 use solstone_core_local::install::{
     DispatchError, coreml_install, fingerprint, fit_report, install_parakeet_with_lease, lease,
-    pins, rfdetr_install, status,
+    manifest, pins, rfdetr_install, status,
 };
 use solstone_core_transcribe::resolve_model_asset;
 
@@ -574,36 +574,12 @@ where
             }
         },
         None => {
-            let current = match status::read_status(&journal, "parakeet") {
-                Ok(status) => status,
-                Err(error) => {
-                    return InstallModelsOutcome::failure(
-                        Some(variant),
-                        EXIT_IOERR,
-                        error.into_detail().render(crate::host_locale()),
-                    );
-                }
-            };
-            if !status::is_in_flight(&current.install_state)
-                || current.target_fingerprint_sha256.as_deref() != Some(&target_sha)
-            {
-                return InstallModelsOutcome::failure(
-                    Some(variant),
-                    EXIT_TEMPFAIL,
-                    solstone_core_cli_copy::render_for(
-                        crate::host_locale(),
-                        "journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for",
-                        &[],
-                    ),
-                );
-            }
-            match status::observe_attempt(
+            let observed = observe_parakeet_with(
                 &journal,
-                "parakeet",
+                &key,
                 &target_sha,
+                variant,
                 OBSERVE_POLL_INTERVAL,
-                OBSERVE_TIMEOUT,
-                OBSERVE_PROGRESS_INTERVAL,
                 |state| {
                     let suffix = state
                         .progress_bytes_received
@@ -621,58 +597,10 @@ where
                         )
                     );
                 },
-            ) {
-                Ok(status::ObserveAttempt::Terminal(state))
-                    if state.install_state == "installed" =>
-                {
-                    match parakeet_ready(&journal, &key) {
-                        Ok(path) => path,
-                        Err(message) => {
-                            return InstallModelsOutcome::failure(
-                                Some(variant),
-                                EXIT_DATAERR,
-                                message,
-                            );
-                        }
-                    }
-                }
-                Ok(status::ObserveAttempt::Terminal(state)) => {
-                    return InstallModelsOutcome::failure(
-                        Some(variant),
-                        EXIT_DATAERR,
-                        status::display_error(&journal, &state, crate::host_locale())
-                            .unwrap_or_else(|| solstone_core_cli_copy::render_for(crate::host_locale(), "journal.cli.host.install.models.run.inner.with.parakeet.install.failed", &[])),
-                    );
-                }
-                Ok(status::ObserveAttempt::DifferentTarget(_)) => {
-                    return InstallModelsOutcome::failure(
-                        Some(variant),
-                        EXIT_TEMPFAIL,
-                        solstone_core_cli_copy::render_for(
-                            crate::host_locale(),
-                            "journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for",
-                            &[],
-                        ),
-                    );
-                }
-                Ok(status::ObserveAttempt::TimedOut) => {
-                    return InstallModelsOutcome::failure(
-                        Some(variant),
-                        EXIT_TEMPFAIL,
-                        solstone_core_cli_copy::render_for(
-                            crate::host_locale(),
-                            "journal.cli.host.install.models.run.inner.with.timed.out.observing.parakeet.install",
-                            &[],
-                        ),
-                    );
-                }
-                Err(error) => {
-                    return InstallModelsOutcome::failure(
-                        Some(variant),
-                        EXIT_IOERR,
-                        error.into_detail().render(crate::host_locale()),
-                    );
-                }
+            );
+            match observed {
+                Ok(path) => path,
+                Err(outcome) => return outcome,
             }
         }
     };
@@ -682,6 +610,73 @@ where
         exit_code: 0,
         stdout: provider_stdout,
         stderr,
+    }
+}
+
+/// Wait for the installer that holds the lease, then require the model it was
+/// installing. A record that moves to another target is a refusal, whatever
+/// state the other install is in.
+fn observe_parakeet_with<P>(
+    journal: &Path,
+    key: &str,
+    target_sha: &str,
+    variant: ResolvedVariant,
+    poll_interval: Duration,
+    progress: P,
+) -> Result<PathBuf, InstallModelsOutcome>
+where
+    P: FnMut(&status::InstallStatus),
+{
+    let refuse = |exit_code, message: String| {
+        Err(InstallModelsOutcome::failure(
+            Some(variant),
+            exit_code,
+            message,
+        ))
+    };
+    let render = |id| solstone_core_cli_copy::render_for(crate::host_locale(), id, &[]);
+    const DIFFERENT_TARGET: &str =
+        "journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for";
+
+    let current = match status::read_status(journal, "parakeet") {
+        Ok(status) => status,
+        Err(error) => {
+            return refuse(EXIT_IOERR, error.into_detail().render(crate::host_locale()));
+        }
+    };
+    if !status::is_in_flight(&current.install_state)
+        || current.target_fingerprint_sha256.as_deref() != Some(target_sha)
+    {
+        return refuse(EXIT_TEMPFAIL, render(DIFFERENT_TARGET));
+    }
+    match status::observe_attempt(
+        journal,
+        "parakeet",
+        target_sha,
+        poll_interval,
+        OBSERVE_TIMEOUT,
+        OBSERVE_PROGRESS_INTERVAL,
+        progress,
+    ) {
+        Ok(status::ObserveAttempt::Terminal(state)) if state.install_state == "installed" => {
+            parakeet_ready(journal, key).or_else(|message| refuse(EXIT_DATAERR, message))
+        }
+        Ok(status::ObserveAttempt::Terminal(state)) => refuse(
+            EXIT_DATAERR,
+            status::display_error(journal, &state, crate::host_locale()).unwrap_or_else(|| {
+                render("journal.cli.host.install.models.run.inner.with.parakeet.install.failed")
+            }),
+        ),
+        Ok(status::ObserveAttempt::DifferentTarget(_)) => {
+            refuse(EXIT_TEMPFAIL, render(DIFFERENT_TARGET))
+        }
+        Ok(status::ObserveAttempt::TimedOut) => refuse(
+            EXIT_TEMPFAIL,
+            render(
+                "journal.cli.host.install.models.run.inner.with.timed.out.observing.parakeet.install",
+            ),
+        ),
+        Err(error) => refuse(EXIT_IOERR, error.into_detail().render(crate::host_locale())),
     }
 }
 
@@ -919,6 +914,20 @@ fn parakeet_ready(journal: &Path, key: &str) -> Result<PathBuf, String> {
         return Err(solstone_core_cli_copy::display_for(
             crate::host_locale(),
             "journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model",
+            [("path", &model.display())],
+        ));
+    }
+    // The file alone doesn't show which model it is or that it finished
+    // arriving. Require the installer's own record and the bytes it names.
+    let proof = manifest::prove_manifest_required(
+        &manifest::artifact_manifest_path(model.parent().expect("model path has a directory")),
+        &pins::parakeet_model_identity(),
+        &[pins::PARAKEET_MODEL.1],
+    );
+    if proof["status"] != "ready" {
+        return Err(solstone_core_cli_copy::display_for(
+            crate::host_locale(),
+            "journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record",
             [("path", &model.display())],
         ));
     }
@@ -1571,6 +1580,232 @@ mod tests {
                 .chain(outcome.stderr.iter())
                 .any(|line| line == coreml_install::PARAKEET_COREML_DOWNLOAD_DISCLOSURE)
         );
+    }
+
+    const SPEECH_KEY: &str = "x86_64-unknown-linux-gnu";
+
+    fn roomy_report(journal: &Path) -> fit_report::FitReport {
+        fit_report::build_parakeet_fit_report_with_free_bytes(
+            journal,
+            "linux",
+            "x86_64",
+            Ok(u64::MAX),
+        )
+    }
+
+    fn stage_speech_model(journal: &Path) -> (PathBuf, PathBuf) {
+        let model = solstone_core_local::install::test_hooks::stage_ready_parakeet(
+            journal, SPEECH_KEY, true,
+        )
+        .model_path;
+        let record = manifest::artifact_manifest_path(model.parent().unwrap());
+        (model, record)
+    }
+
+    fn edit_record(record: &Path, edit: impl FnOnce(&mut serde_json::Value)) {
+        let mut value = serde_json::from_slice(&fs::read(record).unwrap()).unwrap();
+        edit(&mut value);
+        fs::write(record, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+
+    /// Every path below `root` with its bytes, permissions and modified time.
+    fn snapshot(root: &Path) -> Vec<(PathBuf, Vec<u8>, fs::Permissions, std::time::SystemTime)> {
+        let mut found = Vec::new();
+        let mut pending = vec![root.to_path_buf()];
+        while let Some(path) = pending.pop() {
+            let metadata = fs::metadata(&path).unwrap();
+            let bytes = if metadata.is_dir() {
+                pending.extend(
+                    fs::read_dir(&path)
+                        .unwrap()
+                        .map(|entry| entry.unwrap().path()),
+                );
+                Vec::new()
+            } else {
+                fs::read(&path).unwrap()
+            };
+            found.push((
+                path,
+                bytes,
+                metadata.permissions(),
+                metadata.modified().unwrap(),
+            ));
+        }
+        found.sort_by(|left, right| left.0.cmp(&right.0));
+        found
+    }
+
+    #[test]
+    fn speech_is_ready_only_with_a_record_that_matches_the_model() {
+        type Damage = fn(&Path, &Path);
+        let states: [(&str, Damage); 7] = [
+            ("model missing", |model, _| fs::remove_file(model).unwrap()),
+            ("record missing", |_, record| {
+                fs::remove_file(record).unwrap();
+            }),
+            ("record malformed", |_, record| {
+                fs::write(record, b"{").unwrap();
+            }),
+            ("record unreadable", |_, record| {
+                fs::remove_file(record).unwrap();
+                fs::create_dir(record).unwrap();
+            }),
+            ("record for another model", |_, record| {
+                edit_record(record, |value| {
+                    value["source"]["pin_identity"]["revision"] = "another".into();
+                });
+            }),
+            ("record without the model", |_, record| {
+                edit_record(record, |value| value["inventory"] = serde_json::json!([]));
+            }),
+            ("model changed at the same size", |model, _| {
+                let mut bytes = fs::read(model).unwrap();
+                bytes[0] ^= 1;
+                fs::write(model, bytes).unwrap();
+            }),
+        ];
+        let run = |journal: &Path, check: bool, entered: &mut u32| {
+            run_inner_with_test!(
+                host("linux", "x86_64", None),
+                || false,
+                InstallModelsOptions {
+                    check,
+                    ..options(InstallModelsVariant::Auto)
+                },
+                || Ok(journal.to_path_buf()),
+                |_| Ok(()),
+                Some(roomy_report(journal)),
+                |_, _, _, _| Ok(rfdetr_install::RfdetrInstallRecord::Installed),
+                |_, _, _, _| panic!("coreml installer must not run"),
+                |journal: &Path, _, _| {
+                    *entered += 1;
+                    let _ = fs::remove_dir_all(journal.join("cache"));
+                    Ok(stage_speech_model(journal).0)
+                },
+            )
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let (model, _) = stage_speech_model(root.path());
+        let before = snapshot(root.path());
+        for check in [true, false] {
+            let mut entered = 0;
+            let outcome = run(root.path(), check, &mut entered);
+            assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+            assert_eq!(outcome.stdout, [ready_line(&model)]);
+            assert_eq!(entered, 0, "a verified model is not installed again");
+        }
+        assert_eq!(snapshot(root.path()), before);
+
+        let mut diagnostics = std::collections::BTreeMap::new();
+        for (name, damage) in states {
+            // One path for every state, so only the diagnostic can differ.
+            fs::remove_dir_all(root.path().join("cache")).unwrap();
+            let (model, record) = stage_speech_model(root.path());
+            damage(&model, &record);
+            let before = snapshot(root.path());
+            let mut entered = 0;
+            let checked = run(root.path(), true, &mut entered);
+            assert_eq!(checked.exit_code, EXIT_DATAERR, "{name}: {checked:?}");
+            assert_eq!(entered, 0, "{name}: a check installs nothing");
+            assert_eq!(snapshot(root.path()), before, "{name}: a check writes");
+            diagnostics.insert(name, checked.stderr);
+
+            let repaired = run(root.path(), false, &mut entered);
+            assert_eq!(repaired.exit_code, 0, "{name}: {repaired:?}");
+            assert_eq!(entered, 1, "{name}: an ordinary run repairs");
+        }
+        let missing = diagnostics.remove("model missing").unwrap();
+        assert!(diagnostics.values().all(|line| *line != missing));
+    }
+
+    #[test]
+    fn waiting_for_another_speech_install_requires_the_same_target_and_its_record() {
+        fn begin(journal: &Path, target: &str) -> status::InstallStatus {
+            status::begin_or_replace(
+                journal,
+                "parakeet",
+                "{}".into(),
+                target.into(),
+                None,
+                "downloading",
+                None,
+            )
+            .unwrap()
+        }
+        fn end(journal: &Path, current: status::InstallStatus, state: &str) {
+            let next = status::transition(current, state, None, None).unwrap();
+            status::write_status(journal, next).unwrap();
+        }
+        type Change = fn(&Path);
+        let cases: [(&str, Change, Option<u8>); 5] = [
+            (
+                "another target downloading",
+                |journal| drop(begin(journal, "other")),
+                Some(EXIT_TEMPFAIL),
+            ),
+            (
+                "another target installed",
+                |journal| {
+                    stage_speech_model(journal);
+                    end(journal, begin(journal, "other"), "installed");
+                },
+                Some(EXIT_TEMPFAIL),
+            ),
+            (
+                "installed without its record",
+                |journal| {
+                    let current = status::read_status(journal, "parakeet").unwrap();
+                    end(journal, current, "installed");
+                },
+                Some(EXIT_DATAERR),
+            ),
+            (
+                "installed with its record",
+                |journal| {
+                    stage_speech_model(journal);
+                    let current = status::read_status(journal, "parakeet").unwrap();
+                    end(journal, current, "installed");
+                },
+                None,
+            ),
+            (
+                "failed",
+                |journal| {
+                    let current = status::read_status(journal, "parakeet").unwrap();
+                    end(journal, current, "failed");
+                },
+                Some(EXIT_DATAERR),
+            ),
+        ];
+        for (name, change, refused) in cases {
+            let root = tempfile::tempdir().unwrap();
+            let journal = root.path();
+            let (model, record) = stage_speech_model(journal);
+            fs::remove_file(&record).unwrap();
+            let _lease = lease::acquire(journal, "parakeet").unwrap().unwrap();
+            begin(journal, "watched");
+            let mut waited = false;
+            let outcome = observe_parakeet_with(
+                journal,
+                SPEECH_KEY,
+                "watched",
+                ResolvedVariant::Cpu,
+                Duration::ZERO,
+                |_| {
+                    if !waited {
+                        waited = true;
+                        change(journal);
+                    }
+                },
+            );
+            assert!(waited, "{name}");
+            assert_eq!(
+                outcome.map_err(|refusal| refusal.exit_code),
+                refused.map_or(Ok(model), Err),
+                "{name}"
+            );
+        }
     }
 
     #[test]

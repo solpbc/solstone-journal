@@ -8,7 +8,7 @@ mod cargo_environment;
 
 use std::fs;
 use std::io::{self, ErrorKind};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::net::UnixDatagram;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -19,7 +19,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_local::install::{
     lease,
     rfdetr_install::{
-        RFDETR_MODEL_SHA256, RfdetrInstallRecord, check_rfdetr_model, install_rfdetr,
+        RFDETR_MODEL_SHA256, RfdetrInstallRecord, binary_path, check_rfdetr_model, install_rfdetr,
     },
     test_hooks,
 };
@@ -171,7 +171,7 @@ impl ArchiveFixture {
             .set_path(member_path)
             .expect("fixture executable path");
         binary.set_size(executable.len() as u64);
-        binary.set_mode(0o755);
+        binary.set_mode(0o644);
         binary.set_uid(0);
         binary.set_gid(0);
         binary.set_mtime(0);
@@ -268,18 +268,22 @@ impl RfdetrCase {
     }
 
     fn run_probe(&mut self, built: &Path) -> (String, PathBuf) {
-        let probe = self.install_probe(built);
         let journal = self
             .root
             .path()
             .join(format!("journal-{}", self.journal_index));
         self.journal_index += 1;
         fs::create_dir_all(&journal).expect("create fixture journal");
+        (self.run_probe_in(built, &journal), journal)
+    }
+
+    fn run_probe_in(&self, built: &Path, journal: &Path) -> String {
+        let probe = self.install_probe(built);
         let diagnostics = journal.join("probe.stderr");
         let child = Command::new(probe)
             .args(["--exact", "--ignored", "rfdetr_install_probe"])
             .current_dir(self.root.path())
-            .env(RFDETR_PROBE_JOURNAL_ENV, &journal)
+            .env(RFDETR_PROBE_JOURNAL_ENV, journal)
             .env(
                 RFDETR_PROBE_SOCKET_ENV,
                 self.root.path().join("rfdetr-probe.sock"),
@@ -324,12 +328,9 @@ impl RfdetrCase {
             }
         };
         assert!(child.reap().success(), "rfdetr probe exits cleanly");
-        (
-            std::str::from_utf8(&message[..length])
-                .expect("rfdetr probe result is utf-8")
-                .to_owned(),
-            journal,
-        )
+        std::str::from_utf8(&message[..length])
+            .expect("rfdetr probe result is utf-8")
+            .to_owned()
     }
 }
 
@@ -567,7 +568,17 @@ fn rfdetr_installer_uses_a_freshly_compiled_delivery_contract() {
     case.stage_assets(&signed);
     let (result, journal) = case.run_probe(&signed_probe);
     assert_eq!(result, "healthy");
-    assert!(journal.join("cache/providers/rfdetr").is_dir());
+    let program = binary_path(&journal, "macos-metal-arm64");
+    let installed = fs::metadata(&program).expect("installed program");
+    assert_eq!(installed.permissions().mode() & 0o111, 0o111);
+
+    // A second ordinary install gives a verified program its permission back.
+    fs::set_permissions(&program, fs::Permissions::from_mode(0o644))
+        .expect("remove execute permission");
+    assert_eq!(case.run_probe_in(&signed_probe, &journal), "healthy");
+    let restored = fs::metadata(&program).expect("restored program");
+    assert_eq!(restored.permissions(), installed.permissions());
+    assert_eq!(restored.ino(), installed.ino());
 
     case.stage_assets(&different);
     let (result, journal) = case.run_probe(&signed_probe);

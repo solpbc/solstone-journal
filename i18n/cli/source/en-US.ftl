@@ -10215,6 +10215,8 @@ journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = 
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = { $literal_1 } check failed: { $name } not executable at { $path }
 
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } check failed: the speech model's installation record is missing, can't be read or doesn't match the file at { $path }. run `{ $install_command }` to repair it.
+
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = parakeet model path missing
 
 journal.cli.host.install.models.parakeet.ready.parakeet.path.missing = parakeet path missing

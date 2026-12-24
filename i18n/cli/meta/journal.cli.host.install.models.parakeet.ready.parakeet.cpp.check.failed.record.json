@@ -1,0 +1,33 @@
+{
+  "description": "Terminal error from `solstone journal install-models` on Linux. The speech model file exists, but the record the installer writes beside it is missing, can't be read, or doesn't match the file. { $path } is the model file. Name the command exactly.",
+  "context": "Terminal error from `solstone journal install-models` on Linux. The speech model file exists, but the record the installer writes beside it is missing, can't be read, or doesn't match the file. { $path } is the model file. Name the command exactly.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2672b86e902b9a22a875496abc6b1a7ee187e51454c681f5fa094e51dc2b5d5c",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "install_command",
+      "kind": "command",
+      "value": "solstone journal install-models"
+    },
+    {
+      "name": "literal_1",
+      "kind": "accepted-input",
+      "value": "parakeet-cpp"
+    }
+  ]
+}
