@@ -84,6 +84,11 @@
   let restoring = null;
   let pinNeeded = false;
   let leftAt = 0;
+  // When the device's own lock was last known open, while the page is away or the
+  // app hasn't said yet.
+  let deviceLeft = null;
+  // The policy is known to have changed, and the new one isn't read yet.
+  let outdated = false;
   let movesAsking = 0;
   let describeView;
   const viewKnown = new Promise(resolve => { describeView = resolve; });
@@ -237,7 +242,9 @@
     deviceEnabled = enabled;
     if (enabled && state.unlocked && !document.hidden && !suspended) {
       if (deviceActivity === null) deviceActivity = now();
+      deviceLeft = null;
     } else {
+      deviceLeft = state.unlocked ? deviceActivity ?? deviceLeft ?? now() : null;
       deviceActivity = null;
     }
     if (changed) {
@@ -254,7 +261,7 @@
     // A reloaded document can otherwise reuse the PIN grant from before screen lock.
     clearPinOnPolicy = !policy;
     if (policy?.enabled) saveGrant(null);
-    deviceActivity = null;
+    deviceActivity = deviceLeft = null;
     supersede();
     if (!policy || policy.enabled || deviceEnabled) cover();
     needPin();
@@ -476,6 +483,7 @@
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
+    outdated = false;
     if (clearPinOnPolicy) {
       if (policy.enabled) saveGrant(null);
       clearPinOnPolicy = false;
@@ -605,23 +613,28 @@
   // Whether a change has to wait for the PIN or the device's own lock. Judged when
   // something asks: a grant can run out on a page that is hidden, or is back with
   // the policy still being read, and nothing says so until that read is answered.
-  // The app is not asked whether the device was locked meanwhile, so that counts as
-  // locked until it says otherwise. What a view saves as the page is being hidden
-  // still goes, and so does what is sent under the short cover of a move.
+  // The device's own lock has the same time, from when it was last known open: the
+  // app keeps it open that long, and says so when it doesn't. What a view saves as
+  // the page is being hidden still goes, and so does what is sent under the short
+  // cover of a move.
+  function lockOpen(time) {
+    if (!policy) return !covered();
+    if (outdated) return false;
+    if (!deviceEnabled) return !policy.enabled || (!pinRequiredHere && valid(grant(), time));
+    if (deviceActivity !== null) return time >= deviceActivity && time - deviceActivity < lifetime();
+    return deviceLeft !== null && policy.timeout_seconds !== 0 && time >= deviceLeft && time - deviceLeft < lifetime();
+  }
   function judgeLock() {
     if (pinNeeded) return true;
     const time = now();
-    const open = !policy ? !covered()
-      : deviceEnabled ? deviceActivity !== null && time - deviceActivity < lifetime()
-        : !policy.enabled || (!pinRequiredHere && valid(grant(), time));
-    if (open || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
+    if (lockOpen(time) || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
     if (!covered()) assess();
     else if (!movesAsking) needPin();
     return covered();
   }
   function lock() {
     if (deviceEnabled) {
-      deviceActivity = null;
+      deviceActivity = deviceLeft = null;
       pinRequiredHere = true;
       supersede(); cover(); render();
       engaged();
@@ -726,11 +739,11 @@
   function suspend() {
     if (suspended) return;
     suspended = true; clearTimeout(coldTimer); supersede();
-    leftAt = covered() ? 0 : now();
+    leftAt = !covered() && lockOpen(now()) ? now() : 0;
     // A native veil can hide the WebView before the first policy read finishes.
     // Complete discovery behind that veil; reveal() still requires visibility.
     if (deviceHost() && !policy) refresh();
-    if (deviceEnabled) { deviceActivity = null; cover(); return; }
+    if (deviceEnabled) { deviceLeft = deviceActivity; deviceActivity = null; cover(); return; }
     if (!policy?.enabled && !covered()) return;
     if (policy?.enabled && policy.timeout_seconds === 0 && !covered()) {
       const value = grant();
@@ -789,7 +802,7 @@
       const notice = stored(signalKey);
       if (!notice || (policy?.journal_id && policy.journal_id !== notice.journal)) return;
       if (notice.action === 'lock' && policy?.enabled) { supersede(); localGrant = null; assess(); engaged(); }
-      else if (notice.action === 'changed') { supersede(); cover(); refresh(); }
+      else if (notice.action === 'changed') { outdated = true; supersede(); cover(); refresh(); }
     } else if (policy?.enabled && event.key === grantKey()) {
       const value = grant();
       if (!value) supersede();
@@ -845,6 +858,7 @@
       }
       if (revision === 'off' && !policy && !covered() && !deviceHost()) return;
       if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
+        if (typeof revision === 'string' && revision !== policy?.revision) outdated = true;
         if (policy?.enabled || (revision && revision !== 'off')) cover();
         refresh(); return;
       }

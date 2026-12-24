@@ -460,7 +460,7 @@ test('a change the page starts by itself tells nothing either when it never went
 });
 
 test('the owner\'s yes counts only once the change goes: until then the earlier one stays in doubt', async () => {
-  for (const cut of ['link', 'time', 'read', 'view']) {
+  for (const cut of ['link', 'time', 'read', 'view', 'lock found on the way out']) {
     const page = await makePage();
     page.journal.next = 'no-answer';
     page.add('one');
@@ -468,15 +468,29 @@ test('the owner\'s yes counts only once the change goes: until then the earlier 
     await page.clock.advance(120000);
     page.answers.push(true);
     let fail;
-    const press = page.add('one', { first: () => new Promise((_, reject) => { fail = reject; }) });
+    let read;
+    const press = page.add('one', { first: () => new Promise((resolve, reject) => { read = resolve; fail = reject; }) });
     await flush();
     assert.strictEqual(page.questions.length, 1, cut);
     if (cut === 'link') { page.setLink(false); page.setLink(true); }
     if (cut === 'time') await page.clock.advance(30000);
     if (cut === 'read') fail(new Error('no'));
     if (cut === 'view') { page.leave(); await page.comeBack(); }
+    if (cut === 'lock found on the way out') {
+      const lock = page.window.solDashboardLock;
+      let found = false;
+      Object.defineProperty(lock, 'pinNeeded', { configurable: true, set() {}, get() {
+        if (!found) { found = true; page.lock(); }
+        return true;
+      } });
+      read('there');
+      await flush();
+      assert.strictEqual(found, true);
+      Object.defineProperty(lock, 'pinNeeded', { configurable: true, writable: true, value: false });
+      page.unlock();
+    }
     await flush();
-    assert.deepStrictEqual([page.journal.writes, press.state], [1, cut === 'view' ? 'dropped' : 'not_sent'], cut);
+    assert.deepStrictEqual([page.journal.writes, press.state], [1, cut === 'view' ? 'dropped' : cut.startsWith('lock') ? 'unconfirmed' : 'not_sent'], cut);
     page.answers.push(false);
     page.add('one');
     await flush();
@@ -1329,7 +1343,7 @@ test('a press ended after the owner\'s yes, before its last look is back, sends 
   page.lock();
   await flush();
   assert.strictEqual(page.journal.writes, 1);
-  assert.strictEqual(page.storage.size, 0);
+  assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'the first one is still open');
 });
 
 for (const bad of ['5', '{"a":1}', 'null', '"things add"', '[1,null,{}]', 'not json']) {
@@ -1443,6 +1457,42 @@ test('after a reload a value with its own kind asks once, and no other setting d
   assert.strictEqual(later.questions.length, 0);
 });
 
+test('a page loaded behind the lock knows that a change is open, and asks once before each it could double', async () => {
+  for (const reply of ['no-answer', 'late-lost']) {
+    const page = await makePage();
+    page.journal.next = reply;
+    page.add('private words', { subject: 'add:private-id' });
+    await flush();
+    page.lock();
+    assert.deepStrictEqual([...page.storage.values()], ['["*"]'], reply);
+    // The reload, and one more behind the same lock.
+    let later = await makePage(page);
+    later.lock();
+    later = await makePage(later);
+    later.journal.next = 'ok';
+    later.answers.push(false, true, true);
+    later.add('private words', { subject: 'add:private-id' });
+    await flush();
+    assert.deepStrictEqual([later.questions.length, later.journal.writes], [1, 1], 'a no sends nothing');
+    later.add('private words', { subject: 'add:private-id' });
+    await flush();
+    assert.deepStrictEqual([later.questions.length, later.journal.writes], [2, 2]);
+    // A value of its own kind asks once too, and then no more.
+    for (const [value, questions] of [['green', 3], ['blue', 3]]) {
+      later.press(value, { subject: 'colour', kind: 'colour' });
+      await flush();
+      assert.strictEqual(later.questions.length, questions, value);
+    }
+    assert.deepStrictEqual([...later.storage.values()], ['["*"]'], 'which one it was is still not known');
+  }
+  // With nothing open a lock leaves nothing.
+  const none = await makePage();
+  none.add('new');
+  await flush();
+  none.lock();
+  assert.strictEqual(none.storage.size, 0);
+});
+
 test('a settled change leaves nothing for a reload', async () => {
   const page = await makePage();
   page.journal.next = 'ok';
@@ -1462,7 +1512,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     await flush();
     assert.strictEqual(page.storage.size, 1);
     page.lock();
-    assert.strictEqual(page.storage.size, 0);
+    assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'that one is open, and nothing of it');
     kept = 0;
     page.unlock();
     assert.strictEqual(page.storage.size, 1, 'in use again, a reload would keep it');
@@ -1475,7 +1525,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(page.storage.size, 1);
   });
 
-  test(`a lock stores nothing while it lasts, and one ${name} answered behind it may be asked about again`, async () => {
+  test(`a lock stores only that one is open while it lasts, and one ${name} answered behind it may be asked about again`, async () => {
     const page = await makePage();
     page.journal.next = 'hold';
     page[press]('new');
@@ -1483,7 +1533,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('ok');
     await flush();
-    assert.strictEqual(page.storage.size, 0);
+    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
     page.unlock();
     page.journal.next = 'ok';
     page.answers.push(true);
@@ -1504,7 +1554,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('ok');
     await flush();
-    assert.strictEqual(page.storage.size, 0);
+    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
   });
 
   test(`a reply lost behind a lock leaves the ${name} open`, async () => {
@@ -1515,7 +1565,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('no-answer');
     await flush();
-    assert.strictEqual(page.storage.size, 0);
+    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
     page.unlock();
     page[press]('other');
     await flush();
@@ -2187,7 +2237,7 @@ test('a value sent twice: the second one\'s answer behind the lock doesn\'t spea
   await flush();
   // A read of the view's own that was out ends behind the lock.
   page.window.SolWrites.settled(page.ctx, 'one');
-  assert.strictEqual(page.storage.size, 0, 'nothing is stored behind it');
+  assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'only that one is open');
   page.unlock();
   page.press('other');
   await flush();

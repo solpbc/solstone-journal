@@ -89,6 +89,9 @@
   // The views and kinds of change that a reload left with one nobody can speak
   // for. Never what the change was.
   const OPEN_KEY = 'solstone.openWrites';
+  // All that is stored during a lock: there is one, not where or of which kind.
+  // A page loaded behind the lock can't tell which it was, so each change asks once.
+  const ANY = '*';
 
   // The views with a question open, by their context.
   const pages = new Map();
@@ -119,19 +122,18 @@
   // Changes from before a lock that may still land, or that the owner was told
   // may have been made, without what they were.
   const sealed = new Set();
-  // From a lock until the unlock. Nothing is stored, told or sent meanwhile.
+  // From a lock until the unlock. Nothing is told or sent meanwhile.
   let locked = false;
   // Those of `sealed` whose reply came, or was lost, behind the lock.
   const behind = new Set();
 
   const marksOf = (list) => Array.from(list).filter((sent) => !sent.done).map((sent) => sent.mark);
-  const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
+  const guarded = (mark) => carried.has(ANY) || carried.has(mark) || marksOf(sealed).includes(mark);
 
   function store() {
-    if (locked) return;
     const open = new Set([...carried, ...marksOf(sealed), ...marksOf(unsettled.values())]);
     try {
-      if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(Array.from(open)));
+      if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(locked ? [ANY] : Array.from(open)));
       else window.sessionStorage.removeItem(OPEN_KEY);
     } catch { /* A page without storage only forgets on a reload. */ }
   }
@@ -517,10 +519,12 @@
       // The owner has answered for it.
       if (!open) return false;
       vouch = () => {
-        if (!last && repeatable && kind) {
+        if (last) return;
+        if (repeatable && kind) {
           carried.delete(mark);
           sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
-        } else if (!last) vouched.add(voucher);
+        }
+        if (!(repeatable && kind) || carried.has(ANY)) vouched.add(voucher);
       };
       return true;
     }
@@ -563,6 +567,12 @@
         if (!open) return;
         const now = unsettled.get(key);
         if (now && now !== last) {
+          act.end({ state: 'not_sent' });
+          return;
+        }
+        // A lock can be found out only by asking. It ends this one here, before the
+        // earlier change is let go of for it.
+        if (window.solDashboardLock?.pinNeeded) {
           act.end({ state: 'not_sent' });
           return;
         }
@@ -645,7 +655,8 @@
 
     // The page is covered, and may be uncovered by the same owner. Nothing open
     // may draw any more and nothing keeps what the changes were, here or in
-    // storage. In this document it still knows where one is open.
+    // storage. In this document it still knows where one is open, and after a
+    // reload that there is one.
     lock() {
       locked = true;
       pages.forEach(close);
@@ -655,7 +666,7 @@
       });
       unsettled.clear();
       vouched.clear();
-      forget();
+      store();
     },
 
     // Access has ended, and the page is on its way out.
