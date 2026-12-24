@@ -7556,6 +7556,13 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.ok(p.notices.length > 0, `${what}: told`);
       await p.arrive(address);
       await readsOver(p);
+      // It was looked up once more as settings was left, and isn't on a later leaving.
+      const from = p.calls.length;
+      p.leave();
+      await minutes();
+      assert.deepStrictEqual(p.calls.slice(from).map((call) => call.url), [], what);
+      await p.arrive(address);
+      await readsOver(p);
       p.window.SolQuestion.yes = true;
       await press(p);
       await settle();
