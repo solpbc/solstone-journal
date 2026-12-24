@@ -21916,7 +21916,14 @@
       "source": "f015c6f5aca44b9ae34476576d35bf691b2af2fc4afe6c2917e72448a6552e5f",
       "contract": "3410a03735de41954d36dad3918ed1a82f57e24efcb7e8568553666d51eec176",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
-      "locales": []
+      "locales": [
+        {
+          "locale": "id",
+          "source": "f015c6f5aca44b9ae34476576d35bf691b2af2fc4afe6c2917e72448a6552e5f",
+          "contract": "3410a03735de41954d36dad3918ed1a82f57e24efcb7e8568553666d51eec176",
+          "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+        }
+      ]
     },
     {
       "id": "journal.cli.backup.usage.destination",
@@ -119751,7 +119758,14 @@
       "source": "2672b86e902b9a22a875496abc6b1a7ee187e51454c681f5fa094e51dc2b5d5c",
       "contract": "4c6eb2d32c82b93d0a43c4e488fe6257ceededfc212cf4aaad12f5401d303af3",
       "protected": "8ce72cd6bcc53b2e8a1b17d3b0525b47280a7d5a626ffc4c9ee87d4085e47845",
-      "locales": []
+      "locales": [
+        {
+          "locale": "id",
+          "source": "2672b86e902b9a22a875496abc6b1a7ee187e51454c681f5fa094e51dc2b5d5c",
+          "contract": "4c6eb2d32c82b93d0a43c4e488fe6257ceededfc212cf4aaad12f5401d303af3",
+          "protected": "8ce72cd6bcc53b2e8a1b17d3b0525b47280a7d5a626ffc4c9ee87d4085e47845"
+        }
+      ]
     },
     {
       "id": "journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing",

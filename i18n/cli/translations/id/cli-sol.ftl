@@ -568,6 +568,8 @@ journal.cli.backup.teardown.partial = penonaktifan dan penghapusan cadangan tida
 
 journal.cli.backup.teardown.prelaunch.held = penonaktifan dan penghapusan cadangan Anda tidak tersedia di sini. tidak ada perubahan cadangan yang dilakukan.
 
+journal.cli.backup.teardown.question.command = untuk menonaktifkan cadangan Anda dan ikut menghapus semua ini, jalankan: { $command }
+
 journal.cli.backup.usage.destination = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.backup.usage.missing.destination = { $command }: kesalahan: argumen berikut wajib diisi: { $required }

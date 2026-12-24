@@ -222,7 +222,7 @@ journal.window.export.files.formatted = { $quantity ->
    *[other] { $count } file
 }
 
-journal.window.export.measuring.initial = mengukur jurnal Anda…
+journal.window.export.measuring.initial = menghitung jurnal Anda. jurnal yang besar dapat memakan waktu lama.
 
 journal.window.export.mode.full.label = salinan lengkap
 
@@ -325,6 +325,10 @@ journal.window.export.ready.meta.dated = { $mode } · { $size } · disiapkan { $
 journal.window.export.ready.save = simpan salinan…
 
 journal.window.export.ready.title = salinan siap
+
+journal.window.export.sized.counting.again = dihitung { $measured_at } · { $days } · { $files }. sedang menghitung lagi sekarang.
+
+journal.window.export.sized.on.date = dihitung { $measured_at } · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } memiliki { $free } ruang kosong. menyiapkan salinan yang lebih kecil pun perlu sekitar { $light }. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di mac Anda.
 
@@ -612,9 +616,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
    *[other] tidak ada aktivitas: { $seconds } dtk
 }
 
-journal.window.health.device.capture.offline.adding = { $device } sedang menambahkan data ke jurnal Anda. detail langsung tidak dilaporkan saat ini.
+journal.window.health.device.capture.offline.adding = { $device } sedang menambahkan data ke jurnal Anda.
 
-journal.window.health.device.capture.offline.last.added = { $device } menambahkan data ke jurnal Anda { $age }. detail langsung tidak dilaporkan saat ini.
+journal.window.health.device.capture.offline.last.added = { $device } terakhir menambahkan data ke jurnal Anda { $age }.
 
 journal.window.health.device.delivery.last.known = terakhir diketahui: { $status }
 
@@ -676,7 +680,7 @@ journal.window.health.devices.recently.quiet = baru-baru ini sepi
 
 journal.window.health.disclosure.label.inspection.details = detail pemeriksaan
 
-journal.window.health.disclosure.label.review.items.on.hold = tinjau item yang ditahan
+journal.window.health.disclosure.label.review.items.on.hold = tinjau item yang disisihkan
 
 journal.window.health.errors.advice.import = impor gagal. periksa file sumber dan coba lagi, atau { $log_link_start }lihat log pengimpor file{ $log_link_end }.
 
@@ -794,11 +798,21 @@ journal.window.health.history.caught.up.since = riwayat sudah terkini, mundur hi
 
 journal.window.health.history.cost.consent = penyelesaian { $recordings } segmen lama, { $day_outputs } output harian, dan { $activities } aktivitas menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
 
+journal.window.health.history.left.excluded = angka ini tidak menyertakan impor, item yang disisihkan, dan seminggu terakhir.
+
+journal.window.health.history.left.outputs = { $quantity ->
+   *[other] { $count } output harian tersisa
+}
+
+journal.window.health.history.left.segments = { $quantity ->
+   *[other] { $count } segmen tersisa
+}
+
 journal.window.health.history.rate.hourly = sekitar { $rate } per jam
 
-journal.window.health.history.summary.current = { $metrics }. sampai { $through_day }; hari ini dan kemarin terpisah.
+journal.window.health.history.summary.current = hari-hari sampai { $through_day }: { $metrics }.
 
-journal.window.health.history.summary.stale = terakhir diperiksa: { $metrics }. sampai { $through_day }; hari ini dan kemarin terpisah.
+journal.window.health.history.summary.stale = saat terakhir diperiksa, hari-hari sampai { $through_day }: { $metrics }.
 
 journal.window.health.importer.open.import = buka impor
 
@@ -840,10 +854,78 @@ journal.window.health.integrity.coverage.trigger = yang dicakup pemeriksaan ini
 
 journal.window.health.integrity.details.trigger = detail
 
+journal.window.health.integrity.facets.activities = { $quantity ->
+   *[other] { $count } aktivitas
+}
+
 journal.window.health.integrity.facets.body = menambahkan faset mengembalikannya ke tampilan Anda. memindahkannya ke tong sampah turut memindahkan semua yang tersimpan di dalamnya, dan Anda dapat memulihkannya di sana sampai tanggal penghapusan permanennya.
 
 journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } file
+}
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+   *[other] jurnal Anda membuat folder ini saat tidak dapat mengelompokkan aktivitas di salah satu faset Anda. Anda dapat membiarkan folder ini apa adanya. memindahkan folder tersebut ke tong sampah turut memindahkan semua isinya, dan Anda dapat memulihkan folder tersebut di sana sampai tanggal penghapusan permanennya.
+}
+
+journal.window.health.integrity.facets.leftover.confirm.body = tindakan ini memindahkan folder "{ $facet }" dan semua isinya ke tong sampah. transkrip harian dan file asli Anda tetap utuh, dan Anda dapat memulihkan folder tersebut sampai tanggal penghapusan permanennya.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+   *[other] semua aktivitas ({ $count })
+}
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" diubah atau dijeda, jadi tidak ada yang dipindahkan. pilih faset lagi.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = pindahkan ke "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = folder dan file lainnya tetap di tempatnya. agen mana pun yang diizinkan membaca "{ $facet }" akan dapat membaca apa yang Anda pindahkan ke sana. agen tidak mendapatkan akses baru ke transkrip Anda. Anda tidak dapat memindahkan aktivitas ini ke faset lain nantinya.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = biarkan apa adanya
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+   *[other] pindahkan { $count } aktivitas ke "{ $facet }"?
+}
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+   *[other] { $count } aktivitas tetap berada di folder, biasanya karena "{ $facet }" sudah memiliki aktivitas sejenis dari waktu yang sama. Anda dapat membiarkan aktivitas tersebut di sana.
+}
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+   *[other] { $count } aktivitas dipindahkan ke "{ $facet }". folder dan file lainnya masih ada di sini.
+}
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = pilih faset
+
+journal.window.health.integrity.facets.leftover.move.facet.label = pindahkan ke
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = pilih faset terlebih dahulu.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = tidak ada faset Anda yang dapat menerima aktivitas. tambahkan atau aktifkan lagi satu faset di pengaturan.
+
+journal.window.health.integrity.facets.leftover.move.gone = folder ini berubah setelah pemeriksaan terakhir. periksa lagi untuk melihat isinya sekarang.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · tersembunyi
+
+journal.window.health.integrity.facets.leftover.move.load.failed = tidak dapat menampilkan daftar aktivitas di folder ini. coba lagi, dan jika terus terjadi, dapatkan bantuan.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = pilih setidaknya satu aktivitas terlebih dahulu.
+
+journal.window.health.integrity.facets.leftover.move.none.left = tidak ada aktivitas yang tersisa di folder ini.
+
+journal.window.health.integrity.facets.leftover.move.open = pindahkan aktivitas ke faset
+
+journal.window.health.integrity.facets.leftover.move.submit = pindahkan aktivitas
+
+journal.window.health.integrity.facets.leftover.move.unfinished = tidak dapat menyelesaikan pemindahan, dan sebagian aktivitas mungkin berada di kedua tempat. pindahkan yang tersisa ke "{ $facet }" lagi. jika terus terjadi, dapatkan bantuan.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+   *[other] { $count } hari di folder ini memiliki item yang rusak, sehingga aktivitasnya tidak dapat dipindahkan.
+}
+
+journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+   *[other] jurnal Anda memiliki { $count } folder sisa
 }
 
 journal.window.health.integrity.facets.more = { $quantity ->
@@ -1272,7 +1354,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = p
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = cadangan
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = pemeriksaan cadangan
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = pemeriksaan acak cadangan
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = tinjauan media asli
 
@@ -1312,6 +1394,20 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 
 journal.window.health.schedule.summary.next = { $quantity ->
    *[other] { $count } terjadwal · berikutnya { $when }
+}
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+   *[other] terakhir diperiksa { $count } jam yang lalu
+}
+
+journal.window.health.search.checked.recent = terakhir diperiksa kurang dari satu jam yang lalu
+
+journal.window.health.search.checked.removed = { $quantity ->
+   *[other] { $count } dikeluarkan dari pencarian
+}
+
+journal.window.health.search.checked.updated = { $quantity ->
+   *[other] { $count } diperbarui di pencarian
 }
 
 journal.window.health.search.queued = { $quantity ->
@@ -2008,6 +2104,12 @@ journal.window.health.work.hold.day.steps = { $quantity ->
    *[other] { $day }: { $count } langkah tidak selesai ({ $steps }).
 }
 
+journal.window.health.work.hold.files.aside = { $quantity ->
+   *[other] { $days_quantity ->
+       *[other] { $count } file dari { $days } hari tidak dapat diproses, dan mencoba lagi tidak akan membantu.
+    }
+}
+
 journal.window.health.work.hold.open.transcripts = buka di transkrip
 
 journal.window.health.work.hold.page = halaman { $page } dari { $pages }
@@ -2056,8 +2158,12 @@ journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] { $total } item ditahan di seluruh jurnal Anda.
 }
 
+journal.window.health.work.hold.summary.aside = { $quantity ->
+   *[other] { $total } item disisihkan di seluruh jurnal Anda.
+}
+
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] { $total } item ditahan di seluruh jurnal Anda · { $retryable } dapat dicoba lagi.
+   *[other] { $total } item disisihkan di seluruh jurnal Anda · { $retryable } dapat dicoba lagi.
 }
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
