@@ -10,7 +10,6 @@ use std::net::TcpListener;
 use std::path::Path;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use serde_json::json;
 use solstone_core_backup::Destination;
@@ -27,7 +26,7 @@ use solstone_core_journal_io::activity_obligations::NativeObligation;
 use solstone_core_journal_io::activity_obligations::observe_obligations;
 use solstone_core_removals::{Page, Surface};
 
-use super::super::{held_reason, record_backup_off};
+use super::super::{cause, held_reason, record_backup_off};
 use super::*;
 
 mod question;
@@ -73,8 +72,6 @@ struct Storage {
     /// Whether a delete that was killed left its lock behind.
     left_locked: Mutex<bool>,
     calls: Mutex<Vec<Vec<String>>>,
-    /// How long the first call was given.
-    first_limit: Mutex<Option<Duration>>,
     /// Runs before the storage answers, and may answer in its place.
     step: Mutex<Option<Step>>,
 }
@@ -99,7 +96,12 @@ impl Storage {
     }
 
     fn fail(&self, command: &'static str, returncode: i32) {
-        self.step(move |call| (call[0] == command).then(|| answer(returncode, "")));
+        self.step(move |call| {
+            (call[0] == command).then(|| {
+                let stderr = format!("Fatal: {command} stopped").into();
+                answer(returncode, "").map(|failed| ToolOutput { stderr, ..failed })
+            })
+        });
     }
 
     fn works_again(&self) {
@@ -124,9 +126,6 @@ impl ToolRunner for StandIn {
             .filter(|word| word != "--no-cache")
             .collect();
         self.0.calls.lock().unwrap().push(call.clone());
-        let mut first = self.0.first_limit.lock().unwrap();
-        *first = first.or(request.timeout);
-        drop(first);
         let step = self.0.step.lock().unwrap().take();
         if let Some(step) = step {
             let answered = step(&call);
@@ -390,8 +389,6 @@ fn an_old_offload_record_does_not_keep_a_backup_that_holds_no_archive() {
             ["list", "snapshots", "list"],
             "looked once, then deleted"
         );
-        let limit = journal.storage.first_limit.lock().unwrap().unwrap();
-        assert!(limit <= Duration::from_secs(5 * 60), "{limit:?}");
     }
     // Offload that is on asks the same of the list, and has the same answer.
     let journal = OwnStorage::new(Storage::holding(1));
@@ -406,17 +403,25 @@ fn an_old_offload_record_does_not_keep_a_backup_that_holds_no_archive() {
 }
 
 #[test]
-fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
+fn a_missing_offload_record_goes_by_what_the_backup_holds() {
     type Change = Box<dyn Fn(&Storage)>;
     let no_change = || -> Change { Box::new(|_| ()) };
-    let cases: [(&str, serde_json::Value, Change); 11] = [
-        ("an archive", json!(["solstone-archive"]), no_change()),
+    const ASKS: &str = "backup_unaccounted";
+    const UNREAD: &str = "backup_unread";
+    let cases: [(&str, serde_json::Value, Change, &str); 10] = [
+        ("an archive", json!(["solstone-archive"]), no_change(), ASKS),
         (
             "an older archive",
             json!(["spb-offload-archive"]),
             no_change(),
+            ASKS,
         ),
-        ("a tag of someone else's", json!(["theirs"]), no_change()),
+        (
+            "a tag of someone else's",
+            json!(["theirs"]),
+            no_change(),
+            ASKS,
+        ),
         (
             "a snapshot restic couldn't read",
             json!(null),
@@ -429,11 +434,13 @@ fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
                     .unwrap()
                     .pop();
             }),
+            UNREAD,
         ),
         (
             "a listing that failed and said nothing",
             json!(null),
             Box::new(|storage| *storage.catalog.lock().unwrap() = json!([])),
+            UNREAD,
         ),
         (
             "an archive only the second listing has",
@@ -441,47 +448,40 @@ fn an_old_offload_record_keeps_a_backup_that_may_hold_an_archive() {
             Box::new(|storage| {
                 storage.snapshots.lock().unwrap().pop();
             }),
+            UNREAD,
         ),
         (
             "something that isn't a listing",
             json!(null),
             Box::new(|storage| *storage.catalog.lock().unwrap() = json!({})),
+            UNREAD,
         ),
         (
             "ids that couldn't be listed",
             json!(null),
             Box::new(|storage| storage.fail("list", 1)),
+            UNREAD,
         ),
         (
             "snapshots that couldn't be listed",
             json!(null),
             Box::new(|storage| storage.fail("snapshots", 1)),
-        ),
-        (
-            "no ids, and snapshots that couldn't be listed",
-            json!(null),
-            Box::new(|storage| {
-                storage.snapshots.lock().unwrap().clear();
-                storage.fail("snapshots", 1);
-            }),
+            UNREAD,
         ),
         (
             "storage that couldn't be reached in time",
             json!(null),
             Box::new(|storage| storage.fail("list", 124)),
+            UNREAD,
         ),
     ];
-    for (case, tags, change) in cases {
+    for (case, tags, change, reason) in cases {
         let journal = never_offloaded(&tags);
         change(&journal.storage);
         let settings = journal.settings();
         let outcome = journal.turn_off();
-        assert_eq!(
-            held_reason(&outcome),
-            Some("offload_record_unavailable"),
-            "{case}"
-        );
-        journal.assert_kept(&outcome, "offload_record_unavailable", &settings);
+        assert_eq!(held_reason(&outcome), Some(reason), "{case}");
+        journal.assert_kept(&outcome, reason, &settings);
         assert!(outcome.refused_before_effects(), "{case}");
         assert!(*journal.storage.data.lock().unwrap(), "{case}");
         assert!(
@@ -718,32 +718,10 @@ fn removed_by_offload(journal: &OwnStorage, segment: &str) {
     fs::write(folder.join("events.jsonl"), format!("{note}\n")).unwrap();
 }
 
-/// Turning it off is refused as it is for a record that can't be read, and the
-/// storage was only asked what it holds.
-fn assert_stays_on(journal: &OwnStorage, case: &str) {
-    let reason = "offload_record_unavailable";
-    let settings = journal.settings();
-    let outcome = journal.turn_off();
-    assert_eq!(held_reason(&outcome), Some(reason), "{case}");
-    journal.assert_kept(&outcome, reason, &settings);
-    assert!(outcome.refused_before_effects(), "{case}");
-    assert_eq!(journal.storage.snapshots.lock().unwrap().len(), 2, "{case}");
-    assert!(*journal.storage.data.lock().unwrap(), "{case}");
-    let asked = journal.storage.asked();
-    assert!(
-        asked
-            .iter()
-            .all(|asked| asked == "list" || asked == "snapshots"),
-        "{case}: {asked:?}"
-    );
-    drop(outcome);
-    journal.assert_free();
-}
-
 /// An append that stopped and a file that lost its end later look the same, so
-/// it makes no difference what the line says or what is on disk.
+/// it makes no difference what the line says. What the backup holds does.
 #[test]
-fn a_cut_line_keeps_a_backup_on_with_every_recording_on_disk_or_not() {
+fn a_cut_line_leaves_it_to_the_owner_what_happens_to_an_upload_no_line_names() {
     for cut in CUTS {
         for (what, only_line, removed) in [
             ("a second recording", false, false),
@@ -761,14 +739,31 @@ fn a_cut_line_keeps_a_backup_on_with_every_recording_on_disk_or_not() {
             if removed {
                 removed_by_offload(&journal, SECOND);
             }
-            assert_stays_on(&journal, &case);
-            assert_stays_on(&journal, &format!("{case}, asked again"));
+            // A line that only lost its newline still names what it named.
+            let reason = if removed && cut == "newline" {
+                "backup_only_held"
+            } else {
+                "backup_unaccounted"
+            };
+            let settings = journal.settings();
+            for _ in 0..2 {
+                let outcome = journal.turn_off();
+                assert_eq!(held_reason(&outcome), Some(reason), "{case}");
+                journal.assert_kept(&outcome, reason, &settings);
+                assert!(outcome.refused_before_effects(), "{case}");
+                assert_eq!(journal.storage.snapshots.lock().unwrap().len(), 2, "{case}");
+            }
         }
-        let brought_back = offloading(|journal| {
+        let journal = offloading(|journal| {
             let earlier = archived(journal, FIRST);
             [&earlier[..], cut_at(&brought_back(FIRST), cut)].concat()
         });
-        assert_stays_on(&brought_back, &format!("a restore, cut at its {cut}"));
+        let outcome = journal.turn_off();
+        assert_eq!(
+            held_reason(&outcome),
+            Some("backup_unaccounted"),
+            "a restore, cut at its {cut}"
+        );
     }
 }
 

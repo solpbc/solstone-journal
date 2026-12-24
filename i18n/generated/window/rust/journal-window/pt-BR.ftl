@@ -3214,6 +3214,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = não foi possível se conectar ao serviço de backup. inicie-o e tente novamente.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e72656164 = your journal can't tell from its own record what media offload moved into your backup, and it couldn't look through your backup to find out, so this try deleted nothing. try again, and if it keeps stopping, check your connection and your backup's storage.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e626f64792e72656275696c642e6661696c6564 = seu diário foi restaurado, mas não foi possível reconstruir o histórico do seu corpo a partir dele. a restauração não foi finalizada.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e62726f6b65722e6572726f72 = o backup criptografado não retornou configurações utilizáveis. tente novamente em instantes.

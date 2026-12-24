@@ -8683,6 +8683,8 @@ journal.window.backup.copy.operation.reason.labels.backup.running = a backup tas
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = the backup service couldn't be reached. start it, then try again.
 
+journal.window.backup.copy.operation.reason.labels.backup.unread = your journal can't tell from its own record what media offload moved into your backup, and it couldn't look through your backup to find out, so this try deleted nothing. try again, and if it keeps stopping, check your connection and your backup's storage.
+
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = your journal was restored, but your body history couldn't be rebuilt from it. the restore wasn't finalized.
 
 journal.window.backup.copy.operation.reason.labels.broker.error = encrypted backup didn't return usable settings. try again shortly.

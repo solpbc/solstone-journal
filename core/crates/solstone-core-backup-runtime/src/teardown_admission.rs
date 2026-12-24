@@ -30,7 +30,18 @@ pub enum TeardownReaderRefusal {
     /// so restoring it first is not possible here.
     BackupOnlyUnplaced,
     /// What this turn-off was decided on is no longer so.
-    Changed,
+    Changed(JournalChange),
+}
+
+/// What a turn-off went by in the journal, counted when it looked and now.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum JournalChange {
+    /// Lines of the record of what offload uploaded.
+    Record { looked: usize, now: usize },
+    /// Uploaded recordings that aren't here, and that nobody was asked about.
+    Missing { new: usize },
+    /// Recordings that were here, so the owner wasn't asked about their copies.
+    Here { looked: usize, now: usize },
 }
 
 pub type TeardownReader<'a> = dyn for<'carrier> FnMut(

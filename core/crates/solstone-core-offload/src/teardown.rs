@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
 use solstone_core_backup_runtime::TeardownReaderRefusal;
+use solstone_core_backup_runtime::teardown::owned::Cause;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity_obligations::{observe_obligations, observe_with_carrier};
 use solstone_core_journal_io::media::RootCarrierObservation;
@@ -45,9 +46,9 @@ pub struct TeardownQuestion {
     pub code: String,
     /// This turn-off came with a yes, and it wasn't to this.
     pub changed: bool,
-    /// Whether the journal could look into the backup. When it couldn't, there may
-    /// be more than `copies` says.
-    pub looked: bool,
+    /// Why the journal couldn't look into the backup, when it couldn't. Then there
+    /// may be more than `copies` says.
+    pub unread: Option<Cause>,
     pub copies: Amount,
     /// Backups in there that aren't a journal's.
     pub others: Amount,
@@ -115,11 +116,15 @@ pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
             (Some(TeardownReaderRefusal::CatalogUnavailable), _) => {
                 Some("offload_record_unavailable")
             }
-            (Some(TeardownReaderRefusal::Changed), _) => Some("backup_changed"),
+            (Some(TeardownReaderRefusal::Changed(_)), _) => Some("backup_changed"),
             (_, TeardownRunRefusal::Question(_)) => Some("backup_unaccounted"),
-            (_, TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic("locked"))) => {
-                Some("locked")
-            }
+            (_, TeardownRunRefusal::BackupUnread(_)) => Some("backup_unread"),
+            (
+                _,
+                TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic {
+                    reason: "locked", ..
+                }),
+            ) => Some("locked"),
             (_, TeardownRunRefusal::Remote(_)) => Some("storage_unreached"),
             (_, TeardownRunRefusal::BackupRunning) => Some("backup_running"),
             (_, TeardownRunRefusal::Admission(TeardownAdmissionRefusal::ActivityBusy)) => {
@@ -139,11 +144,11 @@ pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
         && !attempts.binding()
         && !attempts.retirement();
     Some(match refusal {
-        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic("locked")) if nothing_deleted => {
-            "locked"
-        }
+        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic {
+            reason: "locked", ..
+        }) if nothing_deleted => "locked",
         TeardownRunRefusal::Remote(
-            TeardownRemoteRefusal::Changed
+            TeardownRemoteRefusal::Changed { .. }
             // The reader let it start, so this came up since.
             | TeardownRemoteRefusal::Admission(TeardownAdmissionRefusal::Reader(_)),
         ) if nothing_deleted => "backup_changed",
@@ -152,6 +157,89 @@ pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
         _ if nothing_deleted && reader.is_some() => "backup_changed",
         _ if nothing_deleted => "storage_unreached",
         _ => "teardown_partial",
+    })
+}
+
+/// What is behind the sentence a stopped turn-off ends with, for the owner to
+/// open: why the backup couldn't be used, or what changed. `None` when that
+/// sentence says it all. Support reads it too, so it's in English on every page.
+pub fn cause(outcome: &OwnedTeardownOutcome) -> Option<Cause> {
+    use solstone_core_backup_runtime::teardown::owned::TeardownRemoteRefusal;
+    if let Some(change) = change(outcome) {
+        return Some(Cause {
+            code: "backup_changed",
+            said: Some(change),
+        });
+    }
+    match outcome.refusal()? {
+        TeardownRunRefusal::Question(question) => question.unread.clone(),
+        TeardownRunRefusal::BackupUnread(cause) => Some(cause.clone()),
+        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Admission(_)) => None,
+        TeardownRunRefusal::Remote(refusal) => Some(refusal.cause()),
+        _ => None,
+    }
+}
+
+/// What changed between the look and the delete, for `backup_changed`: which side,
+/// and the counts from both. It names no recording.
+fn change(outcome: &OwnedTeardownOutcome) -> Option<String> {
+    use solstone_core_backup_runtime::teardown::owned::TeardownRemoteRefusal;
+    use solstone_core_backup_runtime::{
+        JournalChange, TeardownAdmissionRefusal, TeardownCarrierRefusal,
+    };
+    if held_reason(outcome)? != "backup_changed" {
+        return None;
+    }
+    let count = |many: usize, one: &str, more: &str| {
+        format!("{many} {}", if many == 1 { one } else { more })
+    };
+    let admission = match outcome.refusal()? {
+        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Changed { looked, now, new }) => {
+            let first = count(*looked, "copy", "copies");
+            // The totals alone don't show a copy that took another's place.
+            let new = (*now != looked + new).then(|| format!(", {new} of them new"));
+            return Some(format!(
+                "backup: {first} when it looked, {now} before deleting{}",
+                new.unwrap_or_default()
+            ));
+        }
+        TeardownRunRefusal::Remote(TeardownRemoteRefusal::Admission(refusal)) => *refusal,
+        _ => match outcome.preparation_failure()?.refusal() {
+            TeardownCarrierRefusal::Admission(refusal) => refusal,
+            TeardownCarrierRefusal::Preparation => return None,
+        },
+    };
+    let TeardownAdmissionRefusal::Reader(reader) = admission else {
+        return None;
+    };
+    Some(match reader {
+        TeardownReaderRefusal::Changed(JournalChange::Record { looked, now }) => format!(
+            "journal: {} in its media offload record when it looked, {now} still there before deleting",
+            count(looked, "entry", "entries")
+        ),
+        TeardownReaderRefusal::Changed(JournalChange::Missing { new }) => format!(
+            "journal: {} whose recording is missing before deleting and wasn't when it looked",
+            count(new, "uploaded copy", "uploaded copies")
+        ),
+        TeardownReaderRefusal::Changed(JournalChange::Here { looked, now }) => format!(
+            "journal: {} it relied on when it looked, {now} still there before deleting",
+            count(looked, "recording", "recordings")
+        ),
+        TeardownReaderRefusal::BackupOnlyHeld | TeardownReaderRefusal::BackupOnlyUnplaced => {
+            "journal: every recording it still lists as offloaded was accounted for when it looked, at least 1 wasn't before deleting"
+                .to_owned()
+        }
+        TeardownReaderRefusal::CatalogUnavailable => {
+            "journal: its media offload record was readable when it looked, unreadable before deleting"
+                .to_owned()
+        }
+        TeardownReaderRefusal::RecoveryHeld => {
+            "journal: no unfinished restore when it looked, at least 1 before deleting".to_owned()
+        }
+        TeardownReaderRefusal::RecoveryUnavailable => {
+            "journal: it could check for an unfinished restore when it looked, but couldn't before deleting"
+                .to_owned()
+        }
     })
 }
 
@@ -260,12 +348,10 @@ fn coverage_reader(
     Option<RootCarrierObservation<'_>>,
 ) -> Result<(), TeardownReaderRefusal> {
     move |root, configuration, carrier| {
-        let observed = read_coverage(root, configuration, carrier, basis.only_backups)?;
-        if basis.still_holds(root, &observed) {
-            Ok(())
-        } else {
-            Err(TeardownReaderRefusal::Changed)
-        }
+        let observed = read_coverage(root, configuration, carrier, basis.looked)?;
+        basis
+            .still_holds(root, &observed)
+            .map_err(TeardownReaderRefusal::Changed)
     }
 }
 
@@ -273,7 +359,7 @@ fn read_coverage(
     root: &Arc<JournalRoot>,
     configuration: &TeardownConfiguration,
     carrier: Option<RootCarrierObservation<'_>>,
-    only_backups: bool,
+    looked: bool,
 ) -> Result<Observed, TeardownReaderRefusal> {
     let catalog =
         read_complete_catalog(root).map_err(|_| TeardownReaderRefusal::CatalogUnavailable)?;
@@ -295,9 +381,9 @@ fn read_coverage(
     // empty catalog may mean the record was lost rather than that nothing moved.
     // A line cut from it may have named the only copy of a recording, and so may
     // one that was lost behind it.
-    // Offload has always tagged what it uploads, so a backup without that is proof.
+    // Then only a look through the backup itself can say what is in it.
     let empty = catalog.days.is_empty() && offload_recorded(configuration.backup());
-    if (empty || set_aside::any(root)) && !only_backups {
+    if (empty || set_aside::any(root)) && !looked {
         return Err(TeardownReaderRefusal::CatalogUnavailable);
     }
     let local = measure_local_media(root.canonical_path());

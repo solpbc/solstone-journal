@@ -12,9 +12,9 @@ use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
+use solstone_core_backup_runtime::JournalChange;
 use solstone_core_backup_runtime::teardown::owned::{
-    BackupLook, LISTING_TIMEOUT, LookRefusal, Snapshot, SnapshotKind, StoredFiles, Take,
-    TeardownOperation,
+    BackupLook, LookRefusal, Snapshot, SnapshotKind, StoredFiles, Take, TeardownOperation,
 };
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_retention::brought_back::{BroughtBack, Line};
@@ -29,13 +29,17 @@ const COMPARING: Duration = Duration::from_secs(5 * 60);
 /// What a turn-off rests on. Its reader checks it again before each step.
 #[derive(Default)]
 pub(super) struct Basis {
-    /// The backup was seen to hold nothing offload put there.
-    pub only_backups: bool,
+    /// Everything in the backup was accounted for or asked about, so a record that
+    /// is short of a line is no reason to refuse.
+    pub looked: bool,
     copies: Option<Copies>,
 }
 
 #[derive(Default)]
 struct Copies {
+    /// Every line the look went by. A record that has lost one since can't say
+    /// what else is only in the backup.
+    lines: BTreeSet<String>,
     /// Copies that may be missing here: the owner said yes to them, or the
     /// backup doesn't hold them either.
     settled: BTreeSet<String>,
@@ -44,20 +48,39 @@ struct Copies {
 }
 
 impl Basis {
-    pub(super) fn still_holds(&self, root: &Arc<JournalRoot>, observed: &Observed) -> bool {
+    pub(super) fn still_holds(
+        &self,
+        root: &Arc<JournalRoot>,
+        observed: &Observed,
+    ) -> Result<(), JournalChange> {
         let Some(copies) = &self.copies else {
-            return true;
+            return Ok(());
         };
         let journal = brought_back(root, observed);
-        journal
-            .missing()
+        let (looked, now) = (
+            copies.lines.len(),
+            copies.lines.intersection(&ids(&journal)).count(),
+        );
+        if now < looked {
+            return Err(JournalChange::Record { looked, now });
+        }
+        let missing = journal.missing();
+        let new = missing
             .iter()
-            .all(|line| copies.settled.contains(line.id()))
-            && journal
-                .lines()
-                .filter(|line| copies.relied_on.contains(line.id()) && journal.holds(line))
-                .count()
-                == copies.relied_on.len()
+            .filter(|line| !copies.settled.contains(line.id()))
+            .count();
+        if new > 0 {
+            return Err(JournalChange::Missing { new });
+        }
+        let looked = copies.relied_on.len();
+        let now = journal
+            .lines()
+            .filter(|line| copies.relied_on.contains(line.id()) && journal.holds(line))
+            .count();
+        if now != looked {
+            return Err(JournalChange::Here { looked, now });
+        }
+        Ok(())
     }
 }
 
@@ -72,30 +95,29 @@ pub(super) fn decide(
     answer: Option<&str>,
 ) -> Result<Basis, TeardownRunRefusal> {
     let Ok(observed) = read_coverage(root, configuration, None, true) else {
-        return Ok(Basis::default());
+        // The reader finds the same again, and gives its own reason.
+        return Ok(Basis {
+            looked: true,
+            copies: None,
+        });
     };
     let short = super::record_incomplete(root, &observed.catalog, configuration);
     let never_offloaded = observed.catalog.days.is_empty() && !short;
     let hosted = configuration.binding().is_some();
-    let limit = short.then_some(LISTING_TIMEOUT);
-    let look = match operation.look(configuration, version, limit) {
+    let look = match operation.look(configuration, version) {
         Ok(look) => look,
         // It has nothing of this journal's to delete any more.
         Err(LookRefusal::TakenOver) => return Ok(Basis::default()),
-        Err(LookRefusal::Unreached(_)) if short => return Ok(Basis::default()),
         Err(LookRefusal::Unreached(_)) if never_offloaded && hosted => {
             operation.may_take(Take::Everything);
             return Ok(Basis::default());
         }
+        Err(LookRefusal::Unreached(refusal)) if short => {
+            return Err(TeardownRunRefusal::BackupUnread(refusal.cause()));
+        }
         Err(LookRefusal::Unreached(refusal)) => return Err(TeardownRunRefusal::Remote(refusal)),
     };
     operation.may_take(Take::These(look.names.clone()));
-    if short {
-        return Ok(Basis {
-            only_backups: operation.holds_only_backups(&look, hosted),
-            copies: None,
-        });
-    }
     let journal = brought_back(root, &observed);
     let missing = journal.missing();
     let ask = |question: TeardownQuestion| {
@@ -108,20 +130,26 @@ pub(super) fn decide(
     // reading more, so an answer doesn't depend on how far this got last time.
     let unchecked = question(Some(&look.names), &[], &missing);
     let yes_to_all = Basis {
-        only_backups: false,
+        looked: true,
         copies: Some(Copies {
+            lines: ids(&journal),
             settled: missing.iter().map(|line| line.id().to_owned()).collect(),
             ..Copies::default()
         }),
     };
-    if answer == Some(&unchecked.code) {
+    if !short && answer == Some(&unchecked.code) {
         return Ok(yes_to_all);
     }
-    let Some(snapshots) = operation.snapshots(&look) else {
-        if never_offloaded && hosted {
-            return Ok(Basis::default());
+    let snapshots = match operation.snapshots(&look) {
+        Ok(snapshots) => snapshots,
+        Err(cause) if short => return Err(TeardownRunRefusal::BackupUnread(cause)),
+        Err(_) if never_offloaded && hosted => return Ok(Basis::default()),
+        Err(cause) => {
+            return ask(TeardownQuestion {
+                unread: Some(cause),
+                ..unchecked
+            });
         }
-        return ask(unchecked);
     };
     let record = Record::new(&journal);
     let uploads = snapshots
@@ -176,12 +204,16 @@ pub(super) fn decide(
         .map(|line| line.id().to_owned())
         .collect();
     Ok(Basis {
-        only_backups: false,
+        looked: true,
         copies: yes_to_all.copies.map(|copies| Copies {
             relied_on,
             ..copies
         }),
     })
+}
+
+fn ids(journal: &BroughtBack<'_>) -> BTreeSet<String> {
+    journal.lines().map(|line| line.id().to_owned()).collect()
 }
 
 /// The record beside the recordings that are here now, at the sizes already
@@ -378,7 +410,7 @@ fn question(
     TeardownQuestion {
         code: format!("{:x}", digest.finalize())[..16].to_owned(),
         changed: false,
-        looked: names.is_none(),
+        unread: None,
         copies,
         others,
     }

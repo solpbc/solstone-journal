@@ -182,7 +182,10 @@ impl Repository {
         operation
             .remaining()
             .map_err(TeardownRemoteRefusal::Operation)?;
-        result.map_err(|_| TeardownRemoteRefusal::Restic("failed"))
+        result.map_err(|_| TeardownRemoteRefusal::Restic {
+            reason: "failed",
+            said: None,
+        })
     }
 
     /// The ids of every one of `what` the repository holds. `restic snapshots`
@@ -193,10 +196,9 @@ impl Repository {
         &self,
         operation: &TeardownOperation,
         what: &str,
-        limit: Option<Duration>,
     ) -> Result<Vec<String>, TeardownRemoteRefusal> {
         let args = ["list".into(), what.into(), "--no-lock".into()];
-        let listing = succeeded(self.run(operation, &args, false, limit)?)?;
+        let listing = succeeded(self.run(operation, &args, false, None)?)?;
         listed_ids(&listing.stdout).ok_or(TeardownRemoteRefusal::Protocol(
             super::TeardownProtocolRefusal::Malformed,
         ))
@@ -234,7 +236,10 @@ fn delete_retry_lock(left: Duration) -> [String; 2] {
 pub(super) fn succeeded(result: ResticResult) -> Result<ResticResult, TeardownRemoteRefusal> {
     match result.returncode {
         0 => Ok(result),
-        code => Err(TeardownRemoteRefusal::Restic(reason_for_returncode(code))),
+        code => Err(TeardownRemoteRefusal::Restic {
+            reason: reason_for_returncode(code),
+            said: result.error_text,
+        }),
     }
 }
 
@@ -292,7 +297,7 @@ impl TeardownOperation {
                 .ok_or(TeardownRemoteRefusal::DestinationUnavailable)?;
             self.report.phase = RemoteTeardownPhase::Inventory;
             // First, so that storage that can't be reached is found out only once.
-            let ids = repository.list(self, "snapshots", None)?;
+            let ids = repository.list(self, "snapshots")?;
             self.only_what_it_may_take(ids.iter().map(String::as_str))?;
             // Clears only locks whose owner is gone, never a live one. A delete that
             // was killed leaves one behind. If this fails, the calls below say why.
@@ -340,7 +345,7 @@ impl TeardownOperation {
                 .map_err(TeardownRemoteRefusal::Admission)?;
             self.report.phase = RemoteTeardownPhase::Confirming;
             for what in ["snapshots", "packs"] {
-                if !repository.list(self, what, None)?.is_empty() {
+                if !repository.list(self, what)?.is_empty() {
                     return Err(TeardownRemoteRefusal::Residual);
                 }
             }

@@ -219,7 +219,8 @@
 
   const SUPPORT_URL = 'https://support.solstone.app/';
   // Our words are the whole cause of these, so no message is missing.
-  const explained = ['hosted_entitlement_inactive', 'binding_superseded', 'repository_unsupported'];
+  const explained = ['hosted_entitlement_inactive', 'binding_superseded', 'repository_unsupported',
+    'backup_only_held', 'backup_only_unplaced', 'backup_running', 'backup_busy', 'destination_unsupported'];
 
   const stepText = step => window.JournalI18n.render(`journal.window.backup.status.step.${step.replaceAll('_', '.')}`);
 
@@ -457,6 +458,8 @@
     operationActive,
     operationAsks,
     failedOperation,
+    helpAction,
+    errorDetails,
     cleanupRequired,
     managedMode,
     initialPanel,

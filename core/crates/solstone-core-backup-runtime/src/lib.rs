@@ -124,7 +124,7 @@ pub use runner::{
     ToolRunner, reason_for_returncode, run_restic, select_summary,
 };
 pub use teardown_admission::{
-    CarrierTeardownAdmission, ClearedTeardownAdmission, TeardownAdmission,
+    CarrierTeardownAdmission, ClearedTeardownAdmission, JournalChange, TeardownAdmission,
     TeardownAdmissionRefusal, TeardownCarrierFailure, TeardownCarrierRefusal, TeardownClearFailure,
     TeardownClearRefusal, TeardownReaderRefusal, admit_teardown,
 };

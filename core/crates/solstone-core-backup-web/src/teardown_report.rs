@@ -120,9 +120,10 @@ fn run_refusal(value: &TeardownRunRefusal) -> Value {
             json!({"kind":"remote", "reason":remote_refusal(reason)})
         }
         TeardownRunRefusal::Question(question) => json!({
-            "kind":"question", "code":question.code, "changed":question.changed, "looked":question.looked,
+            "kind":"question", "code":question.code, "changed":question.changed, "looked":question.unread.is_none(),
             "copies":amount(&question.copies), "others":amount(&question.others),
         }),
+        TeardownRunRefusal::BackupUnread(_) => json!({"kind":"backup_unread"}),
         TeardownRunRefusal::Clear => json!({"kind":"clear"}),
         TeardownRunRefusal::Binding => json!({"kind":"binding"}),
         #[cfg(any(unix, windows))]
@@ -167,7 +168,7 @@ fn admission(value: TeardownAdmissionRefusal) -> Value {
             TeardownReaderRefusal::CatalogUnavailable => "catalog_unavailable", TeardownReaderRefusal::RecoveryUnavailable => "recovery_unavailable", TeardownReaderRefusal::RecoveryHeld => "recovery_held",
             TeardownReaderRefusal::BackupOnlyHeld => "backup_only_held",
             TeardownReaderRefusal::BackupOnlyUnplaced => "backup_only_unplaced",
-            TeardownReaderRefusal::Changed => "changed",
+            TeardownReaderRefusal::Changed(_) => "changed",
         }}),
     }
 }
@@ -189,14 +190,14 @@ fn remote_refusal(value: &TeardownRemoteRefusal) -> Value {
         }}),
         TeardownRemoteRefusal::HttpStatus(status) => json!({"kind":"http_status", "status":status}),
         TeardownRemoteRefusal::DestinationUnavailable => json!({"kind":"destination_unavailable"}),
-        TeardownRemoteRefusal::Restic(reason) => json!({"kind":"restic", "reason":reason}),
+        TeardownRemoteRefusal::Restic { reason, .. } => json!({"kind":"restic", "reason":reason}),
         TeardownRemoteRefusal::Protocol(reason) => {
             json!({"kind":"protocol", "reason":match reason {
                 TeardownProtocolRefusal::Malformed => "malformed", TeardownProtocolRefusal::Limit => "limit", TeardownProtocolRefusal::Namespace => "namespace", TeardownProtocolRefusal::Pagination => "pagination", TeardownProtocolRefusal::Acknowledgment => "acknowledgment",
             }})
         }
         TeardownRemoteRefusal::Residual => json!({"kind":"residual"}),
-        TeardownRemoteRefusal::Changed => json!({"kind":"changed"}),
+        TeardownRemoteRefusal::Changed { .. } => json!({"kind":"changed"}),
         TeardownRemoteRefusal::AlreadyAttempted => json!({"kind":"already_attempted"}),
     }
 }

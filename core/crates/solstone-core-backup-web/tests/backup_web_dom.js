@@ -1820,14 +1820,15 @@ for (const restarted of [false, true]) {
       fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8'))[1];
     const none = { count: 0, bytes: 0, uploaded: null };
     const day = Date.UTC(2026, 2, 2, 12) / 1000;
-    const asks = (code, question) => ({
+    const asks = (code, question, cause) => ({
       ...status({
-        kind: 'teardown', phase: 'error', reason_code: 'backup_unaccounted',
+        kind: 'teardown', phase: 'error', reason_code: 'backup_unaccounted', ...cause,
         report: { refusal: { kind: 'question', code, changed: false, looked: true, copies: none, others: none, ...question } },
       }), enabled: true, mode: 'byo', recovery_key_confirmed: true,
     });
     const first = asks('aaaa', { copies: { count: 214, bytes: 3200000000, uploaded: [day, day + 9 * 86400] } });
-    const second = asks('bbbb', { changed: true, looked: false, others: { count: 2, bytes: null, uploaded: [day, day] } });
+    const second = asks('bbbb', { changed: true, looked: false, others: { count: 2, bytes: null, uploaded: [day, day] } },
+      { detail: 'timeout', error_text: 'Fatal: no answer from the storage' });
     const posted = [];
     const kept = new Map();
     const localStorage = {
@@ -1880,8 +1881,14 @@ for (const restarted of [false, true]) {
     const lines = box.children.length;
     await confirm();
     assert.deepStrictEqual(posted.at(-1), { answer: 'aaaa' });
-    assert.strictEqual(box.children.length, lines + 1);
+    assert.strictEqual(box.children.length, lines + 2);
     assert.doesNotMatch(asked(), /214/);
+    // Why it couldn't look is right under the line that says so, and stays closed.
+    const why = box.querySelector('details');
+    assert.ok(!why.open);
+    assert.deepStrictEqual([...why.children].slice(1).map((line) => line.textContent),
+      ['timeout', 'Fatal: no answer from the storage']);
+    assert.ok(box.querySelector('.backup-way-out-help'));
     await confirm();
     assert.deepStrictEqual(posted.at(-1), { answer: 'bbbb' });
 
@@ -5360,6 +5367,14 @@ asyncCase('the way out is there only when something is wrong, and the error when
   assert.deepStrictEqual((await read({ ...failedTry({ error_reason: 'hosted_entitlement_inactive', error_text: undefined }),
     answer: 'needs_owner', next: { reason: 'hosted_entitlement_inactive', step: 'turn_on_in_portal', guidance: null } })).at(-1),
   ['P status.fact.latest.attempt: hosted_entitlement_inactive']);
+  const stopped = async (operation) => (await read({ ...finishedBackup(600),
+    operation: { kind: 'teardown', phase: 'error', standing: 'trouble', ...operation } })).at(-1);
+  assert.deepStrictEqual(await stopped({ reason_code: 'backup_only_held' }), ['P status.fact.operation: backup_only_held']);
+  // What changed since the look, and why it couldn't look.
+  assert.deepStrictEqual(await stopped({ reason_code: 'backup_changed', error_text: 'backup: 2 copies' }),
+    ['P status.fact.operation: backup_changed', 'PRE backup: 2 copies']);
+  assert.deepStrictEqual(await stopped({ reason_code: 'backup_unread', detail: 'timeout' }),
+    ['P status.fact.operation: backup_unread, timeout', 'P status.no.message']);
   // A partial copy is the latest attempt and the last copy, and is said once.
   const partial = { status: 'ok', time: nowSeconds() - 60, snapshot_id: 'copy-a', error_reason: 'incomplete', error_text: 'one file' };
   assert.deepStrictEqual((await read({ ...status(), enabled: true, answer: 'partly_copied', last_backup: { ...partial, last_success: partial },

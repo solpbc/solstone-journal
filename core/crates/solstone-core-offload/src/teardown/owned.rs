@@ -25,7 +25,7 @@ use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
 ))]
 use solstone_core_backup_runtime::teardown::owned::resolve_restic;
 use solstone_core_backup_runtime::teardown::owned::{
-    RemoteTeardownReport, TeardownOperation, TeardownRemoteRefusal,
+    Cause, RemoteTeardownReport, TeardownOperation, TeardownRemoteRefusal,
 };
 #[cfg(any(
     target_os = "linux",
@@ -81,6 +81,8 @@ pub enum TeardownRunRefusal {
     Remote(TeardownRemoteRefusal),
     /// The owner is asked first. Nothing was changed.
     Question(Box<super::TeardownQuestion>),
+    /// Neither the record nor the backup can say what offload put there.
+    BackupUnread(Cause),
     Clear,
     Binding,
     #[cfg(any(unix, windows))]

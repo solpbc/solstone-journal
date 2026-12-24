@@ -501,6 +501,7 @@ mod tests {
             phase: phase.to_owned(),
             reason_code: None,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure: None,
             report: None,

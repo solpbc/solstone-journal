@@ -267,6 +267,7 @@ fn terminal() -> Terminal {
         phase: "degraded".into(),
         reason_code: Some("held".into()),
         detail: Some("earlier effects".into()),
+        error_text: Some("said by the tool".into()),
         guidance: Some("remaining work".into()),
         recording_failure: Some("recording".into()),
         report: Some(serde_json::json!({"files_restored":1,"bytes_restored":7})),
@@ -420,6 +421,7 @@ fn binding_rejected_projection_preserves_facts_and_other_handoff_views() {
             expected.0.phase = "error".into();
             expected.0.reason_code = Some("failed".into());
             expected.0.detail = terminal().detail;
+            expected.0.error_text = terminal().error_text;
             expected.0.guidance = terminal().guidance;
             expected.0.recording_failure = terminal().recording_failure;
             expected.0.report = terminal().report;

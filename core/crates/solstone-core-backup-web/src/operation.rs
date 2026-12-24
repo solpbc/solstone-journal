@@ -41,6 +41,9 @@ pub struct Operation {
     pub reason_code: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// What the tool said went wrong, fit to show. It lasts as long as this does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guidance: Option<String>,
     pub recording_failure: Option<String>,
@@ -121,6 +124,7 @@ pub(crate) fn apply_terminal(current: &mut Slot, terminal: Terminal) {
     current.view.phase = terminal.phase;
     current.view.reason_code = terminal.reason_code;
     current.view.detail = terminal.detail;
+    current.view.error_text = terminal.error_text;
     current.view.guidance = terminal.guidance;
     current.view.recording_failure = terminal.recording_failure;
     current.view.report = terminal.report;
@@ -734,6 +738,7 @@ pub(crate) fn install_slot(
         phase: running_phase(kind).to_owned(),
         reason_code: None,
         detail: None,
+        error_text: None,
         guidance: None,
         recording_failure: None,
         report: None,
@@ -803,6 +808,7 @@ pub fn finish(
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure,
             report: None,
@@ -840,6 +846,7 @@ pub struct Terminal {
     pub phase: String,
     pub reason_code: Option<String>,
     pub detail: Option<String>,
+    pub error_text: Option<String>,
     pub guidance: Option<String>,
     pub recording_failure: Option<String>,
     pub report: Option<serde_json::Value>,
@@ -855,6 +862,7 @@ impl Terminal {
             phase: "error".into(),
             reason_code: Some(reason_code.into()),
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure: None,
             report: None,
@@ -866,6 +874,7 @@ impl Terminal {
             phase: "error".into(),
             reason_code: Some(error.to_string()),
             detail: Some(error.detail().to_owned()),
+            error_text: None,
             guidance: Some(error.guidance().to_owned()),
             recording_failure: None,
             report: None,
@@ -877,6 +886,7 @@ impl Terminal {
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure: None,
             report: None,
@@ -892,6 +902,7 @@ impl Terminal {
             phase: phase.into(),
             reason_code,
             detail: None,
+            error_text: None,
             guidance: None,
             recording_failure,
             report: None,
@@ -1339,6 +1350,7 @@ mod terminal_tests {
                 phase: running_phase(kind).into(),
                 reason_code: None,
                 detail: None,
+                error_text: None,
                 guidance: None,
                 recording_failure: None,
                 report: None,
@@ -1362,6 +1374,7 @@ mod terminal_tests {
             phase: "degraded".into(),
             reason_code: Some("tool_failed".into()),
             detail: Some("tool detail".into()),
+            error_text: Some("said by the tool".into()),
             guidance: Some("next step".into()),
             recording_failure: Some("recording failed".into()),
             report: Some(serde_json::json!({"files_restored":1, "bytes_restored":7})),
@@ -1374,6 +1387,7 @@ mod terminal_tests {
         assert_eq!(current.view.phase, "degraded");
         assert_eq!(current.view.reason_code.as_deref(), Some("tool_failed"));
         assert_eq!(current.view.detail.as_deref(), Some("tool detail"));
+        assert_eq!(current.view.error_text.as_deref(), Some("said by the tool"));
         assert_eq!(current.view.guidance.as_deref(), Some("next step"));
         assert_eq!(
             current.view.recording_failure.as_deref(),

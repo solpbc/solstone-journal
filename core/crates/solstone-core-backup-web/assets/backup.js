@@ -307,6 +307,7 @@
       "cleanup_pending": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.cleanup.pending'),
       "backup_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.busy'),
       "backup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.changed'),
+      "backup_unread": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.unread'),
       "backup_running": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.running'),
       "backup_not_confirmed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.not.confirmed'),
       "backup_operation_failed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.operation.failed'),
@@ -1158,16 +1159,25 @@
     const strong = document.createElement('strong');
     strong.textContent = text(question.changed ? 'again' : 'lead');
     lead.append(strong);
+    const line = function (words) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = words;
+      return paragraph;
+    };
     box.replaceChildren(lead, ...[
       amount('copies', 'files', question.copies),
       amount('others', 'backups', question.others),
-      !question.looked && text('unlooked'),
-      text('keep'),
-    ].filter(Boolean).map(function (line) {
-      const paragraph = document.createElement('p');
-      paragraph.textContent = line;
-      return paragraph;
-    }));
+    ].filter(Boolean).map(line));
+    if (!question.looked) {
+      const why = document.createElement('div');
+      why.className = 'backup-way-out';
+      why.append(
+        BackupStatus.errorDetails([{ label: operation.detail, message: operation.error_text }]),
+        BackupStatus.helpAction({ code: operation.detail, message: operation.error_text }, text('unlooked')),
+      );
+      box.append(line(text('unlooked')), why);
+    }
+    box.append(line(text('keep')));
     box.hidden = false;
     renderTeardownGate({ days: 0, bytes: 0 });
     // It says the journal stays untouched, right under what may be lost for good.
