@@ -551,6 +551,9 @@ fn stream_content_description(
             _ if solstone_core_format::content::segment_items::instagram_chat_stream(stream) => {
                 return "messages from one imported Instagram chat".to_owned();
             }
+            _ if solstone_core_format::content::segment_items::telegram_stream(stream) => {
+                return "messages from one imported Telegram chat".to_owned();
+            }
             _ if messenger_stream(stream) => {
                 return "messages from one imported Facebook Messenger chat".to_owned();
             }

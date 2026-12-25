@@ -176,6 +176,7 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
                 Some("Instagram")
             }
             Some(stream) if super::segment_items::messenger_stream(stream) => Some("Messenger"),
+            Some(stream) if super::segment_items::telegram_stream(stream) => Some("Telegram"),
             Some(stream) if super::segment_items::linkedin_chat_stream(stream) => Some("LinkedIn"),
             _ => None,
         },
@@ -1230,6 +1231,7 @@ mod tests {
             ("import.facebook_messenger.0123456789ab", "Messenger"),
             ("import.instagram_messages.0123456789ab", "Instagram"),
             ("import.linkedin_messages.0123456789ab", "LinkedIn"),
+            ("import.telegram.0123456789ab", "Telegram"),
         ] {
             let root = tempfile::tempdir().unwrap();
             let relative = &format!("20170714/{stream}/024000_300");

@@ -6450,6 +6450,42 @@ m6a6f75726e616c2e636c692e696d706f727465722e73796e632e636f6d706c657465 = sincroni
 
 m6a6f75726e616c2e636c692e696d706f727465722e73796e632e756e6b6e6f776e2e6261636b656e64 = Backend di sincronizzazione sconosciuto: { $backend }
 
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = notices from Telegram, such as someone joining a group, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = when the same message has different wording, your journal keeps both versions.
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = other details your journal didn't recognize: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = in Telegram Desktop, export your chats as JSON. choose result.json, or zip the export folder and choose the ZIP to include pictures.
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram leaves out secret chats. some groups and channels may show only your messages.
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = messages with no time zone, dated using your journal's time zone: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = to include pictures, zip the folder that holds result.json and choose the ZIP.
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = videos, voice messages, stickers and other files left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = this file has no sender you can choose as yourself. try exporting your chats with your account information.
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = pictures left out by choice: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = groups and channels where the file shows only your messages: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = other sections and files left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = messages outside the dates you're bringing in: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = bring in small copies of pictures in these chats
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = how far back to bring in Telegram chats
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = messages whose reactions won't appear in the text: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = chats or messages your journal couldn't read: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = chats left out because there's no message from you in this file or an earlier import: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = importazione di testo non riuscita: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = l'importazione di testo è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando

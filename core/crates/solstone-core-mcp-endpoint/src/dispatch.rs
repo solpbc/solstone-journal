@@ -4741,7 +4741,7 @@ fn email_item_links(
         return;
     };
     let stream = *stream;
-    if stream != "import.email" && !segment_items::messenger_stream(stream) {
+    if stream != "import.email" && !segment_items::picture_chat_stream(stream) {
         return;
     }
     let message = format!("{day}/{stream}/{key}/conversation_transcript.jsonl");

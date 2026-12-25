@@ -42,7 +42,7 @@ pub const SOURCES: &[&str] = &[
 pub fn always_discards(source: &str) -> bool {
     matches!(
         source,
-        "google_takeout" | "facebook" | "instagram" | "linkedin" | "mem"
+        "google_takeout" | "facebook" | "instagram" | "linkedin" | "mem" | "telegram"
     )
 }
 
@@ -105,7 +105,7 @@ pub fn is_new_import(metadata: &ImportMetadata) -> bool {
 /// Set an import's choice once. Sources without a choice and previously staged
 /// files retain their historical behavior. Retries read the saved choice.
 pub fn capture_choice(journal: &Path, id: &str, source: &str) -> Result<(), String> {
-    if !SOURCES.contains(&source) {
+    if !SOURCES.contains(&source) && !always_discards(source) {
         return Ok(());
     }
     let _lock = crate::hold_import_lock(journal, id).map_err(|error| error.to_string())?;

@@ -29,6 +29,7 @@ pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> 
         RegistrySource::Instagram => Ok(false),
         RegistrySource::Facebook => Ok(crate::facebook::claims_path(path)),
         RegistrySource::Linkedin => Ok(crate::linkedin::claims_path(path)),
+        RegistrySource::Telegram => Ok(false),
         RegistrySource::Mem => Ok(crate::mem::claims_path(path)),
         RegistrySource::Ics => Ok(crate::ics::detect(path)),
         RegistrySource::Claude => crate::claude::detect(path),

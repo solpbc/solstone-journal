@@ -1,0 +1,16 @@
+{
+  "description": "Telegram export review.",
+  "context": "When choosing chats from Telegram Desktop. Values are counts.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "76d658bac939ed3c4eb6c26cbce7dc034bd0915f8f4ce65608bde9584b62a82b",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

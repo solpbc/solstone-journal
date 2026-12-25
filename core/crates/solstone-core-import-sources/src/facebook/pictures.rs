@@ -20,7 +20,7 @@ use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use zip::ZipArchive;
 use zip::result::ZipError;
 
-use super::archive::{Export, Member, safe_path};
+use super::archive::{Export, safe_path};
 use super::invalid;
 use crate::attachment::MAX_FILE_BYTES;
 use crate::nofollow_open::open_regular_file;
@@ -112,8 +112,8 @@ pub(super) fn elsewhere(uri: &str) -> Option<&str> {
 }
 
 /// The kind of still picture these bytes begin, if it is one the reader takes.
-fn still(export: &mut Export, member: &Member) -> Option<&'static str> {
-    let head = export.start(member, 32).ok()?;
+fn still(size: u64, mut start: impl FnMut(u64) -> io::Result<Vec<u8>>) -> Option<&'static str> {
+    let head = start(32).ok()?;
     if head.starts_with(b"\xff\xd8\xff") {
         return Some("image/jpeg");
     }
@@ -126,7 +126,7 @@ fn still(export: &mut Export, member: &Member) -> Option<&'static str> {
         return (!moves).then_some("image/webp");
     }
     if head.starts_with(b"GIF87a") || head.starts_with(b"GIF89a") {
-        let whole = export.start(member, member.size).ok()?;
+        let whole = start(size).ok()?;
         return crate::attachment::is_still_gif(&whole).then_some("image/gif");
     }
     None
@@ -141,6 +141,21 @@ pub(crate) struct Usable {
     size: u64,
     crc: u32,
     index: usize,
+}
+
+/// Classify an archive member the chat reader already read through its CRC.
+pub(crate) fn checked_picture(index: usize, crc: u32, bytes: &[u8]) -> Option<Usable> {
+    let size = bytes.len() as u64;
+    let mime = still(size, |limit| {
+        Ok(bytes[..bytes.len().min(limit as usize)].to_vec())
+    })?;
+    Some(Usable {
+        place: 0,
+        mime,
+        size,
+        crc,
+        index,
+    })
 }
 
 /// Which of these files can be brought in, and how many pictures cannot.
@@ -160,7 +175,7 @@ pub(crate) fn usable(export: &mut Export, media: &[String]) -> (Vec<Usable>, Cou
             continue;
         };
         let kind = (member.size > 0 && member.size <= MAX_FILE_BYTES as u64)
-            .then(|| still(export, &member))
+            .then(|| still(member.size, |limit| export.start(&member, limit)))
             .flatten();
         let Some(mime) = kind else {
             counts.unusable += 1;

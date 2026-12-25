@@ -88,6 +88,8 @@ fn run_social(
             solstone_core_import_sources::facebook::plan(
                 media, journal, chosen, &zone, today, id, encrypted,
             )
+        } else if dispatch.source == RegistrySource::Telegram {
+            solstone_core_import_sources::telegram::plan(media, journal, chosen, &zone, today, id)
         } else {
             solstone_core_import_sources::linkedin::plan(media, journal, chosen, &zone, today, id)
         }
@@ -124,7 +126,10 @@ pub(crate) fn run_with_seams(
     }
     if matches!(
         dispatch.source,
-        RegistrySource::Facebook | RegistrySource::Linkedin | RegistrySource::Instagram
+        RegistrySource::Facebook
+            | RegistrySource::Linkedin
+            | RegistrySource::Instagram
+            | RegistrySource::Telegram
     ) {
         return run_social(
             dispatch,
@@ -364,7 +369,10 @@ pub(crate) fn run_with_seams(
         RegistrySource::GoogleTakeout => unreachable!("handled by reviewed dispatch"),
         RegistrySource::OldBlogs => unreachable!("handled by reviewed blog dispatch"),
         RegistrySource::Mem => unreachable!("handled by reviewed Mem dispatch"),
-        RegistrySource::Facebook | RegistrySource::Linkedin | RegistrySource::Instagram => {
+        RegistrySource::Facebook
+        | RegistrySource::Linkedin
+        | RegistrySource::Instagram
+        | RegistrySource::Telegram => {
             unreachable!("handled by reviewed social dispatch")
         }
         RegistrySource::Daylio => run_daylio(dispatch, journal, &mut selected, seams),
@@ -4226,6 +4234,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
         | RegistrySource::Facebook
         | RegistrySource::Instagram
         | RegistrySource::Linkedin
+        | RegistrySource::Telegram
         | RegistrySource::Mem
         | RegistrySource::OldBlogs => {
             let pdf = solstone_core_import_sources::NullPdfWorker;
@@ -4277,6 +4286,10 @@ mod facebook_run_tests;
 #[cfg(test)]
 #[path = "linkedin_run_tests.rs"]
 mod linkedin_run_tests;
+
+#[cfg(test)]
+#[path = "telegram_run_tests.rs"]
+mod telegram_run_tests;
 
 #[cfg(test)]
 #[path = "mem_run_tests.rs"]

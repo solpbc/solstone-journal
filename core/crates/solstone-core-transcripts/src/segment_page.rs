@@ -1207,6 +1207,11 @@ fn source_channel(
                     "Instagram"
                 }
                 Some(stream)
+                    if solstone_core_format::content::segment_items::telegram_stream(stream) =>
+                {
+                    "Telegram"
+                }
+                Some(stream)
                     if solstone_core_format::content::segment_items::messenger_stream(stream) =>
                 {
                     "Messenger"

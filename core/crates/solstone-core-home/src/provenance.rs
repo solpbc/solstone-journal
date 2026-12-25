@@ -265,6 +265,8 @@ fn classify_record_with_origin(
                     "granola".to_owned()
                 } else if solstone_core_format::content::segment_items::messenger_stream(stem) {
                     "facebook_messenger".to_owned()
+                } else if solstone_core_format::content::segment_items::telegram_stream(stem) {
+                    "telegram".to_owned()
                 } else if solstone_core_format::content::segment_items::linkedin_chat_stream(stem) {
                     "linkedin".to_owned()
                 } else {

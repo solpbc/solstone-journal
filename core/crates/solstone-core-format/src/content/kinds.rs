@@ -892,6 +892,32 @@ mod tests {
     }
 
     #[test]
+    fn telegram_pictures_and_words_require_messages() {
+        let stream = "import.telegram.0123456789ab";
+        assert!(super::super::segment_items::thinking_waits_for_attachments(
+            stream
+        ));
+        assert!(!super::super::segment_items::chat_stream(
+            "import.telegram.alice"
+        ));
+        let bad = "20261206/import.telegram.alice/101600_300/conversation_transcript.jsonl";
+        assert!(super::super::file_spec(bad).is_none());
+        assert_eq!(agent_indexed_permission(None, bad), None);
+        let segment = format!("20261206/{stream}/101600_300");
+        for file in [
+            "conversation_transcript.jsonl".to_owned(),
+            format!("items/{}/image_transcript.md", "b".repeat(64)),
+        ] {
+            let path = format!("{segment}/{file}");
+            assert_eq!(
+                agent_indexed_permission(None, &path),
+                Some(AdmittedCategory::Messages)
+            );
+            assert_eq!(segment_file_permission(&path), AdmittedCategory::Messages);
+        }
+    }
+
+    #[test]
     fn shared_memories_are_opt_in_only_in_builds_with_social_memory() {
         let enabled = cfg!(feature = "social-memory-dev");
         assert_eq!(permission_words().any(|word| word == "shared"), enabled);

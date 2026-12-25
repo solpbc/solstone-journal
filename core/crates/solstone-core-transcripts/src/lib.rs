@@ -3351,6 +3351,9 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         Some("import.claude") => "Claude Conversation",
         Some("import.gemini") => "Gemini Conversation",
         Some("import.email") => "Email",
+        Some(stream) if solstone_core_format::content::segment_items::telegram_stream(stream) => {
+            "Telegram"
+        }
         Some("import.ics") => "Calendar Event",
         Some("import.instagram") => "Instagram",
         Some(stream)

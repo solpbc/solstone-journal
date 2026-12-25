@@ -4097,7 +4097,7 @@ fn extract_segment_items(
     }
 
     // A chat is an item of its own, beside the pictures sent in it.
-    if segment_items::messenger_stream(stream) {
+    if segment_items::picture_chat_stream(stream) {
         let mut facets = facets;
         let mut rows = extract_import_segment_items(
             root,
@@ -4809,6 +4809,9 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
     }
     if solstone_core_format::content::segment_items::messenger_stream(stream) {
         return "Messenger".to_owned();
+    }
+    if segment_items::telegram_stream(stream) {
+        return "Telegram".to_owned();
     }
     if solstone_core_format::content::segment_items::linkedin_chat_stream(stream) {
         return "LinkedIn".to_owned();
@@ -6629,7 +6632,15 @@ mod tests {
         fs::write(chat_item.join("image_transcript.md"), "# Sam\n\nA kite.\n").unwrap();
         fs::write(chat_item.join("preview.jpg"), b"\xff\xd8\xff\xe0prev").unwrap();
 
-        // Check transcripts include _default audio, the Granola meeting and the chat.
+        // A Telegram chat is a conversation even without a picture.
+        let telegram = root.join("chronicle/20261201/import.telegram.0123456789ab/140000_300");
+        fs::create_dir_all(&telegram).unwrap();
+        fs::copy(
+            chat.join("conversation_transcript.jsonl"),
+            telegram.join("conversation_transcript.jsonl"),
+        )
+        .unwrap();
+        // Check transcripts include _default audio, the Granola meeting and both chats.
         let (st, tr_body) = get_json(
             root,
             "/app/items/api/list?kind=transcripts",
@@ -6639,7 +6650,8 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::OK);
         let trs = tr_body["items"].as_array().unwrap();
-        assert_eq!(trs.len(), 3);
+        assert_eq!(trs.len(), 4);
+        assert!(trs.iter().any(|r| r["source_label"] == "Telegram"));
         assert!(trs.iter().any(|r| r["source_label"] == "Messenger"));
         let direct_row = trs.iter().find(|r| r["stream"] == DEFAULT_STREAM).unwrap();
         assert_eq!(

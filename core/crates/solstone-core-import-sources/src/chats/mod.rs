@@ -16,7 +16,8 @@ pub(crate) use ids::{by_ids, holds_note, is_copy};
 pub(crate) use model::short;
 pub(crate) use model::{Chat, Journal, Kept, Key, Message, by_words, key, nobody, says};
 pub(crate) use plan::{
-    ChatPictures, Days, Place, Reach, Selection, called, day, history, owner, reach, write_chats,
+    ChatPictures, Days, Place, Reach, Selection, called, day, history, owner, place_messages,
+    reach, write_chats,
 };
 
 use model::{Found, Says, Tally};

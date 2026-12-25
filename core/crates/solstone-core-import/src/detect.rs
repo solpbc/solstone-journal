@@ -70,6 +70,8 @@ pub enum RegistrySource {
     Facebook,
     Instagram,
     Linkedin,
+    // Internal dispatch only. No command name or detection until qualified.
+    Telegram,
     Mem,
     Ics,
     Claude,
@@ -129,6 +131,7 @@ impl RegistrySource {
             Self::Facebook => "facebook",
             Self::Instagram => "instagram",
             Self::Linkedin => "linkedin",
+            Self::Telegram => "telegram",
             Self::Mem => "mem",
             Self::Ics => "ics",
             Self::Claude => "claude",

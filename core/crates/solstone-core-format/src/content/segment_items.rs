@@ -144,10 +144,15 @@ pub fn instagram_chat_stream(stream: &str) -> bool {
 }
 
 pub fn picture_chat_stream(stream: &str) -> bool {
-    messenger_stream(stream) || instagram_chat_stream(stream)
+    messenger_stream(stream) || instagram_chat_stream(stream) || telegram_stream(stream)
 }
 
 pub const TIKTOK_CHAT_PREFIX: &str = "import.tiktok_messages.";
+pub const TELEGRAM_PREFIX: &str = "import.telegram.";
+
+pub fn telegram_stream(stream: &str) -> bool {
+    numbered(stream, TELEGRAM_PREFIX)
+}
 
 fn numbered(stream: &str, prefix: &str) -> bool {
     stream.strip_prefix(prefix).is_some_and(|id| {

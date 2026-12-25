@@ -920,6 +920,10 @@ fn prepare(
         lines.insert(
             0,
             match source {
+                "telegram" => solstone_core_cli_copy::strings(
+                    "journal.cli.importer.facebook.messagesadded",
+                    [("value", count.as_str())],
+                ),
                 "instagram" => solstone_core_cli_copy::strings(
                     &format!("journal.cli.importer.facebook.{key}"),
                     [("value", count.as_str())],

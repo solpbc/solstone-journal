@@ -1696,7 +1696,7 @@ fn imported_conversation_turns<'a>(
             };
             let mut message = message_fields(context.stream, file, index, row, untimed)?;
             if context.stream == "import.email"
-                || solstone_core_format::content::segment_items::messenger_stream(context.stream)
+                || solstone_core_format::content::segment_items::picture_chat_stream(context.stream)
             {
                 enrich_owner_attachments(&mut message, row, context);
             }

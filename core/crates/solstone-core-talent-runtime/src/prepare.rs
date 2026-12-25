@@ -58,6 +58,9 @@ fn social_rule(stream: &str) -> Option<&'static str> {
     use solstone_core_format::content::segment_items::{
         linkedin_chat_stream, messenger_stream, social_stream,
     };
+    if solstone_core_format::content::segment_items::telegram_stream(stream) {
+        return Some(TELEGRAM_RULE);
+    }
     if solstone_core_format::content::segment_items::instagram_chat_stream(stream) {
         return Some(INSTAGRAM_CHAT_RULE);
     }
@@ -98,6 +101,7 @@ macro_rules! picture_chat {
 
 const MESSENGER_RULE: &str = picture_chat!("Facebook Messenger");
 const INSTAGRAM_CHAT_RULE: &str = picture_chat!("Instagram");
+const TELEGRAM_RULE: &str = picture_chat!("Telegram");
 
 const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");
 

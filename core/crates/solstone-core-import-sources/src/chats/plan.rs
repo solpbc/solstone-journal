@@ -449,9 +449,40 @@ fn thoughts(windows: &[(Timestamp, usize, usize)], zone: &TimeZone) -> usize {
     (worth + open.map_or(0, earns)) * ACTIVITY_THOUGHTS
 }
 
-/// One chat's segments, in the shape other imported conversations have.
+/// Place messages whose source has already resolved chat identity and repeats.
+/// The caller knows who else is in the chat before the messages were filtered.
+pub(crate) fn place_messages(
+    product: &'static str,
+    stream: &str,
+    title: String,
+    owner: &str,
+    people: BTreeSet<String>,
+    messages: Vec<Message>,
+    at: &Place<'_>,
+) -> io::Result<(ProductPlan, pictures::Counts)> {
+    if messages.is_empty() {
+        return Err(invalid("empty chat"));
+    }
+    let bound = Bound {
+        title,
+        others: people.len(),
+        people,
+        new: messages,
+        ..Bound::default()
+    };
+    place(
+        product,
+        at.journal,
+        stream,
+        bound,
+        owner,
+        at.zone,
+        at.import_id,
+    )
+}
+
 fn place(
-    rules: &Rules,
+    product: &'static str,
     journal: &Path,
     stream: &str,
     bound: Bound,
@@ -460,7 +491,7 @@ fn place(
     import_id: &str,
 ) -> io::Result<(ProductPlan, pictures::Counts)> {
     let mut found = pictures::Counts::default();
-    let mut plan = ProductPlan::new(rules.product);
+    let mut plan = ProductPlan::new(product);
     stream.clone_into(&mut plan.stream);
     let timed = bound
         .new
@@ -864,7 +895,7 @@ pub(crate) fn write_chats(
     for (stream, bound) in bound {
         if !bound.new.is_empty() {
             let (plan, placed) = place(
-                rules,
+                rules.product,
                 at.journal,
                 &stream,
                 bound,

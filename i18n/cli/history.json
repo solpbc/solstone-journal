@@ -63322,6 +63322,310 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.telegram.actions",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.edits",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.extra",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.format",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.limits",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.local",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.loose",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.media",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.missingowner",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.omitted",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.oneside",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.other",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.outside",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.pictures",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.reach",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.reactions",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.unread",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.telegram.unwritten",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e",
+      "namespace": "journal.cli.importer.telegram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.text.failed",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564",
       "namespace": "journal.cli.importer.text",
