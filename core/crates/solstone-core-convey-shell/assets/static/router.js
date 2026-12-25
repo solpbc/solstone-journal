@@ -51,8 +51,10 @@
   let previous = null;
   // Set while the browser walks to an entry the page is already showing.
   let restoring = null;
-  // Something open over the view that a back closes first (`holdBack`).
+  // Something open over the view that a back closes first (`holdBack`), and
+  // whether a back is asking it to.
   let layer = null;
+  let closing = false;
   let nextMode = null;
   let transition = null;
   let loadingTimer = null;
@@ -116,18 +118,20 @@
   // Something opened over the view, such as a glance, that a back should close
   // while the view stays. It stands on a spare entry of its own, so the
   // browser's back and a phone's both reach it, and a move made from it takes
-  // that entry's place. Answers with what to call once it has closed.
+  // that entry's place. Answers with what to call once it has closed. `onBack` can
+  // hold again, when something over it took the back: then it stays, on its entry.
   function holdBack(onBack) {
     const mine = { onBack };
     if (!active || heldPop()) return () => {};
     layer = mine;
-    if (!onSpare()) window.history.pushState(spareState(window.history.state?.solRoute?.owner || 'router'), '', window.location.href);
+    if (!closing && !onSpare()) window.history.pushState(spareState(window.history.state?.solRoute?.owner || 'router'), '', window.location.href);
     return () => {
       if (layer !== mine) return;
       layer = null;
       // Not at once: what closed it can write the view's next entry in the same turn.
       window.setTimeout(() => {
-        if (!layer && onSpare() && !spareOut && !window.solMoves.current()) putBack(drawn());
+        // A move that ended with it may be on its way back already.
+        if (!layer && !restoring && onSpare() && !spareOut && !window.solMoves.current()) putBack(drawn());
       }, 0);
     };
   }
@@ -354,8 +358,8 @@
     const state = backState();
     const held = window.solMoves.current();
     if (state === 'none') return false;
-    if (held?.asked && !held.committed) held.end('cancelled');
-    else if (state === 'layer') window.history.back();
+    if (layer) window.history.back();
+    else if (state === 'layer') held.end('cancelled');
     else window.history.go(window.solPlaces.linkFrom(position) - position);
     return true;
   }
@@ -486,30 +490,37 @@
     }
     const path = window.location.pathname;
     const route = window.history.state?.solRoute;
+    if (layer) {
+      const { onBack } = layer;
+      layer = null;
+      closing = true;
+      try { onBack(); } finally { closing = false; }
+      if (layer) {
+        take(event);
+        if (Number.isInteger(route?.at)) walkTo(position + 1, route.at);
+        return;
+      }
+      // What it was opening goes with it.
+      const opening = window.solMoves.current();
+      if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+      if (route?.at === position) {
+        take(event);
+        correctAddress();
+        return;
+      }
+    }
     const held = window.solMoves.current();
     // Back gives up a move that is still out. The browser has already gone
     // back by then, so it returns to the view that stayed. Off the spare entry it
     // is there already. The owner never saw a new day being read, so their back
     // goes back.
     if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)
-        && (route.at !== position || spareOut || layer)) {
+        && (route.at !== position || spareOut)) {
       const stays = drawn();
       take(event);
       held.end('cancelled');
-      // What is open over the view stays too, on its entry.
-      if (layer) walkTo(stays.position + 1, route.at);
-      else putBack(stays);
+      putBack(stays);
       return;
-    }
-    if (layer) {
-      const { onBack } = layer;
-      layer = null;
-      onBack();
-      if (route?.at === position) {
-        take(event);
-        correctAddress();
-        return;
-      }
     }
     const began = undrawn();
     const current = window.SolViews?.current?.();

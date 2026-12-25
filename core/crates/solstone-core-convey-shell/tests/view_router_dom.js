@@ -6486,6 +6486,62 @@ asyncCase('layers: a glance closes only when the view it opened is here, and a b
   assert.ok(support.places.length > 1);
 });
 
+asyncCase('layers: a back closes a glance with what it was opening, and one with something over it stays on its entry', async () => {
+  const page = await keeperPage();
+  const { support, sources } = page.kept;
+  await page.press('/app/agents/?about=3');
+  const at = page.history.index();
+  let over = false;
+  let closed = 0;
+  let release;
+  const onBack = () => {
+    if (over) { over = false; release = page.window.solRouter.holdBack(onBack); return; }
+    closed += 1;
+    page.window.solMoves.current()?.end('cancelled');
+    release();
+  };
+  release = page.window.solRouter.holdBack(onBack);
+  // What is over it takes the first back.
+  over = true;
+  await page.back();
+  assert.deepStrictEqual([closed, page.window.solRouter.backState(), page.history.index(), page.address()], [0, 'layer', at + 1, '/app/agents/?about=3']);
+  sources.wait = new Promise(() => {});
+  await page.press('/app/sources/?item=7');
+  assert.ok(page.window.solMoves.current(), 'the open is on its way');
+  await page.back();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([closed, page.window.solMoves.current(), page.history.index(), page.address(), page.view('agents')],
+    [1, null, at, '/app/agents/?about=3', true]);
+  sources.wait = undefined;
+
+  // Its own close, in either order, takes one step and no more.
+  for (const releaseFirst of [true, false]) {
+    sources.wait = new Promise(() => {});
+    release = page.window.solRouter.holdBack(onBack);
+    await page.press('/app/sources/?item=7');
+    const move = page.window.solMoves.current();
+    if (releaseFirst) release();
+    move.end('cancelled');
+    if (!releaseFirst) release();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.history.index(), page.address(), page.view('agents')], [at, '/app/agents/?about=3', true], String(releaseFirst));
+  }
+  sources.wait = undefined;
+  await page.back();
+  assert.ok(page.view('support'));
+  assert.ok(support.places.length > 1);
+});
+
+asyncCase('layers: a page load leaves the glance to go with the page', async () => {
+  const page = await keeperPage();
+  let left = 0;
+  page.window.SolGlance = { current: () => null, leave() { left += 1; } };
+  page.window.solRouter.holdBack(() => {});
+  await page.loads('/app/settings/?tab=2');
+  assert.strictEqual(left, 0);
+  assert.strictEqual(page.record.replaced.length, 1, 'on the glance\'s own entry');
+});
+
 asyncCase('a phone\'s Back: it undoes what is open or a link, and never replays the menu', async () => {
   const page = await keeperPage();
   const router = page.window.solRouter;
