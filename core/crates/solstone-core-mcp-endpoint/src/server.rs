@@ -18,7 +18,7 @@ use tokio::time::timeout;
 use tokio_rustls::TlsAcceptor;
 
 use crate::dispatch::{DispatchError, DispatchPrincipal, dispatch_authenticated_tool_call};
-use crate::http1::{Http1Connection, Http1Error, HttpMethod, HttpRequest, HttpResponse};
+use crate::http1::{Http1Connection, Http1Error, HttpMethod, HttpRequest, HttpResponse, MAX_BODY};
 use crate::jsonrpc::{
     JsonRpcResponse, McpMethod, ProtocolVersion, classify_method, initialize_result_with_context,
     media_tool_result_with_links, negotiate_protocol_version, parse_request, tool_arguments,
@@ -1618,9 +1618,11 @@ fn http_error_response(error: Http1Error) -> HttpResponse {
         Http1Error::HeaderTimeout | Http1Error::BodyTimeout => {
             HttpResponse::error(408, "Request Timeout", "HTTP request deadline expired")
         }
-        Http1Error::BodyTooLarge => {
-            HttpResponse::error(413, "Payload Too Large", "HTTP request body exceeds 64 KiB")
-        }
+        Http1Error::BodyTooLarge => HttpResponse::error(
+            413,
+            "Payload Too Large",
+            &format!("HTTP request body exceeds {} KiB", MAX_BODY / 1024),
+        ),
         Http1Error::UnsupportedRequest => HttpResponse::error(
             405,
             "Method Not Allowed",
@@ -7628,6 +7630,21 @@ mod in_process_duplex_tests {
                 .unwrap(),
             0
         );
+    }
+}
+
+#[cfg(test)]
+mod http_error_tests {
+    use super::http_error_response;
+    use crate::http1::Http1Error;
+
+    #[test]
+    fn body_size_refusal_states_the_reader_limit() {
+        let refusal = http_error_response(Http1Error::BodyTooLarge);
+        assert_eq!(refusal.status, 413);
+        assert_eq!(refusal.content_type, Some("text/plain; charset=utf-8"));
+        assert_eq!(refusal.body, b"HTTP request body exceeds 200 KiB");
+        assert!(refusal.close);
     }
 }
 

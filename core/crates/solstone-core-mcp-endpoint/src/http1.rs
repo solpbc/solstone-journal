@@ -14,7 +14,7 @@ const MAX_REQUEST_LINE: usize = 8 * 1024;
 const MAX_HEADER_BLOCK: usize = 32 * 1024;
 const MAX_HEADER_FIELD: usize = 8 * 1024;
 // Six bytes per maximally escaped note byte, plus a bounded tool envelope.
-const MAX_BODY: usize = 200 * 1024;
+pub(crate) const MAX_BODY: usize = 200 * 1024;
 const MAX_CHUNK_LINE: usize = 8 * 1024;
 const HEADER_DEADLINE: Duration = Duration::from_secs(5);
 const BODY_DEADLINE: Duration = Duration::from_secs(5);
@@ -631,6 +631,18 @@ mod tests {
         let mut body = [0_u8; 6];
         reader.read_exact(&mut body).await.unwrap();
         assert_eq!(body, *b"unread");
+
+        let (mut writer, reader) = tokio::io::duplex(super::MAX_BODY + 4096);
+        writer
+            .write_all(&request(
+                &format!("Content-Length: {}\r\n", super::MAX_BODY),
+                &vec![b'x'; super::MAX_BODY],
+            ))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        let accepted = connection.read_request(false).await.unwrap().unwrap();
+        assert_eq!(accepted.body.len(), super::MAX_BODY);
 
         let (mut writer, reader) = tokio::io::duplex(128);
         writer.write_all(&request("", b"ignored")).await.unwrap();
