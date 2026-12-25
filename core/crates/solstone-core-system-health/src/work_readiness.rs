@@ -139,9 +139,19 @@ pub fn segment_work_ready(
 /// outputs are made again.
 pub const SET_ASIDE_CLOSE_SHARE: u64 = 20;
 
+/// How much of a day's recorded time a segment is, or `None` for one that
+/// recorded nothing: an agent's reads, and a watched folder's activity with
+/// nothing beside it to process.
+pub fn segment_recorded_seconds(segment: &DaySegment) -> Option<u64> {
+    let recorded = segment.stream != "mcp.agent"
+        && (crate::segment_requires_processing(&segment.clone().into())
+            || !segment.data_state.0.contains_key("folder_activity"));
+    recorded.then(|| segment_seconds(&segment.key))
+}
+
 /// A segment's recorded length from its `HHMMSS_LEN` key, at least one second
 /// so that no recording weighs nothing.
-pub fn segment_seconds(key: &str) -> u64 {
+fn segment_seconds(key: &str) -> u64 {
     key.rsplit_once('_')
         .and_then(|(_, length)| length.parse::<u64>().ok())
         .unwrap_or(0)
@@ -261,11 +271,7 @@ pub fn day_unpublished_segments_typed(
             has_unpublished_still = true;
             continue;
         }
-        let seconds = if segment.stream == "mcp.agent" {
-            0
-        } else {
-            segment_seconds(&segment.key)
-        };
+        let seconds = segment_recorded_seconds(&segment).unwrap_or(0);
         recorded_seconds += seconds;
         match segment_readiness_typed(journal, day, &segment, &progress.value)? {
             SegmentReadiness::Ready => {}
@@ -292,4 +298,71 @@ pub fn day_segments_ready(journal: &Path, day: &str) -> Result<bool, String> {
 pub fn day_segments_ready_typed(journal: &Path, day: &str) -> Result<bool, ReadinessError> {
     Ok(day_unpublished_segments_typed(journal, day)?
         .is_some_and(|unpublished| unpublished.is_empty()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_what_was_recorded_adds_to_a_days_recorded_time() {
+        let seconds = |stream: &str, key: &str, holds: &[(&str, &str)]| {
+            segment_recorded_seconds(&DaySegment {
+                key: key.into(),
+                stream: stream.into(),
+                stream_layout: solstone_core_journal_io::SegmentLayout::Named,
+                start: String::new(),
+                end: String::new(),
+                types: Vec::new(),
+                data_state: crate::DataStateMap(
+                    holds
+                        .iter()
+                        .map(|(kind, state)| ((*kind).to_owned(), (*state).to_owned()))
+                        .collect(),
+                ),
+                modality_input_mtime_ms: BTreeMap::new(),
+            })
+        };
+        let folder = ("folder_activity", "analyzed");
+        for (stream, key, holds, expected) in [
+            (
+                "mcp.agent",
+                "090000_300",
+                &[("markdown", "analyzed")][..],
+                None,
+            ),
+            ("laptop_folder", "090000_300", &[folder], None),
+            // No scan reports these two together: a page beside folder activity
+            // is reported as the page alone.
+            (
+                "laptop",
+                "090000_300",
+                &[folder, ("browser", "analyzed")],
+                None,
+            ),
+            // Anything still to be heard or seen is recorded time, folder or not.
+            (
+                "laptop",
+                "090000_300",
+                &[folder, ("audio", "pending")],
+                Some(300),
+            ),
+            (
+                "laptop",
+                "090000_300",
+                &[folder, ("screen", "analyzed")],
+                Some(300),
+            ),
+            (
+                "laptop",
+                "090000_300",
+                &[("browser", "analyzed")],
+                Some(300),
+            ),
+            ("laptop", "090000_300", &[], Some(300)),
+            ("laptop", "090000_0", &[("audio", "analyzed")], Some(1)),
+        ] {
+            assert_eq!(seconds(stream, key, holds), expected, "{stream} {holds:?}");
+        }
+    }
 }

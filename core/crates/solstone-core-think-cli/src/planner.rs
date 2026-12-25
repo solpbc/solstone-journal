@@ -1574,13 +1574,9 @@ fn inspect_day_with_capabilities(
     let mut day_holds_note_history = false;
     let mut unpublished_library_stills = 0;
     for segment in &segments {
-        if is_mcp_audit_segment(Some(&segment.stream))
-            || (!solstone_core_system_health::segment_requires_processing(&segment.clone().into())
-                && segment.data_state.0.contains_key("folder_activity"))
-        {
+        let Some(seconds) = solstone_core_system_health::segment_recorded_seconds(segment) else {
             continue;
-        }
-        let seconds = solstone_core_system_health::segment_seconds(&segment.key);
+        };
         recorded_seconds += seconds;
         // Archive ASR belongs to the shared Sense workers. A segment repair
         // would create a second handler pool and bypass live-file priority.
@@ -7037,6 +7033,111 @@ mod tests {
             talent: talent.into(),
             direct: false,
         }
+    }
+
+    /// A watched folder's activity with nothing beside it to process.
+    fn folder_activity(root: &Path, day: &str, key: &str) {
+        let segment = root
+            .join("chronicle")
+            .join(day)
+            .join("laptop_folder")
+            .join(key);
+        std::fs::create_dir_all(segment.join("talents")).unwrap();
+        std::fs::write(segment.join("events.jsonl"), "").unwrap();
+        std::fs::write(
+            segment.join("talents/folder_activity.json"),
+            serde_json::json!({"v":1,"folder_id":"downloads-1","folder_name":"Downloads","events":[]})
+                .to_string(),
+        )
+        .unwrap();
+        assert!(solstone_core_segment::is_activity_only_folder_dir(&segment));
+    }
+
+    /// The minutes a watched folder's activity spans are not recorded time, so
+    /// they never make a set-aside gap look small, whether discovery asks or
+    /// the day's own run does.
+    #[test]
+    fn folder_activity_never_makes_a_set_aside_gap_look_small() {
+        let day = "19990101";
+        let mut wrong = Vec::new();
+        // 60 s is set aside. A twentieth is 60 s of 1,200 s.
+        for (thought, closes) in [(1_080, false), (1_140, true), (1_200, true)] {
+            for windows in [1, 12] {
+                let root = fixture("local");
+                failing_talent(root.path(), "screen", 30, "provider_request_rejected", true);
+                thought_without_receipt(root.path(), day, &[&format!("130000_{thought}")]);
+                for window in 0..windows {
+                    folder_activity(root.path(), day, &format!("15{:02}00_300", window * 5));
+                }
+                let queue = queue(root.path());
+                reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+                let discovery = queue.contains_reference("supervisor-work-19990101-daily");
+                let run = solstone_core_system_health::day_unpublished_segments(root.path(), day)
+                    .unwrap()
+                    .is_some();
+                if (discovery, run) != (closes, closes) {
+                    wrong.push(format!(
+                        "{thought} s thought, {windows} windows of folder activity: discovery {discovery}, run {run}"
+                    ));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// Folder activity saved beside a page or a recording is part of that
+    /// entry, whose whole length counts.
+    #[test]
+    fn folder_activity_beside_a_page_or_a_recording_counts_in_full() {
+        let day = "19990101";
+        for (file, line) in [
+            ("browser_1.jsonl", "{\"text\":\"A page about a garden.\"}\n"),
+            (
+                "audio.jsonl",
+                "{\"start\":\"00:00:01\",\"text\":\"A garden meeting.\"}\n",
+            ),
+        ] {
+            let root = fixture("local");
+            folder_activity(root.path(), day, "150000_300");
+            let entry = root
+                .path()
+                .join("chronicle/19990101/laptop_folder/150000_300");
+            std::fs::write(entry.join(file), line).unwrap();
+            let (_, _, segments) = solstone_core_system_health::scan_day(
+                &solstone_core_system_health::FilesystemSegmentSource,
+                root.path(),
+                day,
+                jiff::Timestamp::now(),
+            )
+            .unwrap();
+            assert_eq!(segments.len(), 1, "{file}");
+            assert_eq!(
+                solstone_core_system_health::segment_recorded_seconds(&segments[0]),
+                Some(300),
+                "{file}: {:?}",
+                segments[0].data_state
+            );
+        }
+    }
+
+    /// A day whose only other entry is a photo still to be read has recorded
+    /// nothing, and folder activity beside it doesn't change that.
+    #[test]
+    fn folder_activity_does_not_stand_in_for_a_photo_still_to_be_read() {
+        use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW};
+        let root = fixture("local");
+        let day = "20200615";
+        folder_activity(root.path(), day, "150000_300");
+        let ready = || solstone_core_system_health::day_segments_ready(root.path(), day).unwrap();
+        assert!(ready());
+        let photo = root.path().join("chronicle/20200615/photos/101600_0");
+        std::fs::create_dir_all(&photo).unwrap();
+        std::fs::write(photo.join(LIBRARY_PHOTO_INPUT), b"{}").unwrap();
+        std::fs::write(photo.join(LIBRARY_PHOTO_RAW), b"received reduced copy").unwrap();
+        assert!(!ready());
+        let queue = queue(root.path());
+        reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+        assert!(!queue.contains_reference("supervisor-work-20200615-daily"));
     }
 
     /// A day closes over set-aside thinking that is a small share of its
