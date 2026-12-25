@@ -1280,9 +1280,9 @@ journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_jou
 
 journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: 不明なツール{ $value }
 
-journal.cli.host.mcp.activity.bytes = { $space_4 }バイト:{ $space_3 }{ $byte_count }
+journal.cli.host.mcp.activity.bytes = { $space_4 }バイト:{ $space_3 }  { $byte_count }
 
-journal.cli.host.mcp.activity.created = { $space_4 }作成日時: { $created }
+journal.cli.host.mcp.activity.created = { $space_4 }作成日時:   { $created }
 
 journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }接続が何を要求し、各リクエストがどう終わったかを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }Bearerトークン接続のみをラベルで絞り込む{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term }接続のみをクライアントIDで絞り込む{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }このツールへのリクエストのみ{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }この結果で終わったリクエストのみ{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }この日以降{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }この日以前（当日を含む）{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }最大N件のリクエスト（1～1000、デフォルト: 20）{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 }で出力する{ $line_break }
 
@@ -1292,13 +1292,13 @@ journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = 残っている{ $literal_mcp }のアクティビティに一致するものはありません。
 
-journal.cli.host.mcp.activity.origin = { $space_4 }発信元:{ $space_2 }{ $origin }
+journal.cli.host.mcp.activity.origin = { $space_4 }発信元:{ $space_2 }   { $origin }
 
 journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = さらに表示するには{ $literal_limit }を増やすか、{ $literal_day_from }/{ $literal_day_to }の範囲を狭めてください。
 
-journal.cli.host.mcp.activity.reason = { $space_4 }理由:{ $space_2 }{ $reason }
+journal.cli.host.mcp.activity.reason = { $space_4 }理由:{ $space_2 }     { $reason }
 
-journal.cli.host.mcp.activity.record = { $space_4 }項目:{ $space_2 }{ $day }/{ $segment }
+journal.cli.host.mcp.activity.record = { $space_4 }項目:{ $space_2 }     { $day }/{ $segment }
 
 journal.cli.host.mcp.activity.request = { $space_4 }リクエスト: { $rendered }
 
@@ -1307,15 +1307,15 @@ journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.we
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }リクエスト: （スキーマ1: 未保存）
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-   *[other] { $space_4 }結果:{ $space_2 }{ $count }件、ハッシュ{ $digest }
+   *[other] { $space_4 }結果:{ $space_2 }     { $count }件、ハッシュ{ $digest }
 }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-   *[other] { $space_4 }結果:{ $space_2 }{ $count }件、ハッシュ{ $digest }、対象{ $targets }
+   *[other] { $space_4 }結果:{ $space_2 }     { $count }件、ハッシュ{ $digest }、対象{ $targets }
 }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-   *[other] { $space_4 }結果:{ $space_2 }{ $count }件、ハッシュ{ $digest }、対象{ $targets }、...
+   *[other] { $space_4 }結果:{ $space_2 }     { $count }件、ハッシュ{ $digest }、対象{ $targets }、...
 }
 
 journal.cli.host.mcp.activity.schema.connection = （スキーマ1: 接続の記録なし）
@@ -1422,15 +1422,15 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }現在のペアリングコードを取り消します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
-journal.cli.host.mcp.permission.categories = カテゴリ: { $categories }
+journal.cli.host.mcp.permission.categories = カテゴリ:       { $categories }
 
 journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }1つの接続の権限を消去します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Bearerトークン接続（ラベルで指定）{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term }接続（クライアントIDで指定）{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = 接続{ $connection }の権限を消去しました。
 
-journal.cli.host.mcp.permission.connection = 接続: { $connection }
+journal.cli.host.mcp.permission.connection = 接続:           { $connection }
 
-journal.cli.host.mcp.permission.generation = 世代: { $generation }
+journal.cli.host.mcp.permission.generation = 世代:           { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }接続の権限を管理します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }{ $line_break }サブコマンド:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }すべてまたは1つの接続の権限を表示する{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }1つの接続の権限を設定する{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }1つの接続の権限を消去する{ $line_break }
 
@@ -1470,7 +1470,7 @@ journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_m
 
 journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_permission }管理はこのビルドに組み込まれていません
 
-journal.cli.host.mcp.permission.permission.no.permission.configured = 権限: 設定されていません
+journal.cli.host.mcp.permission.permission.no.permission.configured = 権限:           設定されていません
 
 journal.cli.host.mcp.permission.permission.set = { $command_solstone_journal_mcp_permission_set }: { $error }
 
@@ -1486,9 +1486,9 @@ journal.cli.host.mcp.permission.places.precision = 場所の詳細度: { $precis
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = 読み取り:{ $space_7 }読み取り権限は設定されていません
 
-journal.cli.host.mcp.permission.scope.facets = 読み取り範囲: 分野（{ $facets }）
+journal.cli.host.mcp.permission.scope.facets = 読み取り範囲:   分野（{ $facets }）
 
-journal.cli.host.mcp.permission.scope.whole = 読み取り範囲: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = 読み取り範囲:   { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet }には{ $flag_preset }または1つ以上の{ $flag_category }が必要です
 
