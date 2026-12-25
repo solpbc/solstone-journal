@@ -40,7 +40,7 @@ journal.setup.recovery.region = リージョン（任意）
 
 journal.setup.recovery.restoring = ジャーナルを復元しています...
 
-journal.setup.recovery.result.unread = 復元の結果を読めませんでした。復元の状態を確認してください。
+journal.setup.recovery.result.unread = 復元の結果を読み取れませんでした。復元の状態を確認してください。
 
 journal.setup.recovery.secret.hide = シークレットを隠す
 
@@ -48,19 +48,19 @@ journal.setup.recovery.secret.show = シークレットを表示
 
 journal.setup.recovery.stop = 復元を停止
 
-journal.setup.recovery.stop.unread = 停止の結果を読めませんでした。復元の状態を確認してください。
+journal.setup.recovery.stop.unread = 停止の結果を読み取れませんでした。復元の状態を確認してください。
 
-journal.setup.recovery.unavailable = 復元の記録が使えないので、ジャーナルの準備ができていません。ヘルプを確認し、それまではバックアップをそのまま残してください。ジャーナルの唯一のコピーがそこにある可能性があります。
+journal.setup.recovery.unavailable = 復元の記録が使えないので、ジャーナルの準備ができていません。ヘルプを確認し、それまではバックアップはそのままにしておいてください。ジャーナルの唯一のコピーがそこにある可能性があります。
 
 journal.setup.recovery.unfinished = 復元がまだ完了していません。続けるには復旧キーを入力してください。
 
-journal.setup.recovery.unfinished.storage = 復元がまだ完了していません。続けるには復旧キーとストレージの認証情報を両方入力してください。
+journal.setup.recovery.unfinished.storage = 復元がまだ完了していません。続けるには、復旧キーと2つのストレージ認証情報を入力してください。
 
 journal.window.access.notice.removed.body = もうアクセスできません。
 
 journal.window.access.notice.still.body = 現在もアクセスできます。
 
-journal.window.atmosphere.account = Atmosphereのサインインを設定
+journal.window.atmosphere.account = Atmosphereのサインインをセットアップ
 
 journal.window.atmosphere.account.note = このメールアドレスとパスワードを使ってAtmosphereアカウントにサインインします。ジャーナルは独自のサーバー上でアカウントを保管します。
 
@@ -80,17 +80,17 @@ journal.window.atmosphere.backup.snapshot.pause.note = バックアップの保�
 
 journal.window.atmosphere.backup.snapshot.title = 暗号化されたサーバーバックアップ
 
-journal.window.atmosphere.change.handle.cta.apply = @{ $new_handle }に切り替え
+journal.window.atmosphere.change.handle.cta.apply = @{ $new_handle }に切り替える
 
 journal.window.atmosphere.change.handle.intro = 変わらないID（{ $did }）とサーバーアドレス（https://{ $server_host }）は同じままです。現在のハンドル（@{ $current_handle }）は、新しいハンドルの双方向の検証が終わるまで有効なままです。
 
 journal.window.atmosphere.change.handle.old.managed.to.custom.note = 自分のドメインに切り替えると、@{ $current_handle }のDNSレコードは削除されますが、その名前は変わらないID用に確保されたままです。ほかの人は誰も取得できず、あとから戻すこともできます。
 
-journal.window.atmosphere.change.handle.old.managed.to.managed.note = 別のsolstone.meハンドルに切り替えると、@{ $current_handle }のDNSレコードは削除され、その名前は今後使われなくなります。自分も含めて、誰も再び取得できません。
+journal.window.atmosphere.change.handle.old.managed.to.managed.note = 別のsolstone.meハンドルに切り替えると、@{ $current_handle }のDNSレコードは削除され、その名前はこの先ずっと使われなくなります。自分も含めて、誰も再び取得できません。
 
 journal.window.atmosphere.change.handle.title = 公開ハンドルの変更
 
-journal.window.atmosphere.checked = 公開アドレス経由で最後に確認した日時: { $time }。
+journal.window.atmosphere.checked = 公開アドレス経由で最後に接続できたのは{ $time }です。
 
 journal.window.atmosphere.cleanup = 名前は使われなくなりました。DNSからの削除はまだ進行中です。
 
@@ -108,23 +108,23 @@ journal.window.atmosphere.confirm.ack.handle.custom.migrate = DNS TXTレコー�
 
 journal.window.atmosphere.confirm.ack.handle.managed = @{ $handle }をsolstone.meのDNSに公開し、変わらないIDに関連付けることを承認します。この名前を手放すと元に戻せず、自分も含めて誰も再び取得できないことを理解しました。
 
-journal.window.atmosphere.confirm.card1.body = ジャーナルは常に非公開で、ローカルに残ります。公開または共有しない限り、通常の記憶はパーソナルデータサーバーに入りません。ジャーナルは復旧キーをsol pbcに決して送信しません。
+journal.window.atmosphere.confirm.card1.body = ジャーナルは非公開のままで、ローカルに残ります。公開または共有しない限り、通常の記憶はパーソナルデータサーバーに入りません。ジャーナルは復旧キーをsol pbcに決して送信しません。
 
 journal.window.atmosphere.confirm.card1.title = 非公開のまま残るもの
 
-journal.window.atmosphere.confirm.card2.body.custom.create = { $domain }用の正確なTXTレコードをジャーナルが案内できるようにするため、まずジャーナルのサーバーアドレス（https://{ $pds_hostname }）、デフォルトのハンドル（@{ $pds_hostname }）、変わらないIDが公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録を解除、他ホストへの移行のあとも残る可能性があります。
+journal.window.atmosphere.confirm.card2.body.custom.create = { $domain }用の正確なTXTレコードをジャーナルが案内できるようにするため、まずジャーナルのサーバーアドレス（https://{ $pds_hostname }）、デフォルトのハンドル（@{ $pds_hostname }）、変わらないIDが公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録の解除、ほかのサーバーへの移行のあとも残る可能性があります。
 
 journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = { $domain }用の正確なTXTレコードをジャーナルが案内できるようにするため、まずジャーナルのサーバーアドレス（https://{ $tunnel_host }）、デフォルトのハンドル（@{ $tunnel_host }）、変わらないIDが公開のAtmosphereディレクトリに書き込まれます。トンネルのDNSと証明書ログはそれ自体が公開されたままになり、公開のAtmosphere記録も、停止や移行のあとも残る可能性があります。
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate = _atproto TXTレコードで{ $domain }を検証するとともに、ジャーナルのサーバーアドレス（https://{ $pds_hostname }）と既存の変わらないIDへの更新内容が公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録を解除、他ホストへの移行のあとも残る可能性があります。
+journal.window.atmosphere.confirm.card2.body.custom.migrate = _atproto TXTレコードで{ $domain }を検証するとともに、ジャーナルのサーバーアドレス（https://{ $pds_hostname }）と既存の変わらないIDへの更新内容が公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録の解除、ほかのサーバーへの移行のあとも残る可能性があります。
 
 journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = _atproto TXTレコードで{ $domain }を検証するとともに、ジャーナルのサーバーアドレス（https://{ $tunnel_host }）と既存の変わらないIDへの更新内容が公開のAtmosphereディレクトリに書き込まれます。トンネルのDNSと証明書ログはそれ自体が公開されたままになり、公開のAtmosphere記録も、停止や移行のあとも残る可能性があります。
 
-journal.window.atmosphere.confirm.card2.body.default = ジャーナルのサーバーアドレス（https://{ $pds_hostname }）、デフォルトのハンドル（@{ $pds_hostname }）、変わらないIDが公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録を解除、他ホストへの移行のあとも残る可能性があります。
+journal.window.atmosphere.confirm.card2.body.default = ジャーナルのサーバーアドレス（https://{ $pds_hostname }）、デフォルトのハンドル（@{ $pds_hostname }）、変わらないIDが公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、サインイン登録の解除、ほかのサーバーへの移行のあとも残る可能性があります。
 
 journal.window.atmosphere.confirm.card2.body.default.tunnel = ジャーナルのサーバーアドレス（https://{ $tunnel_host }）、デフォルトのハンドル（@{ $tunnel_host }）、変わらないIDが公開のAtmosphereディレクトリに書き込まれます。トンネルのDNSと証明書ログはそれ自体が公開されたままになり、公開のAtmosphere記録も、停止や移行のあとも残る可能性があります。
 
-journal.window.atmosphere.confirm.card2.body.managed = ジャーナルのサーバーアドレス（https://{ $pds_hostname }）、変わらないID、選んだハンドル（@{ $handle }）が公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、名前を手放す操作、サインイン登録を解除、他ホストへの移行のあとも残る可能性があります。あとから@{ $handle }を手放すと元に戻せず、自分も含めて誰も再び取得できません。
+journal.window.atmosphere.confirm.card2.body.managed = ジャーナルのサーバーアドレス（https://{ $pds_hostname }）、変わらないID、選んだハンドル（@{ $handle }）が公開のAtmosphereディレクトリ、DNS、証明書ログに書き込まれます。証明書ログはこの先ずっと公開されたままになり、ほかの公開記録も、停止、名前を手放す操作、サインイン登録の解除、ほかのサーバーへの移行のあとも残る可能性があります。あとから@{ $handle }を手放すと元に戻せず、自分も含めて誰も再び取得できません。
 
 journal.window.atmosphere.confirm.card2.title = 公開され、残り続ける可能性があるもの
 
@@ -136,15 +136,15 @@ journal.window.atmosphere.confirm.card3.title.offline = ジャーナルがオフ
 
 journal.window.atmosphere.confirm.card4.details.p1 = solstone.meでは、sol pbcがリレーのホストとDNSゾーンを運営しています。リレーにはネットワークアドレス、タイミング、通信量、サーバーのホスト名が見えますが、通過する暗号化されたHTTPS通信の中身は読めません。
 
-journal.window.atmosphere.confirm.card4.details.p2 = sol pbcは、生成されたサーバーアドレスへの証明書発行をジャーナルのLet's Encryptアカウントキーに限定するDNSの固定を公開します。solstone.meのDNSゾーンの管理権限があれば、その固定を変更して別の証明書を取得することもできます。また、公開証明書は証明書の透明性ログにずっと残る記録を残します。
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbcは、生成されたサーバーアドレスへの証明書発行をジャーナルのLet's Encryptアカウントキーに限定するDNSの固定を公開します。solstone.meのDNSゾーンの管理権限があれば、その固定を変更して別の証明書を取得することもできます。また、公開証明書の記録は、証明書の透明性ログにずっと残ります。
 
-journal.window.atmosphere.confirm.card4.details.p3 = 選んだ@name.solstone.meハンドルについて、sol pbcはその名前と変わらないIDを関連付ける公開のDNS TXTレコードを公開します。sol pbcがsolstone.meハンドルを取り消すのは、命名ルールの違反、確認された不正利用、なりすましや権利侵害、または法的手続きの場合のみです。その際は法律で許される限り通知と異議申し立ての機会を設け、別の人に譲渡することはありません。自分のドメインでは、代わりに利用中のDNSプロバイダーでそのTXTレコードを公開または削除します。
+journal.window.atmosphere.confirm.card4.details.p3 = 選んだ@name.solstone.meハンドルについて、sol pbcはその名前と変わらないIDを関連付けるDNS TXTレコードを公開します。sol pbcがsolstone.meハンドルを取り消すのは、命名ルールの違反、確認された不正利用、欺瞞行為、権利侵害、または法的手続きの場合のみです。その際は法律で許される限り通知と異議申し立ての機会を設け、別の人に譲渡することはありません。自分のドメインでは、代わりに利用中のDNSプロバイダーでそのTXTレコードを公開または削除します。
 
-journal.window.atmosphere.confirm.card4.details.p4 = パーソナルデータサーバーは、専用のストレージとキーを備えた独立した管理プロセスとしてジャーナル内で動作します。通常のジャーナルの記憶は別々のまま保たれ、サーバーからアクセスできません。プライベートスペースは、それを受け取る参加中のホストから読めます。
+journal.window.atmosphere.confirm.card4.details.p4 = パーソナルデータサーバーは、専用のストレージとキーを備えた独立した管理プロセスとしてジャーナル内で動作します。通常のジャーナルの記憶は別々のまま保たれ、サーバーからアクセスできません。プライベートスペースは、それを受け取る参加中のサーバーから読めます。
 
 journal.window.atmosphere.confirm.card4.details.summary = 保護の仕組み
 
-journal.window.atmosphere.confirm.card4.surface.sme = ジャーナルは独自のTLSキーを保持し、ローカルでサーバーを動かします。solstone.meのリレーは、読めない暗号化バイト列をそのまま通過させます。sol pbcが見るのは暗号化接続があったことだけで、サインイン登録、このサーバーアドレス、solstone.meハンドルの結び付けを保管します。
+journal.window.atmosphere.confirm.card4.surface.sme = ジャーナルは独自のTLSキーを保持し、ローカルでサーバーを動かします。solstone.meのリレーは、読めない暗号化バイト列をそのまま通過させます。sol pbcには、暗号化された接続があったことが見えます。sol pbcは、サインイン登録、このサーバーアドレス、solstone.meハンドルの結び付けを保管します。
 
 journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbcは経路に入りません。利用中のトンネルがhttps://{ $tunnel_host }宛てのAtmosphere通信をジャーナルに運び、ジャーナルはそのリスナー上でAtmosphereのリクエストのみを処理します。
 
@@ -178,7 +178,7 @@ journal.window.atmosphere.detach.confirm.changes = この操作は、https://{ $
 
 journal.window.atmosphere.detach.confirm.commit = 切り離してサーバーを終了
 
-journal.window.atmosphere.detach.confirm.keep = サーバーの接続を残す
+journal.window.atmosphere.detach.confirm.keep = サーバーを切り離さない
 
 journal.window.atmosphere.detach.confirm.reversibility = この操作はこの場では元に戻せません。あとからこのアイデンティティを再び動かすには、暗号化されたサーバーバックアップをジャーナルの復旧キーで復元してください。切り離しても、サービスポータルでは何も変わりません。
 
@@ -218,7 +218,7 @@ journal.window.atmosphere.entry.existing.title = すでにAtmosphereアカウン
 
 journal.window.atmosphere.entry.new.cta = ジャーナルでセットアップ
 
-journal.window.atmosphere.entry.new.cue = ジャーナルがパーソナルデータサーバーになります
+journal.window.atmosphere.entry.new.cue = ジャーナルがパーソナルデータサーバーです
 
 journal.window.atmosphere.entry.new.desc = 自分のコンピューター上のジャーナル内に保存される、新しいAtmosphereアイデンティティを作成します。
 
@@ -246,7 +246,7 @@ journal.window.atmosphere.existing.signin.note = 現在のサーバーが引き�
 
 journal.window.atmosphere.existing.signin.title = 今のサーバーのままサインイン
 
-journal.window.atmosphere.existing.title = アカウントをどのように扱いますか？
+journal.window.atmosphere.existing.title = アカウントをどうしますか？
 
 journal.window.atmosphere.expired = 確認の有効期限が切れたか、内容が変わりました。詳細をもう一度確認してください。
 
@@ -276,9 +276,9 @@ journal.window.atmosphere.handle.review.cta = 確認を依頼
 
 journal.window.atmosphere.handle.state.available = @{ $handle }は使えます。確認ステップで確定するまで、確保も公開もされません。
 
-journal.window.atmosphere.handle.state.invalid = 関連のない文字体系を混ぜずに2～24文字で入力し、少なくとも1文字は文字を含めてください（標準的な日本語や韓国語の組み合わせは使えます）。数字と、文字列の途中にある単独のハイフンは使えますが、絵文字や記号は使えません。
+journal.window.atmosphere.handle.state.invalid = 関連のない文字体系を混ぜずに2～24文字で入力し、数字とハイフン以外の文字を少なくとも1文字含めてください（標準的な日本語や韓国語の組み合わせは使えます）。数字と、文字列の途中にある単独のハイフンは使えますが、絵文字や記号は使えません。
 
-journal.window.atmosphere.handle.state.pending = セットアップが終わるまで、@{ $handle }は{ $deadline }まで確保されます。
+journal.window.atmosphere.handle.state.pending = セットアップを終えられるよう、@{ $handle }は{ $deadline }まで確保されます。
 
 journal.window.atmosphere.handle.state.review = @{ $handle }は公開前に確認が必要です。今すぐ別の名前を選ぶか、確認を依頼してください（確認中は最大48時間確保されます）。
 
@@ -294,9 +294,9 @@ journal.window.atmosphere.invalid.domain = alice.exampleのように、所有し
 
 journal.window.atmosphere.loading = Atmosphereを確認しています…
 
-journal.window.atmosphere.migrate.in.awaiting.activation = https://{ $server_host }への切り替えには署名済みですが、完了するにはAtmosphereサーバーをオンにする必要があります。以前のホストで新しい投稿を公開しないでください。ジャーナルで切り替えを完了してください。
+journal.window.atmosphere.migrate.in.awaiting.activation = https://{ $server_host }への切り替えには署名済みですが、完了するにはAtmosphereサーバーをオンにする必要があります。以前のサーバーで新しい投稿を公開しないでください。ジャーナルで切り替えを完了してください。
 
-journal.window.atmosphere.migrate.in.complete = 移行が完了しました。変わらないIDは同じままです。BlueskyやほかのAtmosphereアプリでhttps://{ $server_host }にサインインし直し、必要に応じてアプリパスワードやパスキーを設定してください（これらは以前のホストから引き継がれません）。
+journal.window.atmosphere.migrate.in.complete = 移行が完了しました。変わらないIDは同じままです。BlueskyやほかのAtmosphereアプリでhttps://{ $server_host }にサインインし直し、必要に応じてアプリパスワードやパスキーを設定してください（これらは以前のサーバーから引き継がれません）。
 
 journal.window.atmosphere.migrate.in.cta.activate = 切り替えを完了
 
@@ -304,7 +304,7 @@ journal.window.atmosphere.migrate.in.cta.resume = 転送を再開
 
 journal.window.atmosphere.migrate.in.leg.blobs = メディアをコピーしています（{ $synced }/{ $total }）
 
-journal.window.atmosphere.migrate.in.leg.plc = 署名済みの移行を以前のホストで確認しています
+journal.window.atmosphere.migrate.in.leg.plc = 署名済みの移行を以前のサーバーに確認しています
 
 journal.window.atmosphere.migrate.in.leg.repo = リポジトリのレコードをコピーしています
 
@@ -316,17 +316,17 @@ journal.window.atmosphere.migration.open = 移行を続ける
 
 journal.window.atmosphere.mismatch = 表示されている名前をそのまま入力してください。
 
-journal.window.atmosphere.move.guide = 新しいホストで転送を始めてください。投稿、メディア、スペースがあることを確認し、変わらないIDが新しいホストを指していることを確かめるまで、このサーバーを動かしたままにしてください。
+journal.window.atmosphere.move.guide = 新しいサーバーで転送を始めてください。投稿、メディア、スペースがあることを確認し、変わらないIDが新しいサーバーを指していることを確かめるまで、このサーバーを動かしたままにしてください。
 
 journal.window.atmosphere.move.open = 転送ページを開く
 
-journal.window.atmosphere.move.out.cta = 他ホストへの移行を開始
+journal.window.atmosphere.move.out.cta = ほかのサーバーへの移行を開始
 
-journal.window.atmosphere.move.out.host.note = 変わらないIDは、転送を受け入れる任意のAtmosphereホストへ移行できます。
+journal.window.atmosphere.move.out.host.note = 変わらないIDは、転送を受け入れる任意のAtmosphereのサーバーへ移行できます。
 
 journal.window.atmosphere.move.out.safe.note = ジャーナルの記憶には触れません。
 
-journal.window.atmosphere.move.out.title = 別のホストへのアイデンティティ移行
+journal.window.atmosphere.move.out.title = 別のサーバーへのアイデンティティ移行
 
 journal.window.atmosphere.moved = 変わらないIDは別のサーバーを指しています。続ける前に、そのサーバーのAtmosphereアカウントを確認してください。
 
@@ -336,7 +336,7 @@ journal.window.atmosphere.names.empty = ここにはカスタムのsolstone.me�
 
 journal.window.atmosphere.overview.endpoint.lapsed.cta = サービスポータルを開く
 
-journal.window.atmosphere.overview.endpoint.lapsed.detail = solstone.meが有効でない間、リアルタイムの接続は一時停止します。サーバーアドレスは確保されたままで、ハンドルのDNSレコードも残ります（デフォルトのハンドルは接続が一時停止している間、検索を一時停止します）。いつでも別のホストへアイデンティティを移行できます。接続を再開するにはサービスポータルを開いてください。
+journal.window.atmosphere.overview.endpoint.lapsed.detail = solstone.meが有効でない間、リアルタイムの接続は一時停止します。サーバーアドレスは確保されたままで、ハンドルのDNSレコードも残ります（接続の一時停止中は、デフォルトのハンドルの検索も一時停止します）。いつでも別のサーバーへアイデンティティを移行できます。接続を再開するにはサービスポータルを開いてください。
 
 journal.window.atmosphere.overview.handle.domain.lost = DNSレコードが一致しません
 
@@ -346,7 +346,7 @@ journal.window.atmosphere.overview.handle.verified.cached.detail = 最終検証:
 
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = 最終検証: { $last_verified_at }。デフォルトのハンドルはジャーナルがオンラインの間応答します。あとからいつでもカスタムハンドルに切り替えると、オフライン中もDNSで解決できるようになります。
 
-journal.window.atmosphere.page.lede = Bluesky、プライベートスペース、オープンなAtmosphereアプリ全体で使える、持ち運べる1つのアイデンティティ。ジャーナルがパーソナルデータサーバーになるので、投稿やソーシャル上のアイデンティティは他人のクラウドではなく、自分のコンピューター上に置かれます。
+journal.window.atmosphere.page.lede = Bluesky、プライベートスペース、オープンなAtmosphereアプリ全体で使える、持ち運べる1つのアイデンティティ。ジャーナルがパーソナルデータサーバーなので、投稿とソーシャル上のアイデンティティは他人のクラウドではなく、自分のコンピューター上に置かれます。
 
 journal.window.atmosphere.page.primer.p1.body = Blueskyにサインインしたり、ジャーナルからプライベートスペースを共有したり、1つのハンドルでほかのAtmosphereアプリを使ったりできます。すでにBlueskyを使っているなら、Atmosphereアカウントはすでに持っています。
 
@@ -356,7 +356,7 @@ journal.window.atmosphere.page.primer.p2.body = ソーシャルアカウント�
 
 journal.window.atmosphere.page.primer.p2.title = ジャーナルがアイデンティティを保管
 
-journal.window.atmosphere.page.primer.p3.body = 変わらないIDは自分のものです。望むときはいつでも、アイデンティティとデータをほかの受け入れ可能なAtmosphereホストへ移行できます。
+journal.window.atmosphere.page.primer.p3.body = 変わらないIDは自分のものです。望むときはいつでも、アイデンティティとデータをほかの受け入れ可能なAtmosphereのサーバーへ移行できます。
 
 journal.window.atmosphere.page.primer.p3.title = いつでも移行できます
 
@@ -370,15 +370,15 @@ journal.window.atmosphere.pause.backup = 暗号化されたサーバーバック
 
 journal.window.atmosphere.port = トンネル用のローカルポート
 
-journal.window.atmosphere.provisional = 新しいハンドルが検証されるまで、Atmosphereアカウントは@{ $default_handle }で始まります。
+journal.window.atmosphere.provisional = 新しいハンドルが検証されるまで、Atmosphereアカウントは@{ $default_handle }を使います。
 
 journal.window.atmosphere.reach.lead = ジャーナルはローカルで動作します。ジャーナルがAtmosphere上でパーソナルデータサーバーとして機能するには、アプリから接続できる公開HTTPSアドレスが必要です。
 
-journal.window.atmosphere.reach.sme.cta = solstone.meを設定
+journal.window.atmosphere.reach.sme.cta = solstone.meをセットアップ
 
 journal.window.atmosphere.reach.sme.desc = sol pbcは、Atmosphereアプリがジャーナルに接続できるよう、通過する中身を読めないリレーを運営しています。サービスポータルで一度オンにすれば、ジャーナル全体で使えます。
 
-journal.window.atmosphere.reach.sme.notyet = solstone.meはまだ有効になっていません。サービスポータルで設定を終えるか、代わりに自分のトンネルを使ってください。
+journal.window.atmosphere.reach.sme.notyet = solstone.meはまだ有効になっていません。サービスポータルでセットアップを完了するか、代わりに自分のトンネルを使ってください。
 
 journal.window.atmosphere.reach.sme.ready.cta = solstone.meで続ける
 
@@ -408,7 +408,7 @@ journal.window.atmosphere.reach.tunnel.setup.summary = トンネルをジャー�
 
 journal.window.atmosphere.reach.tunnel.title = 自分のトンネル
 
-journal.window.atmosphere.reach.tunnel.unreachable = https://{ $tunnel_host }はまだジャーナルに接続できませんでした。トンネルとDNSを確認して、もう一度お試しください。
+journal.window.atmosphere.reach.tunnel.unreachable = https://{ $tunnel_host }はまだジャーナルに接続できていません。トンネルとDNSを確認して、もう一度お試しください。
 
 journal.window.atmosphere.reach.tunnel.wrong.cert = https://{ $tunnel_host }が、{ $tunnel_host }と一致しない証明書を返しました。ルーティングと証明書を確認して、もう一度お試しください。
 
@@ -428,7 +428,7 @@ journal.window.atmosphere.running = サーバーはジャーナル内で実行�
 
 journal.window.atmosphere.saved = 暗号化されたサーバーバックアップをジャーナル内に{ $file }として保存しました。安全な場所にコピーしてください。
 
-journal.window.atmosphere.signin.appview.note = ジャーナルがオンラインの間、リレーが公開投稿を受け取ります。新しくセルフホストされたサーバーの投稿を表示するかどうか、またいつ表示するかは、サードパーティのアプリ索引が独自に決定します。
+journal.window.atmosphere.signin.appview.note = ジャーナルがオンラインの間、リレーが公開投稿を受け取ります。新しくセルフホストされたサーバーの投稿を表示するかどうか、またいつ表示するかは、サードパーティのアプリの索引が独自に決定します。
 
 journal.window.atmosphere.signin.handle.label = ハンドル
 
@@ -460,9 +460,9 @@ journal.window.atmosphere.stopped = サーバーはオフラインです。
 
 journal.window.atmosphere.transfer.code = 転送コードを表示
 
-journal.window.atmosphere.transfer.empty = 待機中の転送コードはありません。新しいホストまたは転送ページで取得してから、もう一度確認してください。
+journal.window.atmosphere.transfer.empty = 待機中の転送コードはありません。新しいサーバーまたは転送ページで取得してから、もう一度確認してください。
 
-journal.window.atmosphere.transfer.warning = 変わらないIDの移行を自分で依頼し、新しいホストを確認した場合のみこのコードを入力してください。このコードとAtmosphereアカウントへのアクセスがあれば、誰でもアイデンティティを移行できます。
+journal.window.atmosphere.transfer.warning = 変わらないIDの移行を自分で依頼し、新しいサーバーを確認した場合のみこのコードを入力してください。このコードとAtmosphereアカウントへのアクセスがあれば、誰でもアイデンティティを移行できます。
 
 journal.window.atmosphere.type.handle = 確認のため下の名前を入力してください
 
@@ -474,7 +474,7 @@ journal.window.atmosphere.wait = 少し時間がかかっています。しば�
 
 journal.window.atmosphere.withdraw.name.button = @{ $handle }を手放す
 
-journal.window.atmosphere.withdraw.name.confirm.changes = sol pbcは@{ $handle }の公開DNS TXTレコードを削除し、その名前を今後使われないように恒久的に終了します。自分も含めて、誰も再び取得できません。Atmosphereディレクトリ、キャッシュ、リレーにある以前の公開記録は残り続ける可能性があります。
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbcは@{ $handle }の公開DNS TXTレコードを削除し、その名前を恒久的に使えないようにします。自分も含めて、誰も再び取得できません。Atmosphereディレクトリ、キャッシュ、リレーにある以前の公開記録は残り続ける可能性があります。
 
 journal.window.atmosphere.withdraw.name.confirm.commit = @{ $handle }を手放す
 
@@ -486,7 +486,7 @@ journal.window.atmosphere.withdraw.name.confirm.safe = ジャーナルの記憶�
 
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle }を恒久的に手放しますか？
 
-journal.window.atmosphere.withdraw.name.receipt = @{ $handle }はDNSから削除され、今後使われなくなりました。サーバー、ジャーナル、サービスポータルの設定は変更されていません。
+journal.window.atmosphere.withdraw.name.receipt = @{ $handle }はDNSから削除され、この先ずっと使われなくなりました。サーバー、ジャーナル、サービスポータルの設定は変更されていません。
 
 journal.window.date.months.short.apr = 4月
 
@@ -558,7 +558,7 @@ journal.window.facets.activities.copy.action.edit = 編集
 
 journal.window.facets.activities.copy.action.hide = 非表示にする
 
-journal.window.facets.activities.copy.action.separate = 分割
+journal.window.facets.activities.copy.action.separate = 分ける
 
 journal.window.facets.activities.copy.action.separate.yes = 分ける
 
@@ -586,7 +586,7 @@ journal.window.facets.activities.copy.evidence.open = 記憶で開く ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = 開く ›
 
-journal.window.facets.activities.copy.heading.accounts = 残したソース
+journal.window.facets.activities.copy.heading.accounts = 元になったソース
 
 journal.window.facets.activities.copy.heading.description = 説明
 
@@ -644,11 +644,11 @@ journal.window.facets.activities.copy.source.unknown = ソース不明
 
 journal.window.facets.activities.copy.speaker.me = 自分
 
-journal.window.facets.activities.copy.speaker.person = 人
+journal.window.facets.activities.copy.speaker.person = ほかの人
 
-journal.window.facets.activities.copy.state.removed = 取り消し済み
+journal.window.facets.activities.copy.state.removed = 削除済み
 
-journal.window.facets.activities.copy.state.removed.by.you = 自分で取り消し済み
+journal.window.facets.activities.copy.state.removed.by.you = 自分で削除済み
 
 journal.window.facets.activities.copy.stop.showing.hidden = 非表示の項目を隠す
 
@@ -686,7 +686,7 @@ journal.window.facets.activities.evidence.show.all.count = { $quantity ->
 
 journal.window.facets.activities.experiences.open = 体験を開く
 
-journal.window.facets.activities.experiences.part.of = 所属: { $experience_title }
+journal.window.facets.activities.experiences.part.of = 含まれる体験: { $experience_title }
 
 journal.window.facets.activities.experiences.start = このアクティビティから体験を作成
 
@@ -703,11 +703,11 @@ journal.window.facets.activities.hide.failed = 非表示にできませんでし
 journal.window.facets.activities.hide.group.confirm.action = { $count }件すべてを非表示
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-   *[other] この項目は{ $days }日間にまたがるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが表示、検索、新しいエージェントのリクエストから隠れます。ワークアウトのデータには触れず、"非表示の項目を表示"はいつでもオンにできます。
+   *[other] この項目は{ $days }日間にまたがるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
 }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
-   *[other] この項目はほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが表示、検索、新しいエージェントのリクエストから隠れます。ワークアウトのデータには触れず、"非表示の項目を表示"はいつでもオンにできます。
+   *[other] この項目はほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
 }
 
 journal.window.facets.activities.hide.group.confirm.cancel = 表示したままにする
@@ -894,7 +894,7 @@ journal.window.facets.activities.place.device.then = そのとき{ $device_name 
 
 journal.window.facets.activities.response.detail.disallowed.fields = patchに含められないフィールドがあります: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = この編集が置き換えた以前の回答を読み取れません: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = この編集で置き換えられた以前の回答を読み取れません: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path }はこのアクティビティの区間ではありません
 
@@ -912,7 +912,7 @@ journal.window.facets.activities.response.error.detail.invalid.month.format.expe
 
 journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = linesは行のリストである必要があります
 
-journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = 分割できるのは2件以上のグループ内の項目だけです
+journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = 分けられるのは2件以上のグループ内の項目だけです
 
 journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = patchは空でないオブジェクトである必要があります
 
@@ -926,7 +926,7 @@ journal.window.facets.activities.response.error.detail.removing.an.edit.needs.th
 
 journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = 発言者の指定には所有者の操作が必要です
 
-journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = グループの分割には所有者の操作が必要です
+journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = グループを分けるには所有者の操作が必要です
 
 journal.window.facets.activities.response.error.detail.source.must.be.user = sourceは{ $slot1 }である必要があります
 
@@ -940,7 +940,7 @@ journal.window.facets.activities.response.error.message.only.you.can.remove.a.co
 
 journal.window.facets.activities.response.error.message.only.you.can.say.who.said = これらの行の発言者を指定できるのは自分だけです。
 
-journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = グループを分割できるのは自分だけです。
+journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = グループを分けられるのは自分だけです。
 
 journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = すでに存在するため、そのアクティビティは作成できませんでした。
 
@@ -984,7 +984,7 @@ journal.window.facets.activities.tip.schematic.activity.sub = 1つの分野内�
 
 journal.window.facets.activities.tip.schematic.experience = 体験
 
-journal.window.facets.activities.tip.schematic.experience.sub = 注目すべきときにまとめられる
+journal.window.facets.activities.tip.schematic.experience.sub = 注目すべきときはここにまとめられます
 
 journal.window.facets.activities.tip.schematic.segments = 区間
 
@@ -996,13 +996,13 @@ journal.window.facets.activities.title.show.less = 折りたたむ
 
 journal.window.facets.activities.unhide.failed = 再表示できませんでした。非表示のままです。もう一度お試しください。
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = 発言に違う人が表示されている
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = 違う人が表示されている発言
 
 journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = アクティビティは終了から少し後にここへ表示され、さらに情報が入るにつれて充実していきます。
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = solstoneコマンドで追加
 
-journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = 1日が進むと、共有したものから作られたアクティビティがここに表示されます。
+journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = 時間がたつにつれて、共有した内容から作られたアクティビティがここに表示されます。
 
 journal.window.facets.activities.window.explanation.can.t.be.read.right.now = 今は読み取れません
 
@@ -1020,9 +1020,9 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.an.un
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = 複数のソースの区間で見つかりました
 
-journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = さらに内容が入るにつれて増えました
+journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = さらに情報が入るにつれて内容が増えました
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = 表示、検索、新しいエージェントのリクエストから非表示です。ジャーナルには残っています。
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = 画面や検索には表示されず、新しいエージェントのリクエストにも含まれません。ジャーナルには残っています。
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = solstoneコマンドで非表示
 
@@ -1042,7 +1042,7 @@ journal.window.facets.activities.window.explanation.on.your.calendar.then = そ�
 
 journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = この日、ほかの分野にはアクティビティがあります。
 
-journal.window.facets.activities.window.explanation.part.of.it.removed = 一部を取り消し済み
+journal.window.facets.activities.window.explanation.part.of.it.removed = 一部削除済み
 
 journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = アクティビティを選ぶと、その元になった内容を確認できます。
 
@@ -1066,9 +1066,9 @@ journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = 
 
 journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = これらの行は表示後に変わりました。戻って開き直してください。
 
-journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = 録音または動画が再生されていた
+journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = 録音または動画の再生
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = 最初に修正したい行にチェックを入れてください。
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = まず、修正したい行にチェックを入れてください。
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstoneコマンドで再表示
 
@@ -1088,11 +1088,11 @@ journal.window.facets.activities.window.explanation.you.told.your.journal.what.h
 
 journal.window.facets.activities.window.explanation.your.account.of.it = これについての自分の説明
 
-journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ここで誰が話したかについての以前の回答を読めないため、今回は保存されませんでした。
+journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ここで誰が話したかについての以前の回答を読み取れないため、今回は保存されませんでした。
 
 journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = ジャーナルはどの人が自分なのかをまだ知らないため、発言を自分のものとして扱えません。
 
-journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = ジャーナルはこれを、ほかの誰も参加していない、視聴しただけのものとして思考し直します。
+journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = ジャーナルはこれを、ほかの誰も参加していない、視聴したものとして思考し直します。
 
 journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 }のいずれか1つだけを指定してください（指定された値: { $answer_list }）
 
@@ -1408,7 +1408,7 @@ journal.window.facets.curation.response.speaker.busy.detail = 話者の候補が
 
 journal.window.facets.curation.review.lead = ジャーナルの有力な候補から順に表示されます。残りはあと回しにでき、答えなくても問題ありません。
 
-journal.window.facets.curation.set.aside.subtitle = 自動で処理済み、または別に取り分けました。回答待ちはありません。
+journal.window.facets.curation.set.aside.subtitle = 自動で処理したか、脇に置いたものです。ここに回答待ちはありません。
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }"と"{ $target_name }"は同じ話者の可能性があります。統合しますか？
 
@@ -1434,7 +1434,7 @@ journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of
 
 journal.window.facets.curation.suggestions.accept = 承認
 
-journal.window.facets.curation.suggestions.account.attributed.agent = { $agent_name }が書いた、自分の説明
+journal.window.facets.curation.suggestions.account.attributed.agent = 自分の説明（{ $agent_name }が記入）
 
 journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name }はジャーナル内でこれを見つけたとしています
 
@@ -1442,7 +1442,7 @@ journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_na
 
 journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name }はジャーナルの外でこれを見つけたとしています
 
-journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name }は自分がそう伝えたとしています
+journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name }は所有者から聞いたとしています
 
 journal.window.facets.curation.suggestions.cancel = キャンセル
 
@@ -1496,9 +1496,9 @@ journal.window.facets.curation.suggestions.name.alias = { $former_name }（別�
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
-journal.window.facets.curation.suggestions.now = 現在のジャーナル
+journal.window.facets.curation.suggestions.now = ジャーナルの現在の内容
 
-journal.window.facets.curation.suggestions.now.people = ジャーナルの登録
+journal.window.facets.curation.suggestions.now.people = ジャーナルに登録されている人
 
 journal.window.facets.curation.suggestions.ok = OK
 
@@ -1556,7 +1556,7 @@ journal.window.facets.curation.suggestions.stale.chip = 変更済み
 
 journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $agent_name }が提案したあとに{ $first_name }または{ $second_name }が変わったため、承認できるものはありません。
 
-journal.window.facets.curation.suggestions.stale.pair.journal.candidate = ジャーナルではすでに{ $first_name }と{ $second_name }が同じ人かどうかを質問しています。重複候補で回答できます。
+journal.window.facets.curation.suggestions.stale.pair.journal.candidate = ジャーナルはすでに{ $first_name }と{ $second_name }が同じ人かどうかを質問しています。重複候補で回答できます。
 
 journal.window.facets.curation.suggestions.stale.pair.journal.question = { $first_name }と{ $second_name }についてはジャーナル独自の質問があるため、ここで承認できるものはありません。
 
@@ -1566,7 +1566,7 @@ journal.window.facets.curation.suggestions.suggested = 提案内容
 
 journal.window.facets.curation.suggestions.then = 承認すると
 
-journal.window.facets.curation.suggestions.then.account.days = ジャーナルは自分の説明を踏まえて、このアクティビティと{ $affected_days }について思考し直します。
+journal.window.facets.curation.suggestions.then.account.days = "これについての自分の説明"をもとに、ジャーナルがこのアクティビティと{ $affected_days }について思考し直します。
 
 journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
    *[other] { $count }件のアクティビティと、{ $affected_days }についてジャーナルが思考し直します。
@@ -1574,7 +1574,7 @@ journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
 
 journal.window.facets.curation.suggestions.then.alias.name = ジャーナルはこの人を{ $new_name }とも呼びます。前のバージョンはバージョン履歴に残り、そこから復元できます。
 
-journal.window.facets.curation.suggestions.then.merge.people = ジャーナルは{ $kept_name }（別名{ $merged_name }）という1人の人として残し、{ $merged_name }に関連付けられたものをすべて{ $kept_name }へ移動します。統合は元に戻せません。
+journal.window.facets.curation.suggestions.then.merge.people = ジャーナルには{ $kept_name }（別名{ $merged_name }）という1人の人が残り、{ $merged_name }に関連付けられたものはすべて{ $kept_name }へ移動します。統合は元に戻せません。
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = これからジャーナルはこの人を{ $new_name }と呼びます。{ $former_name }はバージョン履歴に残り、そこから復元できます。
 
@@ -1592,7 +1592,7 @@ journal.window.facets.curation.visible.text.cluster = グループ:
 
 journal.window.facets.curation.visible.text.could.not.load.suggestions = 候補を読み込めませんでした。
 
-journal.window.facets.curation.visible.text.day = 日:
+journal.window.facets.curation.visible.text.day = 日付:
 
 journal.window.facets.curation.visible.text.loading.suggestions = 候補を読み込んでいます…
 
@@ -1602,15 +1602,15 @@ journal.window.facets.curation.visible.text.source = ソース:
 
 journal.window.facets.curation.visible.text.stream = ストリーム:
 
-journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = つづりの近い一致が自動で選ばれました
+journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = つづりが近いものが自動で選ばれました
 
 journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = 承認できなかったため、何も変更されていません。少し待ってからもう一度お試しください。
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = エージェントの提案を読み込めませんでした。
 
-journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = その後に変更があったため、元に戻せませんでした。変更はそのまま残ります。
+journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = その後に自分で変更したため、元に戻せませんでした。自分の変更はそのまま残ります。
 
-journal.window.facets.curation.window.explanation.earlier.from.your.agents = 以前のエージェントの提案
+journal.window.facets.curation.window.explanation.earlier.from.your.agents = エージェントからの以前の提案
 
 journal.window.facets.curation.window.explanation.merge.them.into.one.person = 1人の人に統合
 
@@ -1628,7 +1628,7 @@ journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a 
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = 今は承認できません。
 
-journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = 録音または動画が再生されていた
+journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = 録音または動画の再生
 
 journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = 元に戻しましたが、ジャーナルがもう一度思考することを確認できませんでした。
 
@@ -1646,7 +1646,7 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so 
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = ジャーナルから応答がなかったため、すでに承認済みの可能性があります。もう一度試しても二重には承認されません。
 
-journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = ジャーナルはこれを、ほかの誰も参加していない、視聴しただけのものとして思考し直します。
+journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = ジャーナルはこれを、ほかの誰も参加していない、視聴したものとして思考し直します。
 
 journal.window.facets.experiences.action.add = 追加
 
@@ -1892,9 +1892,9 @@ journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so
 
 journal.window.facets.experiences.error.space.exists.confirm.access = スペースは存在します。誰がアクセスできるか確認できませんでした。関連付けを完了するには同じ人でやり直してください。
 
-journal.window.facets.experiences.error.space.exists.confirm.group.name = スペースは存在します。グループ名を確認できませんでした。グループの設定を完了するには同じ名前と人でやり直してください。
+journal.window.facets.experiences.error.space.exists.confirm.group.name = スペースは存在します。グループ名を確認できませんでした。グループのセットアップを完了するには同じ名前と人でやり直してください。
 
-journal.window.facets.experiences.error.space.host.different.access.settings = ホスト上のスペースのアクセス設定が異なっています。
+journal.window.facets.experiences.error.space.host.different.access.settings = サーバー上のスペースのアクセス設定が異なっています。
 
 journal.window.facets.experiences.error.space.publish.access.settings = このスペースはアクセス設定を公開していません。
 
@@ -2422,7 +2422,7 @@ journal.window.facets.experiences.sheet.with.link = 人を関連付ける
 
 journal.window.facets.experiences.sheet.with.unbuilt = 人やグループの関連付けはこのビルドにはまだ入っていません。送る内容を選んでプレビューすることはできます。
 
-journal.window.facets.experiences.signin.failed = サインインを完了できませんでした。もう一度試すか、ハンドルやホストを確認してください。
+journal.window.facets.experiences.signin.failed = サインインを完了できませんでした。もう一度試すか、ハンドルやサーバーを確認してください。
 
 journal.window.facets.experiences.signin.open = サインインページをもう一度開く
 
