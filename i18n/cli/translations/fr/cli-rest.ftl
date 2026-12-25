@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = Réflexion prête : { $lane } { $
 
 journal.cli.brain.ready.spp = Réflexion prête : traitement confidentiel
 
-journal.cli.brain.ready.spp.checked = Réflexion prête : traitement confidentiel, vérifié il y a { $age }
+journal.cli.brain.ready.spp.checked = Réflexion prête : traitement confidentiel, état de préparation vérifié il y a { $age }
 
 journal.cli.brain.ready.spp.model = Réflexion prête : traitement confidentiel { $model }
 
-journal.cli.brain.ready.spp.model.checked = Réflexion prête : traitement confidentiel { $model }, vérifié il y a { $age }
+journal.cli.brain.ready.spp.model.checked = Réflexion prête : traitement confidentiel { $model }, état de préparation vérifié il y a { $age }
 
 journal.cli.brain.ready.unknown = Réflexion prête : mode inconnu
 
@@ -1407,11 +1407,11 @@ journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $comm
 
 journal.cli.offload.guidance.changed.retry = la libération d’espace s’est arrêtée parce que ton journal a changé en cours d’opération. rien n’a été supprimé de cet ordinateur. relance l’opération.
 
-journal.cli.offload.guidance.changed.review = la libération d’espace s’est arrêtée parce que ton journal a changé en cours d’opération. rien n’a été supprimé de cet ordinateur. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+journal.cli.offload.guidance.changed.review = la libération d’espace s’est arrêtée parce que ton journal a changé en cours d’opération. rien n’a été retiré de cet ordinateur. demande de l’aide pour ce problème.
 
 journal.cli.offload.guidance.clock = impossible de confirmer l’horloge de l’opération.
 
-journal.cli.offload.guidance.journal = impossible de confirmer ton journal. garde ses fichiers de récupération pour pouvoir les examiner.
+journal.cli.offload.guidance.journal = impossible de confirmer le dossier de ton journal ; la libération d’espace s’est donc arrêtée. relance-la, et si elle s’arrête encore, demande de l’aide.
 
 journal.cli.offload.guidance.platform = la libération d’espace est indisponible sur cette plateforme.
 
@@ -1419,7 +1419,7 @@ journal.cli.offload.guidance.start = la libération d’espace n’a pas démarr
 
 journal.cli.offload.guidance.tool = utilise la commande { $solstone } installée avec l’outil de sauvegarde fourni.
 
-journal.cli.offload.guidance.unfinished = la libération d’espace n’a pas abouti. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+journal.cli.offload.guidance.unfinished = la libération d’espace s’est arrêtée avant la fin. elle ne retire aucun original tant que sa copie dans ta sauvegarde n’a pas été vérifiée. relance-la, et si elle s’arrête encore, demande de l’aide.
 
 journal.cli.offload.stopped.archive.activity.busy = libération d’espace interrompue : une sauvegarde ou une restauration est déjà en cours.
 

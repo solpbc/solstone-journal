@@ -192,7 +192,7 @@ journal.window.backup.copy.destination.object.lock.summary = 存储桶设置说�
 
 journal.window.backup.copy.destination.object.lock.warning = 不要在存储桶上启用 Compliance 模式的 Object Lock。它与备份清理和锁清理冲突。如果需要不可变，使用 Governance 模式。
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = 目的地拒绝了密钥或凭据。检查恢复密钥和目的地详细信息。
+journal.window.backup.copy.destination.reason.labels.auth.failed = 目的地拒绝了密钥或凭据。检查目的地详细信息，然后重试。
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = 这些凭据无法按这个名称打开存储桶。检查备份库用的是存储桶名称，而不是存储密钥的名称。如果存储桶还不存在，先到你的存储提供商那里创建。
 
@@ -210,7 +210,7 @@ journal.window.backup.copy.destination.repository.hint = 你的存储桶所用�
 
 journal.window.backup.copy.educate.stakes = 恢复需要两样东西：你的恢复密钥，以及你的存储详细信息或登录服务门户。如果丢失恢复密钥，没有人能恢复你的备份。就连 { $slot1 } 也不能。
 
-journal.window.backup.copy.error.intro = 先从恢复密钥开始。如果仍然失败，检查目的地详细信息。
+journal.window.backup.copy.error.intro = 未能完成此操作。重试；如果再次发生，获取帮助。
 
 journal.window.backup.copy.hosted.location.detail.summary = 确切的存储位置
 
@@ -334,7 +334,7 @@ journal.window.backup.copy.management.teardown.hosted.done = 备份已关闭并�
 
 journal.window.backup.copy.management.teardown.restore.first.action = 先恢复较早的原始文件
 
-journal.window.backup.copy.offload.action.error = 媒体移出本机未能完成。检查备份设置，然后重试。
+journal.window.backup.copy.offload.action.error = 媒体移出本机未能完成此操作。重试；如果再次发生，获取帮助。
 
 journal.window.backup.copy.offload.actions.check.preparation = 检查准备情况
 
@@ -420,17 +420,17 @@ journal.window.backup.copy.offload.prepare.hint = 准备加密副本以供检查
 
 journal.window.backup.copy.offload.reason.unavailable = 原因在这里不可用。
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = 备份记录没有标明这些文件在哪个备份库中。
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = 你的 journal 无法确认有些文件在哪个备份中，因此没有恢复这些文件。
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = 加密备份拒绝了恢复密钥或凭据。
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = 你的 journal 使用的密钥无法打开你的备份。
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = 加密备份还没准备好恢复媒体。
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = 你的备份尚未设置，因此无法从中恢复任何内容。
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = 媒体恢复未能完成。
+journal.window.backup.copy.offload.restore.reason.labels.failed = 媒体恢复在完成前停止了。
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = 这台电脑在恢复媒体之前需要更多可用空间。
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = 你的 journal 所在电脑在恢复媒体之前需要更多可用空间。
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = 备份内容的记录有一部分未能读取，因此不能确信恢复是完整的。等下一次备份运行后重试。
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = 备份内容的记录有一部分无法读取，因此你的 journal 无法判断要恢复什么。
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = 你的 journal 较早版本所移出本机的媒体，其备份副本未能读取，因此没有恢复。
 
@@ -438,27 +438,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = �
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = 你的 journal 较早版本所移出本机的媒体，其备份副本与记录不符，因此没有恢复。
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = 媒体恢复正在等待备份维护完成。
+journal.window.backup.copy.offload.restore.reason.labels.locked = 你的 journal 或备份正忙，因此媒体恢复已停止。过几分钟重试；如果再次发生，获取帮助。
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = 媒体恢复已完成，但仍然缺少一个文件。
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = 这一天没有可恢复的内容。
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = 加密备份找不到备份库。
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = 你的 journal 在目的地找不到你的备份。
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = 有些媒体本该在的位置上已经有了另一个文件，因此保留了已在那里的文件，没有恢复备份副本。
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = 恢复已移出本机的文件暂时不可用。
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = 你的 journal 无法继续进行媒体恢复。
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = 这次有些媒体未能放回你的 journal，其位置上也没有放入任何内容，稍后重试。
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = 那一天在本机不再可用。
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = 有些文件所属的录制文件已不在你的 journal 中，因此没有恢复这些文件。
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = 媒体恢复耗时过长。稍后重试。
+journal.window.backup.copy.offload.restore.reason.labels.timeout = 你的备份响应时间过长，因此媒体恢复已停止。
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = 恢复的媒体校验和与备份中的校验和不一致。
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = 已在这台电脑上
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = 已在你的 journal 中
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = 已保留现有文件
 
@@ -488,19 +488,19 @@ journal.window.backup.copy.offload.stakes = 在此之后，你的备份留着较
 
 journal.window.backup.copy.offload.stakes.v2 = 媒体移出本机会在原始文件视图中列出较早的原始文件。在你在那里批准前，不会从你的 journal 所在电脑移除任何内容。在那之后，你的加密备份留着唯一的副本，而且只有你的恢复密钥能打开它。
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = 媒体移出本机未能把较早的媒体加入加密备份。
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = 媒体移出本机无法将较早的原始文件添加到你的备份。
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = 加密备份需要有一份最近成功的副本，媒体移出本机才能运行。
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = 加密备份需要先完成设置，媒体移出本机才能运行。
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = 媒体移出本机未能验证已备份的媒体。
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = 媒体移出本机无法确认备份中的内容。
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = 媒体移出本机未能运行验证工具。
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = 媒体移出本机无法读取你的备份。
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = 媒体移出本机正在等待备份维护完成。
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = 媒体移出本机意外停止。等备份维护运行后重试。
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = 发生意外情况，媒体移出本机已停止。
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = 上次备份抽查失败。媒体移出本机会等待一次通过的抽查。
 
@@ -514,7 +514,7 @@ journal.window.backup.copy.offload.title = 媒体移出本机
 
 journal.window.backup.copy.offload.unavailable.lead = 现在无法读取移出本机的状态。
 
-journal.window.backup.copy.offload.unsupported = 这台设备上无法使用媒体移出本机。
+journal.window.backup.copy.offload.unsupported = 此 journal 无法使用媒体移出本机。
 
 journal.window.backup.copy.offload.verification.integrity.failed = 这份备份副本未通过完整性检查，可能已损坏。
 
@@ -526,9 +526,9 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = 打开
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = 你的备份留着你的一部分媒体的唯一副本，所以没有做任何备份更改。先恢复全部内容，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较旧媒体的唯一副本，这些媒体无法与这台电脑上的录制文件匹配，所以无法恢复，也没有做任何备份更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较早媒体的唯一副本，这些媒体无法与你 journal 中的录制文件匹配，因此无法恢复，也没有对备份做任何更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = 这次备份操作未能完成。先检查恢复密钥和目的地，然后重试。
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = 未能完成此操作。重试；如果再次发生，获取帮助。
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = 备份已暂停。先继续，然后重试。
 
@@ -542,19 +542,19 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = 连不�
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = 未能确认备份任务已经停止。其他备份操作正在等待。
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = 你的备份设置不完整，所以你的 journal 连不上它，也没有做任何备份更改。
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = 你的备份设置不完整，因此你的 journal 连不上它，也没有对备份做任何更改。针对此问题获取帮助。
 
 journal.window.backup.copy.operation.reason.labels.expired = 批准耗时过长。重试。
 
-journal.window.backup.copy.operation.reason.labels.failed = 这次备份操作未能完成。先检查恢复密钥和目的地，然后重试。
+journal.window.backup.copy.operation.reason.labels.failed = 未能完成此操作。重试；如果再次发生，获取帮助。
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = 先在服务门户里打开加密备份，然后重试。
 
 journal.window.backup.copy.operation.reason.labels.incomplete = 这次备份操作没有完成。你可以重试。
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = 你的 journal 已恢复到这台电脑，但这份备份副本未通过完整性检查，可能已损坏。
+journal.window.backup.copy.operation.reason.labels.integrity.failed = 你的 journal 已恢复，但这份备份副本未通过完整性检查，可能已损坏。
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = 你的 journal 已恢复到这台电脑，但随后的检查无法确认备份是否完好。
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = 你的 journal 已恢复，但随后的检查无法确认备份是否完好。
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = 使用非负整数，然后再次保存。
 
@@ -588,7 +588,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = 关闭并删除你的备份已停止，这次尝试没有删除任何内容。重试；如果仍然停止，检查你的网络连接和备份存储空间。
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = 你的 journal 自带的备份程序缺失，所以没有做任何备份更改。
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = 你的 journal 自带的备份程序无法使用，因此没有对备份做任何更改。重启你的 journal 所在电脑，然后重试。如果仍不行，重新安装你的 journal。
 
 journal.window.backup.copy.operation.reason.labels.timeout = 目的地响应时间过长。稍后重试。
 
@@ -644,7 +644,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = 出了点问题。�
 
 journal.window.backup.copy.service.name = 加密备份
 
-journal.window.backup.copy.status.last.backup.never.run = 这台电脑上没有已完成的备份记录
+journal.window.backup.copy.status.last.backup.never.run = 你的 journal 所在电脑上没有已完成的备份记录
 
 journal.window.backup.detail.bin.directory = 当前可执行文件不在 { $bin_directory } 目录中
 
@@ -709,10 +709,10 @@ journal.window.backup.offload.restore.capacity.expectation = 正在从你的备�
 journal.window.backup.offload.restore.day.accessible.name = 恢复这一天：{ $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-       *[other] 恢复的文件：{ $files } · 添加到这台电脑：{ $size }
-    }
+    *[other] 恢复的文件：{ $files } · 添加到你的 journal 所在电脑：{ $size }
+}
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = 备份无法开始，因为你的 journal 的后台服务没有运行。先启动它，然后重试。
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = 备份无法开始，因为你的 journal 的后台服务没有运行。重启你的 journal 所在电脑，然后重试。如果问题仍在，获取帮助。
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = 未能在那里设置备份。没有保存任何内容。
 
@@ -734,7 +734,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = 区域无效
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = 这台设备上无法使用媒体移出本机
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = 此 journal 无法使用媒体移出本机
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = 还没有恢复密钥
 
@@ -1061,9 +1061,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = 备份状态现在不可用。
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = 加密备份无法从这台电脑连上存储空间。
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = 加密备份无法从你的 journal 所在电脑连上存储空间。
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 加密备份无法在这台电脑上运行。
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 加密备份无法在你的 journal 所在电脑上运行。
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = 连不上加密备份。
 
@@ -1083,7 +1083,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 备份工具停止了，但没有给出原因。
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 备份工具因错误停止。
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 它因错误停止了。
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = 最近一次有记录的备份抽查失败。
 
@@ -1097,9 +1097,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = 这是你的 journal 记录的内容，并不是对备份的新检查。
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = 这台电脑无法设置或恢复加密备份。
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = 你的 journal 所在电脑无法设置或恢复加密备份。
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = 这台电脑与加密备份的关联被拒绝。
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = 你的 journal 与加密备份的关联被拒绝。
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = 你暂停了备份。日期未知。
 
@@ -1237,7 +1237,7 @@ journal.window.export.err.expired.body = 这份副本闲置了 24 小时，已�
 
 journal.window.export.err.expired.title = 准备好的副本已过期
 
-journal.window.export.err.generic.body = 准备被打断了，所以没有保留不完整的 ZIP。再次准备。
+journal.window.export.err.generic.body = 准备过程被打断了，因此没有保留不完整的 ZIP。重试；如果再次中断，获取帮助。
 
 journal.window.export.err.generic.title = 未能准备这份副本
 
@@ -1301,9 +1301,9 @@ journal.window.export.move.step4 = 新 journal 运行正常之后，删除临时
 
 journal.window.export.move.summary = 要把你的 journal 迁到一台新电脑？
 
-journal.window.export.offload.degraded.body = 有些较早的录制文件可能只在你的备份里，也可能不在这个 ZIP 里。在迁移或退役这个 journal 之前，先检查备份。
+journal.window.export.offload.degraded.body = 有些较早的录制文件可能只在你的备份里，不在这个 ZIP 里。保留你的备份；在退役这个 journal 之前，先获取帮助。
 
-journal.window.export.offload.degraded.title = 无法读取完整的移出本机记录
+journal.window.export.offload.degraded.title = 无法读取媒体移出本机所移动内容的完整记录
 
 journal.window.export.offload.healthy.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的备份设置和移出本机记录会包含在内，所以只要你有备份和恢复密钥，恢复后的 journal 仍能取回那些天。
 
@@ -4511,9 +4511,9 @@ journal.window.import.history.label.added = 添加时间
 
 journal.window.backup.copy.operation.reason.labels.backup.running = 有一项备份任务正在运行，因此没有关闭或删除任何内容。等它完成后重试。
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = 无法开始关闭并删除你的备份。备份未作任何更改。
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = 无法开始关闭并删除你的备份。没有对备份做任何更改。重试；如果仍无法开始，获取帮助。
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = 关闭并删除你的备份中途停止了，部分或全部备份可能已被删除。如果备份仍处于开启状态，重试以完成。
+journal.window.backup.copy.operation.reason.labels.teardown.partial = 关闭并删除你的备份中途停止了，部分或全部备份可能已被删除。如果备份仍处于开启状态，重试以完成。如果再次停止，获取帮助。
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
    *[other] 创建了 { $count } 个
@@ -4761,3 +4761,117 @@ journal.window.import.removal.receipt.erase.when.one = { $when ->
     [tomorrow] 除非你恢复，否则明天抹掉。
    *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
     }
+
+journal.window.backup.copy.destination.edit.refusals.access = 存储拒绝了访问，因此没有保存任何内容。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。
+
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = 存储接受了这些凭据，但你的 journal 自己的密钥无法打开那里的备份，因此没有保存任何内容。针对此问题获取帮助。
+
+journal.window.backup.copy.destination.reason.labels.access = 存储拒绝了访问。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = 目的地拒绝了凭据。检查它们并重试。
+
+journal.window.backup.copy.management.rotate.failed.changing = 更换为新恢复密钥未能完成。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥。再次替换密钥，以完成更换为同一新密钥。如果仍不行，获取帮助。
+
+journal.window.backup.copy.management.rotate.failed.replaced = 选择“查看恢复密钥”并保存显示的密钥。现在打开备份使用的是这个密钥。
+
+journal.window.backup.copy.management.rotate.failed.unchanged = 你的恢复密钥未被替换。保留你之前保存的密钥。
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = 未能完成
+
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = 你的 journal 无法打开你的备份。
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = 加密备份未在服务门户中打开，因此媒体恢复已停止。
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = 你的 journal 无法将有些文件匹配到它的任何录制文件，因此没有恢复这些文件。
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 在更换为新恢复密钥完成前，你的备份设置发生了变化，因此再次替换密钥无法完成此操作。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥，然后获取帮助。
+
+journal.window.backup.copy.operation.reason.labels.destination.changed = 运行期间你的备份设置发生了变化，因此已停止。重试。
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = 你的 journal 的另一项更改仍在运行。稍后重试。
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = 无法替换你的恢复密钥，因为你的 journal 的个人数据服务器依赖它。
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = 你的 journal 现有的恢复密钥无法打开这份备份，因此无法在这里替换密钥。针对此问题获取帮助。
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = 你的 journal 无法确认关闭进行到了哪一步，因此部分或全部备份可能已被删除。重启你的 journal，然后再次打开备份。如果备份仍处于开启状态，重试以完成。
+
+journal.window.backup.offload.restore.step.again = 没有从你的备份中移除任何内容。重试；如果再次发生，获取帮助。
+
+journal.window.backup.offload.restore.step.conflict = 如果 journal 中的文件不是你想要的那个，获取帮助。在此之前，让备份保持原样。
+
+journal.window.backup.offload.restore.step.keep = 针对此问题获取帮助。在此之前，让备份保持原样：不要关闭它或更改目的地。它可能留着未恢复内容的唯一副本。
+
+journal.window.backup.offload.restore.step.online = 没有从你的备份中移除任何内容。检查你的 journal 所在电脑是否在线，然后重试。如果再次发生，获取帮助。
+
+journal.window.backup.offload.restore.step.portal = 在服务门户中打开它，然后重试。加密备份停止 30 天后，sol pbc 会删除其保存的备份。
+
+journal.window.backup.offload.restore.step.restart = 没有从你的备份中移除任何内容。重启你的 journal，然后重试。如果再次发生，获取帮助。
+
+journal.window.backup.offload.restore.step.space = 没有从你的备份中移除任何内容。在你的 journal 所在电脑上腾出一些可用空间，然后重试。如果再次发生，获取帮助。
+
+journal.window.backup.offload.stopped.step.daily = 在备份中的副本完成检查前，它不会移除原始文件。它会每天重试。如果问题仍在，获取帮助。
+
+journal.window.backup.offload.stopped.step.once = 在备份中的副本完成检查前，它不会移除原始文件。如果再次发生，获取帮助。
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = 目的地拒绝访问
+
+journal.window.backup.restored.aside = { $files_quantity ->
+    *[other] 恢复你的 journal 时移出另存了 { $files } 个无法匹配到录制文件的文件。它们可能是你想找回的录制文件，也可能是你已抹掉内容的副本。
+}
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+    *[other] 获取帮助以放回或移除它们。
+}
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+    *[other] 你的备份存储中可能也还留着它们。
+}
+
+journal.window.backup.restored.hide = 隐藏此提示
+
+journal.window.backup.restored.untold = { $files_quantity ->
+    *[other] 恢复你的 journal 时，有 { $files } 个文件没有恢复过来，你的 journal 无法判断它们是不是有意移除的。获取帮助以查找这些文件，在此之前保留你的备份存储：它们可能仍在那里。
+}
+
+journal.window.backup.restored.untold.unknown = 恢复你的 journal 时，无法检查是否有文件缺失。获取帮助以查找缺失的文件，在此之前保留你的备份存储：它们可能仍在那里。
+
+journal.window.export.err.busy.body = 另一份副本正在准备或下载中。完成后重试。
+
+journal.window.export.err.busy.title = 另一份副本正在处理中
+
+journal.window.export.err.download.body = 准备好的 ZIP 已不在或无法读取。准备一份新副本；如果再次发生，获取帮助。
+
+journal.window.export.err.download.title = 无法下载这份副本
+
+journal.window.import.consent.removal.never.started.many = 它们从未开始，因此没有向你的 journal 导入任何内容。
+
+journal.window.import.consent.removal.never.started.one = 它从未开始，因此没有向你的 journal 导入任何内容。
+
+journal.window.import.consent.removal.never.started.own.erase = 这会抹掉这些导入各自保留的所有原始文件，以及它们在导入历史中的记录。
+
+journal.window.import.consent.removal.never.started.own.move = 这会把这些导入各自保留的所有原始文件，以及它们在导入历史中的记录移到回收站。
+
+journal.window.import.detail.audio.gap.part = 录音的 { $start } 到 { $end } 处
+
+journal.window.import.detail.audio.gap.recording = { $recorded } 的录音的 { $start } 到 { $end } 处
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+    *[other] 有 { $count } 段录音的部分内容无法读取，因此没有进入你的 journal。其余部分已在其中。
+}
+
+journal.window.import.detail.audio.gap.step.app = 如果原始文件仍在 { $app } 中，在那里播放以查看缺少的内容。你的 journal 不会再重试。
+
+journal.window.import.detail.audio.gap.step.file = 如果你还留着原始文件，播放它以查看缺少的内容。你的 journal 不会再重试。
+
+journal.window.import.detail.details.label = 详细信息
+
+journal.window.import.history.count.imports = { $import_quantity ->
+    *[other] { $imports } 次导入
+}
+
+journal.window.import.import.delete.copy.waits.erase = 这项没有抹掉，因为另一次导入或删除仍在运行。完成后重试。
+
+journal.window.import.import.delete.copy.waits.move = 这项没有移走，因为另一次导入或删除仍在运行。完成后重试。
+
+journal.window.import.removal.date.added = 添加于 { $day }

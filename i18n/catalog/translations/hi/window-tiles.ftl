@@ -262,3 +262,5 @@ journal.window.tiles.offers.public = इसे जोड़ने पर आप�
 journal.window.tiles.offers.unavailable = आज़माने के लिए टाइलें लोड नहीं हो सकीं।
 
 journal.window.tiles.lede.browser = टाइलें solstone ऐप में खुलती हैं। आप यहाँ इन्हें जोड़ सकते हैं, पिन कर सकते हैं और हटा सकते हैं।
+
+journal.window.view.tiles.keywords = टाइलें, वेब टाइलें, व्यू, ऐप, dasl

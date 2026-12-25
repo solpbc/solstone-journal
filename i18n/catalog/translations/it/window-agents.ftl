@@ -266,7 +266,7 @@ journal.window.agents.byo.host.ready = { $domain } è pronto.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = il tuo diario non ha ancora il suo certificato.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = il tuo indirizzo si connette al tuo diario attraverso il tuo server. questo controllo parte da questo dispositivo, quindi se un agente non riesce ancora a connettersi, controlla il firewall del tuo server.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = il tuo indirizzo arriva al diario tramite il tuo server. questo controllo parte dal computer del diario: se un agente non si connette ancora, controlla il firewall del server.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = il tuo indirizzo non si connette ancora al tuo diario. controlla che la porta 443 sia aperta sul tuo server e nel firewall del tuo fornitore.
 
@@ -370,9 +370,9 @@ journal.window.agents.connection.again.action = connetti di nuovo { $agent_name 
 
 journal.window.agents.connection.again.instructions = hai configurato di nuovo { $agent_name } o l'hai spostato su un altro dispositivo? connettilo di nuovo qui per mantenere lo stesso agente, con i suoi ricordi e ciò che può vedere. quello attualmente connesso smette di funzionare quando si connette quello nuovo.
 
-journal.window.agents.connection.agents.on.this.device.and.through = gli agenti su questo dispositivo e quelli connessi tramite solstone.me continuano a funzionare.
+journal.window.agents.connection.agents.on.this.device.and.through = gli agenti sul computer del tuo diario, e quelli tramite solstone.me, continuano a funzionare.
 
-journal.window.agents.connection.agents.on.this.device.keep.working = gli agenti su questo dispositivo continuano a funzionare.
+journal.window.agents.connection.agents.on.this.device.keep.working = gli agenti sul computer del tuo diario continuano a funzionare.
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = gli agenti che passano da solstone.me continuano a funzionare.
 
@@ -516,12 +516,12 @@ journal.window.agents.local.address.taken = attivo, ma l'indirizzo è già in us
 
 journal.window.agents.local.addresses.one.taken = attivo, ma uno degli indirizzi del tuo diario è già in uso
 
-journal.window.agents.local.taken.address.warning = qualcos'altro su questo dispositivo sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
+journal.window.agents.local.taken.address.warning = qualcos'altro sul computer del tuo diario sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] qualcos'altro su questo dispositivo sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-    [many] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-   *[other] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [many] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+   *[other] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
 }
 
 journal.window.agents.memories.agent.heading = i ricordi di { $agent_name }
@@ -606,7 +606,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
    *[other] hai anche solstone.me attivo. { $agents } agenti si connettono attraverso di esso: { $agent_names }.
 }
 
-journal.window.agents.network.certificate.agent.variables = quando avvii Claude Code, imposta { $claude_variable } su quel file. per Codex CLI, imposta { $codex_variable } su di esso. tieni attiva la verifica TLS. usa queste impostazioni solo per l'agente che ha bisogno di questo indirizzo: si fiderà di qualsiasi certificato che la CA del tuo diario firma. queste impostazioni non fanno sì che il tuo browser si fidi della CA. se l'indirizzo di rete di questo dispositivo cambia, usa il suo nuovo indirizzo; la stessa CA firma il suo nuovo certificato.
+journal.window.agents.network.certificate.agent.variables = quando avvii Claude Code, imposta { $claude_variable } su quel file. per Codex CLI, imposta { $codex_variable } su di esso. tieni attiva la verifica TLS. usa queste impostazioni solo per l'agente che ha bisogno di questo indirizzo: si fiderà di qualsiasi certificato firmato dalla CA del tuo diario. queste impostazioni non fanno sì che il tuo browser si fidi della CA. se l'indirizzo di rete del computer del tuo diario cambia, usa quello nuovo; la stessa CA firma il nuovo certificato.
 
 journal.window.agents.notice.connected.body = se l'hai connesso tu, non c'è niente da fare. se no, disconnettilo nella vista degli agenti.
 
@@ -779,7 +779,7 @@ journal.window.agents.section.heading.paused = in pausa
 
 journal.window.agents.section.heading.suggestions = suggerimenti
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = vuoi disattivare gli agenti su questo dispositivo?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = disattivare gli agenti sul computer del tuo diario?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = vuoi disattivare gli agenti sulla tua rete?
 
@@ -803,7 +803,7 @@ journal.window.agents.service.address.not.ready = il tuo indirizzo { $slot1 } no
 
 journal.window.agents.service.address.refused = { $slot1 } non ha potuto interpretare la richiesta di questo diario. aggiornare il tuo diario può aiutare. il tuo diario continua a riprovare da solo.
 
-journal.window.agents.service.bootstrap.failed = non è stato possibile configurare l'indirizzo { $slot1 } del tuo diario a partire da ciò che conserva su questo computer. di solito serve una correzione, non più tempo. il registro del tuo diario nomina il passo che non è riuscito: esegui { $slot2 }.
+journal.window.agents.service.bootstrap.failed = il tuo diario non ha potuto configurare il suo indirizzo { $slot1 } da ciò che conserva sul suo computer. di solito serve una correzione, non più tempo. il registro del tuo diario indica il passaggio non riuscito: esegui { $slot2 }.
 
 journal.window.agents.service.certificate.wait = la quota attuale dell'autorità di certificazione è esaurita. il tuo diario è in coda e riproverà da solo. nessuna azione necessaria; lo vedrai qui quando è pronto.
 
@@ -815,7 +815,7 @@ journal.window.agents.service.offline = il tuo diario ora non è in linea. i tuo
 
 journal.window.agents.service.retrying = il diario continua a provare da solo
 
-journal.window.agents.service.services.unavailable = non è stato possibile connettersi a { $slot1 } da questo computer; riproverà quando il servizio si riavvia
+journal.window.agents.service.services.unavailable = il computer del tuo diario non ha potuto raggiungere { $slot1 }; riproverà quando il servizio si riavvia
 
 journal.window.agents.service.subscription = { $slot1 } non è ancora attivo. il tuo diario continua a provare da solo. finisci di attivarlo nel portale dei servizi.
 
@@ -887,9 +887,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = attivo, ma solston
 
 journal.window.agents.status.text.on.but.something.else.has.the = attivo, ma l'indirizzo è già in uso
 
-journal.window.agents.status.text.on.but.this.device.isn.t = attivo, ma questo dispositivo non è su una rete che il tuo diario può usare
+journal.window.agents.status.text.on.but.this.device.isn.t = attivo, ma il computer del tuo diario non è su una rete che il diario può usare
 
-journal.window.agents.status.text.on.but.your.journal.can.t = attivo, ma il tuo diario non può leggere gli indirizzi di questo dispositivo
+journal.window.agents.status.text.on.but.your.journal.can.t = attivo, ma il tuo diario non può leggere gli indirizzi del suo computer
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = attivo, ma non è stato possibile aprire gli indirizzi del tuo diario
 
@@ -1003,9 +1003,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = gli agenti 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agenti sullo stesso dispositivo del tuo diario
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti su questo dispositivo non possono connettersi al tuo diario. quelli che hai connesso sono conservati, con ciò che ciascuno può vedere, per quando lo riattivi.
+journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti sul computer del diario non possono connettersi. quelli connessi restano salvati, con ciò che ciascuno può vedere, per quando riattivi.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = gli agenti su questo dispositivo smettono di connettersi al tuo diario entro pochi secondi.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = gli agenti sul computer del tuo diario smettono di connettersi al diario entro pochi secondi.
 
 journal.window.agents.visible.text.agents.on.your.network = agenti sulla tua rete
 
@@ -1017,7 +1017,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = un ag
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = un agente su un altro dispositivo sulla tua wifi o VPN · usa l'indirizzo sulla stessa rete di quel dispositivo
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agente che lo usa si connette a qualunque cosa ci sia, non al tuo diario. può essere un diario sotto un altro account su questo dispositivo, o un programma che finge di essere il tuo diario.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agente che lo usa si connette a ciò che c'è lì, non al tuo diario. può essere un diario sotto un altro account sul computer del tuo diario, o un programma che finge di essere il tuo diario.
 
 journal.window.agents.visible.text.and = e
 
@@ -1051,7 +1051,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = dal di
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = come i tuoi agenti si connettono al tuo diario
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = se un altro dispositivo non può connettersi a essi, controlla se il firewall di questo dispositivo blocca le connessioni in entrata.
+journal.window.agents.visible.text.if.another.device.can.t.reach = se un altro dispositivo non ci si connette, controlla se il firewall sul computer del tuo diario blocca le connessioni in entrata.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = se il dispositivo su cui gira il tuo diario può eseguire OpenSSH insieme a esso, inoltra la porta TCP 443 da un server pubblico che controlli a questo indirizzo, lasciando intatti i byte cifrati.
 
@@ -1125,21 +1125,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = il codice att
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi questi indirizzi sono chiusi.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi gli agenti su questo dispositivo non possono connettersi a esso.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi gli agenti sul suo computer non possono connettersi.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = il relay che { $slot1 } esegue vede gli indirizzi di rete a ogni estremità, quando si connettono, e quanto passa. una regola pubblicata per il tuo indirizzo permette solo al tuo diario di ottenere il suo certificato, non al relay. chi controlla il nome solstone.me (oggi, { $slot2 } e Cloudflare) potrebbe cambiare quella regola, ottenere un certificato proprio e leggere ciò che leggono i tuoi agenti. { $slot3 } non lo fa. un nuovo certificato di norma comparirebbe nei registri pubblici dei certificati. una credenziale vista così permetterebbe a qualcuno di connettersi al tuo diario finché non disconnetti l'agente; una chiave che hai creato, finché non la revochi.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = l'OpenSSH del server deve mettere questo inoltro in ascolto pubblico sulla porta 443: imposta GatewayPorts su yes e usa un login che possa farlo su quella porta.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando questo dispositivo rientra in una rete. se uno cambia, dai al tuo agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando il computer del diario si riconnette a una rete. se cambia, dai all'agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = questo indirizzo rimane per sempre nei registri pubblici dei certificati.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = questo codice non è più attivo. se l'hai inserito, completa la procedura sulla pagina del tuo diario nel tuo browser.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = questo dispositivo ora non ha un indirizzo di rete locale o VPN usabile dal tuo diario. il tuo diario usa solo indirizzi di rete locale e VPN, non quelli pubblici né un cavo collegato direttamente tra due dispositivi. apre i suoi indirizzi da solo quando questo dispositivo entra in una rete che può usare.
+journal.window.agents.visible.text.this.device.has.no.local.network = il computer del tuo diario ora non ha un indirizzo di rete locale o VPN usabile dal diario. il diario usa solo indirizzi di rete locale e VPN, non pubblici né un cavo diretto tra due dispositivi. apre i suoi indirizzi da solo quando quel computer entra in una rete utilizzabile.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = questo dispositivo ora non raggiunge solstone.me. gli agenti non possono connettersi al tuo diario da lì. il tuo diario continua a riprovare da solo.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = il computer del diario ora non raggiunge solstone.me, quindi gli agenti non possono connettersi da lì. il tuo diario continua a provare da solo.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = questo non è ancora disponibile in questa versione del tuo diario.
 
@@ -1153,7 +1153,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = due record pre
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = finché non può, questi indirizzi restano chiusi. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = finché non può, questo resta com'era e ora gli agenti su questo dispositivo non possono connettersi al tuo diario. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
+journal.window.agents.visible.text.until.it.can.this.stays.as = finché non può, questo resta com'era e ora gli agenti sul computer del diario non possono connettersi. gli agenti connessi e ciò che ciascuno può vedere non cambiano.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = finché questo non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite questo indirizzo, e chiudi quelle aperte.
 
@@ -1181,7 +1181,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = il tuo browser
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = il tuo diario non può leggere o creare il certificato per questi indirizzi, quindi non li ha aperti. continua a provare da solo.
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = il tuo diario al momento non riesce a leggere gli indirizzi di rete del dispositivo, quindi non ne ha aperto nessuno. continua a riprovare da solo.
+journal.window.agents.visible.text.your.journal.can.t.read.this = il tuo diario ora non può leggere gli indirizzi di rete del suo computer, quindi non ne ha aperto nessuno. continua a provare da solo.
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = non è stato possibile aprire gli indirizzi del tuo diario sulla tua rete. il tuo diario continua a provare da solo.
 
@@ -1207,7 +1207,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = il cer
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivato. attivarlo sostituisce quel valore.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi tiene fuori gli agenti su questo dispositivo. attivarlo sostituisce quel valore.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi gli agenti sul suo computer restano esclusi. attivarlo sostituisce quel valore.
 
 journal.window.agents.visible.text.your.server = il tuo server
 
@@ -1257,9 +1257,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connessione a
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = elimina presso il tuo host DNS prima il record A e poi il record CAA, oppure eliminali insieme. il record A non deve puntare a un server che non hai più.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = richiesta del certificato in corso (meno di un minuto). la sua chiave non lascia mai questo dispositivo.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = richiesta certificato in corso (meno di un minuto). la sua chiave non lascia mai il computer del tuo diario.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = ottenimento del certificato. la sua chiave non lascia mai questo dispositivo.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = richiesta certificato in corso. la chiave non lascia mai il computer del tuo diario.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = il tuo diario sta ottenendo il suo indirizzo
 
@@ -1291,9 +1291,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } no
 
 journal.window.agents.window.explanation.something.else.is.using.it = qualcos'altro lo sta usando
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = qualcos'altro su questo dispositivo sta usando l'indirizzo del tuo diario per gli agenti.
+journal.window.agents.window.explanation.something.else.on.this.device.is = qualcos'altro sul computer del tuo diario sta usando l'indirizzo del diario per gli agenti.
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = qualcos'altro su questo dispositivo sta usando uno degli indirizzi del tuo diario per gli agenti sulla tua rete.
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = qualcos'altro sul computer del tuo diario usa uno degli indirizzi del diario per gli agenti sulla rete.
 
 journal.window.agents.window.explanation.the.device.running.your.journal = il dispositivo che esegue il tuo diario
 
@@ -1309,7 +1309,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = quest
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = non è stato possibile leggere questo ricordo.
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = disattiva gli agenti su questo dispositivo
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = disattiva gli agenti sul computer del tuo diario
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = usa questo indirizzo solo per un agente sul dispositivo che esegue il tuo diario. per un agente su un altro dispositivo, attiva gli agenti sulla tua rete e usa un indirizzo di rete.
 
@@ -3083,7 +3083,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = lo stato locale è cambiato; controlla di nuovo
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = il ragionamento in locale non può avviarsi su questo dispositivo.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = il ragionamento in locale non può avviarsi sul computer del tuo diario.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model deve essere una stringa non vuota.
 
@@ -3359,7 +3359,7 @@ journal.window.agents.lan.on.confirm.title = vuoi consentire agli agenti di conn
 
 journal.window.agents.me.off.confirm.action = disattiva solstone.me
 
-journal.window.agents.me.off.confirm.body = gli agenti su questo dispositivo, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono al diario tramite solstone.me non potranno più farlo, e il diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+journal.window.agents.me.off.confirm.body = gli agenti sul computer del tuo diario, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono tramite solstone.me smettono di connettersi, e il tuo diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
 
 journal.window.agents.me.off.receipt = solstone.me è disattivato. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
 
@@ -4198,3 +4198,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = l'elaborazione avverrà direttamente sul computer del tuo diario. il tuo endpoint resta salvato. puoi tornare indietro quando vuoi.
+
+journal.window.thinking.chatgpt.store.unavailable = il tuo diario non può aprire il suo accesso ChatGPT ora. ricarica questa pagina per riprovare. se continua a succedere, controlla che l'archivio delle chiavi sul computer del tuo diario, come il portachiavi su linux, sia in esecuzione e sbloccato.

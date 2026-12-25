@@ -1170,19 +1170,19 @@ journal.window.health.status.working = ప్రాసెస్ అవుతో�
 
 journal.window.health.storage.privacy.accept = ఈ డ్రైవ్‌లో ఉంచండి
 
-journal.window.health.storage.privacy.accepted = మీరు మీ జర్నల్‌ను ఈ డ్రైవ్‌లో ఉంచాలని ఎంచుకున్నారు, ఆ డ్రైవ్‌లో ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు దాన్ని చదవగలిగే అవకాశం ఉంది.
+journal.window.health.storage.privacy.accepted = మీ జర్నల్‌ను ఈ డ్రైవ్‌లో ఉంచాలని ఎంచుకున్నారు, అక్కడ మీ జర్నల్ కంప్యూటర్‌లోని ఇతర ఖాతాలు దాన్ని చదవగలవు.
 
 journal.window.health.storage.privacy.changed = మీ జర్నల్ నిల్వ మారింది. ఎంచుకునే ముందు దయచేసి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 
 journal.window.health.storage.privacy.heading = జర్నల్ ఫోల్డర్ గోప్యత
 
-journal.window.health.storage.privacy.private = ఈ కంప్యూటర్‌లో మీ ఖాతా నుంచే మీ జర్నల్ ఫోల్డర్‌ను తెరవగలరు.
+journal.window.health.storage.privacy.private = మీ జర్నల్ ఫోల్డర్ దాని కంప్యూటర్‌లోని మీ ఖాతాకు మాత్రమే ప్రైవేట్‌గా ఉంది.
 
 journal.window.health.storage.privacy.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.health.storage.privacy.unavailable = మీ జర్నల్ ఫోల్డర్ గోప్యతను తనిఖీ చేయలేకపోయింది.
 
-journal.window.health.storage.privacy.warning = ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు మీ జర్నల్‌ను చదవగలిగే అవకాశం ఉంది. ఈ డ్రైవ్‌లో దాని ఫోల్డర్‌ను ప్రైవేట్ చేయలేకపోయింది. మీరు దీన్ని ఈ డ్రైవ్‌లో ఉంచవచ్చు, లేదా ఫోల్డర్‌లను ప్రైవేట్‌గా ఉంచే డ్రైవ్‌కు తరలించవచ్చు.
+journal.window.health.storage.privacy.warning = మీ జర్నల్ కంప్యూటర్‌లోని ఇతర ఖాతాలు మీ జర్నల్‌ను చదవగల అవకాశం ఉంది. ఈ డ్రైవ్‌లో దాని ఫోల్డర్‌ను ప్రైవేట్‌గా చేయడం సాధ్యం కాలేదు. మీరు దాన్ని ఈ డ్రైవ్‌లో ఉంచవచ్చు లేదా ఫోల్డర్‌లను ప్రైవేట్‌గా ఉంచే డ్రైవ్‌కు తరలించవచ్చు.
 
 journal.window.health.talent.names.entities.detection.entity.detection = ఎంటిటీలను గుర్తించడం
 
@@ -1637,7 +1637,7 @@ journal.window.health.work.hold.backfill.consolidation.label = పాత చర�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = అప్‌డేట్ స్థితిని చదవలేకపోయింది.
 
-journal.window.health.work.hold.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.health.work.hold.open.transcripts = జ్ఞాపకాలలో తెరవండి
 
 journal.window.health.work.hold.page = పేజీ { $page } / { $pages }
 
@@ -5195,7 +5195,7 @@ journal.window.health.device.capture.offline.last.added = { $device } మీ జ
 
 journal.window.health.disclosure.label.review.items.on.hold = పక్కన పెట్టిన అంశాలను సమీక్షించండి
 
-journal.window.health.history.left.excluded = దిగుమతులను, పక్కన పెట్టిన అంశాలను, గత వారాన్ని లెక్కించరు.
+journal.window.health.history.left.excluded = ఈ సంఖ్యలలో దిగుమతులు, పక్కన పెట్టిన అంశాలు, గత వారం ఉండవు.
 
 journal.window.health.history.left.outputs = { $quantity ->
         [one] { $count } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
@@ -5283,8 +5283,8 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = "{ $folder }" ఫోల్డర్
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-        [one] మీ జర్నల్‌లో { $count } మిగిలిపోయిన ఫోల్డర్ ఉంది
-       *[other] మీ జర్నల్‌లో { $count } మిగిలిపోయిన ఫోల్డర్‌లు ఉన్నాయి
+        [one] మీ జర్నల్ తయారు చేసిన { $count } ఫోల్డర్
+       *[other] మీ జర్నల్ తయారు చేసిన { $count } ఫోల్డర్‌లు
     }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -5307,8 +5307,8 @@ journal.window.health.search.checked.updated = { $quantity ->
 journal.window.health.work.hold.files.aside = { $quantity ->
         [one] { $count } ఫైల్‌ను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
        *[other] { $days_quantity ->
-            [one] { $days } రోజులోని { $count } ఫైళ్లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
-           *[other] { $days } రోజుల్లోని { $count } ఫైళ్లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
+            [one] { $days } రోజులోని { $count } ఫైల్‌లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
+           *[other] { $days } రోజులలోని { $count } ఫైల్‌లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
         }
     }
 
@@ -5357,3 +5357,36 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
         [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడతాయి.
        *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడతాయి.
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+        [one] మిగిలిపోయిన { $count } ఫాసెట్ ఫోల్డర్
+       *[other] మిగిలిపోయిన { $count } ఫాసెట్ ఫోల్డర్‌లు
+    }
+
+journal.window.health.integrity.facets.leftover.move.like = కార్యకలాపాలను "{ $facet }" ఫాసెట్‌కు తరలించండి
+
+journal.window.health.integrity.facets.like = మీ "{ $facet }" ఫాసెట్ లాంటి పేరు
+
+journal.window.health.integrity.facets.like.muted = మ్యూట్ అయిన మీ "{ $facet }" ఫాసెట్ లాంటి పేరు
+
+journal.window.transcripts.browse.dayerror = ఈ రోజును లోడ్ చేయలేకపోయింది.
+
+journal.window.transcripts.browse.entry.absent = ఈ లింక్ చూపుతున్న ఎంట్రీ మీ జర్నల్‌లో లేదు.
+
+journal.window.transcripts.browse.entry.error = ఈ ఎంట్రీని లోడ్ చేయలేకపోయింది.
+
+journal.window.transcripts.browse.entry.loading = ఎంట్రీ లోడ్ అవుతోంది…
+
+journal.window.transcripts.browse.start.heading = ఇక్కడ ఇంకా ఏమీ లేదు.
+
+journal.window.transcripts.browse.start.invite = ఒక పరికరంలో solstone యాప్‌ను సెటప్ చేయండి; మీరు దానితో పంచుకున్నదాన్ని అది స్వీకరిస్తుంది. అదంతా మీ జర్నల్‌లో చేరుతుంది.
+
+journal.window.transcripts.browse.start.waiting = solstone యాప్ పెయిర్ అయి ఉంది. అది స్వీకరించేదంతా మీ జర్నల్‌లో చేరుతుంది, దాన్ని మీరు ఇక్కడ చూస్తారు.
+
+journal.window.transcripts.consent.trash.copy.imported.content = దిగుమతి చేసిన కంటెంట్
+
+journal.window.transcripts.stretch.copy.waits.rest = దిగుమతి లేదా మరో తొలగింపు నడుస్తోంది కాబట్టి ఇందులో కొంత మీ జర్నల్‌లో ఇంకా ఉంది. అది పూర్తయ్యాక ఈ కాలాన్ని మళ్ళీ తొలగించండి.
+
+journal.window.transcripts.trash.copy.waits.erase = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తుడిచివేయలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.transcripts.trash.copy.waits.move = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తరలించలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.

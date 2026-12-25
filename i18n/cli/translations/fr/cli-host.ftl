@@ -3674,3 +3674,11 @@ journal.cli.doctor.backup.see.status = exécute `{ $command_status }` pour voir 
 journal.cli.doctor.backup.status.taken.over = sauvegarde désactivée ; une autre copie de ton journal a pris en charge la sauvegarde chiffrée
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = échec de la vérification de { $literal_1 } : le reçu d’installation du modèle vocal est manquant, illisible ou ne correspond pas au fichier { $path }. exécute `{ $install_command }` pour le réparer.
+
+journal.cli.doctor.durability.action.restored = demande de l’aide pour remettre ou retirer les fichiers qu’une restauration n’a pas pu rattacher à un enregistrement
+
+journal.cli.doctor.durability.heading.restored = fichiers qu’une restauration n’a pas pu rattacher à un enregistrement ({ $count }) :
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion { $literal_1 } pour l’instant. réessaie dans un moment. si cela se reproduit, vérifie que le magasin de clés sur cet ordinateur, comme le trousseau sous Linux, est en cours d’exécution et déverrouillé.
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = ta modification a été enregistrée, mais ton journal n’a pas pu confirmer son entrée dans le log.

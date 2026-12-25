@@ -248,12 +248,12 @@ journal.cli.journal.archive.negative.identity = l’identité de la source est n
 
 journal.cli.journal.archive.negative.size = la taille du fichier ordinaire est négative
 
-journal.cli.journal.archive.offload.degraded = avertissement : impossible de lire le registre complet des libérations d’espace. certains enregistrements anciens ne se trouvent peut-être que dans ta sauvegarde et peuvent manquer dans cette archive { $token_zip }.
+journal.cli.journal.archive.offload.degraded = avertissement : impossible de lire le registre complet des libérations d’espace. certains anciens enregistrements se trouvent peut-être uniquement dans ta sauvegarde et pas dans cette archive { $token_zip }. garde ta sauvegarde et demande de l’aide avant de mettre ce journal hors service.
 
 journal.cli.journal.archive.offload.note = { $days ->
-    [one] à noter : { $days } jour ({ $size }) d’enregistrements anciens se trouve uniquement dans ta sauvegarde et ne figure pas dans cette archive { $token_zip }.
-    [many] à noter : { $days } de jours ({ $size }) d’enregistrements anciens se trouvent uniquement dans ta sauvegarde et ne figurent pas dans cette archive { $token_zip }.
-   *[other] à noter : { $days } jours ({ $size }) d’enregistrements anciens se trouvent uniquement dans ta sauvegarde et ne figurent pas dans cette archive { $token_zip }.
+    [one] à noter : { $days } jour ({ $size }) d’enregistrements anciens a été déplacé vers ta sauvegarde et ne figure pas dans cette archive { $token_zip }. ouvre la sauvegarde dans ton journal pour le vérifier ou le restaurer.
+    [many] à noter : { $days } de jours ({ $size }) d’enregistrements anciens ont été déplacés vers ta sauvegarde et ne figurent pas dans cette archive { $token_zip }. ouvre la sauvegarde dans ton journal pour les vérifier ou les restaurer.
+   *[other] à noter : { $days } jours ({ $size }) d’enregistrements anciens ont été déplacés vers ta sauvegarde et ne figurent pas dans cette archive { $token_zip }. ouvre la sauvegarde dans ton journal pour les vérifier ou les restaurer.
 }
 
 journal.cli.journal.archive.omitted.media = { $files ->
@@ -4264,3 +4264,7 @@ journal.cli.sol.link.status.access.private = Accès : uniquement ton compte, à
 journal.cli.sol.link.status.unverified = État : non vérifié : quelque chose se trouve à son point de terminaison privé, mais impossible de confirmer que c’est le tien{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = cette restauration copie depuis ton propre stockage, et ton journal n’a pas les identifiants de stockage. ouvre ton journal dans un navigateur et saisis-les-y. ou place les détails de stockage utilisés au départ dans un fichier JSON, avec `repository`, `backend` et `credentials`, puis relance cette commande avec `--byo-credentials-file` et le chemin du fichier.
+
+journal.cli.journal.archive.stopped.try.again = réessaie, et si cela s’arrête encore, demande de l’aide.
+
+journal.cli.sol.call.thinking.key.set = clé définie

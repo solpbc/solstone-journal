@@ -2242,7 +2242,7 @@ journal.window.home.status.service.restarting = { $service } หยุดแล�
 
 journal.window.home.status.service.stopped = { $service } หยุดทำงานและไม่ได้เริ่มใหม่เอง
 
-journal.window.home.status.transcripts.today = ดูข้อความถอดเสียงของวันนี้
+journal.window.home.status.transcripts.today = ดูวันนี้ในความทรงจำ
 
 journal.window.home.text.backup.status.is.unavailable = ไม่มีข้อมูลสถานะการสำรองข้อมูล
 
@@ -2692,13 +2692,13 @@ journal.window.items.reader.merged.fallback = หลายรายการจ�
 
 journal.window.items.reader.no.description = ยังไม่มีคำอธิบายที่บันทึกไว้สำหรับรูปภาพนี้
 
-journal.window.items.reader.open.day = เปิดในข้อความถอดเสียง
+journal.window.items.reader.open.day = เปิดในความทรงจำ
 
 journal.window.items.reader.open.photo.day = เปิดวันนั้น
 
-journal.window.items.reader.screen.text = ข้อความบนหน้าจอ
+journal.window.items.reader.screen.text = ข้อความในภาพหน้าจอนี้
 
-journal.window.items.reader.truncated = รายการนี้มีขนาดใหญ่ จึงแสดงเฉพาะส่วนแรกที่นี่ เปิดในข้อความถอดเสียงเพื่อดูส่วนที่เหลือ
+journal.window.items.reader.truncated = รายการนี้มีขนาดใหญ่ จึงแสดงเฉพาะส่วนแรกที่นี่ เปิดในหน้าความทรงจำเพื่อดูส่วนที่เหลือ
 
 journal.window.items.response.error.invalid.item = ไม่รู้จักที่อยู่ของรายการนั้น
 
@@ -3319,7 +3319,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = หลังจากนั้น การกู้คืน journal จากข้อมูลสำรองจะไม่นำรายการเหล่านี้กลับมา ข้อมูลสำรองและข้อมูลอื่นทั้งหมดในนั้นยังอยู่
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = เมื่อสักครู่ journal ของคุณตรวจสอบข้อมูลสำรองไม่ได้ จึงคงข้อมูลสำรองไว้ตามเดิม
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = เมื่อสักครู่ journal ของคุณตรวจสอบข้อมูลสำรองไม่ได้ จึงคงข้อมูลสำรองไว้ตามเดิม หากต้องการนำรายการนี้ออกจากข้อมูลสำรองด้วย ให้รอแล้วลบถาวรภายหลัง
 
 journal.window.shared.console.link.message.count = { $quantity ->
    *[other] ข้อความระบบ ({ $count })
@@ -4500,7 +4500,7 @@ journal.window.health.speech.packs.explanation.metered = การดาวน�
 
 journal.window.health.speech.packs.explanation.manual = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติไว้สำหรับ journal นี้ ติดตั้งภาษา{ $language }ในการตั้งค่าการถอดเสียง
 
-journal.window.health.speech.packs.explanation.suppressed = ภาษา{ $language }ถูกนำออกหรือยกเลิกสำหรับ journal นี้ ติดตั้งในการตั้งค่าการถอดเสียง หรือเปลี่ยนภาษาของไฟล์บันทึกเสียงที่รออยู่ในข้อความถอดเสียง
+journal.window.health.speech.packs.explanation.suppressed = นำภาษา { $language } ออกหรือยกเลิกสำหรับ journal นี้แล้ว ติดตั้งในการตั้งค่าการถอดเสียง หรือเปลี่ยนภาษาของไฟล์บันทึกเสียงที่รออยู่ในหน้าความทรงจำ
 
 journal.window.health.speech.packs.explanation.low.disk = ต้องมีพื้นที่ว่างประมาณ { $required } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ตอนนี้ว่าง { $free }) เพิ่มพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้งในการตั้งค่าการถอดเสียง
 
@@ -4524,7 +4524,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] ไฟล์บันทึกเสียงรออยู่ { $count } ไฟล์
 }
 
-journal.window.health.speech.packs.open.transcripts = ดูในข้อความถอดเสียง
+journal.window.health.speech.packs.open.transcripts = ดูในความทรงจำ
 
 journal.window.health.speech.packs.open.settings = เปิดการตั้งค่าการถอดเสียง
 
@@ -4732,7 +4732,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ถูกลบหรือย้ายไปยังถังขยะแล้ว แต่อ่านถังขยะไม่ได้ จึงไม่ทราบแน่ชัดว่าเป็นอย่างใด
     }
 
-journal.window.home.originals.row.open.transcripts = เปิดในหน้าข้อความถอดเสียง
+journal.window.home.originals.row.open.transcripts = เปิดในความทรงจำ
 
 journal.window.home.originals.row.says.described = คำอธิบาย: { $words }
 
@@ -4795,3 +4795,67 @@ journal.window.shared.gate.drawer.statements = ข้อความย่อย
 journal.window.shared.status.pane.visible.text.update.status.unknown = ยังไม่ทราบว่ามีอัปเดตหรือไม่
 
 journal.window.shell.connection.details = รายละเอียดการเชื่อมต่อ
+
+journal.window.home.originals.copy.done.declined.gone = รายการที่คุณเลือกไม่อยู่ในรายการแล้ว อาจถูกลบหรือเลือกเก็บไว้แล้ว
+
+journal.window.home.originals.copy.done.declined.gone.some = บางรายการที่คุณเลือกไม่อยู่ในรายการแล้ว จึงไม่มีการเปลี่ยนแปลงใด ๆ เลือกใหม่จากรายการที่เหลือ
+
+journal.window.search.response.segment.several.folders = มีมากกว่า 1 ช่วงที่ตรงกับ { $segment }: { $folders } ให้อ่านไฟล์ในโฟลเดอร์ใดโฟลเดอร์หนึ่งโดยระบุ { $slot1 }
+
+journal.window.search.response.segment.several.streams = มีมากกว่า 1 ช่วงที่ตรงกับ { $segment }: { $folders } ให้เลือก 1 รายการด้วย { $slot1 } ({ $streams }) หรืออ่านไฟล์ในโฟลเดอร์ใดโฟลเดอร์หนึ่งโดยระบุ { $slot2 }
+
+journal.window.search.response.stream.misplaced = { $slot1 } ต้องใช้ร่วมกับ { $slot2 } และใช้ร่วมกับ { $slot3 } ไม่ได้
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = เมื่อสักครู่ journal ของคุณตรวจสอบข้อมูลสำรองไม่ได้ จึงคงข้อมูลสำรองไว้ตามเดิม หากต้องการนำรายการเหล่านี้ออกจากข้อมูลสำรองด้วย ให้รอแล้วลบถาวรภายหลัง
+
+journal.window.view.activities.keywords = กิจกรรม, วัน, ปฏิทิน, facet, ทำอะไร, การประชุม, สิ่งที่ทำ
+
+journal.window.view.agents.keywords = เอเจนต์, claude, chatgpt, mcp, เชื่อมต่อ, solstone.me, ai, ผู้ช่วย, สิทธิ์เข้าถึง, ความเป็นส่วนตัว
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, แฮนเดิล, solstone.me, Spaces, เซิร์ฟเวอร์ข้อมูลส่วนตัว
+
+journal.window.view.backup.keywords = สำรองข้อมูล, ข้อมูลสำรอง, กู้คืน, คีย์, คีย์กู้คืน, เข้ารหัส, สำเนา, การกู้คืน, คลาวด์
+
+journal.window.view.body.keywords = ร่างกาย, สุขภาพ, การนอนหลับ, การออกกำลังกาย, strava, oura, apple, หัวใจ, ก้าว, น้ำหนัก, ฟิตเนส
+
+journal.window.view.curation.keywords = ข้อเสนอแนะ, การคัดสรร, ตรวจทาน, แนะนำ, รายการซ้ำ, ซ้ำ, รวม, รวมรายการ
+
+journal.window.view.entities.keywords = เอนทิตี, ผู้คน, คน, ชื่อ, บริษัท, โครงการ, เครื่องมือ, รายชื่อติดต่อ
+
+journal.window.view.experiences.keywords = ประสบการณ์, ตอน, เรื่องราว, ไฮไลต์, ช่วงเวลา, วัน, กิจกรรม
+
+journal.window.view.export.keywords = ส่งออก, zip, ดาวน์โหลด, ย้าย, แบบพกพา, สำเนา
+
+journal.window.view.health.keywords = สถานะ, สถานะระบบ, ข้อผิดพลาด, กำลังประมวลผล, ทำงาน, ปัญหา, เสีย, ช้า, อัปเดต, เวอร์ชัน
+
+journal.window.view.home.keywords = วันนี้, หน้าหลัก, เมื่อวาน, สรุป, สรุปตอนเช้า, สัปดาห์
+
+journal.window.view.import.keywords = นำเข้า, อัปโหลด, chatgpt, claude, gemini, ปฏิทิน, โน้ต, strava, ไฟล์, เพิ่ม
+
+journal.window.view.items.keywords = รายการ, เอกสาร, โน้ต, pdf, รูปภาพ, ภาพหน้าจอ, ข้อความถอดเสียง, โฟลเดอร์, รายการนำเข้า, ไฟล์, ภาพ
+
+journal.window.view.map.keywords = แผนที่, ตำแหน่ง, สถานที่, ที่ไหน, gps, การเดินทาง, ทริป
+
+journal.window.view.memories.date.holds = มีรายการ
+
+journal.window.view.memories.keywords = ความทรงจำ, ข้อความถอดเสียง, วัน, ไทม์ไลน์, รูปภาพ, บทสนทนา, สถานที่, เสียง, หน้าจอ, ไฟล์ที่บันทึกไว้, พูด, ได้ยิน, ฟัง
+
+journal.window.view.network.keywords = เครือข่าย, อุปกรณ์, จับคู่, โทรศัพท์, คอมพิวเตอร์, ส่วนตัว, ลิงก์, qr, wifi, wi-fi, อินเทอร์เน็ต, การเชื่อมต่อ, แท็บเล็ต
+
+journal.window.view.notifications.keywords = การแจ้งเตือน, ประกาศ, แจ้งเตือน, ประวัติ
+
+journal.window.view.search.keywords = ค้นหา, หา, ดู
+
+journal.window.view.settings.keywords = การตั้งค่า, โปรไฟล์, facet, คีย์, พื้นที่จัดเก็บ, การเก็บรักษา, การถอดเสียง, รหัสผ่าน, ลงชื่อเข้าใช้, ภาษา, เขตเวลา, ความเป็นส่วนตัว, ลบ, ถังขยะ, บันทึกระบบ, บันทึกการทำงาน
+
+journal.window.view.sources.keywords = แหล่งข้อมูล, อุปกรณ์, เสียง, หน้าจอ, เพิ่มแล้ว, ไมโครโฟน, กล้อง, อีเมล, เบราว์เซอร์, โทรศัพท์, ความเป็นส่วนตัว
+
+journal.window.view.speakers.keywords = ผู้พูด, เสียง, ใคร, พูด
+
+journal.window.view.stats.keywords = สถิติ, การใช้งาน, โทเค็น, ดิสก์, ชั่วโมง, ตัวเลข, พื้นที่จัดเก็บ
+
+journal.window.view.support.keywords = ความช่วยเหลือ, วิธีใช้, รายงาน, บั๊ก, ปัญหา, ติดต่อ, คำถาม
+
+journal.window.view.thinking.keywords = การคิด, โมเดล, ai, การประมวลผล, บนเครื่อง, claude, gemini, gpt, รัน, chatgpt, คีย์ api, ความเป็นส่วนตัว
+
+journal.window.view.year.keywords = ปี, ปฏิทิน, สถานที่, ผู้คน, ชื่อ, สัปดาห์

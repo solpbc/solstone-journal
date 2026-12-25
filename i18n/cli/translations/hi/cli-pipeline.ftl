@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = कोई दिन या { $
 
 journal.cli.backup.offload.restore.heading = दूसरी जगह भेजी गई फ़ाइलें बैकअप से रीस्टोर करना:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = बैकअप रिकॉर्ड में यह नहीं बताया गया कि ये फ़ाइलें किस बैकअप रिपॉज़िटरी में हैं
+journal.cli.backup.offload.restore.reason.archive.unbound = आपका जर्नल नहीं बता सकता कि कुछ फ़ाइलें किस बैकअप में हैं, इसलिए वे रीस्टोर नहीं हुईं
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = आपका बैकअप सेट अप नहीं है, इसलिए दूसरी जगह भेजी गई फ़ाइलें वापस नहीं लाई जा सकतीं
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = बैकअप के गंतव्य तक नहीं पहुँचा जा सका
+journal.cli.backup.offload.restore.reason.destination.admission.failed = आपका जर्नल आपका बैकअप नहीं खोल सका
 
-journal.cli.backup.offload.restore.reason.failed = फ़ाइलें रीस्टोर नहीं हो सकीं। कारण नहीं बताया गया
+journal.cli.backup.offload.restore.reason.failed = रीस्टोर पूरा होने से पहले रुक गया
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = फ़ाइलें वापस लाने के लिए इस कंप्यूटर पर पर्याप्त खाली जगह नहीं है
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = दूसरी जगह भेजी गई फ़ाइलों का रिकॉर्ड क्षतिग्रस्त है। उससे फ़ाइलें रीस्टोर नहीं की जा सकतीं
+journal.cli.backup.offload.restore.reason.ledger.degraded = आपके बैकअप में क्या है, इसका कुछ रिकॉर्ड पढ़ा नहीं जा सका, इसलिए आपका जर्नल नहीं बता सकता कि क्या रीस्टोर करना है
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = आपके जर्नल के पुराने वर्शन में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी पढ़ी नहीं जा सकी, इसलिए वह रीस्टोर नहीं हुई
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = आपके ज�
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = आपके जर्नल के पुराने वर्शन में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी उसके रिकॉर्ड से मेल नहीं खाई, इसलिए वह रीस्टोर नहीं हुई
 
-journal.cli.backup.offload.restore.reason.locked = गंतव्य पर बैकअप लॉक है। आम तौर पर ऐसा तब होता है जब कोई काम अभी चल रहा हो या बीच में रुक गया हो
+journal.cli.backup.offload.restore.reason.locked = आपका जर्नल या आपका बैकअप व्यस्त था, इसलिए रीस्टोर रुक गया। कुछ मिनट बाद फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = रीस्टोर से जो फ़ाइल वापस आनी चाहिए थी, वह मौजूद नहीं है
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = रीस्ट�
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = { $rclone_program } प्रोग्राम उपलब्ध नहीं है
 
-journal.cli.backup.offload.restore.reason.repo.missing = गंतव्य पर अभी कोई बैकअप नहीं है
+journal.cli.backup.offload.restore.reason.repo.missing = आपके जर्नल को गंतव्य पर आपका बैकअप नहीं मिला
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = { $restic_program } बैकअप प्रोग्राम उपलब्ध नहीं है
 
 journal.cli.backup.offload.restore.reason.restore.conflict = कम से कम एक फ़ाइल की जगह पर पहले से दूसरी फ़ाइल है। मौजूदा फ़ाइल रखी गई और बैकअप कॉपी रीस्टोर नहीं हुई
 
-journal.cli.backup.offload.restore.reason.restore.held = दूसरी जगह भेजी गई फ़ाइलें रीस्टोर करने की सुविधा कुछ समय के लिए उपलब्ध नहीं है
+journal.cli.backup.offload.restore.reason.restore.held = आपका जर्नल रीस्टोर आगे नहीं बढ़ा सका
 
 journal.cli.backup.offload.restore.reason.restore.not.published = इस बार कम से कम एक फ़ाइल आपके जर्नल में वापस नहीं रखी जा सकी। उसकी जगह कुछ नहीं रखा गया। बाद में फिर कोशिश करें
 
-journal.cli.backup.offload.restore.reason.segment.identity = आपके जर्नल की एक रिकॉर्डिंग का उसके पहचान रिकॉर्ड से सत्यापन नहीं हो सका
+journal.cli.backup.offload.restore.reason.segment.identity = आपका जर्नल कुछ फ़ाइलों का मिलान अपनी किसी रिकॉर्डिंग से नहीं कर सका, इसलिए वे रीस्टोर नहीं हुईं
 
-journal.cli.backup.offload.restore.reason.segment.missing = जर्नल में इन फ़ाइलों की जगह इस कंप्यूटर पर अब मौजूद नहीं है
+journal.cli.backup.offload.restore.reason.segment.missing = कुछ फ़ाइलें जिस रिकॉर्डिंग से जुड़ी हैं, वह अब आपके जर्नल में नहीं है, इसलिए वे रीस्टोर नहीं हुईं
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = फ़ाइलें रीस्टोर हो गईं, लेकिन उसके बाद जर्नल के रिकॉर्ड अपडेट नहीं हो सके
 
-journal.cli.backup.offload.restore.reason.timeout = काम में बहुत समय लगा और वह रुक गया
+journal.cli.backup.offload.restore.reason.timeout = आपके बैकअप ने जवाब देने में बहुत देर लगाई, इसलिए रीस्टोर रुक गया
 
 journal.cli.backup.offload.restore.reason.unknown.code = काम रुक गया। कारण नहीं बताया गया ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = पुराने बैकअप न
 
 journal.cli.backup.prune.failure.auth.failed = पुराने बैकअप की सफ़ाई विफल रही: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.prune.failure.binding.invalid = पुराने बैकअप नहीं हट सके। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
+journal.cli.backup.prune.failure.binding.invalid = पुराने बैकअप नहीं हट सके: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
-journal.cli.backup.prune.failure.binding.superseded = पुराने बैकअप नहीं हट सके। इन सेटिंग की जगह नई बैकअप सेटिंग लागू हैं।
+journal.cli.backup.prune.failure.binding.superseded = पुराने बैकअप नहीं हट सके: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
 journal.cli.backup.prune.failure.broker.error = पुराने बैकअप नहीं हट सके। { $company } के संचालन वाली बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = पुराने बै�
 
 journal.cli.backup.prune.failure.bucket.not.found = पुराने बैकअप नहीं हट सके। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
-journal.cli.backup.prune.failure.failed = पुराने बैकअप नहीं हट सके। कारण नहीं बताया गया।
+journal.cli.backup.prune.failure.failed = पुराने बैकअप नहीं हट सके: यह किसी त्रुटि के कारण रुक गया।
 
 journal.cli.backup.prune.failure.journal.path.unresolved = पुराने बैकअप नहीं हट सके। आपका जर्नल नहीं मिला।
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = पुराने बै�
 
 journal.cli.backup.prune.failure.repo.exists = पुराने बैकअप नहीं हट सके। वहाँ पहले से बैकअप है।
 
-journal.cli.backup.prune.failure.repo.missing = पुराने बैकअप नहीं हट सके। गंतव्य पर अभी कोई बैकअप नहीं है।
+journal.cli.backup.prune.failure.repo.missing = पुराने बैकअप नहीं हट सके: आपके बैकअप का गंतव्य नहीं मिला।
 
 journal.cli.backup.prune.failure.repository.unsupported = पुराने बैकअप नहीं हट सके। आपकी बैकअप सेटिंग की रिपॉज़िटरी अपने स्टोरेज प्रकार के अनुसार { $s3_backend } या { $b2_backend } से शुरू नहीं होती।
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = रिकवरी कुंजी बद�
 
 journal.cli.backup.rotation.failure.access = कुंजी बदली नहीं जा सकी। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
-journal.cli.backup.rotation.failure.auth.failed = कुंजी बदली नहीं जा सकी। गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+journal.cli.backup.rotation.failure.auth.failed = कुंजी बदली नहीं जा सकी: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.rotation.failure.binding.invalid = कुंजी बदली नहीं जा सकी। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
+journal.cli.backup.rotation.failure.binding.invalid = कुंजी बदली नहीं जा सकी: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
-journal.cli.backup.rotation.failure.binding.superseded = कुंजी बदली नहीं जा सकी। इन सेटिंग की जगह नई बैकअप सेटिंग लागू हैं।
+journal.cli.backup.rotation.failure.binding.superseded = कुंजी बदली नहीं जा सकी: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
 journal.cli.backup.rotation.failure.broker.error = कुंजी बदली नहीं जा सकी। { $company } के संचालन वाली बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = कुंजी बद�
 
 journal.cli.backup.rotation.failure.bucket.not.found = कुंजी बदली नहीं जा सकी। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
-journal.cli.backup.rotation.failure.failed = कुंजी बदली नहीं जा सकी। कारण नहीं बताया गया।
+journal.cli.backup.rotation.failure.failed = कुंजी बदली नहीं जा सकी: यह किसी त्रुटि के कारण रुक गया।
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = कुंजी बदली नहीं जा सकी। आपका जर्नल नहीं मिला।
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = कुंजी बद�
 
 journal.cli.backup.rotation.failure.repo.exists = कुंजी बदली नहीं जा सकी। वहाँ पहले से बैकअप है।
 
-journal.cli.backup.rotation.failure.repo.missing = कुंजी बदली नहीं जा सकी। गंतव्य पर अभी कोई बैकअप नहीं है।
+journal.cli.backup.rotation.failure.repo.missing = कुंजी बदली नहीं जा सकी: आपके बैकअप का गंतव्य नहीं मिला।
 
 journal.cli.backup.rotation.failure.repository.unsupported = कुंजी बदली नहीं जा सकी। आपकी बैकअप सेटिंग की रिपॉज़िटरी अपने स्टोरेज प्रकार के अनुसार { $s3_backend } या { $b2_backend } से शुरू नहीं होती।
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = बैकअप विफल
 
 journal.cli.backup.run.failure.bucket.not.found = बैकअप विफल रहा। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
-journal.cli.backup.run.failure.failed = बैकअप विफल रहा। कारण नहीं बताया गया।
+journal.cli.backup.run.failure.failed = बैकअप विफल रहा: यह किसी त्रुटि के कारण रुक गया।
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = बैकअप विफल रहा। आपका जर्नल नहीं मिला।
@@ -3804,3 +3804,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = ced सहायक प्
 journal.cli.transcribe.sound.probe.helper.exit.code = ced जाँच सहायक प्रोग्राम कोड { $code } के साथ बंद हुआ: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = ced जाँच सहायक प्रोग्राम को पूरा होने से पहले रोक दिया गया: { $stderr }
+
+journal.cli.backup.destination.refused.access = आपके स्टोरेज ने पहुँच अस्वीकार कर दी। बकेट का नाम जाँचें और देखें कि इन क्रेडेंशियल से वहाँ पढ़ने, लिखने और मिटाने की अनुमति है या नहीं। कुछ सहेजा नहीं गया।
+
+journal.cli.backup.destination.refused.backup.key.refused = आपके स्टोरेज ने ये क्रेडेंशियल स्वीकार कर लिए, लेकिन आपके जर्नल की अपनी कुंजी वहाँ बैकअप नहीं खोल सकी, इसलिए कुछ सहेजा नहीं गया। इसके लिए मदद लें।
+
+journal.cli.backup.enable.refused.access = आपके स्टोरेज ने पहुँच अस्वीकार कर दी। बकेट का नाम जाँचें और देखें कि इन क्रेडेंशियल से वहाँ पढ़ने, लिखने और मिटाने की अनुमति है या नहीं। कुछ चालू नहीं किया गया।
+
+journal.cli.backup.offload.restore.reason.auth.failed = आपका जर्नल जिस कुंजी का इस्तेमाल करता है, उससे आपका बैकअप नहीं खुल सका
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है, इसलिए रीस्टोर रुक गया
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = पुराने बैकअप नहीं हट सके: सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।
+
+journal.cli.backup.restore.failure.access = रीस्टोर विफल रहा: गंतव्य ने इन क्रेडेंशियल से पहुँच अस्वीकार कर दी; { $counters }।
+
+journal.cli.backup.restore.failure.auth.failed = रीस्टोर विफल रहा: दर्ज की गई रिकवरी कुंजी इस बैकअप को नहीं खोलती; { $counters }।
+
+journal.cli.backup.restore.failure.bucket.not.found = रीस्टोर विफल रहा: इन क्रेडेंशियल से रिपॉज़िटरी में दिए गए नाम वाला बकेट नहीं खुल सकता; { $counters }।
+
+journal.cli.backup.restore.failure.credentials.refused = रीस्टोर विफल रहा: गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए; { $counters }।
+
+journal.cli.backup.restore.failure.locked = रीस्टोर विफल रहा: गंतव्य पर बैकअप व्यस्त है; { $counters }।
+
+journal.cli.backup.restore.failure.repo.missing = रीस्टोर विफल रहा: गंतव्य पर कोई बैकअप नहीं है; { $counters }।
+
+journal.cli.backup.restore.failure.timeout = रीस्टोर विफल रहा: यह बहुत देर तक चला और रुक गया; { $counters }।
+
+journal.cli.backup.rotation.failure.backup.setup.changed = नई रिकवरी कुंजी में बदलाव पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
+
+journal.cli.backup.rotation.failure.credentials.refused = कुंजी बदली नहीं जा सकी: गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+
+journal.cli.backup.rotation.failure.journal.busy = आपके जर्नल में एक और बदलाव अब भी चल रहा है। थोड़ी देर में फिर कोशिश करें।
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = कुंजी बदली नहीं जा सकी: सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = आपकी रिकवरी कुंजी बदली नहीं जा सकती, क्योंकि आपके जर्नल का व्यक्तिगत डेटा सर्वर इस पर निर्भर है।
+
+journal.cli.backup.rotation.failure.recovery.key.refused = आपके जर्नल के पास मौजूद रिकवरी कुंजी इस बैकअप को नहीं खोलती, इसलिए यहाँ कुंजी नहीं बदली जा सकती। इसके लिए मदद लें।
+
+journal.cli.backup.rotation.keys.changing = नई रिकवरी कुंजी में बदलाव पूरा नहीं हुआ। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
+
+journal.cli.backup.rotation.keys.replaced = `{ $command_show }` चलाएँ और दिखने वाली कुंजी सहेजें। अब यही कुंजी आपका बैकअप खोलती है।
+
+journal.cli.backup.rotation.keys.unchanged = आपकी रिकवरी कुंजी नहीं बदली गई। आपने जो सहेजी है, उसे रखें।
+
+journal.cli.backup.teardown.already.off = बैकअप पहले से बंद है, इसलिए बंद करने के लिए कुछ नहीं है।
+
+journal.cli.client.erase.backups.unavailable.here = त्रुटि: आपका जर्नल आपके बैकअप से चीज़ें नहीं हटा सकता। सिर्फ़ अपने जर्नल से मिटाने के लिए { $skip_backups } दें।

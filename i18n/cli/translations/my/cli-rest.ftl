@@ -116,11 +116,11 @@ journal.cli.brain.ready.other.model.checked = စဉ်းစားမှု အ
 
 journal.cli.brain.ready.spp = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု
 
-journal.cli.brain.ready.spp.checked = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု၊ လွန်ခဲ့သော { $age } က စစ်ပြီး
+journal.cli.brain.ready.spp.checked = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု၊ အဆင်သင့်ဖြစ်မှုကို လွန်ခဲ့သည့် { $age } က စစ်ပြီး
 
 journal.cli.brain.ready.spp.model = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု { $model }
 
-journal.cli.brain.ready.spp.model.checked = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု { $model }၊ လွန်ခဲ့သော { $age } က စစ်ပြီး
+journal.cli.brain.ready.spp.model.checked = စဉ်းစားမှု အဆင်သင့်: လျှို့ဝှက် စီမံလုပ်ဆောင်မှု { $model }၊ အဆင်သင့်ဖြစ်မှုကို လွန်ခဲ့သည့် { $age } က စစ်ပြီး
 
 journal.cli.brain.ready.unknown = စဉ်းစားမှု အဆင်သင့်: မသိပါ
 
@@ -1313,11 +1313,11 @@ journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $comm
 
 journal.cli.offload.guidance.changed.retry = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဤကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ထပ်လုပ်ပါ။
 
-journal.cli.offload.guidance.changed.review = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဤကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ရွှေ့သိမ်းမှု၏ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်ထားသည့် သက်ရောက်မှုများကို စစ်ပြီးမှ ထပ်စမ်းပါ။
+journal.cli.offload.guidance.changed.review = လုပ်ဆောင်နေစဉ် သင့်ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဤကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားခဲ့ပါ။ ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
 
 journal.cli.offload.guidance.clock = လုပ်ဆောင်မှု၏ နာရီကို အတည်မပြုနိုင်ပါ။
 
-journal.cli.offload.guidance.journal = ဂျာနယ်ကို အတည်မပြုနိုင်ပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို စစ်ဆေးရန် သိမ်းထားပါ။
+journal.cli.offload.guidance.journal = သင့်ဂျာနယ်၏ ဖိုင်တွဲကို အတည်မပြုနိုင်သဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ပြန်လည် လုပ်ဆောင်ပါ။ ထပ်မံ ရပ်သွားပါက အကူအညီ ရယူပါ။
 
 journal.cli.offload.guidance.platform = ဤစနစ်တွင် ရွှေ့သိမ်းမှု လုပ်ဆောင်၍မရပါ။
 
@@ -1325,7 +1325,7 @@ journal.cli.offload.guidance.start = ရွှေ့သိမ်းမှု မ
 
 journal.cli.offload.guidance.tool = ထည့်သွင်းထားသည့် { $solstone } အမိန့်ကို ၎င်းနှင့်အတူ ပါလာသည့် အရန်သိမ်းကိရိယာဖြင့် သုံးပါ။
 
-journal.cli.offload.guidance.unfinished = ရွှေ့သိမ်းမှု မပြီးပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်ထားသည့် သက်ရောက်မှုများကို စစ်ပြီးမှ ထပ်စမ်းပါ။
+journal.cli.offload.guidance.unfinished = ရွှေ့သိမ်းမှု မပြီးမီ ရပ်သွားသည်။ သင့်အရန်မိတ္တူထဲရှိ မိတ္တူကို စစ်ဆေးမပြီးမချင်း မူရင်းဖိုင်ကို ဖယ်ရှားမည် မဟုတ်ပါ။ ပြန်လည် လုပ်ဆောင်ပါ။ ထပ်မံ ရပ်သွားပါက အကူအညီ ရယူပါ။
 
 journal.cli.offload.stopped.archive.activity.busy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အခြား အရန်သိမ်းမှု သို့မဟုတ် ပြန်လည်ရယူမှု လုပ်နေသည်။
 

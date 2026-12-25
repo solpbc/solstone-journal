@@ -1170,19 +1170,19 @@ journal.window.health.status.working = in Bearbeitung…
 
 journal.window.health.storage.privacy.accept = auf diesem Laufwerk behalten
 
-journal.window.health.storage.privacy.accepted = du hast gewählt, dein Journal auf diesem Laufwerk zu behalten, wo andere Konten auf diesem Computer es möglicherweise lesen können.
+journal.window.health.storage.privacy.accepted = du hast gewählt, dein Journal auf diesem Laufwerk zu behalten, wo andere Benutzerkonten auf dem Computer deines Journals es möglicherweise lesen können.
 
 journal.window.health.storage.privacy.changed = der Speicherort deines Journals hat sich geändert. bitte lade diese Seite neu, bevor du wählst.
 
 journal.window.health.storage.privacy.heading = Datenschutz des Journalordners
 
-journal.window.health.storage.privacy.private = auf diesem Computer kann nur dein Konto auf den Ordner deines Journals zugreifen.
+journal.window.health.storage.privacy.private = der Ordner deines Journals ist auf seinem Computer nur für dein Benutzerkonto zugänglich.
 
 journal.window.health.storage.privacy.save.failed = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
 journal.window.health.storage.privacy.unavailable = der Datenschutz des Ordners deines Journals konnte nicht geprüft werden.
 
-journal.window.health.storage.privacy.warning = andere Konten auf diesem Computer können dein Journal womöglich lesen. sein Ordner lässt sich auf diesem Laufwerk nicht schützen. du kannst es hier behalten oder auf ein Laufwerk verschieben, das private Ordner unterstützt.
+journal.window.health.storage.privacy.warning = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gehalten werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
 
 journal.window.health.talent.names.entities.detection.entity.detection = Entitätserkennung
 
@@ -1637,7 +1637,7 @@ journal.window.health.work.hold.backfill.consolidation.label = Entitäten aus de
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = der Status der Aktualisierung konnte nicht gelesen werden.
 
-journal.window.health.work.hold.open.transcripts = in Transkripten öffnen
+journal.window.health.work.hold.open.transcripts = in Erinnerungen öffnen
 
 journal.window.health.work.hold.page = Seite { $page } von { $pages }
 
@@ -5197,7 +5197,7 @@ journal.window.health.device.capture.offline.last.added = { $device } hat deinem
 
 journal.window.health.disclosure.label.review.items.on.hold = zurückgestellte Elemente prüfen
 
-journal.window.health.history.left.excluded = Importe, zurückgestellte Elemente und die letzte Woche werden nicht gezählt.
+journal.window.health.history.left.excluded = diese Zahlen lassen Importe, zurückgestellte Elemente und die letzte Woche aus.
 
 journal.window.health.history.left.outputs = { $quantity ->
     [one] { $count } Tagesergebnis übrig
@@ -5285,9 +5285,9 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = Ordner "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    [one] dein Journal hat { $count } übrig gebliebenen Ordner
-   *[other] dein Journal hat { $count } übrig gebliebene Ordner
-    }
+    [one] { $count } Ordner, den dein Journal angelegt hat
+   *[other] { $count } Ordner, die dein Journal angelegt hat
+}
 
 journal.window.health.search.checked.elapsed = { $quantity ->
     [one] zuletzt geprüft vor { $count } Stunde
@@ -5310,9 +5310,9 @@ journal.window.health.work.hold.files.aside = { $quantity ->
     [one] { $count } Datei lässt sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
    *[other] { $days_quantity ->
         [one] { $count } Dateien von { $days } Tag lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
-       *[other] { $count } Dateien aus { $days } Tagen lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
+       *[other] { $count } Dateien von { $days } Tagen lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
     }
-    }
+}
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
     [one] { $total } zurückgestelltes Element in deinem ganzen Journal.
@@ -5359,3 +5359,36 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] sie werden morgen endgültig gelöscht, wenn du sie nicht wiederherstellst.
    *[date] sie werden am { $erase_day } endgültig gelöscht, wenn du sie nicht wiederherstellst.
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+    [one] { $count } übrig gebliebener Facettenordner
+   *[other] { $count } übrig gebliebene Facettenordner
+}
+
+journal.window.health.integrity.facets.leftover.move.like = Aktivitäten in "{ $facet }" verschieben
+
+journal.window.health.integrity.facets.like = benannt wie deine Facette "{ $facet }"
+
+journal.window.health.integrity.facets.like.muted = benannt wie deine stummgeschaltete Facette "{ $facet }"
+
+journal.window.transcripts.browse.dayerror = dieser Tag konnte nicht geladen werden.
+
+journal.window.transcripts.browse.entry.absent = der Eintrag, auf den dieser Link zeigt, ist nicht in deinem Journal.
+
+journal.window.transcripts.browse.entry.error = dieser Eintrag konnte nicht geladen werden.
+
+journal.window.transcripts.browse.entry.loading = Eintrag wird geladen…
+
+journal.window.transcripts.browse.start.heading = hier ist noch nichts.
+
+journal.window.transcripts.browse.start.invite = richte die solstone-App auf einem Gerät ein; sie nimmt entgegen, was du mit ihr teilst. alles davon kommt in dein Journal.
+
+journal.window.transcripts.browse.start.waiting = die solstone-App ist gekoppelt. was sie entgegennimmt, kommt in dein Journal, und du siehst es hier.
+
+journal.window.transcripts.consent.trash.copy.imported.content = importierte Inhalte
+
+journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in deinem Journal, weil noch ein Import oder ein anderes Löschen läuft. lösche diesen Abschnitt erneut, sobald das fertig ist.
+
+journal.window.transcripts.trash.copy.waits.erase = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+
+journal.window.transcripts.trash.copy.waits.move = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.

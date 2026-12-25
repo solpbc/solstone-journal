@@ -1904,7 +1904,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = แสดง facet 
 
 journal.window.facets.activities.copy.empty.today.heading = วันนี้ยังไม่มีรายการ
 
-journal.window.facets.activities.copy.evidence.open = เปิดในข้อความถอดเสียง ›
+journal.window.facets.activities.copy.evidence.open = เปิดในความทรงจำ ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = เปิด ›
 
@@ -2438,7 +2438,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = ไม�
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = พบใน
 
-journal.window.facets.curation.response.copy.empty.state = ไม่มีรายการให้ตรวจทาน ยังไม่มีโครงสร้างใหม่ที่จะแนะนำ
+journal.window.facets.curation.response.copy.empty.state = ตอนนี้ไม่มีรายการให้ตรวจทาน
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = คงทั้งหมดไว้แยกกัน
 
@@ -2834,7 +2834,7 @@ journal.window.facets.experiences.action.open.in.activities = เปิดใน
 
 journal.window.facets.experiences.action.open.photo = เปิดรูปภาพ
 
-journal.window.facets.experiences.action.open.transcripts = เปิดในข้อความถอดเสียง
+journal.window.facets.experiences.action.open.transcripts = เปิดในความทรงจำ
 
 journal.window.facets.experiences.action.remove = นำออก
 
@@ -4064,8 +4064,8 @@ journal.window.map.entry.time.missing.arrival = ไม่ทราบเวล�
 journal.window.map.entry.time.missing.departure = ไม่มีรายงานเวลาออก
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    *[other] เปิดในข้อความถอดเสียง: { $count } ช่วง
-}
+   *[other] เปิดในความทรงจำ: { $count } ช่วง
+    }
 
 journal.window.map.entry.visit.margin.inside.place = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m และขอบเขตทั้งหมดนั้นอยู่ใน { $place }
 
@@ -4097,7 +4097,7 @@ journal.window.map.leaflet.zoom.out = ซูมออก
 
 journal.window.map.link.label.next.month = เดือนถัดไป
 
-journal.window.map.link.label.open.in.transcripts = เปิดในข้อความถอดเสียง
+journal.window.map.link.label.open.in.transcripts = เปิดในความทรงจำ
 
 journal.window.map.link.label.open.the.day = เปิดวันนั้น
 
@@ -4420,7 +4420,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = สถานที�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = สถานที่คือจุดที่โทรศัพท์ของคุณรายงานการแวะหรือแวะพักใน 2 วันต่างกัน และอยู่ใกล้พอที่จะถือเป็นจุดเดียวกัน ตำแหน่งโดยประมาณจะไม่สร้างสถานที่
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = สถานที่จะคงอยู่ตราบใดที่ยังมีช่วงต้นทางอยู่ เมื่อลบช่วงเหล่านั้นในข้อความถอดเสียง สถานที่และชื่อของสถานที่ก็จะหายไปด้วย
+journal.window.map.visible.text.a.place.lasts.as.long.as = สถานที่จะคงอยู่ตราบใดที่ยังมีช่วงต้นทางอยู่ เมื่อลบช่วงเหล่านั้นในหน้าความทรงจำ สถานที่และชื่อของสถานที่ก็จะหายไปด้วย
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = สถานที่เริ่มจากการแวะหรือแวะพักในอย่างน้อย 2 วัน จุดทั้งหมดอยู่ห่างกันไม่เกิน 50 m และห่างจากสถานที่อื่นเกิน 100 m จุดที่พบภายหลังในระยะ 50 m จะรวมในสถานที่นั้น การแวะหรือแวะพักที่มีขอบเขตความคลาดเคลื่อนเกิน 50 m จะไม่สร้างหรือรวมในสถานที่
 
@@ -4440,7 +4440,7 @@ journal.window.map.visible.text.days.with.a.stop = วันที่มีจ�
 
 journal.window.map.visible.text.each.area.is.about.km.across = แต่ละพื้นที่กว้างประมาณ 1 km และรวมจุดแวะในพื้นที่นั้น ทั้งการแวะที่โทรศัพท์รายงานและจุดที่แวะพักที่ journal ของคุณระบุ
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = รายการด้านบนทุกแถวเปิดในข้อความถอดเสียงได้ คุณลบช่วงของแต่ละรายการได้ตามปกติ ช่วงที่ลบจะหายจากมุมมองนี้และการค้นหา
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = รายการด้านบนทุกรายการเปิดในหน้าความทรงจำได้ คุณลบช่วงของรายการได้ตามปกติ ช่วงที่ลบจะออกจากหน้าแผนที่และการค้นหา
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = แถบทึบคือการแวะที่โทรศัพท์รายงาน แถบที่มีเฉพาะเส้นขอบคือจุดที่แวะพักที่ journal ของคุณระบุ หน้าของแต่ละวันแสดงทุกค่าที่วัดได้
 
@@ -4498,7 +4498,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = ไม่มีแผ�
 
 journal.window.map.visible.text.there.s.no.street.map.the = ไม่มีแผนที่ถนน ชื่อที่แสดงมาพร้อมกับ journal ของคุณหรือมาจากข้อมูลที่คุณดาวน์โหลด ระบบไม่ส่งคำขอไปยังบริการแผนที่
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = หากต้องการนำการแวะหรือจุดที่แวะพักออก ให้เปิดวันนั้นแล้วลบรายการที่เกี่ยวข้องในข้อความถอดเสียง สถานที่จะคงอยู่ตราบใดที่ยังมีการแวะหรือจุดที่แวะพักที่สถานที่นั้นอยู่
+journal.window.map.visible.text.to.remove.a.visit.or.stay = หากต้องการนำการแวะหรือจุดที่แวะพักออก ให้เปิดวันนั้นแล้วลบรายการที่เกี่ยวข้องในหน้าความทรงจำ สถานที่จะคงอยู่ตราบใดที่ยังมีการแวะหรือจุดที่แวะพักที่สถานที่นั้นอยู่
 
 journal.window.map.visible.text.what.you.call.a.place.a = ชื่อที่คุณตั้งให้สถานที่ เช่น ชื่อเฉพาะ บ้าน หรือที่ทำงาน ใช้ในการค้นหาและการคิดของ journal เอเจนต์ที่อ่านข้อความถอดเสียงใน journal ของคุณได้ทั้งหมดก็อ่านชื่อนั้นได้
 
@@ -4569,7 +4569,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = ขอบเ�
 
 journal.window.map.window.explanation.no.named.town.nearby = ไม่มีเมืองที่มีชื่ออยู่ใกล้เคียง
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = เปิดในข้อความถอดเสียงเพื่อดูหรือลบ
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = เปิดในหน้าความทรงจำเพื่อดูหรือลบ
 
 journal.window.map.window.explanation.the.area.with.the.most.days = พื้นที่ที่มีจำนวนวันมากที่สุด
 
@@ -4761,7 +4761,7 @@ journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity
 journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
    *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว
 }
-journal.window.facets.curation.set.aside.subtitle = จัดการหรือพักไว้โดยอัตโนมัติ ไม่นับรวมในจำนวนด้านบน
+journal.window.facets.curation.set.aside.subtitle = จัดการหรือพักไว้โดยอัตโนมัติ ไม่มีรายการรอคำตอบที่นี่
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     *[other] แสดง { $shown } จาก { $total_quantity ->
@@ -4906,3 +4906,25 @@ journal.window.map.month.live.zoomed.out = ซูมออกแล้ว
 journal.window.map.time.since.day = ตั้งแต่ { $start }
 
 journal.window.map.time.until.day = จนถึง { $end }
+
+journal.window.facets.curation.ambiguity.apply = บันทึก
+
+journal.window.facets.curation.ambiguity.no = ไม่ใช่
+
+journal.window.facets.curation.ambiguity.origins = ที่ที่พบชื่อเหล่านี้
+
+journal.window.facets.curation.ambiguity.origins.one = ที่ที่พบชื่อนี้
+
+journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }" กับ { $candidate_name } เป็นสิ่งเดียวกันไหม?
+
+journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" กับ { $candidate_name } เป็นคนเดียวกันไหม?
+
+journal.window.facets.curation.ambiguity.unticked = หากเลือกบางรายการ ส่วนที่เหลือจะยังรออยู่ที่นี่ไว้ตอบภายหลัง
+
+journal.window.facets.curation.ambiguity.which.names = ชื่อใดบ้างที่เป็น { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = รายการใดตรงกับชื่อที่คุณเลือก?
+
+journal.window.facets.curation.ambiguity.yes = ใช่
+
+journal.window.facets.curation.review.lead = ข้อเสนอแนะที่ journal มั่นใจที่สุดจะแสดงก่อน ส่วนที่เหลือรอได้ และไม่มีอะไรเสียหายหากคุณไม่เคยตอบ

@@ -2436,7 +2436,7 @@ journal.window.home.status.service.restarting = { $service } మళ్ళీ మ
 
 journal.window.home.status.service.stopped = { $service } ఆగింది. దానంతట అదే రీస్టార్ట్ కాలేదు.
 
-journal.window.home.status.transcripts.today = ఈ రోజు ట్రాన్స్క్రిప్ట్‌లు చూడండి
+journal.window.home.status.transcripts.today = ఈ రోజును జ్ఞాపకాలలో చూడండి
 
 journal.window.home.text.backup.status.is.unavailable = బ్యాకప్ స్థితి అందుబాటులో లేదు.
 
@@ -2908,13 +2908,13 @@ journal.window.items.reader.merged.fallback = ఈ ఎంట్రీలోని
 
 journal.window.items.reader.no.description = ఈ చిత్రానికి ఇంకా ఏ వివరణ సేవ్ కాలేదు.
 
-journal.window.items.reader.open.day = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.items.reader.open.day = జ్ఞాపకాలలో తెరవండి
 
 journal.window.items.reader.open.photo.day = ఆ రోజును తెరవండి
 
-journal.window.items.reader.screen.text = స్క్రీన్ టెక్స్ట్
+journal.window.items.reader.screen.text = ఈ స్క్రీన్‌షాట్‌లోని వచనం
 
-journal.window.items.reader.truncated = ఈ అంశం పెద్దదిగా ఉంది, కాబట్టి మొదటి భాగం మాత్రమే ఇక్కడ కనిపిస్తోంది. మిగతాది చూడటానికి ట్రాన్స్క్రిప్ట్‌లలో తెరవండి.
+journal.window.items.reader.truncated = ఈ అంశం పెద్దది, కాబట్టి మొదటి భాగం మాత్రమే ఇక్కడ కనిపిస్తోంది. మిగతాది చూడటానికి దాన్ని జ్ఞాపకాల వ్యూలో తెరవండి.
 
 journal.window.items.response.error.invalid.item = ఆ అంశం చిరునామాను గుర్తించలేకపోయింది.
 
@@ -3561,7 +3561,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = అప్పుడు బ్యాకప్ నుండి మీ జర్నల్‌ను రీస్టోర్ చేసినా వాటిని తిరిగి తేవడం సాధ్యం కాదు. మీ బ్యాకప్‌లు ఉంటాయి, వాటిలోని మిగతావన్నీ కూడా.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది. అందుకే వాటిలో ఏ మార్పూ ఉండదు.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది, కాబట్టి ఇది వాటిని అలాగే ఉంచుతుంది. దీన్ని మీ బ్యాకప్‌ల నుండి కూడా తీసివేయాలంటే, కొంచెం ఆగి తర్వాత తుడిచివేయండి.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] సిస్టమ్ సందేశాలు ({ $count })
@@ -4807,7 +4807,7 @@ journal.window.health.speech.packs.explanation.metered = డేటా విన�
 
 journal.window.health.speech.packs.explanation.manual = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } ఇన్‌స్టాల్ చేయండి.
 
-journal.window.health.speech.packs.explanation.suppressed = ఈ జర్నల్ కోసం { $language } తీసివేయబడింది లేదా రద్దు చేయబడింది. ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి, లేదా ట్రాన్స్క్రిప్ట్‌లలో వేచి ఉన్న రికార్డింగ్‌ల భాషను మార్చండి.
+journal.window.health.speech.packs.explanation.suppressed = ఈ జర్నల్ నుండి { $language } భాషను తీసివేశారు లేదా రద్దు చేశారు. దాన్ని ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో ఇన్‌స్టాల్ చేయండి, లేదా వేచి ఉన్న రికార్డింగ్‌ల భాషను జ్ఞాపకాల వ్యూలో మార్చండి.
 
 journal.window.health.speech.packs.explanation.low.disk = మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). అక్కడ కొంత చోటు ఖాళీ చేసి, ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
 
@@ -4832,7 +4832,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } రికార్డింగ్‌లు వేచి ఉన్నాయి
 }
 
-journal.window.health.speech.packs.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో చూడండి
+journal.window.health.speech.packs.open.transcripts = జ్ఞాపకాలలో చూడండి
 
 journal.window.health.speech.packs.open.settings = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
 
@@ -5052,7 +5052,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } అసలు ప్రతులు తొలగాయి లేదా ట్రాష్‌కు తరలాయి. ట్రాష్ చదవడం సాధ్యం కాలేదు, కాబట్టి ఏది జరిగిందో స్పష్టంగా లేదు.
     }
 
-journal.window.home.originals.row.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.home.originals.row.open.transcripts = జ్ఞాపకాలలో తెరవండి
 
 journal.window.home.originals.row.says.described = వివరణ: { $words }
 
@@ -5115,3 +5115,67 @@ journal.window.shared.gate.drawer.statements = మాటలు
 journal.window.shared.status.pane.visible.text.update.status.unknown = అప్‌డేట్ ఉందో తెలియదు
 
 journal.window.shell.connection.details = కనెక్షన్ వివరాలు
+
+journal.window.home.originals.copy.done.declined.gone = మీరు ఎంచుకున్నది ఇక జాబితాలో లేదు. దాన్ని ఇప్పటికే తొలగించి లేదా అలాగే ఉంచి ఉండవచ్చు.
+
+journal.window.home.originals.copy.done.declined.gone.some = మీరు ఎంచుకున్నవాటిలో కొన్ని ఇక జాబితాలో లేవు, కాబట్టి ఏదీ మారలేదు. మిగిలిన వాటి నుండి మళ్ళీ ఎంచుకోండి.
+
+journal.window.search.response.segment.several.folders = { $segment } సెగ్మెంట్‌కు ఒకటి కంటే ఎక్కువ ఫోల్డర్‌లు సరిపోలుతున్నాయి: { $folders }. వాటిలో ఒక ఫైల్‌ను దాని { $slot1 } ద్వారా చదవండి.
+
+journal.window.search.response.segment.several.streams = { $segment } సెగ్మెంట్‌కు ఒకటి కంటే ఎక్కువ ఫోల్డర్‌లు సరిపోలుతున్నాయి: { $folders }. { $slot1 } ({ $streams }) ద్వారా ఒకదాన్ని ఎంచుకోండి, లేదా వాటిలో ఒక ఫైల్‌ను దాని { $slot2 } ద్వారా చదవండి.
+
+journal.window.search.response.stream.misplaced = { $slot1 } కు { $slot2 } అవసరం, దీన్ని { $slot3 } తో కలిపి వాడలేరు
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది, కాబట్టి ఇది వాటిని అలాగే ఉంచుతుంది. వీటిని మీ బ్యాకప్‌ల నుండి కూడా తీసివేయాలంటే, కొంచెం ఆగి తర్వాత తుడిచివేయండి.
+
+journal.window.view.activities.keywords = కార్యకలాపాలు, రోజు, క్యాలెండర్, ఫాసెట్‌లు, చేసినవి, సమావేశాలు
+
+journal.window.view.agents.keywords = ఏజెంట్‌లు, claude, chatgpt, mcp, కనెక్ట్, solstone.me, ai, సహాయకం, యాక్సెస్, గోప్యత
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, హ్యాండిల్, handle, solstone.me, Spaces
+
+journal.window.view.backup.keywords = బ్యాకప్, రీస్టోర్, కీ, రికవరీ కీ, ఎన్‌క్రిప్ట్, కాపీ, రికవరీ, క్లౌడ్
+
+journal.window.view.body.keywords = శరీరం, ఆరోగ్యం, నిద్ర, వ్యాయామం, strava, oura, apple, గుండె, అడుగులు, బరువు, ఫిట్‌నెస్
+
+journal.window.view.curation.keywords = సూచనలు, క్యూరేషన్, సమీక్ష, నకలు, జత, విలీనం
+
+journal.window.view.entities.keywords = ఎంటిటీలు, వ్యక్తులు, పేర్లు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్, పరిచయాలు
+
+journal.window.view.experiences.keywords = అనుభవాలు, సంఘటనలు, కథలు, ముఖ్యమైనవి, క్షణాలు, రోజులు, కార్యకలాపాలు
+
+journal.window.view.export.keywords = ఎగుమతి, export, zip, డౌన్‌లోడ్, తరలించండి, కాపీ
+
+journal.window.view.health.keywords = స్థితి, లోపాలు, ప్రాసెసింగ్, పని, సమస్య, చెడిపోయింది, నెమ్మదిగా, అప్‌డేట్, వెర్షన్
+
+journal.window.view.home.keywords = ఈ రోజు, హోమ్, నిన్న, సారాంశం, వారం
+
+journal.window.view.import.keywords = దిగుమతి, అప్‌లోడ్, chatgpt, claude, gemini, క్యాలెండర్, నోట్‌లు, strava, ఫైల్, చేర్చండి
+
+journal.window.view.items.keywords = అంశాలు, డాక్యుమెంట్‌లు, నోట్‌లు, pdf, ఫోటోలు, స్క్రీన్‌షాట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోల్డర్‌లు, దిగుమతులు, ఫైల్‌లు, చిత్రాలు
+
+journal.window.view.map.keywords = మ్యాప్, లొకేషన్, ప్రదేశాలు, ఎక్కడ, gps, ప్రయాణం, ట్రిప్‌లు
+
+journal.window.view.memories.date.holds = ఎంట్రీలు ఉన్నాయి
+
+journal.window.view.memories.keywords = జ్ఞాపకాలు, ట్రాన్స్క్రిప్ట్‌లు, రోజు, టైమ్‌లైన్, ఫోటోలు, సంభాషణలు, ప్రదేశాలు, ఆడియో, స్క్రీన్, రికార్డింగ్, అన్నది, విన్నది
+
+journal.window.view.network.keywords = నెట్‌వర్క్, పరికరాలు, పెయిరింగ్, ఫోన్, కంప్యూటర్, ప్రైవేట్, లింక్, qr, wifi, wi-fi, ఇంటర్నెట్, కనెక్షన్, టాబ్లెట్
+
+journal.window.view.notifications.keywords = నోటిఫికేషన్‌లు, నోటీసులు, అలర్ట్‌లు, చరిత్ర
+
+journal.window.view.search.keywords = వెతకండి, వెతుకులాట, కనుగొనండి, చూడండి
+
+journal.window.view.settings.keywords = సెట్టింగ్‌లు, ప్రొఫైల్, ఫాసెట్‌లు, కీలు, నిల్వ, నిలుపుదల, ట్రాన్స్క్రిప్ట్, పాస్‌వర్డ్, సైన్ ఇన్, భాష, టైమ్‌జోన్, గోప్యత, తొలగించండి, ట్రాష్, లాగ్‌లు
+
+journal.window.view.sources.keywords = మూలాలు, పరికరాలు, ఆడియో, స్క్రీన్, చేర్చినవి, మైక్రోఫోన్, కెమెరా, ఈమెయిల్, బ్రౌజర్, ఫోన్, గోప్యత
+
+journal.window.view.speakers.keywords = మాట్లాడిన వారు, గొంతు, గొంతులు, ఎవరు, అన్నది, స్పీకర్
+
+journal.window.view.stats.keywords = గణాంకాలు, వినియోగం, టోకెన్‌లు, డిస్క్, గంటలు, సంఖ్యలు, నిల్వ
+
+journal.window.view.support.keywords = సపోర్ట్, సహాయం, నివేదిక, బగ్, సమస్య, సంప్రదించండి, ప్రశ్న
+
+journal.window.view.thinking.keywords = ఆలోచన, మోడల్, ai, ప్రాసెసింగ్, లోకల్, claude, gemini, gpt, chatgpt, api key, గోప్యత
+
+journal.window.view.year.keywords = సంవత్సరం, సంవత్సరాలు, క్యాలెండర్, ప్రదేశాలు, వ్యక్తులు, పేర్లు, వారాలు

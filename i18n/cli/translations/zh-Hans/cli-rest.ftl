@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = 思考已就绪：{ $lane } { $mod
 
 journal.cli.brain.ready.spp = 思考已就绪：confidential processing
 
-journal.cli.brain.ready.spp.checked = 思考已就绪：confidential processing，{ $age } 前已检查
+journal.cli.brain.ready.spp.checked = 思考已就绪：confidential processing，就绪检查于 { $age } 前
 
 journal.cli.brain.ready.spp.model = 思考已就绪：confidential processing { $model }
 
-journal.cli.brain.ready.spp.model.checked = 思考已就绪：confidential processing { $model }，{ $age } 前已检查
+journal.cli.brain.ready.spp.model.checked = 思考已就绪：confidential processing { $model }，就绪检查于 { $age } 前
 
 journal.cli.brain.ready.unknown = 思考已就绪：未知
 
@@ -1369,11 +1369,11 @@ journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $comm
 
 journal.cli.offload.guidance.changed.retry = 移出本机已停止，因为运行期间你的 journal 有变化。没有从这台电脑移除任何内容。再运行一次。
 
-journal.cli.offload.guidance.changed.review = 移出本机已停止，因为运行期间你的 journal 有变化。没有从这台电脑移除任何内容。重试之前保留移出本机的恢复文件，并复查记下的效果。
+journal.cli.offload.guidance.changed.review = 移出本机已停止，因为运行期间你的 journal 发生了变化。没有从这台电脑移除任何内容。针对此问题获取帮助。
 
 journal.cli.offload.guidance.clock = 无法确认操作时钟。
 
-journal.cli.offload.guidance.journal = 无法确认你的 journal。保留它的恢复文件以便复查。
+journal.cli.offload.guidance.journal = 无法确认你的 journal 文件夹，因此移出本机已停止。再次运行；如果再次停止，获取帮助。
 
 journal.cli.offload.guidance.platform = 此平台不能执行移出本机。
 
@@ -1381,7 +1381,7 @@ journal.cli.offload.guidance.start = 移出本机没有开始。
 
 journal.cli.offload.guidance.tool = 使用已安装的 { $solstone } 命令及其附带的备份工具。
 
-journal.cli.offload.guidance.unfinished = 移出本机没有完成。重试之前保留它的恢复文件，并复查记下的效果。
+journal.cli.offload.guidance.unfinished = 移出本机在完成前停止了。在备份中的副本完成检查前，它不会移除原始文件。再次运行；如果再次停止，获取帮助。
 
 journal.cli.offload.stopped.archive.activity.busy = 移出本机已停止：已有另一项备份或恢复操作正在运行。
 

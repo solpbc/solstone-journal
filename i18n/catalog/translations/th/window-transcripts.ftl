@@ -1051,19 +1051,19 @@ journal.window.health.status.working = กำลังทำงาน…
 
 journal.window.health.storage.privacy.accept = เก็บไว้ในไดรฟ์นี้
 
-journal.window.health.storage.privacy.accepted = คุณเลือกเก็บ journal ของคุณไว้ในไดรฟ์นี้ บัญชีอื่นบนคอมพิวเตอร์เครื่องนี้อาจอ่าน journal ของคุณได้
+journal.window.health.storage.privacy.accepted = คุณเลือกเก็บ journal ไว้ในไดรฟ์นี้ ซึ่งบัญชีอื่นบนคอมพิวเตอร์ของ journal คุณอาจอ่านได้
 
 journal.window.health.storage.privacy.changed = ที่จัดเก็บ journal ของคุณเปลี่ยนไป โหลดหน้านี้ใหม่ก่อนเลือก
 
 journal.window.health.storage.privacy.heading = ความเป็นส่วนตัวของโฟลเดอร์ journal
 
-journal.window.health.storage.privacy.private = เฉพาะบัญชีของคุณบนคอมพิวเตอร์เครื่องนี้ที่เข้าถึงโฟลเดอร์ของ journal ของคุณได้
+journal.window.health.storage.privacy.private = โฟลเดอร์ journal ของคุณเป็นส่วนตัวเฉพาะบัญชีของคุณบนคอมพิวเตอร์เครื่องนั้น
 
 journal.window.health.storage.privacy.save.failed = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
 
 journal.window.health.storage.privacy.unavailable = ตรวจสอบความเป็นส่วนตัวของโฟลเดอร์ journal ของคุณไม่ได้
 
-journal.window.health.storage.privacy.warning = บัญชีอื่นบนคอมพิวเตอร์เครื่องนี้อาจอ่าน journal ของคุณได้ ตั้งโฟลเดอร์ให้เป็นส่วนตัวบนไดรฟ์นี้ไม่ได้ คุณเก็บไว้ในไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่เก็บโฟลเดอร์เป็นส่วนตัวได้
+journal.window.health.storage.privacy.warning = บัญชีอื่นบนคอมพิวเตอร์ของ journal คุณอาจอ่าน journal ของคุณได้ ตั้งโฟลเดอร์ให้เป็นส่วนตัวบนไดรฟ์นี้ไม่ได้ คุณเก็บไว้ในไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่เก็บโฟลเดอร์ให้เป็นส่วนตัวได้
 
 journal.window.health.talent.names.entities.detection.entity.detection = การตรวจหาเอนทิตี
 
@@ -1468,7 +1468,7 @@ journal.window.health.work.hold.backfill.consolidation.label = เอนทิ�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = อ่านสถานะการอัปเดตไม่ได้
 
-journal.window.health.work.hold.open.transcripts = เปิดในข้อความถอดเสียง
+journal.window.health.work.hold.open.transcripts = เปิดในความทรงจำ
 
 journal.window.health.work.hold.page = หน้า { $page } จาก { $pages }
 
@@ -4735,7 +4735,7 @@ journal.window.health.device.capture.offline.last.added = { $device } เพิ�
 
 journal.window.health.disclosure.label.review.items.on.hold = ตรวจทานรายการที่พักไว้
 
-journal.window.health.history.left.excluded = ไม่รวมรายการนำเข้า รายการที่พักไว้ และช่วงสัปดาห์ที่ผ่านมา
+journal.window.health.history.left.excluded = ตัวเลขเหล่านี้ไม่รวมรายการนำเข้า รายการที่พักไว้ และช่วงสัปดาห์ที่ผ่านมา
 
 journal.window.health.history.left.outputs = { $quantity ->
    *[other] เหลือผลลัพธ์รายวัน { $count } รายการ
@@ -4814,7 +4814,7 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = โฟลเดอร์ "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-   *[other] journal ของคุณมีโฟลเดอร์ตกค้าง { $count } โฟลเดอร์
+   *[other] โฟลเดอร์ { $count } โฟลเดอร์ที่ journal ของคุณสร้างขึ้น
     }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -4880,3 +4880,35 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] รายการเหล่านี้จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
    *[date] รายการเหล่านี้จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+   *[other] โฟลเดอร์ facet ที่ตกค้าง { $count } โฟลเดอร์
+    }
+
+journal.window.health.integrity.facets.leftover.move.like = ย้ายกิจกรรมไปยัง "{ $facet }"
+
+journal.window.health.integrity.facets.like = ชื่อคล้ายกับ facet "{ $facet }" ของคุณ
+
+journal.window.health.integrity.facets.like.muted = ชื่อคล้ายกับ facet "{ $facet }" ที่ปิดเสียงอยู่ของคุณ
+
+journal.window.transcripts.browse.dayerror = โหลดวันนี้ไม่ได้
+
+journal.window.transcripts.browse.entry.absent = รายการที่ลิงก์นี้ชี้ไปไม่อยู่ใน journal ของคุณ
+
+journal.window.transcripts.browse.entry.error = โหลดรายการนี้ไม่ได้
+
+journal.window.transcripts.browse.entry.loading = กำลังโหลดรายการ…
+
+journal.window.transcripts.browse.start.heading = ยังไม่มีรายการ
+
+journal.window.transcripts.browse.start.invite = ตั้งค่าแอป solstone บนอุปกรณ์ แล้วแอปจะรับสิ่งที่คุณแชร์ โดยทั้งหมดจะเข้าสู่ journal ของคุณ
+
+journal.window.transcripts.browse.start.waiting = จับคู่แอป solstone แล้ว สิ่งที่แอปรับเข้ามาจะเข้าสู่ journal ของคุณ และจะแสดงที่นี่
+
+journal.window.transcripts.consent.trash.copy.imported.content = เนื้อหาที่นำเข้า
+
+journal.window.transcripts.stretch.copy.waits.rest = บางส่วนยังอยู่ใน journal ของคุณ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ให้ลบช่วงเวลานี้อีกครั้งเมื่อเสร็จแล้ว
+
+journal.window.transcripts.trash.copy.waits.erase = ยังไม่ได้ลบถาวรรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
+
+journal.window.transcripts.trash.copy.waits.move = ยังไม่ได้ย้ายรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว

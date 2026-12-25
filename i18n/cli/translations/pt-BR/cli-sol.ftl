@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = Informe um dia ou { $all_flag 
 
 journal.cli.backup.offload.restore.heading = restauração da liberação de espaço do backup:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = o registro do backup não identifica em qual repositório de backup estes arquivos estão
+journal.cli.backup.offload.restore.reason.archive.unbound = seu diário não consegue identificar em qual backup alguns arquivos estão, então eles não foram restaurados
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = seu backup não está configurado, então os arquivos removidos para liberar espaço não podem ser recuperados
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = não foi possível conectar ao destino do backup
+journal.cli.backup.offload.restore.reason.destination.admission.failed = seu diário não conseguiu abrir seu backup
 
-journal.cli.backup.offload.restore.reason.failed = a tentativa de restauração falhou por um motivo não especificado
+journal.cli.backup.offload.restore.reason.failed = a restauração parou antes de terminar
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = não há espaço livre suficiente neste computador para trazer os arquivos de volta
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = o registro do que foi removido para liberar espaço está danificado e não pode ser usado para restaurar
+journal.cli.backup.offload.restore.reason.ledger.degraded = não foi possível ler parte do registro do que há no seu backup, então seu diário não consegue saber o que restaurar
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = não foi possível ler a cópia de backup da mídia que uma versão anterior do seu diário removeu para liberar espaço, então ela não foi restaurada
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = não foi possíve
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = a cópia de backup da mídia que uma versão anterior do seu diário removeu para liberar espaço não correspondeu ao registro dela, então não foi restaurada
 
-journal.cli.backup.offload.restore.reason.locked = o backup no destino está bloqueado, normalmente por uma execução que ainda está em andamento ou que foi interrompida
+journal.cli.backup.offload.restore.reason.locked = seu diário ou seu backup estava ocupado, então a restauração parou. tente novamente em alguns minutos e, se acontecer de novo, procure ajuda
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = está faltando um arquivo que deveria ter voltado com a restauração
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = não havia nada r
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = o programa { $rclone_program } não está disponível
 
-journal.cli.backup.offload.restore.reason.repo.missing = ainda não há backup no destino
+journal.cli.backup.offload.restore.reason.repo.missing = seu diário não conseguiu encontrar seu backup no destino dele
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = o programa de backup { $restic_program } não está disponível
 
 journal.cli.backup.offload.restore.reason.restore.conflict = já existe um arquivo diferente onde pelo menos um destes arquivos deveria ficar, então o arquivo que estava lá foi mantido e a cópia do backup não foi restaurada
 
-journal.cli.backup.offload.restore.reason.restore.held = a restauração dos arquivos removidos para liberar espaço está temporariamente indisponível
+journal.cli.backup.offload.restore.reason.restore.held = seu diário não conseguiu prosseguir com a restauração
 
 journal.cli.backup.offload.restore.reason.restore.not.published = não foi possível colocar pelo menos um arquivo de volta no seu diário desta vez e nada foi posto no lugar dele, então tente novamente mais tarde
 
-journal.cli.backup.offload.restore.reason.segment.identity = não foi possível verificar uma das gravações do seu diário com base no próprio registro de identidade dela
+journal.cli.backup.offload.restore.reason.segment.identity = seu diário não conseguiu associar alguns arquivos a uma das gravações dele, então eles não foram restaurados
 
-journal.cli.backup.offload.restore.reason.segment.missing = o local do diário a que estes arquivos pertencem não existe mais neste computador
+journal.cli.backup.offload.restore.reason.segment.missing = a gravação à qual alguns arquivos pertencem não está mais no seu diário, então eles não foram restaurados
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = os arquivos foram restaurados, mas a atualização dos registros do diário depois disso falhou
 
-journal.cli.backup.offload.restore.reason.timeout = demorou demais e parou
+journal.cli.backup.offload.restore.reason.timeout = seu backup demorou demais para responder, então a restauração parou
 
 journal.cli.backup.offload.restore.reason.unknown.code = parou sem informar o motivo ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = Falha ao excluir instantâneos antigos
 
 journal.cli.backup.prune.failure.auth.failed = Falha ao excluir instantâneos antigos: a chave de backup não conseguiu abrir o destino.
 
-journal.cli.backup.prune.failure.binding.invalid = Falha ao excluir instantâneos antigos: as configurações de backup do seu diário não são mais válidas.
+journal.cli.backup.prune.failure.binding.invalid = Falha ao excluir instantâneos antigos: o vínculo deste computador com o backup criptografado foi recusado.
 
-journal.cli.backup.prune.failure.binding.superseded = Falha ao excluir instantâneos antigos: configurações de backup mais recentes substituíram estas.
+journal.cli.backup.prune.failure.binding.superseded = Falha ao excluir instantâneos antigos: outra cópia do seu diário assumiu o backup criptografado.
 
 journal.cli.backup.prune.failure.broker.error = Falha ao excluir instantâneos antigos: o serviço de backup operado por { $company } não conseguiu concluir a solicitação.
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = Falha ao excluir instantâ
 
 journal.cli.backup.prune.failure.bucket.not.found = Falha ao excluir instantâneos antigos: suas credenciais não conseguem abrir o bucket indicado pelo repositório.
 
-journal.cli.backup.prune.failure.failed = Falha ao excluir instantâneos antigos: nenhum motivo foi informado.
+journal.cli.backup.prune.failure.failed = Falha ao excluir instantâneos antigos: parou com um erro.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Falha ao excluir instantâneos antigos: não foi possível encontrar seu diário.
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Falha ao excluir instantâ
 
 journal.cli.backup.prune.failure.repo.exists = Falha ao excluir instantâneos antigos: já existe um backup lá.
 
-journal.cli.backup.prune.failure.repo.missing = Falha ao excluir instantâneos antigos: ainda não há backup no destino.
+journal.cli.backup.prune.failure.repo.missing = Falha ao excluir instantâneos antigos: não foi possível encontrar seu destino de backup.
 
 journal.cli.backup.prune.failure.repository.unsupported = Falha ao excluir instantâneos antigos: o repositório nas suas configurações de backup não começa com { $s3_backend } nem { $b2_backend } para corresponder ao tipo de armazenamento.
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = Falha na rotação da chave: falha.
 
 journal.cli.backup.rotation.failure.access = Falha na rotação da chave: o destino negou permissão para esta gravação.
 
-journal.cli.backup.rotation.failure.auth.failed = Falha na rotação da chave: o destino recusou as credenciais.
+journal.cli.backup.rotation.failure.auth.failed = Falha na rotação da chave: a chave de backup não conseguiu abrir o destino.
 
-journal.cli.backup.rotation.failure.binding.invalid = Falha na rotação da chave: as configurações de backup do seu diário não são mais válidas.
+journal.cli.backup.rotation.failure.binding.invalid = Falha na rotação da chave: o vínculo deste computador com o backup criptografado foi recusado.
 
-journal.cli.backup.rotation.failure.binding.superseded = Falha na rotação da chave: configurações de backup mais recentes substituíram estas.
+journal.cli.backup.rotation.failure.binding.superseded = Falha na rotação da chave: outra cópia do seu diário assumiu o backup criptografado.
 
 journal.cli.backup.rotation.failure.broker.error = Falha na rotação da chave: o serviço de backup operado por { $company } não conseguiu concluir a solicitação.
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = Falha na rotação da c
 
 journal.cli.backup.rotation.failure.bucket.not.found = Falha na rotação da chave: suas credenciais não conseguem abrir o bucket indicado pelo repositório.
 
-journal.cli.backup.rotation.failure.failed = Falha na rotação da chave: nenhum motivo foi informado.
+journal.cli.backup.rotation.failure.failed = Falha na rotação da chave: parou com um erro.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Falha na rotação da chave: não foi possível encontrar seu diário.
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = Falha na rotação da c
 
 journal.cli.backup.rotation.failure.repo.exists = Falha na rotação da chave: já existe um backup lá.
 
-journal.cli.backup.rotation.failure.repo.missing = Falha na rotação da chave: ainda não há backup no destino.
+journal.cli.backup.rotation.failure.repo.missing = Falha na rotação da chave: não foi possível encontrar seu destino de backup.
 
 journal.cli.backup.rotation.failure.repository.unsupported = Falha na rotação da chave: o repositório nas suas configurações de backup não começa com { $s3_backend } nem { $b2_backend } para corresponder ao tipo de armazenamento.
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = Falha no backup: não foi po
 
 journal.cli.backup.run.failure.bucket.not.found = Falha no backup: suas credenciais não conseguem abrir o bucket indicado pelo repositório.
 
-journal.cli.backup.run.failure.failed = Falha no backup: nenhum motivo foi informado.
+journal.cli.backup.run.failure.failed = Falha no backup: parou com um erro.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = Falha no backup: não foi possível encontrar seu diário.
@@ -639,11 +639,11 @@ journal.cli.brain.ready.other.model.checked = Pensamento pronto: { $lane } { $mo
 
 journal.cli.brain.ready.spp = Pensamento pronto: processamento confidencial
 
-journal.cli.brain.ready.spp.checked = Pensamento pronto: processamento confidencial, verificado há { $age }
+journal.cli.brain.ready.spp.checked = Pensamento pronto: processamento confidencial, prontidão verificada há { $age }
 
 journal.cli.brain.ready.spp.model = Pensamento pronto: processamento confidencial { $model }
 
-journal.cli.brain.ready.spp.model.checked = Pensamento pronto: processamento confidencial { $model }, verificado há { $age }
+journal.cli.brain.ready.spp.model.checked = Pensamento pronto: processamento confidencial { $model }, prontidão verificada há { $age }
 
 journal.cli.brain.ready.unknown = Pensamento pronto: desconhecido
 
@@ -837,11 +837,11 @@ journal.cli.brain.writer.validation.result.is.not.an.object = o resultado da val
 
 journal.cli.offload.guidance.changed.retry = a liberação de espaço parou porque seu diário mudou enquanto ela estava em andamento. nada foi removido deste computador. execute-a novamente.
 
-journal.cli.offload.guidance.changed.review = a liberação de espaço parou porque seu diário mudou enquanto ela estava em andamento. nada foi removido deste computador. guarde os arquivos de recuperação da liberação de espaço e revise os efeitos registrados antes de tentar novamente.
+journal.cli.offload.guidance.changed.review = a liberação de espaço parou porque seu diário mudou enquanto ela estava em andamento. nada foi removido deste computador. procure ajuda com este problema.
 
 journal.cli.offload.guidance.clock = não foi possível confirmar o relógio da operação.
 
-journal.cli.offload.guidance.journal = não foi possível confirmar seu diário. guarde os arquivos de recuperação dele para revisão.
+journal.cli.offload.guidance.journal = não foi possível confirmar a pasta do seu diário, então a liberação de espaço parou. execute novamente e, se parar de novo, procure ajuda.
 
 journal.cli.offload.guidance.platform = a execução da liberação de espaço não está disponível nesta plataforma.
 
@@ -849,7 +849,7 @@ journal.cli.offload.guidance.start = a liberação de espaço não começou.
 
 journal.cli.offload.guidance.tool = use o comando { $solstone } instalado com a ferramenta de backup que vem no pacote dele.
 
-journal.cli.offload.guidance.unfinished = a liberação de espaço não terminou. guarde os arquivos de recuperação dela e revise os efeitos registrados antes de tentar novamente.
+journal.cli.offload.guidance.unfinished = a liberação de espaço parou antes de terminar. ela não remove um arquivo original até que a cópia dele no seu backup seja verificada. execute novamente e, se parar de novo, procure ajuda.
 
 journal.cli.offload.stopped.archive.activity.busy = liberação de espaço interrompida: outra operação de backup ou restauração já está em andamento.
 
@@ -4022,3 +4022,51 @@ journal.cli.offload.stopped.broker.error = a liberação de espaço parou: o ser
 journal.cli.offload.stopped.broker.unreachable = a liberação de espaço parou: não foi possível conectar ao serviço de backup operado por { $company }.
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = a liberação de espaço parou: { $company } não está operando backup para você.
+
+journal.cli.backup.destination.refused.access = seu armazenamento recusou o acesso. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá. nada foi salvo.
+
+journal.cli.backup.destination.refused.backup.key.refused = seu armazenamento aceitou estas credenciais, mas a própria chave do seu diário não conseguiu abrir o backup lá, então nada foi salvo. procure ajuda com este problema.
+
+journal.cli.backup.enable.refused.access = seu armazenamento recusou o acesso. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá. nada foi ativado.
+
+journal.cli.backup.offload.restore.reason.auth.failed = a chave que seu diário usa não conseguiu abrir seu backup
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = o backup criptografado não está ativado no portal de serviços, então a restauração parou
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Falha ao excluir instantâneos antigos: o backup criptografado não está ativado no portal de serviços.
+
+journal.cli.backup.restore.failure.access = falha na restauração: o destino recusou o acesso com estas credenciais; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = falha na restauração: a chave de recuperação informada não abre este backup; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = falha na restauração: estas credenciais não conseguem abrir o bucket indicado pelo repositório; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = falha na restauração: o destino recusou as credenciais; { $counters }.
+
+journal.cli.backup.restore.failure.locked = falha na restauração: o backup no destino está ocupado; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = falha na restauração: não há backup no destino; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = falha na restauração: demorou demais e parou; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = a configuração do seu backup mudou antes de a substituição por uma nova chave de recuperação terminar, então substituir a chave novamente não consegue concluir isso. execute `{ $command_show }` e salve a nova chave, e guarde a antiga também. depois procure ajuda.
+
+journal.cli.backup.rotation.failure.credentials.refused = Falha na rotação da chave: o destino recusou as credenciais.
+
+journal.cli.backup.rotation.failure.journal.busy = outra alteração no seu diário ainda está em andamento. tente novamente em breve.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = Falha na rotação da chave: o backup criptografado não está ativado no portal de serviços.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = sua chave de recuperação não pode ser substituída porque o servidor de dados pessoais do seu diário depende dela.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = a chave de recuperação que seu diário tem não abre este backup, então a chave não pode ser substituída aqui. procure ajuda com este problema.
+
+journal.cli.backup.rotation.keys.changing = a substituição por uma nova chave de recuperação não terminou. execute `{ $command_show }` e salve a nova chave, e guarde a antiga também. substitua a chave novamente para terminar com a mesma nova chave. se isso não funcionar, procure ajuda.
+
+journal.cli.backup.rotation.keys.replaced = execute `{ $command_show }` e salve a chave que aparecer. é ela que abre seu backup agora.
+
+journal.cli.backup.rotation.keys.unchanged = sua chave de recuperação não foi substituída. guarde a que você salvou.
+
+journal.cli.backup.teardown.already.off = o backup já está desativado, então não há nada para desativar.
+
+journal.cli.sol.call.thinking.key.set = chave definida

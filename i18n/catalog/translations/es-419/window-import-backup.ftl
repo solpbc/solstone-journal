@@ -170,12 +170,11 @@ journal.window.backup.offload.restore.capacity.expectation = restaurando { $rest
 
 journal.window.backup.offload.restore.day.accessible.name = restaurar este día: { $day }
 
-journal.window.backup.offload.restore.effects =
-    { $files_quantity ->
-        [one] archivo restaurado: { $files } · espacio agregado a esta computadora: { $size }
-        [many] archivos restaurados: { $files } · espacio agregado a esta computadora: { $size }
-       *[other] archivos restaurados: { $files } · espacio agregado a esta computadora: { $size }
-    }
+journal.window.backup.offload.restore.effects = { $files_quantity ->
+    [one] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
+    [many] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
+   *[other] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
+}
 
 journal.window.backup.status.activity.active.label =
     { $operation_kind ->
@@ -1402,7 +1401,7 @@ journal.window.backup.copy.destination.object.lock.summary = notas de configurac
 
 journal.window.backup.copy.destination.object.lock.warning = no actives Object Lock en modo Compliance en el bucket. choca con la depuración de la copia de seguridad y la limpieza del bloqueo. si necesitas inmutabilidad, usa el modo Governance.
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = el destino rechazó la clave o las credenciales. revisa la clave de recuperación y los detalles del destino.
+journal.window.backup.copy.destination.reason.labels.auth.failed = el destino rechazó la clave o las credenciales. revisa los detalles del destino y vuelve a intentarlo.
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = estas credenciales no pueden abrir un bucket con ese nombre. revisa que el repositorio use el nombre del bucket, no el de tu clave de almacenamiento. si el bucket todavía no existe, créalo primero con tu proveedor de almacenamiento.
 
@@ -1420,7 +1419,7 @@ journal.window.backup.copy.destination.repository.hint = el repositorio de resti
 
 journal.window.backup.copy.educate.stakes = para restaurar necesitas tu clave de recuperación y una de dos cosas: tus datos de almacenamiento o iniciar sesión en el portal de servicios. si pierdes la clave, nadie puede restaurar tu copia de seguridad. ni { $slot1 }.
 
-journal.window.backup.copy.error.intro = empieza por la clave de recuperación. si sigue fallando, revisa los detalles del destino.
+journal.window.backup.copy.error.intro = no se pudo terminar. vuelve a intentarlo y, si vuelve a pasar, pide ayuda.
 
 journal.window.backup.copy.hosted.location.detail.summary = ubicación exacta del almacenamiento
 
@@ -1524,7 +1523,7 @@ journal.window.backup.copy.management.teardown.gate.zero.lead = esto elimina tu 
 
 journal.window.backup.copy.management.teardown.restore.first.action = restaurar primero los originales antiguos
 
-journal.window.backup.copy.offload.action.error = no se pudo terminar el traslado de contenido multimedia. revisa la configuración inicial de la copia de seguridad y vuelve a intentarlo.
+journal.window.backup.copy.offload.action.error = el traslado de contenido multimedia no pudo terminar eso. vuelve a intentarlo y pide ayuda si vuelve a pasar.
 
 journal.window.backup.copy.offload.actions.check.preparation = revisar la preparación
 
@@ -1604,17 +1603,17 @@ journal.window.backup.copy.offload.prepare.hint = prepara copias cifradas para r
 
 journal.window.backup.copy.offload.reason.unavailable = la razón no está disponible aquí.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = el registro de la copia de seguridad no indica en qué repositorio de copias de seguridad están estos archivos.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = tu diario no puede saber en qué copia de seguridad están algunos archivos, así que no los restauró.
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = la copia de seguridad cifrada rechazó la clave de recuperación o las credenciales.
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = la clave que usa tu diario no pudo abrir tu copia de seguridad.
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = la copia de seguridad cifrada no está lista para restaurar contenido multimedia.
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = tu copia de seguridad no está configurada, así que no se puede restaurar nada.
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = la restauración del contenido multimedia no se pudo terminar.
+journal.window.backup.copy.offload.restore.reason.labels.failed = la restauración multimedia se detuvo antes de terminar.
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = esta computadora necesita más espacio libre antes de restaurar el contenido multimedia.
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = falta espacio libre en la computadora de tu diario para restaurar contenido multimedia.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = no se pudo leer parte del registro de tu copia de seguridad. quizá la restauración quede incompleta. vuelve a intentarlo después de la próxima copia.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = no se pudo leer parte del registro de lo que hay en tu copia de seguridad, así que tu diario no puede saber qué restaurar.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = no se pudo leer la copia de seguridad del contenido multimedia trasladado por una versión anterior de tu diario, así que no se restauró.
 
@@ -1622,27 +1621,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = no
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = la copia de seguridad del contenido multimedia trasladado por una versión anterior de tu diario no coincidió con su registro, así que no se restauró.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = la restauración del contenido multimedia está en espera de que termine el mantenimiento de la copia de seguridad.
+journal.window.backup.copy.offload.restore.reason.labels.locked = tu diario o tu copia de seguridad estaban ocupados, así que se detuvo la restauración del contenido multimedia. vuelve a intentarlo en unos minutos y, si vuelve a pasar, pide ayuda.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = la restauración del contenido multimedia terminó, pero todavía faltaba un archivo.
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = no hay nada que restaurar de ese día.
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = la copia de seguridad cifrada no pudo encontrar el repositorio.
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = tu diario no pudo encontrar tu copia de seguridad en su destino.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = ya hay un archivo distinto donde va parte de este contenido multimedia, así que se conservó ese archivo y no se restauró el de la copia de seguridad.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = restaurar los archivos trasladados no está disponible temporalmente.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = tu diario no pudo seguir con la restauración del contenido multimedia.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = esta vez no se pudo devolver parte del contenido multimedia a tu diario y no se puso nada en su lugar, así que vuelve a intentarlo más tarde.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = ese día ya no está disponible localmente.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = la grabación a la que pertenecen algunos archivos ya no está en tu diario, así que no se restauraron.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = la restauración multimedia tardó demasiado. vuelve a intentarlo más tarde.
+journal.window.backup.copy.offload.restore.reason.labels.timeout = tu copia de seguridad tardó demasiado en responder, así que se detuvo la restauración.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = el contenido multimedia restaurado no coincidió con la suma de verificación de la copia de seguridad.
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = ya está en esta computadora
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = ya está en tu diario
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = se conservó el archivo existente
 
@@ -1670,19 +1669,19 @@ journal.window.backup.copy.offload.result.labels.unknown = resultado no disponib
 
 journal.window.backup.copy.offload.stakes = tras esto, tu copia de seguridad guarda la única copia de tus días más antiguos. si pierdes tu clave de recuperación, nadie puede recuperarlos. ni siquiera { $slot1 }.
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = el traslado de contenido multimedia no pudo agregar contenido multimedia más antiguo a la copia de seguridad cifrada.
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = el traslado de contenido multimedia no pudo agregar originales anteriores a tu copia.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = el traslado de contenido multimedia requiere una copia de seguridad cifrada reciente y completa.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = la copia de seguridad cifrada tiene que terminar la configuración inicial antes de que el traslado de contenido multimedia pueda ejecutarse.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = el traslado de contenido multimedia no pudo verificar el contenido multimedia de la copia de seguridad.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = el traslado de contenido multimedia no pudo confirmar qué hay en tu copia.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = el traslado de contenido multimedia no pudo ejecutar la herramienta de verificación.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = el traslado de contenido multimedia no pudo leer tu copia de seguridad.
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = el traslado de contenido multimedia está en espera de que termine el mantenimiento de la copia de seguridad.
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = el traslado de contenido multimedia se detuvo inesperadamente. vuelve a intentarlo después de que se ejecute el mantenimiento de la copia de seguridad.
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = algo inesperado detuvo el traslado de contenido multimedia.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = falló la última revisión por muestreo de la copia. el traslado de contenido multimedia esperará una exitosa.
 
@@ -1696,7 +1695,7 @@ journal.window.backup.copy.offload.title = traslado de contenido multimedia
 
 journal.window.backup.copy.offload.unavailable.lead = ahora no se puede leer el estado del traslado.
 
-journal.window.backup.copy.offload.unsupported = el traslado de contenido multimedia no está disponible en este dispositivo.
+journal.window.backup.copy.offload.unsupported = el traslado de contenido multimedia no está disponible para este diario.
 
 journal.window.backup.copy.offload.verification.integrity.failed = la copia guardada no pasó la revisión de integridad y podría estar dañada.
 
@@ -1708,9 +1707,9 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confir
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = tu copia de seguridad guarda la única copia de parte de tu contenido multimedia. quedó intacta. restaura todo y vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = tu copia de seguridad guarda la única copia de parte del contenido multimedia más antiguo que no se puede asociar con una grabación en esta computadora, así que no se puede restaurar y no se hicieron cambios en la copia de seguridad. si tu diario se movió o se copió, trae de vuelta sus días faltantes y luego vuelve a intentarlo.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = tu copia de seguridad guarda la única copia de contenido multimedia anterior que no coincide con ninguna grabación de tu diario, así que no se puede restaurar y no se modificó la copia. si moviste o copiaste tu diario, trae los días faltantes y vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = no se pudo terminar esa acción de copia de seguridad. revisa la clave de recuperación y el destino, y vuelve a intentarlo.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = no se pudo terminar. vuelve a intentarlo y, si vuelve a pasar, pide ayuda.
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = la copia de seguridad está en pausa. reanúdala y vuelve a intentarlo.
 
@@ -1724,19 +1723,19 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = no se pu
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = no se pudo confirmar que se detuviera la tarea de copia de seguridad. las demás acciones quedan en espera.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = la configuración de tu copia de seguridad está incompleta. tu diario no puede conectarse y no hizo cambios en la copia.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = la configuración de tu copia de seguridad está incompleta, así que tu diario no puede conectarse y no hizo cambios en la copia. pide ayuda con esto.
 
 journal.window.backup.copy.operation.reason.labels.expired = la aprobación tardó demasiado. vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.failed = no se pudo terminar la acción de copia de seguridad. revisa la clave de recuperación y el destino, luego vuelve a intentarlo.
+journal.window.backup.copy.operation.reason.labels.failed = no se pudo terminar. vuelve a intentarlo y, si vuelve a pasar, pide ayuda.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = activa la copia de seguridad cifrada en el portal de servicios y luego vuelve a intentarlo.
 
 journal.window.backup.copy.operation.reason.labels.incomplete = la acción de copia de seguridad no terminó. puedes volver a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = se restauró tu diario en esta computadora, pero la copia de seguridad no pasó su revisión de integridad y puede estar dañada.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = se restauró tu diario, pero la copia de seguridad no pasó su revisión de integridad y puede estar dañada.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = se restauró tu diario en esta computadora, pero la revisión posterior no pudo confirmar que la copia de seguridad esté intacta.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = se restauró tu diario, pero la revisión posterior no pudo confirmar que la copia de seguridad esté intacta.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = usa números enteros no negativos y luego vuelve a guardar.
 
@@ -1766,7 +1765,7 @@ journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = la 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = se detuvo la desactivación y eliminación de tu copia de seguridad, y este intento no eliminó nada. vuelve a intentarlo y, si sigue deteniéndose, revisa tu conexión y el almacenamiento de tu copia de seguridad.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = falta el programa de copia de seguridad que viene con tu diario, así que no se hicieron cambios en la copia de seguridad.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = no se puede usar el programa de copia de seguridad que viene con tu diario, así que no se hicieron cambios en la copia. reinicia la computadora de tu diario y vuelve a intentarlo. si eso no ayuda, reinstala tu diario.
 
 journal.window.backup.copy.operation.reason.labels.timeout = el destino tardó demasiado en responder. vuelve a intentarlo en breve.
 
@@ -1822,11 +1821,11 @@ journal.window.backup.copy.restore.hosted.status.retryable = algo salió mal. pu
 
 journal.window.backup.copy.service.name = copia de seguridad cifrada
 
-journal.window.backup.copy.status.last.backup.never.run = no consta ninguna copia de seguridad completada en esta computadora
+journal.window.backup.copy.status.last.backup.never.run = no consta ninguna copia completada en la computadora de tu diario
 
 journal.window.backup.link.label.backup.details.in.health = detalles de la copia de seguridad en estado →
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = una copia de seguridad no puede empezar porque el servicio en segundo plano de tu diario no se está ejecutando. inícialo y luego vuelve a intentarlo.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = no se puede iniciar una copia de seguridad porque el servicio en segundo plano de tu diario no se ejecuta. reinicia la computadora de tu diario y vuelve a intentarlo. si sigue igual, pide ayuda.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = no se pudo configurar una copia de seguridad ahí. no se guardó nada.
 
@@ -1848,7 +1847,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = región no válida
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = el traslado de contenido multimedia no está disponible en este dispositivo
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = el traslado de contenido multimedia no está disponible para este diario
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = todavía no hay clave de recuperación
 
@@ -1972,9 +1971,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = el estado de la copia de seguridad no está disponible ahora mismo.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = desde esta computadora, la copia de seguridad cifrada no puede conectarse con el almacenamiento.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = desde la computadora de tu diario, la copia cifrada no conecta con el almacenamiento.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = la copia de seguridad cifrada no se puede ejecutar en esta computadora.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = la copia cifrada no se puede ejecutar en la computadora de tu diario.
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = no se pudo conectar con la copia de seguridad cifrada.
 
@@ -1994,7 +1993,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = la herramienta de copia de seguridad se detuvo por un motivo que no dio.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = la herramienta de copia de seguridad se detuvo con un error.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = se detuvo con un error.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = falló la última revisión por muestreo registrada de la copia de seguridad.
 
@@ -2008,9 +2007,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = esto es lo que registró tu diario, no una nueva revisión de tu copia de seguridad.
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = esta computadora no puede configurar ni restaurar la copia de seguridad cifrada.
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = la computadora de tu diario no puede configurar ni restaurar la copia cifrada.
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = se rechazó el enlace de tu diario con la copia de seguridad cifrada.
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = pausaste la copia de seguridad. no se conoce la fecha.
 
@@ -4437,9 +4436,9 @@ journal.window.export.offload.unreachable.title = tu copia de seguridad inaccesi
 
 journal.window.export.offload.unreachable.body = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. no se puede acceder a tu copia de seguridad en este momento. revísala antes de dejar de usar este diario.
 
-journal.window.export.offload.degraded.title = no se pudo leer el registro completo de traslado
+journal.window.export.offload.degraded.title = no se pudo leer el registro completo de lo que movió el traslado de contenido multimedia
 
-journal.window.export.offload.degraded.body = es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no estén en este ZIP. revisa la copia de seguridad antes de mover este diario o dejar de usarlo.
+journal.window.export.offload.degraded.body = es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no en este ZIP. conserva tu copia y pide ayuda antes de dejar de usar este diario.
 
 journal.window.export.open.backup = abrir copia de seguridad
 
@@ -4655,7 +4654,7 @@ journal.window.export.err.dest.write.body = la unidad se desconectó o rechazó 
 
 journal.window.export.err.generic.title = no se pudo preparar esta copia
 
-journal.window.export.err.generic.body = algo interrumpió la preparación, así que no se conservó un ZIP parcial. vuelve a intentar preparar la copia.
+journal.window.export.err.generic.body = algo interrumpió la preparación, así que no se conservó ningún ZIP parcial. vuelve a intentarlo y, si vuelve a detenerse, pide ayuda.
 
 journal.window.export.space.device.mobile.body.light = esta copia ocupa { $needed } y este dispositivo tiene { $free } libres. libera espacio, guarda en una unidad externa o descarga desde una computadora.
 
@@ -5223,9 +5222,9 @@ journal.window.import.history.label.added = agregado
 
 journal.window.backup.copy.operation.reason.labels.backup.running = hay una tarea de copia de seguridad en curso, así que no se desactivó ni se eliminó nada. espera a que termine y vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no se hicieron cambios en la copia de seguridad.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no se hicieron cambios en la copia. vuelve a intentarlo y, si sigue sin poder empezar, pide ayuda.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = la desactivación y eliminación de tu copia de seguridad se detuvo a medias, así que es posible que se haya eliminado parte o todo. si la copia de seguridad sigue activada, vuelve a intentarlo para terminar.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la desactivación y eliminación de tu copia de seguridad se detuvo a medias, así que puede haberse eliminado parte o todo. si sigue activada, vuelve a intentarlo para terminar. si vuelve a detenerse, pide ayuda.
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } creada
@@ -5495,3 +5494,129 @@ journal.window.import.removal.receipt.erase.when.one = { $when ->
     [tomorrow] se borra mañana a menos que la recuperes.
    *[date] se borra el { $erase_day } a menos que la recuperes.
     }
+
+journal.window.backup.copy.destination.edit.refusals.access = tu almacenamiento denegó el acceso, así que no se guardó nada. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí.
+
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia ahí, así que no se guardó nada. pide ayuda con esto.
+
+journal.window.backup.copy.destination.reason.labels.access = tu almacenamiento denegó el acceso. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí.
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = el destino rechazó las credenciales. revísalas y vuelve a intentarlo.
+
+journal.window.backup.copy.management.rotate.failed.changing = no terminó el cambio a una clave de recuperación nueva. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. vuelve a reemplazar la clave para terminar con esa misma clave nueva. si no funciona, pide ayuda.
+
+journal.window.backup.copy.management.rotate.failed.replaced = elige "ver la clave de recuperación" y guarda la clave que muestra. ahora es la que abre tu copia de seguridad.
+
+journal.window.backup.copy.management.rotate.failed.unchanged = no se reemplazó tu clave de recuperación. conserva la que guardaste.
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = no terminó
+
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = tu diario no pudo abrir tu copia de seguridad.
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = la copia de seguridad cifrada no está activada en el portal de servicios, así que se detuvo la restauración multimedia.
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = tu diario no pudo hacer coincidir algunos archivos con ninguna de sus grabaciones, así que no los restauró.
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. después pide ayuda.
+
+journal.window.backup.copy.operation.reason.labels.destination.changed = la configuración de tu copia de seguridad cambió mientras esto se ejecutaba, así que se detuvo. vuelve a intentarlo.
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = sigue en curso otro cambio en tu diario. vuelve a intentarlo en un momento.
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = no se puede reemplazar tu clave de recuperación porque el servidor de datos personales de tu diario depende de ella.
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = la clave de recuperación que tiene tu diario no abre esta copia de seguridad, así que no se puede reemplazar aquí. pide ayuda con esto.
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = tu diario no puede saber hasta dónde llegó la desactivación, así que es posible que se haya eliminado parte o toda tu copia de seguridad. reinicia tu diario y vuelve a abrir copia de seguridad. si sigue activada, vuelve a intentarlo para terminar.
+
+journal.window.backup.offload.restore.step.again = no se quitó nada de tu copia de seguridad. vuelve a intentarlo y, si vuelve a pasar, pide ayuda.
+
+journal.window.backup.offload.restore.step.conflict = si el archivo que está en tu diario no es el que quieres, pide ayuda. mientras tanto, deja tu copia de seguridad como está.
+
+journal.window.backup.offload.restore.step.keep = pide ayuda con esto. mientras tanto, deja tu copia de seguridad como está: no la desactives ni cambies su destino. es posible que guarde la única copia de lo que no regresó.
+
+journal.window.backup.offload.restore.step.online = no se quitó nada de tu copia de seguridad. revisa que la computadora de tu diario esté en línea y vuelve a intentarlo. si vuelve a pasar, pide ayuda.
+
+journal.window.backup.offload.restore.step.portal = actívala ahí y vuelve a intentarlo. 30 días después de que se detuvo la copia de seguridad cifrada, sol pbc elimina la copia que guarda.
+
+journal.window.backup.offload.restore.step.restart = no se quitó nada de tu copia de seguridad. reinicia tu diario y vuelve a intentarlo. si vuelve a pasar, pide ayuda.
+
+journal.window.backup.offload.restore.step.space = no se quitó nada de tu copia de seguridad. libera espacio en la computadora de tu diario y vuelve a intentarlo. si vuelve a pasar, pide ayuda.
+
+journal.window.backup.offload.stopped.step.daily = no quitará un original hasta que se haya revisado su copia en tu copia de seguridad. lo vuelve a intentar cada día. si sigue así, pide ayuda.
+
+journal.window.backup.offload.stopped.step.once = no quitará un original hasta que se haya revisado su copia en tu copia de seguridad. pide ayuda si vuelve a pasar.
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = el destino denegó el acceso
+
+journal.window.backup.restored.aside = { $files_quantity ->
+    [one] al restaurar tu diario, se apartó { $files } archivo que no coincidió con ninguna grabación. puede ser una grabación que quieras recuperar o una copia de algo que borraste desde entonces.
+    [many] al restaurar tu diario, se apartaron { $files } de archivos que no coincidieron con ninguna grabación. pueden ser grabaciones que quieras recuperar o copias de algo que borraste desde entonces.
+   *[other] al restaurar tu diario, se apartaron { $files } archivos que no coincidieron con ninguna grabación. pueden ser grabaciones que quieras recuperar o copias de algo que borraste desde entonces.
+}
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+    [one] pide ayuda para devolverlo o quitarlo.
+    [many] pide ayuda para devolverlos o quitarlos.
+   *[other] pide ayuda para devolverlos o quitarlos.
+}
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+    [one] es posible que el almacenamiento de tu copia de seguridad todavía lo guarde también.
+    [many] es posible que el almacenamiento de tu copia de seguridad todavía los guarde también.
+   *[other] es posible que el almacenamiento de tu copia de seguridad todavía los guarde también.
+}
+
+journal.window.backup.restored.hide = ocultar esto
+
+journal.window.backup.restored.untold = { $files_quantity ->
+    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía esté ahí.
+    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
+   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
+}
+
+journal.window.backup.restored.untold.unknown = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
+
+journal.window.export.err.busy.body = ya se está preparando o descargando otra copia. vuelve a intentarlo cuando termine.
+
+journal.window.export.err.busy.title = ya hay otra copia en curso
+
+journal.window.export.err.download.body = el ZIP preparado ya no está o no se puede leer. prepara una copia nueva y, si vuelve a pasar, pide ayuda.
+
+journal.window.export.err.download.title = no se pudo descargar esta copia
+
+journal.window.import.consent.removal.never.started.many = nunca empezaron, así que no trajeron nada a tu diario.
+
+journal.window.import.consent.removal.never.started.one = nunca empezó, así que no trajo nada a tu diario.
+
+journal.window.import.consent.removal.never.started.own.erase = esto borra cualquier archivo original que guardó cada importación y su fila en el historial de importaciones.
+
+journal.window.import.consent.removal.never.started.own.move = esto mueve cualquier archivo original que guardó cada importación y su fila en el historial de importaciones.
+
+journal.window.import.detail.audio.gap.part = de { $start } a { $end } en la grabación
+
+journal.window.import.detail.audio.gap.recording = de { $start } a { $end } en la grabación del { $recorded }
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+    [one] no se pudo leer parte de una grabación, así que no está en tu diario. el resto sí está.
+    [many] no se pudieron leer partes de { $count } de grabaciones, así que no están en tu diario. el resto de cada una sí está.
+   *[other] no se pudieron leer partes de { $count } grabaciones, así que no están en tu diario. el resto de cada una sí está.
+}
+
+journal.window.import.detail.audio.gap.step.app = si el original sigue en { $app }, reprodúcelo ahí para revisar qué falta. tu diario no volverá a intentarlo.
+
+journal.window.import.detail.audio.gap.step.file = si todavía tienes el original, reprodúcelo para revisar qué falta. tu diario no volverá a intentarlo.
+
+journal.window.import.detail.details.label = detalles
+
+journal.window.import.history.count.imports = { $import_quantity ->
+    [one] { $imports } importación
+    [many] { $imports } de importaciones
+   *[other] { $imports } importaciones
+}
+
+journal.window.import.import.delete.copy.waits.erase = no se borró porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
+
+journal.window.import.import.delete.copy.waits.move = no se movió porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
+
+journal.window.import.removal.date.added = fecha en que se agregó: { $day }

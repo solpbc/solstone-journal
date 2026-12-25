@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = Fornisci un giorno o { $all_fl
 
 journal.cli.backup.offload.restore.heading = ripristino dei file trasferiti nel backup:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = il registro del backup non indica in quale repository di backup si trovano questi file
+journal.cli.backup.offload.restore.reason.archive.unbound = il tuo diario non sa in quale backup si trovino alcuni file, quindi non li ha ripristinati
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = il tuo backup non è configurato, quindi non è possibile recuperare i file trasferiti
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = non è stato possibile connettersi alla destinazione del backup
+journal.cli.backup.offload.restore.reason.destination.admission.failed = il tuo diario non ha potuto aprire il backup
 
-journal.cli.backup.offload.restore.reason.failed = il tentativo di ripristino non è riuscito per un motivo non specificato
+journal.cli.backup.offload.restore.reason.failed = il ripristino si è fermato prima di finire
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = non c'è abbastanza spazio libero su questo computer per riportare i file
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = il registro di ciò che è stato trasferito è danneggiato e non si può usare per il ripristino
+journal.cli.backup.offload.restore.reason.ledger.degraded = non è stato possibile leggere parte del registro di ciò che c'è nel backup, quindi il tuo diario non sa cosa ripristinare
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = non è stato possibile leggere la copia di backup dei contenuti multimediali trasferiti da una versione precedente del tuo diario, quindi non è stata ripristinata
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = non è stato poss
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copia di backup dei contenuti multimediali trasferiti da una versione precedente del tuo diario non corrispondeva al suo registro, quindi non è stata ripristinata
 
-journal.cli.backup.offload.restore.reason.locked = il backup a destinazione è bloccato, di solito da un'esecuzione ancora in corso o interrotta
+journal.cli.backup.offload.restore.reason.locked = il tuo diario o il backup era occupato, quindi il ripristino si è fermato. riprova tra qualche minuto e, se succede di nuovo, chiedi aiuto
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = manca un file che sarebbe dovuto tornare con il ripristino
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = non ci sono file 
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = il programma { $rclone_program } non è disponibile
 
-journal.cli.backup.offload.restore.reason.repo.missing = non c'è ancora un backup a destinazione
+journal.cli.backup.offload.restore.reason.repo.missing = il tuo diario non ha trovato il backup alla sua destinazione
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = il programma di backup { $restic_program } non è disponibile
 
 journal.cli.backup.offload.restore.reason.restore.conflict = almeno uno dei file da ripristinare ha già un altro file al suo posto. il file presente è stato conservato e la copia di backup non è stata ripristinata
 
-journal.cli.backup.offload.restore.reason.restore.held = il ripristino dei file trasferiti è temporaneamente non disponibile
+journal.cli.backup.offload.restore.reason.restore.held = il tuo diario non ha potuto procedere con il ripristino
 
 journal.cli.backup.offload.restore.reason.restore.not.published = non è stato possibile rimettere almeno un file nel tuo diario questa volta e non è stato messo niente al suo posto, quindi riprova più tardi
 
-journal.cli.backup.offload.restore.reason.segment.identity = non è stato possibile verificare una delle registrazioni del tuo diario rispetto al suo registro di identità
+journal.cli.backup.offload.restore.reason.segment.identity = il tuo diario non ha potuto far corrispondere alcuni file a una delle sue registrazioni, quindi non sono stati ripristinati
 
-journal.cli.backup.offload.restore.reason.segment.missing = la posizione di questi file nel diario non esiste più su questo computer
+journal.cli.backup.offload.restore.reason.segment.missing = la registrazione a cui appartengono alcuni file non è più nel tuo diario, quindi non sono stati ripristinati
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = i file sono stati ripristinati, ma l'aggiornamento successivo dei registri del diario non è riuscito
 
-journal.cli.backup.offload.restore.reason.timeout = è durato troppo e si è fermato
+journal.cli.backup.offload.restore.reason.timeout = il tuo backup ha impiegato troppo a rispondere, quindi il ripristino si è fermato
 
 journal.cli.backup.offload.restore.reason.unknown.code = si è fermato senza un motivo ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = Sfoltimento non riuscito: la destinazi
 
 journal.cli.backup.prune.failure.auth.failed = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: le impostazioni di backup del tuo diario non sono più valide.
+journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: il collegamento del computer al backup cifrato è stato rifiutato.
 
-journal.cli.backup.prune.failure.binding.superseded = Sfoltimento non riuscito: impostazioni di backup più recenti hanno sostituito quelle in uso.
+journal.cli.backup.prune.failure.binding.superseded = Sfoltimento non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
 journal.cli.backup.prune.failure.broker.error = Sfoltimento non riuscito: il servizio di backup gestito da { $company } non ha potuto completare la richiesta.
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = Sfoltimento non riuscito: 
 
 journal.cli.backup.prune.failure.bucket.not.found = Sfoltimento non riuscito: le tue credenziali non consentono di aprire il bucket indicato nel repository.
 
-journal.cli.backup.prune.failure.failed = Sfoltimento non riuscito: non è stato dato alcun motivo.
+journal.cli.backup.prune.failure.failed = Sfoltimento non riuscito: si è fermato con un errore.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Sfoltimento non riuscito: non è stato possibile trovare il tuo diario.
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Sfoltimento non riuscito: 
 
 journal.cli.backup.prune.failure.repo.exists = Sfoltimento non riuscito: c'è già un backup lì.
 
-journal.cli.backup.prune.failure.repo.missing = Sfoltimento non riuscito: non c'è ancora un backup alla destinazione.
+journal.cli.backup.prune.failure.repo.missing = Sfoltimento non riuscito: non è stato possibile trovare la destinazione del backup.
 
 journal.cli.backup.prune.failure.repository.unsupported = Sfoltimento non riuscito: nelle impostazioni di backup, il repository non ha il prefisso del backend corrispondente ({ $s3_backend } o { $b2_backend }).
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = Rotazione della chiave di ripristino non ri
 
 journal.cli.backup.rotation.failure.access = Rotazione non riuscita: la destinazione ha rifiutato il permesso per questa scrittura.
 
-journal.cli.backup.rotation.failure.auth.failed = Rotazione non riuscita: la destinazione ha rifiutato le credenziali.
+journal.cli.backup.rotation.failure.auth.failed = Rotazione non riuscita: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotazione non riuscita: le impostazioni di backup del tuo diario non sono più valide.
+journal.cli.backup.rotation.failure.binding.invalid = Rotazione non riuscita: il collegamento del computer al backup cifrato è stato rifiutato.
 
-journal.cli.backup.rotation.failure.binding.superseded = Rotazione non riuscita: le impostazioni di backup più recenti hanno sostituito queste.
+journal.cli.backup.rotation.failure.binding.superseded = Rotazione non riuscita: un'altra copia del diario ha preso in carico il backup cifrato.
 
 journal.cli.backup.rotation.failure.broker.error = Rotazione non riuscita: il servizio di backup gestito da { $company } non ha potuto completare la richiesta.
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = Rotazione non riuscita:
 
 journal.cli.backup.rotation.failure.bucket.not.found = Rotazione non riuscita: le tue credenziali non consentono di aprire il bucket indicato nel repository.
 
-journal.cli.backup.rotation.failure.failed = Rotazione non riuscita: non è stato dato alcun motivo.
+journal.cli.backup.rotation.failure.failed = Rotazione non riuscita: si è fermata con un errore.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Rotazione non riuscita: non è stato possibile trovare il tuo diario.
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = Rotazione non riuscita:
 
 journal.cli.backup.rotation.failure.repo.exists = Rotazione non riuscita: c'è già un backup lì.
 
-journal.cli.backup.rotation.failure.repo.missing = Rotazione non riuscita: non c'è ancora un backup alla destinazione.
+journal.cli.backup.rotation.failure.repo.missing = Rotazione non riuscita: non è stato possibile trovare la destinazione del backup.
 
 journal.cli.backup.rotation.failure.repository.unsupported = Rotazione non riuscita: nelle impostazioni di backup, il repository non ha il prefisso del backend corrispondente ({ $s3_backend } o { $b2_backend }).
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = Backup non riuscito: non è 
 
 journal.cli.backup.run.failure.bucket.not.found = Backup non riuscito: le tue credenziali non consentono di aprire il bucket indicato nel repository.
 
-journal.cli.backup.run.failure.failed = Backup non riuscito: non è stato dato alcun motivo.
+journal.cli.backup.run.failure.failed = Backup non riuscito: si è fermato con un errore.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = Backup non riuscito: non è stato possibile trovare il tuo diario.
@@ -3900,3 +3900,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = l'ausiliario ced non è te
 journal.cli.transcribe.sound.probe.helper.exit.code = l'ausiliario di sonda ced è terminato con codice { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = l'ausiliario di sonda ced è stato interrotto prima del completamento: { $stderr }
+
+journal.cli.backup.destination.refused.access = il tuo spazio di archiviazione ha rifiutato l'accesso. controlla il nome del bucket e che queste credenziali possano leggere, scrivere ed eliminare lì. non è stato salvato niente.
+
+journal.cli.backup.destination.refused.backup.key.refused = il tuo spazio di archiviazione ha accettato queste credenziali, ma la chiave del tuo diario non ha potuto aprire il backup lì, quindi non è stato salvato niente. chiedi aiuto per questo.
+
+journal.cli.backup.enable.refused.access = il tuo spazio di archiviazione ha rifiutato l'accesso. controlla il nome del bucket e che queste credenziali possano leggere, scrivere ed eliminare lì. non è stato attivato niente.
+
+journal.cli.backup.offload.restore.reason.auth.failed = la chiave usata dal tuo diario non ha potuto aprire il backup
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = il backup cifrato non è attivo nel portale dei servizi, quindi il ripristino si è fermato
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Sfoltimento non riuscito: il backup cifrato non è attivo nel portale dei servizi.
+
+journal.cli.backup.restore.failure.access = ripristino non riuscito: la destinazione ha rifiutato l'accesso con queste credenziali; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = ripristino non riuscito: la chiave di ripristino inserita non apre questo backup; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = ripristino non riuscito: queste credenziali non possono aprire il bucket indicato nel repository; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = ripristino non riuscito: la destinazione ha rifiutato le credenziali; { $counters }.
+
+journal.cli.backup.restore.failure.locked = ripristino non riuscito: il backup alla destinazione è occupato; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = ripristino non riuscito: non c'è nessun backup alla destinazione; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = ripristino non riuscito: è durato troppo e si è fermato; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituirla di nuovo non può finirla. esegui `{ $command_show }`, salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
+
+journal.cli.backup.rotation.failure.credentials.refused = Rotazione non riuscita: la destinazione ha rifiutato le credenziali.
+
+journal.cli.backup.rotation.failure.journal.busy = un'altra modifica al tuo diario è ancora in corso. riprova tra poco.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = Rotazione non riuscita: il backup cifrato non è attivo nel portale dei servizi.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = la tua chiave di ripristino non si può sostituire perché il server di dati personali del tuo diario dipende da essa.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = la chiave di ripristino del tuo diario non apre questo backup, quindi non si può sostituire qui. chiedi aiuto per questo.
+
+journal.cli.backup.rotation.keys.changing = la sostituzione della chiave di ripristino non è finita. esegui `{ $command_show }`, salva la nuova chiave e tieni anche quella vecchia. sostituisci di nuovo la chiave per finire con la stessa nuova chiave. se non funziona, chiedi aiuto.
+
+journal.cli.backup.rotation.keys.replaced = esegui `{ $command_show }` e salva la chiave mostrata. è quella che apre il tuo backup ora.
+
+journal.cli.backup.rotation.keys.unchanged = la tua chiave di ripristino non è stata sostituita. tieni quella che hai salvato.
+
+journal.cli.backup.teardown.already.off = il backup è già disattivato, quindi non c'è niente da disattivare.
+
+journal.cli.client.erase.backups.unavailable.here = Errore: il tuo diario non può rimuovere elementi dai tuoi backup. Passa { $skip_backups } per cancellare solo dal tuo diario.

@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = विश्लेषण तैय
 
 journal.cli.brain.ready.spp = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग
 
-journal.cli.brain.ready.spp.checked = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग, { $age } पहले जाँच हुई
+journal.cli.brain.ready.spp.checked = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग, तैयारी की जाँच { $age } पहले हुई
 
 journal.cli.brain.ready.spp.model = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग { $model }
 
-journal.cli.brain.ready.spp.model.checked = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग { $model }, { $age } पहले जाँच हुई
+journal.cli.brain.ready.spp.model.checked = विश्लेषण तैयार है: गोपनीय प्रोसेसिंग { $model }, तैयारी की जाँच { $age } पहले हुई
 
 journal.cli.brain.ready.unknown = विश्लेषण तैयार है: तरीका पता नहीं है
 
@@ -1386,11 +1386,11 @@ journal.cli.maintenance.usage.unknown = इस्तेमाल: { $syntax }{ $
 
 journal.cli.offload.guidance.changed.retry = मीडिया दूसरी जगह ले जाने का काम रुक गया क्योंकि चलते समय आपका जर्नल बदल गया। इस कंप्यूटर से कुछ नहीं हटाया गया। इसे फिर चलाएँ।
 
-journal.cli.offload.guidance.changed.review = मीडिया दूसरी जगह ले जाने का काम रुक गया क्योंकि चलते समय आपका जर्नल बदल गया। इस कंप्यूटर से कुछ नहीं हटाया गया। रिकवरी फ़ाइलें रखें और फिर कोशिश करने से पहले दर्ज असर की समीक्षा करें।
+journal.cli.offload.guidance.changed.review = मीडिया दूसरी जगह ले जाने का काम रुक गया क्योंकि चलते समय आपका जर्नल बदल गया। इस कंप्यूटर से कुछ नहीं हटाया गया। इसके लिए मदद लें।
 
 journal.cli.offload.guidance.clock = काम की घड़ी की पुष्टि नहीं हो सकी।
 
-journal.cli.offload.guidance.journal = आपके जर्नल की पुष्टि नहीं हो सकी। समीक्षा के लिए उसकी रिकवरी फ़ाइलें रखें।
+journal.cli.offload.guidance.journal = आपके जर्नल के फ़ोल्डर की पुष्टि नहीं हो सकी, इसलिए मीडिया दूसरी जगह ले जाने का काम रुक गया। इसे फिर चलाएँ, और अगर यह फिर रुक जाए, तो मदद लें।
 
 journal.cli.offload.guidance.platform = इस प्लेटफ़ॉर्म पर मीडिया दूसरी जगह ले जाने का काम चलाना उपलब्ध नहीं है।
 
@@ -1398,7 +1398,7 @@ journal.cli.offload.guidance.start = मीडिया दूसरी जग�
 
 journal.cli.offload.guidance.tool = इंस्टॉल किया गया { $solstone } कमांड उसके साथ आए बैकअप टूल के साथ इस्तेमाल करें।
 
-journal.cli.offload.guidance.unfinished = मीडिया दूसरी जगह ले जाने का काम पूरा नहीं हुआ। उसकी रिकवरी फ़ाइलें रखें और फिर कोशिश करने से पहले दर्ज असर की समीक्षा करें।
+journal.cli.offload.guidance.unfinished = मीडिया दूसरी जगह ले जाने का काम पूरा होने से पहले रुक गया। यह किसी मूल प्रति को तब तक नहीं हटाता जब तक आपके बैकअप में उसकी कॉपी की जाँच न हो जाए। इसे फिर चलाएँ, और अगर यह फिर रुक जाए, तो मदद लें।
 
 journal.cli.offload.stopped.archive.activity.busy = मीडिया दूसरी जगह ले जाना रुका: कोई और बैकअप या रिकवरी पहले से जारी है।
 

@@ -671,11 +671,11 @@ journal.cli.segment.inspect.prev.none = మునుపటి: (ఏమీ లే
 
 journal.cli.offload.guidance.changed.retry = మీ జర్నల్‌లో మార్పు రావడంతో బయటికి తరలించడం ఆగింది. ఈ కంప్యూటర్ నుంచి ఏమీ తీసివేయలేదు. మళ్ళీ రన్ చేయండి.
 
-journal.cli.offload.guidance.changed.review = బయటికి తరలించడం నడుస్తున్నప్పుడు మీ జర్నల్ మారింది కాబట్టి బయటికి తరలించడం ఆగింది. ఈ కంప్యూటర్ నుండి ఏమీ తీసివేయబడలేదు. మళ్ళీ ప్రయత్నించే ముందు బయటికి తరలించడం రికవరీ ఫైల్‌లను ఉంచుకోండి మరియు నమోదు అయిన ప్రభావాలను సమీక్షించండి.
+journal.cli.offload.guidance.changed.review = బయటికి తరలించడం నడుస్తున్నప్పుడే మీ జర్నల్ మారింది కాబట్టి అది ఆగిపోయింది. ఈ కంప్యూటర్ నుండి ఏమీ తీసివేయలేదు. దీని కోసం సహాయం పొందండి.
 
 journal.cli.offload.guidance.clock = ఆపరేషన్ సమయాన్ని నిర్ధారించలేకపోయింది.
 
-journal.cli.offload.guidance.journal = మీ జర్నల్‌ను నిర్ధారించలేకపోయింది. సమీక్ష కోసం దాని రికవరీ ఫైల్‌లను ఉంచుకోండి.
+journal.cli.offload.guidance.journal = మీ జర్నల్ ఫోల్డర్‌ను నిర్ధారించలేకపోయింది, అందుకే బయటికి తరలించడం ఆగిపోయింది. మళ్ళీ రన్ చేయండి, మళ్ళీ ఆగిపోతే సహాయం పొందండి.
 
 journal.cli.offload.guidance.platform = ఈ ప్లాట్‌ఫామ్‌లో బయటికి తరలించడం అమలు అందుబాటులో లేదు.
 
@@ -683,7 +683,7 @@ journal.cli.offload.guidance.start = బయటికి తరలించడం
 
 journal.cli.offload.guidance.tool = ప్యాకేజీ చేసిన బ్యాకప్ టూల్‌తో ఇన్‌స్టాల్ అయిన { $solstone } కమాండ్‌ను వాడండి.
 
-journal.cli.offload.guidance.unfinished = బయటికి తరలించడం పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించే ముందు దాని రికవరీ ఫైల్‌లను ఉంచుకోండి మరియు నమోదు అయిన ప్రభావాలను సమీక్షించండి.
+journal.cli.offload.guidance.unfinished = బయటికి తరలించడం పూర్తి కాకముందే ఆగిపోయింది. మీ బ్యాకప్‌లోని దాని కాపీని తనిఖీ చేసే వరకు అది అసలు ప్రతిని తీసివేయదు. మళ్ళీ రన్ చేయండి, మళ్ళీ ఆగిపోతే సహాయం పొందండి.
 
 journal.cli.offload.stopped.archive.activity.busy = బయటికి తరలించడం ఆగింది: మరో బ్యాకప్ లేదా రీస్టోర్ ఆపరేషన్ ఇప్పటికే నడుస్తోంది.
 
@@ -815,11 +815,11 @@ journal.cli.brain.ready.other.model.checked = ఆలోచన సిద్ధం
 
 journal.cli.brain.ready.spp = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
-journal.cli.brain.ready.spp.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్, { $age } క్రితం తనిఖీ చేయబడింది
+journal.cli.brain.ready.spp.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్, సిద్ధత తనిఖీ { $age } క్రితం జరిగింది
 
 journal.cli.brain.ready.spp.model = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }
 
-journal.cli.brain.ready.spp.model.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }, { $age } క్రితం తనిఖీ చేయబడింది
+journal.cli.brain.ready.spp.model.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }, సిద్ధత తనిఖీ { $age } క్రితం జరిగింది
 
 journal.cli.brain.ready.unknown = ఆలోచన సిద్ధంగా ఉంది: తెలియదు
 

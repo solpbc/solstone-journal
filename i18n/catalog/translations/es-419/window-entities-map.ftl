@@ -1985,12 +1985,11 @@ journal.window.map.entry.stay.recorded.device = una estancia que tu diario calcu
 
 journal.window.map.entry.stay.within = estas lecturas, con sus márgenes de error, quedan todas dentro de { $area }.
 
-journal.window.map.entry.transcripts.segments =
-    { $quantity ->
-        [one] abrir en transcripciones: { $count } segmento
-        [many] abrir en transcripciones: { $count } segmentos
-       *[other] abrir en transcripciones: { $count } segmentos
-    }
+journal.window.map.entry.transcripts.segments = { $quantity ->
+    [one] abrir en recuerdos: { $count } segmento
+    [many] abrir en recuerdos: { $count } de segmentos
+   *[other] abrir en recuerdos: { $count } segmentos
+}
 
 journal.window.map.entry.visit.margin.inside.place = tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
 
@@ -3386,7 +3385,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = mostrar todas las f
 
 journal.window.facets.activities.copy.empty.today.heading = todavía no hay nada hoy
 
-journal.window.facets.activities.copy.evidence.open = abrir en transcripciones ›
+journal.window.facets.activities.copy.evidence.open = abrir en recuerdos ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = abrir ›
 
@@ -3704,7 +3703,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = ninguna 
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = detectado en
 
-journal.window.facets.curation.response.copy.empty.state = no hay nada que revisar. todavía no hay una estructura nueva que sugerir.
+journal.window.facets.curation.response.copy.empty.state = no hay nada que revisar ahora.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = dejar todos por separado
 
@@ -4128,7 +4127,7 @@ journal.window.map.leaflet.zoom.out = Alejar
 
 journal.window.map.link.label.next.month = mes siguiente
 
-journal.window.map.link.label.open.in.transcripts = abrir en transcripciones
+journal.window.map.link.label.open.in.transcripts = abrir en recuerdos
 
 journal.window.map.link.label.open.the.day = abrir el día
 
@@ -4280,7 +4279,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = un lugar oculto no a
 
 journal.window.map.visible.text.a.place.is.a.spot.your = un lugar reúne visitas reportadas por tu teléfono o estancias en dos fechas distintas, lo bastante cerca para ser un solo punto. la ubicación aproximada nunca genera un lugar.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = un lugar se conserva mientras exista un segmento del que proviene. si eliminas esos segmentos en transcripciones, también se eliminan el lugar y su nombre.
+journal.window.map.visible.text.a.place.lasts.as.long.as = un lugar dura mientras exista un segmento del que proviene. si eliminas esos segmentos en la vista recuerdos, también se eliminan el lugar y su nombre.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = un lugar empieza a partir de visitas o estancias en dos o más fechas, todas dentro de 50 m entre sí y a más de 100 m de cualquier otro lugar. las posteriores dentro de 50 m de él se le unen. una estancia o visita con un margen de error de más de 50 m nunca forma uno ni se une a uno.
 
@@ -4300,7 +4299,7 @@ journal.window.map.visible.text.days.with.a.stop = días con una parada
 
 journal.window.map.visible.text.each.area.is.about.km.across = cada área mide alrededor de 1 km de ancho e incluye sus paradas: las visitas que reportó tu teléfono y las estancias que dedujo tu diario.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = cada registro de arriba se abre en transcripciones, donde eliminas sus segmentos como cualquier otro. un segmento eliminado deja de aparecer aquí y en la búsqueda.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = cada registro de arriba se abre en la vista recuerdos, donde eliminas sus segmentos como cualquier otro. un segmento eliminado sale de la vista mapa y de la búsqueda.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = las barras rellenas son visitas que reportó tu teléfono. las de contorno son estancias que dedujo tu diario. cada lectura aparece en la página de su día.
 
@@ -4358,7 +4357,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = no hay un mapa de call
 
 journal.window.map.visible.text.there.s.no.street.map.the = no hay un mapa de calles. los nombres son los que vinieron con tu diario o los que descargaste, y no se le pide nada a ningún servicio de mapas.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus entradas en transcripciones. un lugar se conserva mientras exista una visita o estancia en él.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus entradas en la vista recuerdos. un lugar se conserva mientras exista una visita o estancia en él.
 
 journal.window.map.visible.text.what.you.call.a.place.a = el nombre que le das a un lugar, incluso casa o trabajo, se usa en la búsqueda y en el razonamiento de tu diario. puede leerlo un agente con acceso a las transcripciones de todo tu diario.
 
@@ -4425,7 +4424,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = margen de erro
 
 journal.window.map.window.explanation.no.named.town.nearby = no hay una localidad con nombre cerca
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = ábrelo en transcripciones para verlo o eliminarlo
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = ábrelo en la vista recuerdos para verlo o eliminarlo
 
 journal.window.map.window.explanation.the.area.with.the.most.days = el área con más días
 
@@ -4557,7 +4556,7 @@ journal.window.facets.experiences.action.open.in.activities = abrir en actividad
 
 journal.window.facets.experiences.action.open.photo = abrir foto
 
-journal.window.facets.experiences.action.open.transcripts = abrir en transcripciones
+journal.window.facets.experiences.action.open.transcripts = abrir en recuerdos
 
 journal.window.facets.experiences.action.remove = quitar
 
@@ -5695,7 +5694,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     [many] se guardaron { $resolved } de opciones como { $candidate_name }.
    *[other] se guardaron { $resolved } opciones como { $candidate_name }.
 }
-journal.window.facets.curation.set.aside.subtitle = se gestionaron o apartaron automáticamente; no se incluyen en el conteo de arriba.
+journal.window.facets.curation.set.aside.subtitle = se atendieron o apartaron automáticamente. aquí nada espera respuesta.
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] mostrando { $shown } de { $total_quantity ->
@@ -5884,3 +5883,25 @@ journal.window.map.month.live.zoomed.out = alejado
 journal.window.map.time.since.day = desde { $start }
 
 journal.window.map.time.until.day = hasta { $end }
+
+journal.window.facets.curation.ambiguity.apply = guardar
+
+journal.window.facets.curation.ambiguity.no = no
+
+journal.window.facets.curation.ambiguity.origins = dónde aparecieron
+
+journal.window.facets.curation.ambiguity.origins.one = dónde apareció este nombre
+
+journal.window.facets.curation.ambiguity.same = ¿"{ $ambiguous_name }" es lo mismo que { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.same.person = ¿"{ $ambiguous_name }" es la misma persona que { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.unticked = si marcas algunos, los demás se quedan aquí para después.
+
+journal.window.facets.curation.ambiguity.which.names = ¿cuáles de estos son { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = ¿cuál coincide con los nombres que marcas?
+
+journal.window.facets.curation.ambiguity.yes = sí
+
+journal.window.facets.curation.review.lead = primero aparecen las sugerencias más sólidas de tu diario. las demás pueden esperar, y no se rompe nada si nunca las respondes.

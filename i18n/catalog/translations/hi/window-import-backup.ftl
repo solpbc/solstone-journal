@@ -208,7 +208,7 @@ journal.window.backup.copy.destination.object.lock.summary = बकेट से
 
 journal.window.backup.copy.destination.object.lock.warning = बकेट पर Compliance मोड का Object Lock चालू न करें। इससे पुराने बैकअप और लॉक हटाने में रुकावट आती है। बदलाव रोकने हों, तो Governance मोड इस्तेमाल करें।
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = बैकअप की जगह पर कुंजी या क्रेडेंशियल स्वीकार नहीं हुए। रिकवरी कुंजी और बैकअप की जगह का विवरण जाँचें।
+journal.window.backup.copy.destination.reason.labels.auth.failed = गंतव्य ने कुंजी या क्रेडेंशियल अस्वीकार कर दिए। गंतव्य का विवरण जाँचें और फिर कोशिश करें।
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = इन क्रेडेंशियल से उस नाम का बकेट नहीं खुलता। देखें कि रिपॉज़िटरी में बकेट का नाम है, स्टोरेज कुंजी का नाम नहीं। बकेट अभी नहीं है, तो पहले अपने स्टोरेज प्रदाता के पास बनाएँ।
 
@@ -226,7 +226,7 @@ journal.window.backup.copy.destination.repository.hint = आपके बके�
 
 journal.window.backup.copy.educate.stakes = बैकअप रीस्टोर करने के लिए रिकवरी कुंजी चाहिए। साथ में या तो स्टोरेज का विवरण चाहिए या सेवा पोर्टल में साइन इन करना होगा। रिकवरी कुंजी खो गई तो कोई आपका बैकअप रीस्टोर नहीं कर पाएगा, { $slot1 } भी नहीं।
 
-journal.window.backup.copy.error.intro = पहले रिकवरी कुंजी जाँचें। फिर भी काम न हो तो बैकअप की जगह का विवरण जाँचें।
+journal.window.backup.copy.error.intro = यह पूरा नहीं हो सका। फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
 
 journal.window.backup.copy.hosted.location.detail.summary = स्टोरेज की सटीक जगह
 
@@ -350,7 +350,7 @@ journal.window.backup.copy.management.teardown.hosted.done = बैकअप ब
 
 journal.window.backup.copy.management.teardown.restore.first.action = पहले पुरानी मूल प्रतियाँ रीस्टोर करें
 
-journal.window.backup.copy.offload.action.error = मीडिया दूसरी जगह ले जाने का काम पूरा नहीं हो सका। बैकअप सेटअप जाँचें, फिर कोशिश करें।
+journal.window.backup.copy.offload.action.error = मीडिया दूसरी जगह ले जाने का काम इसे पूरा नहीं कर सका। फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
 
 journal.window.backup.copy.offload.actions.check.preparation = तैयारी जाँचें
 
@@ -436,17 +436,17 @@ journal.window.backup.copy.offload.prepare.hint = समीक्षा के �
 
 journal.window.backup.copy.offload.reason.unavailable = यहाँ वजह उपलब्ध नहीं है।
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = बैकअप के रिकॉर्ड से पता नहीं चलता कि ये फ़ाइलें किस बैकअप रिपॉज़िटरी में हैं।
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = आपका जर्नल नहीं बता सकता कि कुछ फ़ाइलें किस बैकअप में हैं, इसलिए वे रीस्टोर नहीं हुईं।
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = एन्क्रिप्टेड बैकअप ने रिकवरी कुंजी या क्रेडेंशियल स्वीकार नहीं किए।
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = आपका जर्नल जिस कुंजी का इस्तेमाल करता है, उससे आपका बैकअप नहीं खुल सका।
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = एन्क्रिप्टेड बैकअप अभी मीडिया रीस्टोर करने के लिए तैयार नहीं है।
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = आपका बैकअप सेट अप नहीं है, इसलिए उससे कुछ भी रीस्टोर नहीं किया जा सकता।
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = मीडिया रीस्टोर करने का काम पूरा नहीं हो सका।
+journal.window.backup.copy.offload.restore.reason.labels.failed = मीडिया रीस्टोर पूरा होने से पहले रुक गया।
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = मीडिया रीस्टोर करने से पहले इस कंप्यूटर पर और जगह खाली करें।
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = मीडिया रीस्टोर करने से पहले आपके जर्नल के कंप्यूटर पर और खाली जगह चाहिए।
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = बैकअप में क्या है, इसका कुछ रिकॉर्ड पढ़ा नहीं जा सका। इसलिए रीस्टोर पूरा होगा, इसका भरोसा नहीं है। अगला बैकअप चलने के बाद फिर कोशिश करें।
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = आपके बैकअप में क्या है, इसका कुछ रिकॉर्ड पढ़ा नहीं जा सका, इसलिए आपका जर्नल नहीं बता सकता कि क्या रीस्टोर करना है।
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = आपके जर्नल के पुराने वर्शन ने जो मीडिया दूसरी जगह भेजा था, उसकी बैकअप कॉपी पढ़ी नहीं जा सकी, इसलिए उसे रीस्टोर नहीं किया गया।
 
@@ -454,27 +454,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = �
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = आपके जर्नल के पुराने वर्शन ने जो मीडिया दूसरी जगह भेजा था, उसकी बैकअप कॉपी रिकॉर्ड से मेल नहीं खाती थी, इसलिए उसे रीस्टोर नहीं किया गया।
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = मीडिया रीस्टोर करने के लिए बैकअप का रखरखाव पूरा होने की प्रतीक्षा है।
+journal.window.backup.copy.offload.restore.reason.labels.locked = आपका जर्नल या आपका बैकअप व्यस्त था, इसलिए मीडिया रीस्टोर रुक गया। कुछ मिनट बाद फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = मीडिया रीस्टोर पूरा हुआ, लेकिन एक फ़ाइल अब भी नहीं मिली।
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = उस दिन का कोई डेटा रीस्टोर करने के लिए नहीं है।
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = एन्क्रिप्टेड बैकअप को रिपॉज़िटरी नहीं मिली।
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = आपके जर्नल को गंतव्य पर आपका बैकअप नहीं मिला।
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = इस मीडिया के कुछ हिस्से की जगह पहले से एक अलग फ़ाइल है। वहाँ की फ़ाइल रखी गई और बैकअप की कॉपी रीस्टोर नहीं की गई।
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = दूसरी जगह भेजी गई फ़ाइलें रीस्टोर करने की सुविधा कुछ समय के लिए उपलब्ध नहीं है।
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = आपका जर्नल मीडिया रीस्टोर आगे नहीं बढ़ा सका।
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = इस बार कुछ मीडिया जर्नल में वापस नहीं रखा जा सका और उसकी जगह कुछ नहीं रखा गया। बाद में फिर कोशिश करें।
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = उस दिन का डेटा अब स्थानीय रूप से उपलब्ध नहीं है।
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = कुछ फ़ाइलें जिस रिकॉर्डिंग से जुड़ी हैं, वह अब आपके जर्नल में नहीं है, इसलिए वे रीस्टोर नहीं हुईं।
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = मीडिया रीस्टोर करने में बहुत देर लगी। बाद में फिर कोशिश करें।
+journal.window.backup.copy.offload.restore.reason.labels.timeout = आपके बैकअप ने जवाब देने में बहुत देर लगाई, इसलिए मीडिया रीस्टोर रुक गया।
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = रीस्टोर किया गया मीडिया बैकअप के चेकसम से मेल नहीं खाता।
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = पहले से इस कंप्यूटर पर है
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = पहले से आपके जर्नल में है
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = मौजूदा फ़ाइल रखी गई
 
@@ -504,19 +504,19 @@ journal.window.backup.copy.offload.stakes = इसके बाद पुरा�
 
 journal.window.backup.copy.offload.stakes.v2 = इसके बाद मीडिया दूसरी जगह ले जाने की सुविधा पुरानी मूल प्रतियों को मूल प्रतियों वाले पेज पर दिखाती है। वहाँ आपकी मंज़ूरी मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी आपके एन्क्रिप्टेड बैकअप में रहती है, और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = पुराने मीडिया को एन्क्रिप्टेड बैकअप में नहीं जोड़ा जा सका।
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = मीडिया दूसरी जगह ले जाने का काम आपके बैकअप में पुरानी मूल प्रतियाँ नहीं जोड़ सका।
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = मीडिया दूसरी जगह ले जाने से पहले एन्क्रिप्टेड बैकअप की हाल की एक सफल कॉपी चाहिए।
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = मीडिया दूसरी जगह ले जाने से पहले एन्क्रिप्टेड बैकअप का सेटअप पूरा होना चाहिए।
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = बैकअप में रखे मीडिया का सत्यापन नहीं हो सका।
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = मीडिया दूसरी जगह ले जाने का काम यह पुष्टि नहीं कर सका कि आपके बैकअप में क्या है।
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = मीडिया दूसरी जगह ले जाने का काम सत्यापन टूल नहीं चला सका।
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = मीडिया दूसरी जगह ले जाने का काम आपका बैकअप नहीं पढ़ सका।
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = मीडिया दूसरी जगह ले जाने के लिए बैकअप का रखरखाव पूरा होने की प्रतीक्षा है।
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = मीडिया दूसरी जगह ले जाने का काम अचानक रुक गया। बैकअप के रखरखाव के बाद फिर कोशिश करें।
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = किसी अनपेक्षित वजह से मीडिया दूसरी जगह ले जाने का काम रुक गया।
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = बैकअप की पिछली नमूना जाँच विफल रही। मीडिया दूसरी जगह ले जाने का काम सफल जाँच की प्रतीक्षा करेगा।
 
@@ -530,7 +530,7 @@ journal.window.backup.copy.offload.title = मीडिया दूसरी �
 
 journal.window.backup.copy.offload.unavailable.lead = अभी दूसरी जगह ले जाने की स्थिति नहीं पढ़ी जा सकती।
 
-journal.window.backup.copy.offload.unsupported = इस डिवाइस पर मीडिया दूसरी जगह ले जाने की सुविधा उपलब्ध नहीं है।
+journal.window.backup.copy.offload.unsupported = इस जर्नल के लिए मीडिया दूसरी जगह ले जाने की सुविधा उपलब्ध नहीं है।
 
 journal.window.backup.copy.offload.verification.integrity.failed = बैकअप की कॉपी अखंडता जाँच में विफल रही और खराब हो सकती है।
 
@@ -542,9 +542,9 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = बै
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = कुछ मीडिया की इकलौती कॉपी बैकअप में है, इसलिए बैकअप में कोई बदलाव नहीं हुआ। पहले सब कुछ रीस्टोर करें, फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = बैकअप में कुछ पुराने मीडिया की इकलौती कॉपी है। उसका इस कंप्यूटर की किसी रिकॉर्डिंग से मिलान नहीं हो सकता, इसलिए उसे रीस्टोर नहीं किया जा सकता। बैकअप में कोई बदलाव नहीं हुआ। अगर जर्नल दूसरी जगह ले गए या उसकी कॉपी बनाई थी, तो छूटे दिनों का डेटा वापस लाएँ और फिर कोशिश करें।
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = आपके बैकअप में कुछ पुराने मीडिया की इकलौती कॉपी है जो जर्नल की किसी रिकॉर्डिंग से मेल नहीं खाती, इसलिए उसे रीस्टोर नहीं किया जा सकता और बैकअप में कोई बदलाव नहीं हुआ। अगर जर्नल दूसरी जगह ले जाया गया या उसकी कॉपी बनी थी, तो छूटे दिन वापस लाएँ, फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = बैकअप की वह कार्रवाई पूरी नहीं हो सकी। रिकवरी कुंजी और बैकअप की जगह जाँचें, फिर कोशिश करें।
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = यह पूरा नहीं हो सका। फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = बैकअप रुका है। उसे फिर शुरू करें, फिर कोशिश करें।
 
@@ -558,19 +558,19 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = एन�
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = पुष्टि नहीं हो सकी कि बैकअप का काम रुका है। बैकअप की दूसरी कार्रवाइयाँ प्रतीक्षा में हैं।
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = बैकअप की सेटिंग्स अधूरी हैं, इसलिए जर्नल उस तक नहीं पहुँच सकता। बैकअप में कोई बदलाव नहीं किया गया।
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = आपके बैकअप की सेटिंग्स अधूरी हैं, इसलिए आपका जर्नल उस तक नहीं पहुँच सकता, और बैकअप में कोई बदलाव नहीं किया गया। इसके लिए मदद लें।
 
 journal.window.backup.copy.operation.reason.labels.expired = अनुमति मिलने में बहुत देर लगी। फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.failed = बैकअप की कार्रवाई पूरी नहीं हो सकी। रिकवरी कुंजी और बैकअप की जगह जाँचें, फिर कोशिश करें।
+journal.window.backup.copy.operation.reason.labels.failed = यह पूरा नहीं हो सका। फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू करें, फिर कोशिश करें।
 
 journal.window.backup.copy.operation.reason.labels.incomplete = बैकअप की कार्रवाई पूरी नहीं हुई। फिर कोशिश कर सकते हैं।
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = आपका जर्नल इस कंप्यूटर पर रीस्टोर हो गया, लेकिन बैकअप की कॉपी अखंडता जाँच में विफल रही और खराब हो सकती है।
+journal.window.backup.copy.operation.reason.labels.integrity.failed = आपका जर्नल रीस्टोर हो गया, लेकिन बैकअप कॉपी अखंडता जाँच में विफल रही और खराब हो सकती है।
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = आपका जर्नल इस कंप्यूटर पर रीस्टोर हो गया था, लेकिन बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है।
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = आपका जर्नल रीस्टोर हो गया, लेकिन बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है।
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = 0 या उससे बड़ी पूर्ण संख्याएँ डालें, फिर सहेजें।
 
@@ -604,7 +604,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = आपका बैकअप बंद करने और मिटाने का काम रुक गया, और इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें, और अगर यह बार-बार रुके तो अपना कनेक्शन और बैकअप का स्टोरेज जाँचें।
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = जर्नल के साथ आने वाला बैकअप प्रोग्राम मौजूद नहीं है। इसलिए बैकअप में कोई बदलाव नहीं किया गया।
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = आपके जर्नल के साथ आने वाला बैकअप प्रोग्राम इस्तेमाल नहीं किया जा सकता, इसलिए बैकअप में कोई बदलाव नहीं किया गया। अपने जर्नल का कंप्यूटर रीस्टार्ट करें, फिर कोशिश करें। अगर उससे मदद न मिले, तो अपना जर्नल फिर इंस्टॉल करें।
 
 journal.window.backup.copy.operation.reason.labels.timeout = बैकअप की जगह से समय पर जवाब नहीं मिला। थोड़ी देर में फिर कोशिश करें।
 
@@ -660,7 +660,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = कुछ गड़
 
 journal.window.backup.copy.service.name = एन्क्रिप्टेड बैकअप
 
-journal.window.backup.copy.status.last.backup.never.run = इस कंप्यूटर पर किसी पूरे बैकअप का रिकॉर्ड नहीं है
+journal.window.backup.copy.status.last.backup.never.run = आपके जर्नल के कंप्यूटर पर कोई पूरा बैकअप दर्ज नहीं है
 
 journal.window.backup.detail.bin.directory = मौजूदा चलाने योग्य फ़ाइल किसी { $bin_directory } डायरेक्टरी में नहीं है
 
@@ -730,11 +730,11 @@ journal.window.backup.offload.restore.capacity.expectation = बैकअप स
 journal.window.backup.offload.restore.day.accessible.name = इस दिन का डेटा रीस्टोर करें: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-    [one] रीस्टोर हुई फ़ाइलें: { $files } · इस कंप्यूटर पर जोड़ा गया: { $size }
-   *[other] रीस्टोर हुई फ़ाइलें: { $files } · इस कंप्यूटर पर जोड़ा गया: { $size }
-    }
+    [one] रीस्टोर हुई फ़ाइलें: { $files } · आपके जर्नल के कंप्यूटर पर जोड़ा गया: { $size }
+   *[other] रीस्टोर हुई फ़ाइलें: { $files } · आपके जर्नल के कंप्यूटर पर जोड़ा गया: { $size }
+}
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = आपके जर्नल की सेवा बैकग्राउंड में नहीं चल रही, इसलिए बैकअप शुरू नहीं हो सकता। सेवा शुरू करें, फिर कोशिश करें।
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = बैकअप शुरू नहीं हो सकता क्योंकि आपके जर्नल की बैकग्राउंड सेवा नहीं चल रही है। अपने जर्नल का कंप्यूटर रीस्टार्ट करें, फिर कोशिश करें। अगर यह समस्या बनी रहे, तो मदद लें।
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = वहाँ बैकअप सेट अप नहीं हो सका। कुछ भी सहेजा नहीं गया।
 
@@ -756,7 +756,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = अमान्य क्षेत्र
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = इस डिवाइस पर मीडिया दूसरी जगह ले जाने की सुविधा उपलब्ध नहीं है।
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = इस जर्नल के लिए मीडिया दूसरी जगह ले जाने की सुविधा उपलब्ध नहीं है
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = अभी रिकवरी कुंजी नहीं है
 
@@ -1083,9 +1083,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = बैकअप की स्थिति अभी उपलब्ध नहीं है।
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = एन्क्रिप्टेड बैकअप इस कंप्यूटर से स्टोरेज तक नहीं पहुँच सकता।
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = एन्क्रिप्टेड बैकअप आपके जर्नल के कंप्यूटर से स्टोरेज तक नहीं पहुँच सकता।
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = एन्क्रिप्टेड बैकअप इस कंप्यूटर पर नहीं चल सकता।
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = एन्क्रिप्टेड बैकअप आपके जर्नल के कंप्यूटर पर नहीं चल सकता।
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = एन्क्रिप्टेड बैकअप तक पहुँचा नहीं जा सका।
 
@@ -1105,7 +1105,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बैकअप टूल रुक गया और उसने वजह नहीं बताई।
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बैकअप टूल किसी त्रुटि के कारण रुक गया।
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = यह किसी त्रुटि के कारण रुक गया।
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = बैकअप की आखिरी दर्ज नमूना जाँच विफल रही।
 
@@ -1119,9 +1119,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = यह आपके जर्नल में दर्ज जानकारी है, बैकअप की नई जाँच नहीं।
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = यह कंप्यूटर एन्क्रिप्टेड बैकअप सेट अप नहीं कर सकता और उससे रीस्टोर भी नहीं कर सकता।
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = आपके जर्नल का कंप्यूटर एन्क्रिप्टेड बैकअप सेट अप या रीस्टोर नहीं कर सकता।
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = इस कंप्यूटर का एन्क्रिप्टेड बैकअप से कनेक्शन स्वीकार नहीं हुआ।
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = आपके जर्नल का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = आपने बैकअप रोका। तारीख पता नहीं है।
 
@@ -1262,7 +1262,7 @@ journal.window.export.err.expired.body = यह कॉपी 24 घंटे इ
 
 journal.window.export.err.expired.title = तैयार कॉपी की समय सीमा पूरी हो गई
 
-journal.window.export.err.generic.body = तैयारी बीच में रुक गई, इसलिए अधूरी ZIP नहीं रखी गई। फिर तैयार करने की कोशिश करें।
+journal.window.export.err.generic.body = तैयारी बीच में रुक गई, इसलिए अधूरी ZIP नहीं रखी गई। फिर कोशिश करें, और अगर यह फिर रुक जाए, तो मदद लें।
 
 journal.window.export.err.generic.title = यह कॉपी तैयार नहीं हो सकी
 
@@ -1328,9 +1328,9 @@ journal.window.export.move.step4 = नया जर्नल ठीक से �
 
 journal.window.export.move.summary = अपना जर्नल नए कंप्यूटर पर ले जाना है?
 
-journal.window.export.offload.degraded.body = कुछ पुरानी रिकॉर्डिंग सिर्फ़ बैकअप में हो सकती हैं और इस ZIP में शामिल न हों। जर्नल दूसरी जगह ले जाने या इसका इस्तेमाल बंद करने से पहले बैकअप जाँचें।
+journal.window.export.offload.degraded.body = कुछ पुरानी रिकॉर्डिंग सिर्फ़ आपके बैकअप में हो सकती हैं और इस ZIP में नहीं होंगी। अपना बैकअप सुरक्षित रखें, और इस जर्नल का इस्तेमाल बंद करने से पहले मदद लें।
 
-journal.window.export.offload.degraded.title = दूसरी जगह ले जाने का पूरा रिकॉर्ड पढ़ा नहीं जा सका
+journal.window.export.offload.degraded.title = मीडिया दूसरी जगह ले जाने का पूरा रिकॉर्ड पढ़ा नहीं जा सका
 
 journal.window.export.offload.healthy.body = दूसरी जगह भेजी गई { $size } की रिकॉर्डिंग इस जर्नल में नहीं हैं और इस ZIP में नहीं होंगी। बैकअप सेटिंग्स और दूसरी जगह ले जाने का रिकॉर्ड शामिल हैं। बैकअप और रिकवरी कुंजी होने पर रीस्टोर किया गया जर्नल उन दिनों का डेटा वापस ला सकता है।
 
@@ -4777,9 +4777,9 @@ journal.window.import.history.label.added = जोड़ा गया
 
 journal.window.backup.copy.operation.reason.labels.backup.running = बैकअप का एक काम चल रहा है, इसलिए कुछ भी बंद नहीं किया गया और न ही मिटाया गया। इसके पूरा होने की प्रतीक्षा करें, फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = आपका बैकअप बंद करने और मिटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = आपका बैकअप बंद करने और मिटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं किया गया। फिर कोशिश करें, और अगर यह अब भी शुरू न हो, तो मदद लें।
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = आपका बैकअप बंद करने और मिटाने का काम बीच में रुक गया, इसलिए इसका कुछ हिस्सा या पूरा बैकअप मिट गया हो सकता है। अगर बैकअप अब भी चालू है, तो इसे पूरा करने के लिए फिर कोशिश करें।
+journal.window.backup.copy.operation.reason.labels.teardown.partial = आपका बैकअप बंद करने और मिटाने का काम बीच में रुक गया, इसलिए हो सकता है इसका कुछ हिस्सा या पूरा बैकअप मिट गया हो। अगर बैकअप अब भी चालू है, तो पूरा करने के लिए फिर कोशिश करें। अगर यह फिर रुक जाए, तो मदद लें।
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } बनाई गई
@@ -5038,3 +5038,123 @@ journal.window.import.removal.receipt.erase.when.one = { $when ->
     [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
    *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
     }
+
+journal.window.backup.copy.destination.edit.refusals.access = आपके स्टोरेज ने पहुँच अस्वीकार कर दी, इसलिए कुछ सहेजा नहीं गया। बकेट का नाम जाँचें और देखें कि इन क्रेडेंशियल से वहाँ पढ़ने, लिखने और मिटाने की अनुमति है या नहीं।
+
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = आपके स्टोरेज ने ये क्रेडेंशियल स्वीकार कर लिए, लेकिन आपके जर्नल की अपनी कुंजी वहाँ बैकअप नहीं खोल सकी, इसलिए कुछ सहेजा नहीं गया। इसके लिए मदद लें।
+
+journal.window.backup.copy.destination.reason.labels.access = आपके स्टोरेज ने पहुँच अस्वीकार कर दी। बकेट का नाम जाँचें और देखें कि इन क्रेडेंशियल से वहाँ पढ़ने, लिखने और मिटाने की अनुमति है या नहीं।
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए। उन्हें जाँचें और फिर कोशिश करें।
+
+journal.window.backup.copy.management.rotate.failed.changing = नई रिकवरी कुंजी में बदलाव पूरा नहीं हुआ। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
+
+journal.window.backup.copy.management.rotate.failed.replaced = "रिकवरी कुंजी देखें" चुनें और दिखने वाली कुंजी सहेजें। अब यही कुंजी आपका बैकअप खोलती है।
+
+journal.window.backup.copy.management.rotate.failed.unchanged = आपकी रिकवरी कुंजी नहीं बदली गई। आपने जो सहेजी है, उसे रखें।
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = पूरा नहीं हुआ
+
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = आपका जर्नल आपका बैकअप नहीं खोल सका।
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है, इसलिए मीडिया रीस्टोर रुक गया।
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = आपका जर्नल कुछ फ़ाइलों का मिलान अपनी किसी रिकॉर्डिंग से नहीं कर सका, इसलिए वे रीस्टोर नहीं हुईं।
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = नई रिकवरी कुंजी में बदलाव पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
+
+journal.window.backup.copy.operation.reason.labels.destination.changed = यह काम चलते समय आपके बैकअप की सेटिंग्स बदल गईं, इसलिए यह रुक गया। फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = आपके जर्नल में एक और बदलाव अब भी चल रहा है। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = आपकी रिकवरी कुंजी बदली नहीं जा सकती, क्योंकि आपके जर्नल का व्यक्तिगत डेटा सर्वर इस पर निर्भर है।
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = आपके जर्नल के पास मौजूद रिकवरी कुंजी इस बैकअप को नहीं खोलती, इसलिए यहाँ कुंजी नहीं बदली जा सकती। इसके लिए मदद लें।
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = आपका जर्नल यह नहीं बता सकता कि बंद करने का काम कहाँ तक पहुँचा, इसलिए हो सकता है आपके बैकअप का कुछ हिस्सा या पूरा बैकअप मिट गया हो। अपना जर्नल रीस्टार्ट करें, उसके बाद बैकअप दोबारा खोलें। अगर बैकअप अब भी चालू है, तो पूरा करने के लिए फिर कोशिश करें।
+
+journal.window.backup.offload.restore.step.again = आपके बैकअप से कुछ नहीं हटाया गया। फिर कोशिश करें, और अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.offload.restore.step.conflict = अगर आपके जर्नल की फ़ाइल वह नहीं है जो आपको चाहिए, तो मदद लें। तब तक अपना बैकअप जैसा है वैसा रहने दें।
+
+journal.window.backup.offload.restore.step.keep = इसके लिए मदद लें। तब तक अपना बैकअप जैसा है वैसा रहने दें: इसे बंद न करें और इसकी जगह न बदलें। जो वापस नहीं आया, उसकी इकलौती कॉपी इसमें हो सकती है।
+
+journal.window.backup.offload.restore.step.online = आपके बैकअप से कुछ नहीं हटाया गया। जाँचें कि आपके जर्नल का कंप्यूटर ऑनलाइन है, फिर कोशिश करें। अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.offload.restore.step.portal = वहाँ इसे चालू करें, फिर कोशिश करें। एन्क्रिप्टेड बैकअप बंद होने के 30 दिन बाद, sol pbc अपने पास रखा बैकअप मिटा देता है।
+
+journal.window.backup.offload.restore.step.restart = आपके बैकअप से कुछ नहीं हटाया गया। अपना जर्नल रीस्टार्ट करें, फिर कोशिश करें। अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.offload.restore.step.space = आपके बैकअप से कुछ नहीं हटाया गया। अपने जर्नल के कंप्यूटर पर कुछ जगह खाली करें, फिर कोशिश करें। अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.offload.stopped.step.daily = यह किसी मूल प्रति को तब तक नहीं हटाता जब तक आपके बैकअप में उसकी कॉपी की जाँच न हो जाए। यह हर दिन फिर कोशिश करता है। अगर यह समस्या बनी रहे, तो मदद लें।
+
+journal.window.backup.offload.stopped.step.once = यह किसी मूल प्रति को तब तक नहीं हटाता जब तक आपके बैकअप में उसकी कॉपी की जाँच न हो जाए। अगर यह फिर हो, तो मदद लें।
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = गंतव्य ने पहुँच अस्वीकार कर दी
+
+journal.window.backup.restored.aside = { $files_quantity ->
+    [one] आपके जर्नल को रीस्टोर करते समय { $files } फ़ाइल अलग रखी गई जिसका किसी रिकॉर्डिंग से मिलान नहीं हो सका। यह ऐसी रिकॉर्डिंग हो सकती है जो आपको वापस चाहिए, या किसी ऐसी चीज़ की कॉपी जिसे आपने उसके बाद पूरी तरह मिटाया हो।
+   *[other] आपके जर्नल को रीस्टोर करते समय { $files } फ़ाइलें अलग रखी गईं जिनका किसी रिकॉर्डिंग से मिलान नहीं हो सका। ये ऐसी रिकॉर्डिंग हो सकती हैं जो आपको वापस चाहिए, या ऐसी चीज़ों की कॉपी जिन्हें आपने उसके बाद पूरी तरह मिटाया हो।
+}
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+    [one] इसे वापस रखने या हटाने के लिए मदद लें।
+   *[other] इन्हें वापस रखने या हटाने के लिए मदद लें।
+}
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+    [one] हो सकता है यह आपके बैकअप के स्टोरेज में भी अब भी मौजूद हो।
+   *[other] हो सकता है ये आपके बैकअप के स्टोरेज में भी अब भी मौजूद हों।
+}
+
+journal.window.backup.restored.hide = इसे छिपाएँ
+
+journal.window.backup.restored.untold = { $files_quantity ->
+    [one] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइल वापस नहीं आई, और आपका जर्नल यह नहीं बता सकता कि उसे जानबूझकर हटाया गया था या नहीं। इसे ढूँढने के लिए मदद लें, और तब तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है यह वहाँ अब भी मौजूद हो।
+   *[other] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइलें वापस नहीं आईं, और आपका जर्नल यह नहीं बता सकता कि उन्हें जानबूझकर हटाया गया था या नहीं। इन्हें ढूँढने के लिए मदद लें, और तब तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है ये वहाँ अब भी मौजूद हों।
+}
+
+journal.window.backup.restored.untold.unknown = आपका जर्नल रीस्टोर होने पर यह जाँच नहीं हो सकी कि कोई फ़ाइल छूटी है या नहीं। छूटी फ़ाइलें ढूँढने के लिए मदद लें, और तब तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है वे वहाँ अब भी मौजूद हों।
+
+journal.window.export.err.busy.body = एक और कॉपी पहले से तैयार या डाउनलोड हो रही है। वह पूरी होने पर फिर कोशिश करें।
+
+journal.window.export.err.busy.title = दूसरी कॉपी पर काम जारी है
+
+journal.window.export.err.download.body = तैयार ZIP अब मौजूद नहीं है या पढ़ी नहीं जा सकती। नई कॉपी तैयार करें, और अगर यह फिर हो, तो मदद लें।
+
+journal.window.export.err.download.title = यह कॉपी डाउनलोड नहीं हो सकी
+
+journal.window.import.consent.removal.never.started.many = ये कभी शुरू नहीं हुए, इसलिए इनसे आपके जर्नल में कुछ नहीं आया।
+
+journal.window.import.consent.removal.never.started.one = यह कभी शुरू नहीं हुआ, इसलिए इससे आपके जर्नल में कुछ नहीं आया।
+
+journal.window.import.consent.removal.never.started.own.erase = इससे हर इंपोर्ट की रखी हुई कोई भी मूल फ़ाइल और आपके इंपोर्ट इतिहास में उसकी पंक्ति पूरी तरह मिट जाती है।
+
+journal.window.import.consent.removal.never.started.own.move = इससे हर इंपोर्ट की रखी हुई कोई भी मूल फ़ाइल और आपके इंपोर्ट इतिहास में उसकी पंक्ति ट्रैश में चली जाती है।
+
+journal.window.import.detail.audio.gap.part = रिकॉर्डिंग में { $start } से { $end } तक
+
+journal.window.import.detail.audio.gap.recording = { $recorded } की रिकॉर्डिंग में { $start } से { $end } तक
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+    [one] { $count } रिकॉर्डिंग का कुछ हिस्सा पढ़ा नहीं जा सका, इसलिए वह आपके जर्नल में नहीं है। रिकॉर्डिंग का बाकी हिस्सा मौजूद है।
+   *[other] { $count } रिकॉर्डिंग के कुछ हिस्से पढ़े नहीं जा सके, इसलिए वे आपके जर्नल में नहीं हैं। हर रिकॉर्डिंग का बाकी हिस्सा मौजूद है।
+}
+
+journal.window.import.detail.audio.gap.step.app = अगर मूल प्रति अब भी { $app } में है, तो क्या छूटा है यह जाँचने के लिए उसे वहाँ चलाकर देखें। आपका जर्नल फिर कोशिश नहीं करेगा।
+
+journal.window.import.detail.audio.gap.step.file = अगर मूल फ़ाइल अब भी आपके पास है, तो क्या छूटा है यह जाँचने के लिए उसे चलाकर देखें। आपका जर्नल फिर कोशिश नहीं करेगा।
+
+journal.window.import.detail.details.label = विवरण
+
+journal.window.import.history.count.imports = { $import_quantity ->
+    [one] { $imports } इंपोर्ट
+   *[other] { $imports } इंपोर्ट
+}
+
+journal.window.import.import.delete.copy.waits.erase = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए यह नहीं मिटा। इसके पूरा होने पर फिर कोशिश करें।
+
+journal.window.import.import.delete.copy.waits.move = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए इसे नहीं ले जाया गया। इसके पूरा होने पर फिर कोशिश करें।
+
+journal.window.import.removal.date.added = { $day } को जोड़ा गया

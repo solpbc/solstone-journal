@@ -2371,7 +2371,7 @@ journal.window.home.status.service.restarting = { $service } 不断停止并重�
 
 journal.window.home.status.service.stopped = { $service } 已停止，而且没有自行重新启动。
 
-journal.window.home.status.transcripts.today = 查看今天的转写
+journal.window.home.status.transcripts.today = 在记忆中查看今天
 
 journal.window.home.text.backup.status.is.unavailable = 备份状态不可用。
 
@@ -2830,13 +2830,13 @@ journal.window.items.reader.merged.fallback = 这个条目里的多项内容无�
 
 journal.window.items.reader.no.description = 这张图像还没有保存任何描述。
 
-journal.window.items.reader.open.day = 在转写中打开
+journal.window.items.reader.open.day = 在记忆中打开
 
 journal.window.items.reader.open.photo.day = 打开这一天
 
-journal.window.items.reader.screen.text = 屏幕文字
+journal.window.items.reader.screen.text = 这张截图里的文字
 
-journal.window.items.reader.truncated = 这项内容较大，这里只显示开头部分。在转写中打开它即可查看其余内容。
+journal.window.items.reader.truncated = 这项内容较大，这里只显示开头部分。在记忆视图中打开它即可查看其余内容。
 
 journal.window.items.response.error.invalid.item = 无法识别该内容地址。
 
@@ -3457,7 +3457,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = 这样，从备份恢复你的 journal 也无法找回它们。你的备份会留下，其中的其他一切也还在。
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 你的 journal 刚才无法检查你的备份，所以这次让它们保持原样。
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 你的 journal 刚才无法检查你的备份，所以这次让备份保持原样。要一并从备份中移除，稍后再抹掉它。
 
 journal.window.shared.console.link.message.count = { $quantity ->
        *[other] 系统消息（{ $count }）
@@ -4677,7 +4677,7 @@ journal.window.health.speech.packs.explanation.metered = 自动下载会在按�
 
 journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }。
 
-journal.window.health.speech.packs.explanation.suppressed = 此 journal 的语音包（{ $language }）已移除或取消。在转写设置中安装它，或在转写页更改等待中录音的语言。
+journal.window.health.speech.packs.explanation.suppressed = 此 journal 的 { $language } 已移除或取消。在转写设置中安装它，或在记忆视图中更改等待中录音的语言。
 
 journal.window.health.speech.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在转写设置中重试。
 
@@ -4701,7 +4701,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } 段录音等待中
 }
 
-journal.window.health.speech.packs.open.transcripts = 在转写中查看
+journal.window.health.speech.packs.open.transcripts = 在记忆中查看
 
 journal.window.health.speech.packs.open.settings = 打开转写设置
 
@@ -4909,7 +4909,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } 个原始文件已删除或移到回收站。无法读取回收站，因此不确定属于哪一种。
     }
 
-journal.window.home.originals.row.open.transcripts = 在转写中打开
+journal.window.home.originals.row.open.transcripts = 在记忆中打开
 
 journal.window.home.originals.row.says.described = 描述：{ $words }
 
@@ -4972,3 +4972,67 @@ journal.window.shared.gate.drawer.statements = 发言
 journal.window.shared.status.pane.visible.text.update.status.unknown = 无法确认是否有更新
 
 journal.window.shell.connection.details = 连接详细信息
+
+journal.window.home.originals.copy.done.declined.gone = 你选择的那一项已不在列表上了。它可能已被删除或保留。
+
+journal.window.home.originals.copy.done.declined.gone.some = 你选择的项中有一些已不在列表上了，因此没有做任何更改。从剩余内容中重新选择。
+
+journal.window.search.response.segment.several.folders = 匹配 { $segment } 的段不止一个：{ $folders }。按 { $slot1 } 读取其中某个文件夹里的文件。
+
+journal.window.search.response.segment.several.streams = 匹配 { $segment } 的段不止一个：{ $folders }。使用 { $slot1 }（{ $streams }）选择其中一个，或按 { $slot2 } 读取其中某个文件夹里的文件。
+
+journal.window.search.response.stream.misplaced = { $slot1 } 需要配合 { $slot2 } 使用，且不能与 { $slot3 } 同时使用
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = 你的 journal 刚才无法检查你的备份，所以这次让备份保持原样。要一并从备份中移除这些项，稍后再抹掉它们。
+
+journal.window.view.activities.keywords = 活动, 天, 日历, 分面, 做过, 会议, 日程
+
+journal.window.view.agents.keywords = 智能体, claude, chatgpt, mcp, 连接, solstone.me, ai, 助手, 访问, 权限, 隐私
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, 用户名, handle, solstone.me, Spaces, 个人数据服务器
+
+journal.window.view.backup.keywords = 备份, 恢复, 密钥, 加密, 副本, 恢复密钥, 云端
+
+journal.window.view.body.keywords = 身体, 健康, 睡眠, 体能训练, 锻炼, strava, oura, apple, 心率, 步数, 体重, 健身
+
+journal.window.view.curation.keywords = 建议, 整理, 检查, 重复, 重复项, 合并
+
+journal.window.view.entities.keywords = 实体, 人, 人物, 名称, 名字, 公司, 项目, 工具, 联系人
+
+journal.window.view.experiences.keywords = 经历, 故事, 精彩, 时刻, 天, 活动, 值得记下
+
+journal.window.view.export.keywords = 导出, zip, 下载, 移动, 迁移, 可携带, 副本
+
+journal.window.view.health.keywords = 运行状况, 状态, 健康, 错误, 处理, 运行, 问题, 故障, 慢, 更新, 版本
+
+journal.window.view.home.keywords = 今天, 主页, 昨天, 简报, 晨间简报, 本周, 周
+
+journal.window.view.import.keywords = 导入, 上传, chatgpt, claude, gemini, 日历, 笔记, strava, 文件, 添加
+
+journal.window.view.items.keywords = 内容, 文档, 笔记, pdf, 照片, 截图, 转写, 文件夹, 导入, 文件, 图像, 图片
+
+journal.window.view.map.keywords = 地图, 位置, 地点, 在哪, 哪里, gps, 旅行, 行程, 停留
+
+journal.window.view.memories.date.holds = 有条目
+
+journal.window.view.memories.keywords = 记忆, 转写, 天, 时间线, 照片, 对话, 地点, 音频, 屏幕, 录音, 说过, 听到, 听
+
+journal.window.view.network.keywords = 网络, 设备, 配对, 手机, 电脑, 专用, 链接, 二维码, qr, 无线局域网, wifi, wi-fi, 互联网, 连接, 平板电脑
+
+journal.window.view.notifications.keywords = 通知, 提醒, 警告, 历史
+
+journal.window.view.search.keywords = 搜索, 查找, 找回, 找, 查看
+
+journal.window.view.settings.keywords = 设置, 资料, 分面, 密钥, 存储, 保留, 转写, 密码, 登录, 语言, 时区, 隐私, 删除, 回收站, 日志
+
+journal.window.view.sources.keywords = 来源, 设备, 音频, 屏幕, 已添加, 麦克风, 相机, 电子邮件, 邮箱, 浏览器, 手机, 隐私
+
+journal.window.view.speakers.keywords = 说话人, 声音, 谁, 说过, 发言
+
+journal.window.view.stats.keywords = 统计, 用量, 词元, tokens, 磁盘, 小时, 数字, 存储空间
+
+journal.window.view.support.keywords = 支持, 帮助, 报告, 错误, bug, 问题, 联系, 提问
+
+journal.window.view.thinking.keywords = 思考, 模型, ai, 处理, 本机, claude, gemini, gpt, 运行, chatgpt, api 密钥, 隐私
+
+journal.window.view.year.keywords = 年, 全年, 日历, 地点, 人, 名称, 名字, 周

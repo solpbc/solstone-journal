@@ -2243,7 +2243,7 @@ journal.window.home.status.service.restarting = { $service } က ရပ်လိ
 
 journal.window.home.status.service.stopped = { $service } ရပ်သွားပြီး သူ့အလိုလို ပြန်မစပါ။
 
-journal.window.home.status.transcripts.today = ယနေ့ အသံမှ ကူးထားသည့်စာကို ကြည့်
+journal.window.home.status.transcripts.today = ယနေ့ အမှတ်တရများကို ကြည့်
 
 journal.window.home.text.backup.status.is.unavailable = အရန်မိတ္တူ အခြေအနေ မသိရပါ။
 
@@ -2694,13 +2694,13 @@ journal.window.items.reader.merged.fallback = ဤမှတ်တမ်းထဲ�
 
 journal.window.items.reader.no.description = ဤပုံအတွက် ဖော်ပြချက် မသိမ်းထားသေးပါ။
 
-journal.window.items.reader.open.day = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+journal.window.items.reader.open.day = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.items.reader.open.photo.day = ဤနေ့ကို ဖွင့်
 
-journal.window.items.reader.screen.text = မျက်နှာပြင်ပေါ်ရှိ စာသား
+journal.window.items.reader.screen.text = ဤမျက်နှာပြင်ပုံထဲရှိ စာသား
 
-journal.window.items.reader.truncated = ဤအရာသည် ကြီးမားသောကြောင့် အစပိုင်းကိုသာ ဤနေရာတွင် ပြထားသည်။ ကျန်အပိုင်းကို ကြည့်ရန် အသံမှ ကူးထားသည့်စာထဲ ဖွင့်ပါ။
+journal.window.items.reader.truncated = ဤအရာသည် ကြီးမားသဖြင့် အစပိုင်းကိုသာ ဤနေရာတွင် ပြထားသည်။ ကျန်အပိုင်းကို ကြည့်ရန် အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်ပါ။
 
 journal.window.items.response.error.invalid.item = ထိုအရာ၏ လိပ်စာကို မှတ်မိသိရှိနိုင်ခြင်း မရှိပါ။
 
@@ -3322,7 +3322,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = နောက်ပိုင်း အရန်မိတ္တူကနေ ဂျာနယ်ကို ပြန်ယူလျှင် ယင်းတို့ ပြန်မပါလာနိုင်ပါ။ ကျန်အရာများ အပါအဝင် အရန်မိတ္တူများက ရှိရင်းအတိုင်း ရှိမည်။
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = ဂျာနယ်က ခုနက အရန်မိတ္တူများကို စစ်မရခဲ့သဖြင့် ဤလုပ်ဆောင်ချက်က အရန်မိတ္တူများကို မပြောင်းပါ။
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = သင့်ဂျာနယ်သည် ယခုလေးတင် အရန်မိတ္တူများကို စစ်ဆေးမရခဲ့သဖြင့် ဤလုပ်ဆောင်ချက်က ၎င်းတို့ကို မပြောင်းလဲပါ။ အရန်မိတ္တူများမှပါ ဖယ်ရှားရန် စောင့်ပြီး နောက်မှ အပြီးဖျက်ပါ။
 
 journal.window.shared.console.link.message.count = { $quantity ->
    *[other] စနစ်စာတိုများ ({ $count })
@@ -4503,7 +4503,7 @@ journal.window.health.speech.packs.explanation.metered = ဒေတာသုံ�
 
 journal.window.health.speech.packs.explanation.manual = ဤဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် { $language } ကို ထည့်သွင်းပါ။
 
-journal.window.health.speech.packs.explanation.suppressed = ဤဂျာနယ်အတွက် { $language } ကို ဖယ်ရှားထား သို့မဟုတ် ပယ်ဖျက်ထားသည်။ အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထည့်သွင်းပါ သို့မဟုတ် အသံမှ ကူးထားသည့်စာတွင် စောင့်နေသည့် အသံဖိုင်များ၏ ဘာသာစကားကို ပြောင်းပါ။
+journal.window.health.speech.packs.explanation.suppressed = ဤဂျာနယ်အတွက် { $language } ကို ဖယ်ရှားထား သို့မဟုတ် ပယ်ဖျက်ထားသည်။ အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထည့်သွင်းပါ၊ သို့မဟုတ် အမှတ်တရများ မြင်ကွင်းတွင် စောင့်နေသည့် အသံဖိုင်များ၏ ဘာသာစကားကို ပြောင်းပါ။
 
 journal.window.health.speech.packs.explanation.low.disk = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။ ထိုနေရာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထပ်စမ်းပါ။
 
@@ -4527,7 +4527,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] အသံဖိုင် { $count } ခု စောင့်နေသည်
 }
 
-journal.window.health.speech.packs.open.transcripts = အသံမှ ကူးထားသည့်စာတွင် ကြည့်
+journal.window.health.speech.packs.open.transcripts = အမှတ်တရများတွင် ကြည့်
 
 journal.window.health.speech.packs.open.settings = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ ဖွင့်
 
@@ -4735,7 +4735,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] မူရင်းဖိုင် { $original_count } ဖိုင်ကို ဖျက်ခဲ့သည် သို့မဟုတ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်။ အမှိုက်ပုံးကို ဖတ်မရသဖြင့် ထိုနှစ်ခုအနက် မည်သည်ဖြစ်ကြောင်း မသေချာပါ။
     }
 
-journal.window.home.originals.row.open.transcripts = အသံမှ ကူးထားသည့်စာတွင် ဖွင့်
+journal.window.home.originals.row.open.transcripts = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.home.originals.row.says.described = ဖော်ပြချက်: { $words }
 
@@ -4798,3 +4798,67 @@ journal.window.shared.gate.drawer.statements = ပြောဆိုချက်
 journal.window.shared.status.pane.visible.text.update.status.unknown = အပ်ဒိတ် ရှိမရှိ မသိနိုင်ပါ
 
 journal.window.shell.connection.details = ချိတ်ဆက်မှု အသေးစိတ်
+
+journal.window.home.originals.copy.done.declined.gone = ရွေးထားသည့် အရာသည် စာရင်းတွင် မရှိတော့ပါ။ ဖျက်ပြီးဖြစ်နိုင်သည် သို့မဟုတ် ဆက်သိမ်းပြီးဖြစ်နိုင်သည်။
+
+journal.window.home.originals.copy.done.declined.gone.some = ရွေးထားသည့် အရာအချို့ စာရင်းတွင် မရှိတော့သဖြင့် ဘာမှ မပြောင်းလဲခဲ့ပါ။ ကျန်ရှိသည်များထဲမှ ပြန်ရွေးပါ။
+
+journal.window.search.response.segment.several.folders = { $segment } နှင့် ကိုက်ညီသည့် အပိုင်းတစ်ခုထက် ပိုရှိသည်: { $folders }။ ၎င်းတို့ထဲမှ ဖိုင်တစ်ဖိုင်ကို ဖတ်ရန် ၎င်း၏ { $slot1 } ဖြင့် ဖတ်ပါ။
+
+journal.window.search.response.segment.several.streams = { $segment } နှင့် ကိုက်ညီသည့် အပိုင်းတစ်ခုထက် ပိုရှိသည်: { $folders }။ { $slot1 } ({ $streams }) ဖြင့် တစ်ခုကို ရွေးပါ၊ သို့မဟုတ် ၎င်းတို့ထဲမှ ဖိုင်တစ်ဖိုင်ကို ၎င်း၏ { $slot2 } ဖြင့် ဖတ်ပါ။
+
+journal.window.search.response.stream.misplaced = { $slot1 } ကို သုံးရန် { $slot2 } လိုအပ်ပြီး { $slot3 } နှင့် တွဲသုံး၍ မရပါ
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = သင့်ဂျာနယ်သည် ယခုလေးတင် အရန်မိတ္တူများကို စစ်ဆေးမရခဲ့သဖြင့် ဤလုပ်ဆောင်ချက်က ၎င်းတို့ကို မပြောင်းလဲပါ။ ဤအရာများကို အရန်မိတ္တူများမှပါ ဖယ်ရှားရန် စောင့်ပြီး နောက်မှ အပြီးဖျက်ပါ။
+
+journal.window.view.activities.keywords = လုပ်ဆောင်ချက်များ, ရက်, နေ့, ပြက္ခဒိန်, ကဏ္ဍ, ကဏ္ဍများ, လုပ်ခဲ့သည်, အစည်းအဝေးများ, အစီအစဉ်
+
+journal.window.view.agents.keywords = အေးဂျင့်များ, အေးဂျင့်, claude, chatgpt, mcp, ချိတ်ဆက်, solstone.me, ai, လက်ထောက်, ဝင်ရောက်အသုံးပြုခွင့်, ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု
+
+journal.window.view.atmosphere.keywords = Bluesky, PDS, AT Protocol, handle, solstone.me, Spaces, ကိုယ်ပိုင် ဒေတာဆာဗာ, လူမှုရေး
+
+journal.window.view.backup.keywords = အရန်သိမ်းခြင်း, အရန်မိတ္တူ, ပြန်ယူ, ကီး, ပြန်ရယူကီး, ကုဒ်ဝှက်, မိတ္တူ, ပြန်လည်ရယူခြင်း, ကလောက်ဒ်
+
+journal.window.view.body.keywords = ခန္ဓာကိုယ်, ကျန်းမာရေး, အိပ်စက်မှု, ကိုယ်လက်လေ့ကျင့်ခန်း, strava, oura, apple, နှလုံးခုန်နှုန်း, ခြေလှမ်း, ကိုယ်အလေးချိန်, ကြံ့ခိုင်မှု
+
+journal.window.view.curation.keywords = အကြံပြုချက်များ, ရွေးချယ်စီစဉ်မှု, ပြန်စစ်, ထပ်နေသည့်အရာ, ပေါင်းစည်း, အမည်
+
+journal.window.view.entities.keywords = မှတ်သားထားသည့် အရာများ, လူများ, အမည်, ကုမ္ပဏီများ, ပရောဂျက်များ, ကိရိယာများ, ဆက်သွယ်ရန်
+
+journal.window.view.experiences.keywords = အတွေ့အကြုံများ, အဖြစ်အပျက်, ဇာတ်လမ်း, အထူးမှတ်ချက်, အခိုက်အတန့်, ရက်, လုပ်ဆောင်ချက်များ
+
+journal.window.view.export.keywords = ထုတ်ယူခြင်း, ထုတ်ယူ, zip, ဒေါင်းလုဒ်, ရွှေ့, သယ်ယူနိုင်သည့်, မိတ္တူ
+
+journal.window.view.health.keywords = စနစ်ကျန်းမာရေး, အခြေအနေ, အမှား, စီမံလုပ်ဆောင်မှု, လည်ပတ်မှု, ပြဿနာ, ပျက်, နှေး, အပ်ဒိတ်, ဗားရှင်း
+
+journal.window.view.home.keywords = ယနေ့, ပင်မ, မနေ့က, မနက်ခင်းအနှစ်ချုပ်, အပတ်, ရက်
+
+journal.window.view.import.keywords = ထည့်သွင်းခြင်း, အပ်လုဒ်, chatgpt, claude, gemini, ပြက္ခဒိန်, မှတ်စု, strava, ဖိုင်, ထည့်
+
+journal.window.view.items.keywords = အရာများ, စာရွက်စာတမ်း, မှတ်စု, pdf, ဓာတ်ပုံ, မျက်နှာပြင်ပုံ, အသံမှ ကူးထားသည့်စာ, ဖိုင်တွဲ, ထည့်သွင်းမှု, ဖိုင်, ပုံ
+
+journal.window.view.map.keywords = မြေပုံ, တည်နေရာ, နေရာများ, ဘယ်နေရာ, gps, ခရီးသွား, ခရီးစဉ်
+
+journal.window.view.memories.date.holds = ထည့်သွင်းချက်များ ရှိသည်
+
+journal.window.view.memories.keywords = အမှတ်တရများ, အသံမှ ကူးထားသည့်စာ, ရက်, အချိန်စဉ်, ဓာတ်ပုံ, စကားဝိုင်း, နေရာများ, အသံ, မျက်နှာပြင်, အသံနှင့် မျက်နှာပြင် ဖိုင်, ပြောခဲ့သည်, ကြားခဲ့သည်, နားထောင်
+
+journal.window.view.network.keywords = ကွန်ရက်, စက်, စက်များ, တွဲချိတ်, ဖုန်း, ကွန်ပျူတာ, သီးသန့်, လင့်ခ်, qr, wifi, wi-fi, အင်တာနက်, ချိတ်ဆက်မှု, တက်ဘလက်
+
+journal.window.view.notifications.keywords = အသိပေးချက်များ, သတိပေးချက်, ယခင်မှတ်တမ်း, အကြောင်းကြားချက်
+
+journal.window.view.search.keywords = ရှာဖွေခြင်း, ရှာဖွေ, ရှာ, ကြည့်
+
+journal.window.view.settings.keywords = ဆက်တင်များ, ပရိုဖိုင်, ကဏ္ဍ, ကီး, သိုလှောင်မှု, သိမ်းထားမှု, အသံကို စာသားပြောင်းခြင်း, စကားဝှက်, လက်မှတ်ထိုးဝင်, ဘာသာစကား, စံတော်ချိန်ဇုန်, ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု, ဖျက်, အမှိုက်ပုံး, လုပ်ဆောင်မှုမှတ်တမ်း
+
+journal.window.view.sources.keywords = ရင်းမြစ်များ, စက်, အသံ, မျက်နှာပြင်, ထည့်ထားသည်, မိုက်ခရိုဖုန်း, ကင်မရာ, အီးမေးလ်, ဘရောက်ဇာ, ဖုန်း, ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု
+
+journal.window.view.speakers.keywords = ပြောသူများ, အသံ, အသံများ, ဘယ်သူ, ပြောခဲ့သည်, ပြောသူ
+
+journal.window.view.stats.keywords = စာရင်းအင်း, အသုံးပြုမှု, တိုကင်, ဒစ်ခ်, နာရီ, ကိန်းဂဏန်း, သိုလှောင်မှု
+
+journal.window.view.support.keywords = ပံ့ပိုးကူညီမှု, အကူအညီ, တင်ပြ, အမှား, ပြဿနာ, ဆက်သွယ်, မေးခွန်း
+
+journal.window.view.thinking.keywords = စဉ်းစားမှု, မော်ဒယ်, ai, စီမံလုပ်ဆောင်မှု, စက်တွင်း, claude, gemini, gpt, လုပ်ဆောင်မှု, chatgpt, api key, ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု
+
+journal.window.view.year.keywords = နှစ်, နှစ်များ, ပြက္ခဒိန်, နေရာများ, လူများ, အမည်, အပတ်

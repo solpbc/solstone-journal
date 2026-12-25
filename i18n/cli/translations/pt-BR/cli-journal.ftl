@@ -1104,13 +1104,13 @@ journal.cli.journal.archive.negative.identity = a identidade da origem é negati
 
 journal.cli.journal.archive.negative.size = o tamanho do arquivo comum é negativo
 
-journal.cli.journal.archive.offload.degraded = aviso: não foi possível ler todo o registro de liberação de espaço; algumas gravações mais antigas podem estar apenas no seu backup e podem não estar neste { $token_zip }.
+journal.cli.journal.archive.offload.degraded = aviso: não foi possível ler todo o registro do que a liberação de espaço de mídia moveu. algumas gravações mais antigas podem estar só no seu backup e não estar neste { $token_zip }. mantenha seu backup e procure ajuda antes de aposentar este diário.
 
 journal.cli.journal.archive.offload.note = { $days ->
-    [one] nota: { $days } dia ({ $size }) de gravações mais antigas está apenas no seu backup e não está neste { $token_zip }.
-    [many] nota: { $days } de dias ({ $size }) de gravações mais antigas estão apenas no seu backup e não estão neste { $token_zip }.
-   *[other] nota: { $days } dias ({ $size }) de gravações mais antigas estão apenas no seu backup e não estão neste { $token_zip }.
-}
+        [one] nota: { $days } dia ({ $size }) de gravações mais antigas foi movido para seu backup e não está neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
+        [many] nota: { $days } de dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
+       *[other] nota: { $days } dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
+    }
 
 journal.cli.journal.archive.omitted.media = { $files ->
     [one] { $size } de áudio e vídeo processados ficaram de fora ({ $files } arquivo)
@@ -3501,3 +3501,7 @@ journal.cli.transcribe.sound.helper.timeout.seconds = o auxiliar do ced não enc
 journal.cli.transcribe.sound.probe.helper.exit.code = o auxiliar de sondagem do ced encerrou com código { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = o auxiliar de sondagem do ced foi encerrado antes de terminar: { $stderr }
+
+journal.cli.client.erase.backups.unavailable.here = Erro: seu diário não consegue remover itens dos seus backups. Passe { $skip_backups } para apagar apenas do seu diário.
+
+journal.cli.journal.archive.stopped.try.again = tente novamente e, se parar de novo, procure ajuda.

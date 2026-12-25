@@ -398,7 +398,7 @@ journal.window.agents.byo.off.scope.note = desativar interrompe os agentes no se
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = seu diário ainda não tem o próprio certificado.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = seu endereço se conecta ao seu diário pelo seu servidor. esta verificação é feita a partir deste dispositivo; se um agente ainda não conseguir se conectar, verifique o firewall do seu servidor.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = seu endereço se conecta ao seu diário pelo seu servidor. esta verificação é feita a partir do computador do seu diário; se um agente ainda não conseguir se conectar, verifique o firewall do seu servidor.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = seu endereço ainda não se conecta ao seu diário. verifique se a porta 443 está aberta no seu servidor e no firewall do seu provedor.
 
@@ -502,9 +502,9 @@ journal.window.agents.connection.again.action = conectar { $agent_name } de novo
 
 journal.window.agents.connection.again.instructions = configurou { $agent_name } de novo ou o moveu para outro dispositivo? conecte-o novamente por aqui, e ele continua sendo este agente, com as lembranças dele e o que ele pode ver. o que está conectado agora para de funcionar assim que o novo se conectar.
 
-journal.window.agents.connection.agents.on.this.device.and.through = os agentes neste dispositivo e pelo solstone.me continuam funcionando.
+journal.window.agents.connection.agents.on.this.device.and.through = os agentes no computador do seu diário, e pelo solstone.me, continuam funcionando.
 
-journal.window.agents.connection.agents.on.this.device.keep.working = os agentes neste dispositivo continuam funcionando.
+journal.window.agents.connection.agents.on.this.device.keep.working = os agentes no computador do seu diário continuam funcionando.
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = os agentes pelo solstone.me continuam funcionando.
 
@@ -700,17 +700,17 @@ journal.window.agents.local.address.taken = ativado, mas outra coisa está usand
 
 journal.window.agents.local.addresses.one.taken = ativado, mas outra coisa está usando um dos endereços do seu diário
 
-journal.window.agents.local.taken.address.warning = outra coisa neste dispositivo está usando { $address }. um agente que usar esse endereço se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta deste dispositivo ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $address }, e feche qualquer uma que esteja aberta.
+journal.window.agents.local.taken.address.warning = outra coisa no computador do seu diário está usando { $address }. um agente que usar esse endereço se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $address }, e feche qualquer uma que esteja aberta.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] outra coisa neste dispositivo está usando este endereço. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta deste dispositivo ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
-        [many] outra coisa neste dispositivo está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta deste dispositivo ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
-       *[other] outra coisa neste dispositivo está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta deste dispositivo ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
+        [one] outra coisa no computador do seu diário está usando este endereço. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
+        [many] outra coisa no computador do seu diário está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
+       *[other] outra coisa no computador do seu diário está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
     }
 
 journal.window.agents.me.off.confirm.action = desativar o solstone.me
 
-journal.window.agents.me.off.confirm.body = os agentes neste dispositivo, no seu Wi-Fi ou VPN, ou no seu próprio domínio, continuam funcionando. os agentes que se conectam ao seu diário pelo solstone.me deixam de se conectar, e seu diário permanece intacto. desativar isto aqui não altera nada no portal de serviços.
+journal.window.agents.me.off.confirm.body = os agentes no computador do seu diário, no seu Wi-Fi ou VPN, ou no seu próprio domínio, continuam funcionando. os agentes que se conectam ao seu diário pelo solstone.me deixam de se conectar, e seu diário permanece intacto. desativar isto aqui não altera nada no portal de serviços.
 
 journal.window.agents.me.off.receipt = o solstone.me está desativado. seu endereço e os pareamentos dos agentes são mantidos.
 
@@ -800,7 +800,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.name.tiles.run = Tiles (tiles.run)
 
-journal.window.agents.network.certificate.agent.variables = ao iniciar o Claude Code, aponte { $claude_variable } para esse arquivo. no Codex CLI, aponte { $codex_variable } para ele. mantenha a verificação TLS ativada. use estas configurações só para o agente que precisa deste endereço: ele vai confiar em qualquer certificado assinado pela CA do seu diário. estas configurações não fazem seu navegador confiar na CA. se o endereço de rede deste dispositivo mudar, use o novo endereço; a mesma CA assina o novo certificado dele.
+journal.window.agents.network.certificate.agent.variables = ao iniciar o Claude Code, aponte { $claude_variable } para esse arquivo. no Codex CLI, aponte { $codex_variable } para ele. mantenha a verificação TLS ativada. use estas configurações só para o agente que precisa deste endereço: ele vai confiar em qualquer certificado assinado pela CA do seu diário. estas configurações não fazem seu navegador confiar na CA. se o endereço de rede do computador do seu diário mudar, use o novo endereço; a mesma CA assina o novo certificado dele.
 
 journal.window.agents.notice.connected.body = se você o conectou, não há nada a fazer. se não, desconecte-o na página de agentes.
 
@@ -1050,7 +1050,7 @@ journal.window.agents.section.heading.paused = em pausa
 
 journal.window.agents.section.heading.suggestions = sugestões
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = desativar os agentes neste dispositivo?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = desativar os agentes no computador do seu diário?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = desativar os agentes na sua rede?
 
@@ -1074,7 +1074,7 @@ journal.window.agents.service.address.not.ready = seu endereço { $slot1 } ainda
 
 journal.window.agents.service.address.refused = o { $slot1 } não conseguiu entender a solicitação deste diário. atualizar seu diário pode ajudar. seu diário continua tentando por conta própria.
 
-journal.window.agents.service.bootstrap.failed = seu diário não conseguiu configurar o endereço { $slot1 } dele a partir do que guarda neste computador. isso normalmente precisa de uma correção, não de mais tempo. o registro do seu diário indica a etapa que falhou: execute { $slot2 }.
+journal.window.agents.service.bootstrap.failed = seu diário não conseguiu configurar o endereço { $slot1 } dele a partir do que guarda no computador dele. isso normalmente precisa de uma correção, não de mais tempo. o registro do seu diário indica a etapa que falhou: execute { $slot2 }.
 
 journal.window.agents.service.certificate.wait = a cota atual da autoridade certificadora acabou. seu diário está na fila e vai tentar de novo por conta própria. nenhuma ação é necessária; você verá aqui quando estiver pronto.
 
@@ -1086,7 +1086,7 @@ journal.window.agents.service.offline = seu diário está offline no momento. se
 
 journal.window.agents.service.retrying = o diário continua tentando por conta própria
 
-journal.window.agents.service.services.unavailable = este computador não conseguiu se conectar a { $slot1 }; ele vai tentar de novo quando o serviço reiniciar
+journal.window.agents.service.services.unavailable = o computador do seu diário não conseguiu se conectar a { $slot1 }; ele vai tentar de novo quando o serviço reiniciar
 
 journal.window.agents.service.subscription = o { $slot1 } ainda não está ativado. seu diário continua tentando por conta própria. conclua a ativação no portal de serviços.
 
@@ -1172,9 +1172,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = ativado, mas o sol
 
 journal.window.agents.status.text.on.but.something.else.has.the = ativado, mas outra coisa está usando o endereço
 
-journal.window.agents.status.text.on.but.this.device.isn.t = ativado, mas este dispositivo não está em uma rede que seu diário possa usar
+journal.window.agents.status.text.on.but.this.device.isn.t = ativado, mas o computador do seu diário não está em uma rede que seu diário possa usar
 
-journal.window.agents.status.text.on.but.your.journal.can.t = ativado, mas seu diário não consegue ler os endereços deste dispositivo
+journal.window.agents.status.text.on.but.your.journal.can.t = ativado, mas seu diário não consegue ler os endereços do computador dele
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = ativado, mas seu diário não conseguiu abrir os endereços dele
 
@@ -1316,9 +1316,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = agentes em 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agentes no mesmo dispositivo do seu diário
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = os agentes neste dispositivo não conseguem se conectar ao seu diário. os que você conectou são mantidos, com o que cada um pode ver, para quando você reativar isso.
+journal.window.agents.visible.text.agents.on.this.device.can.t = os agentes no computador do seu diário não conseguem se conectar ao seu diário. os que você conectou são mantidos, com o que cada um pode ver, para quando você reativar isso.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = os agentes neste dispositivo deixam de se conectar ao seu diário em poucos segundos.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = os agentes no computador do seu diário deixam de se conectar ao seu diário em poucos segundos.
 
 journal.window.agents.visible.text.agents.on.your.network = agentes na sua rede
 
@@ -1330,7 +1330,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = um ag
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = um agente em outro dispositivo no seu Wi-Fi ou VPN · use o endereço na mesma rede desse dispositivo
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = um agente que o usar vai se conectar ao que estiver lá, não ao seu diário. pode ser um diário em outra conta neste dispositivo, ou um programa se passando pelo seu diário.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = um agente que o usar vai se conectar ao que estiver lá, não ao seu diário. pode ser um diário em outra conta no computador do seu diário, ou um programa se passando pelo seu diário.
 
 journal.window.agents.visible.text.and = e
 
@@ -1364,7 +1364,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = a part
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = como seus agentes se conectam ao seu diário
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = se outro dispositivo não conseguir se conectar a eles, verifique se o firewall deste dispositivo está bloqueando conexões de entrada.
+journal.window.agents.visible.text.if.another.device.can.t.reach = se outro dispositivo não conseguir se conectar a eles, verifique se o firewall no computador do seu diário está bloqueando conexões de entrada.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = se o dispositivo que executa seu diário puder executar o OpenSSH junto com ele, encaminhe a porta TCP 443 de um servidor público que você controla para este endereço, mantendo intactos os bytes criptografados.
 
@@ -1438,21 +1438,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = o código abe
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = a parte do seu diário que atende os agentes não está em execução, então estes endereços estão fechados.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = a parte do seu diário que atende os agentes não está em execução, então os agentes neste dispositivo não conseguem se conectar a ele.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = a parte do seu diário que atende os agentes não está em execução, então os agentes no computador do seu diário não conseguem se conectar a ele.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = o retransmissor operado por { $slot1 } vê os endereços de rede de cada ponta, quando eles se conectam e quanto passa. uma regra publicada para o seu endereço permite que somente seu diário obtenha o certificado dele, não o retransmissor. quem controlar o nome solstone.me (hoje, { $slot2 } e Cloudflare) poderia alterar essa regra, obter um certificado próprio e ler o que seus agentes leem. { $slot3 } não faz isso. um certificado novo normalmente apareceria nos logs públicos de certificados. uma credencial vista dessa forma permitiria que alguém se conectasse ao seu diário até você desconectar o agente; no caso de uma chave criada por você, até você revogá-la.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = o OpenSSH do servidor precisa permitir que este encaminhamento escute publicamente na porta 443: defina GatewayPorts como yes e use uma conta que possa escutar nessa porta.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = estes endereços podem mudar quando este dispositivo entrar em uma rede de novo. se um mudar, informe o novo ao seu agente. talvez seja preciso conectá-lo de novo com um novo código de pareamento.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = estes endereços podem mudar quando o computador do seu diário entrar em uma rede de novo. se um mudar, informe o novo ao seu agente. talvez seja preciso conectá-lo de novo com um novo código de pareamento.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = este endereço entra para sempre nos logs públicos de certificados.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = este código não está mais aberto. se você o informou, conclua na página do seu diário no navegador.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = este dispositivo não tem, no momento, um endereço de rede local ou VPN que seu diário possa usar. seu diário usa apenas endereços de rede local e de VPN, não endereços públicos nem um cabo ligado direto entre dois dispositivos. ele abre os endereços por conta própria quando este dispositivo entra em uma rede que possa usar.
+journal.window.agents.visible.text.this.device.has.no.local.network = o computador do seu diário não tem, no momento, um endereço de rede local ou VPN que seu diário possa usar. seu diário usa apenas endereços de rede local e de VPN, não endereços públicos nem um cabo ligado direto entre dois dispositivos. ele abre os endereços por conta própria quando esse computador entra em uma rede que possa usar.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = este dispositivo não está conseguindo se conectar ao solstone.me no momento, então os agentes não conseguem se conectar ao seu diário por ele. seu diário continua tentando por conta própria.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = o computador do seu diário não está conseguindo se conectar ao solstone.me no momento, então os agentes não conseguem se conectar ao seu diário por ele. seu diário continua tentando por conta própria.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = isto ainda não está disponível nesta versão do seu diário.
 
@@ -1466,7 +1466,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = dois registros
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = até conseguir, estes endereços continuam fechados. seus agentes conectados e o que cada um pode ver não mudam.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = até conseguir, isto continua como estava, e no momento os agentes neste dispositivo não conseguem se conectar ao seu diário. seus agentes conectados e o que cada um pode ver não mudam.
+journal.window.agents.visible.text.until.it.can.this.stays.as = até conseguir, isto continua como estava, e no momento os agentes no computador do seu diário não conseguem se conectar ao seu diário. seus agentes conectados e o que cada um pode ver não mudam.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = até isso se resolver, não digite um código de pareamento em uma página aberta por este endereço e feche qualquer uma que esteja aberta.
 
@@ -1494,7 +1494,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = seu navegador 
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = seu diário não consegue ler nem criar o certificado destes endereços, então não os abriu. ele continua tentando por conta própria.
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = seu diário não consegue ler os endereços de rede deste dispositivo no momento, então não abriu nenhum. ele continua tentando por conta própria.
+journal.window.agents.visible.text.your.journal.can.t.read.this = seu diário não consegue ler os endereços de rede do computador dele no momento, então não abriu nenhum. ele continua tentando por conta própria.
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = seu diário não conseguiu abrir os endereços dele na sua rede. ele continua tentando por conta própria.
 
@@ -1520,7 +1520,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = o cert
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = o arquivo de configurações do seu diário tem para isso um valor que ele não entende, então mantém isto desativado. ativar isto substitui esse valor.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = o arquivo de configurações do seu diário tem para isso um valor que ele não entende, então não deixa os agentes neste dispositivo entrarem. ativar isto substitui esse valor.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = o arquivo de configurações do seu diário tem para isso um valor que ele não entende, então não deixa os agentes no computador do seu diário entrarem. ativar isto substitui esse valor.
 
 journal.window.agents.visible.text.your.server = seu servidor
 
@@ -1570,9 +1570,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = conectando ao
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = exclua primeiro o registro A no seu provedor de DNS, depois o registro CAA, ou os dois juntos. não deixe o registro A apontando para um servidor que você não tem mais.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtendo um certificado para ele (menos de um minuto). a chave dele nunca sai deste dispositivo.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtendo um certificado para ele (menos de um minuto). a chave dele nunca sai do computador do seu diário.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtendo o certificado. a chave dele nunca sai deste dispositivo.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtendo o certificado. a chave dele nunca sai do computador do seu diário.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = obtendo o endereço do seu diário
 
@@ -1604,9 +1604,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } nu
 
 journal.window.agents.window.explanation.something.else.is.using.it = outra coisa está usando
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = outra coisa neste dispositivo está usando o endereço do seu diário para agentes.
+journal.window.agents.window.explanation.something.else.on.this.device.is = outra coisa no computador do seu diário está usando o endereço do seu diário para agentes.
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = outra coisa neste dispositivo está usando um dos endereços do seu diário para agentes na sua rede.
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = outra coisa no computador do seu diário está usando um dos endereços do seu diário para agentes na sua rede.
 
 journal.window.agents.window.explanation.the.device.running.your.journal = o dispositivo que executa seu diário
 
@@ -1622,7 +1622,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = isto 
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = não foi possível ler esta lembrança.
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = desativar os agentes neste dispositivo
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = desativar os agentes no computador do seu diário
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = use este endereço somente para um agente no dispositivo que executa seu diário. para um agente em outro dispositivo, ative os agentes na sua rede e use um endereço de rede.
 
@@ -1906,7 +1906,7 @@ journal.window.backup.copy.destination.object.lock.summary = observações sobre
 
 journal.window.backup.copy.destination.object.lock.warning = não ative o Object Lock no modo Compliance no bucket. ele entra em conflito com a exclusão de backups antigos e a limpeza de bloqueios. se precisar de imutabilidade, use o modo Governance.
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = o destino recusou a chave ou as credenciais. verifique a chave de recuperação e os dados do destino.
+journal.window.backup.copy.destination.reason.labels.auth.failed = o destino recusou a chave ou as credenciais. verifique os dados do destino e tente novamente.
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = estas credenciais não conseguem abrir um bucket com esse nome. verifique se o repositório usa o nome do bucket, não o nome da sua chave de armazenamento. se o bucket ainda não existir, crie-o antes no seu provedor de armazenamento.
 
@@ -1924,7 +1924,7 @@ journal.window.backup.copy.destination.repository.hint = o repositório restic d
 
 journal.window.backup.copy.educate.stakes = para restaurar são necessárias duas coisas: sua chave de recuperação e os dados do seu armazenamento ou um acesso ao portal de serviços. se você perder a chave de recuperação, ninguém pode restaurar seu backup. nem mesmo { $slot1 }.
 
-journal.window.backup.copy.error.intro = comece pela chave de recuperação. se ainda falhar, verifique os dados do destino.
+journal.window.backup.copy.error.intro = não foi possível concluir isso. tente novamente e, se acontecer de novo, procure ajuda.
 
 journal.window.backup.copy.hosted.location.detail.summary = local exato de armazenamento
 
@@ -2048,7 +2048,7 @@ journal.window.backup.copy.management.teardown.hosted.done = o backup está desa
 
 journal.window.backup.copy.management.teardown.restore.first.action = restaurar os originais mais antigos primeiro
 
-journal.window.backup.copy.offload.action.error = não foi possível concluir a liberação de espaço de mídia. verifique a configuração do backup e tente novamente.
+journal.window.backup.copy.offload.action.error = a liberação de espaço de mídia não conseguiu concluir isso. tente novamente e procure ajuda se acontecer de novo.
 
 journal.window.backup.copy.offload.actions.check.preparation = verificar a preparação
 
@@ -2134,17 +2134,17 @@ journal.window.backup.copy.offload.prepare.hint = prepare cópias criptografadas
 
 journal.window.backup.copy.offload.reason.unavailable = o motivo não está disponível aqui.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = o registro do backup não identifica em qual repositório de backup estes arquivos estão.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = seu diário não consegue identificar em qual backup alguns arquivos estão, então eles não foram restaurados.
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = o backup criptografado recusou a chave de recuperação ou as credenciais.
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = a chave que seu diário usa não conseguiu abrir seu backup.
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = o backup criptografado não está pronto para restaurar a mídia.
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = seu backup não está configurado, então não é possível restaurar nada dele.
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = não foi possível concluir a restauração da mídia.
+journal.window.backup.copy.offload.restore.reason.labels.failed = a restauração da mídia parou antes de terminar.
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = este computador precisa de mais espaço livre antes de restaurar a mídia.
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = o computador do seu diário precisa de mais espaço livre antes de restaurar a mídia.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = não foi possível ler parte do registro do que há no seu backup, então não dá para confiar que uma restauração esteja completa. tente novamente depois que o próximo backup for executado.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = não foi possível ler parte do registro do que há no seu backup, então seu diário não consegue saber o que restaurar.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = não foi possível ler a cópia de backup da mídia liberada por uma versão anterior do seu diário, então ela não foi restaurada.
 
@@ -2152,27 +2152,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = n�
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = a cópia de backup da mídia liberada por uma versão anterior do seu diário não correspondeu ao registro dela, então não foi restaurada.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = a restauração da mídia está aguardando o fim da manutenção do backup.
+journal.window.backup.copy.offload.restore.reason.labels.locked = seu diário ou seu backup estava ocupado, então a restauração da mídia parou. tente novamente em alguns minutos e, se acontecer de novo, procure ajuda.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = a restauração da mídia terminou, mas um arquivo continuou faltando.
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = nada para restaurar nesse dia.
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = o backup criptografado não encontrou o repositório.
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = seu diário não conseguiu encontrar seu backup no destino dele.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = já há um arquivo diferente onde parte desta mídia deveria ficar, então o arquivo que já estava lá foi mantido e a cópia do backup não foi restaurada.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = a restauração de arquivos liberados está temporariamente indisponível.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = seu diário não conseguiu prosseguir com a restauração da mídia.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = não foi possível colocar parte da mídia de volta no seu diário desta vez, e nada foi colocado no lugar, então tente novamente mais tarde.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = esse dia não está mais disponível localmente.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = a gravação à qual alguns arquivos pertencem não está mais no seu diário, então eles não foram restaurados.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = a restauração da mídia demorou demais. tente novamente mais tarde.
+journal.window.backup.copy.offload.restore.reason.labels.timeout = seu backup demorou demais para responder, então a restauração da mídia parou.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = a mídia restaurada não correspondeu ao checksum do backup.
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = já está neste computador
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = já está no seu diário
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = arquivo existente mantido
 
@@ -2202,19 +2202,19 @@ journal.window.backup.copy.offload.stakes = depois disso, seu backup guarda a ú
 
 journal.window.backup.copy.offload.stakes.v2 = a liberação de espaço de mídia lista os originais mais antigos na página de originais. nada é removido do computador do seu diário até você aprovar lá. depois disso, seu backup criptografado guarda a única cópia, e somente sua chave de recuperação consegue abri-lo.
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = a liberação de espaço de mídia não conseguiu adicionar mídia mais antiga ao backup criptografado.
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = a liberação de espaço de mídia não conseguiu adicionar originais mais antigos ao seu backup.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = o backup criptografado precisa de uma cópia recente bem-sucedida antes que a liberação de espaço de mídia possa ser executada.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = o backup criptografado precisa concluir a configuração antes que a liberação de espaço de mídia possa ser executada.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = a liberação de espaço de mídia não conseguiu verificar a mídia que está no backup.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = a liberação de espaço de mídia não conseguiu confirmar o que há no seu backup.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = a liberação de espaço de mídia não conseguiu executar a ferramenta de verificação.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = a liberação de espaço de mídia não conseguiu ler seu backup.
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = a liberação de espaço de mídia está aguardando o fim da manutenção do backup.
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = a liberação de espaço de mídia parou inesperadamente. tente novamente depois que a manutenção do backup for executada.
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = algo inesperado interrompeu a liberação de espaço de mídia.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = a última verificação por amostra do backup falhou. a liberação de espaço de mídia vai aguardar uma que passe.
 
@@ -2228,7 +2228,7 @@ journal.window.backup.copy.offload.title = liberação de espaço de mídia
 
 journal.window.backup.copy.offload.unavailable.lead = não é possível ler o estado da liberação de espaço no momento.
 
-journal.window.backup.copy.offload.unsupported = a liberação de espaço de mídia não está disponível neste dispositivo.
+journal.window.backup.copy.offload.unsupported = a liberação de espaço de mídia não está disponível para este diário.
 
 journal.window.backup.copy.offload.verification.integrity.failed = a cópia de backup não passou na verificação de integridade e pode estar danificada.
 
@@ -2240,9 +2240,9 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confir
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = seu backup guarda a única cópia de parte da sua mídia, então nenhuma alteração no backup foi feita. restaure tudo primeiro e depois tente novamente.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = seu backup guarda a única cópia de parte da mídia mais antiga que não pode ser associada a uma gravação neste computador, então não é possível restaurá-la e nenhuma alteração no backup foi feita. se o seu diário foi movido ou copiado, traga de volta os dias que faltam e tente novamente.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = seu backup guarda a única cópia de parte da mídia mais antiga que não pode ser associada a uma gravação no seu diário, então não é possível restaurá-la e nenhuma alteração no backup foi feita. se o seu diário foi movido ou copiado, traga de volta os dias que faltam e tente novamente.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = não foi possível concluir essa ação de backup. verifique a chave de recuperação e o destino e tente novamente.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = não foi possível concluir isso. tente novamente e, se acontecer de novo, procure ajuda.
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = o backup está em pausa. retome-o e tente novamente.
 
@@ -2256,19 +2256,19 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = não foi
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = não foi possível confirmar que a tarefa de backup parou. outras ações de backup estão aguardando.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = as configurações do seu backup estão incompletas, então seu diário não consegue se conectar a ele, e nenhuma alteração no backup foi feita.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = as configurações do seu backup estão incompletas, então seu diário não consegue se conectar a ele, e nenhuma alteração no backup foi feita. procure ajuda com este problema.
 
 journal.window.backup.copy.operation.reason.labels.expired = a aprovação demorou demais. tente novamente.
 
-journal.window.backup.copy.operation.reason.labels.failed = não foi possível concluir a ação de backup. verifique a chave de recuperação e o destino e tente novamente.
+journal.window.backup.copy.operation.reason.labels.failed = não foi possível concluir isso. tente novamente e, se acontecer de novo, procure ajuda.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = ative o backup criptografado no portal de serviços e tente novamente.
 
 journal.window.backup.copy.operation.reason.labels.incomplete = a ação de backup não terminou. você pode tentar novamente.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = seu diário foi restaurado neste computador, mas a cópia de backup não passou na verificação de integridade e pode estar danificada.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = seu diário foi restaurado, mas a cópia de backup não passou na verificação de integridade e pode estar danificada.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = seu diário foi restaurado neste computador, mas a verificação logo depois não conseguiu confirmar que o backup está íntegro.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = seu diário foi restaurado, mas a verificação logo depois não conseguiu confirmar que o backup está íntegro.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = use números inteiros não negativos e salve de novo.
 
@@ -2302,7 +2302,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = a desativação e a exclusão do seu backup pararam, e esta tentativa não excluiu nada. tente novamente e, se continuar parando, verifique sua conexão e o armazenamento do seu backup.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = o programa de backup que vem com o seu diário está ausente, então nenhuma alteração no backup foi feita.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = o programa de backup que vem com o seu diário não pode ser usado, então nenhuma alteração no backup foi feita. reinicie o computador do seu diário e tente novamente. se isso não ajudar, reinstale seu diário.
 
 journal.window.backup.copy.operation.reason.labels.timeout = o destino demorou demais para responder. tente novamente em instantes.
 
@@ -2358,7 +2358,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = algo deu errado. vo
 
 journal.window.backup.copy.service.name = backup criptografado
 
-journal.window.backup.copy.status.last.backup.never.run = nenhum backup concluído registrado neste computador
+journal.window.backup.copy.status.last.backup.never.run = nenhum backup concluído registrado no computador do seu diário
 
 journal.window.backup.detail.bin.directory = o executável atual não está em um diretório { $bin_directory }
 
@@ -2431,12 +2431,12 @@ journal.window.backup.offload.restore.capacity.expectation = restaurando { $rest
 journal.window.backup.offload.restore.day.accessible.name = restaurar este dia: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-        [one] arquivos restaurados: { $files } · adicionado a este computador: { $size }
-        [many] arquivos restaurados: { $files } · adicionado a este computador: { $size }
-       *[other] arquivos restaurados: { $files } · adicionado a este computador: { $size }
+        [one] arquivos restaurados: { $files } · adicionado ao computador do seu diário: { $size }
+        [many] arquivos restaurados: { $files } · adicionado ao computador do seu diário: { $size }
+       *[other] arquivos restaurados: { $files } · adicionado ao computador do seu diário: { $size }
     }
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = não é possível iniciar um backup porque o serviço em segundo plano do seu diário não está em execução. inicie-o e tente novamente.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = não é possível iniciar um backup porque o serviço em segundo plano do seu diário não está em execução. reinicie o computador do seu diário e tente novamente. se isso continuar, procure ajuda.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = não foi possível configurar um backup lá. nada foi salvo.
 
@@ -2458,7 +2458,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = região inválida
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = a liberação de espaço de mídia não está disponível neste dispositivo
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = a liberação de espaço de mídia não está disponível para este diário
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = ainda não há chave de recuperação
 
@@ -2785,9 +2785,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = o estado do backup está indisponível agora.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = o backup criptografado não consegue se conectar ao armazenamento a partir deste computador.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = o backup criptografado não consegue se conectar ao armazenamento a partir do computador do seu diário.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = o backup criptografado não pode ser executado neste computador.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = o backup criptografado não pode ser executado no computador do seu diário.
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = não foi possível se conectar ao backup criptografado.
 
@@ -2807,7 +2807,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = a ferramenta de backup parou por um motivo que não informou.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = a ferramenta de backup parou com um erro.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = parou com um erro.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = a última verificação por amostra do backup registrada falhou.
 
@@ -2821,9 +2821,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = isto é o que seu diário registrou, não uma nova verificação do seu backup.
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = este computador não consegue configurar nem restaurar o backup criptografado.
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = o computador do seu diário não consegue configurar nem restaurar o backup criptografado.
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = o vínculo deste computador com o backup criptografado foi recusado.
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = o vínculo do seu diário com o backup criptografado foi recusado.
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = você pausou o backup. a data é desconhecida.
 
@@ -3265,13 +3265,13 @@ journal.window.items.reader.merged.fallback = não foi possível separar os vár
 
 journal.window.items.reader.no.description = ainda não há descrição salva para esta imagem.
 
-journal.window.items.reader.open.day = abrir em transcrições
+journal.window.items.reader.open.day = abrir em lembranças
 
 journal.window.items.reader.open.photo.day = abrir este dia
 
-journal.window.items.reader.screen.text = texto da tela
+journal.window.items.reader.screen.text = texto nesta captura de tela
 
-journal.window.items.reader.truncated = este item é grande, então só a primeira parte é mostrada aqui. abra-o em transcrições para ver o resto.
+journal.window.items.reader.truncated = este item é grande, então só a primeira parte é mostrada aqui. abra-o na visualização lembranças para ver o resto.
 
 journal.window.items.response.error.invalid.item = esse endereço de item não foi reconhecido.
 
@@ -3441,9 +3441,9 @@ journal.window.agents.permission.changes.apply = as alterações valem a partir 
 
 journal.window.backup.copy.operation.reason.labels.backup.running = uma tarefa de backup está em execução, então nada foi desativado nem excluído. aguarde terminar e tente novamente.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = não foi possível iniciar a desativação e a exclusão do seu backup. nenhuma alteração foi feita no backup.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = não foi possível iniciar a desativação e a exclusão do seu backup. nenhuma alteração no backup foi feita. tente novamente e, se ainda não iniciar, procure ajuda.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = a desativação e a exclusão do seu backup pararam no meio, então parte ou tudo pode ter sido excluído. se o backup ainda estiver ativado, tente novamente para terminar.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = a desativação e a exclusão do seu backup pararam no meio, então parte ou tudo pode ter sido excluído. se o backup ainda estiver ativado, tente novamente para terminar. se parar de novo, procure ajuda.
 
 journal.setup.restore.reason.configuration.unconfirmed = seu diário foi restaurado, mas não foi possível confirmar as configurações de backup dele. abra seu diário e verifique se o backup criptografado está ativado.
 
@@ -3642,3 +3642,85 @@ journal.window.backup.teardown.question.others = { $backups_quantity ->
 journal.window.backup.teardown.question.size.unknown = tamanho desconhecido
 
 journal.window.backup.teardown.question.unlooked = seu diário não conseguiu examinar seu backup inteiro, então pode haver coisas lá que ele não conhece.
+
+journal.window.backup.copy.destination.edit.refusals.access = seu armazenamento recusou o acesso, então nada foi salvo. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá.
+
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = seu armazenamento aceitou estas credenciais, mas a própria chave do seu diário não conseguiu abrir o backup lá, então nada foi salvo. procure ajuda com este problema.
+
+journal.window.backup.copy.destination.reason.labels.access = seu armazenamento recusou o acesso. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá.
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = o destino recusou as credenciais. verifique-as e tente novamente.
+
+journal.window.backup.copy.management.rotate.failed.changing = a substituição por uma nova chave de recuperação não terminou. escolha "ver a chave de recuperação" e salve a nova chave, e guarde a antiga também. substitua a chave novamente para terminar com a mesma nova chave. se isso não funcionar, procure ajuda.
+
+journal.window.backup.copy.management.rotate.failed.replaced = escolha "ver a chave de recuperação" e salve a chave que aparecer. é ela que abre seu backup agora.
+
+journal.window.backup.copy.management.rotate.failed.unchanged = sua chave de recuperação não foi substituída. guarde a que você salvou.
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = não terminou
+
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = seu diário não conseguiu abrir seu backup.
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = o backup criptografado não está ativado no portal de serviços, então a restauração da mídia parou.
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = seu diário não conseguiu associar alguns arquivos a uma das gravações dele, então eles não foram restaurados.
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = a configuração do seu backup mudou antes de a substituição por uma nova chave de recuperação terminar, então substituir a chave novamente não consegue concluir isso. escolha "ver a chave de recuperação" e salve a nova chave, e guarde a antiga também. depois procure ajuda.
+
+journal.window.backup.copy.operation.reason.labels.destination.changed = as configurações do seu backup mudaram enquanto isso estava em execução, então ele parou. tente novamente.
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = outra alteração no seu diário ainda está em andamento. tente novamente em breve.
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = sua chave de recuperação não pode ser substituída porque o servidor de dados pessoais do seu diário depende dela.
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = a chave de recuperação que seu diário tem não abre este backup, então a chave não pode ser substituída aqui. procure ajuda com este problema.
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = seu diário não consegue dizer até onde a desativação foi, então parte ou tudo do seu backup pode ter sido excluído. reinicie seu diário e abra o backup novamente. se o backup ainda estiver ativado, tente novamente para terminar.
+
+journal.window.backup.offload.restore.step.again = nada foi removido do seu backup. tente novamente e, se acontecer de novo, procure ajuda.
+
+journal.window.backup.offload.restore.step.conflict = se o arquivo no seu diário não for o que você quer, procure ajuda. até lá, deixe seu backup como está.
+
+journal.window.backup.offload.restore.step.keep = procure ajuda com este problema. até lá, deixe seu backup como está: não o desative nem altere o destino dele. ele pode guardar a única cópia do que não voltou.
+
+journal.window.backup.offload.restore.step.online = nada foi removido do seu backup. verifique se o computador do seu diário está online e tente novamente. se acontecer de novo, procure ajuda.
+
+journal.window.backup.offload.restore.step.portal = ative lá e tente novamente. 30 dias depois que o backup criptografado parou, sol pbc exclui o backup que guarda.
+
+journal.window.backup.offload.restore.step.restart = nada foi removido do seu backup. reinicie seu diário e tente novamente. se acontecer de novo, procure ajuda.
+
+journal.window.backup.offload.restore.step.space = nada foi removido do seu backup. libere um pouco de espaço no computador do seu diário e tente novamente. se acontecer de novo, procure ajuda.
+
+journal.window.backup.offload.stopped.step.daily = ele não remove um arquivo original até que a cópia dele no seu backup seja verificada. ele tenta de novo todo dia. se isso continuar, procure ajuda.
+
+journal.window.backup.offload.stopped.step.once = ele não remove um arquivo original até que a cópia dele no seu backup seja verificada. procure ajuda se acontecer de novo.
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = o destino recusou o acesso
+
+journal.window.backup.restored.aside = { $files_quantity ->
+        [one] a restauração do seu diário separou { $files } arquivo que não pôde ser associado a uma gravação. ele pode ser uma gravação que você quer de volta, ou uma cópia de algo que você apagou desde então.
+        [many] a restauração do seu diário separou { $files } de arquivos que não puderam ser associados a uma gravação. eles podem ser gravações que você quer de volta, ou cópias de algo que você apagou desde então.
+       *[other] a restauração do seu diário separou { $files } arquivos que não puderam ser associados a uma gravação. eles podem ser gravações que você quer de volta, ou cópias de algo que você apagou desde então.
+    }
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+        [one] procure ajuda para colocá-lo de volta ou removê-lo.
+        [many] procure ajuda para colocá-los de volta ou removê-los.
+       *[other] procure ajuda para colocá-los de volta ou removê-los.
+    }
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+        [one] o armazenamento do seu backup ainda pode guardá-lo também.
+        [many] o armazenamento do seu backup ainda pode guardá-los também.
+       *[other] o armazenamento do seu backup ainda pode guardá-los também.
+    }
+
+journal.window.backup.restored.hide = ocultar isto
+
+journal.window.backup.restored.untold = { $files_quantity ->
+        [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até fazer isso: ele ainda pode estar lá.
+        [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+       *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+    }
+
+journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar algum, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.

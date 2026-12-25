@@ -3370,7 +3370,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = o estado local foi alterado; verifique novamente
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = o pensamento local não pode ser iniciado neste dispositivo.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = o pensamento local não pode ser iniciado no computador do seu diário.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model precisa ser uma string não vazia.
 
@@ -3835,3 +3835,5 @@ journal.window.thinking.runs.status.running = em execução
 journal.window.speakers.who.voice.changed = a lista de vozes mudou desde que você abriu esta voz. procure-a em "vozes sem nome".
 
 journal.window.thinking.lane.switch.local.from.endpoint = o processamento vai ser executado direto no computador do seu diário. seu endpoint continua salvo. você pode voltar quando quiser.
+
+journal.window.thinking.chatgpt.store.unavailable = seu diário não consegue abrir o acesso do ChatGPT dele agora. recarregue esta página para tentar novamente. se continuar acontecendo, verifique se o armazenamento de chaves no computador do seu diário, como o chaveiro no linux, está em execução e desbloqueado.

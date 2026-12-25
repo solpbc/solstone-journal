@@ -1182,19 +1182,19 @@ journal.window.health.status.working = काम जारी है…
 
 journal.window.health.storage.privacy.accept = इसे इसी ड्राइव पर रखें
 
-journal.window.health.storage.privacy.accepted = आपने जर्नल को इस ड्राइव पर रखने का फ़ैसला किया है। इस कंप्यूटर के दूसरे खातों से इसे पढ़ पाना संभव हो सकता है।
+journal.window.health.storage.privacy.accepted = आपने अपना जर्नल इस ड्राइव पर रखने का फ़ैसला किया है, जहाँ आपके जर्नल के कंप्यूटर के दूसरे खाते इसे पढ़ सकते हैं।
 
 journal.window.health.storage.privacy.changed = आपके जर्नल का स्टोरेज बदल गया है। चुनने से पहले यह पेज फिर लोड करें।
 
 journal.window.health.storage.privacy.heading = जर्नल फ़ोल्डर की निजता
 
-journal.window.health.storage.privacy.private = इस कंप्यूटर पर आपके जर्नल का फ़ोल्डर सिर्फ़ आपके खाते के लिए निजी है।
+journal.window.health.storage.privacy.private = आपके जर्नल का फ़ोल्डर इसके कंप्यूटर पर सिर्फ़ आपके खाते के लिए निजी है।
 
 journal.window.health.storage.privacy.save.failed = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.health.storage.privacy.unavailable = आपके जर्नल के फ़ोल्डर की निजता जाँची नहीं जा सकी।
 
-journal.window.health.storage.privacy.warning = इस कंप्यूटर के दूसरे खातों से आपका जर्नल पढ़ पाना संभव हो सकता है। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखा जा सकता है या किसी ऐसी ड्राइव पर ले जाया जा सकता है जो फ़ोल्डर निजी रखती हो।
+journal.window.health.storage.privacy.warning = आपके जर्नल के कंप्यूटर के दूसरे खाते आपका जर्नल पढ़ सकते हैं। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखा जा सकता है या ऐसी ड्राइव पर ले जाया जा सकता है जो फ़ोल्डर निजी रखती हो।
 
 journal.window.health.talent.names.entities.detection.entity.detection = इकाइयों की पहचान
 
@@ -1664,7 +1664,7 @@ journal.window.health.work.hold.backfill.consolidation.label = पुरान�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = अपडेट की स्थिति पढ़ी नहीं जा सकी।
 
-journal.window.health.work.hold.open.transcripts = बातचीत के टेक्स्ट में खोलें
+journal.window.health.work.hold.open.transcripts = "यादें" में खोलें
 
 journal.window.health.work.hold.page = { $pages } में से पेज { $page }
 
@@ -5310,7 +5310,7 @@ journal.window.health.device.capture.offline.last.added = आपके जर्
 
 journal.window.health.disclosure.label.review.items.on.hold = अलग रखे गए आइटम की समीक्षा करें
 
-journal.window.health.history.left.excluded = इंपोर्ट, अलग रखे गए आइटम और पिछला हफ़्ता गिने नहीं जाते।
+journal.window.health.history.left.excluded = इन गिनतियों में इंपोर्ट, अलग रखे गए आइटम और पिछला हफ़्ता शामिल नहीं हैं।
 
 journal.window.health.history.left.outputs = { $quantity ->
     [one] { $count } दैनिक आउटपुट बाकी
@@ -5398,9 +5398,9 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = फ़ोल्डर "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    [one] आपके जर्नल में { $count } बचा हुआ फ़ोल्डर है
-   *[other] आपके जर्नल में { $count } बचे हुए फ़ोल्डर हैं
-    }
+    [one] आपके जर्नल का बनाया { $count } फ़ोल्डर
+   *[other] आपके जर्नल के बनाए { $count } फ़ोल्डर
+}
 
 journal.window.health.search.checked.elapsed = { $quantity ->
     [one] पिछली जाँच: { $count } घंटे पहले
@@ -5425,7 +5425,7 @@ journal.window.health.work.hold.files.aside = { $quantity ->
         [one] { $days } दिन की { $count } फ़ाइलें प्रोसेस नहीं हो सकतीं, और फिर कोशिश करने से फ़ायदा नहीं होगा।
        *[other] { $days } दिनों की { $count } फ़ाइलें प्रोसेस नहीं हो सकतीं, और फिर कोशिश करने से फ़ायदा नहीं होगा।
     }
-    }
+}
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
     [one] आपके पूरे जर्नल में { $total } आइटम अलग रखा गया है।
@@ -5472,3 +5472,36 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] वापस न लाने पर ये आने वाले कल पूरी तरह मिट जाएँगे।
    *[date] वापस न लाने पर ये { $erase_day } को पूरी तरह मिट जाएँगे।
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+    [one] { $count } बचा हुआ पहलू फ़ोल्डर
+   *[other] { $count } बचे हुए पहलू फ़ोल्डर
+}
+
+journal.window.health.integrity.facets.leftover.move.like = गतिविधियाँ "{ $facet }" में ले जाएँ
+
+journal.window.health.integrity.facets.like = आपके पहलू "{ $facet }" जैसा नाम
+
+journal.window.health.integrity.facets.like.muted = आपके म्यूट पहलू "{ $facet }" जैसा नाम
+
+journal.window.transcripts.browse.dayerror = यह दिन लोड नहीं हो सका।
+
+journal.window.transcripts.browse.entry.absent = यह लिंक जिस प्रविष्टि की ओर इशारा करता है, वह आपके जर्नल में नहीं है।
+
+journal.window.transcripts.browse.entry.error = यह प्रविष्टि लोड नहीं हो सकी।
+
+journal.window.transcripts.browse.entry.loading = प्रविष्टि लोड हो रही है…
+
+journal.window.transcripts.browse.start.heading = यहाँ अभी कुछ नहीं है।
+
+journal.window.transcripts.browse.start.invite = किसी डिवाइस पर solstone ऐप सेट अप करें। आप जो इसके साथ साझा करें, ऐप उसे लेता है और वह सब आपके जर्नल में जाता है।
+
+journal.window.transcripts.browse.start.waiting = solstone ऐप की जोड़ी बन चुकी है। यह जो भी डेटा लेता है, वह आपके जर्नल में जाता है, और वह आपको यहाँ दिखेगा।
+
+journal.window.transcripts.consent.trash.copy.imported.content = इंपोर्ट की गई सामग्री
+
+journal.window.transcripts.stretch.copy.waits.rest = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई चल रही है, इसलिए इसका कुछ हिस्सा अब भी आपके जर्नल में है। इसके पूरा होने पर इस समयावधि को फिर मिटाएँ।
+
+journal.window.transcripts.trash.copy.waits.erase = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए यह नहीं मिटा। इसके पूरा होने पर फिर कोशिश करें।
+
+journal.window.transcripts.trash.copy.waits.move = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए इसे नहीं ले जाया गया। इसके पूरा होने पर फिर कोशिश करें।

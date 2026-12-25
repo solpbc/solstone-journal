@@ -2124,7 +2124,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = alle Facetten anzei
 
 journal.window.facets.activities.copy.empty.today.heading = heute noch nichts
 
-journal.window.facets.activities.copy.evidence.open = in Transkripten öffnen ›
+journal.window.facets.activities.copy.evidence.open = in Erinnerungen öffnen ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = öffnen ›
 
@@ -2699,7 +2699,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = nichts d
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = bemerkt in
 
-journal.window.facets.curation.response.copy.empty.state = nichts zu prüfen. noch keine Vorschläge für neue Strukturen.
+journal.window.facets.curation.response.copy.empty.state = gerade gibt es nichts zu prüfen.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = alle getrennt lassen
 
@@ -3105,7 +3105,7 @@ journal.window.facets.experiences.action.open.in.activities = in Aktivitäten ö
 
 journal.window.facets.experiences.action.open.photo = Foto öffnen
 
-journal.window.facets.experiences.action.open.transcripts = in Transkripten öffnen
+journal.window.facets.experiences.action.open.transcripts = in Erinnerungen öffnen
 
 journal.window.facets.experiences.action.remove = entfernen
 
@@ -4408,8 +4408,8 @@ journal.window.map.entry.time.missing.arrival = Ankunft nicht bekannt
 journal.window.map.entry.time.missing.departure = keine Abreise gemeldet
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    [one] in Transkripten öffnen: { $count } Segment
-   *[other] in Transkripten öffnen: { $count } Segmente
+    [one] in Erinnerungen öffnen: { $count } Segment
+   *[other] in Erinnerungen öffnen: { $count } Segmente
 }
 
 journal.window.map.entry.visit.margin.inside.place = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt, und all das liegt in { $place }.
@@ -4442,7 +4442,7 @@ journal.window.map.leaflet.zoom.out = Herauszoomen
 
 journal.window.map.link.label.next.month = nächster Monat
 
-journal.window.map.link.label.open.in.transcripts = in Transkripten öffnen
+journal.window.map.link.label.open.in.transcripts = in Erinnerungen öffnen
 
 journal.window.map.link.label.open.the.day = den Tag öffnen
 
@@ -4815,7 +4815,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = ein ausgeblendeter O
 
 journal.window.map.visible.text.a.place.is.a.spot.your = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Ortsdaten ergeben nie einen Ort.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ein Ort bleibt so lange wie ein Segment, aus dem er entstanden ist. löschst du diese Segmente in den Transkripten, verschwinden auch der Ort und sein Name.
+journal.window.map.visible.text.a.place.lasts.as.long.as = ein Ort bleibt so lange wie ein Segment, aus dem er kam. lösche diese Segmente in der Ansicht Erinnerungen, dann verschwinden der Ort und sein Name.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = ein Ort entsteht aus Besuchen oder Aufenthalten an zwei oder mehr Tagen, alle innerhalb von 50 m voneinander und mehr als 100 m von jedem anderen Ort entfernt. spätere innerhalb von 50 m von ihm kommen dazu. ein Aufenthalt oder Besuch mit einer Fehlerspanne über 50 m bildet nie einen Ort und kommt nie zu einem dazu.
 
@@ -4835,7 +4835,7 @@ journal.window.map.visible.text.days.with.a.stop = Tage mit einem Halt
 
 journal.window.map.visible.text.each.area.is.about.km.across = jeder Bereich ist etwa 1 km breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = jeder Datensatz oben lässt sich in den Transkripten öffnen, wo du seine Segmente wie alle anderen löschst. gelöschte Segmente erscheinen hier und in der Suche nicht mehr.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Kartenansicht und der Suche.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat. jeder Messwert steht auf der Seite des jeweiligen Tages.
 
@@ -4893,7 +4893,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = es gibt keine Straßen
 
 journal.window.map.visible.text.there.s.no.street.map.the = es gibt keine Straßenkarte. die Namen wurden mit deinem Journal geliefert oder von dir heruntergeladen. an Kartendienste gehen keine Anfragen.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = um einen Besuch oder Aufenthalt zu entfernen, öffne den zugehörigen Tag und lösche die Einträge dazu in den Transkripten. ein Ort bleibt so lange, wie es dort einen Besuch oder Aufenthalt gibt.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = um einen Besuch oder Aufenthalt zu entfernen, öffne seinen Tag und lösche seine Einträge in der Ansicht Erinnerungen. ein Ort bleibt so lange, wie es dort einen Besuch oder Aufenthalt gibt.
 
 journal.window.map.visible.text.what.you.call.a.place.a = wie du einen Ort nennst, ob mit einem Namen, Zuhause oder Arbeit, nutzt dein Journal bei der Suche und beim eigenen Denken. ein Agent darf den Namen lesen, wenn er die Transkripte im ganzen Journal sehen darf.
 
@@ -4965,7 +4965,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = Fehlerspanne �
 
 journal.window.map.window.explanation.no.named.town.nearby = keine Ortschaft mit Namen in der Nähe
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = öffne es in den Transkripten, um es anzusehen oder zu löschen
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = öffne es in der Ansicht Erinnerungen, um es anzusehen oder zu löschen
 
 journal.window.map.window.explanation.the.area.with.the.most.days = der Bereich mit den meisten Tagen
 
@@ -5167,7 +5167,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     [one] 1 Auswahl als { $candidate_name } gespeichert.
    *[other] { $resolved } Auswahlen als { $candidate_name } gespeichert.
 }
-journal.window.facets.curation.set.aside.subtitle = automatisch erledigt oder zurückgestellt; in der Anzahl oben nicht enthalten.
+journal.window.facets.curation.set.aside.subtitle = automatisch erledigt oder zurückgestellt. hier wartet nichts auf eine Antwort.
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] { $shown } von { $total_quantity ->
@@ -5331,3 +5331,25 @@ journal.window.map.month.live.zoomed.out = verkleinert
 journal.window.map.time.since.day = ab { $start }
 
 journal.window.map.time.until.day = bis { $end }
+
+journal.window.facets.curation.ambiguity.apply = speichern
+
+journal.window.facets.curation.ambiguity.no = nein
+
+journal.window.facets.curation.ambiguity.origins = wo sie auftauchten
+
+journal.window.facets.curation.ambiguity.origins.one = wo dieser Name auftauchte
+
+journal.window.facets.curation.ambiguity.same = ist "{ $ambiguous_name }" dasselbe wie { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.same.person = ist "{ $ambiguous_name }" dieselbe Person wie { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.unticked = wenn du einige ankreuzt, bleiben die übrigen für später hier.
+
+journal.window.facets.curation.ambiguity.which.names = welche davon sind { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = welcher Eintrag passt zu den angekreuzten Namen?
+
+journal.window.facets.curation.ambiguity.yes = ja
+
+journal.window.facets.curation.review.lead = die stärksten Vorschläge deines Journals stehen zuerst. der Rest kann warten, und nichts geht kaputt, wenn du sie nie beantwortest.

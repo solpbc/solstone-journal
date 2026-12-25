@@ -114,13 +114,13 @@ journal.window.items.reader.merged.fallback = plusieurs éléments de cette entr
 
 journal.window.items.reader.no.description = aucune description enregistrée pour cette image pour l’instant.
 
-journal.window.items.reader.open.day = ouvrir dans les transcriptions
+journal.window.items.reader.open.day = ouvrir dans souvenirs
 
 journal.window.items.reader.open.photo.day = ouvrir cette journée
 
-journal.window.items.reader.screen.text = texte à l’écran
+journal.window.items.reader.screen.text = texte dans cette capture d’écran
 
-journal.window.items.reader.truncated = cet élément est volumineux ; seul le début s’affiche ici. ouvre-le dans les transcriptions pour voir la suite.
+journal.window.items.reader.truncated = cet élément est volumineux ; seul le début s’affiche ici. ouvre-le dans la vue souvenirs pour voir la suite.
 
 journal.window.items.response.error.invalid.item = cette adresse d’élément n’a pas été reconnue.
 
@@ -1223,7 +1223,7 @@ journal.window.settings.field.label.keep.originals = garder les fichiers d’ori
 
 journal.window.settings.field.label.leave.out.other.voices = exclure les autres voix
 
-journal.window.settings.field.label.log.retention = durée de conservation des logs
+journal.window.settings.field.label.log.retention = effacer automatiquement les anciens logs
 
 journal.window.settings.field.label.lucide.icon = icône lucide
 
@@ -2014,10 +2014,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [none-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération
         [none-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] retrait de tes sauvegardes dans les transcriptions
-        [transcripts-erasing] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] retrait de tes sauvegardes dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] retrait de tes sauvegardes dans la vue souvenirs
+        [transcripts-erasing] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] retrait de tes sauvegardes dans le corps
         [body-erasing] retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2065,10 +2065,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [none-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [none-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [none-both] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [transcripts-plain] retrait de tes sauvegardes dans les transcriptions · certaines sauvegardes plus anciennes le contiennent encore.
-        [transcripts-erasing] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [transcripts-except] retrait de tes sauvegardes dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [transcripts-both] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [transcripts-plain] retrait de tes sauvegardes dans la vue souvenirs · certaines sauvegardes plus anciennes le contiennent encore.
+        [transcripts-erasing] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [transcripts-except] retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [transcripts-both] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [body-plain] retrait de tes sauvegardes dans le corps · certaines sauvegardes plus anciennes le contiennent encore.
         [body-erasing] retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [body-except] retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
@@ -2116,10 +2116,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [none-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [none-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [none-both] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [transcripts-plain] retrait de tes sauvegardes dans les transcriptions · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [transcripts-erasing] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [transcripts-except] retrait de tes sauvegardes dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [transcripts-both] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [transcripts-plain] retrait de tes sauvegardes dans la vue souvenirs · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [transcripts-erasing] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [transcripts-except] retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [transcripts-both] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [body-plain] retrait de tes sauvegardes dans le corps · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [body-erasing] retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [body-except] retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
@@ -2167,10 +2167,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [none-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [none-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [none-both] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [transcripts-plain] retrait de tes sauvegardes dans les transcriptions · des copies peuvent rester dans ton stockage.
-        [transcripts-erasing] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [transcripts-except] retrait de tes sauvegardes dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [transcripts-both] retrait de tes sauvegardes dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [transcripts-plain] retrait de tes sauvegardes dans la vue souvenirs · des copies peuvent rester dans ton stockage.
+        [transcripts-erasing] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [transcripts-except] retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [transcripts-both] retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [body-plain] retrait de tes sauvegardes dans le corps · des copies peuvent rester dans ton stockage.
         [body-erasing] retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [body-except] retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
@@ -2218,10 +2218,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [none-erasing] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération
         [none-except] suppression quand tu as désactivé la sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] suppression quand tu as désactivé la sauvegarde dans les transcriptions
-        [transcripts-erasing] suppression quand tu as désactivé la sauvegarde dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] suppression quand tu as désactivé la sauvegarde dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] suppression quand tu as désactivé la sauvegarde dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs
+        [transcripts-erasing] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] suppression quand tu as désactivé la sauvegarde dans le corps
         [body-erasing] suppression quand tu as désactivé la sauvegarde dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] suppression quand tu as désactivé la sauvegarde dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2269,10 +2269,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [none-erasing] fusion avec une autre facette, avec effacement de ce qui bloquait l’opération
         [none-except] fusion avec une autre facette, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] fusion avec une autre facette, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] fusion avec une autre facette dans les transcriptions
-        [transcripts-erasing] fusion avec une autre facette dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] fusion avec une autre facette dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] fusion avec une autre facette dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] fusion avec une autre facette dans la vue souvenirs
+        [transcripts-erasing] fusion avec une autre facette dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] fusion avec une autre facette dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] fusion avec une autre facette dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] fusion avec une autre facette dans le corps
         [body-erasing] fusion avec une autre facette dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] fusion avec une autre facette dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2320,10 +2320,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [none-erasing] fin de la suppression, avec effacement de ce qui bloquait l’opération
         [none-except] fin de la suppression, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] fin de la suppression, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] fin de la suppression dans les transcriptions
-        [transcripts-erasing] fin de la suppression dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] fin de la suppression dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] fin de la suppression dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] fin de la suppression dans la vue souvenirs
+        [transcripts-erasing] fin de la suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] fin de la suppression dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] fin de la suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] fin de la suppression dans le corps
         [body-erasing] fin de la suppression dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] fin de la suppression dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2377,10 +2377,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [none-erasing] retrait après ta confirmation, avec effacement de ce qui bloquait l’opération
         [none-except] retrait après ta confirmation, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] retrait après ta confirmation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] retrait après ta confirmation dans les transcriptions
-        [transcripts-erasing] retrait après ta confirmation dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] retrait après ta confirmation dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] retrait après ta confirmation dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] retrait après ta confirmation dans la vue souvenirs
+        [transcripts-erasing] retrait après ta confirmation dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] retrait après ta confirmation dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] retrait après ta confirmation dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] retrait après ta confirmation dans le corps
         [body-erasing] retrait après ta confirmation dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] retrait après ta confirmation dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2428,10 +2428,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [none-erasing] retrait, avec effacement de ce qui bloquait l’opération
         [none-except] retrait, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] retrait, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] retrait dans les transcriptions
-        [transcripts-erasing] retrait dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] retrait dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] retrait dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] retrait dans la vue souvenirs
+        [transcripts-erasing] retrait dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] retrait dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] retrait dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] retrait dans le corps
         [body-erasing] retrait dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] retrait dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2479,10 +2479,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [none-erasing] suppression, avec effacement de ce qui bloquait l’opération
         [none-except] suppression, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] suppression, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] suppression dans les transcriptions
-        [transcripts-erasing] suppression dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] suppression dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] suppression dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] suppression dans la vue souvenirs
+        [transcripts-erasing] suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] suppression dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] suppression dans le corps
         [body-erasing] suppression dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] suppression dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2530,10 +2530,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [none-erasing] effacement, avec effacement de ce qui bloquait l’opération
         [none-except] effacement, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] effacement, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] effacement dans les transcriptions
-        [transcripts-erasing] effacement dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] effacement dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] effacement dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] effacement dans la vue souvenirs
+        [transcripts-erasing] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] effacement dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] effacement dans le corps
         [body-erasing] effacement dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] effacement dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2581,10 +2581,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [none-erasing] retrait car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
         [none-except] retrait car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] retrait car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] retrait car "exclure les autres voix" était activé dans les transcriptions
-        [transcripts-erasing] retrait car "exclure les autres voix" était activé dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] retrait car "exclure les autres voix" était activé dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] retrait car "exclure les autres voix" était activé dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] retrait car "exclure les autres voix" était activé dans la vue souvenirs
+        [transcripts-erasing] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] retrait car "exclure les autres voix" était activé dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] retrait car "exclure les autres voix" était activé dans le corps
         [body-erasing] retrait car "exclure les autres voix" était activé dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] retrait car "exclure les autres voix" était activé dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2632,10 +2632,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [none-erasing] effacement, avec effacement de ce qui bloquait l’opération
         [none-except] effacement, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] effacement, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] effacement dans les transcriptions
-        [transcripts-erasing] effacement dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] effacement dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] effacement dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] effacement dans la vue souvenirs
+        [transcripts-erasing] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] effacement dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] effacement dans le corps
         [body-erasing] effacement dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] effacement dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2683,10 +2683,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [none-erasing] effacement à la date prévue, avec effacement de ce qui bloquait l’opération
         [none-except] effacement à la date prévue, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] effacement à la date prévue, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] effacement à la date prévue dans les transcriptions
-        [transcripts-erasing] effacement à la date prévue dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] effacement à la date prévue dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] effacement à la date prévue dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] effacement à la date prévue dans la vue souvenirs
+        [transcripts-erasing] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] effacement à la date prévue dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] effacement à la date prévue dans le corps
         [body-erasing] effacement à la date prévue dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] effacement à la date prévue dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2734,10 +2734,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [none-erasing] récupération, avec effacement de ce qui bloquait l’opération
         [none-except] récupération, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] récupération, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] récupération dans les transcriptions
-        [transcripts-erasing] récupération dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] récupération dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] récupération dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] récupération dans la vue souvenirs
+        [transcripts-erasing] récupération dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] récupération dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] récupération dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] récupération dans le corps
         [body-erasing] récupération dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] récupération dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2785,10 +2785,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [none-erasing] mise à la corbeille, avec effacement de ce qui bloquait l’opération
         [none-except] mise à la corbeille, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] mise à la corbeille, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] mise à la corbeille dans les transcriptions
-        [transcripts-erasing] mise à la corbeille dans les transcriptions, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] mise à la corbeille dans les transcriptions, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] mise à la corbeille dans les transcriptions, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] mise à la corbeille dans la vue souvenirs
+        [transcripts-erasing] mise à la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] mise à la corbeille dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] mise à la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [body-plain] mise à la corbeille dans le corps
         [body-erasing] mise à la corbeille dans le corps, avec effacement de ce qui bloquait l’opération
         [body-except] mise à la corbeille dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -3523,7 +3523,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] aucune sauvegarde ne peut restaurer { $remaining } éléments effacés, mais leurs copies restent dans ton bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = ton stockage a refusé la suppression ou l’a acceptée sans retirer les copies. si la clé de ton journal ne peut pas supprimer de fichiers, accorde-lui cette autorisation.
+journal.window.settings.trash.backup.storage.refused = ton stockage a refusé, ou a accepté en les gardant. si la clé de stockage de ton journal ne peut pas supprimer de fichiers, accorde-lui cette autorisation.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
         [one] aucune sauvegarde ne peut restaurer { $remaining } élément effacé. ton journal n’a pas pu confirmer la disparition de ses copies dans ton bucket.
@@ -4191,7 +4191,7 @@ journal.window.settings.visible.text.local.access.is.open = l’accès local est
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = le traitement local de la parole utilise { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = conservation limitée désactivée. les logs de fonctionnement sont gardés indéfiniment.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = ton journal garde tous ses logs. pour effacer les plus anciens, active d’abord "effacer automatiquement les anciens logs".
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = créer une copie chiffrée que tu peux lire, toi seulement
 
@@ -4829,7 +4829,7 @@ journal.window.sources.email.discover.hint.paid.imap = L’accès IMAP chez ce f
 
 journal.window.sources.email.discover.hint.per.device = crée un mot de passe IMAP pour cet appareil dans les paramètres de sécurité de ton fournisseur et colle-le ci-dessous.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail se connecte en local via Proton Mail Bridge sur cet ordinateur (127.0.0.1:1143 avec STARTTLS), ce qui exige un abonnement Proton Mail. Colle le mot de passe IMAP de Bridge ci-dessous et accepte son certificat local. Les comptes Proton gratuits peuvent exporter des messages avec Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail se connecte via Proton Mail Bridge sur l’ordinateur de ton journal (127.0.0.1:1143 avec STARTTLS), ce qui nécessite une offre payante Proton Mail. colle le mot de passe IMAP de Bridge ci-dessous et fais confiance à son certificat local. les comptes Proton gratuits peuvent exporter des messages avec Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.titan = si la connexion est refusée, active les apps de messagerie tierces dans les paramètres de ta messagerie web Titan.
 
@@ -5340,7 +5340,7 @@ journal.window.sources.email.steady.boundary1 = si tu supprimes dans Gmail un e-
 
 journal.window.sources.email.steady.boundary2 = les messages que tu supprimes dans ton journal vont dans sa corbeille et ne reviennent pas lors d’une synchronisation ultérieure.
 
-journal.window.sources.email.steady.boundary3 = pour mettre un e-mail à la corbeille, ouvre-le dans les transcriptions et supprime-le.
+journal.window.sources.email.steady.boundary3 = pour mettre un e-mail à la corbeille, ouvre-le dans la vue souvenirs et supprime-le.
 
 journal.window.sources.email.steady.check.started = recherche de nouveaux messages dans Gmail.
 
@@ -5942,7 +5942,7 @@ journal.window.sources.photos.picker.empty = aucune photo pour ce mois.
 
 journal.window.sources.photos.picker.heading = photos dans ton journal
 
-journal.window.sources.photos.picker.intro = sélectionne une ou plusieurs photos à mettre à la corbeille de ton journal. tu peux aussi supprimer une photo depuis sa journée dans les transcriptions.
+journal.window.sources.photos.picker.intro = sélectionne une ou plusieurs photos pour les mettre à la corbeille de ton journal. tu peux aussi supprimer une photo depuis sa journée dans la vue souvenirs.
 
 journal.window.sources.photos.picker.load.more = charger la suite
 
@@ -7537,7 +7537,7 @@ journal.window.sources.bluesky.widen.cancel = garder le choix actuel
 
 journal.window.sources.bluesky.footer.edits = les modifications apportées à une publication ou à un article déjà dans ton journal mettent l’élément à jour ici. les éléments supprimés ou annulés sur Bluesky ou sur l’hébergeur de ton compte restent dans ton journal une fois reçus.
 
-journal.window.sources.bluesky.footer.trash = pour supprimer une publication, un article ou une action de ton journal, ouvre l’élément à son jour dans les transcriptions et mets-le à la corbeille. les éléments supprimés ne reviennent pas lors d’une synchronisation ultérieure.
+journal.window.sources.bluesky.footer.trash = pour supprimer une publication, un article ou une action de ton journal, ouvre l’élément à son jour dans la vue souvenirs et mets-le à la corbeille. les éléments supprimés ne reviennent pas lors d’une synchronisation ultérieure.
 
 journal.window.sources.bluesky.disc.title = déconnecter { $account } ?
 
@@ -8281,3 +8281,25 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }ouvre les mots de passe d’application Google{ $link_end } et connecte-toi à ton compte Google.
+
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = demande de l’aide si tu dois aussi les retirer.
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = ton journal n’a pas pu lire ce qu’il faut pour les retirer.
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = ton journal ne peut pas utiliser ta sauvegarde pour l’instant. ouvre la sauvegarde pour la vérifier.
+
+journal.window.settings.trash.aside.count = { $quantity ->
+    [one] la restauration de ton journal a mis de côté { $count } fichier qu’elle ne peut pas rattacher à un enregistrement, et il pourrait s’agir d’une copie d’un élément que tu as effacé.
+    [many] la restauration de ton journal a mis de côté { $count } de fichiers qu’elle ne peut pas rattacher à un enregistrement, et n’importe lequel d’entre eux pourrait être une copie d’un élément que tu as effacé.
+   *[other] la restauration de ton journal a mis de côté { $count } fichiers qu’elle ne peut pas rattacher à un enregistrement, et n’importe lequel d’entre eux pourrait être une copie d’un élément que tu as effacé.
+}
+
+journal.window.settings.trash.aside.link = ouvrir la sauvegarde pour en voir plus
+
+journal.window.settings.trash.backup.delete.refused = ton stockage a refusé. si la clé de stockage de ton journal ne peut pas supprimer de fichiers, accorde-lui cette autorisation.
+
+journal.window.settings.trash.unread.count = { $quantity ->
+    [one] { $count } élément de la corbeille est illisible ; ton journal ne peut ni le récupérer ni l’effacer. demande de l’aide pour cet élément.
+    [many] { $count } d’éléments de la corbeille sont illisibles ; ton journal ne peut ni les récupérer ni les effacer. demande de l’aide pour ces éléments.
+   *[other] { $count } éléments de la corbeille sont illisibles ; ton journal ne peut ni les récupérer ni les effacer. demande de l’aide pour ces éléments.
+}

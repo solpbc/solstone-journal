@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = Denken bereit: { $lane } { $model 
 
 journal.cli.brain.ready.spp = Denken bereit: vertrauliche Verarbeitung
 
-journal.cli.brain.ready.spp.checked = Denken bereit: vertrauliche Verarbeitung, geprüft vor { $age }
+journal.cli.brain.ready.spp.checked = Denken bereit: vertrauliche Verarbeitung, Bereitschaft vor { $age } geprüft
 
 journal.cli.brain.ready.spp.model = Denken bereit: vertrauliche Verarbeitung { $model }
 
-journal.cli.brain.ready.spp.model.checked = Denken bereit: vertrauliche Verarbeitung { $model }, geprüft vor { $age }
+journal.cli.brain.ready.spp.model.checked = Denken bereit: vertrauliche Verarbeitung { $model }, Bereitschaft vor { $age } geprüft
 
 journal.cli.brain.ready.unknown = Denken bereit: unbekannt
 
@@ -1385,11 +1385,11 @@ journal.cli.maintenance.usage.unknown = Verwendung: { $syntax }{ $line_break }{ 
 
 journal.cli.offload.guidance.changed.retry = die Auslagerung wurde gestoppt, weil sich dein Journal geändert hat, während sie lief. von diesem Computer wurde nichts entfernt. führ sie erneut aus.
 
-journal.cli.offload.guidance.changed.review = die Auslagerung wurde gestoppt, weil sich dein Journal geändert hat, während sie lief. von diesem Computer wurde nichts entfernt. behalte die Wiederherstellungsdateien der Auslagerung und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
+journal.cli.offload.guidance.changed.review = die Auslagerung hat gestoppt, weil sich dein Journal geändert hat, während sie lief. von diesem Computer wurde nichts entfernt. hol dir dabei Hilfe.
 
 journal.cli.offload.guidance.clock = die Uhrzeit des Vorgangs konnte nicht bestätigt werden.
 
-journal.cli.offload.guidance.journal = dein Journal konnte nicht bestätigt werden. behalte seine Wiederherstellungsdateien zur Durchsicht.
+journal.cli.offload.guidance.journal = der Ordner deines Journals konnte nicht bestätigt werden, daher hat die Auslagerung gestoppt. führe sie erneut aus, und falls sie wieder stoppt, hol dir Hilfe.
 
 journal.cli.offload.guidance.platform = die Ausführung der Auslagerung ist auf dieser Plattform nicht verfügbar.
 
@@ -1397,7 +1397,7 @@ journal.cli.offload.guidance.start = die Auslagerung wurde nicht gestartet.
 
 journal.cli.offload.guidance.tool = verwend den installierten Befehl { $solstone } mit seinem mitgelieferten Sicherungswerkzeug.
 
-journal.cli.offload.guidance.unfinished = die Auslagerung wurde nicht abgeschlossen. behalte ihre Wiederherstellungsdateien und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
+journal.cli.offload.guidance.unfinished = die Auslagerung hat gestoppt, bevor sie fertig war. sie entfernt kein Original, bevor seine Kopie in deiner Sicherung überprüft wurde. führe sie erneut aus, und falls sie wieder stoppt, hol dir Hilfe.
 
 journal.cli.offload.stopped.archive.activity.busy = Auslagerung gestoppt: eine andere Sicherung oder Wiederherstellung läuft bereits.
 

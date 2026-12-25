@@ -197,7 +197,7 @@ journal.window.export.err.expired.body = esta cópia ficou 24 horas sem uso e fo
 
 journal.window.export.err.expired.title = a cópia preparada expirou
 
-journal.window.export.err.generic.body = algo interrompeu a preparação, então nenhum ZIP parcial foi mantido. tente preparar novamente.
+journal.window.export.err.generic.body = algo interrompeu a preparação, então nenhum ZIP parcial foi mantido. tente novamente e, se parar de novo, procure ajuda.
 
 journal.window.export.err.generic.title = não foi possível preparar esta cópia
 
@@ -267,9 +267,9 @@ journal.window.export.move.step4 = quando o novo diário estiver funcionando sem
 
 journal.window.export.move.summary = vai levar seu diário para um computador novo?
 
-journal.window.export.offload.degraded.body = algumas gravações mais antigas podem estar só no seu backup e não estar neste ZIP. verifique o backup antes de mover ou aposentar este diário.
+journal.window.export.offload.degraded.body = algumas gravações mais antigas podem estar só no seu backup e não estar neste ZIP. mantenha seu backup e procure ajuda antes de aposentar este diário.
 
-journal.window.export.offload.degraded.title = não foi possível ler todo o registro da liberação de espaço
+journal.window.export.offload.degraded.title = não foi possível ler todo o registro do que a liberação de espaço de mídia moveu
 
 journal.window.export.offload.healthy.body = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. suas configurações de backup e o registro da liberação de espaço estão incluídos, então um diário restaurado ainda pode trazer esses dias de volta se você tiver seu backup e sua chave de recuperação.
 
@@ -1660,7 +1660,7 @@ journal.window.health.speech.packs.explanation.offline = o computador do seu di�
 
 journal.window.health.speech.packs.explanation.offline.zero.saved = o computador do seu diário não conseguiu conectar a updates.solstone.app. ele vai tentar novamente automaticamente.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } foi removido ou cancelado para este diário. instale-o nas configurações de transcrição ou mude o idioma das gravações que aguardam em transcrições.
+journal.window.health.speech.packs.explanation.suppressed = { $language } foi removido ou cancelado para este diário. instale-o nas configurações de transcrição ou mude o idioma das gravações que aguardam na visualização lembranças.
 
 journal.window.health.speech.packs.explanation.unknown = não foi possível ler o estado local de { $language } agora.
 
@@ -1676,7 +1676,7 @@ journal.window.health.speech.packs.open.settings = abrir configurações de tran
 
 journal.window.health.speech.packs.open.thinking = abrir pensamento
 
-journal.window.health.speech.packs.open.transcripts = ver em transcrições
+journal.window.health.speech.packs.open.transcripts = ver em lembranças
 
 journal.window.health.speech.packs.row.title = arquivos de fala em { $language }
 
@@ -1863,19 +1863,19 @@ journal.window.health.status.working = em andamento…
 
 journal.window.health.storage.privacy.accept = manter neste disco
 
-journal.window.health.storage.privacy.accepted = você escolheu manter seu diário neste disco, onde outras contas deste computador podem conseguir lê-lo.
+journal.window.health.storage.privacy.accepted = você escolheu manter seu diário neste disco, onde outras contas no computador do seu diário podem conseguir lê-lo.
 
 journal.window.health.storage.privacy.changed = o armazenamento do seu diário mudou. recarregue esta página, por favor, antes de escolher.
 
 journal.window.health.storage.privacy.heading = privacidade da pasta do diário
 
-journal.window.health.storage.privacy.private = a pasta do seu diário é privada para a sua conta neste computador.
+journal.window.health.storage.privacy.private = a pasta do seu diário é privada para a sua conta no computador dele.
 
 journal.window.health.storage.privacy.save.failed = não foi possível salvar sua escolha. tente novamente, por favor.
 
 journal.window.health.storage.privacy.unavailable = não foi possível verificar a privacidade da pasta do seu diário.
 
-journal.window.health.storage.privacy.warning = outras contas neste computador podem conseguir ler seu diário. não foi possível tornar a pasta dele privada neste disco. você pode mantê-lo neste disco ou movê-lo para um disco que mantenha as pastas privadas.
+journal.window.health.storage.privacy.warning = outras contas no computador do seu diário podem conseguir ler seu diário. não foi possível tornar a pasta dele privada neste disco. você pode mantê-lo neste disco ou movê-lo para um disco que mantenha as pastas privadas.
 
 journal.window.health.talent.names.entities.detection.entity.detection = detecção de entidades
 
@@ -2424,7 +2424,7 @@ journal.window.health.work.hold.day.steps =
        *[other] { $day }: { $count } etapas não terminaram ({ $steps }).
     }
 
-journal.window.health.work.hold.open.transcripts = abrir em transcrições
+journal.window.health.work.hold.open.transcripts = abrir em lembranças
 
 journal.window.health.work.hold.page = página { $page } de { $pages }
 
@@ -3726,7 +3726,7 @@ journal.window.home.originals.row.nothing.else.goes =
        *[other] nada mais vai junto com eles.
     }
 
-journal.window.home.originals.row.open.transcripts = abrir em transcrições
+journal.window.home.originals.row.open.transcripts = abrir em lembranças
 
 journal.window.home.originals.row.says.described = descrição: { $words }
 
@@ -3857,7 +3857,7 @@ journal.window.home.status.service.restarting = { $service } continua parando e 
 
 journal.window.home.status.service.stopped = { $service } parou e não reiniciou por conta própria.
 
-journal.window.home.status.transcripts.today = ver as transcrições de hoje
+journal.window.home.status.transcripts.today = ver hoje em lembranças
 
 journal.window.home.text.backup.status.is.unavailable = o estado do backup está indisponível.
 
@@ -4574,7 +4574,7 @@ journal.window.health.device.capture.offline.last.added = { $device } adicionou 
 
 journal.window.health.disclosure.label.review.items.on.hold = revisar itens separados
 
-journal.window.health.history.left.excluded = importações, itens separados e a última semana não entram na conta.
+journal.window.health.history.left.excluded = estas contagens deixam de fora importações, itens separados e a última semana.
 
 journal.window.health.history.left.outputs = { $quantity ->
     [one] falta { $count } resultado diário
@@ -4671,9 +4671,9 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = pasta "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    [one] seu diário tem { $count } pasta que sobrou
-    [many] seu diário tem { $count } de pastas que sobraram
-   *[other] seu diário tem { $count } pastas que sobraram
+        [one] { $count } pasta que seu diário criou
+        [many] { $count } de pastas que seu diário criou
+       *[other] { $count } pastas que seu diário criou
     }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -4697,17 +4697,17 @@ journal.window.health.search.checked.updated = { $quantity ->
     }
 
 journal.window.health.work.hold.files.aside = { $quantity ->
-    [one] { $count } arquivo não pode ser processado, e tentar novamente não vai ajudar.
-    [many] { $days_quantity ->
-        [one] { $count } de arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
-        [many] { $count } de arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
-       *[other] { $count } de arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
-    }
-   *[other] { $days_quantity ->
-        [one] { $count } arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
-        [many] { $count } arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
-       *[other] { $count } arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
-    }
+        [one] { $count } arquivo não pode ser processado, e tentar novamente não vai ajudar.
+        [many] { $days_quantity ->
+            [one] { $count } de arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+            [many] { $count } de arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+           *[other] { $count } de arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
+        }
+       *[other] { $days_quantity ->
+            [one] { $count } arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+            [many] { $count } arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+           *[other] { $count } arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
+        }
     }
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
@@ -4721,3 +4721,81 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
     [many] { $total } de itens separados no seu diário · dá para tentar { $retryable } de novo.
    *[other] { $total } itens separados no seu diário · dá para tentar { $retryable } de novo.
     }
+
+journal.window.export.err.busy.body = outra cópia já está sendo preparada ou baixada. tente novamente quando ela terminar.
+
+journal.window.export.err.busy.title = outra cópia está em andamento
+
+journal.window.export.err.download.body = o ZIP preparado sumiu ou não pode ser lido. prepare uma nova cópia e, se acontecer de novo, procure ajuda.
+
+journal.window.export.err.download.title = não foi possível baixar esta cópia
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+        [one] { $count } pasta de faceta que sobrou
+        [many] { $count } de pastas de faceta que sobraram
+       *[other] { $count } pastas de faceta que sobraram
+    }
+
+journal.window.health.integrity.facets.leftover.move.like = mover atividades para "{ $facet }"
+
+journal.window.health.integrity.facets.like = com nome parecido ao da sua faceta "{ $facet }"
+
+journal.window.health.integrity.facets.like.muted = com nome parecido ao da sua faceta em pausa "{ $facet }"
+
+journal.window.home.originals.copy.done.declined.gone = o que você escolheu não está mais na lista. ele pode já ter sido excluído ou mantido.
+
+journal.window.home.originals.copy.done.declined.gone.some = alguns dos que você escolheu não estão mais na lista, então nada foi alterado. escolha novamente entre os que restam.
+
+journal.window.view.activities.keywords = atividades, dia, calendário, facetas, fiz, reuniões
+
+journal.window.view.agents.keywords = agentes, claude, chatgpt, mcp, conectar, solstone.me, ia, ai, assistente, acesso, privacidade
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, handle, nome de usuário, solstone.me, Spaces, espaços
+
+journal.window.view.backup.keywords = backup, restaurar, chave, criptografado, cópia, recuperação, nuvem
+
+journal.window.view.body.keywords = corpo, saúde, sono, treino, strava, oura, apple, coração, frequência cardíaca, passos, peso, fitness, atividade física
+
+journal.window.view.curation.keywords = sugestões, revisão, revisar, duplicatas, mesclar, organizar
+
+journal.window.view.entities.keywords = entidades, pessoas, nomes, empresas, projetos, ferramentas, contatos
+
+journal.window.view.experiences.keywords = vivências, momentos, histórias, destaques, dias, atividades
+
+journal.window.view.export.keywords = exportação, exportar, zip, baixar, download, mover, portátil, cópia
+
+journal.window.view.health.keywords = estado, saúde, erros, processamento, funcionando, problema, quebrado, lento, atualização, versão
+
+journal.window.view.home.keywords = hoje, início, ontem, resumo, semana
+
+journal.window.view.import.keywords = importação, importar, enviar, upload, chatgpt, claude, gemini, calendário, notas, strava, arquivo, adicionar
+
+journal.window.view.items.keywords = itens, documentos, notas, pdf, fotos, capturas de tela, transcrições, pastas, importações, arquivos, imagens
+
+journal.window.view.map.keywords = mapa, localização, lugares, onde, gps, viagens, deslocamentos, visitas, estadias
+
+journal.window.view.memories.date.holds = tem entradas
+
+journal.window.view.memories.keywords = lembranças, transcrições, dia, linha do tempo, fotos, conversas, lugares, áudio, tela, gravação, disse, falou, ouviu, escutar
+
+journal.window.view.network.keywords = rede, dispositivos, parear, celular, computador, privado, link, qr, wifi, wi-fi, internet, conexão, tablet
+
+journal.window.view.notifications.keywords = notificações, avisos, alertas, histórico
+
+journal.window.view.search.keywords = busca, buscar, encontrar, procurar
+
+journal.window.view.settings.keywords = configurações, perfil, facetas, chaves, armazenamento, retenção, transcrição, senha, entrar, idioma, fuso horário, privacidade, excluir, lixeira, registros
+
+journal.window.view.sources.keywords = fontes, dispositivos, áudio, tela, adicionado, microfone, câmera, e-mail, navegador, celular, privacidade
+
+journal.window.view.speakers.keywords = quem falou, voz, vozes, quem, disse, falante
+
+journal.window.view.stats.keywords = estatísticas, uso, tokens, disco, horas, números, armazenamento
+
+journal.window.view.support.keywords = suporte, ajuda, relatar, problema, erro, bug, contato, dúvida
+
+journal.window.view.thinking.keywords = pensamento, modelo, ia, ai, processamento, local, claude, gemini, gpt, execuções, chatgpt, chave de api, privacidade
+
+journal.window.view.tiles.keywords = tiles, web tiles, visualizações, apps, dasl
+
+journal.window.view.year.keywords = ano, anos, calendário, lugares, pessoas, nomes, semanas

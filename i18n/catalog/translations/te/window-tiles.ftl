@@ -256,3 +256,5 @@ journal.window.tiles.offers.public = మీరు దీన్ని చేర�
 journal.window.tiles.offers.unavailable = ప్రయత్నించదగిన టైల్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.tiles.lede.browser = టైల్‌లు solstone యాప్‌లో తెరుచుకుంటాయి. మీరు వాటిని ఇక్కడ చేర్చవచ్చు, పిన్ చేయవచ్చు, తీసివేయవచ్చు.
+
+journal.window.view.tiles.keywords = టైల్‌లు, వెబ్ టైల్‌లు, వ్యూలు, యాప్‌లు, dasl

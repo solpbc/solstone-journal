@@ -269,10 +269,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [none-erasing] se quitó de tus copias de seguridad, borrando lo que estaba en el camino
      [none-except] se quitó de tus copias de seguridad, excepto notas en facetas que ya no están en tu diario
      [none-both] se quitó de tus copias de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se quitó de tus copias de seguridad en transcripciones
-     [transcripts-erasing] se quitó de tus copias de seguridad en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se quitó de tus copias de seguridad en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se quitó de tus copias de seguridad en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se quitó de tus copias de seguridad en la vista recuerdos
+     [transcripts-erasing] se quitó de tus copias de seguridad en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se quitó de tus copias de seguridad en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se quitó de tus copias de seguridad en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se quitó de tus copias de seguridad en el cuerpo
      [body-erasing] se quitó de tus copias de seguridad en el cuerpo, borrando lo que estaba en el camino
      [body-except] se quitó de tus copias de seguridad en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -320,10 +320,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [none-erasing] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [none-except] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [none-both] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-plain] desde "transcripciones" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [transcripts-erasing] desde "transcripciones" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [transcripts-except] desde "transcripciones" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-both] desde "transcripciones" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-plain] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [body-plain] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
      [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [body-except] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -371,10 +371,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [none-erasing] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [none-except] se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [none-both] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [transcripts-plain] desde "transcripciones" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [transcripts-erasing] desde "transcripciones" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [transcripts-except] desde "transcripciones" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [transcripts-both] desde "transcripciones" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [transcripts-plain] en la vista recuerdos, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [body-plain] desde "cuerpo" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [body-except] desde "cuerpo" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
@@ -422,10 +422,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [none-erasing] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [none-except] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [none-both] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-plain] desde "transcripciones" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [transcripts-erasing] desde "transcripciones" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [transcripts-except] desde "transcripciones" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-both] desde "transcripciones" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-plain] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [body-plain] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
      [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [body-except] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -473,10 +473,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [none-erasing] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino
      [none-except] se eliminó cuando desactivaste la copia de seguridad, excepto notas en facetas que ya no están en tu diario
      [none-both] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se eliminó cuando desactivaste la copia de seguridad en transcripciones
-     [transcripts-erasing] se eliminó cuando desactivaste la copia de seguridad en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se eliminó cuando desactivaste la copia de seguridad en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se eliminó cuando desactivaste la copia de seguridad en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos
+     [transcripts-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se eliminó cuando desactivaste la copia de seguridad en el cuerpo
      [body-erasing] se eliminó cuando desactivaste la copia de seguridad en el cuerpo, borrando lo que estaba en el camino
      [body-except] se eliminó cuando desactivaste la copia de seguridad en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -524,10 +524,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [none-erasing] se fusionó en otra faceta, borrando lo que estaba en el camino
      [none-except] se fusionó en otra faceta, excepto notas en facetas que ya no están en tu diario
      [none-both] se fusionó en otra faceta, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se fusionó en otra faceta en transcripciones
-     [transcripts-erasing] se fusionó en otra faceta en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se fusionó en otra faceta en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se fusionó en otra faceta en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se fusionó en otra faceta en la vista recuerdos
+     [transcripts-erasing] se fusionó en otra faceta en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se fusionó en otra faceta en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se fusionó en otra faceta en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se fusionó en otra faceta en el cuerpo
      [body-erasing] se fusionó en otra faceta en el cuerpo, borrando lo que estaba en el camino
      [body-except] se fusionó en otra faceta en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -575,10 +575,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [none-erasing] se terminó de eliminar, borrando lo que estaba en el camino
      [none-except] se terminó de eliminar, excepto notas en facetas que ya no están en tu diario
      [none-both] se terminó de eliminar, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se terminó de eliminar en transcripciones
-     [transcripts-erasing] se terminó de eliminar en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se terminó de eliminar en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se terminó de eliminar en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se terminó de eliminar en la vista recuerdos
+     [transcripts-erasing] se terminó de eliminar en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se terminó de eliminar en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se terminó de eliminar en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se terminó de eliminar en el cuerpo
      [body-erasing] se terminó de eliminar en el cuerpo, borrando lo que estaba en el camino
      [body-except] se terminó de eliminar en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -626,10 +626,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [none-erasing] se quitó después de que lo aprobaste, borrando lo que estaba en el camino
      [none-except] se quitó después de que lo aprobaste, excepto notas en facetas que ya no están en tu diario
      [none-both] se quitó después de que lo aprobaste, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se quitó después de que lo aprobaste en transcripciones
-     [transcripts-erasing] se quitó después de que lo aprobaste en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se quitó después de que lo aprobaste en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se quitó después de que lo aprobaste en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se quitó después de que lo aprobaste en la vista recuerdos
+     [transcripts-erasing] se quitó después de que lo aprobaste en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se quitó después de que lo aprobaste en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se quitó después de que lo aprobaste en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se quitó después de que lo aprobaste en el cuerpo
      [body-erasing] se quitó después de que lo aprobaste en el cuerpo, borrando lo que estaba en el camino
      [body-except] se quitó después de que lo aprobaste en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -677,10 +677,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [none-erasing] se quitó, borrando lo que estaba en el camino
      [none-except] se quitó, excepto notas en facetas que ya no están en tu diario
      [none-both] se quitó, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se quitó en transcripciones
-     [transcripts-erasing] se quitó en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se quitó en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se quitó en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se quitó en la vista recuerdos
+     [transcripts-erasing] se quitó en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se quitó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se quitó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se quitó en el cuerpo
      [body-erasing] se quitó en el cuerpo, borrando lo que estaba en el camino
      [body-except] se quitó en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -728,10 +728,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [none-erasing] se eliminó, borrando lo que estaba en el camino
      [none-except] se eliminó, excepto notas en facetas que ya no están en tu diario
      [none-both] se eliminó, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se eliminó en transcripciones
-     [transcripts-erasing] se eliminó en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se eliminó en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se eliminó en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se eliminó en la vista recuerdos
+     [transcripts-erasing] se eliminó en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se eliminó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se eliminó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se eliminó en el cuerpo
      [body-erasing] se eliminó en el cuerpo, borrando lo que estaba en el camino
      [body-except] se eliminó en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -779,10 +779,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [none-erasing] se vació, borrando lo que estaba en el camino
      [none-except] se vació, excepto notas en facetas que ya no están en tu diario
      [none-both] se vació, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se vació en transcripciones
-     [transcripts-erasing] se vació en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se vació en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se vació en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se vació en la vista recuerdos
+     [transcripts-erasing] se vació en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se vació en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se vació en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se vació en el cuerpo
      [body-erasing] se vació en el cuerpo, borrando lo que estaba en el camino
      [body-except] se vació en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -830,10 +830,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [none-erasing] se quitó porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
      [none-except] se quitó porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
      [none-both] se quitó porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se quitó porque "dejar fuera otras voces" estaba activado en transcripciones
-     [transcripts-erasing] se quitó porque "dejar fuera otras voces" estaba activado en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se quitó porque "dejar fuera otras voces" estaba activado en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se quitó porque "dejar fuera otras voces" estaba activado en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos
+     [transcripts-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo
      [body-erasing] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo, borrando lo que estaba en el camino
      [body-except] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -881,10 +881,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [none-erasing] se borró, borrando lo que estaba en el camino
      [none-except] se borró, excepto notas en facetas que ya no están en tu diario
      [none-both] se borró, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se borró en transcripciones
-     [transcripts-erasing] se borró en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se borró en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se borró en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se borró en la vista recuerdos
+     [transcripts-erasing] se borró en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se borró en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se borró en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se borró en el cuerpo
      [body-erasing] se borró en el cuerpo, borrando lo que estaba en el camino
      [body-except] se borró en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -932,10 +932,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [none-erasing] se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [none-except] se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
      [none-both] se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-plain] desde "transcripciones" se borró en la fecha programada
-     [transcripts-erasing] desde "transcripciones" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [transcripts-except] desde "transcripciones" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-both] desde "transcripciones" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-plain] en la vista recuerdos, se borró en la fecha programada
+     [transcripts-erasing] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [transcripts-except] en la vista recuerdos, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-both] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [body-plain] desde "cuerpo" se borró en la fecha programada
      [body-erasing] desde "cuerpo" se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [body-except] desde "cuerpo" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -983,10 +983,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [none-erasing] se recuperó, borrando lo que estaba en el camino
      [none-except] se recuperó, excepto notas en facetas que ya no están en tu diario
      [none-both] se recuperó, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se recuperó en transcripciones
-     [transcripts-erasing] se recuperó en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se recuperó en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se recuperó en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se recuperó en la vista recuerdos
+     [transcripts-erasing] se recuperó en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se recuperó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se recuperó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se recuperó en el cuerpo
      [body-erasing] se recuperó en el cuerpo, borrando lo que estaba en el camino
      [body-except] se recuperó en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -1034,10 +1034,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [none-erasing] se movió a la papelera, borrando lo que estaba en el camino
      [none-except] se movió a la papelera, excepto notas en facetas que ya no están en tu diario
      [none-both] se movió a la papelera, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se movió a la papelera en transcripciones
-     [transcripts-erasing] se movió a la papelera en transcripciones, borrando lo que estaba en el camino
-     [transcripts-except] se movió a la papelera en transcripciones, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se movió a la papelera en transcripciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se movió a la papelera en la vista recuerdos
+     [transcripts-erasing] se movió a la papelera en la vista recuerdos, borrando lo que estaba en el camino
+     [transcripts-except] se movió a la papelera en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se movió a la papelera en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [body-plain] se movió a la papelera en el cuerpo
      [body-erasing] se movió a la papelera en el cuerpo, borrando lo que estaba en el camino
      [body-except] se movió a la papelera en el cuerpo, excepto notas en facetas que ya no están en tu diario
@@ -1330,7 +1330,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] ninguna copia de seguridad puede restaurar { $remaining } elementos borrados, pero sus copias se quedan en tu bucket.
 }
 
-journal.window.settings.trash.backup.storage.refused = tu almacenamiento rechazó la eliminación o la confirmó y conservó las copias. si la clave de tu diario no tiene permiso para eliminar archivos, concédeselo.
+journal.window.settings.trash.backup.storage.refused = tu almacenamiento dijo que no, o que sí y los conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] ninguna copia de seguridad puede restaurar 1 elemento borrado. tu diario no pudo confirmar que sus copias ya no están en tu bucket.
@@ -3312,7 +3312,7 @@ journal.window.settings.field.label.keep.originals = conservar originales
 
 journal.window.settings.field.label.leave.out.other.voices = dejar fuera otras voces
 
-journal.window.settings.field.label.log.retention = retención de registros
+journal.window.settings.field.label.log.retention = borrar registros anteriores automáticamente
 
 journal.window.settings.field.label.lucide.icon = ícono de lucide
 
@@ -4166,7 +4166,7 @@ journal.window.settings.visible.text.local.access.is.open = el acceso local est�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = el habla local usa { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = retención de registros desactivada. los registros operativos se guardan indefinidamente.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = tu diario guarda todos sus registros. para borrar los anteriores, activa antes "borrar registros anteriores automáticamente".
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = haz una copia cifrada que solo tú puedes leer
 
@@ -5487,7 +5487,7 @@ journal.window.sources.email.steady.boundary1 = si eliminas en Gmail un correo q
 
 journal.window.sources.email.steady.boundary2 = los mensajes que eliminas dentro de tu diario van a su papelera y no vuelven en una sincronización posterior.
 
-journal.window.sources.email.steady.boundary3 = para mover un correo a la papelera, ábrelo en transcripciones y elimínalo.
+journal.window.sources.email.steady.boundary3 = para mover un correo a la papelera, ábrelo en la vista recuerdos y elimínalo.
 
 journal.window.sources.email.steady.action.change = cambiar qué se agrega
 
@@ -5723,7 +5723,7 @@ journal.window.sources.email.discover.hint.gmx.webde = activa primero el acceso 
 
 journal.window.sources.email.discover.hint.mail.com = el acceso por IMAP en mail.com requiere un plan de pago de mail.com con POP3 e IMAP activados en la configuración.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail se conecta localmente a través de Proton Mail Bridge en esta computadora (127.0.0.1:1143 con STARTTLS). esto requiere un plan de pago de Proton Mail. pega abajo la contraseña de IMAP de Bridge y confirma que confías en su certificado local. las cuentas gratuitas de Proton pueden exportar mensajes con Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail se conecta mediante Proton Mail Bridge en la computadora de tu diario (127.0.0.1:1143 con STARTTLS), lo que requiere Proton Mail de pago. pega abajo la contraseña IMAP de Bridge y confía en su certificado local. las cuentas gratuitas de Proton pueden exportar mensajes con Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.yandex = activa ambas opciones de IMAP en la configuración de Yandex Mail y luego crea una contraseña de aplicación. una contraseña de aplicación nueva puede tardar de 2 a 3 horas en funcionar en Yandex.
 
@@ -6133,7 +6133,7 @@ journal.window.sources.photos.widen.confirm = { $quantity ->
 
 journal.window.sources.photos.picker.heading = fotos en tu diario
 
-journal.window.sources.photos.picker.intro = selecciona una o más fotos para moverlas a la papelera de tu diario. también puedes eliminar cualquier foto desde su día en transcripciones.
+journal.window.sources.photos.picker.intro = selecciona una o más fotos para moverlas a la papelera de tu diario. también puedes eliminar cualquier foto desde su día en la vista recuerdos.
 
 journal.window.sources.photos.picker.month.label = mes
 
@@ -8059,7 +8059,7 @@ journal.window.sources.bluesky.widen.cancel = mantener la selección actual
 
 journal.window.sources.bluesky.footer.edits = las ediciones a una publicación o un artículo que ya está en tu diario lo actualizan aquí. los elementos eliminados o deshechos en Bluesky o en el servidor de tu cuenta se quedan en tu diario una vez que se trajeron.
 
-journal.window.sources.bluesky.footer.trash = para eliminar una publicación, un artículo o una acción de tu diario, ábrelo en su día en transcripciones y muévelo a la papelera. los elementos eliminados no vuelven en una sincronización posterior.
+journal.window.sources.bluesky.footer.trash = para eliminar una publicación, un artículo o una acción de tu diario, ábrelo en su día en la vista recuerdos y muévelo a la papelera. los elementos eliminados no vuelven en una sincronización posterior.
 
 journal.window.sources.bluesky.disc.title = ¿desconectar { $account }?
 
@@ -8801,3 +8801,25 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abre las contraseñas de aplicación de Google{ $link_end } e inicia sesión en tu cuenta de Google.
+
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pide ayuda si también necesitas quitar esos.
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = tu diario no pudo leer lo necesario para quitarlos.
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = tu diario no puede usar tu copia de seguridad ahora. abre copia de seguridad para revisarla.
+
+journal.window.settings.trash.aside.count = { $quantity ->
+    [one] al restaurar tu diario, se apartó { $count } archivo que no coincide con ninguna grabación y podría ser una copia de algo que borraste.
+    [many] al restaurar tu diario, se apartaron { $count } de archivos que no coinciden con ninguna grabación y cualquiera podría ser una copia de algo que borraste.
+   *[other] al restaurar tu diario, se apartaron { $count } archivos que no coinciden con ninguna grabación y cualquiera podría ser una copia de algo que borraste.
+}
+
+journal.window.settings.trash.aside.link = abre copia de seguridad para ver más
+
+journal.window.settings.trash.backup.delete.refused = tu almacenamiento dijo que no. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
+
+journal.window.settings.trash.unread.count = { $quantity ->
+    [one] no se puede leer { $count } elemento de la papelera, así que tu diario no puede recuperarlo ni lo borrará. pide ayuda con esto.
+    [many] no se pueden leer { $count } de elementos de la papelera, así que tu diario no puede recuperarlos ni los borrará. pide ayuda con esto.
+   *[other] no se pueden leer { $count } elementos de la papelera, así que tu diario no puede recuperarlos ni los borrará. pide ayuda con esto.
+}

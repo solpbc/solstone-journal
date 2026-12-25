@@ -242,10 +242,10 @@ journal.cli.journal.archive.negative.identity = รหัสระบุต้�
 
 journal.cli.journal.archive.negative.size = ขนาดของไฟล์ปกติมีค่าติดลบ
 
-journal.cli.journal.archive.offload.degraded = คำเตือน: อ่านบันทึกการย้ายออกจากเครื่องได้ไม่ครบ ข้อมูลบันทึกเก่าบางส่วนอาจอยู่เฉพาะในข้อมูลสำรองของคุณและอาจไม่อยู่ในไฟล์ { $token_zip } นี้
+journal.cli.journal.archive.offload.degraded = คำเตือน: อ่านบันทึกทั้งหมดเกี่ยวกับสิ่งที่การย้ายสื่อออกจากเครื่องย้ายไปไม่ได้ ไฟล์ที่บันทึกไว้เก่าบางรายการอาจอยู่ในข้อมูลสำรองเท่านั้นและไม่อยู่ในไฟล์ { $token_zip } นี้ เก็บข้อมูลสำรองไว้ และขอความช่วยเหลือก่อนเลิกใช้ journal นี้
 
 journal.cli.journal.archive.offload.note = { $days ->
-    *[other] หมายเหตุ: ข้อมูลบันทึกเก่า { $days } วัน ({ $size }) อยู่เฉพาะในข้อมูลสำรองของคุณและไม่อยู่ในไฟล์ { $token_zip } นี้
+   *[other] หมายเหตุ: ระบบย้ายไฟล์ที่บันทึกไว้เก่า { $days } วัน ({ $size }) ไปยังข้อมูลสำรองแล้ว จึงไม่อยู่ในไฟล์ { $token_zip } นี้ เปิดหน้าสำรองข้อมูลใน journal เพื่อตรวจสอบหรือกู้คืน
     }
 
 journal.cli.journal.archive.omitted.media = { $files ->
@@ -3812,3 +3812,7 @@ journal.cli.sol.link.status.access.private = การเข้าถึง: เ
 journal.cli.sol.link.status.unverified = สถานะ: ยังไม่ยืนยัน: มีบางอย่างอยู่ที่เอนด์พอยต์ส่วนตัว แต่ยืนยันไม่ได้ว่าเป็นของคุณ{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = การกู้คืนนี้คัดลอกจากพื้นที่จัดเก็บของคุณเอง และ journal ของคุณไม่มีข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บ เปิด journal ในเบราว์เซอร์แล้วป้อนข้อมูลที่นั่น หรือใส่รายละเอียดพื้นที่จัดเก็บที่คุณใช้ตอนเริ่มต้นลงในไฟล์ JSON โดยมี `repository`, `backend` และ `credentials` แล้วรันคำสั่งนี้อีกครั้งพร้อม `--byo-credentials-file` และพาธของไฟล์
+
+journal.cli.journal.archive.stopped.try.again = ลองอีกครั้ง หากหยุดอีกครั้ง ให้ขอความช่วยเหลือ
+
+journal.cli.sol.call.thinking.key.set = ตั้งค่าคีย์แล้ว

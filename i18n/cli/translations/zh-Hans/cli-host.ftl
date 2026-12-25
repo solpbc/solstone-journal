@@ -3455,3 +3455,11 @@ journal.cli.doctor.backup.see.status = 运行 `{ $command_status }` 查看错误
 journal.cli.doctor.backup.status.taken.over = 备份已关闭；你的 journal 的另一个副本接管了加密备份
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } 检查失败：语音模型的安装记录缺失、无法读取，或与 { $path } 处的文件不匹配。运行 `{ $install_command }` 即可修复。
+
+journal.cli.doctor.durability.action.restored = 获取帮助以放回或移除恢复时无法匹配到录制文件的文件
+
+journal.cli.doctor.durability.heading.restored = 恢复时无法匹配到录制文件的文件（{ $count }）：
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 { $literal_1 } 登录。稍后重试。如果问题仍在，检查这台电脑上的密钥存储（例如 Linux 上的密钥环）是否正在运行且已解锁。
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = 更改已保存，但你的 journal 无法确认是否已写入日志条目。

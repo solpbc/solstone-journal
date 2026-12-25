@@ -1051,19 +1051,19 @@ journal.window.health.status.working = လုပ်ဆောင်နေသည�
 
 journal.window.health.storage.privacy.accept = ဤဒရိုက်ဗ်ပေါ်တွင် ဆက်ထား
 
-journal.window.health.storage.privacy.accepted = ဂျာနယ်ကို ဤဒရိုက်ဗ်ပေါ်တွင် ဆက်ထားရန် ရွေးခဲ့သည်။ ဤကွန်ပျူတာရှိ အခြားအကောင့်များက ၎င်းကို ဖတ်နိုင်ခြေရှိသည်။
+journal.window.health.storage.privacy.accepted = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအကောင့်များက ဖတ်နိုင်ခြေရှိသည့် ဤဒရိုက်ဗ်ပေါ်တွင် သင့်ဂျာနယ်ကို ဆက်ထားရန် ရွေးခဲ့သည်။
 
 journal.window.health.storage.privacy.changed = ဂျာနယ် သိုလှောင်ရာ ပြောင်းသွားသည်။ မရွေးမီ ဤစာမျက်နှာကို အသစ်ပြန်တင်ပါ။
 
 journal.window.health.storage.privacy.heading = ဂျာနယ်ဖိုင်တွဲ ကိုယ်ရေးလုံခြုံမှု
 
-journal.window.health.storage.privacy.private = ဤကွန်ပျူတာပေါ်ရှိ မိမိအကောင့်မှသာ ဂျာနယ်ဖိုင်တွဲကို ကြည့်နိုင်သည်။
+journal.window.health.storage.privacy.private = သင့်ဂျာနယ်၏ ဖိုင်တွဲကို ၎င်း၏ ကွန်ပျူတာပေါ်ရှိ သင့်အကောင့်အတွက်သာ သီးသန့်ထားရှိသည်။
 
 journal.window.health.storage.privacy.save.failed = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.health.storage.privacy.unavailable = ဂျာနယ်ဖိုင်တွဲ၏ ကိုယ်ရေးလုံခြုံမှုကို စစ်၍မရပါ။
 
-journal.window.health.storage.privacy.warning = ဤကွန်ပျူတာရှိ အခြားအကောင့်များက ဂျာနယ်ကို ဖတ်နိုင်ခြေရှိသည်။ ဤဒရိုက်ဗ်တွင် ဂျာနယ်ဖိုင်တွဲကို သီးသန့်ထား၍မရပါ။ ဤဒရိုက်ဗ်ပေါ်တွင် ဆက်ထားနိုင်သည်၊ သို့မဟုတ် ဖိုင်တွဲများကို သီးသန့်ထားနိုင်သည့် ဒရိုက်ဗ်သို့ ရွှေ့နိုင်သည်။
+journal.window.health.storage.privacy.warning = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအကောင့်များက သင့်ဂျာနယ်ကို ဖတ်နိုင်ခြေရှိသည်။ ဤဒရိုက်ဗ်တွင် ဂျာနယ်ဖိုင်တွဲကို သီးသန့်ထား၍ မရခဲ့ပါ။ ဤဒရိုက်ဗ်ပေါ်တွင် ဆက်ထားနိုင်သည်၊ သို့မဟုတ် ဖိုင်တွဲများကို သီးသန့်ထားနိုင်သည့် ဒရိုက်ဗ်သို့ ရွှေ့နိုင်သည်။
 
 journal.window.health.talent.names.entities.detection.entity.detection = မှတ်သားထားသည့် အရာများ ရှာဖွေခြင်း
 
@@ -1469,7 +1469,7 @@ journal.window.health.work.hold.backfill.consolidation.label = ယခင်မ�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = အပ်ဒိတ် အခြေအနေကို ဖတ်၍မရပါ။
 
-journal.window.health.work.hold.open.transcripts = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+journal.window.health.work.hold.open.transcripts = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.health.work.hold.page = စာမျက်နှာ { $pages } ခုအနက် { $page }
 
@@ -4745,7 +4745,7 @@ journal.window.health.device.capture.offline.last.added = { $device } က သင
 
 journal.window.health.disclosure.label.review.items.on.hold = သီးသန့်ထားသည့် အရာများ ပြန်စစ်
 
-journal.window.health.history.left.excluded = ထည့်သွင်းမှုများ၊ သီးသန့်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် ရက် 7 တို့ကို ထည့်မရေတွက်ပါ။
+journal.window.health.history.left.excluded = ဤအရေအတွက်များတွင် ထည့်သွင်းမှုများ၊ ဘေးဖယ်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် အပတ်တို့ မပါဝင်ပါ။
 
 journal.window.health.history.left.outputs = { $quantity ->
     *[other] နေ့စဉ် ရလဒ် { $count } ခု ကျန်သည်
@@ -4824,8 +4824,8 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = "{ $folder }" ဖိုင်တွဲ
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    *[other] သင့်ဂျာနယ်တွင် ကျန်နေသည့် ဖိုင်တွဲ { $count } ခု ရှိသည်
-    }
+   *[other] သင့်ဂျာနယ် ဖန်တီးခဲ့သည့် ဖိုင်တွဲ { $count } ခု
+}
 
 journal.window.health.search.checked.elapsed = { $quantity ->
     *[other] နောက်ဆုံး စစ်ဆေးခဲ့သည်မှာ { $count } နာရီ ကြာပြီ
@@ -4842,10 +4842,10 @@ journal.window.health.search.checked.updated = { $quantity ->
     }
 
 journal.window.health.work.hold.files.aside = { $quantity ->
-    *[other] { $days_quantity ->
-        *[other] { $days } ရက်မှ ဖိုင် { $count } ဖိုင်ကို စီမံလုပ်ဆောင်မရနိုင်ဘဲ ထပ်စမ်းသော်လည်း အကျိုးရှိမည် မဟုတ်ပါ။
+   *[other] { $days_quantity ->
+       *[other] { $days } ရက်မှ ဖိုင် { $count } ဖိုင်ကို စီမံလုပ်ဆောင်မရနိုင်ဘဲ ထပ်စမ်းသော်လည်း အကျိုးရှိမည် မဟုတ်ပါ။
     }
-    }
+}
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
     *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု သီးသန့်ထားသည်။
@@ -4890,3 +4890,35 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို မနက်ဖြန် အပြီးဖျက်မည်။
    *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို { $erase_day } တွင် အပြီးဖျက်မည်။
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+   *[other] ကျန်နေသည့် ကဏ္ဍဖိုင်တွဲ { $count } ခု
+}
+
+journal.window.health.integrity.facets.leftover.move.like = လုပ်ဆောင်ချက်များကို "{ $facet }" သို့ ရွှေ့
+
+journal.window.health.integrity.facets.like = သင့်ကဏ္ဍ "{ $facet }" နှင့် အမည်ဆင်တူသည်
+
+journal.window.health.integrity.facets.like.muted = ရပ်နားထားသည့် သင့်ကဏ္ဍ "{ $facet }" နှင့် အမည်ဆင်တူသည်
+
+journal.window.transcripts.browse.dayerror = ဤရက်ကို ဖွင့်၍ မရခဲ့ပါ။
+
+journal.window.transcripts.browse.entry.absent = ဤလင့်ခ် ညွှန်းသည့် ထည့်သွင်းချက်သည် သင့်ဂျာနယ်တွင် မရှိပါ။
+
+journal.window.transcripts.browse.entry.error = ဤထည့်သွင်းချက်ကို ဖွင့်၍ မရခဲ့ပါ။
+
+journal.window.transcripts.browse.entry.loading = ထည့်သွင်းချက်ကို ဖွင့်နေသည်…
+
+journal.window.transcripts.browse.start.heading = ဘာမှ မရှိသေးပါ။
+
+journal.window.transcripts.browse.start.invite = စက်တစ်လုံးတွင် solstone အက်ပ်ကို စီစဉ်သတ်မှတ်ပါ။ ၎င်းသည် သင်မျှဝေသည့် အရာများကို လက်ခံပြီး အားလုံးကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပေးသည်။
+
+journal.window.transcripts.browse.start.waiting = solstone အက်ပ်ကို တွဲချိတ်ထားပြီးဖြစ်သည်။ ၎င်းလက်ခံသည့် အရာများသည် သင့်ဂျာနယ်ထဲသို့ ဝင်ရောက်မည်ဖြစ်ပြီး ဤနေရာတွင် မြင်ရမည်။
+
+journal.window.transcripts.consent.trash.copy.imported.content = ထည့်သွင်းထားသည့် အကြောင်းအရာ
+
+journal.window.transcripts.stretch.copy.waits.rest = ထည့်သွင်းမှု သို့မဟုတ် အခြားဖျက်မှုတစ်ခု လုပ်ဆောင်နေသဖြင့် အချို့အပိုင်း သင့်ဂျာနယ်တွင် ကျန်နေသေးသည်။ ၎င်းပြီးဆုံးမှ ဤအချိန်တစ်ပိုင်းကို ထပ်ဖျက်ပါ။
+
+journal.window.transcripts.trash.copy.waits.erase = အခြားထည့်သွင်းမှု သို့မဟုတ် ဖျက်မှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သဖြင့် ဤအရာကို အပြီးမဖျက်ခဲ့ပါ။ ၎င်းပြီးဆုံးမှ ထပ်စမ်းပါ။
+
+journal.window.transcripts.trash.copy.waits.move = အခြားထည့်သွင်းမှု သို့မဟုတ် ဖျက်မှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သဖြင့် ဤအရာကို မရွှေ့ခဲ့ပါ။ ၎င်းပြီးဆုံးမှ ထပ်စမ်းပါ။

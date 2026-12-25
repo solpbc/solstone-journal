@@ -1179,19 +1179,19 @@ journal.window.health.status.working = procesando…
 
 journal.window.health.storage.privacy.accept = conservarlo en esta unidad
 
-journal.window.health.storage.privacy.accepted = elegiste conservar tu diario en esta unidad, donde otras cuentas en esta computadora podrían leerlo.
+journal.window.health.storage.privacy.accepted = elegiste conservar tu diario en esta unidad, donde otras cuentas de la computadora de tu diario podrían leerlo.
 
 journal.window.health.storage.privacy.changed = cambió el almacenamiento de tu diario. vuelve a cargar esta página antes de elegir, por favor.
 
 journal.window.health.storage.privacy.heading = privacidad de la carpeta del diario
 
-journal.window.health.storage.privacy.private = solo tu cuenta en esta computadora puede acceder a la carpeta de tu diario.
+journal.window.health.storage.privacy.private = la carpeta de tu diario es privada para tu cuenta en su computadora.
 
 journal.window.health.storage.privacy.save.failed = no se pudo guardar tu elección. vuelve a intentarlo, por favor.
 
 journal.window.health.storage.privacy.unavailable = no se pudo revisar la privacidad de la carpeta de tu diario.
 
-journal.window.health.storage.privacy.warning = otras cuentas en esta computadora podrían leer tu diario. no se pudo hacer privada su carpeta en esta unidad. puedes dejarlo aquí o moverlo a una unidad que permita mantenerla privada.
+journal.window.health.storage.privacy.warning = otras cuentas de la computadora de tu diario podrían leer tu diario. no se pudo hacer privada su carpeta en esta unidad. puedes dejarlo aquí o moverlo a una unidad que mantenga las carpetas privadas.
 
 journal.window.health.talent.names.entities.detection.entity.detection = detección de entidades
 
@@ -4619,7 +4619,7 @@ journal.window.health.backlog.media.error = no se pudo revisar el contenido mult
 
 journal.window.health.importer.open.import = abrir importaciones
 
-journal.window.health.work.hold.open.transcripts = abrir en transcripciones
+journal.window.health.work.hold.open.transcripts = abrir en recuerdos
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
     [one] { $gone } de { $indexed } día indexado no está en tu diario en este momento y la búsqueda todavía conserva sus entradas.
@@ -5773,7 +5773,7 @@ journal.window.health.device.capture.offline.last.added = { $device } agregó da
 
 journal.window.health.disclosure.label.review.items.on.hold = revisar elementos apartados
 
-journal.window.health.history.left.excluded = no se cuentan las importaciones, los elementos apartados ni la última semana.
+journal.window.health.history.left.excluded = estos conteos omiten las importaciones, los elementos apartados y la última semana.
 
 journal.window.health.history.left.outputs = { $quantity ->
     [one] falta { $count } resultado diario
@@ -5870,10 +5870,10 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = carpeta "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    [one] tu diario tiene { $count } carpeta sobrante
-    [many] tu diario tiene { $count } de carpetas sobrantes
-    *[other] tu diario tiene { $count } carpetas sobrantes
-    }
+    [one] { $count } carpeta que creó tu diario
+    [many] { $count } de carpetas que creó tu diario
+   *[other] { $count } carpetas que creó tu diario
+}
 
 journal.window.health.search.checked.elapsed = { $quantity ->
     [one] última revisión hace { $count } hora
@@ -5899,15 +5899,15 @@ journal.window.health.work.hold.files.aside = { $quantity ->
     [one] no se puede procesar { $count } archivo, y volver a intentarlo no ayudará.
     [many] { $days_quantity ->
         [one] no se pueden procesar { $count } de archivos de { $days } día, y volver a intentarlo no ayudará.
-        [many] no se pueden procesar { $count } de archivos a lo largo de { $days } de días, y volver a intentarlo no ayudará.
-       *[other] no se pueden procesar { $count } de archivos a lo largo de { $days } días, y volver a intentarlo no ayudará.
+        [many] no se pueden procesar { $count } de archivos de { $days } de días, y volver a intentarlo no ayudará.
+       *[other] no se pueden procesar { $count } de archivos de { $days } días, y volver a intentarlo no ayudará.
     }
    *[other] { $days_quantity ->
         [one] no se pueden procesar { $count } archivos de { $days } día, y volver a intentarlo no ayudará.
-        [many] no se pueden procesar { $count } archivos a lo largo de { $days } de días, y volver a intentarlo no ayudará.
-       *[other] no se pueden procesar { $count } archivos a lo largo de { $days } días, y volver a intentarlo no ayudará.
+        [many] no se pueden procesar { $count } archivos de { $days } de días, y volver a intentarlo no ayudará.
+       *[other] no se pueden procesar { $count } archivos de { $days } días, y volver a intentarlo no ayudará.
     }
-    }
+}
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
     [one] { $total } elemento apartado en tu diario.
@@ -5956,3 +5956,37 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] se borran mañana a menos que los recuperes.
    *[date] se borran el { $erase_day } a menos que los recuperes.
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+    [one] { $count } carpeta de faceta sobrante
+    [many] { $count } de carpetas de facetas sobrantes
+   *[other] { $count } carpetas de facetas sobrantes
+}
+
+journal.window.health.integrity.facets.leftover.move.like = mover actividades a "{ $facet }"
+
+journal.window.health.integrity.facets.like = nombre parecido al de tu faceta "{ $facet }"
+
+journal.window.health.integrity.facets.like.muted = nombre parecido al de tu faceta silenciada "{ $facet }"
+
+journal.window.transcripts.browse.dayerror = no se pudo cargar este día.
+
+journal.window.transcripts.browse.entry.absent = la entrada a la que apunta este enlace no está en tu diario.
+
+journal.window.transcripts.browse.entry.error = no se pudo cargar esta entrada.
+
+journal.window.transcripts.browse.entry.loading = cargando entrada…
+
+journal.window.transcripts.browse.start.heading = todavía no hay nada aquí.
+
+journal.window.transcripts.browse.start.invite = configura la app de solstone en un dispositivo y recibe lo que compartes con ella. todo va a tu diario.
+
+journal.window.transcripts.browse.start.waiting = la app de solstone está vinculada. lo que recibe va a tu diario y lo verás aquí.
+
+journal.window.transcripts.consent.trash.copy.imported.content = contenido importado
+
+journal.window.transcripts.stretch.copy.waits.rest = parte sigue en tu diario porque hay una importación u otra eliminación en curso. elimina este tramo otra vez cuando termine.
+
+journal.window.transcripts.trash.copy.waits.erase = no se borró porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
+
+journal.window.transcripts.trash.copy.waits.move = no se movió porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.

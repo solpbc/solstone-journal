@@ -3674,3 +3674,11 @@ journal.cli.doctor.backup.see.status = ejecuta `{ $command_status }` para ver el
 journal.cli.doctor.backup.status.taken.over = copia de seguridad desactivada; otra copia de tu diario se hizo cargo de la copia de seguridad cifrada
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falló la revisión de { $literal_1 }: falta el registro de instalación del modelo de habla, no se puede leer o no coincide con el archivo en { $path }. ejecuta `{ $install_command }` para repararlo.
+
+journal.cli.doctor.durability.action.restored = pide ayuda para devolver o quitar los archivos que una restauración no pudo asociar con una grabación
+
+journal.cli.doctor.durability.heading.restored = archivos que una restauración no pudo asociar con una grabación ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = tu diario no puede abrir su inicio de sesión de { $literal_1 } ahora. vuelve a intentarlo en un momento. si sigue pasando, revisa que el almacén de claves en esta computadora, como el llavero en linux, esté en ejecución y desbloqueado.
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = se guardó tu cambio, pero tu diario no pudo confirmar su entrada en el registro.

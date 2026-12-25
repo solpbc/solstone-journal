@@ -3537,3 +3537,11 @@ journal.cli.doctor.backup.see.status = führe `{ $command_status }` aus, um den 
 journal.cli.doctor.backup.status.taken.over = Sicherung aus; eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = Prüfung von { $literal_1 } fehlgeschlagen: der Installationsbeleg des Spracherkennungsmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ $install_command }` aus, um ihn zu reparieren.
+
+journal.cli.doctor.durability.action.restored = hol dir Hilfe, um die Dateien zurückzulegen oder zu entfernen, die eine Wiederherstellung keiner Aufnahme zuordnen konnte
+
+journal.cli.doctor.durability.heading.restored = Dateien, die eine Wiederherstellung keiner Aufnahme zuordnen konnte ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = dein Journal kann seine { $literal_1 }-Anmeldung gerade nicht öffnen. versuch es gleich noch einmal. passiert das weiter, prüfe, ob der Schlüsselspeicher auf diesem Computer, etwa der Schlüsselbund unter Linux, läuft und entsperrt ist.
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = deine Änderung wurde gespeichert, aber dein Journal konnte ihren Protokolleintrag nicht bestätigen.

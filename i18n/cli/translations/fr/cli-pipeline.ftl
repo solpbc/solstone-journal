@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = Indique un jour ou { $all_flag
 
 journal.cli.backup.offload.restore.heading = restauration des fichiers déplacés vers la sauvegarde :
 
-journal.cli.backup.offload.restore.reason.archive.unbound = l’inventaire de la sauvegarde n’indique pas dans quel dépôt de sauvegarde se trouvent ces fichiers
+journal.cli.backup.offload.restore.reason.archive.unbound = ton journal ne sait pas dans quelle sauvegarde se trouvent certains fichiers ; ils n’ont donc pas été restaurés
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = ta sauvegarde n’est pas configurée, impossible de récupérer les fichiers déplacés pour libérer de l’espace
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = impossible de joindre la destination de sauvegarde
+journal.cli.backup.offload.restore.reason.destination.admission.failed = ton journal n’a pas pu ouvrir ta sauvegarde
 
-journal.cli.backup.offload.restore.reason.failed = la tentative de restauration a échoué pour une raison indéterminée
+journal.cli.backup.offload.restore.reason.failed = la restauration s’est arrêtée avant la fin
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = il n’y a pas assez d’espace libre sur cet ordinateur pour restaurer les fichiers
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = le registre des fichiers déplacés pour libérer de l’espace est endommagé et ne permet pas la restauration
+journal.cli.backup.offload.restore.reason.ledger.degraded = une partie du registre de ce que contient ta sauvegarde est illisible ; ton journal ne peut donc pas savoir quoi restaurer
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = impossible de lire la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal. ils n’ont pas été restaurés
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = impossible de vé
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal ne correspondait pas à son registre. les médias n’ont pas été restaurés
 
-journal.cli.backup.offload.restore.reason.locked = la sauvegarde à cette destination est verrouillée, généralement par une opération en cours ou interrompue
+journal.cli.backup.offload.restore.reason.locked = ton journal ou ta sauvegarde était occupé, la restauration s’est donc arrêtée. réessaie dans quelques minutes, et si cela se reproduit, demande de l’aide
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = il manque un fichier que la restauration aurait dû remettre en place
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = aucun fichier dé
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = le programme { $rclone_program } est indisponible
 
-journal.cli.backup.offload.restore.reason.repo.missing = il n’y a pas encore de sauvegarde à cette destination
+journal.cli.backup.offload.restore.reason.repo.missing = ton journal n’a pas trouvé ta sauvegarde à sa destination
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = le programme de sauvegarde { $restic_program } est indisponible
 
 journal.cli.backup.offload.restore.reason.restore.conflict = un autre fichier occupait déjà l’emplacement d’au moins un fichier à restaurer. le fichier en place a été conservé et la copie de sauvegarde n’a pas été restaurée
 
-journal.cli.backup.offload.restore.reason.restore.held = la restauration des fichiers déplacés pour libérer de l’espace est temporairement indisponible
+journal.cli.backup.offload.restore.reason.restore.held = ton journal n’a pas pu poursuivre la restauration
 
 journal.cli.backup.offload.restore.reason.restore.not.published = impossible de remettre au moins un fichier dans ton journal cette fois-ci. rien n’a été mis à sa place. réessaie plus tard
 
-journal.cli.backup.offload.restore.reason.segment.identity = impossible de vérifier un des enregistrements de ton journal à partir de sa fiche d’identité
+journal.cli.backup.offload.restore.reason.segment.identity = ton journal n’a pas pu rattacher certains fichiers à un de ses enregistrements ; ils n’ont donc pas été restaurés
 
-journal.cli.backup.offload.restore.reason.segment.missing = l’emplacement du journal auquel appartiennent ces fichiers n’existe plus sur cet ordinateur
+journal.cli.backup.offload.restore.reason.segment.missing = l’enregistrement auquel certains fichiers appartiennent n’est plus dans ton journal ; ils n’ont donc pas été restaurés
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = les fichiers ont été restaurés, mais la mise à jour du registre du journal a échoué
 
-journal.cli.backup.offload.restore.reason.timeout = l’opération a pris trop de temps et s’est arrêtée
+journal.cli.backup.offload.restore.reason.timeout = ta sauvegarde a mis trop de temps à répondre ; la restauration s’est donc arrêtée
 
 journal.cli.backup.offload.restore.reason.unknown.code = arrêt sans raison indiquée ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = Échec de la purge : la destination a
 
 journal.cli.backup.prune.failure.auth.failed = Échec de la purge : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.prune.failure.binding.invalid = Échec de la purge : les paramètres de sauvegarde de ton journal ne sont plus valides.
+journal.cli.backup.prune.failure.binding.invalid = Échec de la purge : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
 
-journal.cli.backup.prune.failure.binding.superseded = Échec de la purge : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+journal.cli.backup.prune.failure.binding.superseded = Échec de la purge : une autre copie de ton journal a repris la sauvegarde chiffrée.
 
 journal.cli.backup.prune.failure.broker.error = Échec de la purge : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = Échec de la purge : impo
 
 journal.cli.backup.prune.failure.bucket.not.found = Échec de la purge : tes identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt.
 
-journal.cli.backup.prune.failure.failed = Échec de la purge : aucune raison indiquée.
+journal.cli.backup.prune.failure.failed = Échec de la purge : elle s’est arrêtée sur une erreur.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Échec de la purge : impossible de trouver ton journal.
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Échec de la purge : le p
 
 journal.cli.backup.prune.failure.repo.exists = Échec de la purge : il y a déjà une sauvegarde à cette destination.
 
-journal.cli.backup.prune.failure.repo.missing = Échec de la purge : il n’y a pas encore de sauvegarde à cette destination.
+journal.cli.backup.prune.failure.repo.missing = Échec de la purge : destination de sauvegarde introuvable.
 
 journal.cli.backup.prune.failure.repository.unsupported = Échec de la purge : le dépôt dans tes paramètres de sauvegarde ne commence ni par { $s3_backend } ni par { $b2_backend } comme l’exige son type de stockage.
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = Échec du remplacement de la clé : échec
 
 journal.cli.backup.rotation.failure.access = Échec du remplacement de la clé : la destination a refusé l’autorisation d’écriture.
 
-journal.cli.backup.rotation.failure.auth.failed = Échec du remplacement de la clé : la destination a refusé les identifiants.
+journal.cli.backup.rotation.failure.auth.failed = Échec du remplacement de la clé : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.rotation.failure.binding.invalid = Échec du remplacement de la clé : les paramètres de sauvegarde de ton journal ne sont plus valides.
+journal.cli.backup.rotation.failure.binding.invalid = Échec du remplacement de la clé : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
 
-journal.cli.backup.rotation.failure.binding.superseded = Échec du remplacement de la clé : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+journal.cli.backup.rotation.failure.binding.superseded = Échec du remplacement de la clé : une autre copie de ton journal a repris la sauvegarde chiffrée.
 
 journal.cli.backup.rotation.failure.broker.error = Échec du remplacement de la clé : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = Échec du remplacement 
 
 journal.cli.backup.rotation.failure.bucket.not.found = Échec du remplacement de la clé : tes identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt.
 
-journal.cli.backup.rotation.failure.failed = Échec du remplacement de la clé : aucune raison indiquée.
+journal.cli.backup.rotation.failure.failed = Échec du remplacement de la clé : l’opération s’est arrêtée sur une erreur.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Échec du remplacement de la clé : impossible de trouver ton journal.
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = Échec du remplacement 
 
 journal.cli.backup.rotation.failure.repo.exists = Échec du remplacement de la clé : il y a déjà une sauvegarde à cette destination.
 
-journal.cli.backup.rotation.failure.repo.missing = Échec du remplacement de la clé : il n’y a pas encore de sauvegarde à cette destination.
+journal.cli.backup.rotation.failure.repo.missing = Échec du remplacement de la clé : destination de sauvegarde introuvable.
 
 journal.cli.backup.rotation.failure.repository.unsupported = Échec du remplacement de la clé : le dépôt dans tes paramètres de sauvegarde ne commence ni par { $s3_backend } ni par { $b2_backend } comme l’exige son type de stockage.
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = Échec de la sauvegarde : i
 
 journal.cli.backup.run.failure.bucket.not.found = Échec de la sauvegarde : tes identifiants ne permettent pas d’ouvrir le compartiment nommé par le dépôt.
 
-journal.cli.backup.run.failure.failed = Échec de la sauvegarde : aucune raison indiquée.
+journal.cli.backup.run.failure.failed = Échec de la sauvegarde : elle s’est arrêtée sur une erreur.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = Échec de la sauvegarde : impossible de trouver ton journal.
@@ -3900,3 +3900,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = le programme auxiliaire ce
 journal.cli.transcribe.sound.probe.helper.exit.code = le programme auxiliaire de sonde ced s’est arrêté avec le code { $code } : { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = le programme auxiliaire de sonde ced a été arrêté avant de terminer : { $stderr }
+
+journal.cli.backup.destination.refused.access = ton stockage a refusé l’accès. vérifie le nom du compartiment, et vérifie que ces identifiants permettent d’y lire, d’y écrire et d’y supprimer. rien n’a été enregistré.
+
+journal.cli.backup.destination.refused.backup.key.refused = ton stockage a accepté ces identifiants, mais la clé propre à ton journal n’a pas pu ouvrir la sauvegarde à cet endroit ; rien n’a donc été enregistré. demande de l’aide pour ce problème.
+
+journal.cli.backup.enable.refused.access = ton stockage a refusé l’accès. vérifie le nom du compartiment, et vérifie que ces identifiants permettent d’y lire, d’y écrire et d’y supprimer. rien n’a été activé.
+
+journal.cli.backup.offload.restore.reason.auth.failed = la clé utilisée par ton journal n’a pas pu ouvrir ta sauvegarde
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = la sauvegarde chiffrée n’est pas activée dans le portail des services ; la restauration s’est donc arrêtée
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Échec de la purge : la sauvegarde chiffrée n’est pas activée dans le portail des services.
+
+journal.cli.backup.restore.failure.access = échec de la restauration : la destination a refusé l’accès avec ces identifiants ; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = échec de la restauration : la clé de récupération saisie n’ouvre pas cette sauvegarde ; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = échec de la restauration : ces identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt ; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = échec de la restauration : la destination a refusé les identifiants ; { $counters }.
+
+journal.cli.backup.restore.failure.locked = échec de la restauration : la sauvegarde à la destination est occupée ; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = échec de la restauration : aucune sauvegarde à la destination ; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = échec de la restauration : délai dépassé, opération arrêtée ; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = la configuration de ta sauvegarde a changé avant la fin du remplacement de la clé de récupération ; remplacer la clé à nouveau ne pourra donc pas le terminer. exécute `{ $command_show }` et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. puis demande de l’aide.
+
+journal.cli.backup.rotation.failure.credentials.refused = Échec du remplacement de la clé : la destination a refusé les identifiants.
+
+journal.cli.backup.rotation.failure.journal.busy = une autre modification de ton journal est encore en cours. réessaie dans un instant.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = Échec du remplacement de la clé : la sauvegarde chiffrée n’est pas activée dans le portail des services.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = impossible de remplacer ta clé de récupération, car le serveur de données personnelles de ton journal en dépend.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+
+journal.cli.backup.rotation.keys.changing = le remplacement par une nouvelle clé de récupération ne s’est pas terminé. exécute `{ $command_show }` et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. remplace à nouveau la clé pour terminer avec la même nouvelle clé. si cela ne fonctionne pas, demande de l’aide.
+
+journal.cli.backup.rotation.keys.replaced = exécute `{ $command_show }` et enregistre la clé affichée. c’est elle qui ouvre désormais ta sauvegarde.
+
+journal.cli.backup.rotation.keys.unchanged = ta clé de récupération n’a pas été remplacée. garde celle que tu as enregistrée.
+
+journal.cli.backup.teardown.already.off = la sauvegarde est déjà désactivée ; il n’y a donc rien à désactiver.
+
+journal.cli.client.erase.backups.unavailable.here = Erreur : ton journal ne peut pas retirer d’éléments de tes sauvegardes. Passe { $skip_backups } pour effacer uniquement de ton journal.

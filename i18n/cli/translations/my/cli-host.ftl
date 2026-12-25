@@ -3426,3 +3426,11 @@ journal.cli.doctor.backup.see.status = အမှားကို ကြည့်�
 journal.cli.doctor.backup.status.taken.over = အရန်သိမ်းမှု ပိတ်ထားသည်; သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } စစ်ဆေးမှု မအောင်မြင်ပါ: စကားသံ မော်ဒယ်၏ ထည့်သွင်းမှု အချက်အလက် ပျောက်နေသည်၊ ဖတ်မရပါ သို့မဟုတ် { $path } ရှိ ဖိုင်နှင့် မကိုက်ညီပါ။ ပြုပြင်ရန် `{ $install_command }` ကို လုပ်ဆောင်ပါ။
+
+journal.cli.doctor.durability.action.restored = ပြန်ယူမှုက အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရခဲ့သည့် ဖိုင်များကို ပြန်ထည့်ရန် သို့မဟုတ် ဖယ်ရှားရန် အကူအညီ ရယူပါ
+
+journal.cli.doctor.durability.heading.restored = ပြန်ယူမှုက အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရခဲ့သည့် ဖိုင်များ ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = သင့်ဂျာနယ်သည် ၎င်း၏ { $literal_1 } ဝင်ရောက်ထားမှုကို ယခု ဖွင့်၍ မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက ဤကွန်ပျူတာပေါ်ရှိ ကီးသိုလှောင်စနစ် (ဥပမာ Linux ပေါ်ရှိ keyring) လည်ပတ်နေပြီး သော့ဖွင့်ထားခြင်း ရှိမရှိ စစ်ပါ။
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = သင့်ပြောင်းလဲမှုကို သိမ်းထားပြီးဖြစ်သော်လည်း သင့်ဂျာနယ်က ၎င်း၏ လုပ်ဆောင်မှုမှတ်တမ်း ထည့်သွင်းချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။

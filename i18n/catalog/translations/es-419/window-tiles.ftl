@@ -262,3 +262,5 @@ journal.window.tiles.offers.public = tu diario descarga este mosaico público cu
 journal.window.tiles.offers.unavailable = no se pudieron cargar los mosaicos para probar.
 
 journal.window.tiles.lede.browser = los mosaicos se abren en la app de solstone. aquí puedes agregarlos, anclarlos y quitarlos.
+
+journal.window.view.tiles.keywords = mosaicos, mosaicos web, vistas, apps, dasl

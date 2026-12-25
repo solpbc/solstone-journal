@@ -242,11 +242,11 @@ journal.cli.journal.archive.negative.identity = 源标识为负
 
 journal.cli.journal.archive.negative.size = 普通文件大小为负
 
-journal.cli.journal.archive.offload.degraded = 警告：无法读取完整的移出本机记录；有些较早录下的文件可能只在你的备份里，可能不在这个 { $token_zip } 里。
+journal.cli.journal.archive.offload.degraded = 警告：无法读取媒体移出本机所移动内容的完整记录。有些较早的录制文件可能只在你的备份里，不在这个 { $token_zip } 里。保留你的备份；在退役这个 journal 之前，先获取帮助。
 
 journal.cli.journal.archive.offload.note = { $days ->
-   *[other] 注意：{ $days } 天（{ $size }）较早录下的文件只在你的备份里，不在这个 { $token_zip } 里。
-    }
+    *[other] 注意：{ $days } 天（{ $size }）较早的录制文件已移到你的备份里，不在这个 { $token_zip } 里。在你的 journal 中打开备份以查看或恢复它们。
+}
 
 journal.cli.journal.archive.omitted.media = { $files ->
    *[other] 已排除 { $size } 的已处理音频和视频（{ $files } 个文件）
@@ -3813,3 +3813,7 @@ journal.cli.sol.link.status.access.private = 访问权限：仅你的账户，�
 journal.cli.sol.link.status.unverified = 状态：未验证：其私有端点上有东西，但无法确认是否属于你{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = 这次恢复会从你自己的存储空间复制，但你的 journal 没有存储凭据。在浏览器中打开你的 journal 并输入这些凭据；或者把开始恢复时用的存储详细信息放进一个 JSON 文件（包含 `repository`、`backend` 和 `credentials`），再用 `--byo-credentials-file` 和该文件路径重新运行此命令。
+
+journal.cli.journal.archive.stopped.try.again = 重试；如果再次中断，获取帮助。
+
+journal.cli.sol.call.thinking.key.set = 已设置密钥

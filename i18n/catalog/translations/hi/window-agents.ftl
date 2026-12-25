@@ -279,7 +279,7 @@ journal.window.agents.byo.off.scope.note = डोमेन बंद करन�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = आपके जर्नल के पास अभी अपना प्रमाणपत्र नहीं है।
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = आपका पता आपके सर्वर के ज़रिए जर्नल तक पहुँचता है। यह जाँच इसी डिवाइस से होती है। कोई एजेंट अब भी कनेक्ट नहीं कर पा रहा है, तो अपने सर्वर का फ़ायरवॉल जाँचें।
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = आपका पता आपके सर्वर के ज़रिए आपके जर्नल तक पहुँचता है। यह जाँच आपके जर्नल के कंप्यूटर से चलती है, इसलिए अगर कोई एजेंट अब भी कनेक्ट नहीं कर पा रहा है, तो अपने सर्वर का फ़ायरवॉल जाँचें।
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = आपका पता अभी आपके जर्नल तक नहीं पहुँचता। जाँचें कि पोर्ट 443 आपके सर्वर और आपके प्रदाता के फ़ायरवॉल में खुला है।
 
@@ -371,9 +371,9 @@ journal.window.agents.connection.again.action = { $agent_name } से फिर
 
 journal.window.agents.connection.again.instructions = क्या आपने { $agent_name } को फिर सेट अप किया या किसी दूसरे डिवाइस पर भेजा? इसे यहाँ से फिर कनेक्ट करें। एजेंट वही रहेगा, उसकी यादें और वह क्या देख सकता है, ये भी वैसे ही रहेंगे। नया कनेक्शन बनने पर मौजूदा कनेक्शन काम करना बंद कर देगा।
 
-journal.window.agents.connection.agents.on.this.device.and.through = इस डिवाइस पर और solstone.me के ज़रिए जुड़े एजेंट काम करते रहेंगे।
+journal.window.agents.connection.agents.on.this.device.and.through = आपके जर्नल के कंप्यूटर पर और solstone.me के ज़रिए जुड़े एजेंट काम करते रहेंगे।
 
-journal.window.agents.connection.agents.on.this.device.keep.working = इस डिवाइस पर एजेंट काम करते रहेंगे।
+journal.window.agents.connection.agents.on.this.device.keep.working = आपके जर्नल के कंप्यूटर पर एजेंट काम करते रहेंगे।
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = solstone.me के ज़रिए जुड़े एजेंट काम करते रहेंगे।
 
@@ -552,16 +552,16 @@ journal.window.agents.local.address.taken = चालू है, पर को�
 
 journal.window.agents.local.addresses.one.taken = चालू है, पर कोई और आपके जर्नल के एक पते का इस्तेमाल कर रहा है
 
-journal.window.agents.local.taken.address.warning = इस डिवाइस पर कोई और { $address } इस्तेमाल कर रहा है। इस पते का इस्तेमाल करने वाला एजेंट आपके जर्नल की जगह वहाँ जो भी है, उस तक पहुँचेगा। वहाँ इसी डिवाइस पर किसी दूसरे साइन-इन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $address } के ज़रिए खुले पेज पर जोड़ी कोड न डालें। ऐसा कोई पेज खुला है तो उसे बंद करें।
+journal.window.agents.local.taken.address.warning = आपके जर्नल के कंप्यूटर पर कोई और प्रोग्राम { $address } इस्तेमाल कर रहा है। उस पते का इस्तेमाल करने वाला एजेंट आपके जर्नल तक नहीं, बल्कि वहाँ जो भी है उस तक पहुँचेगा। वहाँ उस कंप्यूटर पर किसी दूसरे लॉगिन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $address } के ज़रिए खुले पेज पर जोड़ी बनाने का कोड न डालें, और ऐसा कोई पेज खुला हो तो उसे बंद करें।
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] इस डिवाइस पर कोई और यह पता इस्तेमाल कर रहा है। इस पते का इस्तेमाल करने वाला एजेंट आपके जर्नल की जगह वहाँ जो भी है, उस तक पहुँचेगा। वहाँ इसी डिवाइस पर किसी दूसरे साइन-इन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $addresses } के ज़रिए खुले पेज पर जोड़ी कोड न डालें। ऐसा कोई पेज खुला है तो उसे बंद करें।
-       *[other] इस डिवाइस पर कोई और ये पते इस्तेमाल कर रहा है। इनमें से किसी पते का इस्तेमाल करने वाला एजेंट आपके जर्नल की जगह वहाँ जो भी है, उस तक पहुँचेगा। वहाँ इसी डिवाइस पर किसी दूसरे साइन-इन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $addresses } के ज़रिए खुले पेज पर जोड़ी कोड न डालें। ऐसा कोई पेज खुला है तो उसे बंद करें।
-    }
+    [one] आपके जर्नल के कंप्यूटर पर कोई और प्रोग्राम यह पता इस्तेमाल कर रहा है। इनमें से किसी पते का इस्तेमाल करने वाला एजेंट आपके जर्नल तक नहीं, बल्कि वहाँ जो भी है उस तक पहुँचेगा। वहाँ उस कंप्यूटर पर किसी दूसरे लॉगिन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $addresses } के ज़रिए खुले पेज पर जोड़ी बनाने का कोड न डालें। ऐसा कोई पेज खुला हो तो उसे बंद करें।
+   *[other] आपके जर्नल के कंप्यूटर पर कोई और प्रोग्राम ये पते इस्तेमाल कर रहा है। इनमें से किसी पते का इस्तेमाल करने वाला एजेंट आपके जर्नल तक नहीं, बल्कि वहाँ जो भी है उस तक पहुँचेगा। वहाँ उस कंप्यूटर पर किसी दूसरे लॉगिन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम। जब तक यह समस्या दूर न हो, { $addresses } के ज़रिए खुले पेज पर जोड़ी बनाने का कोड न डालें। ऐसा कोई पेज खुला हो तो उसे बंद करें।
+}
 
 journal.window.agents.me.off.confirm.action = solstone.me बंद करें
 
-journal.window.agents.me.off.confirm.body = इस डिवाइस पर, आपके Wi‑Fi या VPN पर, या आपके अपने डोमेन पर एजेंट काम करते रहेंगे। solstone.me से आपके जर्नल तक पहुँचने वाले एजेंट कनेक्ट नहीं कर पाएँगे। आपके जर्नल में कोई बदलाव नहीं होगा। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.agents.me.off.confirm.body = आपके जर्नल के कंप्यूटर पर, आपके Wi-Fi या VPN पर, या आपके अपने डोमेन पर मौजूद एजेंट काम करते रहेंगे। solstone.me के ज़रिए आपके जर्नल तक पहुँचने वाले एजेंट कनेक्ट करना बंद कर देंगे, और आपका जर्नल अनछुआ रहेगा। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
 journal.window.agents.me.off.receipt = solstone.me बंद है। आपका पता और एजेंटों की जोड़ियाँ सहेजकर रखी गई हैं।
 
@@ -641,7 +641,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
        *[other] आपका solstone.me भी चालू है। उसके ज़रिए कनेक्ट होने वाले एजेंट: { $agents }। नाम: { $agent_names }।
     }
 
-journal.window.agents.network.certificate.agent.variables = Claude Code शुरू करते समय { $claude_variable } में उस फ़ाइल का पाथ सेट करें। Codex CLI के लिए { $codex_variable } में वही पाथ सेट करें। TLS सत्यापन चालू रखें। ये सेटिंग्स सिर्फ़ उस एजेंट के लिए इस्तेमाल करें जिसे इस पते की ज़रूरत है। वह आपके जर्नल के CA के हस्ताक्षर वाले किसी भी प्रमाणपत्र पर भरोसा करेगा। इन सेटिंग्स से आपका ब्राउज़र CA पर भरोसा नहीं करने लगता। अगर इस डिवाइस का नेटवर्क पता बदल जाए, तो नया पता इस्तेमाल करें। उसी CA के हस्ताक्षर उसके नए प्रमाणपत्र पर होंगे।
+journal.window.agents.network.certificate.agent.variables = Claude Code शुरू करते समय { $claude_variable } में उस फ़ाइल का पाथ सेट करें। Codex CLI के लिए { $codex_variable } में वही पाथ सेट करें। TLS सत्यापन चालू रखें। ये सेटिंग्स सिर्फ़ उस एजेंट के लिए इस्तेमाल करें जिसे इस पते की ज़रूरत है: वह आपके जर्नल के CA के हस्ताक्षर वाले किसी भी प्रमाणपत्र पर भरोसा करेगा। इन सेटिंग्स से आपका ब्राउज़र CA पर भरोसा नहीं करेगा। अगर आपके जर्नल के कंप्यूटर का नेटवर्क पता बदल जाए, तो नया पता इस्तेमाल करें; वही CA उसके नए प्रमाणपत्र पर हस्ताक्षर करता है।
 
 journal.window.agents.notice.connected.body = अगर आपने इसे कनेक्ट किया है, तो कुछ करने की ज़रूरत नहीं। अगर आपने नहीं किया, तो एजेंट व्यू में इसका कनेक्शन हटाएँ।
 
@@ -830,7 +830,7 @@ journal.window.agents.section.heading.paused = रुका है
 
 journal.window.agents.section.heading.suggestions = सुझाव
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = इस डिवाइस पर एजेंट बंद करें?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = आपके जर्नल के कंप्यूटर पर एजेंट बंद करें?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = अपने नेटवर्क पर एजेंट बंद करें?
 
@@ -854,7 +854,7 @@ journal.window.agents.service.address.not.ready = आपका { $slot1 } पत
 
 journal.window.agents.service.address.refused = { $slot1 } इस जर्नल के अनुरोध को समझ नहीं सका। जर्नल अपडेट करने से मदद मिल सकती है। आपका जर्नल अपने आप कोशिश करता रहता है।
 
-journal.window.agents.service.bootstrap.failed = आपका जर्नल इस कंप्यूटर पर रखी जानकारी से अपना { $slot1 } पता सेट अप नहीं कर सका। आम तौर पर इसे ठीक करना पड़ता है और इंतज़ार से बात नहीं बनती। किस चरण पर समस्या आई, यह आपके जर्नल के लॉग में है। { $slot2 } चलाएँ।
+journal.window.agents.service.bootstrap.failed = आपका जर्नल अपने कंप्यूटर पर रखी जानकारी से अपना { $slot1 } पता सेट अप नहीं कर सका। आम तौर पर इसके लिए सुधार ज़रूरी है, सिर्फ़ इंतज़ार से बात नहीं बनती। कौन-सा चरण विफल हुआ, यह आपके जर्नल के लॉग में है: { $slot2 } चलाएँ।
 
 journal.window.agents.service.certificate.wait = प्रमाणपत्र प्राधिकरण की मौजूदा सीमा पूरी हो चुकी है। आपका जर्नल कतार में है और अपने आप फिर कोशिश करेगा। आपको कुछ करने की ज़रूरत नहीं। तैयार होने पर यह यहाँ दिखेगा।
 
@@ -866,7 +866,7 @@ journal.window.agents.service.offline = आपका जर्नल अभी �
 
 journal.window.agents.service.retrying = जर्नल अपने आप कोशिश करता रहता है
 
-journal.window.agents.service.services.unavailable = यह कंप्यूटर { $slot1 } तक नहीं पहुँच सका। सेवा फिर शुरू होने पर यह फिर कोशिश करेगा
+journal.window.agents.service.services.unavailable = आपके जर्नल का कंप्यूटर { $slot1 } तक नहीं पहुँच सका; सेवा फिर शुरू होने पर यह फिर कोशिश करेगा
 
 journal.window.agents.service.subscription = { $slot1 } अभी चालू नहीं है। आपका जर्नल अपने आप कोशिश करता रहता है। सेवा पोर्टल में इसे चालू करना पूरा करें।
 
@@ -938,9 +938,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = चालू ह�
 
 journal.window.agents.status.text.on.but.something.else.has.the = चालू है, पर कोई और इस पते का इस्तेमाल कर रहा है
 
-journal.window.agents.status.text.on.but.this.device.isn.t = चालू है, पर यह डिवाइस ऐसे नेटवर्क पर नहीं है जिसका आपका जर्नल इस्तेमाल कर सके
+journal.window.agents.status.text.on.but.this.device.isn.t = चालू है, पर आपके जर्नल का कंप्यूटर ऐसे नेटवर्क पर नहीं है जिसका जर्नल इस्तेमाल कर सके
 
-journal.window.agents.status.text.on.but.your.journal.can.t = चालू है, पर आपका जर्नल इस डिवाइस के पते नहीं पढ़ सकता
+journal.window.agents.status.text.on.but.your.journal.can.t = चालू है, पर आपका जर्नल अपने कंप्यूटर के पते नहीं पढ़ सकता
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = चालू है, पर आपका जर्नल अपने पते नहीं खोल सका
 
@@ -1053,9 +1053,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = आपक�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = आपके जर्नल वाले डिवाइस पर एजेंट
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = इस डिवाइस पर एजेंट आपके जर्नल तक नहीं पहुँच सकते। आपके कनेक्ट किए गए एजेंट और हर एजेंट क्या देख सकता है, यह जानकारी सहेजी जाती है, ताकि आप इसे फिर चालू करें तो वह उपलब्ध हो।
+journal.window.agents.visible.text.agents.on.this.device.can.t = आपके जर्नल के कंप्यूटर पर एजेंट आपके जर्नल तक नहीं पहुँच सकते। आपने जो एजेंट कनेक्ट किए हैं और हर एजेंट क्या देख सकता है, वह इसे फिर चालू करने के लिए सहेजा हुआ है।
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = इस डिवाइस पर एजेंट कुछ ही सेकंड में आपके जर्नल तक नहीं पहुँच पाएँगे।
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = आपके जर्नल के कंप्यूटर पर एजेंट कुछ ही सेकंड में आपके जर्नल तक नहीं पहुँच पाएँगे।
 
 journal.window.agents.visible.text.agents.on.your.network = आपके नेटवर्क पर एजेंट
 
@@ -1067,7 +1067,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = क�
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = आपके Wi‑Fi या VPN पर दूसरे डिवाइस का एजेंट · उस डिवाइस वाले नेटवर्क का पता इस्तेमाल करें
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = इसे इस्तेमाल करने वाला एजेंट आपके जर्नल की जगह वहाँ जो भी है, उस तक पहुँचेगा। वहाँ इसी डिवाइस पर किसी दूसरे साइन-इन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम।
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = इसे इस्तेमाल करने वाला एजेंट आपके जर्नल तक नहीं, बल्कि वहाँ जो भी है उस तक पहुँचेगा। वहाँ आपके जर्नल के कंप्यूटर पर किसी दूसरे लॉगिन का जर्नल हो सकता है, या आपके जर्नल जैसा दिखने वाला कोई प्रोग्राम।
 
 journal.window.agents.visible.text.and = और
 
@@ -1101,7 +1101,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = आप
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = आपके एजेंट आपके जर्नल तक कैसे पहुँचते हैं
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = अगर कोई दूसरा डिवाइस इन पतों तक नहीं पहुँच पा रहा है, तो देखें कि इस डिवाइस का फ़ायरवॉल आने वाले कनेक्शन तो नहीं रोक रहा।
+journal.window.agents.visible.text.if.another.device.can.t.reach = अगर कोई दूसरा डिवाइस उन तक नहीं पहुँच पा रहा है, तो जाँचें कि आपके जर्नल के कंप्यूटर का फ़ायरवॉल आने वाले कनेक्शन तो नहीं रोक रहा।
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = अगर आपका जर्नल जिस डिवाइस पर चलता है उस पर साथ में OpenSSH चला सकते हैं, तो अपने नियंत्रण वाले किसी सार्वजनिक सर्वर से TCP पोर्ट 443 इस पते पर फ़ॉरवर्ड करें। एन्क्रिप्टेड बाइट्स जस की तस रखें।
 
@@ -1175,21 +1175,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = खुला 
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = आपके जर्नल का एजेंटों को कनेक्शन देने वाला हिस्सा नहीं चल रहा है, इसलिए ये पते बंद हैं।
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = आपके जर्नल का एजेंटों को कनेक्शन देने वाला हिस्सा नहीं चल रहा है, इसलिए इस डिवाइस पर एजेंट उस तक नहीं पहुँच सकते।
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = आपके जर्नल का एजेंटों की सेवा देने वाला हिस्सा नहीं चल रहा है, इसलिए आपके जर्नल के कंप्यूटर पर एजेंट उस तक नहीं पहुँच सकते।
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } का रिले दोनों सिरों के नेटवर्क पते, उनके कनेक्ट होने का समय और गुज़रे डेटा की मात्रा देखता है। आपके पते के लिए प्रकाशित नियम सिर्फ़ आपके जर्नल को उसका प्रमाणपत्र लेने देता है, रिले को नहीं। जिसके नियंत्रण में solstone.me नाम है, अभी { $slot2 } और Cloudflare, वह नियम बदलकर अपना प्रमाणपत्र ले सकता है और आपके एजेंट जो पढ़ते हैं उसे पढ़ सकता है। { $slot3 } ऐसा नहीं करता। नया प्रमाणपत्र आम तौर पर सार्वजनिक प्रमाणपत्र लॉग में दिखेगा। इस तरह देखा गया क्रेडेंशियल किसी को आपके जर्नल तक पहुँच दे सकता है, जब तक आप एजेंट का कनेक्शन न हटाएँ। आपकी बनाई कुंजी से यह पहुँच उसके रद्द होने तक रहेगी।
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = सर्वर के OpenSSH को इस फ़ॉरवर्डिंग के लिए सार्वजनिक पोर्ट 443 पर कनेक्शन स्वीकार करने देने होंगे। GatewayPorts को yes पर सेट करें और ऐसे साइन-इन का इस्तेमाल करें जो उस पोर्ट पर कनेक्शन स्वीकार कर सके।
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = यह डिवाइस किसी नेटवर्क से फिर जुड़ता है तो ये पते बदल सकते हैं। कोई पता बदले तो अपने एजेंट को नया पता दें। हो सकता है नए जोड़ी कोड से फिर कनेक्ट करना पड़े।
+journal.window.agents.visible.text.these.addresses.can.change.when.this = आपके जर्नल का कंप्यूटर किसी नेटवर्क से फिर जुड़ने पर ये पते बदल सकते हैं। कोई पता बदले तो अपने एजेंट को नया पता दें। हो सकता है नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करना पड़े।
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = यह पता सार्वजनिक प्रमाणपत्र लॉग में हमेशा के लिए दर्ज होता है।
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = यह कोड अब खुला नहीं है। अगर कोड डाल दिया है, तो ब्राउज़र में अपने जर्नल के पेज पर कार्रवाई पूरी करें।
 
-journal.window.agents.visible.text.this.device.has.no.local.network = इस डिवाइस पर अभी कोई स्थानीय नेटवर्क या VPN पता नहीं है जिसे आपका जर्नल इस्तेमाल कर सके। जर्नल सिर्फ़ स्थानीय नेटवर्क और VPN के पते इस्तेमाल करता है। सार्वजनिक पते या सीधे दो डिवाइस के बीच लगा केबल इस्तेमाल नहीं होता। डिवाइस जैसे ही किसी इस्तेमाल योग्य नेटवर्क से जुड़ता है, जर्नल अपने आप पते खोल देता है।
+journal.window.agents.visible.text.this.device.has.no.local.network = आपके जर्नल के कंप्यूटर पर अभी कोई स्थानीय नेटवर्क या VPN पता नहीं है जिसे जर्नल इस्तेमाल कर सके। जर्नल सिर्फ़ स्थानीय नेटवर्क और VPN पते इस्तेमाल करता है, सार्वजनिक पते या दो डिवाइसों के बीच सीधे लगे केबल नहीं। उसके इस्तेमाल योग्य नेटवर्क से जुड़ते ही जर्नल अपने आप पते खोल देता है।
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = यह डिवाइस अभी solstone.me तक नहीं पहुँच पा रहा है। इसलिए एजेंट उसके ज़रिए आपके जर्नल तक नहीं पहुँच सकते। आपका जर्नल अपने आप फिर कोशिश करता रहता है।
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = आपके जर्नल का कंप्यूटर अभी solstone.me तक नहीं पहुँच पा रहा है, इसलिए एजेंट उसके ज़रिए आपके जर्नल तक नहीं पहुँच सकते। आपका जर्नल अपने आप कोशिश करता रहता है।
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = यह आपके जर्नल के इस वर्शन में अभी उपलब्ध नहीं है।
 
@@ -1203,7 +1203,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = आपके D
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = जब तक जर्नल ऐसा नहीं कर पाता, ये पते बंद रहेंगे। कनेक्टेड एजेंट और हर एजेंट क्या देख सकता है, ये नहीं बदलते।
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = जब तक जर्नल ऐसा नहीं कर पाता, यह सेटिंग जैसी थी वैसी रहेगी। अभी इस डिवाइस पर एजेंट आपके जर्नल तक नहीं पहुँच सकते। कनेक्टेड एजेंट और हर एजेंट क्या देख सकता है, ये नहीं बदलते।
+journal.window.agents.visible.text.until.it.can.this.stays.as = जब तक ऐसा न हो, यह वैसा ही रहता है, और अभी आपके जर्नल के कंप्यूटर पर एजेंट आपके जर्नल तक नहीं पहुँच सकते। कनेक्टेड एजेंट और हर एजेंट क्या देख सकता है, उसमें बदलाव नहीं होता।
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = जब तक यह समस्या दूर न हो, इस पते के ज़रिए खुले पेज पर जोड़ी कोड न डालें। ऐसा कोई पेज खुला है तो उसे बंद करें।
 
@@ -1231,7 +1231,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = आपका �
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = आपका जर्नल इन पतों का प्रमाणपत्र पढ़ या बना नहीं पा रहा, इसलिए उसने इन्हें खोला नहीं है। वह अपने आप कोशिश करता रहता है।
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = आपका जर्नल अभी इस डिवाइस के नेटवर्क पते नहीं पढ़ पा रहा, इसलिए उसने कोई पता नहीं खोला है। वह अपने आप कोशिश करता रहता है।
+journal.window.agents.visible.text.your.journal.can.t.read.this = आपका जर्नल अभी अपने कंप्यूटर के नेटवर्क पते नहीं पढ़ सकता, इसलिए उसने कोई पता नहीं खोला है। वह अपने आप कोशिश करता रहता है।
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = आपका जर्नल आपके नेटवर्क पर अपने पते नहीं खोल सका। वह अपने आप कोशिश करता रहता है।
 
@@ -1257,7 +1257,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = इन
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = आपके जर्नल की सेटिंग्स फ़ाइल में इसके लिए ऐसा मान है जिसे जर्नल समझ नहीं पाता। इसलिए यह इसे बंद रखता है। इसे चालू करने से वह मान बदल जाएगा।
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = आपके जर्नल की सेटिंग्स फ़ाइल में इसके लिए ऐसा मान है जिसे जर्नल समझ नहीं पाता। इसलिए यह इस डिवाइस के एजेंटों को पहुँच नहीं देता। इसे चालू करने से वह मान बदल जाएगा।
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = आपके जर्नल की सेटिंग्स फ़ाइल में इसके लिए ऐसा मान है जिसे वह समझ नहीं पाता, इसलिए आपके जर्नल के कंप्यूटर पर एजेंट बाहर रखे जाते हैं। इसे चालू करने से वह मान बदल जाता है।
 
 journal.window.agents.visible.text.your.server = आपका सर्वर
 
@@ -1307,9 +1307,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = रिले 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = अपने DNS होस्ट पर पहले A रिकॉर्ड मिटाएँ, फिर CAA रिकॉर्ड मिटाएँ। या दोनों एक साथ मिटाएँ। A रिकॉर्ड को ऐसे सर्वर की ओर न रहने दें जो अब आपके पास नहीं है।
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = इसके लिए प्रमाणपत्र लिया जा रहा है। इसमें एक मिनट से कम लगता है। इसकी कुंजी कभी इस डिवाइस से बाहर नहीं जाती।
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = इसके लिए प्रमाणपत्र लिया जा रहा है (एक मिनट से कम)। इसकी कुंजी कभी आपके जर्नल के कंप्यूटर से बाहर नहीं जाती।
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = प्रमाणपत्र लिया जा रहा है। इसकी कुंजी कभी इस डिवाइस से बाहर नहीं जाती।
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = प्रमाणपत्र लिया जा रहा है। इसकी कुंजी कभी आपके जर्नल के कंप्यूटर से बाहर नहीं जाती।
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = आपके जर्नल के लिए उसका पता लिया जा रहा है
 
@@ -1341,9 +1341,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = कनेक�
 
 journal.window.agents.window.explanation.something.else.is.using.it = कोई और इसका इस्तेमाल कर रहा है
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = इस डिवाइस पर कोई और एजेंटों के लिए आपके जर्नल का पता इस्तेमाल कर रहा है।
+journal.window.agents.window.explanation.something.else.on.this.device.is = आपके जर्नल के कंप्यूटर पर कोई और प्रोग्राम एजेंटों के लिए आपके जर्नल का पता इस्तेमाल कर रहा है।
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = इस डिवाइस पर कोई और आपके नेटवर्क के एजेंटों के लिए आपके जर्नल का एक पता इस्तेमाल कर रहा है।
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = आपके जर्नल के कंप्यूटर पर कोई और प्रोग्राम आपके नेटवर्क के एजेंटों के लिए आपके जर्नल का एक पता इस्तेमाल कर रहा है।
 
 journal.window.agents.window.explanation.the.device.running.your.journal = आपके जर्नल वाला डिवाइस
 
@@ -1359,7 +1359,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = य�
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = यह याद पढ़ी नहीं जा सकी।
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = इस डिवाइस पर एजेंट बंद करें
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = आपके जर्नल के कंप्यूटर पर एजेंट बंद करें
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = यह पता सिर्फ़ उस एजेंट के लिए इस्तेमाल करें जो आपके जर्नल वाले डिवाइस पर है। किसी दूसरे डिवाइस के एजेंट के लिए "आपके नेटवर्क पर एजेंट" चालू करें और नेटवर्क पता इस्तेमाल करें।
 
@@ -3986,7 +3986,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = स्थानीय स्थिति बदल गई। फिर जाँचें
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = इस डिवाइस पर स्थानीय विश्लेषण शुरू नहीं हो सकता।
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = आपके जर्नल के कंप्यूटर पर स्थानीय विश्लेषण शुरू नहीं हो सकता।
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model ऐसी स्ट्रिंग होनी चाहिए जो खाली न हो।
 
@@ -4752,3 +4752,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = प्रोसेसिंग सीधे आपके जर्नल के कंप्यूटर पर होगी। आपका एंडपॉइंट सहेजा रहेगा। कभी भी वापस जा सकते हैं।
+
+journal.window.thinking.chatgpt.store.unavailable = आपका जर्नल अभी अपना ChatGPT साइन-इन नहीं खोल सकता। फिर कोशिश करने के लिए इस पेज को फिर लोड करें। अगर ऐसा होता रहे, तो जाँचें कि आपके जर्नल के कंप्यूटर पर की स्टोर, जैसे Linux पर कीरिंग, चल रहा है और अनलॉक है।

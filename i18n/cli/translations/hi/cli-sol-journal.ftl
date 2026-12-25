@@ -248,13 +248,12 @@ journal.cli.journal.archive.negative.identity = स्रोत की पहच
 
 journal.cli.journal.archive.negative.size = सामान्य फ़ाइल का आकार ऋणात्मक है
 
-journal.cli.journal.archive.offload.degraded = चेतावनी: बैकअप में ले जाने का पूरा रिकॉर्ड पढ़ा नहीं जा सका। कुछ पुरानी रिकॉर्डिंग शायद सिर्फ़ आपके बैकअप में हों और इस { $token_zip } में शामिल न हों।
+journal.cli.journal.archive.offload.degraded = चेतावनी: मीडिया दूसरी जगह ले जाने का पूरा रिकॉर्ड पढ़ा नहीं जा सका। कुछ पुरानी रिकॉर्डिंग सिर्फ़ आपके बैकअप में हो सकती हैं और इस { $token_zip } में नहीं होंगी। अपना बैकअप सुरक्षित रखें, और इस जर्नल का इस्तेमाल बंद करने से पहले मदद लें।
 
-journal.cli.journal.archive.offload.note =
-    { $days ->
-        [one] नोट: { $days } दिन की पुरानी रिकॉर्डिंग ({ $size }) सिर्फ़ आपके बैकअप में रखी है। इस { $token_zip } में शामिल नहीं है।
-       *[other] नोट: { $days } दिनों की पुरानी रिकॉर्डिंग ({ $size }) सिर्फ़ आपके बैकअप में रखी हैं। इस { $token_zip } में शामिल नहीं हैं।
-    }
+journal.cli.journal.archive.offload.note = { $days ->
+    [one] नोट: { $days } दिन की पुरानी रिकॉर्डिंग ({ $size }) आपके बैकअप में ले जाई गई थी और इस { $token_zip } में नहीं है। इसे जाँचने या रीस्टोर करने के लिए अपने जर्नल में बैकअप खोलें।
+   *[other] नोट: { $days } दिनों की पुरानी रिकॉर्डिंग ({ $size }) आपके बैकअप में ले जाई गई थीं और इस { $token_zip } में नहीं हैं। इन्हें जाँचने या रीस्टोर करने के लिए अपने जर्नल में बैकअप खोलें।
+}
 
 journal.cli.journal.archive.omitted.media =
     { $files ->
@@ -4081,3 +4080,7 @@ journal.cli.sol.link.status.access.private = पहुँच: सिर्फ़
 journal.cli.sol.link.status.unverified = स्थिति: असत्यापित: इसके निजी एंडपॉइंट पर कुछ मौजूद है, लेकिन यह पुष्टि नहीं हो सकी कि यह आपका है{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = यह रीस्टोर आपके अपने स्टोरेज से कॉपी करता है, और आपके जर्नल के पास स्टोरेज क्रेडेंशियल नहीं हैं। ब्राउज़र में अपना जर्नल खोलें और वहाँ उन्हें दर्ज करें। या आपने जिन स्टोरेज विवरणों से शुरुआत की थी, उन्हें एक JSON फ़ाइल में `repository`, `backend` और `credentials` के साथ रखें, और इसे `--byo-credentials-file` और फ़ाइल के पाथ के साथ फिर चलाएँ।
+
+journal.cli.journal.archive.stopped.try.again = फिर कोशिश करें, और अगर यह फिर रुक जाए, तो मदद लें।
+
+journal.cli.sol.call.thinking.key.set = कुंजी सेट है

@@ -2515,7 +2515,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = ya no podrás recuperarlos al restaurar tu diario desde una copia. tus copias de seguridad conservan todo lo demás.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = tu diario no pudo revisar tus copias de seguridad justo ahora, así que esto las deja como están.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = tu diario no pudo revisar tus copias de seguridad justo ahora, así que esto las deja como están. para quitarlo también de tus copias, espera y bórralo más tarde.
 
 journal.window.shared.date.format.duration.unavailable = duración no disponible
 
@@ -4579,7 +4579,7 @@ journal.window.home.status.device.awaiting = { $device } · nada agregado todav�
 
 journal.window.home.status.device.turned.away = { $device } · se rechazan los envíos
 
-journal.window.home.status.transcripts.today = ver las transcripciones de hoy
+journal.window.home.status.transcripts.today = ver hoy en recuerdos
 
 journal.window.home.status.service.stopped = { $service } se detuvo y no volvió a iniciarse por sí solo.
 
@@ -4870,7 +4870,7 @@ journal.window.items.loading.detail = cargando elemento…
 
 journal.window.items.show.more = mostrar más ({ $remaining } por mostrar)
 
-journal.window.items.reader.open.day = abrir en transcripciones
+journal.window.items.reader.open.day = abrir en recuerdos
 
 journal.window.items.reader.jump.to = ir a
 
@@ -4878,11 +4878,11 @@ journal.window.items.reader.choose = elige un elemento para leerlo aquí.
 
 journal.window.items.reader.ai.description = descripción generada
 
-journal.window.items.reader.screen.text = texto de pantalla
+journal.window.items.reader.screen.text = texto de esta captura de pantalla
 
 journal.window.items.reader.no.description = todavía no hay ninguna descripción guardada para esta imagen.
 
-journal.window.items.reader.truncated = este elemento es grande, así que aquí solo se muestra la primera parte. ábrelo en transcripciones para ver el resto.
+journal.window.items.reader.truncated = este elemento es grande, así que aquí solo se muestra la primera parte. ábrelo en la vista recuerdos para ver el resto.
 
 journal.window.items.reader.merged.fallback = no se pudieron separar varios elementos de esta entrada, así que se muestran juntos aquí.
 
@@ -5055,7 +5055,7 @@ journal.window.health.speech.packs.explanation.metered = las descargas automáti
 
 journal.window.health.speech.packs.explanation.manual = las descargas automáticas de paquetes de habla están desactivadas para este diario. instala { $language } en la configuración de transcripción.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } se quitó o canceló para este diario. instálalo en la configuración de transcripción o cambia el idioma de las grabaciones en espera en transcripciones.
+journal.window.health.speech.packs.explanation.suppressed = se quitó o canceló { $language } para este diario. instálalo en la configuración de transcripción o cambia el idioma de las grabaciones en espera en la vista recuerdos.
 
 journal.window.health.speech.packs.explanation.low.disk = necesita alrededor de { $required } libres en la computadora de tu diario ({ $free } libres en este momento). libera espacio ahí y luego vuelve a intentarlo en la configuración de transcripción.
 
@@ -5081,7 +5081,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } grabaciones en espera
 }
 
-journal.window.health.speech.packs.open.transcripts = ver en transcripciones
+journal.window.health.speech.packs.open.transcripts = ver en recuerdos
 
 journal.window.health.speech.packs.open.settings = abrir configuración de transcripción
 
@@ -5313,7 +5313,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } originales se eliminaron o se movieron a la papelera. no se pudo leer la papelera, así que no queda claro cuál de las dos cosas pasó.
     }
 
-journal.window.home.originals.row.open.transcripts = abrir en transcripciones
+journal.window.home.originals.row.open.transcripts = abrir en recuerdos
 
 journal.window.home.originals.row.says.described = descripción: { $words }
 
@@ -5376,3 +5376,67 @@ journal.window.shared.gate.drawer.statements = frases
 journal.window.shared.status.pane.visible.text.update.status.unknown = no se sabe si hay una actualización
 
 journal.window.shell.connection.details = detalles de la conexión
+
+journal.window.home.originals.copy.done.declined.gone = el que elegiste ya no está en la lista. puede que ya se haya eliminado o conservado.
+
+journal.window.home.originals.copy.done.declined.gone.some = algunos de los que elegiste ya no están en la lista, así que no se cambió nada. vuelve a elegir entre los que quedan.
+
+journal.window.search.response.segment.several.folders = más de un segmento coincide con { $segment }: { $folders }. lee un archivo en uno de ellos por su { $slot1 }.
+
+journal.window.search.response.segment.several.streams = más de un segmento coincide con { $segment }: { $folders }. elige uno con { $slot1 } ({ $streams }), o lee un archivo en uno de ellos por su { $slot2 }.
+
+journal.window.search.response.stream.misplaced = { $slot1 } requiere { $slot2 } y no se puede combinar con { $slot3 }
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = tu diario no pudo revisar tus copias de seguridad justo ahora, así que esto las deja como están. para quitarlos también de tus copias, espera y bórralos más tarde.
+
+journal.window.view.activities.keywords = actividades, día, calendario, facetas, hice, reuniones, juntas
+
+journal.window.view.agents.keywords = agentes, claude, chatgpt, mcp, conectar, solstone.me, ia, asistente, acceso, privacidad
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, identificador, solstone.me, Spaces
+
+journal.window.view.backup.keywords = copia de seguridad, respaldo, restaurar, clave, cifrada, copia, recuperación, nube
+
+journal.window.view.body.keywords = cuerpo, salud, sueño, entrenamiento, strava, oura, apple, corazón, pasos, peso, ejercicio
+
+journal.window.view.curation.keywords = sugerencias, curación, revisar, revisión, duplicados, fusionar
+
+journal.window.view.entities.keywords = entidades, personas, nombres, empresas, proyectos, herramientas, contactos
+
+journal.window.view.experiences.keywords = experiencias, episodios, historias, destacados, momentos, días, actividades
+
+journal.window.view.export.keywords = exportación, exportar, zip, descargar, mover, portátil, copia
+
+journal.window.view.health.keywords = estado, salud, errores, procesamiento, funcionando, problema, fallo, lento, actualización, versión
+
+journal.window.view.home.keywords = hoy, inicio, ayer, resumen, semana
+
+journal.window.view.import.keywords = importación, importar, subir, chatgpt, claude, gemini, calendario, notas, strava, archivo, agregar
+
+journal.window.view.items.keywords = elementos, documentos, notas, pdf, fotos, capturas de pantalla, transcripciones, carpetas, importaciones, archivos, imágenes
+
+journal.window.view.map.keywords = mapa, ubicación, lugares, dónde, gps, viajes, recorridos
+
+journal.window.view.memories.date.holds = tiene entradas
+
+journal.window.view.memories.keywords = recuerdos, transcripciones, día, línea de tiempo, fotos, conversaciones, lugares, audio, pantalla, grabación, dicho, oído, oír
+
+journal.window.view.network.keywords = red, dispositivos, vincular, teléfono, computadora, privada, enlace, qr, wifi, wi-fi, internet, conexión, tableta
+
+journal.window.view.notifications.keywords = notificaciones, avisos, alertas, historial
+
+journal.window.view.search.keywords = búsqueda, buscar, encontrar
+
+journal.window.view.settings.keywords = configuración, perfil, facetas, claves, almacenamiento, retención, transcripción, contraseña, iniciar sesión, idioma, zona horaria, privacidad, eliminar, papelera, registros
+
+journal.window.view.sources.keywords = fuentes, dispositivos, audio, pantalla, agregado, micrófono, cámara, correo, navegador, teléfono, privacidad
+
+journal.window.view.speakers.keywords = hablantes, voz, voces, quién, dijo, hablante
+
+journal.window.view.stats.keywords = estadísticas, uso, tokens, disco, horas, números, almacenamiento
+
+journal.window.view.support.keywords = soporte, ayuda, informe, error, fallo, problema, contacto, pregunta
+
+journal.window.view.thinking.keywords = razonamiento, modelo, ia, procesamiento, local, claude, gemini, gpt, ejecuciones, chatgpt, clave api, privacidad
+
+journal.window.view.year.keywords = año, años, calendario, lugares, personas, nombres, semanas

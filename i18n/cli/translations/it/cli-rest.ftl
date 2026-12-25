@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = Ragionamento pronto: { $lane } { $
 
 journal.cli.brain.ready.spp = Ragionamento pronto: elaborazione confidenziale
 
-journal.cli.brain.ready.spp.checked = Ragionamento pronto: elaborazione confidenziale, controllata { $age } fa
+journal.cli.brain.ready.spp.checked = Ragionamento pronto: elaborazione confidenziale, prontezza controllata { $age } fa
 
 journal.cli.brain.ready.spp.model = Ragionamento pronto: elaborazione confidenziale { $model }
 
-journal.cli.brain.ready.spp.model.checked = Ragionamento pronto: elaborazione confidenziale { $model }, controllata { $age } fa
+journal.cli.brain.ready.spp.model.checked = Ragionamento pronto: elaborazione confidenziale { $model }, prontezza controllata { $age } fa
 
 journal.cli.brain.ready.unknown = Ragionamento pronto: sconosciuto
 
@@ -1407,11 +1407,11 @@ journal.cli.maintenance.usage.unknown = uso: { $syntax }{ $line_break }{ $comman
 
 journal.cli.offload.guidance.changed.retry = il trasferimento si è fermato perché il tuo diario è cambiato mentre era in esecuzione. non è stato rimosso nulla da questo computer. eseguilo di nuovo.
 
-journal.cli.offload.guidance.changed.review = il trasferimento si è fermato perché il tuo diario è cambiato mentre era in esecuzione. non è stato rimosso nulla da questo computer. tieni i file di recupero del trasferimento e rivedi gli effetti documentati prima di riprovare.
+journal.cli.offload.guidance.changed.review = il trasferimento si è fermato perché il tuo diario è cambiato mentre era in esecuzione. non è stato rimosso nulla da questo computer. chiedi aiuto per questo.
 
 journal.cli.offload.guidance.clock = non è stato possibile confermare l'ora dell'operazione.
 
-journal.cli.offload.guidance.journal = non è stato possibile confermare il tuo diario. tieni i suoi file di recupero per la revisione.
+journal.cli.offload.guidance.journal = non è stato possibile confermare la cartella del tuo diario, quindi il trasferimento si è fermato. eseguilo di nuovo e, se si ferma ancora, chiedi aiuto.
 
 journal.cli.offload.guidance.platform = l'esecuzione del trasferimento non è disponibile su questa piattaforma.
 
@@ -1419,7 +1419,7 @@ journal.cli.offload.guidance.start = il trasferimento non è partito.
 
 journal.cli.offload.guidance.tool = usa il comando { $solstone } installato con il suo strumento di backup incluso.
 
-journal.cli.offload.guidance.unfinished = il trasferimento non è finito. tieni i suoi file di recupero e rivedi gli effetti documentati prima di riprovare.
+journal.cli.offload.guidance.unfinished = il trasferimento si è fermato prima di finire. non rimuoverà un originale finché la sua copia nel backup non è stata controllata. eseguilo di nuovo e, se si ferma ancora, chiedi aiuto.
 
 journal.cli.offload.stopped.archive.activity.busy = trasferimento interrotto: è già in corso un altro backup o ripristino.
 

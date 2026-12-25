@@ -2409,7 +2409,7 @@ journal.window.home.status.service.restarting = { $service } बार-बार
 
 journal.window.home.status.service.stopped = { $service } रुक गया और अपने आप फिर शुरू नहीं हुआ।
 
-journal.window.home.status.transcripts.today = आज की बातचीत का टेक्स्ट देखें
+journal.window.home.status.transcripts.today = "यादें" में आज का देखें
 
 journal.window.home.text.backup.status.is.unavailable = बैकअप की स्थिति उपलब्ध नहीं है।
 
@@ -2880,13 +2880,13 @@ journal.window.items.reader.merged.fallback = इस प्रविष्टि
 
 journal.window.items.reader.no.description = इस इमेज के लिए अभी कोई विवरण सहेजा नहीं गया है।
 
-journal.window.items.reader.open.day = बातचीत के टेक्स्ट में खोलें
+journal.window.items.reader.open.day = "यादें" में खोलें
 
 journal.window.items.reader.open.photo.day = यह दिन खोलें
 
-journal.window.items.reader.screen.text = स्क्रीन का टेक्स्ट
+journal.window.items.reader.screen.text = इस स्क्रीनशॉट का टेक्स्ट
 
-journal.window.items.reader.truncated = यह आइटम बड़ा है, इसलिए यहाँ सिर्फ़ शुरुआती हिस्सा दिख रहा है। बाकी देखने के लिए इसे "बातचीत का टेक्स्ट" में खोलें।
+journal.window.items.reader.truncated = यह आइटम बड़ा है, इसलिए यहाँ सिर्फ़ शुरुआती हिस्सा दिख रहा है। बाकी देखने के लिए इसे यादें व्यू में खोलें।
 
 journal.window.items.response.error.invalid.item = आइटम का वह पता पहचाना नहीं जा सका।
 
@@ -3529,7 +3529,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = उसके बाद बैकअप से जर्नल रीस्टोर करने पर भी ये वापस नहीं आएँगे। आपके बैकअप और उनमें मौजूद बाकी सब कुछ रहेगा।
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा।
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इसे अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में मिटाएँ।
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] सिस्टम के संदेश ({ $count })
@@ -4774,7 +4774,7 @@ journal.window.health.speech.packs.explanation.metered = मीटर्ड क�
 
 journal.window.health.speech.packs.explanation.manual = इस जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। बोली को टेक्स्ट में बदलने की सेटिंग्स में { $language } इंस्टॉल करें।
 
-journal.window.health.speech.packs.explanation.suppressed = इस जर्नल के लिए { $language } हटा दी गई या रद्द कर दी गई थी। इसे बोली को टेक्स्ट में बदलने की सेटिंग्स में इंस्टॉल करें, या बातचीत के टेक्स्ट में प्रतीक्षा में पड़ी रिकॉर्डिंग की भाषा बदलें।
+journal.window.health.speech.packs.explanation.suppressed = इस जर्नल के लिए { $language } हटा दी गई या रद्द कर दी गई थी। इसे बोली को टेक्स्ट में बदलने की सेटिंग्स में इंस्टॉल करें, या यादें व्यू में प्रतीक्षा में पड़ी रिकॉर्डिंग की भाषा बदलें।
 
 journal.window.health.speech.packs.explanation.low.disk = आपके जर्नल के कंप्यूटर पर करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)। वहाँ जगह खाली करें, फिर बोली को टेक्स्ट में बदलने की सेटिंग्स में फिर कोशिश करें।
 
@@ -4799,7 +4799,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } रिकॉर्डिंग प्रतीक्षा में
 }
 
-journal.window.health.speech.packs.open.transcripts = बातचीत के टेक्स्ट में देखें
+journal.window.health.speech.packs.open.transcripts = "यादें" में देखें
 
 journal.window.health.speech.packs.open.settings = बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें
 
@@ -5019,7 +5019,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } मूल प्रतियाँ मिट गईं या ट्रैश में भेजी गईं। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि इनमें से क्या हुआ।
     }
 
-journal.window.home.originals.row.open.transcripts = बातचीत के टेक्स्ट में खोलें
+journal.window.home.originals.row.open.transcripts = "यादें" में खोलें
 
 journal.window.home.originals.row.says.described = विवरण: { $words }
 
@@ -5082,3 +5082,67 @@ journal.window.shared.gate.drawer.statements = कही गई बातें
 journal.window.shared.status.pane.visible.text.update.status.unknown = अपडेट की स्थिति पता नहीं
 
 journal.window.shell.connection.details = कनेक्शन का विवरण
+
+journal.window.home.originals.copy.done.declined.gone = आपने जिसे चुना, वह अब सूची में नहीं है। हो सकता है उसे पहले ही मिटा दिया गया हो या रख लिया गया हो।
+
+journal.window.home.originals.copy.done.declined.gone.some = आपने जिन्हें चुना, उनमें से कुछ अब सूची में नहीं हैं, इसलिए कुछ नहीं बदला गया। जो बचे हैं, उनमें से फिर चुनें।
+
+journal.window.search.response.segment.several.folders = { $segment } से एक से ज़्यादा खंड मेल खाते हैं: { $folders }। उनमें से किसी फ़ाइल को उसके { $slot1 } से पढ़ें।
+
+journal.window.search.response.segment.several.streams = { $segment } से एक से ज़्यादा खंड मेल खाते हैं: { $folders }। { $slot1 } ({ $streams }) से किसी एक को चुनें, या उनमें से किसी फ़ाइल को उसके { $slot2 } से पढ़ें।
+
+journal.window.search.response.stream.misplaced = { $slot1 } के लिए { $slot2 } ज़रूरी है और इसे { $slot3 } के साथ इस्तेमाल नहीं किया जा सकता
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इन्हें अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में मिटाएँ।
+
+journal.window.view.activities.keywords = गतिविधियाँ, दिन, कैलेंडर, पहलू, क्या किया, मीटिंग
+
+journal.window.view.agents.keywords = एजेंट, Claude, ChatGPT, MCP, कनेक्ट, solstone.me, AI, सहायक, पहुँच, निजता
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, हैंडल, handle, solstone.me, Spaces
+
+journal.window.view.backup.keywords = बैकअप, रीस्टोर, कुंजी, रिकवरी, एन्क्रिप्टेड, कॉपी, क्लाउड
+
+journal.window.view.body.keywords = शरीर, स्वास्थ्य, नींद, कसरत, स्ट्रैवा, Strava, Oura, Apple, दिल, हृदय गति, कदम, वज़न, फ़िटनेस
+
+journal.window.view.curation.keywords = सुझाव, समीक्षा, डुप्लिकेट, मिलाएँ, मर्ज
+
+journal.window.view.entities.keywords = पहचानी गई इकाइयाँ, लोग, नाम, कंपनियाँ, प्रोजेक्ट, टूल, संपर्क
+
+journal.window.view.experiences.keywords = अनुभव, कड़ियाँ, कहानियाँ, खास पल, पल, दिन, गतिविधियाँ
+
+journal.window.view.export.keywords = एक्सपोर्ट, ZIP, डाउनलोड, ले जाना, पोर्टेबल, कॉपी
+
+journal.window.view.health.keywords = सिस्टम की स्थिति, स्थिति, त्रुटि, त्रुटियाँ, गड़बड़ी, प्रोसेसिंग, समस्या, खराब, धीमा, अपडेट, वर्शन, लॉग
+
+journal.window.view.home.keywords = आज, होम, बीता कल, सुबह का सार, हफ़्ता
+
+journal.window.view.import.keywords = इंपोर्ट, अपलोड, ChatGPT, Claude, Gemini, कैलेंडर, नोट, Strava, फ़ाइल, जोड़ें
+
+journal.window.view.items.keywords = आइटम, दस्तावेज़, नोट, PDF, फ़ोटो, स्क्रीनशॉट, बातचीत का टेक्स्ट, फ़ोल्डर, इंपोर्ट, फ़ाइलें, तस्वीरें
+
+journal.window.view.map.keywords = मैप, नक्शा, स्थान, जगह, कहाँ, GPS, यात्रा, सफ़र
+
+journal.window.view.memories.date.holds = प्रविष्टियाँ हैं
+
+journal.window.view.memories.keywords = यादें, बातचीत का टेक्स्ट, दिन, टाइमलाइन, फ़ोटो, बातचीत, जगहें, ऑडियो, स्क्रीन, रिकॉर्डिंग, आवाज़, कही गई बात
+
+journal.window.view.network.keywords = नेटवर्क, डिवाइस, जोड़ी बनाएँ, फ़ोन, कंप्यूटर, निजी, लिंक, QR, Wi-Fi, इंटरनेट, कनेक्शन, टैबलेट
+
+journal.window.view.notifications.keywords = सूचनाएँ, अलर्ट, इतिहास
+
+journal.window.view.search.keywords = खोज, खोजें, ढूँढें, देखें
+
+journal.window.view.settings.keywords = सेटिंग्स, प्रोफ़ाइल, पहलू, कुंजी, स्टोरेज, डेटा रखने की अवधि, बोली को टेक्स्ट, पासवर्ड, साइन इन, भाषा, समय क्षेत्र, निजता, मिटाएँ, ट्रैश, लॉग
+
+journal.window.view.sources.keywords = डेटा स्रोत, स्रोत, डिवाइस, ऑडियो, स्क्रीन, जोड़े गए, माइक्रोफ़ोन, कैमरा, ईमेल, ब्राउज़र, फ़ोन, निजता
+
+journal.window.view.speakers.keywords = वक्ता, आवाज़, आवाज़ें, किसने कहा, कौन बोला
+
+journal.window.view.stats.keywords = आँकड़े, इस्तेमाल, टोकन, डिस्क, घंटे, संख्या, स्टोरेज
+
+journal.window.view.support.keywords = सहायता, मदद, रिपोर्ट, बग, समस्या, संपर्क, सवाल
+
+journal.window.view.thinking.keywords = विश्लेषण, मॉडल, AI, प्रोसेसिंग, स्थानीय, Claude, Gemini, GPT, रन, ChatGPT, API कुंजी, निजता
+
+journal.window.view.year.keywords = साल, वर्ष, कैलेंडर, जगहें, लोग, नाम, हफ़्ते

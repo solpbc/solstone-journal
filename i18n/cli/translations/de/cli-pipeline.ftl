@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = Gib einen Tag oder { $all_flag
 
 journal.cli.backup.offload.restore.heading = ausgelagerte Dateien wiederherstellen:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = im Sicherungsdatensatz steht nicht, in welchem Repository der Sicherung diese Dateien liegen
+journal.cli.backup.offload.restore.reason.archive.unbound = dein Journal kann nicht erkennen, in welcher Sicherung manche Dateien liegen, daher wurden sie nicht wiederhergestellt
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = deine Sicherung ist nicht eingerichtet, die ausgelagerten Dateien können also nicht zurückgeholt werden
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = das Sicherungsziel konnte nicht erreicht werden
+journal.cli.backup.offload.restore.reason.destination.admission.failed = dein Journal konnte deine Sicherung nicht öffnen
 
-journal.cli.backup.offload.restore.reason.failed = der Wiederherstellungsversuch ist aus einem nicht genannten Grund nicht gelungen
+journal.cli.backup.offload.restore.reason.failed = die Wiederherstellung hat gestoppt, bevor sie fertig war
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = auf diesem Computer ist nicht genug freier Speicherplatz, um die Dateien zurückzuholen
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = der Datensatz zur Auslagerung ist beschädigt und kann nicht zur Wiederherstellung verwendet werden
+journal.cli.backup.offload.restore.reason.ledger.degraded = ein Teil des Datensatzes zum Inhalt deiner Sicherung konnte nicht gelesen werden, daher kann dein Journal nicht erkennen, was wiederhergestellt werden soll
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = die Sicherungskopie von Medien, die eine frühere Version deines Journals ausgelagert hat, konnte nicht gelesen werden und wurde deshalb nicht wiederhergestellt
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = Medien, die eine 
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = die Sicherungskopie von Medien, die eine frühere Version deines Journals ausgelagert hat, stimmte nicht mit ihrem Datensatz überein und wurde deshalb nicht wiederhergestellt
 
-journal.cli.backup.offload.restore.reason.locked = die Sicherung am Ziel ist gesperrt. meist ist ein noch laufender oder unterbrochener Vorgang der Grund
+journal.cli.backup.offload.restore.reason.locked = dein Journal oder deine Sicherung war beschäftigt, daher hat die Wiederherstellung gestoppt. versuch es in ein paar Minuten noch einmal, und falls es erneut passiert, hol dir Hilfe
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = eine Datei, die mit der Wiederherstellung hätte zurückkommen sollen, fehlt
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = es gab nichts Aus
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = das Programm { $rclone_program } ist nicht verfügbar
 
-journal.cli.backup.offload.restore.reason.repo.missing = es gibt am Ziel noch keine Sicherung
+journal.cli.backup.offload.restore.reason.repo.missing = dein Journal konnte deine Sicherung am Ziel nicht finden
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = das Sicherungsprogramm { $restic_program } ist nicht verfügbar
 
 journal.cli.backup.offload.restore.reason.restore.conflict = eine andere Datei liegt bereits dort, wo mindestens eine dieser Dateien hingehört, also wurde die bereits vorhandene Datei behalten und die Sicherungskopie nicht wiederhergestellt
 
-journal.cli.backup.offload.restore.reason.restore.held = das Wiederherstellen ausgelagerter Dateien ist vorübergehend nicht verfügbar
+journal.cli.backup.offload.restore.reason.restore.held = dein Journal konnte mit der Wiederherstellung nicht fortfahren
 
 journal.cli.backup.offload.restore.reason.restore.not.published = mindestens eine Datei konnte diesmal nicht in dein Journal zurückgebracht werden, und an ihre Stelle kam nichts, also versuch es später noch einmal
 
-journal.cli.backup.offload.restore.reason.segment.identity = eine Aufnahme aus deinem Journal ließ sich nicht anhand ihres eigenen Identitätsdatensatzes prüfen
+journal.cli.backup.offload.restore.reason.segment.identity = dein Journal konnte manche Dateien keiner seiner Aufnahmen zuordnen, daher wurden sie nicht wiederhergestellt
 
-journal.cli.backup.offload.restore.reason.segment.missing = der Ort im Journal, zu dem diese Dateien gehören, existiert auf diesem Computer nicht mehr
+journal.cli.backup.offload.restore.reason.segment.missing = die Aufnahme, zu der manche Dateien gehören, ist nicht mehr in deinem Journal, daher wurden sie nicht wiederhergestellt
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = die Dateien wurden wiederhergestellt, aber die anschließende Aktualisierung der Datensätze des Journals ist nicht gelungen
 
-journal.cli.backup.offload.restore.reason.timeout = der Vorgang dauerte zu lange und wurde beendet
+journal.cli.backup.offload.restore.reason.timeout = deine Sicherung hat zu lange nicht geantwortet, daher hat die Wiederherstellung gestoppt
 
 journal.cli.backup.offload.restore.reason.unknown.code = ohne Grund aufgehört ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = Ausdünnen ist nicht gelungen: das Zie
 
 journal.cli.backup.prune.failure.auth.failed = Ausdünnen fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.prune.failure.binding.invalid = Ausdünnen ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+journal.cli.backup.prune.failure.binding.invalid = Ausdünnen fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
 
-journal.cli.backup.prune.failure.binding.superseded = Ausdünnen ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+journal.cli.backup.prune.failure.binding.superseded = Ausdünnen fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
 journal.cli.backup.prune.failure.broker.error = Ausdünnen ist nicht gelungen: der Sicherungsdienst, den { $company } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = Ausdünnen ist nicht gelun
 
 journal.cli.backup.prune.failure.bucket.not.found = Ausdünnen ist nicht gelungen: deine Zugangsdaten können den Bucket nicht öffnen, den das Repository nennt.
 
-journal.cli.backup.prune.failure.failed = Ausdünnen ist nicht gelungen: es wurde kein Grund genannt.
+journal.cli.backup.prune.failure.failed = Ausdünnen fehlgeschlagen: es hat mit einem Fehler gestoppt.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Ausdünnen ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Ausdünnen ist nicht gelun
 
 journal.cli.backup.prune.failure.repo.exists = Ausdünnen ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-journal.cli.backup.prune.failure.repo.missing = Ausdünnen ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+journal.cli.backup.prune.failure.repo.missing = Ausdünnen fehlgeschlagen: dein Sicherungsziel konnte nicht gefunden werden.
 
 journal.cli.backup.prune.failure.repository.unsupported = Ausdünnen fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = Wiederherstellungsschlüssel konnte nicht e
 
 journal.cli.backup.rotation.failure.access = Auswechslung ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-journal.cli.backup.rotation.failure.auth.failed = Auswechslung ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+journal.cli.backup.rotation.failure.auth.failed = Auswechslung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.rotation.failure.binding.invalid = Auswechslung ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+journal.cli.backup.rotation.failure.binding.invalid = Auswechslung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
 
-journal.cli.backup.rotation.failure.binding.superseded = Auswechslung ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+journal.cli.backup.rotation.failure.binding.superseded = Auswechslung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
 journal.cli.backup.rotation.failure.broker.error = Auswechslung ist nicht gelungen: der Sicherungsdienst, den { $company } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = Auswechslung ist nicht 
 
 journal.cli.backup.rotation.failure.bucket.not.found = Auswechslung fehlgeschlagen: deine Zugangsdaten öffnen den im Repository angegebenen Bucket nicht.
 
-journal.cli.backup.rotation.failure.failed = Auswechslung ist nicht gelungen: es wurde kein Grund genannt.
+journal.cli.backup.rotation.failure.failed = Auswechslung fehlgeschlagen: sie hat mit einem Fehler gestoppt.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Auswechslung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = Auswechslung ist nicht 
 
 journal.cli.backup.rotation.failure.repo.exists = Auswechslung ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-journal.cli.backup.rotation.failure.repo.missing = Auswechslung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+journal.cli.backup.rotation.failure.repo.missing = Auswechslung fehlgeschlagen: dein Sicherungsziel konnte nicht gefunden werden.
 
 journal.cli.backup.rotation.failure.repository.unsupported = Auswechslung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = Sicherung ist nicht gelungen
 
 journal.cli.backup.run.failure.bucket.not.found = Sicherung fehlgeschlagen: deine Zugangsdaten öffnen den im Repository angegebenen Bucket nicht.
 
-journal.cli.backup.run.failure.failed = Sicherung ist nicht gelungen: es wurde kein Grund genannt.
+journal.cli.backup.run.failure.failed = Sicherung fehlgeschlagen: sie hat mit einem Fehler gestoppt.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = Sicherung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
@@ -3804,3 +3804,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = ced-Helfer wurde nicht inn
 journal.cli.transcribe.sound.probe.helper.exit.code = ced-Prüfhelfer wurde mit Code { $code } beendet: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = ced-Prüfhelfer wurde gestoppt, bevor er fertig war: { $stderr }
+
+journal.cli.backup.destination.refused.access = dein Speicher hat den Zugriff verweigert. prüfe den Bucket-Namen und ob diese Zugangsdaten dort lesen, schreiben und löschen dürfen. nichts wurde gespeichert.
+
+journal.cli.backup.destination.refused.backup.key.refused = dein Speicher hat diese Zugangsdaten akzeptiert, aber der eigene Schlüssel deines Journals konnte die Sicherung dort nicht öffnen, daher wurde nichts gespeichert. hol dir dabei Hilfe.
+
+journal.cli.backup.enable.refused.access = dein Speicher hat den Zugriff verweigert. prüfe den Bucket-Namen und ob diese Zugangsdaten dort lesen, schreiben und löschen dürfen. nichts wurde eingeschaltet.
+
+journal.cli.backup.offload.restore.reason.auth.failed = der Schlüssel, den dein Journal verwendet, konnte deine Sicherung nicht öffnen
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet, daher hat die Wiederherstellung gestoppt
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Ausdünnen fehlgeschlagen: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.
+
+journal.cli.backup.restore.failure.access = Wiederherstellung fehlgeschlagen: das Ziel hat den Zugriff mit diesen Zugangsdaten verweigert; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = Wiederherstellung fehlgeschlagen: der eingegebene Wiederherstellungsschlüssel öffnet diese Sicherung nicht; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = Wiederherstellung fehlgeschlagen: diese Zugangsdaten können den im Repository angegebenen Bucket nicht öffnen; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = Wiederherstellung fehlgeschlagen: das Ziel hat die Zugangsdaten abgelehnt; { $counters }.
+
+journal.cli.backup.restore.failure.locked = Wiederherstellung fehlgeschlagen: die Sicherung am Ziel ist beschäftigt; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = Wiederherstellung fehlgeschlagen: am Ziel gibt es keine Sicherung; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = Wiederherstellung fehlgeschlagen: sie lief zu lange und hat gestoppt; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. führe `{ $command_show }` aus, speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
+
+journal.cli.backup.rotation.failure.credentials.refused = Auswechslung fehlgeschlagen: das Ziel hat die Zugangsdaten abgelehnt.
+
+journal.cli.backup.rotation.failure.journal.busy = eine andere Änderung an deinem Journal läuft noch. versuch es gleich noch einmal.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = Auswechslung fehlgeschlagen: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = dein Wiederherstellungsschlüssel kann nicht ausgewechselt werden, weil der persönliche Datenserver deines Journals von ihm abhängt.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = der Wiederherstellungsschlüssel, den dein Journal hat, öffnet diese Sicherung nicht, daher kann er hier nicht ausgewechselt werden. hol dir dabei Hilfe.
+
+journal.cli.backup.rotation.keys.changing = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. führe `{ $command_show }` aus und speichere den neuen Schlüssel; behalte den alten auch. wechsle den Schlüssel erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
+
+journal.cli.backup.rotation.keys.replaced = führe `{ $command_show }` aus und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
+
+journal.cli.backup.rotation.keys.unchanged = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
+
+journal.cli.backup.teardown.already.off = die Sicherung ist schon aus, es gibt also nichts auszuschalten.
+
+journal.cli.client.erase.backups.unavailable.here = Fehler: dein Journal kann nichts aus deinen Sicherungen entfernen. übergib { $skip_backups }, um nur aus deinem Journal endgültig zu löschen.

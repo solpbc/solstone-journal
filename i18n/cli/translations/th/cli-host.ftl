@@ -3426,3 +3426,11 @@ journal.cli.doctor.backup.see.status = รัน `{ $command_status }` เพื
 journal.cli.doctor.backup.status.taken.over = ปิดการสำรองข้อมูลอยู่ journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = ตรวจสอบ { $literal_1 } ไม่สำเร็จ: หลักฐานการติดตั้งของโมเดลเสียงพูดหายไป อ่านไม่ได้ หรือไม่ตรงกับไฟล์ที่ { $path } รัน `{ $install_command }` เพื่อซ่อมแซม
+
+journal.cli.doctor.durability.action.restored = ขอความช่วยเหลือเพื่อนำไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้กลับเข้าที่หรือนำออก
+
+journal.cli.doctor.durability.heading.restored = ไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = ตอนนี้ journal ของคุณเปิดข้อมูลการลงชื่อเข้าใช้ { $literal_1 } ไม่ได้ ลองอีกครั้งในอีกสักครู่ หากยังเกิดขึ้นอีก ให้ตรวจสอบว่าตัวเก็บคีย์บนคอมพิวเตอร์เครื่องนี้ เช่น พวงกุญแจบน linux กำลังทำงานและปลดล็อกอยู่
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = บันทึกการเปลี่ยนแปลงแล้ว แต่ journal ยืนยันรายการในบันทึกการทำงานไม่ได้

@@ -650,11 +650,11 @@ journal.cli.segment.inspect.prev.none = previo: (ninguno)
 
 journal.cli.offload.guidance.changed.retry = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. vuelve a ejecutarlo.
 
-journal.cli.offload.guidance.changed.review = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
+journal.cli.offload.guidance.changed.review = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. pide ayuda con esto.
 
 journal.cli.offload.guidance.clock = no se pudo confirmar la hora de la operación.
 
-journal.cli.offload.guidance.journal = no se pudo confirmar tu diario. conserva sus archivos de recuperación para revisión.
+journal.cli.offload.guidance.journal = no se pudo confirmar la carpeta de tu diario, así que el traslado se detuvo. ejecútalo de nuevo y, si vuelve a detenerse, pide ayuda.
 
 journal.cli.offload.guidance.platform = la ejecución del traslado no está disponible en esta plataforma.
 
@@ -662,7 +662,7 @@ journal.cli.offload.guidance.start = el traslado no se inició.
 
 journal.cli.offload.guidance.tool = usa el comando { $solstone } instalado con su herramienta de copia de seguridad empaquetada.
 
-journal.cli.offload.guidance.unfinished = el traslado no terminó. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
+journal.cli.offload.guidance.unfinished = el traslado se detuvo antes de terminar. no quitará un original hasta que se haya revisado su copia en tu copia de seguridad. ejecútalo de nuevo y, si vuelve a detenerse, pide ayuda.
 
 journal.cli.offload.stopped.archive.activity.busy = se detuvo el traslado: ya hay una copia de seguridad o restauración en curso.
 
@@ -794,11 +794,11 @@ journal.cli.brain.ready.other.model.checked = Razonamiento listo: { $lane } { $m
 
 journal.cli.brain.ready.spp = Razonamiento listo: procesamiento confidencial
 
-journal.cli.brain.ready.spp.checked = Razonamiento listo: procesamiento confidencial, se revisó hace { $age }
+journal.cli.brain.ready.spp.checked = Razonamiento listo: procesamiento confidencial, disponibilidad revisada hace { $age }
 
 journal.cli.brain.ready.spp.model = Razonamiento listo: procesamiento confidencial { $model }
 
-journal.cli.brain.ready.spp.model.checked = Razonamiento listo: procesamiento confidencial { $model }, se revisó hace { $age }
+journal.cli.brain.ready.spp.model.checked = Razonamiento listo: procesamiento confidencial { $model }, disponibilidad revisada hace { $age }
 
 journal.cli.brain.ready.unknown = Razonamiento listo: desconocido
 

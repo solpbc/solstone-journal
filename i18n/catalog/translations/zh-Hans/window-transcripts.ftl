@@ -1051,19 +1051,19 @@ journal.window.health.status.working = 正在进行…
 
 journal.window.health.storage.privacy.accept = 留在这块磁盘上
 
-journal.window.health.storage.privacy.accepted = 你选择将 journal 留在这块磁盘上。这台电脑上的其他账户可能可以读取你的 journal。
+journal.window.health.storage.privacy.accepted = 你选择将 journal 留在这块磁盘上，而你的 journal 所在电脑上的其他账户可能可以读取它。
 
 journal.window.health.storage.privacy.changed = 你的 journal 的存储已更改。请先重新加载此页，然后再选择。
 
 journal.window.health.storage.privacy.heading = journal 文件夹隐私
 
-journal.window.health.storage.privacy.private = 这台电脑上的 journal 文件夹按你的账户权限保持私密。
+journal.window.health.storage.privacy.private = 你的 journal 文件夹在其所在电脑上仅你的账户可访问。
 
 journal.window.health.storage.privacy.save.failed = 无法保存你的选择。请重试。
 
 journal.window.health.storage.privacy.unavailable = 无法检查你的 journal 的文件夹隐私。
 
-journal.window.health.storage.privacy.warning = 这台电脑上的其他账户可能可以读取你的 journal。当前磁盘无法将 journal 文件夹设为仅你的账户可访问。你可以将 journal 留在这块磁盘上，也可以移到支持限制文件夹访问权限的磁盘上。
+journal.window.health.storage.privacy.warning = 你的 journal 所在电脑上的其他账户可能可以读取你的 journal。其文件夹无法在这块磁盘上设为仅你的账户可访问。你可以将它留在这块磁盘上，或移到可将文件夹设为私密的磁盘。
 
 journal.window.health.talent.names.entities.detection.entity.detection = 实体检测
 
@@ -1468,7 +1468,7 @@ journal.window.health.work.hold.backfill.consolidation.label = 更早历史的�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = 无法读取更新状态。
 
-journal.window.health.work.hold.open.transcripts = 在转写中打开
+journal.window.health.work.hold.open.transcripts = 在记忆中打开
 
 journal.window.health.work.hold.page = 第 { $page } 页，共 { $pages } 页
 
@@ -4735,7 +4735,7 @@ journal.window.health.device.capture.offline.last.added = { $device } 上次向�
 
 journal.window.health.disclosure.label.review.items.on.hold = 检查暂放的项
 
-journal.window.health.history.left.excluded = 不计入导入、暂放的项和过去一周。
+journal.window.health.history.left.excluded = 这些数量不包含导入、暂放的项和过去一周。
 
 journal.window.health.history.left.outputs = { $quantity ->
    *[other] 还剩 { $count } 份每日输出
@@ -4814,8 +4814,8 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = 文件夹“{ $folder }”
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-   *[other] 你的 journal 有 { $count } 个遗留文件夹
-    }
+    *[other] 你的 journal 创建的 { $count } 个文件夹
+}
 
 journal.window.health.search.checked.elapsed = { $quantity ->
    *[other] 上次检查：{ $count } 小时前
@@ -4832,10 +4832,10 @@ journal.window.health.search.checked.updated = { $quantity ->
     }
 
 journal.window.health.work.hold.files.aside = { $quantity ->
-   *[other] { $days_quantity ->
-       *[other] 来自 { $days } 天的 { $count } 个文件无法处理，重试也没用。
+    *[other] { $days_quantity ->
+        *[other] 来自 { $days } 天的 { $count } 个文件无法处理，重试也没用。
     }
-    }
+}
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
    *[other] 你的 journal 中共有 { $total } 项暂放。
@@ -4880,3 +4880,35 @@ journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [tomorrow] 除非你恢复，否则它们将在明天抹掉。
    *[date] 除非你恢复，否则它们将于 { $erase_day } 抹掉。
     }
+
+journal.window.health.integrity.facets.fold = { $quantity ->
+    *[other] { $count } 个遗留分面文件夹
+}
+
+journal.window.health.integrity.facets.leftover.move.like = 将活动移至“{ $facet }”
+
+journal.window.health.integrity.facets.like = 名称与你的分面“{ $facet }”相似
+
+journal.window.health.integrity.facets.like.muted = 名称与你已静音的分面“{ $facet }”相似
+
+journal.window.transcripts.browse.dayerror = 无法加载这一天。
+
+journal.window.transcripts.browse.entry.absent = 此链接指向的条目不在你的 journal 中。
+
+journal.window.transcripts.browse.entry.error = 无法加载此条目。
+
+journal.window.transcripts.browse.entry.loading = 正在加载条目…
+
+journal.window.transcripts.browse.start.heading = 这里还没有内容。
+
+journal.window.transcripts.browse.start.invite = 在设备上设置 solstone 应用，它会收下你分享给它的内容。所有这些内容都会进入你的 journal。
+
+journal.window.transcripts.browse.start.waiting = solstone 应用已配对。它收下的内容会进入你的 journal，之后你会在这里看到。
+
+journal.window.transcripts.consent.trash.copy.imported.content = 导入的内容
+
+journal.window.transcripts.stretch.copy.waits.rest = 其中一部分仍在你的 journal 中，因为另一次导入或删除正在运行。完成后再次删除这段时间。
+
+journal.window.transcripts.trash.copy.waits.erase = 这项没有抹掉，因为另一次导入或删除仍在运行。完成后重试。
+
+journal.window.transcripts.trash.copy.waits.move = 这项没有移走，因为另一次导入或删除仍在运行。完成后重试。

@@ -4207,3 +4207,7 @@ journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { 
 journal.cli.maintenance.backup.prune.skipped.reason = backup prune: pulado { $reason_field }{ $reason }
 
 journal.cli.maintenance.backup.taken.over = backup: outra cópia do seu diário assumiu o backup criptografado, então ele está desativado aqui. procure ajuda antes de configurar o backup de novo: { $support_link }
+
+journal.cli.doctor.durability.action.restored = procure ajuda para colocar de volta ou remover os arquivos que uma restauração não conseguiu associar a uma gravação
+
+journal.cli.doctor.durability.heading.restored = arquivos que uma restauração não conseguiu associar a uma gravação ({ $count }):

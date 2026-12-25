@@ -86,17 +86,17 @@ journal.cli.backup.offload.restore.day.required = Proporciona un día o { $all_f
 
 journal.cli.backup.offload.restore.heading = restauración de archivos trasladados a la copia de seguridad:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = el registro de la copia de seguridad no indica en qué repositorio de copias de seguridad están estos archivos
+journal.cli.backup.offload.restore.reason.archive.unbound = tu diario no puede saber en qué copia de seguridad están algunos archivos, así que no los restauró
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = tu copia de seguridad no está configurada, así que no se pueden recuperar los archivos trasladados
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = no se pudo conectar con el destino de la copia de seguridad
+journal.cli.backup.offload.restore.reason.destination.admission.failed = tu diario no pudo abrir tu copia de seguridad
 
-journal.cli.backup.offload.restore.reason.failed = el intento de restauración falló por un motivo no especificado
+journal.cli.backup.offload.restore.reason.failed = la restauración se detuvo antes de terminar
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = no hay suficiente espacio libre en esta computadora para recuperar los archivos
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = el registro de lo trasladado está dañado y no se puede usar para restaurar
+journal.cli.backup.offload.restore.reason.ledger.degraded = no se pudo leer parte del registro de lo que hay en tu copia de seguridad, así que tu diario no puede saber qué restaurar
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = no se pudo leer la copia de seguridad del contenido multimedia que trasladó una versión anterior de tu diario, así que no se restauró
 
@@ -104,7 +104,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = no se pudo coteja
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copia de seguridad del contenido multimedia que trasladó una versión anterior de tu diario no coincidía con su registro. por eso no se restauró
 
-journal.cli.backup.offload.restore.reason.locked = la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió
+journal.cli.backup.offload.restore.reason.locked = tu diario o tu copia de seguridad estaban ocupados, así que se detuvo la restauración. vuelve a intentarlo en unos minutos y, si vuelve a pasar, pide ayuda
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = falta un archivo que debía volver con la restauración
 
@@ -112,23 +112,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = no había nada tr
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = el programa { $rclone_program } no está disponible
 
-journal.cli.backup.offload.restore.reason.repo.missing = todavía no hay una copia de seguridad en el destino
+journal.cli.backup.offload.restore.reason.repo.missing = tu diario no pudo encontrar tu copia de seguridad en su destino
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = el programa de copia de seguridad { $restic_program } no está disponible
 
 journal.cli.backup.offload.restore.reason.restore.conflict = ya hay un archivo distinto en el lugar de al menos uno de los archivos a restaurar. se conservó el archivo que ya estaba y no se restauró su copia
 
-journal.cli.backup.offload.restore.reason.restore.held = la restauración de los archivos trasladados no está disponible temporalmente
+journal.cli.backup.offload.restore.reason.restore.held = tu diario no pudo seguir con la restauración
 
 journal.cli.backup.offload.restore.reason.restore.not.published = esta vez no se pudo volver a poner al menos un archivo en tu diario y no se puso nada en su lugar, así que vuelve a intentarlo más tarde
 
-journal.cli.backup.offload.restore.reason.segment.identity = no se pudo cotejar una grabación de tu diario con su propio registro de identidad
+journal.cli.backup.offload.restore.reason.segment.identity = tu diario no pudo hacer coincidir algunos archivos con ninguna de sus grabaciones, así que no los restauró
 
-journal.cli.backup.offload.restore.reason.segment.missing = la ubicación del diario a la que pertenecen estos archivos ya no existe en esta computadora
+journal.cli.backup.offload.restore.reason.segment.missing = la grabación a la que pertenecen algunos archivos ya no está en tu diario, así que no se restauraron
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = los archivos se restauraron, pero después falló la actualización de los registros del diario
 
-journal.cli.backup.offload.restore.reason.timeout = se ejecutó demasiado tiempo y se detuvo
+journal.cli.backup.offload.restore.reason.timeout = tu copia de seguridad tardó demasiado en responder, así que se detuvo la restauración
 
 journal.cli.backup.offload.restore.reason.unknown.code = se detuvo sin un motivo ({ $code })
 
@@ -172,9 +172,9 @@ journal.cli.backup.prune.failure.access = Falló la limpieza: el destino denegó
 
 journal.cli.backup.prune.failure.auth.failed = Falló la limpieza: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.prune.failure.binding.invalid = Falló la limpieza: la configuración de copia de seguridad de tu diario ya no es válida.
+journal.cli.backup.prune.failure.binding.invalid = Falló la limpieza: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
 
-journal.cli.backup.prune.failure.binding.superseded = Falló la limpieza: una configuración de copia de seguridad más nueva reemplazó a esta.
+journal.cli.backup.prune.failure.binding.superseded = Falló la limpieza: otra copia de tu diario tomó el control de la copia de seguridad cifrada.
 
 journal.cli.backup.prune.failure.broker.error = Falló la limpieza: el servicio de copia de seguridad que { $company } opera no pudo completar la solicitud.
 
@@ -182,7 +182,7 @@ journal.cli.backup.prune.failure.broker.unreachable = Falló la limpieza: no se 
 
 journal.cli.backup.prune.failure.bucket.not.found = Falló la limpieza: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
-journal.cli.backup.prune.failure.failed = Falló la limpieza: no se dio un motivo.
+journal.cli.backup.prune.failure.failed = Falló la limpieza: se detuvo con un error.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Falló la limpieza: no se pudo encontrar tu diario.
 
@@ -192,7 +192,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Falló la limpieza: el pro
 
 journal.cli.backup.prune.failure.repo.exists = Falló la limpieza: ya hay una copia de seguridad ahí.
 
-journal.cli.backup.prune.failure.repo.missing = Falló la limpieza: todavía no hay una copia de seguridad en el destino.
+journal.cli.backup.prune.failure.repo.missing = Falló la limpieza: no se pudo encontrar el destino de tu copia de seguridad.
 
 journal.cli.backup.prune.failure.repository.unsupported = Falló la limpieza: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
@@ -328,11 +328,11 @@ journal.cli.backup.rotation.failed = Falló la rotación de la clave de recupera
 
 journal.cli.backup.rotation.failure.access = La rotación falló: el destino denegó el permiso para esta escritura.
 
-journal.cli.backup.rotation.failure.auth.failed = La rotación falló: el destino rechazó las credenciales.
+journal.cli.backup.rotation.failure.auth.failed = La rotación falló: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.rotation.failure.binding.invalid = La rotación falló: la configuración de copia de seguridad de tu diario ya no es válida.
+journal.cli.backup.rotation.failure.binding.invalid = La rotación falló: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
 
-journal.cli.backup.rotation.failure.binding.superseded = La rotación falló: se reemplazó la configuración por otra más reciente.
+journal.cli.backup.rotation.failure.binding.superseded = La rotación falló: otra copia de tu diario tomó el control de la copia de seguridad cifrada.
 
 journal.cli.backup.rotation.failure.broker.error = La rotación falló: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 
@@ -340,7 +340,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = La rotación falló: no
 
 journal.cli.backup.rotation.failure.bucket.not.found = La rotación falló: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
-journal.cli.backup.rotation.failure.failed = La rotación falló: no se dio un motivo.
+journal.cli.backup.rotation.failure.failed = La rotación falló: se detuvo con un error.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = La rotación falló: no se pudo encontrar tu diario.
 
@@ -350,7 +350,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = La rotación falló: el
 
 journal.cli.backup.rotation.failure.repo.exists = La rotación falló: ya hay una copia de seguridad ahí.
 
-journal.cli.backup.rotation.failure.repo.missing = La rotación falló: todavía no hay una copia de seguridad en el destino.
+journal.cli.backup.rotation.failure.repo.missing = La rotación falló: no se pudo encontrar el destino de tu copia de seguridad.
 
 journal.cli.backup.rotation.failure.repository.unsupported = La rotación falló: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
@@ -382,7 +382,7 @@ journal.cli.backup.run.failure.broker.unreachable = La copia de seguridad falló
 
 journal.cli.backup.run.failure.bucket.not.found = La copia de seguridad falló: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
-journal.cli.backup.run.failure.failed = La copia de seguridad falló: no se dio un motivo.
+journal.cli.backup.run.failure.failed = La copia de seguridad falló: se detuvo con un error.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = La copia de seguridad falló: no se pudo encontrar tu diario.
@@ -3949,3 +3949,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = el auxiliar ced no termin�
 journal.cli.transcribe.sound.probe.helper.exit.code = el auxiliar de sondeo ced terminó con el código { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = se detuvo el auxiliar de sondeo ced antes de que terminara: { $stderr }
+
+journal.cli.backup.destination.refused.access = tu almacenamiento denegó el acceso. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí. no se guardó nada.
+
+journal.cli.backup.destination.refused.backup.key.refused = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia ahí, así que no se guardó nada. pide ayuda con esto.
+
+journal.cli.backup.enable.refused.access = tu almacenamiento denegó el acceso. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí. no se activó nada.
+
+journal.cli.backup.offload.restore.reason.auth.failed = la clave que usa tu diario no pudo abrir tu copia de seguridad
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = la copia de seguridad cifrada no está activada en el portal de servicios, así que se detuvo la restauración
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Falló la limpieza: la copia de seguridad cifrada no está activada en el portal de servicios.
+
+journal.cli.backup.restore.failure.access = la restauración falló: el destino denegó el acceso con estas credenciales; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = la restauración falló: la clave de recuperación ingresada no abre esta copia de seguridad; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = la restauración falló: estas credenciales no pueden abrir el bucket que indica el repositorio; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = la restauración falló: el destino rechazó las credenciales; { $counters }.
+
+journal.cli.backup.restore.failure.locked = la restauración falló: la copia de seguridad en el destino está ocupada; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = la restauración falló: no hay ninguna copia de seguridad en el destino; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = la restauración falló: tardó demasiado y se detuvo; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. ejecuta `{ $command_show }` y guarda la nueva, y conserva también la anterior. después pide ayuda.
+
+journal.cli.backup.rotation.failure.credentials.refused = La rotación falló: el destino rechazó las credenciales.
+
+journal.cli.backup.rotation.failure.journal.busy = sigue en curso otro cambio en tu diario. vuelve a intentarlo en un momento.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = La rotación falló: la copia de seguridad cifrada no está activada en el portal de servicios.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = no se puede reemplazar tu clave de recuperación porque el servidor de datos personales de tu diario depende de ella.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = la clave de recuperación que tiene tu diario no abre esta copia de seguridad, así que no se puede reemplazar aquí. pide ayuda con esto.
+
+journal.cli.backup.rotation.keys.changing = no terminó el cambio a una clave de recuperación nueva. ejecuta `{ $command_show }` y guarda la nueva, y conserva también la anterior. vuelve a reemplazar la clave para terminar con esa misma clave nueva. si no funciona, pide ayuda.
+
+journal.cli.backup.rotation.keys.replaced = ejecuta `{ $command_show }` y guarda la clave que muestra. ahora es la que abre tu copia de seguridad.
+
+journal.cli.backup.rotation.keys.unchanged = no se reemplazó tu clave de recuperación. conserva la que guardaste.
+
+journal.cli.backup.teardown.already.off = la copia de seguridad ya está desactivada, así que no hay nada que desactivar.
+
+journal.cli.client.erase.backups.unavailable.here = Error: tu diario no puede quitar cosas de tus copias de seguridad. Pasa { $skip_backups } para borrar solo de tu diario.

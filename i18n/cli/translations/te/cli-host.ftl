@@ -3525,3 +3525,11 @@ journal.cli.doctor.backup.see.status = లోపం కోసం `{ $command_sta
 journal.cli.doctor.backup.status.taken.over = బ్యాకప్ ఆఫ్‌లో ఉంది; మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } తనిఖీ విఫలమైంది: మాట మోడల్ ఇన్‌స్టాలేషన్ నమోదు లేదు, చదవలేకపోయింది లేదా { $path } ఫైల్‌తో సరిపోలడం లేదు. బాగుచేయడానికి `{ $install_command }` రన్ చేయండి.
+
+journal.cli.doctor.durability.action.restored = ఒక రికార్డింగ్‌తో రీస్టోర్ సరిపోల్చలేని ఫైల్‌లను తిరిగి ఉంచడానికి లేదా తీసివేయడానికి సహాయం పొందండి
+
+journal.cli.doctor.durability.heading.restored = ఏ రికార్డింగ్‌తోనూ రీస్టోర్ సరిపోల్చలేని ఫైల్‌లు ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = మీ జర్నల్ ఇప్పుడు తన { $literal_1 } సైన్-ఇన్‌ను తెరవలేకపోతోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి. ఇలాగే కొనసాగితే, ఈ కంప్యూటర్‌లోని కీ స్టోర్, అంటే linux లో కీరింగ్ వంటిది, నడుస్తూ అన్‌లాక్ అయి ఉందో లేదో సరిచూడండి.
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = మీ మార్పు సేవ్ అయింది, కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది.

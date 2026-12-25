@@ -2120,7 +2120,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = सभी पहल
 
 journal.window.facets.activities.copy.empty.today.heading = आज के लिए अभी कुछ नहीं
 
-journal.window.facets.activities.copy.evidence.open = बातचीत के टेक्स्ट में खोलें ›
+journal.window.facets.activities.copy.evidence.open = "यादें" में खोलें ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = खोलें ›
 
@@ -2693,7 +2693,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = इन�
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = इसमें दिखा
 
-journal.window.facets.curation.response.copy.empty.state = समीक्षा के लिए कुछ नहीं है। अभी कोई नई संरचना सुझाने के लिए नहीं है।
+journal.window.facets.curation.response.copy.empty.state = अभी समीक्षा के लिए कुछ नहीं है।
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = सभी अलग रखें
 
@@ -3095,7 +3095,7 @@ journal.window.facets.experiences.action.open.in.activities = गतिविध
 
 journal.window.facets.experiences.action.open.photo = फ़ोटो खोलें
 
-journal.window.facets.experiences.action.open.transcripts = बातचीत के टेक्स्ट में खोलें
+journal.window.facets.experiences.action.open.transcripts = "यादें" में खोलें
 
 journal.window.facets.experiences.action.remove = हटाएँ
 
@@ -4369,9 +4369,9 @@ journal.window.map.entry.time.missing.arrival = आने का समय म�
 journal.window.map.entry.time.missing.departure = जाने का समय दर्ज नहीं हुआ
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    [one] बातचीत के टेक्स्ट में खोलें: { $count } खंड
-    *[other] बातचीत के टेक्स्ट में खोलें: { $count } खंड
-    }
+    [one] "यादें" में खोलें: { $count } खंड
+   *[other] "यादें" में खोलें: { $count } खंड
+}
 
 journal.window.map.entry.visit.margin.inside.place = आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह पूरी सीमा { $place } के अंदर है।
 
@@ -4403,7 +4403,7 @@ journal.window.map.leaflet.zoom.out = ज़ूम आउट करें
 
 journal.window.map.link.label.next.month = अगला महीना
 
-journal.window.map.link.label.open.in.transcripts = बातचीत के टेक्स्ट में खोलें
+journal.window.map.link.label.open.in.transcripts = "यादें" में खोलें
 
 journal.window.map.link.label.open.the.day = दिन खोलें
 
@@ -4765,7 +4765,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = छिपी जग�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = जगह वह बिंदु है जहाँ दो अलग-अलग तारीखों पर आपके फ़ोन ने आने या ठहरने की सूचना दी और दोनों इतने करीब थे कि एक ही बिंदु माने जाएँ। अनुमानित स्थान से कभी जगह नहीं बनती।
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = जगह तब तक रहती है जब तक उससे जुड़ा कोई मूल खंड है। बातचीत के टेक्स्ट में वे खंड मिटाने पर जगह और उसका नाम भी हट जाते हैं।
+journal.window.map.visible.text.a.place.lasts.as.long.as = जगह तब तक रहती है जब तक उससे जुड़ा कोई मूल खंड है। यादें व्यू में वे खंड मिटाने पर जगह और उसका नाम भी हट जाते हैं।
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = 2 या ज़्यादा तारीखों पर आने या ठहरने के बिंदु एक-दूसरे से 50 m के भीतर और दूसरी जगहों से 100 m से ज़्यादा दूर हों, तो जगह बनती है। बाद के बिंदु 50 m के भीतर हों तो जुड़ते हैं। 50 m से ज़्यादा त्रुटि-सीमा वाला पड़ाव जगह बना या उससे जुड़ नहीं सकता।
 
@@ -4785,7 +4785,7 @@ journal.window.map.visible.text.days.with.a.stop = पड़ाव वाले 
 
 journal.window.map.visible.text.each.area.is.about.km.across = हर इलाका लगभग 1 km चौड़ा है। उसमें वहाँ के पड़ाव आते हैं: आपके फ़ोन ने जहाँ जाने की रिपोर्ट दी और आपके जर्नल ने जहाँ ठहराव तय किया।
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊपर का हर रिकॉर्ड बातचीत के टेक्स्ट में खुलता है। वहाँ इसके खंड बाकी खंडों की तरह मिटा सकते हैं। मिटाया गया खंड इस व्यू और खोज से हट जाता है।
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊपर का हर रिकॉर्ड यादें व्यू में खुलता है, जहाँ इसके खंड बाकी खंडों की तरह मिटाए जा सकते हैं। मिटाया गया खंड मैप व्यू और खोज से हट जाता है।
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ फ़ोन से दर्ज किसी जगह जाने की रिपोर्ट हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं। हर रीडिंग उस दिन के पेज पर है।
 
@@ -4843,7 +4843,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = यहाँ सड़
 
 journal.window.map.visible.text.there.s.no.street.map.the = यहाँ सड़कों का नक्शा नहीं है। ये वही नाम हैं जो आपके जर्नल के साथ आए या जिन्हें आपने डाउनलोड किया। किसी नक्शा सेवा से कुछ नहीं माँगा जाता।
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = किसी जगह जाने या ठहरने का रिकॉर्ड हटाने के लिए उसका दिन खोलें और बातचीत के टेक्स्ट में उसकी प्रविष्टियाँ मिटाएँ। कोई जगह तब तक रहती है, जब तक वहाँ जाने या ठहरने का कोई रिकॉर्ड रहता है।
+journal.window.map.visible.text.to.remove.a.visit.or.stay = किसी जगह जाने या ठहरने को हटाने के लिए उसका दिन खोलें और यादें व्यू में उसकी प्रविष्टियाँ मिटाएँ। जगह तब तक रहती है जब तक वहाँ जाने या ठहरने का रिकॉर्ड रहता है।
 
 journal.window.map.visible.text.what.you.call.a.place.a = आप किसी जगह को जो कहते हैं, जैसे उसका नाम, घर या काम की जगह, उसका इस्तेमाल खोज और आपके जर्नल के अपने विश्लेषण में होता है। पूरे जर्नल में बातचीत का टेक्स्ट देखने की अनुमति वाला एजेंट इसे पढ़ सकता है।
 
@@ -4915,7 +4915,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = त्रु�
 
 journal.window.map.window.explanation.no.named.town.nearby = पास कोई नाम वाला कस्बा नहीं
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = देखने या मिटाने के लिए इसे बातचीत के टेक्स्ट में खोलें
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = देखने या मिटाने के लिए इसे यादें व्यू में खोलें
 
 journal.window.map.window.explanation.the.area.with.the.most.days = सबसे ज़्यादा दिनों वाला इलाका
 
@@ -5117,7 +5117,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     [one] { $candidate_name } के रूप में { $resolved } चुनाव सहेजा गया।
    *[other] { $candidate_name } के रूप में { $resolved } चुनाव सहेजे गए।
 }
-journal.window.facets.curation.set.aside.subtitle = अपने आप निपटाए या अलग रखे गए; ऊपर की संख्या में शामिल नहीं।
+journal.window.facets.curation.set.aside.subtitle = अपने आप निपटाए या अलग रखे गए। यहाँ कोई चीज़ जवाब की प्रतीक्षा में नहीं है।
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] { $total_quantity ->
@@ -5281,3 +5281,25 @@ journal.window.map.month.live.zoomed.out = ज़ूम आउट किया �
 journal.window.map.time.since.day = { $start } से
 
 journal.window.map.time.until.day = { $end } तक
+
+journal.window.facets.curation.ambiguity.apply = सहेजें
+
+journal.window.facets.curation.ambiguity.no = नहीं
+
+journal.window.facets.curation.ambiguity.origins = इनका ज़िक्र कहाँ आया
+
+journal.window.facets.curation.ambiguity.origins.one = इस नाम का ज़िक्र कहाँ आया
+
+journal.window.facets.curation.ambiguity.same = क्या "{ $ambiguous_name }" और { $candidate_name } एक ही हैं?
+
+journal.window.facets.curation.ambiguity.same.person = क्या "{ $ambiguous_name }" और { $candidate_name } एक ही व्यक्ति हैं?
+
+journal.window.facets.curation.ambiguity.unticked = कुछ पर टिक लगाने पर बाकी बाद के लिए यहीं रहते हैं।
+
+journal.window.facets.curation.ambiguity.which.names = इनमें से कौन-से नाम { $candidate_name } के हैं?
+
+journal.window.facets.curation.ambiguity.which.ticked = टिक लगाए गए नामों से कौन-सा मेल खाता है?
+
+journal.window.facets.curation.ambiguity.yes = हाँ
+
+journal.window.facets.curation.review.lead = आपके जर्नल के सबसे मज़बूत सुझाव पहले आते हैं। बाकी इंतज़ार कर सकते हैं, और उनका कभी जवाब न देने से भी कुछ नहीं बिगड़ता।

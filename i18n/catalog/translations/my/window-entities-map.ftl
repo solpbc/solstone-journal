@@ -1906,7 +1906,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = ကဏ္ဍအာ�
 
 journal.window.facets.activities.copy.empty.today.heading = ယနေ့ ဘာမှမရှိသေးပါ
 
-journal.window.facets.activities.copy.evidence.open = အသံမှ ကူးထားသည့်စာထဲ ဖွင့် ›
+journal.window.facets.activities.copy.evidence.open = အမှတ်တရများတွင် ဖွင့် ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = ဖွင့် ›
 
@@ -2440,7 +2440,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = ဤထ�
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = တွေ့ရှိရာ
 
-journal.window.facets.curation.response.copy.empty.state = ပြန်စစ်ရန် မရှိပါ။ အကြံပြုရန် ဖွဲ့စည်းပုံအသစ် မရှိသေးပါ။
+journal.window.facets.curation.response.copy.empty.state = ယခု ပြန်စစ်ရန် မရှိပါ။
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = အားလုံးကို တစ်ခုစီ ခွဲထား
 
@@ -2836,7 +2836,7 @@ journal.window.facets.experiences.action.open.in.activities = လုပ်ဆေ
 
 journal.window.facets.experiences.action.open.photo = ဓာတ်ပုံ ဖွင့်
 
-journal.window.facets.experiences.action.open.transcripts = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+journal.window.facets.experiences.action.open.transcripts = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.facets.experiences.action.remove = ဖယ်ရှား
 
@@ -4067,8 +4067,8 @@ journal.window.map.entry.time.missing.arrival = ရောက်ချိန် �
 journal.window.map.entry.time.missing.departure = ထွက်ခွာချိန် အချက်အလက် မရပါ
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    *[other] အသံမှ ကူးထားသည့်စာထဲ ဖွင့် — အပိုင်း { $count } ပိုင်း
-    }
+   *[other] အမှတ်တရများတွင် ဖွင့် — အပိုင်း { $count } ပိုင်း
+}
 
 journal.window.map.entry.visit.margin.inside.place = စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
@@ -4100,7 +4100,7 @@ journal.window.map.leaflet.zoom.out = ချုံ့ကြည့်
 
 journal.window.map.link.label.next.month = နောက်လ
 
-journal.window.map.link.label.open.in.transcripts = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+journal.window.map.link.label.open.in.transcripts = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.map.link.label.open.the.day = ထိုရက်ကို ဖွင့်
 
@@ -4423,7 +4423,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = ဖျောက်�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = ကွဲပြားသည့် ရက် 2 ရက်တွင် ဖုန်းက သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်ဟု ပေးပို့ခဲ့ပြီး နေရာတစ်ခုတည်းဟု သတ်မှတ်နိုင်အောင် နီးလျှင် နေရာတစ်ခု ဖြစ်သည်။ ခန့်မှန်းတည်နေရာမှ နေရာတစ်ခု မဖန်တီးပါ။
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ဤနေရာကို ဖော်ထုတ်ခဲ့သည့် အပိုင်း ရှိနေသရွေ့ နေရာက ဆက်ရှိမည်။ အသံမှ ကူးထားသည့်စာထဲတွင် ထိုအပိုင်းများကို ဖျက်လျှင် နေရာနှင့် ၎င်း၏ အမည်ပါ ပျောက်သွားမည်။
+journal.window.map.visible.text.a.place.lasts.as.long.as = နေရာတစ်ခုသည် ၎င်းဖြစ်ပေါ်လာသည့် အပိုင်း ရှိနေသရွေ့ ဆက်ရှိမည်။ အမှတ်တရများ မြင်ကွင်းတွင် ထိုအပိုင်းများကို ဖျက်ပါက ထိုနေရာနှင့် ၎င်း၏ အမည်ပါ ပျောက်သွားမည်။
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = ရက် 2 ရက်နှင့်အထက်မှ သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာများ မီတာ 50 အတွင်းရှိပြီး အခြားနေရာနှင့် မီတာ 100 ကျော်ကွာလျှင် နေရာတစ်ခု စသည်။ မီတာ 50 အတွင်း နောက်အရာများ ပေါင်းဝင်သည်။ ဖြစ်နိုင်သည့် အမှားမီတာ 50 ကျော်လျှင် နေရာသစ် မဖြစ်သလို မပေါင်းပါ။
 
@@ -4443,7 +4443,7 @@ journal.window.map.visible.text.days.with.a.stop = နားခဲ့သည့�
 
 journal.window.map.visible.text.each.area.is.about.km.across = ဒေသတစ်ခုစီ အကျယ် ကီလိုမီတာ 1 ခန့် ရှိသည်။ ထိုအတွင်း ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ အချက်တိုင်းကို အသံမှ ကူးထားသည့်စာတွင် ဖွင့်ပြီး ပုံမှန်အတိုင်း အပိုင်းများ ဖျက်နိုင်သည်။ ဖျက်သည့်အပိုင်းကို ဤမြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားသည်။
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ မှတ်တမ်းတိုင်းကို အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်နိုင်ပြီး အခြားအရာများကဲ့သို့ ၎င်း၏ အပိုင်းများကို ဖျက်နိုင်သည်။ ဖျက်လိုက်သည့် အပိုင်းသည် မြေပုံ မြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားခံရသည်။
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ဖုန်းပို့သည့် သွားရောက်မှု၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်တိုင်း ရက်စာမျက်နှာတွင် ရှိသည်။
 
@@ -4501,7 +4501,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = လမ်းပြမ�
 
 journal.window.map.visible.text.there.s.no.street.map.the = လမ်းပြမြေပုံ မပါပါ။ ဂျာနယ်နှင့်အတူ ပါလာသည့် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ထားသည့် အမည်များကို သုံးသည်။ မြေပုံဝန်ဆောင်မှုထံ ဘာမှ မတောင်းပါ။
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာကို ဖယ်ရန် ထိုရက်ကိုဖွင့်ပြီး အသံမှ ကူးထားသည့်စာတွင် ၎င်း၏ ထည့်သွင်းချက်များကို ဖျက်ပါ။ နေရာတစ်ခုသည် ထိုနေရာ၌ သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာ ရှိနေသရွေ့ ဆက်ရှိမည်။
+journal.window.map.visible.text.to.remove.a.visit.or.stay = သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာကို ဖယ်ရှားရန် ၎င်း၏ ရက်ကို ဖွင့်ပြီး အမှတ်တရများ မြင်ကွင်းတွင် ထည့်သွင်းချက်များကို ဖျက်ပါ။ နေရာတစ်ခုသည် ထိုနေရာ၌ သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာ ရှိနေသရွေ့ ဆက်ရှိမည်။
 
 journal.window.map.visible.text.what.you.call.a.place.a = နေရာကို ပေးထားသည့် အမည်၊ အိမ် သို့မဟုတ် အလုပ်ကို ရှာဖွေမှုနှင့် ဂျာနယ်၏ စဉ်းစားမှုတွင် သုံးသည်။ ဂျာနယ်တစ်ခုလုံးရှိ အသံမှ ကူးထားသည့်စာများကို ကြည့်ခွင့်ရှိသည့် အေးဂျင့်ကလည်း ဖတ်နိုင်သည်။
 
@@ -4572,7 +4572,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = ဖြစ်�
 
 journal.window.map.window.explanation.no.named.town.nearby = အနီးတွင် အမည်သိ မြို့ မရှိပါ
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = ကြည့်ရန် သို့မဟုတ် ဖျက်ရန် အသံမှ ကူးထားသည့်စာထဲ ဖွင့်ပါ
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = ကြည့်ရန် သို့မဟုတ် ဖျက်ရန် အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်ပါ
 
 journal.window.map.window.explanation.the.area.with.the.most.days = ရက်အများဆုံး ဒေသ
 
@@ -4764,7 +4764,7 @@ journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity
 journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
     *[other] ရွေးချယ်မှု { $resolved } ခုကို { $candidate_name } အဖြစ် သိမ်းပြီးပါပြီ။
 }
-journal.window.facets.curation.set.aside.subtitle = အလိုအလျောက် ကိုင်တွယ်ပြီး သို့မဟုတ် ဘေးဖယ်ထားသည်၊ အပေါ်ရှိ အရေအတွက်တွင် မပါဝင်ပါ။
+journal.window.facets.curation.set.aside.subtitle = အလိုအလျောက် ကိုင်တွယ်ပြီး သို့မဟုတ် ဘေးဖယ်ထားသည်။ ဤအပိုင်းတွင် အဖြေစောင့်နေသည့် အရာ မရှိပါ။
 
 journal.window.entities.connections.showing.count = {
     $shown_quantity ->
@@ -4912,3 +4912,25 @@ journal.window.map.month.live.zoomed.out = ချုံ့ထားသည်
 journal.window.map.time.since.day = { $start } မှ
 
 journal.window.map.time.until.day = { $end } အထိ
+
+journal.window.facets.curation.ambiguity.apply = သိမ်း
+
+journal.window.facets.curation.ambiguity.no = မဟုတ်ပါ
+
+journal.window.facets.curation.ambiguity.origins = ၎င်းတို့ ပေါ်လာခဲ့သည့် နေရာများ
+
+journal.window.facets.curation.ambiguity.origins.one = ဤအမည် ပေါ်လာခဲ့သည့် နေရာများ
+
+journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }" သည် { $candidate_name } နှင့် အတူတူပင်လား။
+
+journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" သည် { $candidate_name } နှင့် လူတစ်ဦးတည်းပင်လား။
+
+journal.window.facets.curation.ambiguity.unticked = အချို့ကို အမှန်ခြစ်ပါက ကျန်အရာများ နောက်မှအတွက် ဤနေရာတွင် ကျန်မည်။
+
+journal.window.facets.curation.ambiguity.which.names = ဤအရာများထဲမှ မည်သည့်အရာများသည် { $candidate_name } ဖြစ်သနည်း။
+
+journal.window.facets.curation.ambiguity.which.ticked = အမှန်ခြစ်ထားသည့် အမည်များနှင့် မည်သည့်အရာ ကိုက်ညီသနည်း။
+
+journal.window.facets.curation.ambiguity.yes = ဟုတ်ပါသည်
+
+journal.window.facets.curation.review.lead = သင့်ဂျာနယ်၏ အခိုင်မာဆုံး အကြံပြုချက်များကို ဦးစွာ ပြထားသည်။ ကျန်အရာများ စောင့်နိုင်ပြီး မဖြေခဲ့လျှင်လည်း ဘာမှ မပျက်ပါ။

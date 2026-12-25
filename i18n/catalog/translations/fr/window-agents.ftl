@@ -280,7 +280,7 @@ journal.window.agents.byo.off.scope.note = si tu désactives ton domaine, les ag
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = ton journal n’a pas encore son certificat.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = ton adresse mène à ton journal via ton serveur. cette vérification se fait depuis cet appareil. si un agent ne peut toujours pas se connecter, vérifie le pare-feu de ton serveur.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = ton adresse mène à ton journal via ton serveur. cette vérification part de l’ordinateur de ton journal ; si un agent ne se connecte toujours pas, vérifie le pare-feu de ton serveur.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = ton adresse ne mène pas encore à ton journal. vérifie que le port 443 est ouvert sur ton serveur et dans le pare-feu de ton fournisseur.
 
@@ -384,9 +384,9 @@ journal.window.agents.connection.again.action = reconnecter { $agent_name }
 
 journal.window.agents.connection.again.instructions = tu as reconfiguré { $agent_name } ou déplacé l’agent sur un autre appareil ? reconnecte-le ici pour retrouver le même agent, avec ses souvenirs et ses autorisations d’accès. la connexion actuelle s’arrête dès que la nouvelle est établie.
 
-journal.window.agents.connection.agents.on.this.device.and.through = les agents sur cet appareil et ceux qui passent par solstone.me continuent de fonctionner.
+journal.window.agents.connection.agents.on.this.device.and.through = les agents sur l’ordinateur de ton journal et ceux qui passent par solstone.me continuent de fonctionner.
 
-journal.window.agents.connection.agents.on.this.device.keep.working = les agents sur cet appareil continuent de fonctionner.
+journal.window.agents.connection.agents.on.this.device.keep.working = les agents sur l’ordinateur de ton journal continuent de fonctionner.
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = les agents qui passent par solstone.me continuent de fonctionner.
 
@@ -568,17 +568,17 @@ journal.window.agents.local.address.taken = activé, mais l’adresse est déjà
 
 journal.window.agents.local.addresses.one.taken = activé, mais une des adresses de ton journal est déjà utilisée
 
-journal.window.agents.local.taken.address.warning = autre chose sur cet appareil utilise { $address }. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $address } et ferme toute page de ce type déjà ouverte.
+journal.window.agents.local.taken.address.warning = autre chose sur l’ordinateur de ton journal utilise { $address }. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet ordinateur, ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $address } et ferme toute page de ce type déjà ouverte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] autre chose sur cet appareil utilise cette adresse. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
-    [many] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
-   *[other] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
-    }
+    [one] autre chose sur l’ordinateur de ton journal utilise cette adresse. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet ordinateur, ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+    [many] autre chose sur l’ordinateur de ton journal utilise ces adresses. un agent qui utilise l’une d’elles joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet ordinateur, ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+   *[other] autre chose sur l’ordinateur de ton journal utilise ces adresses. un agent qui utilise l’une d’elles joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet ordinateur, ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+}
 
 journal.window.agents.me.off.confirm.action = désactiver solstone.me
 
-journal.window.agents.me.off.confirm.body = les agents sur cet appareil, sur ton Wi-Fi ou ton VPN, ou sur ton propre domaine continuent de fonctionner. les agents qui joignent ton journal via solstone.me ne peuvent plus se connecter. ton journal reste intact. cette désactivation ne change rien dans le portail des services.
+journal.window.agents.me.off.confirm.body = les agents sur l’ordinateur de ton journal, sur ton Wi-Fi ou ton VPN, ou sur ton propre domaine continuent de fonctionner. les agents qui passent par solstone.me ne se connectent plus, et ton journal reste intact. cette désactivation ne change rien dans le portail des services.
 
 journal.window.agents.me.off.receipt = solstone.me est désactivé. ton adresse et les associations de tes agents sont conservées.
 
@@ -664,7 +664,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
    *[other] solstone.me est aussi activé. { $agents } agents s’y connectent : { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = au lancement de Claude Code, donne à { $claude_variable } le chemin de ce fichier. fais de même pour { $codex_variable } avec Codex CLI. garde la vérification TLS activée. applique ces réglages uniquement à l’agent qui a besoin de cette adresse : il fera confiance à tout certificat signé par l’autorité de certification de ton journal. ces réglages ne font pas reconnaître cette autorité par ton navigateur. si l’adresse réseau de cet appareil change, utilise la nouvelle adresse ; la même autorité de certification signe son nouveau certificat.
+journal.window.agents.network.certificate.agent.variables = au lancement de Claude Code, donne à { $claude_variable } le chemin de ce fichier. fais de même pour { $codex_variable } avec Codex CLI. garde la vérification TLS activée. applique ces réglages uniquement à l’agent qui a besoin de cette adresse : il fera confiance à tout certificat signé par l’autorité de certification de ton journal. ces réglages ne font pas reconnaître cette autorité par ton navigateur. si l’adresse réseau de l’ordinateur de ton journal change, utilise la nouvelle ; la même autorité de certification signe son nouveau certificat.
 
 journal.window.agents.notice.connected.body = si tu as connecté l’agent, tu n’as rien à faire. sinon, déconnecte-le dans la vue agents.
 
@@ -853,7 +853,7 @@ journal.window.agents.section.heading.paused = en pause
 
 journal.window.agents.section.heading.suggestions = suggestions
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = désactiver les agents sur cet appareil ?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = désactiver les agents sur l’ordinateur de ton journal ?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = désactiver les agents sur ton réseau ?
 
@@ -877,7 +877,7 @@ journal.window.agents.service.address.not.ready = ton adresse { $slot1 } n’est
 
 journal.window.agents.service.address.refused = { $slot1 } n’a pas compris la demande de ce journal. une mise à jour de ton journal peut aider. ton journal réessaie tout seul.
 
-journal.window.agents.service.bootstrap.failed = ton journal n’a pas pu configurer son adresse { $slot1 } à partir de ce qu’il conserve sur cet ordinateur. cela demande en général une correction, pas plus de temps. le log de ton journal indique l’étape qui a échoué : exécute { $slot2 }.
+journal.window.agents.service.bootstrap.failed = ton journal n’a pas pu configurer son adresse { $slot1 } à partir de ce qu’il conserve sur son ordinateur. cela demande en général une correction, pas plus de temps. le log de ton journal indique l’étape qui a échoué : exécute { $slot2 }.
 
 journal.window.agents.service.certificate.wait = le quota actuel de l’autorité de certification est épuisé. ton journal est en attente et réessaiera tout seul. tu n’as rien à faire ; tu verras ici quand ce sera prêt.
 
@@ -889,7 +889,7 @@ journal.window.agents.service.offline = ton journal est hors ligne pour le momen
 
 journal.window.agents.service.retrying = le journal réessaie tout seul
 
-journal.window.agents.service.services.unavailable = cet ordinateur n’a pas pu joindre { $slot1 } ; il réessaiera au redémarrage du service
+journal.window.agents.service.services.unavailable = l’ordinateur de ton journal n’a pas pu joindre { $slot1 } ; il réessaiera au redémarrage du service
 
 journal.window.agents.service.subscription = { $slot1 } n’est pas encore activé. ton journal réessaie tout seul. termine l’activation dans le portail des services.
 
@@ -961,9 +961,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = activé, mais sols
 
 journal.window.agents.status.text.on.but.something.else.has.the = activé, mais autre chose détient l’adresse
 
-journal.window.agents.status.text.on.but.this.device.isn.t = activé, mais aucun réseau de cet appareil n’est utilisable par ton journal
+journal.window.agents.status.text.on.but.this.device.isn.t = activé, mais l’ordinateur de ton journal n’est sur aucun réseau utilisable par ton journal
 
-journal.window.agents.status.text.on.but.your.journal.can.t = activé, mais ton journal ne peut pas lire les adresses de cet appareil
+journal.window.agents.status.text.on.but.your.journal.can.t = activé, mais ton journal ne peut pas lire les adresses de son ordinateur
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = activé, mais ton journal n’a pas pu ouvrir ses adresses
 
@@ -1077,9 +1077,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = les agents 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agents sur le même appareil que ton journal
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = les agents sur cet appareil ne peuvent pas joindre ton journal. ceux que tu as connectés et leurs autorisations restent en place pour la réactivation.
+journal.window.agents.visible.text.agents.on.this.device.can.t = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. ceux que tu as connectés, et ce à quoi chacun peut accéder, sont conservés jusqu’à la réactivation.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = au bout de quelques secondes, les agents sur cet appareil ne joignent plus ton journal.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = les agents sur l’ordinateur de ton journal ne joignent plus ton journal en quelques secondes.
 
 journal.window.agents.visible.text.agents.on.your.network = agents sur ton réseau
 
@@ -1091,7 +1091,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = un ag
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = un agent sur un autre appareil de ton Wi-Fi ou VPN · utilise l’adresse du même réseau que l’autre appareil
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agent qui l’utilise joint ce qui s’y trouve, pas ton journal. ce peut être un journal sous un autre compte sur cet appareil, ou un programme qui se fait passer pour ton journal.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agent qui l’utilise joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur l’ordinateur de ton journal, ou d’un programme qui se fait passer pour ton journal.
 
 journal.window.agents.visible.text.and = et
 
@@ -1125,7 +1125,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = depuis
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = comment tes agents joignent ton journal
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = si un autre appareil ne peut pas les joindre, vérifie si le pare-feu de cet appareil bloque les connexions entrantes.
+journal.window.agents.visible.text.if.another.device.can.t.reach = si un autre appareil ne peut pas les joindre, vérifie si le pare-feu de l’ordinateur de ton journal bloque les connexions entrantes.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = si l’appareil où tourne ton journal peut aussi faire tourner OpenSSH, redirige le port TCP 443 d’un serveur public que tu contrôles vers cette adresse, sans modifier les octets chiffrés.
 
@@ -1199,21 +1199,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = le code actif
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = le service de ton journal qui répond aux agents est à l’arrêt. ces adresses sont donc fermées.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = le service de ton journal qui répond aux agents est à l’arrêt. les agents sur cet appareil ne peuvent donc pas le joindre.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = le composant de ton journal qui répond aux agents ne tourne pas ; les agents sur l’ordinateur de ton journal ne peuvent donc pas le joindre.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = le relais qu’exploite { $slot1 } voit les adresses réseau aux deux extrémités, les heures de connexion et le volume des échanges. une règle publiée pour ton adresse réserve l’obtention de son certificat à ton journal et l’interdit au relais. quiconque contrôle le nom solstone.me (aujourd’hui, { $slot2 } et Cloudflare) pourrait changer cette règle, obtenir son propre certificat et lire ce que tes agents lisent. { $slot3 } ne le fait pas. un nouveau certificat apparaîtrait normalement dans les logs publics de certificats. un identifiant vu de cette façon permettrait de joindre ton journal jusqu’à ce que tu déconnectes l’agent. une clé que tu as créée, jusqu’à ce que tu la révoques.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH sur le serveur doit autoriser l’écoute publique de cette redirection sur le port 443 : règle GatewayPorts sur yes et utilise un compte qui peut écouter sur ce port.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = ces adresses peuvent changer quand cet appareil rejoint de nouveau un réseau. si l’une change, donne la nouvelle à ton agent. tu devras peut-être le reconnecter avec un nouveau code d’association.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = ces adresses peuvent changer quand l’ordinateur de ton journal rejoint de nouveau un réseau. si l’une change, donne la nouvelle à ton agent. tu devras peut-être le reconnecter avec un nouveau code d’association.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = cette adresse figure définitivement dans les logs publics de certificats.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = ce code n’est plus actif. si tu l’as saisi, termine sur la page de ton journal dans ton navigateur.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = cet appareil n’a pour l’instant aucune adresse locale ou VPN utilisable par ton journal. ton journal utilise uniquement les adresses de réseau local ou VPN, sans adresse publique ni câble direct entre deux appareils. il ouvre ses adresses tout seul dès que cet appareil rejoint un réseau utilisable.
+journal.window.agents.visible.text.this.device.has.no.local.network = l’ordinateur de ton journal n’a aucune adresse de réseau local ou VPN utilisable par ton journal pour l’instant. ton journal utilise uniquement des adresses de réseau local ou VPN, pas d’adresses publiques ni de câble branché directement entre deux appareils. il ouvre ses adresses tout seul dès que cet ordinateur rejoint un réseau utilisable.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = cet appareil ne peut pas joindre solstone.me pour le moment. tes agents ne peuvent donc pas passer par ce service pour joindre ton journal. ton journal réessaie tout seul.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = l’ordinateur de ton journal ne joint pas solstone.me pour l’instant ; les agents ne peuvent donc pas passer par lui pour joindre ton journal. ton journal réessaie tout seul.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = cette fonction n’est pas encore disponible dans cette version de ton journal.
 
@@ -1227,7 +1227,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = deux enregistr
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = d’ici là, ces adresses restent fermées. tes agents connectés et leurs autorisations restent les mêmes.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = d’ici là, ce réglage reste tel quel. pour le moment, les agents sur cet appareil ne peuvent pas joindre ton journal. tes agents connectés et leurs autorisations restent les mêmes.
+journal.window.agents.visible.text.until.it.can.this.stays.as = d’ici là, ce réglage reste tel quel, et pour l’instant les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. tes agents connectés et ce à quoi chacun peut accéder ne changent pas.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = tant que cela persiste, ne saisis pas de code d’association sur une page ouverte via cette adresse et ferme toute page déjà ouverte ainsi.
 
@@ -1255,7 +1255,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = ton navigateur
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = ton journal ne peut ni lire ni créer le certificat de ces adresses. elles restent donc fermées. il réessaie tout seul.
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = ton journal ne peut pas lire les adresses réseau de cet appareil pour le moment. il n’en a ouvert aucune et réessaie tout seul.
+journal.window.agents.visible.text.your.journal.can.t.read.this = ton journal ne peut pas lire les adresses réseau de son ordinateur pour l’instant, il n’en a donc ouvert aucune. il réessaie tout seul.
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = ton journal n’a pas pu ouvrir ses adresses sur ton réseau. il réessaie tout seul.
 
@@ -1281,7 +1281,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = le cer
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = la valeur dans le fichier de paramètres de ton journal n’est pas reconnue. l’option reste donc désactivée. si tu l’actives, cette valeur sera remplacée.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = la valeur dans le fichier de paramètres de ton journal n’est pas reconnue. les agents de cet appareil restent donc bloqués. si tu actives l’accès, cette valeur sera remplacée.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = le fichier de paramètres de ton journal contient une valeur non reconnue pour ce réglage ; les agents sur l’ordinateur de ton journal restent donc bloqués. activer ce réglage remplace cette valeur.
 
 journal.window.agents.visible.text.your.server = ton serveur
 
@@ -1331,9 +1331,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connexion au 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = supprime d’abord l’enregistrement A chez ton hébergeur DNS, puis le CAA, ou supprime les deux ensemble. ne laisse pas l’enregistrement A pointer vers un serveur que tu n’as plus.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute). sa clé ne quitte jamais cet appareil.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute). sa clé ne quitte jamais l’ordinateur de ton journal.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat. sa clé ne quitte jamais cet appareil.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat. sa clé ne quitte jamais l’ordinateur de ton journal.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = obtention de l’adresse de ton journal
 
@@ -1365,9 +1365,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } ne
 
 journal.window.agents.window.explanation.something.else.is.using.it = autre chose l’utilise
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = un autre service sur cet appareil utilise l’adresse de ton journal destinée aux agents.
+journal.window.agents.window.explanation.something.else.on.this.device.is = un autre programme sur l’ordinateur de ton journal utilise l’adresse de ton journal destinée aux agents.
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = un autre service sur cet appareil utilise une des adresses de ton journal destinées aux agents sur ton réseau.
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = un autre programme sur l’ordinateur de ton journal utilise une des adresses de ton journal destinées aux agents sur ton réseau.
 
 journal.window.agents.window.explanation.the.device.running.your.journal = l’appareil où tourne ton journal
 
@@ -1383,7 +1383,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = cette
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = impossible de lire ce souvenir.
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = désactiver les agents sur cet appareil
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = désactiver les agents sur l’ordinateur de ton journal
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = utilise cette adresse uniquement pour un agent sur l’appareil où tourne ton journal. pour un agent sur un autre appareil, active les agents sur ton réseau et utilise une adresse réseau.
 
@@ -4081,7 +4081,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = l’état local a changé ; vérifie de nouveau
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = impossible de démarrer la réflexion locale sur cet appareil.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = impossible de démarrer la réflexion locale sur l’ordinateur de ton journal.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model doit être une chaîne non vide.
 
@@ -4898,3 +4898,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = le traitement s’exécutera directement sur l’ordinateur de ton journal. ton point de terminaison reste enregistré. tu peux revenir en arrière à tout moment.
+
+journal.window.thinking.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le magasin de clés sur l’ordinateur de ton journal, comme le trousseau sous Linux, est en cours d’exécution et déverrouillé.

@@ -250,3 +250,5 @@ journal.window.tiles.offers.public = journal ของคุณจะดาว�
 journal.window.tiles.offers.unavailable = โหลดไทล์ที่น่าลองไม่ได้
 
 journal.window.tiles.lede.browser = ไทล์เปิดได้ในแอป solstone คุณเพิ่ม ปักหมุด และนำไทล์ออกได้ที่นี่
+
+journal.window.view.tiles.keywords = ไทล์, เว็บไทล์, หน้า, แอป, dasl

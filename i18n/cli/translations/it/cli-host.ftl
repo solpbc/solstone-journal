@@ -3674,3 +3674,11 @@ journal.cli.doctor.backup.see.status = esegui `{ $command_status }` per vedere l
 journal.cli.doctor.backup.status.taken.over = backup disattivato; un'altra copia del diario ha preso in carico il backup cifrato
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = controllo { $literal_1 } non riuscito: il registro di installazione del modello vocale manca, non può essere letto o non corrisponde al file in { $path }. esegui `{ $install_command }` per ripararlo.
+
+journal.cli.doctor.durability.action.restored = chiedi aiuto per rimettere a posto o rimuovere i file che un ripristino non ha potuto far corrispondere a una registrazione
+
+journal.cli.doctor.durability.heading.restored = file che un ripristino non ha potuto far corrispondere a una registrazione ({ $count }):
+
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = il tuo diario non può aprire il suo accesso { $literal_1 } ora. riprova tra un momento. se continua a succedere, controlla che l'archivio delle chiavi su questo computer, come il portachiavi su linux, sia in esecuzione e sbloccato.
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = la modifica è stata salvata, ma il tuo diario non ha potuto confermare la sua voce nel registro.

@@ -580,7 +580,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = mostrar todas as fa
 
 journal.window.facets.activities.copy.empty.today.heading = nada ainda hoje
 
-journal.window.facets.activities.copy.evidence.open = abrir em transcrições ›
+journal.window.facets.activities.copy.evidence.open = abrir em lembranças ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = abrir ›
 
@@ -1340,7 +1340,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = nenhum d
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = notado em
 
-journal.window.facets.curation.response.copy.empty.state = nada para revisar. ainda não há nenhuma estrutura nova para sugerir.
+journal.window.facets.curation.response.copy.empty.state = nada para revisar agora.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = manter todos separados
 
@@ -1476,7 +1476,7 @@ journal.window.facets.curation.response.pair.rejected = não é possível mescla
 
 journal.window.facets.curation.response.speaker.busy.detail = as sugestões de quem falou estão ocupadas; tente novamente
 
-journal.window.facets.curation.set.aside.subtitle = resolvidas ou deixadas de lado automaticamente; não incluídas na contagem acima.
+journal.window.facets.curation.set.aside.subtitle = tratadas ou separadas automaticamente. nada aqui aguarda resposta.
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" e "{ $target_name }" podem ser a mesma pessoa falando. mesclar?
 
@@ -1750,7 +1750,7 @@ journal.window.facets.experiences.action.open.in.activities = abrir em atividade
 
 journal.window.facets.experiences.action.open.photo = abrir foto
 
-journal.window.facets.experiences.action.open.transcripts = abrir em transcrições
+journal.window.facets.experiences.action.open.transcripts = abrir em lembranças
 
 journal.window.facets.experiences.action.remove = remover
 
@@ -2698,7 +2698,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = depois disso, restaurar seu diário de um backup não vai trazer esses itens de volta. seus backups continuam lá, com todo o resto que há neles.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão. para remover isto dos seus backups também, espere e apague depois.
 
 journal.window.shared.console.link.message.count = { $quantity ->
         [one] mensagens do sistema ({ $count })
@@ -3673,3 +3673,27 @@ journal.window.shared.gate.drawer.seconds = { $seconds } s
 journal.window.shared.gate.drawer.statements = falas
 
 journal.window.shared.status.pane.visible.text.update.status.unknown = não dá para saber se há atualização
+
+journal.window.facets.curation.ambiguity.apply = salvar
+
+journal.window.facets.curation.ambiguity.no = não
+
+journal.window.facets.curation.ambiguity.origins = onde apareceram
+
+journal.window.facets.curation.ambiguity.origins.one = onde este nome apareceu
+
+journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }" é a mesma coisa que { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" é a mesma pessoa que { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.unticked = se você marcar alguns, os outros ficam aqui para depois.
+
+journal.window.facets.curation.ambiguity.which.names = quais destes são { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = qual corresponde aos nomes que você marcar?
+
+journal.window.facets.curation.ambiguity.yes = sim
+
+journal.window.facets.curation.review.lead = as sugestões mais fortes do seu diário aparecem primeiro. as outras podem esperar, e nada deixa de funcionar se você nunca responder a elas.
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão. para remover estes itens dos seus backups também, espere e apague depois.

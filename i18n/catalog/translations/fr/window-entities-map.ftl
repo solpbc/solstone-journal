@@ -2388,7 +2388,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = afficher toutes les
 
 journal.window.facets.activities.copy.empty.today.heading = encore rien aujourd’hui
 
-journal.window.facets.activities.copy.evidence.open = ouvrir dans les transcriptions ›
+journal.window.facets.activities.copy.evidence.open = ouvrir dans souvenirs ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = ouvrir ›
 
@@ -3008,7 +3008,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = aucun de
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = remarqué dans
 
-journal.window.facets.curation.response.copy.empty.state = rien à vérifier. aucune nouvelle structure à proposer pour l’instant.
+journal.window.facets.curation.response.copy.empty.state = rien à examiner pour l’instant.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = tout garder à part
 
@@ -3416,7 +3416,7 @@ journal.window.facets.experiences.action.open.in.activities = ouvrir dans les ac
 
 journal.window.facets.experiences.action.open.photo = ouvrir la photo
 
-journal.window.facets.experiences.action.open.transcripts = ouvrir dans les transcriptions
+journal.window.facets.experiences.action.open.transcripts = ouvrir dans souvenirs
 
 journal.window.facets.experiences.action.remove = retirer
 
@@ -4730,10 +4730,10 @@ journal.window.map.entry.time.missing.arrival = arrivée inconnue
 journal.window.map.entry.time.missing.departure = aucun départ signalé
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-        [one] ouvrir dans les transcriptions : { $count } segment
-        [many] ouvrir dans les transcriptions : { $count } de segments
-       *[other] ouvrir dans les transcriptions : { $count } segments
-    }
+    [one] ouvrir dans souvenirs : { $count } segment
+    [many] ouvrir dans souvenirs : { $count } de segments
+   *[other] ouvrir dans souvenirs : { $count } segments
+}
 
 journal.window.map.entry.visit.margin.inside.place = ton appareil a situé ta position dans un rayon de { $margin_meters } m, entièrement compris dans { $place }.
 
@@ -4765,7 +4765,7 @@ journal.window.map.leaflet.zoom.out = Zoom arrière
 
 journal.window.map.link.label.next.month = mois suivant
 
-journal.window.map.link.label.open.in.transcripts = ouvrir dans les transcriptions
+journal.window.map.link.label.open.in.transcripts = ouvrir dans souvenirs
 
 journal.window.map.link.label.open.the.day = ouvrir la journée
 
@@ -5172,7 +5172,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = un lieu masqué est 
 
 journal.window.map.visible.text.a.place.is.a.spot.your = un lieu est un endroit où ton téléphone a signalé une visite ou est resté à deux dates distinctes, assez près pour n’en faire qu’un. aucun lieu ne vient de la localisation approximative.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = un lieu dure tant qu’il reste un segment dont il est issu. supprime ces segments dans les transcriptions et le lieu disparaît, avec son nom.
+journal.window.map.visible.text.a.place.lasts.as.long.as = un lieu dure tant qu’il reste un segment dont il est issu. supprime ces segments dans la vue souvenirs, et le lieu disparaît avec son nom.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = un lieu naît de visites ou séjours à deux dates ou plus, à 50 m au plus les uns des autres et à plus de 100 m de tout autre lieu. les suivants à 50 m au plus s’y ajoutent. un séjour ou une visite avec plus de 50 m de marge d’erreur ne crée ni ne rejoint jamais un lieu.
 
@@ -5192,7 +5192,7 @@ journal.window.map.visible.text.days.with.a.stop = jours avec un arrêt
 
 journal.window.map.visible.text.each.area.is.about.km.across = chaque zone fait environ 1 km de large et regroupe ses arrêts, les visites signalées par ton téléphone et les séjours déduits par ton journal.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = chaque élément ci-dessus s’ouvre dans les transcriptions, où tu supprimes ses segments comme les autres. un segment supprimé disparaît d’ici et de la recherche.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = chaque élément ci-dessus s’ouvre dans la vue souvenirs, où tu supprimes ses segments comme les autres. un segment supprimé disparaît de la vue carte et de la recherche.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = barres pleines : visites signalées par ton téléphone. barres creuses : séjours déduits par ton journal. chaque relevé figure sur la page du jour.
 
@@ -5250,7 +5250,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = il n’y a pas de plan
 
 journal.window.map.visible.text.there.s.no.street.map.the = il n’y a pas de plan des rues. les noms sont fournis avec ton journal ou téléchargés par toi. aucun service de cartographie n’est sollicité.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = pour retirer une visite ou un séjour, ouvre sa journée et supprime ses entrées dans les transcriptions. un lieu dure tant qu’il reste une visite ou un séjour à cet endroit.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = pour retirer une visite ou un séjour, ouvre sa journée et supprime ses entrées dans la vue souvenirs. un lieu dure tant qu’il reste une visite ou un séjour à cet endroit.
 
 journal.window.map.visible.text.what.you.call.a.place.a = le nom que tu donnes à un lieu, dont "domicile" ou "travail", sert à la recherche et à la réflexion de ton journal. un agent qui peut voir les transcriptions de tout ton journal peut le lire.
 
@@ -5323,7 +5323,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = marge d’erre
 
 journal.window.map.window.explanation.no.named.town.nearby = aucune ville nommée à proximité
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = ouvre l’élément dans les transcriptions pour le voir ou le supprimer
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = ouvre-le dans la vue souvenirs pour le voir ou le supprimer
 
 journal.window.map.window.explanation.the.area.with.the.most.days = la zone avec le plus de jours
 
@@ -5537,7 +5537,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     [many] { $resolved } de choix enregistrés comme { $candidate_name }.
    *[other] { $resolved } choix enregistrés comme { $candidate_name }.
 }
-journal.window.facets.curation.set.aside.subtitle = traitées ou mises de côté automatiquement ; exclues du nombre ci-dessus.
+journal.window.facets.curation.set.aside.subtitle = traitées ou mises de côté automatiquement. rien ici n’attend de réponse.
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] affichage de { $shown } sur { $total_quantity ->
@@ -5726,3 +5726,25 @@ journal.window.map.month.live.zoomed.out = zoom arrière effectué
 journal.window.map.time.since.day = à partir du { $start }
 
 journal.window.map.time.until.day = jusqu’au { $end }
+
+journal.window.facets.curation.ambiguity.apply = enregistrer
+
+journal.window.facets.curation.ambiguity.no = non
+
+journal.window.facets.curation.ambiguity.origins = où ces noms sont apparus
+
+journal.window.facets.curation.ambiguity.origins.one = où ce nom est apparu
+
+journal.window.facets.curation.ambiguity.same = est-ce que "{ $ambiguous_name }" et { $candidate_name } désignent la même chose ?
+
+journal.window.facets.curation.ambiguity.same.person = est-ce que "{ $ambiguous_name }" et { $candidate_name } désignent la même personne ?
+
+journal.window.facets.curation.ambiguity.unticked = si tu en coches certains, les autres restent ici pour plus tard.
+
+journal.window.facets.curation.ambiguity.which.names = lesquels de ces noms désignent { $candidate_name } ?
+
+journal.window.facets.curation.ambiguity.which.ticked = quelle proposition correspond aux noms que tu coches ?
+
+journal.window.facets.curation.ambiguity.yes = oui
+
+journal.window.facets.curation.review.lead = les suggestions les plus pertinentes de ton journal arrivent en premier. les autres peuvent attendre, et rien ne casse si tu n’y réponds jamais.

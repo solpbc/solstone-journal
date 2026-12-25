@@ -256,3 +256,5 @@ journal.window.tiles.offers.public = dein Journal lädt diese öffentliche Kache
 journal.window.tiles.offers.unavailable = Kacheln zum Ausprobieren konnten nicht geladen werden.
 
 journal.window.tiles.lede.browser = Kacheln öffnen sich in der solstone-App. hier kannst du sie hinzufügen, anheften und entfernen.
+
+journal.window.view.tiles.keywords = Kacheln, Web-Kacheln, Ansichten, Apps, dasl

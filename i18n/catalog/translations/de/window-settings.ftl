@@ -1685,7 +1685,7 @@ journal.window.settings.field.label.keep.originals = Originale behalten
 
 journal.window.settings.field.label.leave.out.other.voices = andere Stimmen auslassen
 
-journal.window.settings.field.label.log.retention = Aufbewahrung von Protokollen
+journal.window.settings.field.label.log.retention = ältere Protokolle automatisch endgültig löschen
 
 journal.window.settings.field.label.lucide.icon = Lucide-Symbol
 
@@ -2450,10 +2450,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war
         [none-except] aus deinen Sicherungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] aus deinen Sicherungen in Transkripten entfernt
-        [transcripts-erasing] aus deinen Sicherungen in Transkripten entfernt, wobei gelöscht wird, was im Weg war
-        [transcripts-except] aus deinen Sicherungen in Transkripten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] aus deinen Sicherungen in Transkripten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] aus deinen Sicherungen in der Ansicht Erinnerungen entfernt
+        [transcripts-erasing] aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war
+        [transcripts-except] aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] aus deinen Sicherungen im Körper entfernt
         [body-erasing] aus deinen Sicherungen im Körper entfernt, wobei gelöscht wird, was im Weg war
         [body-except] aus deinen Sicherungen im Körper entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2501,10 +2501,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [none-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [none-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-plain] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-erasing] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-except] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-both] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [body-plain] in der Ansicht Körper aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
         [body-erasing] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [body-except] in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
@@ -2552,10 +2552,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [transcripts-plain] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [transcripts-erasing] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [transcripts-except] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [transcripts-both] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [body-plain] im Körper aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [body-erasing] im Körper aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [body-except] im Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
@@ -2603,10 +2603,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [none-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [none-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
-        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [transcripts-plain] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [transcripts-erasing] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [transcripts-except] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [transcripts-both] in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [body-plain] in der Ansicht Körper aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
         [body-erasing] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [body-except] in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
@@ -2654,10 +2654,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [none-erasing] gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [none-except] gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten gelöscht, als du die Sicherung ausgeschaltet hast
-        [transcripts-erasing] in Transkripten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast
+        [transcripts-erasing] in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper gelöscht, als du die Sicherung ausgeschaltet hast
         [body-erasing] im Körper gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [body-except] im Körper gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2705,10 +2705,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [none-erasing] in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [none-except] in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten in eine andere Facette zusammengeführt
-        [transcripts-erasing] in Transkripten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen in eine andere Facette zusammengeführt
+        [transcripts-erasing] in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper in eine andere Facette zusammengeführt
         [body-erasing] im Körper in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [body-except] im Körper in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2756,10 +2756,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [none-erasing] Löschen abgeschlossen, wobei gelöscht wird, was im Weg war
         [none-except] Löschen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] Löschen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] Löschen in Transkripten abgeschlossen
-        [transcripts-erasing] Löschen in Transkripten abgeschlossen, wobei gelöscht wird, was im Weg war
-        [transcripts-except] Löschen in Transkripten abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] Löschen in Transkripten abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] Löschen in der Ansicht Erinnerungen abgeschlossen
+        [transcripts-erasing] Löschen in der Ansicht Erinnerungen abgeschlossen, wobei gelöscht wird, was im Weg war
+        [transcripts-except] Löschen in der Ansicht Erinnerungen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] Löschen in der Ansicht Erinnerungen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] Löschen im Körper abgeschlossen
         [body-erasing] Löschen im Körper abgeschlossen, wobei gelöscht wird, was im Weg war
         [body-except] Löschen im Körper abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2813,10 +2813,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [none-erasing] entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [none-except] entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten entfernt, nachdem du es freigegeben hast
-        [transcripts-erasing] in Transkripten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast
+        [transcripts-erasing] in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper entfernt, nachdem du es freigegeben hast
         [body-erasing] im Körper entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [body-except] im Körper entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2864,10 +2864,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [none-erasing] entfernt, wobei gelöscht wird, was im Weg war
         [none-except] entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten entfernt
-        [transcripts-erasing] in Transkripten entfernt, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen entfernt
+        [transcripts-erasing] in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper entfernt
         [body-erasing] im Körper entfernt, wobei gelöscht wird, was im Weg war
         [body-except] im Körper entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2915,10 +2915,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [none-erasing] gelöscht, wobei gelöscht wird, was im Weg war
         [none-except] gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten gelöscht
-        [transcripts-erasing] in Transkripten gelöscht, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen gelöscht
+        [transcripts-erasing] in der Ansicht Erinnerungen gelöscht, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper gelöscht
         [body-erasing] im Körper gelöscht, wobei gelöscht wird, was im Weg war
         [body-except] im Körper gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2966,10 +2966,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [none-erasing] geleert, wobei gelöscht wird, was im Weg war
         [none-except] geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten geleert
-        [transcripts-erasing] in Transkripten geleert, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen geleert
+        [transcripts-erasing] in der Ansicht Erinnerungen geleert, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper geleert
         [body-erasing] im Körper geleert, wobei gelöscht wird, was im Weg war
         [body-except] im Körper geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3017,10 +3017,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [none-erasing] entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [none-except] entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten entfernt, weil "andere Stimmen auslassen" an war
-        [transcripts-erasing] in Transkripten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war
+        [transcripts-erasing] in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper entfernt, weil "andere Stimmen auslassen" an war
         [body-erasing] im Körper entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [body-except] im Körper entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3068,10 +3068,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [none-erasing] endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [none-except] endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten endgültig gelöscht
-        [transcripts-erasing] in Transkripten endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen endgültig gelöscht
+        [transcripts-erasing] in der Ansicht Erinnerungen endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper endgültig gelöscht
         [body-erasing] im Körper endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [body-except] im Körper endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3119,10 +3119,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [none-erasing] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [none-except] an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten an seinem Datum endgültig gelöscht
-        [transcripts-erasing] in Transkripten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht
+        [transcripts-erasing] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper an seinem Datum endgültig gelöscht
         [body-erasing] im Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [body-except] im Körper an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3170,10 +3170,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [none-erasing] wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [none-except] wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten wiederhergestellt
-        [transcripts-erasing] in Transkripten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
-        [transcripts-except] in Transkripten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen wiederhergestellt
+        [transcripts-erasing] in der Ansicht Erinnerungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] in der Ansicht Körper wiederhergestellt
         [body-erasing] in der Ansicht Körper wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [body-except] in der Ansicht Körper wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3221,10 +3221,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [none-erasing] in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [none-except] in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [none-both] in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten in den Papierkorb gelegt
-        [transcripts-erasing] in Transkripten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen in den Papierkorb gelegt
+        [transcripts-erasing] in der Ansicht Erinnerungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [body-plain] im Körper in den Papierkorb gelegt
         [body-erasing] im Körper in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [body-except] im Körper in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3908,7 +3908,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = dein Speicher hat nein gesagt oder ja gesagt und sie behalten. wenn der Schlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
+journal.window.settings.trash.backup.storage.refused = dein Speicher hat nein gesagt oder ja gesagt und sie behalten. wenn der Speicherschlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
         [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen. dein Journal konnte nicht bestätigen, dass die Kopien aus deinem Bucket entfernt wurden.
@@ -4499,7 +4499,7 @@ journal.window.settings.visible.text.local.access.is.open = lokaler Zugriff ist 
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = die lokale Spracherkennung nutzt { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = die Protokollaufbewahrung ist aus. Betriebsprotokolle werden auf unbestimmte Zeit behalten.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = dein Journal behält alle seine Protokolle. um ältere endgültig zu löschen, schalte zuerst "ältere Protokolle automatisch endgültig löschen" ein.
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = eine verschlüsselte Kopie erstellen, die nur du lesen kannst
 
@@ -5136,7 +5136,7 @@ journal.window.sources.email.discover.hint.paid.imap = für IMAP-Zugriff bei die
 
 journal.window.sources.email.discover.hint.per.device = erstelle in den Sicherheitseinstellungen deines Anbieters ein IMAP-Passwort für dieses Gerät und füge es unten ein.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail verbindet sich lokal über Proton Mail Bridge auf diesem Computer (127.0.0.1:1143 mit STARTTLS). dafür brauchst du ein kostenpflichtiges Proton-Mail-Konto. füge das IMAP-Passwort der Bridge unten ein und bestätige ihr lokales Zertifikat. mit einem kostenlosen Proton-Konto kannst du Nachrichten mit dem Proton Mail Export Tool exportieren.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail verbindet sich über Proton Mail Bridge auf dem Computer deines Journals (127.0.0.1:1143 mit STARTTLS); dafür ist kostenpflichtiges Proton Mail nötig. füge das IMAP-Passwort der Bridge unten ein und vertraue ihrem lokalen Zertifikat. kostenlose Proton-Konten können Nachrichten mit dem Proton Mail Export Tool exportieren.
 
 journal.window.sources.email.discover.hint.titan = wenn die Anmeldung abgelehnt wird, aktiviere in den Webmail-Einstellungen von Titan E-Mail-Apps von Drittanbietern.
 
@@ -5647,7 +5647,7 @@ journal.window.sources.email.steady.boundary1 = wenn du eine E-Mail in Gmail lö
 
 journal.window.sources.email.steady.boundary2 = Nachrichten, die du im Journal löschst, landen in dessen Papierkorb und kommen bei einem späteren Abgleich nicht zurück.
 
-journal.window.sources.email.steady.boundary3 = um eine E-Mail in den Papierkorb zu verschieben, öffne sie in den Transkripten und lösche sie.
+journal.window.sources.email.steady.boundary3 = um eine E-Mail in den Papierkorb zu verschieben, öffne sie in der Ansicht Erinnerungen und lösche sie.
 
 journal.window.sources.email.steady.check.started = Gmail wird auf neue Nachrichten geprüft.
 
@@ -6249,7 +6249,7 @@ journal.window.sources.photos.picker.empty = keine Fotos in diesem Monat.
 
 journal.window.sources.photos.picker.heading = Fotos in deinem Journal
 
-journal.window.sources.photos.picker.intro = wähle ein oder mehrere Fotos aus, um sie in den Papierkorb deines Journals zu verschieben. du kannst Fotos auch beim jeweiligen Tag in den Transkripten löschen.
+journal.window.sources.photos.picker.intro = wähle ein oder mehrere Fotos aus, um sie in den Papierkorb deines Journals zu verschieben. du kannst jedes Foto auch an seinem Tag in der Ansicht Erinnerungen löschen.
 
 journal.window.sources.photos.picker.load.more = mehr laden
 
@@ -7853,7 +7853,7 @@ journal.window.sources.bluesky.widen.cancel = aktuelle Auswahl behalten
 
 journal.window.sources.bluesky.footer.edits = Änderungen an einem Beitrag oder Artikel, der schon in deinem Journal ist, aktualisieren ihn hier. Einträge, die auf Bluesky oder deinem Konto-Host gelöscht oder rückgängig gemacht werden, bleiben in deinem Journal, sobald sie übernommen wurden.
 
-journal.window.sources.bluesky.footer.trash = um einen Beitrag, einen Artikel oder eine Aktion aus deinem Journal zu löschen, öffne den Eintrag am jeweiligen Tag in den Transkripten und verschiebe ihn in den Papierkorb. gelöschte Einträge kommen bei einem späteren Abgleich nicht zurück.
+journal.window.sources.bluesky.footer.trash = um einen Beitrag, einen Artikel oder eine Aktion aus deinem Journal zu löschen, öffne den Eintrag am jeweiligen Tag in der Ansicht Erinnerungen und verschiebe ihn in den Papierkorb. gelöschte Einträge kommen bei einem späteren Abgleich nicht zurück.
 
 journal.window.sources.bluesky.disc.title = { $account } trennen?
 
@@ -8573,3 +8573,23 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }öffne Google-App-Passwörter{ $link_end } und melde dich in deinem Google-Konto an.
+
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = hol dir Hilfe, falls diese auch entfernt werden sollen.
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = dein Journal konnte nicht lesen, was zum Entfernen nötig ist.
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = dein Journal kann deine Sicherung gerade nicht nutzen. öffne Sicherung, um sie zu prüfen.
+
+journal.window.settings.trash.aside.count = { $quantity ->
+    [one] beim Wiederherstellen deines Journals wurde { $count } Datei beiseitegelegt, die sich keiner Aufnahme zuordnen lässt, und sie könnte eine Kopie von etwas sein, das du endgültig gelöscht hast.
+   *[other] beim Wiederherstellen deines Journals wurden { $count } Dateien beiseitegelegt, die sich keiner Aufnahme zuordnen lassen, und jede davon könnte eine Kopie von etwas sein, das du endgültig gelöscht hast.
+}
+
+journal.window.settings.trash.aside.link = Sicherung öffnen, um mehr zu sehen
+
+journal.window.settings.trash.backup.delete.refused = dein Speicher hat nein gesagt. wenn der Speicherschlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
+
+journal.window.settings.trash.unread.count = { $quantity ->
+    [one] { $count } Eintrag im Papierkorb lässt sich nicht lesen, daher kann dein Journal ihn nicht wiederherstellen und wird ihn nicht endgültig löschen. hol dir damit Hilfe.
+   *[other] { $count } Einträge im Papierkorb lassen sich nicht lesen, daher kann dein Journal sie nicht wiederherstellen und wird sie nicht endgültig löschen. hol dir damit Hilfe.
+}

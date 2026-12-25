@@ -278,7 +278,7 @@ journal.window.agents.byo.off.scope.note = 关闭后，智能体将无法通过�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = 你的 journal 还没有自己的证书。
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = 通过你的服务器，可以从这个地址连上你的 journal。这次检查是从这台设备发起的。如果智能体仍无法连接，检查服务器的防火墙。
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = 通过你的服务器，可以从这个地址连上你的 journal。这次检查是从你的 journal 所在电脑发起的，所以如果智能体仍连不上，检查服务器的防火墙。
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = 这个地址还连不上你的 journal。检查服务器以及服务商的防火墙是否都开放了端口 443。
 
@@ -358,9 +358,9 @@ journal.window.agents.connection.again.action = 再次连接 { $agent_name }
 
 journal.window.agents.connection.again.instructions = 重新设置过 { $agent_name }，或是把它换到了另一台设备？从这里再次连接，它仍是这个智能体，记忆和它可以查看的内容都还在。现在连着的那个会在新的连接成功后停止工作。
 
-journal.window.agents.connection.agents.on.this.device.and.through = 这台设备上的智能体，以及通过 solstone.me 的智能体，会继续工作。
+journal.window.agents.connection.agents.on.this.device.and.through = 你的 journal 所在电脑上的智能体，以及通过 solstone.me 连接的智能体，会继续工作。
 
-journal.window.agents.connection.agents.on.this.device.keep.working = 这台设备上的智能体会继续工作。
+journal.window.agents.connection.agents.on.this.device.keep.working = 你的 journal 所在电脑上的智能体会继续工作。
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = 通过 solstone.me 的智能体会继续工作。
 
@@ -536,15 +536,15 @@ journal.window.agents.local.address.taken = 已开启，但这个地址被其他
 
 journal.window.agents.local.addresses.one.taken = 已开启，但你的 journal 的一个地址被其他程序占用
 
-journal.window.agents.local.taken.address.warning = 这台设备上的其他程序正在使用 { $address }。使用这个地址的智能体会连到那里的东西，而不是你的 journal。那可能是这台设备上另一个登录下的 journal，或一个冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $address } 打开的页面上输入配对码，并关掉已经打开的页面。
+journal.window.agents.local.taken.address.warning = 你的 journal 所在电脑上的其他程序正在使用 { $address }。使用这个地址的智能体会连到占用该地址的程序，而不是你的 journal。那可能是那台电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $address } 打开的页面上输入配对码，并关闭已经打开的页面。
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    *[other] 这台设备上的其他程序正在使用这些地址。使用其中一个的智能体会连到那里的东西，而不是你的 journal。那可能是这台设备上另一个登录下的 journal，或一个冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $addresses } 打开的页面上输入配对码。如果有页面开着，把它关掉。
+    *[other] 你的 journal 所在电脑上的其他程序正在使用这些地址。使用其中一个的智能体会连到占用该地址的程序，而不是你的 journal。那可能是那台电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $addresses } 打开的页面上输入配对码。如果有页面开着，关闭它。
 }
 
 journal.window.agents.me.off.confirm.action = 关闭 solstone.me
 
-journal.window.agents.me.off.confirm.body = 这台设备上的智能体，以及通过你的无线局域网、VPN 或你自己的域名连接的智能体，都会继续工作。通过 solstone.me 连到你的 journal 的智能体将无法再连接。你的 journal 和服务门户中的设置均不受影响。
+journal.window.agents.me.off.confirm.body = 你的 journal 所在电脑上、你的无线局域网或 VPN 上，以及通过你自己的域名连接的智能体都会继续工作。通过 solstone.me 连上你的 journal 的智能体将停止连接，你的 journal 保持原样。在这里关闭此项不会更改服务门户中的任何设置。
 
 journal.window.agents.me.off.receipt = solstone.me 已关闭。你的地址和智能体配对仍保留。
 
@@ -618,7 +618,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
     *[other] 你也开着 solstone.me。有 { $agents } 个智能体通过它连接：{ $agent_names }。
 }
 
-journal.window.agents.network.certificate.agent.variables = 启动 Claude Code 时，把 { $claude_variable } 设为那个文件。对于 Codex CLI，把 { $codex_variable } 设为那个文件。保持 TLS 验证开启。这些设置只用于需要此地址的智能体：它会信任你的 journal 的 CA 签发的任何证书。这些设置不会让你的浏览器信任该 CA。如果这台设备的网络地址变了，就用它的新地址；同一 CA 会签发它的新证书。
+journal.window.agents.network.certificate.agent.variables = 启动 Claude Code 时，将 { $claude_variable } 设为该文件。对于 Codex CLI，将 { $codex_variable } 设为该文件。保持 TLS 验证开启。这些设置只用于需要此地址的智能体：它会信任你的 journal 的 CA 签发的任何证书。这些设置不会让你的浏览器信任该 CA。如果 journal 所在电脑的网络地址变了，改用新地址；同一 CA 会签发新证书。
 
 journal.window.agents.notice.connected.body = 如果是你连接的，无需操作。否则，在智能体视图中断开连接。
 
@@ -807,7 +807,7 @@ journal.window.agents.section.heading.paused = 已暂停
 
 journal.window.agents.section.heading.suggestions = 建议
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = 关闭“这台设备上的智能体”？
+journal.window.agents.section.heading.turn.off.agents.on.this.device = 关闭“你的 journal 所在电脑上的智能体”？
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = 关闭“你的网络上的智能体”？
 
@@ -831,7 +831,7 @@ journal.window.agents.service.address.not.ready = 你的 { $slot1 } 地址还没
 
 journal.window.agents.service.address.refused = { $slot1 } 无法解析这个 journal 的请求。更新你的 journal 可能有帮助。你的 journal 会自行重试。
 
-journal.window.agents.service.bootstrap.failed = 你的 journal 无法根据自己留在这台电脑上的内容，设置它的 { $slot1 } 地址。这通常需要修复，而不是更多时间。你的 journal 的日志标明了失败的步骤：运行 { $slot2 }。
+journal.window.agents.service.bootstrap.failed = 你的 journal 无法根据保存在其所在电脑上的内容，设置它的 { $slot1 } 地址。这通常需要修复，而不是更多时间。你的 journal 的日志标明了失败的步骤：运行 { $slot2 }。
 
 journal.window.agents.service.certificate.wait = 证书颁发机构当前的配额已用完。你的 journal 正在排队，会自行重试。无需操作；准备好后你会在这里看到它。
 
@@ -843,7 +843,7 @@ journal.window.agents.service.offline = 你的 journal 目前离线。恢复后�
 
 journal.window.agents.service.retrying = journal 会自行继续尝试。
 
-journal.window.agents.service.services.unavailable = 这台电脑连不上 { $slot1 }；服务重启后会重试。
+journal.window.agents.service.services.unavailable = 你的 journal 所在电脑连不上 { $slot1 }；服务重启后会重试
 
 journal.window.agents.service.subscription = { $slot1 } 尚未开启。你的 journal 会自行重试。前往服务门户完成开启。
 
@@ -915,9 +915,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = 已开启，但 so
 
 journal.window.agents.status.text.on.but.something.else.has.the = 已开启，但这个地址被其他程序占用
 
-journal.window.agents.status.text.on.but.this.device.isn.t = 已开启，但这台设备不在你的 journal 能用的网络上
+journal.window.agents.status.text.on.but.this.device.isn.t = 已开启，但你的 journal 所在电脑不在你的 journal 能用的网络上
 
-journal.window.agents.status.text.on.but.your.journal.can.t = 已开启，但你的 journal 读不到这台设备的地址
+journal.window.agents.status.text.on.but.your.journal.can.t = 已开启，但你的 journal 读不到其所在电脑的地址
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = 已开启，但你的 journal 无法打开自己的地址
 
@@ -1029,9 +1029,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = 其他设�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = 与你的 journal 在同一台设备上的智能体
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = 这台设备上的智能体连不上你的 journal。已有连接及各自的访问权限都会保留，重新打开后可以继续使用。
+journal.window.agents.visible.text.agents.on.this.device.can.t = 你的 journal 所在电脑上的智能体连不上你的 journal。已连接的智能体及各自能看到的内容都会保留，重新打开后可继续使用。
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 几秒内，这台设备上的智能体将无法再连上你的 journal。
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 几秒内，你的 journal 所在电脑上的智能体将无法再连上你的 journal。
 
 journal.window.agents.visible.text.agents.on.your.network = 你的网络上的智能体
 
@@ -1043,7 +1043,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = 任�
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = 你的无线局域网或 VPN 上另一台设备里的智能体 · 使用与该设备同一网络的地址
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = 使用这个地址的智能体会连到占用该地址的程序。那可能是这台设备上其他登录账户的 journal，也可能是冒充你的 journal 的程序。
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = 使用这个地址的智能体会连到占用该地址的程序，而不是你的 journal。那可能是你的 journal 所在电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。
 
 journal.window.agents.visible.text.and = 和
 
@@ -1077,7 +1077,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = 从运
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = 你的智能体如何连上你的 journal
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = 如果另一台设备无法访问它们，检查这台设备的防火墙是否阻止了传入连接。
+journal.window.agents.visible.text.if.another.device.can.t.reach = 如果另一台设备无法连上它们，检查你的 journal 所在电脑上的防火墙是否阻止了传入连接。
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = 如果运行你的 journal 的设备可以同时运行 OpenSSH，把 TCP 端口 443 从你控制的一台公网服务器转发到这个地址，并保持加密字节原样。
 
@@ -1151,21 +1151,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = 当前的配�
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = 你的 journal 中为智能体提供服务的部分没有在运行，所以这些地址是关闭的。
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = 你的 journal 中为智能体提供服务的部分没有在运行，所以这台设备上的智能体连不上它。
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = 你的 journal 中为智能体提供服务的部分没有在运行，所以你的 journal 所在电脑上的智能体连不上它。
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } 运营的中继能看到两端的网络地址、连接时间以及传输量。为你的地址发布的规则只允许你的 journal 取得证书，中继无法取得。控制 solstone.me 域名的一方（目前是 { $slot2 } 和 Cloudflare）可以更改这条规则，取得自己的证书，并读取你的智能体所读取的内容。{ $slot3 } 不会这样做。新证书通常会出现在公开的证书日志中。以这种方式看到的凭据可用于访问你的 journal，直到你断开智能体的连接；你创建的密钥则可用到你撤销为止。
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = 服务器的 OpenSSH 必须让这次转发在端口 443 上公开侦听：把 GatewayPorts 设为 yes，并使用可以在该端口侦听的登录账户。
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = 这台设备再次加入网络时，这些地址可能会变。如果有地址变了，把新的给你的智能体。你可能需要用新的配对码重新连接它。
+journal.window.agents.visible.text.these.addresses.can.change.when.this = 你的 journal 所在电脑再次加入网络时，这些地址可能会变。如果有地址变了，把新地址给你的智能体。你可能需要用新的配对码重新连接它。
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = 这个地址会永久写入公开证书日志。
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = 这个配对码不再接受新的连接。如果已经输入，就在浏览器里你的 journal 的页面上完成。
 
-journal.window.agents.visible.text.this.device.has.no.local.network = 这台设备目前没有你的 journal 能用的本地网络或 VPN 地址。你的 journal 只使用本地网络和 VPN 地址，不使用公网地址，也不使用直接连接两台设备的线缆。当这台设备加入它能用的网络时，它会自己打开这些地址。
+journal.window.agents.visible.text.this.device.has.no.local.network = 你的 journal 所在电脑目前没有你的 journal 能用的本地网络或 VPN 地址。你的 journal 只使用本地网络和 VPN 地址，不使用公网地址，也不使用直接连接两台设备的线缆。当那台电脑加入它能用的网络时，你的 journal 会自己打开这些地址。
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = 这台设备现在连不上 solstone.me，所以智能体无法通过它连上你的 journal。你的 journal 会自己继续尝试。
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = 你的 journal 所在电脑现在连不上 solstone.me，所以智能体无法通过它连上你的 journal。你的 journal 会自己继续尝试。
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = 你的 journal 的这个版本还没有这项功能。
 
@@ -1179,7 +1179,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = 你的 DNS 托
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = 在此之前，这些地址保持关闭。你已连接的智能体，以及各自可以查看的内容，都不会变。
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = 在此之前，这项保持原样，而这台设备上的智能体现在连不上你的 journal。你已连接的智能体，以及各自可以查看的内容，都不会变。
+journal.window.agents.visible.text.until.it.can.this.stays.as = 在此之前，这项保持原样，你的 journal 所在电脑上的智能体暂时连不上你的 journal。已连接的智能体及各自能看到的内容都不会变。
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = 在这个问题消除之前，不要在通过这个地址打开的页面上输入配对码，并关闭已经打开的页面。
 
@@ -1207,7 +1207,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = 浏览器会�
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = 你的 journal 无法读取或生成这些地址的证书，所以没有打开它们。它会自己继续尝试。
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = 你的 journal 现在无法读取这台设备的网络地址，所以没有打开任何地址。它会自己继续尝试。
+journal.window.agents.visible.text.your.journal.can.t.read.this = 你的 journal 现在无法读取其所在电脑的网络地址，所以没有打开任何地址。它会自己继续尝试。
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = 你的 journal 无法在你的网络上打开自己的地址。它会自己继续尝试。
 
@@ -1233,7 +1233,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = 你的
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = 你的 journal 的设置文件里，这项的值它无法理解，所以这项设置保持关闭。打开这项会替换那个值。
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = 你的 journal 的设置文件里，这项的值它无法理解，所以不让这台设备上的智能体进入。打开这项会替换那个值。
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = 你的 journal 的设置文件里，这项的值无法识别，所以没有让你的 journal 所在电脑上的智能体接入。打开这项会替换那个值。
 
 journal.window.agents.visible.text.your.server = 你的服务器
 
@@ -1283,9 +1283,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = 正在连接�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = 先在你的 DNS 托管商删除 A 记录，再删除 CAA 记录，或者一起删除。不要让 A 记录继续指向一台你已经不再拥有的服务器。
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = 正在为它获取证书（不到 1 分钟）。它的密钥不会离开这台设备。
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = 正在为它获取证书（不到 1 分钟）。它的密钥不会离开你的 journal 所在电脑。
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = 正在获取证书。它的密钥不会离开这台设备。
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = 正在获取证书。它的密钥不会离开你的 journal 所在电脑。
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = 正在为你的 journal 取得地址
 
@@ -1317,9 +1317,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = 连接从不�
 
 journal.window.agents.window.explanation.something.else.is.using.it = 其他东西正在使用它
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = 这台设备上的其他程序正在占用你的 journal 为智能体提供的地址。
+journal.window.agents.window.explanation.something.else.on.this.device.is = 你的 journal 所在电脑上的其他程序正在使用你的 journal 为智能体提供的地址。
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = 这台设备上的其他程序正在占用你的 journal 为网络上的智能体提供的一个地址。
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = 你的 journal 所在电脑上的其他程序正在使用你的 journal 为网络上的智能体提供的一个地址。
 
 journal.window.agents.window.explanation.the.device.running.your.journal = 运行你的 journal 的设备
 
@@ -1335,7 +1335,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = Windo
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = 无法读取这条记忆。
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = 关闭“这台设备上的智能体”
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = 关闭“你的 journal 所在电脑上的智能体”
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = 只有与 journal 同一台设备上的智能体可以使用这个地址。其他设备上的智能体需要先打开“你的网络上的智能体”，再使用网络地址。
 
@@ -3903,7 +3903,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = 本机状态已变化；再检查一次
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = 本机思考无法在这台设备上启动。
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = 本机思考无法在你的 journal 所在电脑上启动。
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = 模型字段必须是非空字符串。
 
@@ -4640,3 +4640,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = 处理将直接在你的 journal 所在电脑上运行。你的端点会保留，随时可以切回。
+
+journal.window.thinking.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 ChatGPT 登录。重新加载此页面重试。如果问题仍在，检查你的 journal 所在电脑上的密钥存储（例如 Linux 上的密钥环）是否正在运行且已解锁。

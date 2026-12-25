@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = การคิดพร้อม�
 
 journal.cli.brain.ready.spp = การคิดพร้อมใช้: confidential processing
 
-journal.cli.brain.ready.spp.checked = การคิดพร้อมใช้: confidential processing ตรวจสอบเมื่อ { $age } ที่แล้ว
+journal.cli.brain.ready.spp.checked = การคิดพร้อมใช้: confidential processing ตรวจสอบความพร้อมเมื่อ { $age } ที่แล้ว
 
 journal.cli.brain.ready.spp.model = การคิดพร้อมใช้: confidential processing { $model }
 
-journal.cli.brain.ready.spp.model.checked = การคิดพร้อมใช้: confidential processing { $model } ตรวจสอบเมื่อ { $age } ที่แล้ว
+journal.cli.brain.ready.spp.model.checked = การคิดพร้อมใช้: confidential processing { $model } ตรวจสอบความพร้อมเมื่อ { $age } ที่แล้ว
 
 journal.cli.brain.ready.unknown = การคิดพร้อมใช้: ไม่ทราบ
 
@@ -1369,11 +1369,11 @@ journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $comm
 
 journal.cli.offload.guidance.changed.retry = หยุดการย้ายออกจากเครื่องเพราะ journal ของคุณเปลี่ยนระหว่างทำงาน ยังไม่มีการลบอะไรออกจากเครื่องนี้ เรียกใช้อีกครั้ง
 
-journal.cli.offload.guidance.changed.review = หยุดการย้ายออกจากเครื่องเพราะ journal ของคุณเปลี่ยนระหว่างทำงาน ยังไม่มีการลบอะไรออกจากเครื่องนี้ เก็บไฟล์กู้คืนไว้และตรวจผลที่บันทึกไว้ก่อนลองอีกครั้ง
+journal.cli.offload.guidance.changed.review = การย้ายออกจากเครื่องหยุดลงเพราะ journal ของคุณเปลี่ยนไประหว่างทำงาน ไม่มีการนำสิ่งใดออกจากคอมพิวเตอร์เครื่องนี้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
 
 journal.cli.offload.guidance.clock = ยืนยันเวลาของการดำเนินการไม่ได้
 
-journal.cli.offload.guidance.journal = ยืนยัน journal ของคุณไม่ได้ เก็บไฟล์กู้คืนไว้เพื่อตรวจสอบ
+journal.cli.offload.guidance.journal = ยืนยันโฟลเดอร์ journal ของคุณไม่ได้ การย้ายออกจากเครื่องจึงหยุดลง รันอีกครั้ง หากหยุดอีกครั้ง ให้ขอความช่วยเหลือ
 
 journal.cli.offload.guidance.platform = ย้ายออกจากเครื่องบนแพลตฟอร์มนี้ไม่ได้
 
@@ -1381,7 +1381,7 @@ journal.cli.offload.guidance.start = การย้ายออกจากเ�
 
 journal.cli.offload.guidance.tool = ใช้คำสั่ง { $solstone } ที่ติดตั้งไว้พร้อมเครื่องมือสำรองข้อมูลที่มาด้วย
 
-journal.cli.offload.guidance.unfinished = ย้ายออกจากเครื่องไม่เสร็จ เก็บไฟล์กู้คืนไว้และตรวจผลที่บันทึกไว้ก่อนลองอีกครั้ง
+journal.cli.offload.guidance.unfinished = การย้ายออกจากเครื่องหยุดก่อนเสร็จ ระบบจะไม่นำไฟล์ต้นฉบับออกจนกว่าจะตรวจสอบสำเนาในข้อมูลสำรองแล้ว รันอีกครั้ง หากหยุดอีกครั้ง ให้ขอความช่วยเหลือ
 
 journal.cli.offload.stopped.archive.activity.busy = หยุดการย้ายออกจากเครื่อง: กำลังสำรองหรือกู้คืนข้อมูลอยู่แล้ว
 

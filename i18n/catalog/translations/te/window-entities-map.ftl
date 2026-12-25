@@ -2124,7 +2124,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = అన్ని ఫ
 
 journal.window.facets.activities.copy.empty.today.heading = ఈ రోజు ఇంకా ఏమీ లేదు
 
-journal.window.facets.activities.copy.evidence.open = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి ›
+journal.window.facets.activities.copy.evidence.open = జ్ఞాపకాలలో తెరవండి ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = తెరవండి ›
 
@@ -2699,7 +2699,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = వీ�
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = కనబడిన చోటు
 
-journal.window.facets.curation.response.copy.empty.state = సమీక్షించడానికి ఏమీ లేదు. సూచించడానికి ఇంకా కొత్త నిర్మాణం లేదు.
+journal.window.facets.curation.response.copy.empty.state = ఇప్పుడు సమీక్షించడానికి ఏమీ లేదు.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = అన్నిటినీ వేరుగా ఉంచండి
 
@@ -3103,7 +3103,7 @@ journal.window.facets.experiences.action.open.in.activities = కార్యక
 
 journal.window.facets.experiences.action.open.photo = ఫోటో తెరవండి
 
-journal.window.facets.experiences.action.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.facets.experiences.action.open.transcripts = జ్ఞాపకాలలో తెరవండి
 
 journal.window.facets.experiences.action.remove = తీసివేయండి
 
@@ -4409,8 +4409,8 @@ journal.window.map.entry.time.missing.arrival = రాక తెలియదు
 journal.window.map.entry.time.missing.departure = బయలుదేరడం నివేదించబడలేదు
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    [one] ట్రాన్స్క్రిప్ట్‌లలో తెరవండి: { $count } సెగ్మెంట్
-   *[other] ట్రాన్స్క్రిప్ట్‌లలో తెరవండి: { $count } సెగ్మెంట్‌లు
+    [one] జ్ఞాపకాలలో తెరవండి: { $count } సెగ్మెంట్
+   *[other] జ్ఞాపకాలలో తెరవండి: { $count } సెగ్మెంట్‌లు
 }
 
 journal.window.map.entry.visit.margin.inside.place = మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
@@ -4443,7 +4443,7 @@ journal.window.map.leaflet.zoom.out = జూమ్ తగ్గించండ�
 
 journal.window.map.link.label.next.month = తర్వాతి నెల
 
-journal.window.map.link.label.open.in.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.map.link.label.open.in.transcripts = జ్ఞాపకాలలో తెరవండి
 
 journal.window.map.link.label.open.the.day = రోజును తెరవండి
 
@@ -4820,7 +4820,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వేర్వేరు తేదీల్లో ఫోన్ నివేదించిన సందర్శనలు లేదా ఆగిన చోట్లు ఒకే చోటుగా పరిగణించేంత దగ్గరగా ఉంటే అది ఒక ప్రదేశం. ఉజ్జాయింపు లొకేషన్‌తో ప్రదేశం ఏర్పడదు.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం ఏర్పడటానికి ఉపయోగించిన సెగ్మెంట్ ఉన్నంతకాలం ప్రదేశం ఉంటుంది. ఆ సెగ్మెంట్‌లను ట్రాన్స్క్రిప్ట్‌లలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా పోతాయి.
+journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం ఏర్పడటానికి మూలమైన సెగ్మెంట్ ఉన్నంతకాలం ఆ ప్రదేశం ఉంటుంది. ఆ సెగ్మెంట్‌లను జ్ఞాపకాల వ్యూలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా పోతాయి.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = కనీసం రెండు తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుంచైనా 100 m కంటే ఎక్కువ దూరంలో ఉంటే ప్రదేశం ఏర్పడుతుంది. తరువాత 50 m లోపలివి దానిలో చేరతాయి. దోష పరిధి 50 m దాటితే అవి ప్రదేశాన్ని ఏర్పరచవు, దానిలో చేరవు.
 
@@ -4840,7 +4840,7 @@ journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉ
 
 journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం దాదాపు 1 km వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న నమోదులన్నీ ట్రాన్స్క్రిప్ట్‌లలో తెరవవచ్చు. అక్కడ వాటి సెగ్మెంట్‌లను మిగతావాటిలాగే తొలగించండి. తొలగించిన సెగ్మెంట్ ఇక్కడా శోధనలోనూ కనిపించదు.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న ప్రతి నమోదును జ్ఞాపకాల వ్యూలో తెరవవచ్చు, అక్కడ దాని సెగ్మెంట్‌లను మిగతా వాటిలాగే తొలగించండి. తొలగించిన సెగ్మెంట్ మ్యాప్ వ్యూలో, వెతుకులాటలో ఇక కనిపించదు.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత అది నమోదైన రోజు పేజీలో ఉంటుంది.
 
@@ -4898,7 +4898,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = వీధి మ్య
 
 journal.window.map.visible.text.there.s.no.street.map.the = వీధి మ్యాప్ లేదు. పేర్లు మీ జర్నల్‌తో వచ్చినవి, లేదా మీరు డౌన్‌లోడ్ చేసినవి. ఏ మ్యాప్ సేవనూ ఏమీ అడగదు.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయాలంటే ఆ రోజును తెరిచి, ట్రాన్స్క్రిప్ట్‌లలో దాని ఎంట్రీలను తొలగించండి. అక్కడ సందర్శన లేదా ఆగిన చోటు ఉన్నంతకాలం ఆ ప్రదేశం ఉంటుంది.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయాలంటే ఆ రోజును తెరిచి, దాని ఎంట్రీలను జ్ఞాపకాల వ్యూలో తొలగించండి. అక్కడ సందర్శన లేదా ఆగిన చోటు ఉన్నంతకాలం ఆ ప్రదేశం ఉంటుంది.
 
 journal.window.map.visible.text.what.you.call.a.place.a = ప్రదేశానికి మీరు పెట్టిన పేరు, అది ఇల్లు లేదా పని అయినా, శోధనలో, మీ జర్నల్ సొంత ఆలోచనలో వాడుతుంది. మీ జర్నల్ మొత్తంలోని ట్రాన్స్క్రిప్ట్‌లను చూసే అనుమతి ఉన్న ఏజెంట్ ఆ పేరును చదవగలదు.
 
@@ -4970,7 +4970,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = దోష ప�
 
 journal.window.map.window.explanation.no.named.town.nearby = దగ్గరలో పేరున్న పట్టణం లేదు
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = దాన్ని చూడటానికి లేదా తొలగించడానికి ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = చూడటానికి లేదా తొలగించడానికి జ్ఞాపకాల వ్యూలో తెరవండి
 
 journal.window.map.window.explanation.the.area.with.the.most.days = అత్యధిక రోజులున్న ప్రాంతం
 
@@ -5172,7 +5172,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
         [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది.
        *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి.
     }
-journal.window.facets.curation.set.aside.subtitle = ఆటోమేటిక్‌గా నిర్వహించినవి లేదా పక్కన పెట్టినవి; పైనున్న సంఖ్యలో చేర్చబడలేదు.
+journal.window.facets.curation.set.aside.subtitle = ఆటోమేటిక్‌గా నిర్వహించినవి లేదా పక్కన పెట్టినవి. ఇక్కడ ఏదీ మీ జవాబు కోసం వేచి లేదు.
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] మొత్తం { $total_quantity ->
@@ -5336,3 +5336,25 @@ journal.window.map.month.live.zoomed.out = జూమ్ అవుట్ అయ�
 journal.window.map.time.since.day = { $start } నుండి
 
 journal.window.map.time.until.day = { $end } వరకు
+
+journal.window.facets.curation.ambiguity.apply = సేవ్ చేయండి
+
+journal.window.facets.curation.ambiguity.no = కాదు
+
+journal.window.facets.curation.ambiguity.origins = అవి కనిపించిన చోట్లు
+
+journal.window.facets.curation.ambiguity.origins.one = ఈ పేరు కనిపించిన చోట్లు
+
+journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }", { $candidate_name } రెండూ ఒకటేనా?
+
+journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }", { $candidate_name } ఇద్దరూ ఒకే వ్యక్తా?
+
+journal.window.facets.curation.ambiguity.unticked = మీరు కొన్నింటిని టిక్ చేస్తే, మిగిలినవి తర్వాత కోసం ఇక్కడే ఉంటాయి.
+
+journal.window.facets.curation.ambiguity.which.names = వీటిలో { $candidate_name } ఏవి?
+
+journal.window.facets.curation.ambiguity.which.ticked = మీరు టిక్ చేసిన పేర్లకు వీటిలో ఏది సరిపోతుంది?
+
+journal.window.facets.curation.ambiguity.yes = అవును
+
+journal.window.facets.curation.review.lead = మీ జర్నల్ బలమైన సూచనలు ముందుగా వస్తాయి. మిగిలినవి వేచి ఉండవచ్చు, వాటికి మీరు ఎప్పటికీ జవాబివ్వకపోయినా ఏమీ పాడుకాదు.

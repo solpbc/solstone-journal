@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = ရက်စွဲ သို�
 
 journal.cli.backup.offload.restore.heading = ရွှေ့သိမ်းထားသည်ကို အရန်မိတ္တူမှ ပြန်ယူခြင်း:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = ဤဖိုင်များ မည်သည့် အရန်သိမ်း သိုလှောင်ရာတွင် ရှိသည်ကို အရန်မိတ္တူမှတ်တမ်းတွင် မဖော်ပြထားပါ
+journal.cli.backup.offload.restore.reason.archive.unbound = ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို သင့်ဂျာနယ် မသိနိုင်သဖြင့် ထိုဖိုင်များကို ပြန်မယူခဲ့ပါ
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = အရန်သိမ်းရန် မပြင်ဆင်ရသေးသဖြင့် ရွှေ့သိမ်းထားသည့် ဖိုင်များကို ပြန်ရယူ၍မရပါ
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = အရန်သိမ်းရာနေရာကို ဆက်သွယ်၍မရပါ
+journal.cli.backup.offload.restore.reason.destination.admission.failed = သင့်ဂျာနယ်သည် သင့်အရန်မိတ္တူကို ဖွင့်၍ မရခဲ့ပါ
 
-journal.cli.backup.offload.restore.reason.failed = ပြန်ယူ၍ မရပါ။ အကြောင်းရင်း မဖော်ပြထားပါ
+journal.cli.backup.offload.restore.reason.failed = ပြန်ယူမှု မပြီးမီ ရပ်သွားသည်
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = ဖိုင်များကို ပြန်ယူရန် ဤကွန်ပျူတာတွင် နေရာလွတ် မလုံလောက်ပါ
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = ရွှေ့သိမ်းထားသည့်အရာများ၏ မှတ်တမ်း ပျက်စီးနေသဖြင့် ပြန်ယူရန် အသုံးပြု၍မရပါ
+journal.cli.backup.offload.restore.reason.ledger.degraded = သင့်အရန်မိတ္တူထဲတွင် ဘာရှိကြောင်း မှတ်တမ်းအချို့ကို ဖတ်၍ မရသဖြင့် မည်သည့်အရာကို ပြန်ယူရမည်ကို သင့်ဂျာနယ် မသိနိုင်ပါ
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = ဂျာနယ် ဗားရှင်းအဟောင်းက ရွှေ့သိမ်းထားသည့် မီဒီယာ၏ အရန်မိတ္တူကို ဖတ်၍မရသဖြင့် ပြန်မယူခဲ့ပါ
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = ဂျာနယ�
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = ဂျာနယ် ဗားရှင်းအဟောင်းက ရွှေ့သိမ်းထားသည့် မီဒီယာ၏ အရန်မိတ္တူသည် မှတ်တမ်းနှင့် မကိုက်ညီသဖြင့် ပြန်မယူခဲ့ပါ
 
-journal.cli.backup.offload.restore.reason.locked = သိမ်းရာနေရာရှိ အရန်မိတ္တူကို သော့ခတ်ထားသည်။ လုပ်ငန်းတစ်ခု လည်ပတ်နေဆဲ သို့မဟုတ် ပြတ်တောက်ခဲ့ခြင်းကြောင့် ဖြစ်တတ်သည်
+journal.cli.backup.offload.restore.reason.locked = သင့်ဂျာနယ် သို့မဟုတ် သင့်အရန်မိတ္တူ အလုပ်များနေသဖြင့် ပြန်ယူမှု ရပ်သွားသည်။ မိနစ်အနည်းငယ်အကြာတွင် ထပ်စမ်းပါ။ ထပ်မံ ဖြစ်ပွားပါက အကူအညီ ရယူပါ
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = ပြန်ယူရာတွင် ပါလာရမည့် ဖိုင်တစ်ခု ပျောက်နေသည်
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = ပြန်ယ�
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = { $rclone_program } ပရိုဂရမ် မရနိုင်ပါ
 
-journal.cli.backup.offload.restore.reason.repo.missing = သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိသေးပါ
+journal.cli.backup.offload.restore.reason.repo.missing = သင့်ဂျာနယ်သည် သတ်မှတ်ထားသည့် သိုလှောင်ရာတွင် သင့်အရန်မိတ္တူကို ရှာမတွေ့ပါ
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = အရန်သိမ်းသည့် { $restic_program } ပရိုဂရမ် မရနိုင်ပါ
 
 journal.cli.backup.offload.restore.reason.restore.conflict = ဤဖိုင်များထဲမှ အနည်းဆုံးတစ်ခု ထားရမည့်နေရာတွင် အခြားဖိုင်ရှိပြီးသား ဖြစ်သည်။ ရှိပြီးသားဖိုင်ကို သိမ်းထားပြီး အရန်မိတ္တူကို ပြန်မယူခဲ့ပါ
 
-journal.cli.backup.offload.restore.reason.restore.held = ရွှေ့သိမ်းထားသည့် ဖိုင်များကို ခဏတာ ပြန်ယူ၍မရပါ
+journal.cli.backup.offload.restore.reason.restore.held = သင့်ဂျာနယ်သည် ပြန်ယူမှုကို ဆက်လုပ်၍ မရပါ
 
 journal.cli.backup.offload.restore.reason.restore.not.published = ဤအကြိမ် ဂျာနယ်ထဲတွင် ဖိုင်အနည်းဆုံးတစ်ခုကို ပြန်မထားနိုင်ပါ။ ထိုနေရာတွင် ဘာမှ မထည့်ခဲ့ပါ။ နောက်မှ ထပ်စမ်းပါ
 
-journal.cli.backup.offload.restore.reason.segment.identity = ဂျာနယ်ရှိ မှတ်တမ်းတင်ဖိုင်တစ်ခုကို ၎င်း၏ အထောက်အထားမှတ်တမ်းနှင့် တိုက်စစ်၍မရပါ
+journal.cli.backup.offload.restore.reason.segment.identity = ဖိုင်အချို့ကို သင့်ဂျာနယ်ရှိ အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရသဖြင့် ထိုဖိုင်များကို ပြန်မယူခဲ့ပါ
 
-journal.cli.backup.offload.restore.reason.segment.missing = ဤဖိုင်များ ထားရမည့် ဂျာနယ်နေရာသည် ဤကွန်ပျူတာတွင် မရှိတော့ပါ
+journal.cli.backup.offload.restore.reason.segment.missing = ဖိုင်အချို့ သက်ဆိုင်သည့် အသံနှင့် မျက်နှာပြင် ဖိုင်သည် သင့်ဂျာနယ်တွင် မရှိတော့သဖြင့် ထိုဖိုင်များကို ပြန်မယူခဲ့ပါ
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = ဖိုင်များ ပြန်ယူပြီးဖြစ်သော်လည်း နောက်ဆက်တွဲ ဂျာနယ်မှတ်တမ်းများကို အပ်ဒိတ်လုပ်၍မရပါ
 
-journal.cli.backup.offload.restore.reason.timeout = ကြာလွန်းသဖြင့် ရပ်သွားသည်
+journal.cli.backup.offload.restore.reason.timeout = သင့်အရန်မိတ္တူ တုံ့ပြန်ချိန် ကြာလွန်းသဖြင့် ပြန်ယူမှု ရပ်သွားသည်
 
 journal.cli.backup.offload.restore.reason.unknown.code = အကြောင်းရင်းမပါဘဲ ရပ်သွားသည် ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = လိုတာချန်ပြီ�
 
 journal.cli.backup.prune.failure.auth.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.prune.failure.binding.invalid = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဂျာနယ်၏ အရန်သိမ်းဆက်တင်များ အကျုံးမဝင်တော့ပါ။
+journal.cli.backup.prune.failure.binding.invalid = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ ဤကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
 
-journal.cli.backup.prune.failure.binding.superseded = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းဆက်တင်အသစ်များက ယင်းတို့ကို အစားထိုးထားသည်။
+journal.cli.backup.prune.failure.binding.superseded = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူထားသည်။
 
 journal.cli.backup.prune.failure.broker.error = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုက တောင်းဆိုချက်ကို မပြီးမြောက်နိုင်ပါ။
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = လိုတာချန�
 
 journal.cli.backup.prune.failure.bucket.not.found = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
-journal.cli.backup.prune.failure.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
+journal.cli.backup.prune.failure.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အမှားတစ်ခုကြောင့် ရပ်သွားသည်။
 
 journal.cli.backup.prune.failure.journal.path.unresolved = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = လိုတာချန�
 
 journal.cli.backup.prune.failure.repo.exists = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ထိုနေရာတွင် အရန်မိတ္တူ ရှိပြီးသား ဖြစ်သည်။
 
-journal.cli.backup.prune.failure.repo.missing = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိသေးပါ။
+journal.cli.backup.prune.failure.repo.missing = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သင့်အရန်သိမ်းရာနေရာကို ရှာမတွေ့ပါ။
 
 journal.cli.backup.prune.failure.repository.unsupported = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းဆက်တင်ထဲရှိ အရန်သိမ်းရာသည် အမျိုးအစားနှင့် ကိုက်ညီသည့် { $s3_backend } သို့မဟုတ် { $b2_backend } ဖြင့် မစပါ။
 
@@ -372,11 +372,11 @@ journal.cli.backup.rotation.failed = ကီးအသစ်ပြောင်း�
 
 journal.cli.backup.rotation.failure.access = ကီးအသစ်ပြောင်း၍ မရပါ: သိမ်းရာနေရာက ဤရေးသားမှုကို ခွင့်မပြုပါ။
 
-journal.cli.backup.rotation.failure.auth.failed = ကီးအသစ်ပြောင်း၍ မရပါ: သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ။
+journal.cli.backup.rotation.failure.auth.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.rotation.failure.binding.invalid = ကီးအသစ်ပြောင်း၍ မရပါ: ဂျာနယ်၏ အရန်သိမ်းဆက်တင်များ အကျုံးမဝင်တော့ပါ။
+journal.cli.backup.rotation.failure.binding.invalid = ကီးအသစ်ပြောင်း၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ ဤကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
 
-journal.cli.backup.rotation.failure.binding.superseded = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းဆက်တင်အသစ်များက ယင်းတို့ကို အစားထိုးထားသည်။
+journal.cli.backup.rotation.failure.binding.superseded = ကီးအသစ်ပြောင်း၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူထားသည်။
 
 journal.cli.backup.rotation.failure.broker.error = ကီးအသစ်ပြောင်း၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုက တောင်းဆိုချက်ကို မပြီးမြောက်နိုင်ပါ။
 
@@ -384,7 +384,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = ကီးအသစ်�
 
 journal.cli.backup.rotation.failure.bucket.not.found = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
-journal.cli.backup.rotation.failure.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
+journal.cli.backup.rotation.failure.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အမှားတစ်ခုကြောင့် ရပ်သွားသည်။
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = ကီးအသစ်ပြောင်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
@@ -394,7 +394,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = ကီးအသစ်�
 
 journal.cli.backup.rotation.failure.repo.exists = ကီးအသစ်ပြောင်း၍ မရပါ: ထိုနေရာတွင် အရန်မိတ္တူ ရှိပြီးသား ဖြစ်သည်။
 
-journal.cli.backup.rotation.failure.repo.missing = ကီးအသစ်ပြောင်း၍ မရပါ: သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိသေးပါ။
+journal.cli.backup.rotation.failure.repo.missing = ကီးအသစ်ပြောင်း၍ မရပါ: သင့်အရန်သိမ်းရာနေရာကို ရှာမတွေ့ပါ။
 
 journal.cli.backup.rotation.failure.repository.unsupported = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းဆက်တင်ထဲရှိ အရန်သိမ်းရာသည် အမျိုးအစားနှင့် ကိုက်ညီသည့် { $s3_backend } သို့မဟုတ် { $b2_backend } ဖြင့် မစပါ။
 
@@ -426,7 +426,7 @@ journal.cli.backup.run.failure.broker.unreachable = အရန်သိမ်း�
 
 journal.cli.backup.run.failure.bucket.not.found = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
-journal.cli.backup.run.failure.failed = အရန်သိမ်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
+journal.cli.backup.run.failure.failed = အရန်သိမ်း၍ မရပါ: အမှားတစ်ခုကြောင့် ရပ်သွားသည်။
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = အရန်သိမ်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
@@ -3720,3 +3720,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = ced အကူပရို�
 journal.cli.transcribe.sound.probe.helper.exit.code = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်သည် ထွက်ကုဒ် { $code } ဖြင့် ရပ်သွားသည်: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = ced စမ်းသပ်စစ်ဆေးမှု အကူပရိုဂရမ်သည် မပြီးမီ ရပ်တန့်ခံရသည်: { $stderr }
+
+journal.cli.backup.destination.refused.access = သင့်သိုလှောင်ရာက ဝင်ရောက်အသုံးပြုခွင့်ကို ငြင်းပယ်သည်။ ဘတ်ကတ်အမည်နှင့် ဤအထောက်အထားများဖြင့် ထိုနေရာတွင် ဖတ်ခြင်း၊ ရေးခြင်းနှင့် ဖျက်ခြင်း ပြုလုပ်နိုင်ခြင်း ရှိမရှိ စစ်ပါ။ ဘာမှ မသိမ်းခဲ့ပါ။
+
+journal.cli.backup.destination.refused.backup.key.refused = သင့်သိုလှောင်ရာက ဤအထောက်အထားများကို လက်ခံခဲ့သော်လည်း သင့်ဂျာနယ်၏ ကိုယ်ပိုင်ကီးက ထိုနေရာရှိ အရန်မိတ္တူကို ဖွင့်၍ မရသဖြင့် ဘာမှ မသိမ်းခဲ့ပါ။ ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.cli.backup.enable.refused.access = သင့်သိုလှောင်ရာက ဝင်ရောက်အသုံးပြုခွင့်ကို ငြင်းပယ်သည်။ ဘတ်ကတ်အမည်နှင့် ဤအထောက်အထားများဖြင့် ထိုနေရာတွင် ဖတ်ခြင်း၊ ရေးခြင်းနှင့် ဖျက်ခြင်း ပြုလုပ်နိုင်ခြင်း ရှိမရှိ စစ်ပါ။ ဘာမှ မဖွင့်ခဲ့ပါ။
+
+journal.cli.backup.offload.restore.reason.auth.failed = သင့်ဂျာနယ် သုံးသည့် ကီးက သင့်အရန်မိတ္တူကို ဖွင့်၍ မရပါ
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်မထားသဖြင့် ပြန်ယူမှု ရပ်သွားသည်
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။
+
+journal.cli.backup.restore.failure.access = ပြန်ယူ၍ မရပါ: ဤအထောက်အထားများဖြင့် ဝင်ရောက်အသုံးပြုခွင့်ကို သိမ်းရာနေရာက ငြင်းပယ်သည်၊ { $counters }။
+
+journal.cli.backup.restore.failure.auth.failed = ပြန်ယူ၍ မရပါ: ထည့်လိုက်သည့် ပြန်ရယူကီးက ဤအရန်မိတ္တူကို မဖွင့်နိုင်ပါ၊ { $counters }။
+
+journal.cli.backup.restore.failure.bucket.not.found = ပြန်ယူ၍ မရပါ: ဤအထောက်အထားများဖြင့် သိုလှောင်ရာတွင် ဖော်ပြထားသည့် ဘတ်ကတ်ကို ဖွင့်၍ မရပါ၊ { $counters }။
+
+journal.cli.backup.restore.failure.credentials.refused = ပြန်ယူ၍ မရပါ: သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ၊ { $counters }။
+
+journal.cli.backup.restore.failure.locked = ပြန်ယူ၍ မရပါ: သိမ်းရာနေရာရှိ အရန်မိတ္တူ အလုပ်များနေသည်၊ { $counters }။
+
+journal.cli.backup.restore.failure.repo.missing = ပြန်ယူ၍ မရပါ: သိမ်းရာနေရာတွင် အရန်မိတ္တူ မရှိပါ၊ { $counters }။
+
+journal.cli.backup.restore.failure.timeout = ပြန်ယူ၍ မရပါ: အချိန်ကြာလွန်းသဖြင့် ရပ်သွားသည်၊ { $counters }။
+
+journal.cli.backup.rotation.failure.backup.setup.changed = ပြန်ရယူကီးအသစ်သို့ ပြောင်းလဲခြင်း မပြီးမီ သင့်အရန်မိတ္တူ၏ စီစဉ်သတ်မှတ်မှု ပြောင်းသွားသဖြင့် ကီးကို ထပ်မံ အစားထိုးခြင်းဖြင့် ပြီးမြောက်နိုင်မည် မဟုတ်ပါ။ `{ $command_show }` ကို လုပ်ဆောင်၍ ကီးအသစ်ကို သိမ်းပြီး ကီးအဟောင်းကိုလည်း ဆက်သိမ်းထားပါ။ ထို့နောက် အကူအညီ ရယူပါ။
+
+journal.cli.backup.rotation.failure.credentials.refused = ကီးအသစ်ပြောင်း၍ မရပါ: သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ။
+
+journal.cli.backup.rotation.failure.journal.busy = သင့်ဂျာနယ်အပေါ် အခြားပြောင်းလဲမှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သည်။ ခဏအကြာတွင် ထပ်စမ်းပါ။
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = ကီးအသစ်ပြောင်း၍ မရပါ: ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = သင့်ဂျာနယ်၏ ကိုယ်ပိုင် ဒေတာဆာဗာသည် ဤပြန်ရယူကီးအပေါ် မှီခိုနေသဖြင့် ပြန်ရယူကီးကို အစားထိုး၍ မရပါ။
+
+journal.cli.backup.rotation.failure.recovery.key.refused = သင့်ဂျာနယ်တွင် ရှိသည့် ပြန်ရယူကီးက ဤအရန်မိတ္တူကို မဖွင့်နိုင်သဖြင့် ဤနေရာတွင် ကီးကို အစားထိုး၍ မရပါ။ ဤကိစ္စအတွက် အကူအညီ ရယူပါ။
+
+journal.cli.backup.rotation.keys.changing = ပြန်ရယူကီးအသစ်သို့ ပြောင်းလဲခြင်း မပြီးမြောက်ခဲ့ပါ။ `{ $command_show }` ကို လုပ်ဆောင်၍ ကီးအသစ်ကို သိမ်းပြီး ကီးအဟောင်းကိုလည်း ဆက်သိမ်းထားပါ။ ထိုကီးအသစ်ဖြင့်ပင် အပြီးသတ်ရန် ကီးကို ထပ်မံ အစားထိုးပါ။ မပြေလည်ပါက အကူအညီ ရယူပါ။
+
+journal.cli.backup.rotation.keys.replaced = `{ $command_show }` ကို လုပ်ဆောင်ပြီး ပြသသည့် ကီးကို သိမ်းပါ။ ၎င်းသည် ယခု သင့်အရန်မိတ္တူကို ဖွင့်နိုင်သည့် ကီးဖြစ်သည်။
+
+journal.cli.backup.rotation.keys.unchanged = သင့်ပြန်ရယူကီးကို အစားမထိုးခဲ့ပါ။ သိမ်းထားပြီးသား ကီးကို ဆက်သိမ်းထားပါ။
+
+journal.cli.backup.teardown.already.off = အရန်သိမ်းခြင်းသည် ပိတ်ထားပြီးဖြစ်သဖြင့် ပိတ်စရာ မရှိပါ။
+
+journal.cli.client.erase.backups.unavailable.here = အမှား: သင့်ဂျာနယ်သည် သင့်အရန်မိတ္တူများထဲမှ အရာများကို ဖယ်ရှား၍ မရပါ။ သင့်ဂျာနယ်ထဲမှသာ အပြီးဖျက်ရန် { $skip_backups } ကို ထည့်သွင်းပါ။

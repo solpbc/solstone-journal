@@ -222,7 +222,7 @@ journal.window.backup.copy.destination.object.lock.summary = notes de configurat
 
 journal.window.backup.copy.destination.object.lock.warning = n’active pas Object Lock en mode Compliance sur le compartiment. ce mode entre en conflit avec le nettoyage des sauvegardes et des verrous. pour l’immuabilité, utilise Governance.
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = la destination a refusé la clé ou les identifiants. vérifie la clé de récupération et les paramètres de destination.
+journal.window.backup.copy.destination.reason.labels.auth.failed = la destination a refusé la clé ou les identifiants. vérifie les détails de la destination, puis réessaie.
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = ces identifiants ne donnent pas accès à un compartiment de ce nom. vérifie le nom du compartiment dans le dépôt, sans le confondre avec celui de la clé de stockage. s’il n’existe pas, crée-le d’abord chez ton fournisseur.
 
@@ -240,7 +240,7 @@ journal.window.backup.copy.destination.repository.hint = le dépôt restic de to
 
 journal.window.backup.copy.educate.stakes = pour restaurer, il te faut ta clé de récupération, et soit tes paramètres de stockage, soit une connexion au portail des services. si tu perds ta clé, personne ne peut restaurer ta sauvegarde, pas même { $slot1 }.
 
-journal.window.backup.copy.error.intro = commence par la clé de récupération. si ça échoue encore, vérifie les paramètres de destination.
+journal.window.backup.copy.error.intro = l’opération n’a pas pu aboutir. réessaie, et si cela se reproduit, demande de l’aide.
 
 journal.window.backup.copy.hosted.location.detail.summary = emplacement exact du stockage
 
@@ -364,7 +364,7 @@ journal.window.backup.copy.management.teardown.hosted.done = sauvegarde désacti
 
 journal.window.backup.copy.management.teardown.restore.first.action = restaurer d’abord les fichiers d’origine plus anciens
 
-journal.window.backup.copy.offload.action.error = la libération d’espace n’a pas pu finir. vérifie les paramètres de sauvegarde, puis réessaie.
+journal.window.backup.copy.offload.action.error = la libération d’espace n’a pas pu aboutir. réessaie, et demande de l’aide si cela se reproduit.
 
 journal.window.backup.copy.offload.actions.check.preparation = vérifier la préparation
 
@@ -450,17 +450,17 @@ journal.window.backup.copy.offload.prepare.hint = prépare les copies chiffrées
 
 journal.window.backup.copy.offload.reason.unavailable = le motif est indisponible ici.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = l’inventaire de la sauvegarde n’indique pas dans quel dépôt de sauvegarde se trouvent ces fichiers.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ton journal ne sait pas dans quelle sauvegarde se trouvent certains fichiers ; ils n’ont donc pas été restaurés.
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = la sauvegarde chiffrée a refusé la clé de récupération ou les identifiants.
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = la clé utilisée par ton journal n’a pas pu ouvrir ta sauvegarde.
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = la sauvegarde chiffrée ne peut pas encore restaurer les médias.
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = ta sauvegarde n’est pas configurée ; rien ne peut en être restauré.
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = impossible de terminer la restauration des médias.
+journal.window.backup.copy.offload.restore.reason.labels.failed = la restauration des médias s’est arrêtée avant la fin.
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = cet ordinateur a besoin de plus d’espace libre avant de restaurer les médias.
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = l’ordinateur de ton journal manque d’espace libre pour restaurer les médias.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = une partie de l’inventaire de ta sauvegarde est illisible. une restauration ne peut donc pas être tenue pour complète. réessaie après la prochaine sauvegarde.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = une partie du registre de ce que contient ta sauvegarde est illisible ; ton journal ne peut donc pas savoir quoi restaurer.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = la copie des médias retirés par une ancienne version de ton journal était illisible et n’a pas été restaurée.
 
@@ -468,27 +468,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = le
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = la copie des médias retirés par une ancienne version de ton journal ne correspondait pas à l’inventaire. elle n’a pas été restaurée.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = la restauration attend la fin de la maintenance de la sauvegarde.
+journal.window.backup.copy.offload.restore.reason.labels.locked = ton journal ou ta sauvegarde était occupé, la restauration des médias s’est donc arrêtée. réessaie dans quelques minutes, et si cela se reproduit, demande de l’aide.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = la restauration des médias a pris fin, mais il manquait encore un fichier.
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = rien à restaurer pour cette journée.
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = la sauvegarde chiffrée n’a pas trouvé le dépôt.
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = ton journal n’a pas trouvé ta sauvegarde à sa destination.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = un fichier différent occupe déjà l’emplacement de certains de ces médias. le fichier en place a été gardé, sans restaurer la copie de sauvegarde.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = la restauration des fichiers retirés est temporairement indisponible.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = ton journal n’a pas pu poursuivre la restauration des médias.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = certains médias n’ont pas pu être remis dans ton journal et rien ne les a remplacés. réessaie plus tard.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = cette journée n’est plus disponible en local.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = l’enregistrement auquel certains fichiers appartiennent n’est plus dans ton journal ; ils n’ont donc pas été restaurés.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = la restauration des médias a pris trop de temps. réessaie plus tard.
+journal.window.backup.copy.offload.restore.reason.labels.timeout = ta sauvegarde a mis trop de temps à répondre ; la restauration des médias s’est donc arrêtée.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = les médias restaurés ne correspondaient pas à la somme de contrôle de la sauvegarde.
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = déjà sur cet ordinateur
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = déjà dans ton journal
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = fichier en place conservé
 
@@ -518,19 +518,19 @@ journal.window.backup.copy.offload.stakes = ta sauvegarde contiendra la seule co
 
 journal.window.backup.copy.offload.stakes.v2 = la libération d’espace liste ensuite les anciens fichiers d’origine dans la vue des fichiers d’origine. rien n’est supprimé de l’ordinateur de ton journal tant que tu ne l’as pas approuvé là. ensuite, ta sauvegarde chiffrée garde la seule copie, et seule ta clé de récupération peut l’ouvrir.
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = impossible d’ajouter les anciens médias à la sauvegarde chiffrée.
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = la libération d’espace n’a pas pu ajouter les anciens fichiers d’origine à ta sauvegarde.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = il faut une sauvegarde chiffrée récente et réussie pour libérer de l’espace.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = termine la configuration de la sauvegarde chiffrée avant de libérer de l’espace.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = impossible de vérifier la copie des médias dans la sauvegarde.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = la libération d’espace n’a pas pu confirmer ce que contient ta sauvegarde.
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = impossible de lancer l’outil de vérification pour libérer de l’espace.
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = la libération d’espace n’a pas pu lire ta sauvegarde.
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = la libération d’espace attend la fin de la maintenance de la sauvegarde.
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = la libération d’espace s’est arrêtée de façon inattendue. réessaie après la maintenance de la sauvegarde.
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = un évènement inattendu a arrêté la libération d’espace.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = la dernière vérification ponctuelle a échoué. la libération d’espace attend une vérification réussie.
 
@@ -544,7 +544,7 @@ journal.window.backup.copy.offload.title = libération d’espace
 
 journal.window.backup.copy.offload.unavailable.lead = impossible de lire l’état de la libération d’espace maintenant.
 
-journal.window.backup.copy.offload.unsupported = la libération d’espace est indisponible sur cet appareil.
+journal.window.backup.copy.offload.unsupported = la libération d’espace n’est pas disponible pour ce journal.
 
 journal.window.backup.copy.offload.verification.integrity.failed = la copie de sauvegarde a échoué au contrôle d’intégrité. elle est peut-être endommagée.
 
@@ -556,9 +556,9 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confir
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = certains médias existent seulement dans ta sauvegarde. elle n’a pas changé. restaure-les tous, puis réessaie.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = certains anciens médias existent seulement dans ta sauvegarde, sans enregistrement correspondant sur cet ordinateur. ils sont donc impossibles à restaurer et la sauvegarde n’a pas changé. si ton journal a été déplacé ou copié, remets les journées manquantes, puis réessaie.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = ta sauvegarde contient la seule copie d’anciens médias impossibles à rattacher à un enregistrement de ton journal ; ils ne peuvent donc pas être restaurés et ta sauvegarde n’a pas changé. si ton journal a été déplacé ou copié, remets ses journées manquantes, puis réessaie.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = impossible de terminer cette opération. vérifie la clé de récupération et la destination, puis réessaie.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = l’opération n’a pas pu aboutir. réessaie, et si cela se reproduit, demande de l’aide.
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = la sauvegarde est en pause. reprends-la, puis réessaie.
 
@@ -572,19 +572,19 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = impossib
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = impossible de confirmer l’arrêt de la tâche de sauvegarde. les autres opérations attendent.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = les paramètres de sauvegarde sont incomplets. ton journal ne peut pas joindre la sauvegarde et n’a rien modifié.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = les paramètres de ta sauvegarde sont incomplets ; ton journal ne peut donc pas la joindre et aucune modification n’a été apportée à ta sauvegarde. demande de l’aide pour ce problème.
 
 journal.window.backup.copy.operation.reason.labels.expired = le délai d’approbation a expiré. réessaie.
 
-journal.window.backup.copy.operation.reason.labels.failed = impossible de terminer l’opération. vérifie la clé de récupération et la destination, puis réessaie.
+journal.window.backup.copy.operation.reason.labels.failed = l’opération n’a pas pu aboutir. réessaie, et si cela se reproduit, demande de l’aide.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = active la sauvegarde chiffrée dans le portail des services, puis réessaie.
 
 journal.window.backup.copy.operation.reason.labels.incomplete = l’opération de sauvegarde n’a pas abouti. tu peux réessayer.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = ton journal a été restauré sur cet ordinateur. la copie de sauvegarde a échoué au contrôle d’intégrité et peut être endommagée.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = ton journal a été restauré, mais la copie de sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = ton journal a été restauré sur cet ordinateur, mais la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = ton journal a été restauré, mais la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = saisis des entiers positifs ou nuls, puis enregistre à nouveau.
 
@@ -618,7 +618,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = la désactivation et la suppression de ta sauvegarde se sont arrêtées, et cette tentative n’a rien supprimé. réessaie ; si cela s’arrête encore, vérifie ta connexion et le stockage de ta sauvegarde.
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = il manque le programme de sauvegarde fourni avec ton journal. la sauvegarde n’a pas changé.
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = le programme de sauvegarde fourni avec ton journal est inutilisable ; aucune modification n’a été apportée à ta sauvegarde. redémarre l’ordinateur de ton journal, puis réessaie. si cela ne suffit pas, réinstalle ton journal.
 
 journal.window.backup.copy.operation.reason.labels.timeout = la destination a mis trop de temps à répondre. réessaie dans un instant.
 
@@ -674,7 +674,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = une erreur est surv
 
 journal.window.backup.copy.service.name = sauvegarde chiffrée
 
-journal.window.backup.copy.status.last.backup.never.run = aucune sauvegarde terminée enregistrée sur cet ordinateur
+journal.window.backup.copy.status.last.backup.never.run = aucune sauvegarde terminée enregistrée sur l’ordinateur de ton journal
 
 journal.window.backup.detail.bin.directory = l’exécutable actuel ne se trouve pas dans un répertoire { $bin_directory }
 
@@ -745,12 +745,12 @@ journal.window.backup.offload.restore.capacity.expectation = restauration de { $
 journal.window.backup.offload.restore.day.accessible.name = restaurer cette journée : { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-    [one] fichiers restaurés : { $files } · ajouté sur cet ordinateur : { $size }
-    [many] fichiers restaurés : { $files } · ajouté sur cet ordinateur : { $size }
-    *[other] fichiers restaurés : { $files } · ajouté sur cet ordinateur : { $size }
-    }
+    [one] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
+    [many] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
+   *[other] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
+}
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = la sauvegarde ne peut pas démarrer car le service en arrière-plan de ton journal est à l’arrêt. démarre-le, puis réessaie.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = la sauvegarde ne peut pas démarrer car le service en arrière-plan de ton journal ne tourne pas. redémarre l’ordinateur de ton journal, puis réessaie. si le problème persiste, demande de l’aide.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = impossible de configurer la sauvegarde à cet endroit. rien n’a été enregistré.
 
@@ -772,7 +772,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = région non valide
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = la libération d’espace est indisponible sur cet appareil
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = la libération d’espace n’est pas disponible pour ce journal
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = pas encore de clé de récupération
 
@@ -1099,9 +1099,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = l’état de la sauvegarde est indisponible pour l’instant.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = la sauvegarde chiffrée ne peut pas joindre le stockage depuis cet ordinateur.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = la sauvegarde chiffrée ne peut pas joindre le stockage depuis l’ordinateur de ton journal.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = la sauvegarde chiffrée ne peut pas tourner sur cet ordinateur.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = la sauvegarde chiffrée ne peut pas tourner sur l’ordinateur de ton journal.
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = impossible de joindre la sauvegarde chiffrée.
 
@@ -1121,7 +1121,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = l’outil de sauvegarde s’est arrêté sans indiquer de raison.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = l’outil de sauvegarde s’est arrêté sur une erreur.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = elle s’est arrêtée sur une erreur.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = la dernière vérification par échantillonnage a échoué.
 
@@ -1135,9 +1135,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = voici ce que ton journal a enregistré, et non une nouvelle vérification de ta sauvegarde.
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = cet ordinateur ne peut ni configurer ni restaurer la sauvegarde chiffrée.
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = l’ordinateur de ton journal ne peut ni configurer ni restaurer la sauvegarde chiffrée.
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = la liaison de ton journal à la sauvegarde chiffrée a été refusée.
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = tu as mis la sauvegarde en pause. la date est inconnue.
 
@@ -1281,7 +1281,7 @@ journal.window.export.err.expired.body = cette copie est restée inutilisée pen
 
 journal.window.export.err.expired.title = copie préparée expirée
 
-journal.window.export.err.generic.body = la préparation s’est interrompue. aucun ZIP partiel n’a été conservé. réessaie de préparer la copie.
+journal.window.export.err.generic.body = la préparation a été interrompue ; aucun ZIP partiel n’a été conservé. réessaie, et si cela s’interrompt encore, demande de l’aide.
 
 journal.window.export.err.generic.title = impossible de préparer cette copie
 
@@ -1349,9 +1349,9 @@ journal.window.export.move.step4 = quand le nouveau journal fonctionne correctem
 
 journal.window.export.move.summary = tu déplaces ton journal vers un nouvel ordinateur ?
 
-journal.window.export.offload.degraded.body = certains anciens enregistrements peuvent n’exister que dans ta sauvegarde et manquer dans ce ZIP. vérifie la sauvegarde avant de déplacer ou de mettre ce journal hors service.
+journal.window.export.offload.degraded.body = certains anciens enregistrements se trouvent peut-être uniquement dans ta sauvegarde et pas dans ce ZIP. garde ta sauvegarde et demande de l’aide avant de mettre ce journal hors service.
 
-journal.window.export.offload.degraded.title = impossible de lire tout le relevé de libération d’espace
+journal.window.export.offload.degraded.title = impossible de lire le registre complet de ce que la libération d’espace a déplacé
 
 journal.window.export.offload.healthy.body = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. celui-ci inclut les paramètres de sauvegarde et le relevé de libération d’espace. le journal restauré peut encore récupérer ces journées si tu as la sauvegarde et la clé de récupération.
 
@@ -5005,9 +5005,9 @@ journal.window.import.history.label.added = ajouté
 
 journal.window.backup.copy.operation.reason.labels.backup.running = une tâche de sauvegarde est en cours, rien n’a donc été désactivé ni supprimé. attends qu’elle se termine, puis réessaie.
 
-journal.window.backup.copy.operation.reason.labels.teardown.not.started = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucune modification n’a été apportée à la sauvegarde.
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = la désactivation et la suppression de ta sauvegarde n’ont pas pu démarrer. aucune modification n’a été apportée à ta sauvegarde. réessaie, et si elles ne démarrent toujours pas, demande de l’aide.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = la désactivation et la suppression de ta sauvegarde se sont arrêtées en cours de route ; une partie ou la totalité a peut-être été supprimée. si la sauvegarde est encore activée, réessaie pour terminer.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la désactivation et la suppression de ta sauvegarde se sont arrêtées en cours de route ; une partie ou la totalité a peut-être été supprimée. si la sauvegarde est encore activée, réessaie pour terminer. si cela s’arrête encore, demande de l’aide.
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } créée
@@ -5277,3 +5277,129 @@ journal.window.import.removal.receipt.erase.when.one = { $when ->
     [tomorrow] s’efface demain sauf si tu la récupères.
    *[date] s’efface le { $erase_day } sauf si tu la récupères.
     }
+
+journal.window.backup.copy.destination.edit.refusals.access = ton stockage a refusé l’accès ; rien n’a donc été enregistré. vérifie le nom du compartiment, et vérifie que ces identifiants permettent d’y lire, d’y écrire et d’y supprimer.
+
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = ton stockage a accepté ces identifiants, mais la clé propre à ton journal n’a pas pu ouvrir la sauvegarde à cet endroit ; rien n’a donc été enregistré. demande de l’aide pour ce problème.
+
+journal.window.backup.copy.destination.reason.labels.access = ton stockage a refusé l’accès. vérifie le nom du compartiment, et vérifie que ces identifiants permettent d’y lire, d’y écrire et d’y supprimer.
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = la destination a refusé les identifiants. vérifie-les, puis réessaie.
+
+journal.window.backup.copy.management.rotate.failed.changing = le remplacement par une nouvelle clé de récupération ne s’est pas terminé. choisis "voir la clé de récupération" et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. remplace à nouveau la clé pour terminer avec la même nouvelle clé. si cela ne fonctionne pas, demande de l’aide.
+
+journal.window.backup.copy.management.rotate.failed.replaced = choisis "voir la clé de récupération" et enregistre la clé affichée. c’est elle qui ouvre désormais ta sauvegarde.
+
+journal.window.backup.copy.management.rotate.failed.unchanged = ta clé de récupération n’a pas été remplacée. garde celle que tu as enregistrée.
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = n’a pas abouti
+
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = ton journal n’a pas pu ouvrir ta sauvegarde.
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = la sauvegarde chiffrée n’est pas activée dans le portail des services ; la restauration des médias s’est donc arrêtée.
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = ton journal n’a pas pu rattacher certains fichiers à un de ses enregistrements ; ils n’ont donc pas été restaurés.
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configuration de ta sauvegarde a changé avant la fin du remplacement de la clé de récupération ; remplacer la clé à nouveau ne pourra donc pas le terminer. choisis "voir la clé de récupération" et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. puis demande de l’aide.
+
+journal.window.backup.copy.operation.reason.labels.destination.changed = les paramètres de ta sauvegarde ont changé pendant cette opération, qui s’est donc arrêtée. réessaie.
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = une autre modification de ton journal est encore en cours. réessaie dans un instant.
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = impossible de remplacer ta clé de récupération, car le serveur de données personnelles de ton journal en dépend.
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = ton journal ne peut pas savoir où en est la désactivation ; une partie ou la totalité de ta sauvegarde a peut-être été supprimée. redémarre ton journal, puis ouvre à nouveau la sauvegarde. si la sauvegarde est encore activée, réessaie pour terminer.
+
+journal.window.backup.offload.restore.step.again = rien n’a été retiré de ta sauvegarde. réessaie, et si cela se reproduit, demande de l’aide.
+
+journal.window.backup.offload.restore.step.conflict = si le fichier dans ton journal n’est pas celui que tu veux, demande de l’aide. d’ici là, laisse ta sauvegarde telle quelle.
+
+journal.window.backup.offload.restore.step.keep = demande de l’aide pour ce problème. d’ici là, laisse ta sauvegarde telle quelle : ne la désactive pas et ne change pas sa destination. elle contient peut-être la seule copie de ce qui n’est pas revenu.
+
+journal.window.backup.offload.restore.step.online = rien n’a été retiré de ta sauvegarde. vérifie que l’ordinateur de ton journal est en ligne, puis réessaie. si cela se reproduit, demande de l’aide.
+
+journal.window.backup.offload.restore.step.portal = active-la là-bas, puis réessaie. 30 jours après l’arrêt de la sauvegarde chiffrée, sol pbc supprime la sauvegarde qu’il détient.
+
+journal.window.backup.offload.restore.step.restart = rien n’a été retiré de ta sauvegarde. redémarre ton journal, puis réessaie. si cela se reproduit, demande de l’aide.
+
+journal.window.backup.offload.restore.step.space = rien n’a été retiré de ta sauvegarde. libère de l’espace sur l’ordinateur de ton journal, puis réessaie. si cela se reproduit, demande de l’aide.
+
+journal.window.backup.offload.stopped.step.daily = elle ne retire aucun original tant que sa copie dans ta sauvegarde n’a pas été vérifiée. elle réessaie chaque jour. si le problème persiste, demande de l’aide.
+
+journal.window.backup.offload.stopped.step.once = elle ne retire aucun original tant que sa copie dans ta sauvegarde n’a pas été vérifiée. demande de l’aide si cela se reproduit.
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = la destination a refusé l’accès
+
+journal.window.backup.restored.aside = { $files_quantity ->
+    [one] la restauration de ton journal a mis de côté { $files } fichier qu’elle n’a pas pu rattacher à un enregistrement. il s’agit peut-être d’un enregistrement que tu veux récupérer, ou d’une copie d’un élément effacé depuis.
+    [many] la restauration de ton journal a mis de côté { $files } de fichiers qu’elle n’a pas pu rattacher à un enregistrement. il s’agit peut-être d’enregistrements que tu veux récupérer, ou de copies d’éléments effacés depuis.
+   *[other] la restauration de ton journal a mis de côté { $files } fichiers qu’elle n’a pas pu rattacher à un enregistrement. il s’agit peut-être d’enregistrements que tu veux récupérer, ou de copies d’éléments effacés depuis.
+}
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+    [one] demande de l’aide pour le remettre ou le retirer.
+    [many] demande de l’aide pour les remettre ou les retirer.
+   *[other] demande de l’aide pour les remettre ou les retirer.
+}
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+    [one] le stockage de ta sauvegarde le contient peut-être encore aussi.
+    [many] le stockage de ta sauvegarde les contient peut-être encore aussi.
+   *[other] le stockage de ta sauvegarde les contient peut-être encore aussi.
+}
+
+journal.window.backup.restored.hide = masquer ceci
+
+journal.window.backup.restored.untold = { $files_quantity ->
+    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le retrouver et conserve le stockage de ta sauvegarde d’ici là : il s’y trouve peut-être encore.
+    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les retrouver et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
+   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les retrouver et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
+}
+
+journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
+
+journal.window.export.err.busy.body = une autre copie est déjà en cours de préparation ou de téléchargement. réessaie une fois qu’elle est terminée.
+
+journal.window.export.err.busy.title = une autre copie est en cours
+
+journal.window.export.err.download.body = le ZIP préparé a disparu ou est illisible. prépare une nouvelle copie, et si cela se reproduit, demande de l’aide.
+
+journal.window.export.err.download.title = impossible de télécharger cette copie
+
+journal.window.import.consent.removal.never.started.many = elles n’ont jamais démarré et n’ont donc rien apporté dans ton journal.
+
+journal.window.import.consent.removal.never.started.one = elle n’a jamais démarré et n’a donc rien apporté dans ton journal.
+
+journal.window.import.consent.removal.never.started.own.erase = cela efface tout fichier d’origine conservé par chaque importation, ainsi que sa ligne dans ton historique d’importation.
+
+journal.window.import.consent.removal.never.started.own.move = cela déplace tout fichier d’origine conservé par chaque importation, ainsi que sa ligne dans ton historique d’importation.
+
+journal.window.import.detail.audio.gap.part = de { $start } à { $end } dans l’enregistrement
+
+journal.window.import.detail.audio.gap.recording = de { $start } à { $end } dans l’enregistrement du { $recorded }
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+    [one] { $count } enregistrement comporte une partie illisible, qui ne figure donc pas dans ton journal. le reste de l’enregistrement y est.
+    [many] { $count } d’enregistrements comportent des parties illisibles, qui ne figurent donc pas dans ton journal. le reste de chacun y est.
+   *[other] { $count } enregistrements comportent des parties illisibles, qui ne figurent donc pas dans ton journal. le reste de chacun y est.
+}
+
+journal.window.import.detail.audio.gap.step.app = si le fichier d’origine est encore dans { $app }, lis-le là-bas pour vérifier ce qui manque. ton journal ne réessaiera pas.
+
+journal.window.import.detail.audio.gap.step.file = si tu as encore le fichier d’origine, lis-le pour vérifier ce qui manque. ton journal ne réessaiera pas.
+
+journal.window.import.detail.details.label = détails
+
+journal.window.import.history.count.imports = { $import_quantity ->
+    [one] { $imports } importation
+    [many] { $imports } d’importations
+   *[other] { $imports } importations
+}
+
+journal.window.import.import.delete.copy.waits.erase = cet élément n’a pas été effacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
+
+journal.window.import.import.delete.copy.waits.move = cet élément n’a pas été déplacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
+
+journal.window.import.removal.date.added = ajouté { $day }

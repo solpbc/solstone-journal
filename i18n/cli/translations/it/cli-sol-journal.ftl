@@ -248,13 +248,13 @@ journal.cli.journal.archive.negative.identity = l'identità dell'origine è nega
 
 journal.cli.journal.archive.negative.size = la dimensione del file regolare è negativa
 
-journal.cli.journal.archive.offload.degraded = avviso: non è stato possibile leggere tutto il registro del trasferimento. alcune registrazioni meno recenti potrebbero trovarsi solo nel tuo backup ed essere assenti da questo { $token_zip }.
+journal.cli.journal.archive.offload.degraded = avviso: non è stato possibile leggere tutto il registro del trasferimento multimediale. alcune registrazioni meno recenti potrebbero trovarsi solo nel backup e non in questo { $token_zip }. tieni il backup e chiedi aiuto prima di ritirare questo diario.
 
 journal.cli.journal.archive.offload.note = { $days ->
-    [one] nota: { $days } giorno ({ $size }) di registrazioni meno recenti si trova solo nel tuo backup ed è assente da questo { $token_zip }.
-    [many] nota: { $days } di giorni ({ $size }) di registrazioni meno recenti si trovano solo nel tuo backup e sono assenti da questo { $token_zip }.
-   *[other] nota: { $days } giorni ({ $size }) di registrazioni meno recenti si trovano solo nel tuo backup e sono assenti da questo { $token_zip }.
-    }
+    [one] nota: { $days } giorno ({ $size }) di registrazioni meno recenti è stato spostato nel tuo backup e non è in questo { $token_zip }. apri backup nel tuo diario per controllarlo o ripristinarlo.
+    [many] nota: { $days } di giorni ({ $size }) di registrazioni meno recenti sono stati spostati nel tuo backup e non sono in questo { $token_zip }. apri backup nel tuo diario per controllarli o ripristinarli.
+   *[other] nota: { $days } giorni ({ $size }) di registrazioni meno recenti sono stati spostati nel tuo backup e non sono in questo { $token_zip }. apri backup nel tuo diario per controllarli o ripristinarli.
+}
 
 journal.cli.journal.archive.omitted.media = { $files ->
     [one] esclusi { $size } di audio e video elaborati ({ $files } file)
@@ -4264,3 +4264,7 @@ journal.cli.sol.link.status.access.private = Accesso: solo il tuo account, in { 
 journal.cli.sol.link.status.unverified = Stato: non verificato: c'è qualcosa al suo endpoint privato, ma non è stato possibile confermare che sia tuo{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = questo ripristino copia dal tuo spazio di archiviazione e il tuo diario non ha le credenziali di archiviazione. apri il tuo diario in un browser e inseriscile lì. oppure metti i dettagli di archiviazione con cui hai iniziato in un file JSON, con `repository`, `backend` e `credentials`, ed esegui di nuovo questo comando con `--byo-credentials-file` e il percorso del file.
+
+journal.cli.journal.archive.stopped.try.again = riprova e, se si ferma ancora, chiedi aiuto.
+
+journal.cli.sol.call.thinking.key.set = chiave impostata

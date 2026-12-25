@@ -1353,7 +1353,7 @@ journal.window.settings.field.label.keep.originals = conserva gli originali
 
 journal.window.settings.field.label.leave.out.other.voices = lascia fuori le altre voci
 
-journal.window.settings.field.label.log.retention = conservazione dei registri
+journal.window.settings.field.label.log.retention = cancella automaticamente i registri meno recenti
 
 journal.window.settings.field.label.lucide.icon = icona lucide
 
@@ -1842,10 +1842,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [none-erasing] rimosso dai tuoi backup, cancellando ciò che era d'intralcio
      [none-except] rimosso dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup
-     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi dai tuoi backup
+     [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo dai tuoi backup
      [body-erasing] rimosso nel corpo dai tuoi backup, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
@@ -1893,10 +1893,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [none-erasing] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [none-except] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [body-erasing] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
@@ -1944,10 +1944,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [none-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [none-except] rimosso dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [none-both] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [transcripts-plain] rimosso nella vista ricordi dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [transcripts-except] rimosso nella vista ricordi dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [transcripts-both] rimosso nella vista ricordi dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [body-plain] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [body-erasing] rimosso nel corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [body-except] rimosso nel corpo dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
@@ -1995,10 +1995,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [none-erasing] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [none-except] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup, ma delle copie possono restare in archiviazione
-     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione
+     [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione
      [body-erasing] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2046,10 +2046,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [none-erasing] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [none-except] eliminato quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
      [none-both] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] eliminato nelle trascrizioni quando hai disattivato il backup
-     [transcripts-erasing] eliminato nelle trascrizioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [transcripts-except] eliminato nelle trascrizioni quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] eliminato nelle trascrizioni quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] eliminato nella vista ricordi quando hai disattivato il backup
+     [transcripts-erasing] eliminato nella vista ricordi quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [transcripts-except] eliminato nella vista ricordi quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] eliminato nella vista ricordi quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] eliminato nel corpo quando hai disattivato il backup
      [body-erasing] eliminato nel corpo quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [body-except] eliminato nel corpo quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2097,10 +2097,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [none-erasing] unita a un'altra faccetta, cancellando ciò che era d'intralcio
      [none-except] unita a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
      [none-both] unita a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] unita nelle trascrizioni a un'altra faccetta
-     [transcripts-erasing] unita nelle trascrizioni a un'altra faccetta, cancellando ciò che era d'intralcio
-     [transcripts-except] unita nelle trascrizioni a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] unita nelle trascrizioni a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] unita nella vista ricordi a un'altra faccetta
+     [transcripts-erasing] unita nella vista ricordi a un'altra faccetta, cancellando ciò che era d'intralcio
+     [transcripts-except] unita nella vista ricordi a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] unita nella vista ricordi a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] unita nel corpo a un'altra faccetta
      [body-erasing] unita nel corpo a un'altra faccetta, cancellando ciò che era d'intralcio
      [body-except] unita nel corpo a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
@@ -2148,10 +2148,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [none-erasing] eliminazione terminata, cancellando ciò che era d'intralcio
      [none-except] eliminazione terminata, tranne le note in faccette che non sono più nel tuo diario
      [none-both] eliminazione terminata, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] eliminazione terminata nelle trascrizioni
-     [transcripts-erasing] eliminazione terminata nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] eliminazione terminata nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] eliminazione terminata nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] eliminazione terminata nella vista ricordi
+     [transcripts-erasing] eliminazione terminata nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] eliminazione terminata nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] eliminazione terminata nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] eliminazione terminata nel corpo
      [body-erasing] eliminazione terminata nel corpo, cancellando ciò che era d'intralcio
      [body-except] eliminazione terminata nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2199,10 +2199,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [none-erasing] rimosso dopo la tua approvazione, cancellando ciò che era d'intralcio
      [none-except] rimosso dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni dopo la tua approvazione
-     [transcripts-erasing] rimosso nelle trascrizioni dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi dopo la tua approvazione
+     [transcripts-erasing] rimosso nella vista ricordi dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo dopo la tua approvazione
      [body-erasing] rimosso nel corpo dopo la tua approvazione, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2250,10 +2250,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [none-erasing] rimosso, cancellando ciò che era d'intralcio
      [none-except] rimosso, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni
-     [transcripts-erasing] rimosso nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi
+     [transcripts-erasing] rimosso nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo
      [body-erasing] rimosso nel corpo, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2301,10 +2301,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [none-erasing] eliminato, cancellando ciò che era d'intralcio
      [none-except] eliminato, tranne le note in faccette che non sono più nel tuo diario
      [none-both] eliminato, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] eliminato nelle trascrizioni
-     [transcripts-erasing] eliminato nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] eliminato nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] eliminato nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] eliminato nella vista ricordi
+     [transcripts-erasing] eliminato nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] eliminato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] eliminato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] eliminato nel corpo
      [body-erasing] eliminato nel corpo, cancellando ciò che era d'intralcio
      [body-except] eliminato nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2352,10 +2352,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [none-erasing] svuotato, cancellando ciò che era d'intralcio
      [none-except] svuotato, tranne le note in faccette che non sono più nel tuo diario
      [none-both] svuotato, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] svuotato nelle trascrizioni
-     [transcripts-erasing] svuotato nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] svuotato nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] svuotato nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] svuotato nella vista ricordi
+     [transcripts-erasing] svuotato nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] svuotato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] svuotato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] svuotato nel corpo
      [body-erasing] svuotato nel corpo, cancellando ciò che era d'intralcio
      [body-except] svuotato nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2403,10 +2403,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [none-erasing] rimosso perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [none-except] rimosso perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
      [none-both] rimosso perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni perché "lascia fuori le altre voci" era attivo
-     [transcripts-erasing] rimosso nelle trascrizioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo
+     [transcripts-erasing] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [transcripts-except] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] rimosso nel corpo perché "lascia fuori le altre voci" era attivo
      [body-erasing] rimosso nel corpo perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [body-except] rimosso nel corpo perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
@@ -2454,10 +2454,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [none-erasing] cancellato, cancellando ciò che era d'intralcio
      [none-except] cancellato, tranne le note in faccette che non sono più nel tuo diario
      [none-both] cancellato, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] cancellato nelle trascrizioni
-     [transcripts-erasing] cancellato nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] cancellato nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] cancellato nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] cancellato nella vista ricordi
+     [transcripts-erasing] cancellato nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] cancellato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] cancellato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] cancellato nel corpo
      [body-erasing] cancellato nel corpo, cancellando ciò che era d'intralcio
      [body-except] cancellato nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2505,10 +2505,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [none-erasing] cancellato alla data prevista, cancellando ciò che era d'intralcio
      [none-except] cancellato alla data prevista, tranne le note in faccette che non sono più nel tuo diario
      [none-both] cancellato alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] cancellato nelle trascrizioni alla data prevista
-     [transcripts-erasing] cancellato nelle trascrizioni alla data prevista, cancellando ciò che era d'intralcio
-     [transcripts-except] cancellato nelle trascrizioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] cancellato nelle trascrizioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] cancellato nella vista ricordi alla data prevista
+     [transcripts-erasing] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio
+     [transcripts-except] cancellato nella vista ricordi alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] cancellato nel corpo alla data prevista
      [body-erasing] cancellato nel corpo alla data prevista, cancellando ciò che era d'intralcio
      [body-except] cancellato nel corpo alla data prevista, tranne le note in faccette che non sono più nel tuo diario
@@ -2556,10 +2556,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [none-erasing] recuperato, cancellando ciò che era d'intralcio
      [none-except] recuperato, tranne le note in faccette che non sono più nel tuo diario
      [none-both] recuperato, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] recuperato nelle trascrizioni
-     [transcripts-erasing] recuperato nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] recuperato nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] recuperato nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] recuperato nella vista ricordi
+     [transcripts-erasing] recuperato nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] recuperato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] recuperato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] recuperato nel corpo
      [body-erasing] recuperato nel corpo, cancellando ciò che era d'intralcio
      [body-except] recuperato nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -2607,10 +2607,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [none-erasing] spostato nel cestino, cancellando ciò che era d'intralcio
      [none-except] spostato nel cestino, tranne le note in faccette che non sono più nel tuo diario
      [none-both] spostato nel cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] spostato nel cestino nelle trascrizioni
-     [transcripts-erasing] spostato nel cestino nelle trascrizioni, cancellando ciò che era d'intralcio
-     [transcripts-except] spostato nel cestino nelle trascrizioni, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] spostato nel cestino nelle trascrizioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] spostato nel cestino nella vista ricordi
+     [transcripts-erasing] spostato nel cestino nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] spostato nel cestino nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] spostato nel cestino nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [body-plain] spostato nel cestino nel corpo
      [body-erasing] spostato nel cestino nel corpo, cancellando ciò che era d'intralcio
      [body-except] spostato nel cestino nel corpo, tranne le note in faccette che non sono più nel tuo diario
@@ -3235,7 +3235,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] nessun backup può ripristinare { $remaining } elementi cancellati, ma le loro copie restano nel tuo bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha rifiutato l'eliminazione o ha confermato l'operazione e ha conservato le copie. se la chiave usata dal tuo diario non permette di eliminare file, concedile quel permesso.
+journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha detto di no, o ha detto sì e li ha tenuti. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] nessun backup può ripristinare 1 elemento cancellato. il tuo diario non ha potuto confermare che le sue copie non sono più nel tuo bucket.
@@ -3869,7 +3869,7 @@ journal.window.settings.visible.text.local.access.is.open = l'accesso locale è 
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = il riconoscimento vocale locale usa { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = conservazione dei registri disattivata. i registri operativi restano a tempo indeterminato.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = il tuo diario conserva tutti i registri. per cancellare i meno recenti, attiva prima "cancella automaticamente i registri meno recenti".
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = crea una copia cifrata che solo tu puoi leggere
 
@@ -5486,7 +5486,7 @@ journal.window.sources.email.steady.boundary1 = se elimini da Gmail un'email gi�
 
 journal.window.sources.email.steady.boundary2 = i messaggi che elimini dal diario finiscono nel suo cestino e non tornano con le sincronizzazioni successive.
 
-journal.window.sources.email.steady.boundary3 = per spostare un'email nel cestino, aprila nelle trascrizioni ed eliminala.
+journal.window.sources.email.steady.boundary3 = per spostare un'email nel cestino, aprila nella vista ricordi ed eliminala.
 
 journal.window.sources.email.steady.action.change = cambia cosa importare
 
@@ -5722,7 +5722,7 @@ journal.window.sources.email.discover.hint.gmx.webde = attiva prima l'accesso PO
 
 journal.window.sources.email.discover.hint.mail.com = per accedere tramite IMAP a mail.com serve un accesso a pagamento a mail.com con POP3 e IMAP attivi nelle impostazioni.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail si connette in locale tramite Proton Mail Bridge su questo computer (127.0.0.1:1143 con STARTTLS), che richiede Proton Mail a pagamento. incolla qui sotto la password IMAP di Bridge e considera attendibile il suo certificato locale. gli account Proton gratuiti possono esportare i messaggi con Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail si connette tramite Proton Mail Bridge sul computer del tuo diario (127.0.0.1:1143 con STARTTLS), che richiede Proton Mail a pagamento. incolla qui sotto la password IMAP di Bridge e considera attendibile il suo certificato locale. gli account Proton gratuiti possono esportare i messaggi con Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.yandex = attiva entrambe le opzioni IMAP nelle impostazioni di Yandex Mail, poi crea una password per le app. Yandex può impiegare da 2 a 3 ore prima che funzioni.
 
@@ -6132,7 +6132,7 @@ journal.window.sources.photos.widen.confirm = { $quantity ->
 
 journal.window.sources.photos.picker.heading = foto nel diario
 
-journal.window.sources.photos.picker.intro = seleziona una o più foto da spostare nel cestino del diario. puoi anche eliminare ogni foto dal giorno in cui appare nelle trascrizioni.
+journal.window.sources.photos.picker.intro = seleziona una o più foto da spostare nel cestino del diario. puoi anche eliminare ogni foto dal suo giorno nella vista ricordi.
 
 journal.window.sources.photos.picker.month.label = mese
 
@@ -8054,7 +8054,7 @@ journal.window.sources.bluesky.widen.cancel = mantieni la scelta attuale
 
 journal.window.sources.bluesky.footer.edits = le modifiche a un post o a un articolo già nel tuo diario lo aggiornano anche qui. una volta importati, gli elementi eliminati o annullati su Bluesky o sull'host dell'account restano nel tuo diario.
 
-journal.window.sources.bluesky.footer.trash = per eliminare un post, un articolo o un'azione dal tuo diario, aprilo nel suo giorno nelle trascrizioni e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
+journal.window.sources.bluesky.footer.trash = per eliminare un post, un articolo o un'azione dal tuo diario, aprilo nel suo giorno nella vista ricordi e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
 
 journal.window.sources.bluesky.disc.title = scollegare { $account }?
 
@@ -8796,3 +8796,25 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }apri Password per le app di Google{ $link_end } e accedi al tuo account Google.
+
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = chiedi aiuto se ti serve rimuovere anche quelli.
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = il tuo diario non ha potuto leggere ciò che serve per rimuoverli.
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = il tuo diario non può usare il backup ora. apri backup per controllarlo.
+
+journal.window.settings.trash.aside.count = { $quantity ->
+    [one] il ripristino del tuo diario ha messo da parte { $count } file che non può far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
+    [many] il ripristino del tuo diario ha messo da parte { $count } di file che non può far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
+   *[other] il ripristino del tuo diario ha messo da parte { $count } file che non può far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
+}
+
+journal.window.settings.trash.aside.link = apri backup per vedere altro
+
+journal.window.settings.trash.backup.delete.refused = il tuo spazio di archiviazione ha detto di no. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
+
+journal.window.settings.trash.unread.count = { $quantity ->
+    [one] non è possibile leggere { $count } elemento nel cestino, quindi il tuo diario non può recuperarlo e non lo cancellerà. chiedi aiuto per questo.
+    [many] non è possibile leggere { $count } di elementi nel cestino, quindi il tuo diario non può recuperarli e non li cancellerà. chiedi aiuto per questi.
+   *[other] non è possibile leggere { $count } elementi nel cestino, quindi il tuo diario non può recuperarli e non li cancellerà. chiedi aiuto per questi.
+}

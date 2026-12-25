@@ -2434,7 +2434,7 @@ journal.window.home.status.service.restarting = { $service } stoppt immer wieder
 
 journal.window.home.status.service.stopped = { $service } hat angehalten und ist nicht von selbst neu gestartet.
 
-journal.window.home.status.transcripts.today = heutige Transkripte anzeigen
+journal.window.home.status.transcripts.today = heute in Erinnerungen ansehen
 
 journal.window.home.text.backup.status.is.unavailable = Status der Sicherung ist nicht verfügbar.
 
@@ -2906,13 +2906,13 @@ journal.window.items.reader.merged.fallback = mehrere Elemente aus diesem Eintra
 
 journal.window.items.reader.no.description = für dieses Bild ist noch keine Beschreibung gespeichert.
 
-journal.window.items.reader.open.day = in Transkripten öffnen
+journal.window.items.reader.open.day = in Erinnerungen öffnen
 
 journal.window.items.reader.open.photo.day = diesen Tag öffnen
 
-journal.window.items.reader.screen.text = Bildschirmtext
+journal.window.items.reader.screen.text = Text in diesem Bildschirmfoto
 
-journal.window.items.reader.truncated = dieses Element ist groß, daher wird hier nur der erste Teil gezeigt. öffne es in Transkripten, um den Rest zu sehen.
+journal.window.items.reader.truncated = dieses Element ist groß, daher wird hier nur der erste Teil gezeigt. öffne es in der Ansicht Erinnerungen, um den Rest zu sehen.
 
 journal.window.items.response.error.invalid.item = diese Elementadresse wurde nicht erkannt.
 
@@ -3557,7 +3557,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = dann kann das Wiederherstellen deines Journals aus einer Sicherung sie nicht zurückbringen. deine Sicherungen bleiben, mit allem anderen darin.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = dein Journal konnte deine Sicherungen gerade nicht prüfen. deshalb bleiben sie unverändert.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um es auch aus deinen Sicherungen zu entfernen, warte und lösche es später endgültig.
 
 journal.window.shared.console.link.message.count = { $quantity ->
         [one] Systemnachrichten ({ $count })
@@ -4803,7 +4803,7 @@ journal.window.health.speech.packs.explanation.metered = automatische Downloads 
 
 journal.window.health.speech.packs.explanation.manual = automatische Sprachpaket-Downloads sind für dieses Journal ausgeschaltet. installiere { $language } in den Transkriptionseinstellungen.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen oder ändere die Sprache wartender Aufnahmen in Transkripten.
+journal.window.health.speech.packs.explanation.suppressed = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen oder ändere die Sprache wartender Aufnahmen in der Ansicht Erinnerungen.
 
 journal.window.health.speech.packs.explanation.low.disk = braucht etwa { $required } freien Speicherplatz auf dem Computer deines Journals (derzeit { $free } frei). gib dort Speicherplatz frei und versuch es dann in den Transkriptionseinstellungen erneut.
 
@@ -4828,7 +4828,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } Aufnahmen warten
 }
 
-journal.window.health.speech.packs.open.transcripts = in Transkripten anzeigen
+journal.window.health.speech.packs.open.transcripts = in Erinnerungen anzeigen
 
 journal.window.health.speech.packs.open.settings = Transkriptionseinstellungen öffnen
 
@@ -5048,7 +5048,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } Originale wurden gelöscht oder in den Papierkorb verschoben. der Papierkorb konnte nicht gelesen werden, daher ist unklar, welches von beidem.
     }
 
-journal.window.home.originals.row.open.transcripts = in Transkripten öffnen
+journal.window.home.originals.row.open.transcripts = in Erinnerungen öffnen
 
 journal.window.home.originals.row.says.described = Beschreibung: { $words }
 
@@ -5111,3 +5111,67 @@ journal.window.shared.gate.drawer.statements = Äußerungen
 journal.window.shared.status.pane.visible.text.update.status.unknown = unklar, ob es eine Aktualisierung gibt
 
 journal.window.shell.connection.details = Verbindungsdetails
+
+journal.window.home.originals.copy.done.declined.gone = das gewählte Element steht nicht mehr auf der Liste. es wurde möglicherweise schon gelöscht oder behalten.
+
+journal.window.home.originals.copy.done.declined.gone.some = einige der gewählten Elemente stehen nicht mehr auf der Liste, daher wurde nichts geändert. wähle neu aus dem, was übrig ist.
+
+journal.window.search.response.segment.several.folders = mehr als ein Segment passt zu { $segment }: { $folders }. lies eine Datei in einem davon über ihren { $slot1 }.
+
+journal.window.search.response.segment.several.streams = mehr als ein Segment passt zu { $segment }: { $folders }. wähle eines mit { $slot1 } ({ $streams }) oder lies eine Datei in einem davon über ihren { $slot2 }.
+
+journal.window.search.response.stream.misplaced = { $slot1 } erfordert { $slot2 } und lässt sich nicht mit { $slot3 } kombinieren
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um sie auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
+
+journal.window.view.activities.keywords = Aktivitäten, Tag, Kalender, Facetten, gemacht, getan, Treffen, Besprechungen, Termine
+
+journal.window.view.agents.keywords = Agenten, Claude, ChatGPT, MCP, verbinden, solstone.me, KI, Assistent, Zugriff, Datenschutz
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, Handle, solstone.me, Spaces, Konto
+
+journal.window.view.backup.keywords = Sicherung, Backup, wiederherstellen, Schlüssel, verschlüsselt, Kopie, Wiederherstellung, Cloud
+
+journal.window.view.body.keywords = Körper, Gesundheit, Schlaf, Training, Strava, Oura, Apple, Herz, Puls, Schritte, Gewicht, Fitness
+
+journal.window.view.curation.keywords = Vorschläge, Prüfung, prüfen, Duplikate, doppelt, zusammenführen, aufräumen, kuratieren
+
+journal.window.view.entities.keywords = Entitäten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte
+
+journal.window.view.experiences.keywords = Erlebnisse, Episoden, Geschichten, Highlights, Momente, Tage, Aktivitäten
+
+journal.window.view.export.keywords = Export, exportieren, ZIP, herunterladen, umziehen, verschieben, portabel, Kopie, Archiv
+
+journal.window.view.health.keywords = Zustand, Status, Fehler, Verarbeitung, läuft, Problem, kaputt, langsam, Aktualisierung, Update, Version
+
+journal.window.view.home.keywords = Heute, Start, gestern, Überblick, Briefing, Woche
+
+journal.window.view.import.keywords = Import, importieren, hochladen, ChatGPT, Claude, Gemini, Kalender, Notizen, Strava, Datei, hinzufügen
+
+journal.window.view.items.keywords = Elemente, Dokumente, Notizen, PDF, Fotos, Bildschirmfotos, Screenshots, Transkripte, Ordner, Importe, Dateien, Bilder
+
+journal.window.view.map.keywords = Karte, Ort, Orte, Standort, wo, GPS, Reisen, Ausflüge
+
+journal.window.view.memories.date.holds = hat Einträge
+
+journal.window.view.memories.keywords = Erinnerungen, Transkripte, Tag, Zeitachse, Fotos, Gespräche, Orte, Audio, Bildschirm, Aufnahme, gesagt, gehört, anhören
+
+journal.window.view.network.keywords = Netzwerk, Geräte, koppeln, Telefon, Handy, Computer, privat, Link, QR, WLAN, Wi-Fi, Internet, Verbindung, Tablet
+
+journal.window.view.notifications.keywords = Benachrichtigungen, Hinweise, Mitteilungen, Verlauf
+
+journal.window.view.search.keywords = Suche, suchen, finden, nachsehen
+
+journal.window.view.settings.keywords = Einstellungen, Profil, Facetten, Schlüssel, Speicher, Aufbewahrung, Transkription, Passwort, Anmeldung, anmelden, Sprache, Zeitzone, Datenschutz, löschen, Papierkorb, Protokolle
+
+journal.window.view.sources.keywords = Quellen, Geräte, Audio, Bildschirm, hinzugefügt, Mikrofon, Kamera, E-Mail, Browser, Telefon, Handy, Datenschutz
+
+journal.window.view.speakers.keywords = Sprecher, Stimme, Stimmen, wer, gesagt
+
+journal.window.view.stats.keywords = Statistiken, Nutzung, Tokens, Festplatte, Stunden, Zahlen, Speicher, Speicherplatz
+
+journal.window.view.support.keywords = Support, Hilfe, melden, Fehler, Bug, Problem, Kontakt, Frage
+
+journal.window.view.thinking.keywords = Denken, Modell, KI, Verarbeitung, lokal, Claude, Gemini, GPT, Läufe, ChatGPT, API-Schlüssel, Datenschutz
+
+journal.window.view.year.keywords = Jahr, Jahre, Kalender, Orte, Personen, Namen, Wochen

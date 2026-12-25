@@ -88,17 +88,17 @@ journal.cli.backup.offload.restore.day.required = ఒక రోజు లేద�
 
 journal.cli.backup.offload.restore.heading = బ్యాకప్‌కు బయటికి తరలించిన ఫైల్‌ల రీస్టోర్:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = ఈ ఫైల్‌లు ఏ బ్యాకప్ రిపోజిటరీలో ఉన్నాయో బ్యాకప్ నమోదులో లేదు
+journal.cli.backup.offload.restore.reason.archive.unbound = కొన్ని ఫైల్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ గుర్తించలేకపోతోంది, అందుకే అవి రీస్టోర్ కాలేదు
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = మీ బ్యాకప్ సెటప్ కాలేదు, అందుకే బయటికి తరలించిన ఫైల్‌లను తిరిగి తీసుకురాలేం
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = బ్యాకప్ గమ్యంతో కనెక్ట్ కాలేదు
+journal.cli.backup.offload.restore.reason.destination.admission.failed = మీ జర్నల్ మీ బ్యాకప్‌ను తెరవలేకపోయింది
 
-journal.cli.backup.offload.restore.reason.failed = పేర్కొనని కారణంతో రీస్టోర్ ప్రయత్నం విఫలమైంది
+journal.cli.backup.offload.restore.reason.failed = రీస్టోర్ పూర్తి కాకముందే ఆగిపోయింది
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = ఫైల్‌లను తిరిగి తీసుకురావడానికి ఈ కంప్యూటర్‌లో చాలినంత ఖాళీ చోటు లేదు
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = బయటికి తరలించిన దాని నమోదు దెబ్బతిన్నది, రీస్టోర్‌కు వాడలేం
+journal.cli.backup.offload.restore.reason.ledger.degraded = మీ బ్యాకప్‌లో ఏముందో చెప్పే నమోదులో కొంత చదవలేకపోయింది, కాబట్టి ఏం రీస్టోర్ చేయాలో మీ జర్నల్ గుర్తించలేకపోతోంది
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీని చదవలేకపోయింది, అందుకే అది రీస్టోర్ కాలేదు
 
@@ -106,7 +106,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = మీ జర్�
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీ దాని నమోదుతో సరిపోలేదు, అందుకే అది రీస్టోర్ కాలేదు
 
-journal.cli.backup.offload.restore.reason.locked = గమ్యంలోని బ్యాకప్ లాక్ అయి ఉంది, సాధారణంగా ఇంకా నడుస్తున్న రన్ వల్ల లేదా అంతరాయం కలిగిన రన్ వల్ల
+journal.cli.backup.offload.restore.reason.locked = మీ జర్నల్ లేదా మీ బ్యాకప్ బిజీగా ఉంది, అందుకే రీస్టోర్ ఆగిపోయింది. కొన్ని నిమిషాల్లో మళ్ళీ ప్రయత్నించండి, మళ్ళీ అలాగే జరిగితే సహాయం పొందండి
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = రీస్టోర్‌తో తిరిగి రావలసిన ఫైల్ లేదు
 
@@ -114,23 +114,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = రీస్ట�
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = { $rclone_program } ప్రోగ్రామ్ అందుబాటులో లేదు
 
-journal.cli.backup.offload.restore.reason.repo.missing = గమ్యంలో ఇంకా బ్యాకప్ లేదు
+journal.cli.backup.offload.restore.reason.repo.missing = గమ్యంలో మీ జర్నల్ మీ బ్యాకప్‌ను కనుగొనలేకపోయింది
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు
 
 journal.cli.backup.offload.restore.reason.restore.conflict = ఈ ఫైల్‌లలో కనీసం ఒకటి ఉండాల్సిన చోట ఇప్పటికే వేరే ఫైల్ ఉంది, అందుకే అక్కడున్న ఫైల్‌ను అలాగే ఉంచి, బ్యాకప్ కాపీని రీస్టోర్ చేయలేదు
 
-journal.cli.backup.offload.restore.reason.restore.held = బయటికి తరలించిన ఫైల్‌లను రీస్టోర్ చేయడం తాత్కాలికంగా అందుబాటులో లేదు
+journal.cli.backup.offload.restore.reason.restore.held = మీ జర్నల్ రీస్టోర్‌ను కొనసాగించలేకపోయింది
 
 journal.cli.backup.offload.restore.reason.restore.not.published = ఈసారి కనీసం ఒక ఫైల్‌ను మీ జర్నల్‌లో తిరిగి పెట్టడం సాధ్యం కాలేదు. దాని స్థానంలో ఏదీ పెట్టలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి
 
-journal.cli.backup.offload.restore.reason.segment.identity = మీ జర్నల్‌లోని రికార్డింగ్‌లలో ఒకదాన్ని దాని సొంత గుర్తింపు నమోదుతో ధృవీకరించలేకపోయింది
+journal.cli.backup.offload.restore.reason.segment.identity = మీ జర్నల్ కొన్ని ఫైల్‌లను తన రికార్డింగ్‌లలో ఏదానితోనూ సరిపోల్చలేకపోయింది, అందుకే అవి రీస్టోర్ కాలేదు
 
-journal.cli.backup.offload.restore.reason.segment.missing = జర్నల్‌లో ఈ ఫైల్‌లు ఉండాల్సిన చోటు ఈ కంప్యూటర్‌లో ఇక లేదు
+journal.cli.backup.offload.restore.reason.segment.missing = కొన్ని ఫైల్‌లు ఏ రికార్డింగ్‌కు చెందినవో ఆ రికార్డింగ్ ఇక మీ జర్నల్‌లో లేదు, అందుకే అవి రీస్టోర్ కాలేదు
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = ఫైల్‌లు రీస్టోర్ అయ్యాయి, కానీ ఆ తర్వాత జర్నల్ నమోదులను అప్‌డేట్ చేయడం విఫలమైంది
 
-journal.cli.backup.offload.restore.reason.timeout = ఎక్కువ సేపు నడిచి ఆగింది
+journal.cli.backup.offload.restore.reason.timeout = మీ బ్యాకప్ స్పందించడానికి ఎక్కువ సమయం తీసుకుంది, అందుకే రీస్టోర్ ఆగిపోయింది
 
 journal.cli.backup.offload.restore.reason.unknown.code = కారణం లేకుండా ఆగింది ({ $code })
 
@@ -174,9 +174,9 @@ journal.cli.backup.prune.failure.access = ప్రూన్ విఫలమై�
 
 journal.cli.backup.prune.failure.auth.failed = ప్రూన్ విఫలమైంది: బ్యాకప్ కీతో గమ్యం తెరవలేకపోయింది.
 
-journal.cli.backup.prune.failure.binding.invalid = ప్రూన్ విఫలమైంది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
+journal.cli.backup.prune.failure.binding.invalid = ప్రూన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ నిరాకరించబడింది.
 
-journal.cli.backup.prune.failure.binding.superseded = ప్రూన్ విఫలమైంది: కొత్త బ్యాకప్ సెట్టింగ్‌లు వీటిని భర్తీ చేశాయి.
+journal.cli.backup.prune.failure.binding.superseded = ప్రూన్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంది.
 
 journal.cli.backup.prune.failure.broker.error = ప్రూన్ విఫలమైంది: { $company } నడిపే బ్యాకప్ సేవ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
 
@@ -184,7 +184,7 @@ journal.cli.backup.prune.failure.broker.unreachable = ప్రూన్ వి�
 
 journal.cli.backup.prune.failure.bucket.not.found = ప్రూన్ విఫలమైంది: మీ క్రెడెన్షియల్స్ రిపోజిటరీ పేర్కొన్న bucket‌ను తెరవలేవు.
 
-journal.cli.backup.prune.failure.failed = ప్రూన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
+journal.cli.backup.prune.failure.failed = ప్రూన్ విఫలమైంది: అది ఒక లోపంతో ఆగింది.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = ప్రూన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
@@ -194,7 +194,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = ప్రూన్ వి�
 
 journal.cli.backup.prune.failure.repo.exists = ప్రూన్ విఫలమైంది: అక్కడ ఇప్పటికే బ్యాకప్ ఉంది.
 
-journal.cli.backup.prune.failure.repo.missing = ప్రూన్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
+journal.cli.backup.prune.failure.repo.missing = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ గమ్యం కనుగొనలేకపోయింది.
 
 journal.cli.backup.prune.failure.repository.unsupported = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
@@ -330,11 +330,11 @@ journal.cli.backup.rotation.failed = రికవరీ కీ రొటేష�
 
 journal.cli.backup.rotation.failure.access = రొటేషన్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
-journal.cli.backup.rotation.failure.auth.failed = రొటేషన్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
+journal.cli.backup.rotation.failure.auth.failed = రొటేషన్ విఫలమైంది: బ్యాకప్ కీ గమ్యాన్ని తెరవలేకపోయింది.
 
-journal.cli.backup.rotation.failure.binding.invalid = రొటేషన్ విఫలమైంది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
+journal.cli.backup.rotation.failure.binding.invalid = రొటేషన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ నిరాకరించబడింది.
 
-journal.cli.backup.rotation.failure.binding.superseded = రొటేషన్ విఫలమైంది: కొత్త బ్యాకప్ సెట్టింగ్‌లు వీటిని భర్తీ చేశాయి.
+journal.cli.backup.rotation.failure.binding.superseded = రొటేషన్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంది.
 
 journal.cli.backup.rotation.failure.broker.error = రొటేషన్ విఫలమైంది: { $company } నడిపే బ్యాకప్ సేవ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
 
@@ -342,7 +342,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = రొటేషన్ �
 
 journal.cli.backup.rotation.failure.bucket.not.found = రొటేషన్ విఫలమైంది: మీ క్రెడెన్షియల్స్ రిపోజిటరీ పేర్కొన్న bucket‌ను తెరవలేవు.
 
-journal.cli.backup.rotation.failure.failed = రొటేషన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
+journal.cli.backup.rotation.failure.failed = రొటేషన్ విఫలమైంది: అది ఒక లోపంతో ఆగింది.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = రొటేషన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
@@ -352,7 +352,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = రొటేషన్ �
 
 journal.cli.backup.rotation.failure.repo.exists = రొటేషన్ విఫలమైంది: అక్కడ ఇప్పటికే బ్యాకప్ ఉంది.
 
-journal.cli.backup.rotation.failure.repo.missing = రొటేషన్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
+journal.cli.backup.rotation.failure.repo.missing = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ గమ్యం కనుగొనలేకపోయింది.
 
 journal.cli.backup.rotation.failure.repository.unsupported = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
@@ -384,7 +384,7 @@ journal.cli.backup.run.failure.broker.unreachable = బ్యాకప్ వి
 
 journal.cli.backup.run.failure.bucket.not.found = బ్యాకప్ విఫలమైంది: మీ క్రెడెన్షియల్స్ రిపోజిటరీ పేర్కొన్న bucket‌ను తెరవలేవు.
 
-journal.cli.backup.run.failure.failed = బ్యాకప్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
+journal.cli.backup.run.failure.failed = బ్యాకప్ విఫలమైంది: అది ఒక లోపంతో ఆగింది.
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = బ్యాకప్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
@@ -3803,3 +3803,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = ced సహాయకం { $
 journal.cli.transcribe.sound.probe.helper.exit.code = ced ప్రోబ్ సహాయకం { $code } కోడ్‌తో ముగిసింది: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = ced ప్రోబ్ సహాయకం పూర్తి కాకముందే ఆగింది: { $stderr }
+
+journal.cli.backup.destination.refused.access = మీ నిల్వ యాక్సెస్‌ను నిరాకరించింది. బకెట్ పేరును, ఈ క్రెడెన్షియల్స్ అక్కడ చదవడానికి, రాయడానికి, తొలగించడానికి వీలుందో లేదో సరిచూడండి. ఏదీ సేవ్ కాలేదు.
+
+journal.cli.backup.destination.refused.backup.key.refused = మీ నిల్వ ఈ క్రెడెన్షియల్స్‌ను అంగీకరించింది, కానీ అక్కడి బ్యాకప్‌ను మీ జర్నల్ సొంత కీ తెరవలేకపోయింది, కాబట్టి ఏదీ సేవ్ కాలేదు. దీని కోసం సహాయం పొందండి.
+
+journal.cli.backup.enable.refused.access = మీ నిల్వ యాక్సెస్‌ను నిరాకరించింది. బకెట్ పేరును, ఈ క్రెడెన్షియల్స్ అక్కడ చదవడానికి, రాయడానికి, తొలగించడానికి వీలుందో లేదో సరిచూడండి. ఏదీ ఆన్ కాలేదు.
+
+journal.cli.backup.offload.restore.reason.auth.failed = మీ జర్నల్ వాడే కీ మీ బ్యాకప్‌ను తెరవలేకపోయింది
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు, అందుకే రీస్టోర్ ఆగిపోయింది
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = ప్రూన్ విఫలమైంది: సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు.
+
+journal.cli.backup.restore.failure.access = రీస్టోర్ విఫలమైంది: ఈ క్రెడెన్షియల్స్‌తో గమ్యం యాక్సెస్‌ను నిరాకరించింది; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = రీస్టోర్ విఫలమైంది: ఎంటర్ చేసిన రికవరీ కీ ఈ బ్యాకప్‌ను తెరవడం లేదు; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = రీస్టోర్ విఫలమైంది: రిపోజిటరీ చెప్పే బకెట్‌ను ఈ క్రెడెన్షియల్స్ తెరవలేవు; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = రీస్టోర్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది; { $counters }.
+
+journal.cli.backup.restore.failure.locked = రీస్టోర్ విఫలమైంది: గమ్యంలోని బ్యాకప్ బిజీగా ఉంది; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = రీస్టోర్ విఫలమైంది: గమ్యంలో బ్యాకప్ ఏదీ లేదు; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = రీస్టోర్ విఫలమైంది: అది ఎక్కువ సేపు నడిచి ఆగిపోయింది; { $counters }.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = కొత్త రికవరీ కీకి మారడం పూర్తి కాకముందే మీ బ్యాకప్ సెటప్ మారిపోయింది, కాబట్టి కీని మళ్ళీ భర్తీ చేసినా ఇది పూర్తి కాదు. `{ $command_show }` రన్ చేసి కొత్త కీని సేవ్ చేయండి, పాత కీని కూడా అలాగే ఉంచుకోండి. తర్వాత సహాయం పొందండి.
+
+journal.cli.backup.rotation.failure.credentials.refused = రొటేషన్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
+
+journal.cli.backup.rotation.failure.journal.busy = మీ జర్నల్‌లో మరో మార్పు ఇంకా నడుస్తోంది. కొద్దిసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = రొటేషన్ విఫలమైంది: సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = మీ జర్నల్ పర్సనల్ డేటా సర్వర్ దీనిపై ఆధారపడి ఉంది కాబట్టి, మీ రికవరీ కీని భర్తీ చేయలేరు.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = మీ జర్నల్ వద్ద ఉన్న రికవరీ కీ ఈ బ్యాకప్‌ను తెరవడం లేదు, కాబట్టి ఇక్కడ కీని భర్తీ చేయలేం. దీని కోసం సహాయం పొందండి.
+
+journal.cli.backup.rotation.keys.changing = కొత్త రికవరీ కీకి మారడం పూర్తి కాలేదు. `{ $command_show }` రన్ చేసి కొత్త కీని సేవ్ చేయండి, పాత కీని కూడా అలాగే ఉంచుకోండి. అదే కొత్త కీతో పూర్తి చేయడానికి మళ్ళీ కీని భర్తీ చేయండి. అది పని చేయకపోతే సహాయం పొందండి.
+
+journal.cli.backup.rotation.keys.replaced = `{ $command_show }` రన్ చేసి అది చూపే కీని సేవ్ చేయండి. ఇప్పుడు మీ బ్యాకప్‌ను తెరిచేది ఆ కీనే.
+
+journal.cli.backup.rotation.keys.unchanged = మీ రికవరీ కీ భర్తీ కాలేదు. మీరు సేవ్ చేసిన కీనే ఉంచుకోండి.
+
+journal.cli.backup.teardown.already.off = బ్యాకప్ ఇప్పటికే ఆఫ్‌లో ఉంది, కాబట్టి ఆఫ్ చేయడానికి ఏమీ లేదు.
+
+journal.cli.client.erase.backups.unavailable.here = లోపం: మీ బ్యాకప్‌ల నుండి అంశాలను మీ జర్నల్ తీసివేయలేదు. మీ జర్నల్ నుండి మాత్రమే తుడిచివేయడానికి { $skip_backups } ఫ్లాగ్ ఇవ్వండి.

@@ -366,7 +366,7 @@ journal.window.sources.bluesky.fact.since = desde { $date }
 
 journal.window.sources.bluesky.footer.edits = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
 
-journal.window.sources.bluesky.footer.trash = para excluir uma publicação, um artigo ou uma ação do seu diário, abra o item no dia dele nas transcrições e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
+journal.window.sources.bluesky.footer.trash = para excluir um post, artigo ou ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
 journal.window.sources.bluesky.kind.article = artigos do Standard.site
 
@@ -890,7 +890,7 @@ journal.window.sources.email.discover.hint.paid.imap = o acesso IMAP neste prove
 
 journal.window.sources.email.discover.hint.per.device = crie uma senha do IMAP para este dispositivo nas configurações de segurança do seu provedor e cole abaixo.
 
-journal.window.sources.email.discover.hint.proton.bridge = o Proton Mail se conecta localmente pelo Proton Mail Bridge neste computador (127.0.0.1:1143 com STARTTLS), o que exige o Proton Mail pago. cole abaixo a senha do IMAP do Bridge e confie no certificado local dele. contas gratuitas do Proton podem exportar mensagens com a Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = o Proton Mail se conecta pelo Proton Mail Bridge no computador do seu diário (127.0.0.1:1143 com STARTTLS), o que exige o Proton Mail pago. cole abaixo a senha do IMAP do Bridge e confie no certificado local dele. contas gratuitas do Proton podem exportar mensagens com a Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.titan = se o acesso for recusado, ative os apps de e-mail de terceiros nas configurações do webmail da Titan.
 
@@ -1550,7 +1550,7 @@ journal.window.sources.email.steady.boundary1 = excluir no Gmail uma mensagem qu
 
 journal.window.sources.email.steady.boundary2 = as mensagens que você exclui dentro do seu diário vão para a lixeira do diário e não voltam numa sincronização futura.
 
-journal.window.sources.email.steady.boundary3 = para mover um e-mail para a lixeira, abra-o em transcrições e exclua.
+journal.window.sources.email.steady.boundary3 = para mover um e-mail para a lixeira, abra-o na visualização lembranças e exclua.
 
 journal.window.sources.email.steady.check.started = verificando se há mensagens novas no Gmail.
 
@@ -2718,7 +2718,7 @@ journal.window.sources.photos.picker.empty = não há fotos neste mês.
 
 journal.window.sources.photos.picker.heading = fotos no seu diário
 
-journal.window.sources.photos.picker.intro = selecione uma ou mais fotos para mover para a lixeira do seu diário. você também pode excluir qualquer foto a partir do dia dela nas transcrições.
+journal.window.sources.photos.picker.intro = selecione uma ou mais fotos para mover para a lixeira do seu diário. você também pode excluir qualquer foto a partir do dia dela na visualização lembranças.
 
 journal.window.sources.photos.picker.load.more = carregar mais
 

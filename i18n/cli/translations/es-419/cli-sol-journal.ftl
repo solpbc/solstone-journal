@@ -4014,12 +4014,12 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 journal.cli.journal.archive.export.help.v2 = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } portátil de tu diario con la configuración y las credenciales.{ $line_break }quedan fuera los registros de procesamiento, los índices de búsqueda que se pueden reconstruir, las cachés, los archivos de bloqueo y los archivos temporales.{ $line_break }con { $flag_without_processed_media }, quedan fuera el audio y el video procesados (incluido el audio importado). se incluyen las transcripciones, los resúmenes, las fotos, las importaciones que no son multimedia, los originales de importaciones que conservas y el contenido multimedia sin procesar o cuyo procesamiento falló.{ $line_break }con un filtro de fechas solo se incluyen los días seleccionados (no la configuración, las credenciales, las entidades, las facetas ni las importaciones).
 
 journal.cli.journal.archive.offload.note = { $days ->
-    [one] nota: { $days } día ({ $size }) de grabaciones anteriores se conserva solo en tu copia de seguridad y queda fuera de este { $token_zip }.
-    [many] nota: { $days } días ({ $size }) de grabaciones anteriores se conservan solo en tu copia de seguridad y quedan fuera de este { $token_zip }.
-   *[other] nota: { $days } días ({ $size }) de grabaciones anteriores se conservan solo en tu copia de seguridad y quedan fuera de este { $token_zip }.
+    [one] nota: { $days } día ({ $size }) de grabaciones anteriores se movió a tu copia de seguridad y no está en este { $token_zip }. abre copia de seguridad en tu diario para revisarlo o restaurarlo.
+    [many] nota: { $days } de días ({ $size }) de grabaciones anteriores se movieron a tu copia de seguridad y no están en este { $token_zip }. abre copia de seguridad en tu diario para revisarlos o restaurarlos.
+   *[other] nota: { $days } días ({ $size }) de grabaciones anteriores se movieron a tu copia de seguridad y no están en este { $token_zip }. abre copia de seguridad en tu diario para revisarlos o restaurarlos.
 }
 
-journal.cli.journal.archive.offload.degraded = aviso: no se pudo leer el registro completo de traslado. es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no estén en este { $token_zip }.
+journal.cli.journal.archive.offload.degraded = aviso: no se pudo leer el registro completo de lo que movió el traslado de contenido multimedia. es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no en este { $token_zip }. conserva tu copia y pide ayuda antes de dejar de usar este diario.
 
 journal.cli.journal.archive.omitted.media = { $files ->
     [one] se omitieron { $size } de audio y video procesados ({ $files } archivo)
@@ -4264,3 +4264,7 @@ journal.cli.sol.link.status.access.private = Acceso: solo tu cuenta, en { $endpo
 journal.cli.sol.link.status.unverified = Estado: sin verificar: hay algo en su punto de conexión privado, pero no se pudo confirmar que sea tuyo{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = esta restauración copia desde tu propio almacenamiento, y tu diario no tiene las credenciales de almacenamiento. abre tu diario en un navegador e ingrésalas ahí. o pon los detalles de almacenamiento con los que empezaste en un archivo JSON, con `repository`, `backend` y `credentials`, y ejecuta esto de nuevo con `--byo-credentials-file` y la ruta del archivo.
+
+journal.cli.journal.archive.stopped.try.again = vuelve a intentarlo y, si vuelve a detenerse, pide ayuda.
+
+journal.cli.sol.call.thinking.key.set = clave configurada

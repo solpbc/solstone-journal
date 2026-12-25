@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = 提供一个日期或 { $all_f
 
 journal.cli.backup.offload.restore.heading = 备份移出本机恢复：
 
-journal.cli.backup.offload.restore.reason.archive.unbound = 备份记录没有标明这些文件在哪个备份库中
+journal.cli.backup.offload.restore.reason.archive.unbound = 你的 journal 无法确认有些文件在哪个备份中，因此没有恢复这些文件
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = 你的备份尚未设置，所以无法取回已移出本机的文件
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = 无法连上备份目的地
+journal.cli.backup.offload.restore.reason.destination.admission.failed = 你的 journal 无法打开你的备份
 
-journal.cli.backup.offload.restore.reason.failed = 恢复尝试失败，原因未说明
+journal.cli.backup.offload.restore.reason.failed = 恢复在完成前停止了
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = 这台电脑没有足够的可用空间来取回这些文件
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = 移出本机内容的记录已损坏，无法用于恢复
+journal.cli.backup.offload.restore.reason.ledger.degraded = 备份内容的记录有一部分无法读取，因此你的 journal 无法判断要恢复什么
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = 你的 journal 的较早版本移出本机的媒体，其备份副本无法读取，所以没有恢复
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = 你的 journal �
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = 你的 journal 的较早版本移出本机的媒体，其备份副本与其记录不符，所以没有恢复
 
-journal.cli.backup.offload.restore.reason.locked = 目的地的备份已锁定，通常是因为有一次运行仍在进行，或有一次运行已中断
+journal.cli.backup.offload.restore.reason.locked = 你的 journal 或备份正忙，因此恢复已停止。过几分钟重试；如果再次发生，获取帮助
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = 缺少一个本应恢复的文件
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = 没有需要恢�
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = { $rclone_program } 程序不可用
 
-journal.cli.backup.offload.restore.reason.repo.missing = 目的地还没有备份
+journal.cli.backup.offload.restore.reason.repo.missing = 你的 journal 在目的地找不到你的备份
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = { $restic_program } 备份程序不可用
 
 journal.cli.backup.offload.restore.reason.restore.conflict = 这些文件里至少有一个，其应在的位置上已经有另一个文件，所以保留了已在那里的文件，没有恢复备份副本
 
-journal.cli.backup.offload.restore.reason.restore.held = 暂时无法恢复已移出本机的文件
+journal.cli.backup.offload.restore.reason.restore.held = 你的 journal 无法继续进行恢复
 
 journal.cli.backup.offload.restore.reason.restore.not.published = 这次至少有一个文件无法放回你的 journal，而且其位置上没有放入任何内容，所以稍后重试
 
-journal.cli.backup.offload.restore.reason.segment.identity = 你的 journal 里有一个录下的文件，无法对照其自身的身份记录进行验证
+journal.cli.backup.offload.restore.reason.segment.identity = 你的 journal 无法将有些文件匹配到它的任何录制文件，因此没有恢复这些文件
 
-journal.cli.backup.offload.restore.reason.segment.missing = 这些文件在 journal 中所属的位置，在这台电脑上已经不存在
+journal.cli.backup.offload.restore.reason.segment.missing = 有些文件所属的录制文件已不在你的 journal 中，因此没有恢复这些文件
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = 文件已经恢复，但之后更新 journal 的记录失败
 
-journal.cli.backup.offload.restore.reason.timeout = 运行时间过长，已经停止
+journal.cli.backup.offload.restore.reason.timeout = 你的备份响应时间过长，因此恢复已停止
 
 journal.cli.backup.offload.restore.reason.unknown.code = 无原因停止（{ $code }）
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = 清理失败：目的地拒绝了此�
 
 journal.cli.backup.prune.failure.auth.failed = 清理失败：备份密钥无法打开目的地。
 
-journal.cli.backup.prune.failure.binding.invalid = 清理失败：你的 journal 的备份设置已不再有效
+journal.cli.backup.prune.failure.binding.invalid = 清理失败：这台电脑与加密备份的关联被拒绝。
 
-journal.cli.backup.prune.failure.binding.superseded = 清理失败：较新的备份设置已替换这些设置
+journal.cli.backup.prune.failure.binding.superseded = 清理失败：你的 journal 的另一个副本接管了加密备份。
 
 journal.cli.backup.prune.failure.broker.error = 清理失败：{ $company } 运营的备份服务无法完成该请求
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = 清理失败：无法连�
 
 journal.cli.backup.prune.failure.bucket.not.found = 清理失败：你的凭据无法打开备份库所指定的存储桶
 
-journal.cli.backup.prune.failure.failed = 清理失败：未给出原因
+journal.cli.backup.prune.failure.failed = 清理失败：它因错误停止了。
 
 journal.cli.backup.prune.failure.journal.path.unresolved = 清理失败：无法找到你的 journal
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = 清理失败：{ $rclone_p
 
 journal.cli.backup.prune.failure.repo.exists = 清理失败：那里已经有备份
 
-journal.cli.backup.prune.failure.repo.missing = 清理失败：目的地还没有备份
+journal.cli.backup.prune.failure.repo.missing = 清理失败：找不到你的备份目的地。
 
 journal.cli.backup.prune.failure.repository.unsupported = 清理失败：你的备份设置中的备份库不以 { $s3_backend } 或 { $b2_backend } 开头，无法匹配其存储类型
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = 轮换失败：失败。
 
 journal.cli.backup.rotation.failure.access = 轮换失败：目的地拒绝了此次写入
 
-journal.cli.backup.rotation.failure.auth.failed = 轮换失败：目的地拒绝了凭据
+journal.cli.backup.rotation.failure.auth.failed = 轮换失败：备份密钥无法打开目的地。
 
-journal.cli.backup.rotation.failure.binding.invalid = 轮换失败：你的 journal 的备份设置已不再有效
+journal.cli.backup.rotation.failure.binding.invalid = 轮换失败：这台电脑与加密备份的关联被拒绝。
 
-journal.cli.backup.rotation.failure.binding.superseded = 轮换失败：较新的备份设置已替换这些设置
+journal.cli.backup.rotation.failure.binding.superseded = 轮换失败：你的 journal 的另一个副本接管了加密备份。
 
 journal.cli.backup.rotation.failure.broker.error = 轮换失败：{ $company } 运营的备份服务无法完成该请求
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = 轮换失败：无法�
 
 journal.cli.backup.rotation.failure.bucket.not.found = 轮换失败：你的凭据无法打开备份库所指定的存储桶
 
-journal.cli.backup.rotation.failure.failed = 轮换失败：未给出原因
+journal.cli.backup.rotation.failure.failed = 轮换失败：它因错误停止了。
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = 轮换失败：无法找到你的 journal
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = 轮换失败：{ $rclon
 
 journal.cli.backup.rotation.failure.repo.exists = 轮换失败：那里已经有备份
 
-journal.cli.backup.rotation.failure.repo.missing = 轮换失败：目的地还没有备份
+journal.cli.backup.rotation.failure.repo.missing = 轮换失败：找不到你的备份目的地。
 
 journal.cli.backup.rotation.failure.repository.unsupported = 轮换失败：你的备份设置中的备份库不以 { $s3_backend } 或 { $b2_backend } 开头，无法匹配其存储类型
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = 备份失败：无法连上 
 
 journal.cli.backup.run.failure.bucket.not.found = 备份失败：你的凭据无法打开备份库所指定的存储桶
 
-journal.cli.backup.run.failure.failed = 备份失败：未给出原因
+journal.cli.backup.run.failure.failed = 备份失败：它因错误停止了。
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = 备份失败：无法找到你的 journal
@@ -3717,3 +3717,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = ced 辅助程序未在 { $
 journal.cli.transcribe.sound.probe.helper.exit.code = ced 探测辅助程序已退出，退出码 { $code }：{ $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = ced 探测辅助程序在完成前被停止：{ $stderr }
+
+journal.cli.backup.destination.refused.access = 存储拒绝了访问。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。没有保存任何内容。
+
+journal.cli.backup.destination.refused.backup.key.refused = 存储接受了这些凭据，但你的 journal 自己的密钥无法打开那里的备份，因此没有保存任何内容。针对此问题获取帮助。
+
+journal.cli.backup.enable.refused.access = 存储拒绝了访问。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。没有开启任何内容。
+
+journal.cli.backup.offload.restore.reason.auth.failed = 你的 journal 使用的密钥无法打开你的备份
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = 加密备份未在服务门户中打开，因此恢复已停止
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = 清理失败：加密备份未在服务门户中打开。
+
+journal.cli.backup.restore.failure.access = 恢复失败：目的地拒绝了这些凭据的访问；{ $counters }。
+
+journal.cli.backup.restore.failure.auth.failed = 恢复失败：输入的恢复密钥无法打开这份备份；{ $counters }。
+
+journal.cli.backup.restore.failure.bucket.not.found = 恢复失败：这些凭据无法打开备份库所指定的存储桶；{ $counters }。
+
+journal.cli.backup.restore.failure.credentials.refused = 恢复失败：目的地拒绝了凭据；{ $counters }。
+
+journal.cli.backup.restore.failure.locked = 恢复失败：目的地的备份正忙；{ $counters }。
+
+journal.cli.backup.restore.failure.repo.missing = 恢复失败：目的地没有备份；{ $counters }。
+
+journal.cli.backup.restore.failure.timeout = 恢复失败：运行时间过长，已经停止；{ $counters }。
+
+journal.cli.backup.rotation.failure.backup.setup.changed = 在更换为新恢复密钥完成前，你的备份设置发生了变化，因此再次替换密钥无法完成此操作。运行 `{ $command_show }` 并保存新密钥，同时保留旧密钥，然后获取帮助。
+
+journal.cli.backup.rotation.failure.credentials.refused = 轮换失败：目的地拒绝了凭据。
+
+journal.cli.backup.rotation.failure.journal.busy = 你的 journal 的另一项更改仍在运行。稍后重试。
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = 轮换失败：加密备份未在服务门户中打开。
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = 无法替换你的恢复密钥，因为你的 journal 的个人数据服务器依赖它。
+
+journal.cli.backup.rotation.failure.recovery.key.refused = 你的 journal 现有的恢复密钥无法打开这份备份，因此无法在这里替换密钥。针对此问题获取帮助。
+
+journal.cli.backup.rotation.keys.changing = 更换为新恢复密钥未能完成。运行 `{ $command_show }` 并保存新密钥，同时保留旧密钥。再次替换密钥，以完成更换为同一新密钥。如果仍不行，获取帮助。
+
+journal.cli.backup.rotation.keys.replaced = 运行 `{ $command_show }` 并保存显示的密钥。现在打开备份使用的是这个密钥。
+
+journal.cli.backup.rotation.keys.unchanged = 你的恢复密钥未被替换。保留你之前保存的密钥。
+
+journal.cli.backup.teardown.already.off = 备份已经关闭，无需再关闭。
+
+journal.cli.client.erase.backups.unavailable.here = 错误：你的 journal 无法从备份中移除内容。传入 { $skip_backups } 可仅从你的 journal 中抹掉。

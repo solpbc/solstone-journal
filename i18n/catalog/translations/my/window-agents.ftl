@@ -278,7 +278,7 @@ journal.window.agents.byo.off.scope.note = ပြန်မဖွင့်မခ�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = ဂျာနယ်တွင် လက်မှတ် မရှိသေးပါ။
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = လိပ်စာက ဆာဗာမှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်ပေးသည်။ ဤစက်မှ စစ်ထားခြင်းဖြစ်သည်။ အေးဂျင့် ချိတ်မရသေးလျှင် ဆာဗာ၏ firewall ကို စစ်ပါ။
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = သင့်လိပ်စာသည် သင့်ဆာဗာမှတစ်ဆင့် သင့်ဂျာနယ်သို့ ရောက်သည်။ ဤစစ်ဆေးမှုကို သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ လုပ်ဆောင်ထားသဖြင့် အေးဂျင့် ချိတ်မရသေးပါက သင့်ဆာဗာ၏ firewall ကို စစ်ပါ။
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = ဤလိပ်စာက ဂျာနယ်ကို မရောက်သေးပါ။ ဆာဗာနှင့် ဝန်ဆောင်မှုပေးသူ၏ firewall တွင် ပေါ့တ် 443 ဖွင့်ထားကြောင်း စစ်ပါ။
 
@@ -358,9 +358,9 @@ journal.window.agents.connection.again.action = { $agent_name } ကို ပြ
 
 journal.window.agents.connection.again.instructions = { $agent_name } ကို ပြန်သတ်မှတ်ထားသလား၊ အခြားစက်ကို ရွှေ့ထားသလား။ ဤနေရာမှ ပြန်ချိတ်ဆက်ပါ။ မူလအေးဂျင့်အဖြစ် ဆက်ရှိပြီး ၎င်း၏ အမှတ်တရများနှင့် ကြည့်ခွင့်ရထားသည့်အရာများ ဆက်ရှိမည်။ အသစ်ချိတ်ဆက်ပြီးသည်နှင့် ယခုချိတ်ထားသည့် အေးဂျင့် အလုပ်မလုပ်တော့ပါ။
 
-journal.window.agents.connection.agents.on.this.device.and.through = ဤစက်ပေါ်ရှိ အေးဂျင့်များနှင့် solstone.me မှတစ်ဆင့် ချိတ်ဆက်သည့် အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။
+journal.window.agents.connection.agents.on.this.device.and.through = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များနှင့် solstone.me မှတစ်ဆင့် ချိတ်ဆက်သည့် အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။
 
-journal.window.agents.connection.agents.on.this.device.keep.working = ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။
+journal.window.agents.connection.agents.on.this.device.keep.working = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = solstone.me မှတစ်ဆင့် ချိတ်ဆက်သည့် အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။
 
@@ -537,15 +537,15 @@ journal.window.agents.local.address.taken = ဖွင့်ထားသည်၊
 
 journal.window.agents.local.addresses.one.taken = ဖွင့်ထားသည်၊ ဂျာနယ်လိပ်စာများထဲမှ တစ်ခုကို အခြားအရာက သုံးနေသည်
 
-journal.window.agents.local.taken.address.warning = ဤစက်ပေါ်ရှိ အခြားအရာတစ်ခုက { $address } ကို သုံးနေသည်။ ဤလိပ်စာကို သုံးသည့် အေးဂျင့်က ဂျာနယ်ကို မရောက်ဘဲ ထိုလိပ်စာတွင်ရှိသည့် အရာကို ရောက်မည်။ ၎င်းက ဤစက်ပေါ်ရှိ အခြားအကောင့်တစ်ခု၏ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။ ပြဿနာ မပြေလည်မချင်း { $address } မှတစ်ဆင့် ဖွင့်ထားသည့် စာမျက်နှာတွင် တွဲချိတ်ကုဒ် မထည့်ပါနှင့်။ ဖွင့်ထားသော စာမျက်နှာများကို ပိတ်ပါ။
+journal.window.agents.local.taken.address.warning = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက { $address } ကို သုံးနေသည်။ ထိုလိပ်စာကို သုံးသည့် အေးဂျင့်သည် သင့်ဂျာနယ်သို့ မရောက်ဘဲ ထိုနေရာတွင်ရှိသည့် အရာသို့ ရောက်မည်။ ၎င်းသည် ထိုကွန်ပျူတာပေါ်ရှိ အခြားဝင်ရောက်အကောင့်အောက်မှ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။ ပြဿနာ မပြေလည်မချင်း { $address } မှတစ်ဆင့် ဖွင့်ထားသည့် စာမျက်နှာတွင် တွဲချိတ်ကုဒ် မထည့်ပါနှင့်၊ ဖွင့်ထားသည်ရှိပါက ပိတ်ပါ။
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-       *[other] ဤစက်ပေါ်ရှိ အခြားအရာတစ်ခုက ဤလိပ်စာများကို သုံးနေသည်။ လိပ်စာတစ်ခုကို သုံးသည့် အေးဂျင့်က ဂျာနယ်ကို မရောက်ဘဲ ထိုလိပ်စာတွင်ရှိသည့် အရာကို ရောက်မည်။ ၎င်းက ဤစက်ပေါ်ရှိ အခြားအကောင့်တစ်ခု၏ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။ ပြဿနာ မပြေလည်မချင်း { $addresses } မှတစ်ဆင့် ဖွင့်ထားသည့် စာမျက်နှာတွင် တွဲချိတ်ကုဒ် မထည့်ပါနှင့်။ ဖွင့်ထားလျှင် ပိတ်ပါ။
-    }
+   *[other] သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက ဤလိပ်စာများကို သုံးနေသည်။ တစ်ခုကို သုံးသည့် အေးဂျင့်သည် သင့်ဂျာနယ်သို့ မရောက်ဘဲ ထိုနေရာတွင်ရှိသည့် အရာသို့ ရောက်မည်။ ၎င်းသည် ထိုကွန်ပျူတာပေါ်ရှိ အခြားဝင်ရောက်အကောင့်အောက်မှ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။ ပြဿနာ မပြေလည်မချင်း { $addresses } မှတစ်ဆင့် ဖွင့်ထားသည့် စာမျက်နှာတွင် တွဲချိတ်ကုဒ် မထည့်ပါနှင့်။ ဖွင့်ထားသည်ရှိပါက ပိတ်ပါ။
+}
 
 journal.window.agents.me.off.confirm.action = solstone.me ပိတ်
 
-journal.window.agents.me.off.confirm.body = ဤစက်၊ သင့် wifi သို့မဟုတ် VPN၊ သို့မဟုတ် ကိုယ်ပိုင် ဒိုမိန်းပေါ်ရှိ အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။ solstone.me မှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်သည့် အေးဂျင့်များ မချိတ်ဆက်နိုင်တော့ပါ။ ဂျာနယ်က မပြောင်းလဲပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+journal.window.agents.me.off.confirm.body = သင့်ဂျာနယ်၏ ကွန်ပျူတာ၊ သင့် Wi-Fi သို့မဟုတ် VPN၊ သို့မဟုတ် သင့်ကိုယ်ပိုင် ဒိုမိန်းပေါ်ရှိ အေးဂျင့်များ ဆက်အလုပ်လုပ်မည်။ solstone.me မှတစ်ဆင့် သင့်ဂျာနယ်ကို ချိတ်ဆက်သည့် အေးဂျင့်များ မချိတ်ဆက်နိုင်တော့ဘဲ သင့်ဂျာနယ်ကို မထိခိုက်ပါ။ ဤနေရာတွင် ပိတ်ခြင်းဖြင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းလဲပါ။
 
 journal.window.agents.me.off.receipt = solstone.me ပိတ်ထားသည်။ လိပ်စာနှင့် အေးဂျင့် တွဲချိတ်မှုများကို သိမ်းထားသည်။
 
@@ -619,7 +619,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
        *[other] solstone.me ကိုလည်း ဖွင့်ထားသည်။ အေးဂျင့် { $agents } ခုက ၎င်းမှတစ်ဆင့် ချိတ်ဆက်သည်။ { $agent_names }။
     }
 
-journal.window.agents.network.certificate.agent.variables = Claude Code စတင်ချိန်တွင် { $claude_variable } ကို ထိုဖိုင်အဖြစ် သတ်မှတ်ပါ။ Codex CLI အတွက် { $codex_variable } ကို ထိုဖိုင်အဖြစ် သတ်မှတ်ပါ။ TLS အတည်ပြုစစ်ဆေးမှုကို ဆက်ဖွင့်ထားပါ။ ဤလိပ်စာလိုသည့် အေးဂျင့်အတွက်သာ ဤဆက်တင်များကို သုံးပါ။ ဂျာနယ်၏ CA က လက်မှတ်ထိုးထားသည့် လက်မှတ်မှန်သမျှကို ထိုအေးဂျင့်က ယုံကြည်မည်။ ဤဆက်တင်များကြောင့် ဘရောက်ဇာက CA ကို ယုံကြည်မည် မဟုတ်ပါ။ ဤစက်၏ ကွန်ရက်လိပ်စာ ပြောင်းလျှင် လိပ်စာအသစ်ကို သုံးပါ။ လက်မှတ်အသစ်ကို ယခင် CA ကပင် လက်မှတ်ထိုးသည်။
+journal.window.agents.network.certificate.agent.variables = Claude Code စတင်ချိန်တွင် { $claude_variable } ကို ထိုဖိုင်အဖြစ် သတ်မှတ်ပါ။ Codex CLI အတွက် { $codex_variable } ကို ထိုဖိုင်အဖြစ် သတ်မှတ်ပါ။ TLS အတည်ပြုစစ်ဆေးမှုကို ဆက်ဖွင့်ထားပါ။ ဤလိပ်စာလိုသည့် အေးဂျင့်အတွက်သာ ဤဆက်တင်များကို သုံးပါ: သင့်ဂျာနယ်၏ CA က လက်မှတ်ထိုးထားသည့် မည်သည့်လက်မှတ်ကိုမဆို ထိုအေးဂျင့်က ယုံကြည်မည်။ ဤဆက်တင်များသည် သင့်ဘရောက်ဇာကို CA အား ယုံကြည်စေမည် မဟုတ်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာ၏ ကွန်ရက်လိပ်စာ ပြောင်းပါက လိပ်စာအသစ်ကို သုံးပါ။ လက်မှတ်အသစ်ကို ယခင် CA ကပင် လက်မှတ်ထိုးသည်။
 
 journal.window.agents.notice.connected.body = ကိုယ်တိုင် ချိတ်ဆက်ခဲ့လျှင် ဘာမှလုပ်ရန် မလိုပါ။ မချိတ်ဆက်ခဲ့လျှင် အေးဂျင့်များ မြင်ကွင်းတွင် ချိတ်ဆက်မှု ဖြတ်ပါ။
 
@@ -808,7 +808,7 @@ journal.window.agents.section.heading.paused = ခဏရပ်ထားသည်
 
 journal.window.agents.section.heading.suggestions = အကြံပြုချက်များ
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = ဤစက်ပေါ်ရှိ အေးဂျင့်များကို ပိတ်မည်လား။
+journal.window.agents.section.heading.turn.off.agents.on.this.device = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များကို ပိတ်မည်လား။
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များကို ပိတ်မည်လား။
 
@@ -832,7 +832,7 @@ journal.window.agents.service.address.not.ready = { $slot1 } လိပ်စာ 
 
 journal.window.agents.service.address.refused = { $slot1 } က ဤဂျာနယ်၏ တောင်းဆိုချက်ကို နားမလည်ခဲ့ပါ။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ခြင်းက အဆင်ပြေစေနိုင်သည်။ ဂျာနယ်က အလိုအလျောက် ဆက်စမ်းနေသည်။
 
-journal.window.agents.service.bootstrap.failed = ဂျာနယ်က ဤကွန်ပျူတာတွင် သိမ်းထားသည့် အချက်အလက်များဖြင့် { $slot1 } လိပ်စာကို သတ်မှတ်၍ မရခဲ့ပါ။ ပုံမှန်အားဖြင့် စောင့်ရုံဖြင့် မရဘဲ ပြင်ရန် လိုသည်။ မအောင်မြင်သည့် အဆင့်ကို ဂျာနယ်၏ လုပ်ဆောင်မှုမှတ်တမ်းတွင် ဖော်ပြထားသည်။ { $slot2 } ကို လုပ်ဆောင်ပါ။
+journal.window.agents.service.bootstrap.failed = သင့်ဂျာနယ်သည် ၎င်း၏ ကွန်ပျူတာတွင် သိမ်းထားသည့် အရာများဖြင့် { $slot1 } လိပ်စာကို စီစဉ်သတ်မှတ်၍ မရခဲ့ပါ။ ဤပြဿနာသည် အများအားဖြင့် အချိန်စောင့်ရုံဖြင့် မပြေလည်ဘဲ ပြင်ဆင်ရန် လိုအပ်သည်။ မအောင်မြင်သည့် အဆင့်ကို သင့်ဂျာနယ်၏ လုပ်ဆောင်မှုမှတ်တမ်းတွင် ဖော်ပြထားသည်: { $slot2 } ကို လုပ်ဆောင်ပါ။
 
 journal.window.agents.service.certificate.wait = လက်မှတ်ထုတ်ပေးသည့် အဖွဲ့၏ လက်ရှိ သတ်မှတ်ပမာဏ ကုန်သွားပြီ။ ဂျာနယ်က အလှည့်စောင့်နေပြီး အလိုအလျောက် ထပ်စမ်းမည်။ ဘာမှလုပ်ရန် မလိုပါ။ အဆင်သင့်ဖြစ်လျှင် ဤနေရာတွင် ပေါ်လာမည်။
 
@@ -844,7 +844,7 @@ journal.window.agents.service.offline = ဂျာနယ် ယခု အော�
 
 journal.window.agents.service.retrying = ဂျာနယ်က အလိုအလျောက် ဆက်စမ်းနေသည်
 
-journal.window.agents.service.services.unavailable = ဤကွန်ပျူတာက { $slot1 } ကို ချိတ်ဆက်မရခဲ့ပါ။ ဝန်ဆောင်မှု ပြန်စချိန်တွင် ထပ်စမ်းမည်
+journal.window.agents.service.services.unavailable = သင့်ဂျာနယ်၏ ကွန်ပျူတာသည် { $slot1 } ကို ချိတ်ဆက်မရခဲ့ပါ။ ဝန်ဆောင်မှု ပြန်စတင်ချိန်တွင် ထပ်စမ်းမည်
 
 journal.window.agents.service.subscription = { $slot1 } မဖွင့်ရသေးပါ။ ဂျာနယ်က အလိုအလျောက် ဆက်စမ်းနေသည်။ ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်သည့်အဆင့်များကို အပြီးလုပ်ပါ။
 
@@ -916,9 +916,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = ဖွင့်ထ
 
 journal.window.agents.status.text.on.but.something.else.has.the = ဖွင့်ထားသည်၊ လိပ်စာကို အခြားအရာက သုံးနေသည်
 
-journal.window.agents.status.text.on.but.this.device.isn.t = ဖွင့်ထားသည်၊ ဤစက်က ဂျာနယ်သုံးနိုင်သည့် ကွန်ရက်တွင် မရှိပါ
+journal.window.agents.status.text.on.but.this.device.isn.t = ဖွင့်ထားသည်၊ သင့်ဂျာနယ်၏ ကွန်ပျူတာသည် ဂျာနယ်သုံးနိုင်သည့် ကွန်ရက်တွင် မရှိပါ
 
-journal.window.agents.status.text.on.but.your.journal.can.t = ဖွင့်ထားသည်၊ ဂျာနယ်က ဤစက်၏ လိပ်စာများကို ဖတ်၍ မရပါ
+journal.window.agents.status.text.on.but.your.journal.can.t = ဖွင့်ထားသည်၊ သင့်ဂျာနယ်သည် ကွန်ပျူတာ၏ လိပ်စာများကို ဖတ်၍ မရပါ
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = ဖွင့်ထားသည်၊ ဂျာနယ်က ၎င်း၏ လိပ်စာများကို ဖွင့်မရခဲ့ပါ
 
@@ -1030,9 +1030,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = သင့�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = ဂျာနယ်နှင့် စက်တူပေါ်ရှိ အေးဂျင့်များ
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = ဤစက်ပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို ချိတ်ဆက်၍ မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တစ်ခုချင်းစီ ကြည့်နိုင်သည့်အရာများကို ပြန်ဖွင့်သည့်အချိန်အတွက် သိမ်းထားသည်။
+journal.window.agents.visible.text.agents.on.this.device.can.t = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များသည် သင့်ဂျာနယ်ကို ချိတ်ဆက်၍ မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တစ်ခုချင်းစီ ကြည့်နိုင်သည့်အရာများကို ပြန်ဖွင့်ချိန်အတွက် သိမ်းထားသည်။
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = စက္ကန့်အနည်းငယ်အတွင်း ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်၍ မရတော့ပါ။
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များသည် စက္ကန့်အနည်းငယ်အတွင်း သင့်ဂျာနယ်ကို ချိတ်ဆက်၍ မရတော့ပါ။
 
 journal.window.agents.visible.text.agents.on.your.network = သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ
 
@@ -1044,7 +1044,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = မ�
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = သင့် wifi သို့မဟုတ် VPN ပေါ်ရှိ အခြားစက်တစ်လုံးမှ အေးဂျင့် · ထိုစက်နှင့် ကွန်ရက်တူသည့် လိပ်စာကို သုံးပါ
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = ဤလိပ်စာကို သုံးသည့် အေးဂျင့်က ဂျာနယ်ကို မရောက်ဘဲ ထိုလိပ်စာတွင်ရှိသည့် အရာကို ရောက်မည်။ ၎င်းက ဤစက်ပေါ်ရှိ အခြားအကောင့်တစ်ခု၏ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = ထိုလိပ်စာကို သုံးသည့် အေးဂျင့်သည် သင့်ဂျာနယ်သို့ မရောက်ဘဲ ထိုနေရာတွင်ရှိသည့် အရာသို့ ရောက်မည်။ ၎င်းသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားဝင်ရောက်အကောင့်အောက်မှ ဂျာနယ် သို့မဟုတ် သင့်ဂျာနယ်ဟန်ဆောင်သည့် ပရိုဂရမ် ဖြစ်နိုင်သည်။
 
 journal.window.agents.visible.text.and = နှင့်
 
@@ -1078,7 +1078,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = ဂျ
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = အေးဂျင့်များ ဂျာနယ်ကို မည်သို့ ချိတ်ဆက်သနည်း
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = အခြားစက်က ဤလိပ်စာများကို ချိတ်မရလျှင် ဤစက်၏ firewall က အဝင်ချိတ်ဆက်မှုများကို ပိတ်ထားသည်လား စစ်ပါ။
+journal.window.agents.visible.text.if.another.device.can.t.reach = အခြားစက်တစ်လုံးက ၎င်းတို့ကို ချိတ်ဆက်မရပါက သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ firewall က အဝင်ချိတ်ဆက်မှုများကို ပိတ်ထားခြင်း ရှိမရှိ စစ်ပါ။
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = ဂျာနယ်ဖွင့်ထားသည့် စက်တွင် OpenSSH ကိုပါ သုံးနိုင်လျှင် ကိုယ်တိုင်ထိန်းချုပ်သည့် အများသုံးဆာဗာမှ TCP ပေါ့တ် 443 ကို ဤလိပ်စာဆီ လွှဲပို့ပါ။ ကုဒ်ဝှက်ထားသည့် ဘိုက်များကို မပြောင်းပါနှင့်။
 
@@ -1152,21 +1152,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = ဖွင့�
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = အေးဂျင့်များအတွက် ဝန်ဆောင်မှုပေးသည့် ဂျာနယ်အပိုင်း မလည်ပတ်သဖြင့် ဤလိပ်စာများ ပိတ်ထားသည်။
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = အေးဂျင့်များအတွက် ဝန်ဆောင်မှုပေးသည့် ဂျာနယ်အပိုင်း မလည်ပတ်သဖြင့် ဤစက်ပေါ်ရှိ အေးဂျင့်များ မချိတ်ဆက်နိုင်ပါ။
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = အေးဂျင့်များကို ဝန်ဆောင်မှုပေးသည့် သင့်ဂျာနယ်အပိုင်း မလည်ပတ်သဖြင့် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ မချိတ်ဆက်နိုင်ပါ။
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } လည်ပတ်ပေးသည့် ရီလေးက နှစ်ဖက်စလုံး၏ ကွန်ရက်လိပ်စာများ၊ ချိတ်ဆက်သည့်အချိန်နှင့် ဖြတ်သန်းသည့် ဒေတာပမာဏကို မြင်ရသည်။ လိပ်စာအတွက် ထုတ်ပြန်ထားသည့် စည်းမျဉ်းအရ ရီလေးက လက်မှတ်ရခွင့်မရှိဘဲ ဂျာနယ်ကသာ ရနိုင်သည်။ solstone.me အမည်ကို ထိန်းချုပ်သူများဖြစ်သည့် ယနေ့ { $slot2 } နှင့် Cloudflare က ထိုစည်းမျဉ်းကို ပြောင်းပြီး ကိုယ်ပိုင်လက်မှတ် ထုတ်ယူကာ အေးဂျင့်များ ဖတ်သည့်အရာကို ဖတ်နိုင်သည်။ { $slot3 } က ထိုသို့ မလုပ်ပါ။ ပုံမှန်အားဖြင့် လက်မှတ်အသစ်က အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းထဲတွင် ပေါ်မည်။ ထိုနည်းဖြင့် မြင်ရသည့် အထောက်အထားကို သုံးပြီး အေးဂျင့်၏ ချိတ်ဆက်မှု မဖြတ်မချင်း ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။ ကိုယ်တိုင် ဖန်တီးထားသည့် ကီးဖြစ်လျှင် ၎င်းကို မရုပ်သိမ်းမချင်း ချိတ်ဆက်နိုင်မည်။
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = ဆာဗာပေါ်ရှိ OpenSSH က ဤလွှဲပို့မှုကို အများသုံး ပေါ့တ် 443 တွင် လက်ခံခွင့်ပြုရမည်။ GatewayPorts ကို yes သတ်မှတ်ပြီး ထိုပေါ့တ်တွင် လက်ခံခွင့်ရှိသည့် အကောင့်ကို သုံးပါ။
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = ဤစက် ကွန်ရက်ကို ပြန်ဝင်လျှင် ဤလိပ်စာများ ပြောင်းနိုင်သည်။ တစ်ခုပြောင်းလျှင် အေးဂျင့်ကို လိပ်စာအသစ် ပေးပါ။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ရန် လိုနိုင်သည်။
+journal.window.agents.visible.text.these.addresses.can.change.when.this = သင့်ဂျာနယ်၏ ကွန်ပျူတာသည် ကွန်ရက်တစ်ခုသို့ ပြန်ဝင်ချိန်တွင် ဤလိပ်စာများ ပြောင်းနိုင်သည်။ တစ်ခု ပြောင်းပါက သင့်အေးဂျင့်ကို လိပ်စာအသစ် ပေးပါ။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ရန် လိုနိုင်သည်။
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ဤလိပ်စာကို အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းတွင် အမြဲတမ်း ထည့်ထားမည်။
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = ဤကုဒ် ဖွင့်မထားတော့ပါ။ ထည့်ပြီးဖြစ်လျှင် ဘရောက်ဇာတွင် ဂျာနယ်စာမျက်နှာကို ဖွင့်ပြီး အပြီးလုပ်ပါ။
 
-journal.window.agents.visible.text.this.device.has.no.local.network = ဤစက်တွင် ဂျာနယ်သုံးနိုင်သည့် စက်တွင်းကွန်ရက် သို့မဟုတ် VPN လိပ်စာ ယခု မရှိပါ။ ဂျာနယ်က စက်တွင်းကွန်ရက်နှင့် VPN လိပ်စာများကိုသာ သုံးသည်။ အများသုံးလိပ်စာ သို့မဟုတ် စက်နှစ်လုံး တိုက်ရိုက်ချိတ်ထားသည့် ကြိုးကို မသုံးပါ။ ဤစက် သုံး၍ရသော ကွန်ရက်ကို ဝင်သည့်အခါ ၎င်း၏ လိပ်စာများကို အလိုအလျောက် ဖွင့်မည်။
+journal.window.agents.visible.text.this.device.has.no.local.network = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် ဂျာနယ်သုံးနိုင်သည့် စက်တွင်းကွန်ရက် သို့မဟုတ် VPN လိပ်စာ ယခု မရှိပါ။ သင့်ဂျာနယ်သည် စက်တွင်းကွန်ရက်နှင့် VPN လိပ်စာများကိုသာ သုံးပြီး အများသုံးလိပ်စာ သို့မဟုတ် စက်နှစ်လုံး တိုက်ရိုက်ချိတ်ထားသည့် ကြိုးကို မသုံးပါ။ ထိုကွန်ပျူတာသည် သုံးနိုင်သည့် ကွန်ရက်ကို ဝင်ချိန်တွင် ဂျာနယ်က ၎င်း၏ လိပ်စာများကို အလိုအလျောက် ဖွင့်မည်။
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = ဤစက်က solstone.me ကို ယခု ချိတ်ဆက်မရသဖြင့် အေးဂျင့်များက ထိုလမ်းကြောင်းမှ ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်က အလိုအလျောက် ဆက်စမ်းနေသည်။
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = သင့်ဂျာနယ်၏ ကွန်ပျူတာသည် solstone.me ကို ယခု မချိတ်ဆက်နိုင်သဖြင့် အေးဂျင့်များသည် ထိုလမ်းကြောင်းမှ သင့်ဂျာနယ်ကို မချိတ်ဆက်နိုင်ပါ။ သင့်ဂျာနယ်က အလိုအလျောက် ဆက်စမ်းနေသည်။
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = ဤဂျာနယ်ဗားရှင်းတွင် မရသေးပါ။
 
@@ -1180,7 +1180,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = DNS ဝန်�
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = ပြန်ဖတ်နိုင်သည်အထိ ဤလိပ်စာများ ပိတ်ထားမည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တစ်ခုချင်းစီ ကြည့်နိုင်သည့်အရာများ မပြောင်းလဲပါ။
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = ပြန်ဖတ်နိုင်သည်အထိ ယခင်အတိုင်း ရှိမည်။ ယခု ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို မချိတ်ဆက်နိုင်ပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တစ်ခုချင်းစီ ကြည့်နိုင်သည့်အရာများ မပြောင်းလဲပါ။
+journal.window.agents.visible.text.until.it.can.this.stays.as = ပြန်ဖတ်နိုင်သည်အထိ ဤအခြေအနေသည် ယခင်အတိုင်း ရှိမည်ဖြစ်ပြီး ယခု သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များသည် သင့်ဂျာနယ်ကို မချိတ်ဆက်နိုင်ပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တစ်ခုချင်းစီ ကြည့်နိုင်သည့်အရာများ မပြောင်းလဲပါ။
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = ပြဿနာ မပြေလည်မချင်း ဤလိပ်စာမှတစ်ဆင့် ဖွင့်ထားသည့် စာမျက်နှာတွင် တွဲချိတ်ကုဒ် မထည့်ပါနှင့်။ ဖွင့်ထားသော စာမျက်နှာများကို ပိတ်ပါ။
 
@@ -1208,7 +1208,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = ဘရော�
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = ဂျာနယ်က ဤလိပ်စာများအတွက် လက်မှတ်ကို ဖတ်၍လည်းကောင်း၊ ဖန်တီး၍လည်းကောင်း မရသဖြင့် မဖွင့်ရသေးပါ။ အလိုအလျောက် ဆက်စမ်းနေသည်။
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = ဂျာနယ်က ဤစက်၏ ကွန်ရက်လိပ်စာများကို ယခု ဖတ်မရသဖြင့် တစ်ခုမျှ မဖွင့်ရသေးပါ။ အလိုအလျောက် ဆက်စမ်းနေသည်။
+journal.window.agents.visible.text.your.journal.can.t.read.this = သင့်ဂျာနယ်သည် ၎င်း၏ ကွန်ပျူတာ၏ ကွန်ရက်လိပ်စာများကို ယခု ဖတ်မရသဖြင့် တစ်ခုမျှ မဖွင့်ရသေးပါ။ အလိုအလျောက် ဆက်စမ်းနေသည်။
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = ဂျာနယ်က သင့်ကွန်ရက်ပေါ်တွင် ၎င်း၏ လိပ်စာများကို ဖွင့်မရခဲ့ပါ။ အလိုအလျောက် ဆက်စမ်းနေသည်။
 
@@ -1234,7 +1234,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = ဤလ
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = ဂျာနယ် ဆက်တင်ဖိုင်ထဲတွင် ဂျာနယ် နားမလည်သည့် တန်ဖိုးတစ်ခု ရှိသဖြင့် ဤဆက်တင် ပိတ်ထားသည်။ ဖွင့်လိုက်လျှင် ထိုတန်ဖိုးကို အစားထိုးမည်။
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = ဂျာနယ် ဆက်တင်ဖိုင်ထဲတွင် ဂျာနယ် နားမလည်သည့် တန်ဖိုးတစ်ခု ရှိသဖြင့် ဤစက်ပေါ်ရှိ အေးဂျင့်များကို ဝင်ခွင့်မပေးပါ။ ဖွင့်လိုက်လျှင် ထိုတန်ဖိုးကို အစားထိုးမည်။
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = သင့်ဂျာနယ်၏ ဆက်တင်ဖိုင်တွင် ဂျာနယ် နားမလည်သည့် တန်ဖိုးတစ်ခု ရှိသဖြင့် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များကို ဝင်ခွင့်မပေးပါ။ ဤအရာကို ဖွင့်ခြင်းဖြင့် ထိုတန်ဖိုးကို အစားထိုးမည်။
 
 journal.window.agents.visible.text.your.server = သင့်ဆာဗာ
 
@@ -1284,9 +1284,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = ရီလေ�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = DNS ဝန်ဆောင်မှုတွင် A မှတ်တမ်းကို ဦးစွာ ဖျက်ပြီးမှ CAA မှတ်တမ်းကို ဖျက်ပါ။ နှစ်ခုလုံး တစ်ပြိုင်တည်းလည်း ဖျက်နိုင်သည်။ မရှိတော့သည့် ဆာဗာကို A မှတ်တမ်းက ဆက်ညွှန်းမနေပါစေနှင့်။
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = လက်မှတ် ရယူနေသည်၊ တစ်မိနစ် မပြည့်ပါ။ လက်မှတ်၏ ကီးက ဤစက်ထဲမှ လုံးဝ မထွက်ပါ။
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = လက်မှတ် ရယူနေသည် (တစ်မိနစ် မပြည့်ပါ)။ ၎င်း၏ ကီးသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အခါမျှ မထွက်ပါ။
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = လက်မှတ် ရယူနေသည်။ လက်မှတ်၏ ကီးက ဤစက်ထဲမှ လုံးဝ မထွက်ပါ။
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = လက်မှတ် ရယူနေသည်။ ၎င်း၏ ကီးသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အခါမျှ မထွက်ပါ။
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = ဂျာနယ်အတွက် လိပ်စာရယူနေသည်
 
@@ -1318,9 +1318,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = ချိတ�
 
 journal.window.agents.window.explanation.something.else.is.using.it = အခြားအရာက သုံးနေသည်
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = ဤစက်ပေါ်ရှိ အခြားအရာတစ်ခုက အေးဂျင့်များအတွက် ဂျာနယ်လိပ်စာကို သုံးနေသည်။
+journal.window.agents.window.explanation.something.else.on.this.device.is = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက အေးဂျင့်များအတွက် သင့်ဂျာနယ်လိပ်စာကို သုံးနေသည်။
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = ဤစက်ပေါ်ရှိ အခြားအရာတစ်ခုက သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များအတွက် ဂျာနယ်လိပ်စာများထဲမှ တစ်ခုကို သုံးနေသည်။
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များအတွက် ဂျာနယ်လိပ်စာများထဲမှ တစ်ခုကို သုံးနေသည်။
 
 journal.window.agents.window.explanation.the.device.running.your.journal = ဂျာနယ်ဖွင့်ထားသည့် စက်
 
@@ -1336,7 +1336,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = windo
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ဤအမှတ်တရကို ဖတ်မရခဲ့ပါ။
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = ဤစက်ပေါ်ရှိ အေးဂျင့်များကို ပိတ်
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များကို ပိတ်
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်ရှိ အေးဂျင့်အတွက်သာ ဤလိပ်စာကို သုံးပါ။ အခြားစက်ပေါ်ရှိ အေးဂျင့်အတွက် သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များကို ဖွင့်ပြီး ကွန်ရက်လိပ်စာ သုံးပါ။
 
@@ -3904,7 +3904,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = စက်တွင်း အခြေအနေ ပြောင်းသွားသည်။ ပြန်စစ်ပါ
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = ဤစက်ပေါ်တွင် စက်တွင်း စဉ်းစားမှု မစနိုင်ပါ။
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင် စက်တွင်း စဉ်းစားမှု မစတင်နိုင်ပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = မော်ဒယ်တန်ဖိုးက စာသားဖြစ်ရမည်။ ကွက်လပ် မထားရပါ။
 
@@ -4642,3 +4642,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = စီမံလုပ်ဆောင်မှုသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင် တိုက်ရိုက် လည်ပတ်မည်။ သင့်ချိတ်ဆက်ရာလိပ်စာကို ဆက်သိမ်းထားမည်။ အချိန်မရွေး ပြန်ပြောင်းနိုင်သည်။
+
+journal.window.thinking.chatgpt.store.unavailable = သင့်ဂျာနယ်သည် ၎င်း၏ ChatGPT ဝင်ရောက်ထားမှုကို ယခု ဖွင့်၍ မရပါ။ ထပ်စမ်းရန် ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ။ ဆက်ဖြစ်နေပါက သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ ကီးသိုလှောင်စနစ် (ဥပမာ Linux ပေါ်ရှိ keyring) လည်ပတ်နေပြီး သော့ဖွင့်ထားခြင်း ရှိမရှိ စစ်ပါ။

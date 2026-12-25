@@ -4293,3 +4293,39 @@ journal.window.import.removal.receipt.erase.when.one = { $when ->
     [tomorrow] será apagada amanhã a menos que você a recupere.
    *[date] será apagada em { $erase_day } a menos que você a recupere.
     }
+
+journal.window.import.consent.removal.never.started.many = elas nunca começaram, então não trouxeram nada para o seu diário.
+
+journal.window.import.consent.removal.never.started.one = ela nunca começou, então não trouxe nada para o seu diário.
+
+journal.window.import.consent.removal.never.started.own.erase = isto apaga qualquer arquivo original que cada importação guardou e a linha dela no seu histórico de importações.
+
+journal.window.import.consent.removal.never.started.own.move = isto move para a lixeira qualquer arquivo original que cada importação guardou e a linha dela no seu histórico de importações.
+
+journal.window.import.detail.audio.gap.part = { $start } a { $end } da gravação
+
+journal.window.import.detail.audio.gap.recording = { $start } a { $end } da gravação de { $recorded }
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+        [one] parte de uma gravação não pôde ser lida, então ela não está no seu diário. o resto da gravação está.
+        [many] partes de { $count } de gravações não puderam ser lidas, então elas não estão no seu diário. o resto de cada uma está.
+       *[other] partes de { $count } gravações não puderam ser lidas, então elas não estão no seu diário. o resto de cada uma está.
+    }
+
+journal.window.import.detail.audio.gap.step.app = se o arquivo original ainda estiver em { $app }, reproduza-o lá para verificar o que falta. seu diário não vai tentar novamente.
+
+journal.window.import.detail.audio.gap.step.file = se você ainda tiver o arquivo original, reproduza-o para verificar o que falta. seu diário não vai tentar novamente.
+
+journal.window.import.detail.details.label = detalhes
+
+journal.window.import.history.count.imports = { $import_quantity ->
+        [one] { $imports } importação
+        [many] { $imports } de importações
+       *[other] { $imports } importações
+    }
+
+journal.window.import.import.delete.copy.waits.erase = isto não foi apagado porque uma importação ou outra exclusão ainda está em andamento. tente novamente quando ela terminar.
+
+journal.window.import.import.delete.copy.waits.move = isto não foi movido porque uma importação ou outra exclusão ainda está em andamento. tente novamente quando ela terminar.
+
+journal.window.import.removal.date.added = adicionada em { $day }

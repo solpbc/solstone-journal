@@ -245,13 +245,12 @@ journal.cli.journal.archive.negative.identity = die Identität des Ursprungs ist
 
 journal.cli.journal.archive.negative.size = die Größe der regulären Datei ist negativ
 
-journal.cli.journal.archive.offload.degraded = Warnung: das Protokoll der Auslagerung konnte nicht vollständig gelesen werden. manche älteren Aufnahmen sind möglicherweise nur in deiner Sicherung und fehlen in diesem { $token_zip }.
+journal.cli.journal.archive.offload.degraded = Warnung: der vollständige Nachweis darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden. einige ältere Aufnahmen liegen möglicherweise nur in deiner Sicherung und nicht in diesem { $token_zip }. behalte deine Sicherung und hol dir Hilfe, bevor du dieses Journal außer Betrieb nimmst.
 
-journal.cli.journal.archive.offload.note =
-    { $days ->
-        [one] Hinweis: ältere Aufnahmen von { $days } Tag ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { $token_zip }.
-       *[other] Hinweis: ältere Aufnahmen von { $days } Tagen ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { $token_zip }.
-    }
+journal.cli.journal.archive.offload.note = { $days ->
+    [one] Hinweis: { $days } Tag ({ $size }) älterer Aufnahmen wurde in deine Sicherung verschoben und ist nicht in diesem { $token_zip }. öffne Sicherung in deinem Journal, um ihn zu prüfen oder wiederherzustellen.
+   *[other] Hinweis: { $days } Tage ({ $size }) älterer Aufnahmen wurden in deine Sicherung verschoben und sind nicht in diesem { $token_zip }. öffne Sicherung in deinem Journal, um sie zu prüfen oder wiederherzustellen.
+}
 
 journal.cli.journal.archive.omitted.media =
     { $files ->
@@ -3996,3 +3995,7 @@ journal.cli.sol.link.status.access.private = Zugriff: nur dein Konto, unter { $e
 journal.cli.sol.link.status.unverified = Status: nicht überprüft: an seinem privaten Endpoint ist etwas erreichbar, aber es ließ sich nicht bestätigen, dass es dir gehört{ $line_break }
 
 journal.cli.journal.recovery.retry.storage.needed = diese Wiederherstellung kopiert aus deinem eigenen Speicher, und dein Journal hat die Speicher-Zugangsdaten nicht. öffne dein Journal in einem Browser und gib sie dort ein. oder lege die Speicherdetails, mit denen du begonnen hast, in einer JSON-Datei mit `repository`, `backend` und `credentials` ab und führe dies erneut mit `--byo-credentials-file` und dem Dateipfad aus.
+
+journal.cli.journal.archive.stopped.try.again = versuch es noch einmal, und falls es wieder stoppt, hol dir Hilfe.
+
+journal.cli.sol.call.thinking.key.set = Schlüssel gesetzt

@@ -1030,7 +1030,7 @@ journal.window.settings.field.label.keep.originals = 保留原始文件
 
 journal.window.settings.field.label.leave.out.other.voices = 排除其他声音
 
-journal.window.settings.field.label.log.retention = 日志保留期限
+journal.window.settings.field.label.log.retention = 自动抹掉较旧的日志
 
 journal.window.settings.field.label.lucide.icon = lucide 图标
 
@@ -1777,10 +1777,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [none-erasing] 已从你的备份中移除，并抹掉碍事的内容
     [none-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已从你的备份中移除
-    [transcripts-erasing] 在转写中已从你的备份中移除，并抹掉碍事的内容
-    [transcripts-except] 在转写中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已从你的备份中移除
+    [transcripts-erasing] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已从你的备份中移除
     [body-erasing] 在身体中已从你的备份中移除，并抹掉碍事的内容
     [body-except] 在身体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -1829,10 +1829,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [none-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [none-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [transcripts-erasing] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [transcripts-except] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [transcripts-erasing] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它
     [body-erasing] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [body-except] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
@@ -1881,10 +1881,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [none-erasing] 已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [none-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [none-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [transcripts-plain] 在转写中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [transcripts-erasing] 在转写中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [transcripts-except] 在转写中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [transcripts-both] 在转写中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [transcripts-plain] 在记忆视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [transcripts-erasing] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [transcripts-except] 在记忆视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [transcripts-both] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [body-plain] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [body-erasing] 在身体中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [body-except] 在身体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
@@ -1933,10 +1933,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [none-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [none-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已从你的备份中移除，但副本可能仍留在存储中
-    [transcripts-erasing] 在转写中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [transcripts-except] 在转写中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中
+    [transcripts-erasing] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已从你的备份中移除，但副本可能仍留在存储中
     [body-erasing] 在身体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [body-except] 在身体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
@@ -1985,10 +1985,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [none-erasing] 你关闭备份时删除了，并抹掉碍事的内容
     [none-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中你关闭备份时删除了
-    [transcripts-erasing] 在转写中你关闭备份时删除了，并抹掉碍事的内容
-    [transcripts-except] 在转写中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中你关闭备份时删除了
+    [transcripts-erasing] 在记忆视图中你关闭备份时删除了，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中你关闭备份时删除了
     [body-erasing] 在身体中你关闭备份时删除了，并抹掉碍事的内容
     [body-except] 在身体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2037,10 +2037,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [none-erasing] 已并入另一个分面，并抹掉碍事的内容
     [none-except] 已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已并入另一个分面
-    [transcripts-erasing] 在转写中已并入另一个分面，并抹掉碍事的内容
-    [transcripts-except] 在转写中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已并入另一个分面
+    [transcripts-erasing] 在记忆视图中已并入另一个分面，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已并入另一个分面
     [body-erasing] 在身体中已并入另一个分面，并抹掉碍事的内容
     [body-except] 在身体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
@@ -2089,10 +2089,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [none-erasing] 已完成删除，并抹掉碍事的内容
     [none-except] 已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已完成删除
-    [transcripts-erasing] 在转写中已完成删除，并抹掉碍事的内容
-    [transcripts-except] 在转写中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已完成删除
+    [transcripts-erasing] 在记忆视图中已完成删除，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已完成删除
     [body-erasing] 在身体中已完成删除，并抹掉碍事的内容
     [body-except] 在身体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2146,10 +2146,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [none-erasing] 在你批准之后移除了，并抹掉碍事的内容
     [none-except] 在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在你于转写中批准后移除了
-    [transcripts-erasing] 在你于转写中批准后移除了，并抹掉碍事的内容
-    [transcripts-except] 在你于转写中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在你于转写中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在你于记忆视图中批准后移除了
+    [transcripts-erasing] 在你于记忆视图中批准后移除了，并抹掉碍事的内容
+    [transcripts-except] 在你于记忆视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在你于记忆视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在你于身体中批准后移除了
     [body-erasing] 在你于身体中批准后移除了，并抹掉碍事的内容
     [body-except] 在你于身体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2198,10 +2198,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [none-erasing] 已移除，并抹掉碍事的内容
     [none-except] 已移除，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已移除
-    [transcripts-erasing] 在转写中已移除，并抹掉碍事的内容
-    [transcripts-except] 在转写中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已移除
+    [transcripts-erasing] 在记忆视图中已移除，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已移除
     [body-erasing] 在身体中已移除，并抹掉碍事的内容
     [body-except] 在身体中已移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2250,10 +2250,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [none-erasing] 已删除，并抹掉碍事的内容
     [none-except] 已删除，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已删除
-    [transcripts-erasing] 在转写中已删除，并抹掉碍事的内容
-    [transcripts-except] 在转写中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已删除
+    [transcripts-erasing] 在记忆视图中已删除，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已删除
     [body-erasing] 在身体中已删除，并抹掉碍事的内容
     [body-except] 在身体中已删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2302,10 +2302,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [none-erasing] 已清除，并抹掉碍事的内容
     [none-except] 已清除，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已清除
-    [transcripts-erasing] 在转写中已清除，并抹掉碍事的内容
-    [transcripts-except] 在转写中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已清除
+    [transcripts-erasing] 在记忆视图中已清除，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已清除
     [body-erasing] 在身体中已清除，并抹掉碍事的内容
     [body-except] 在身体中已清除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2354,10 +2354,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [none-erasing] 因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [none-except] 因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中因为当时开着“排除其他声音”而移除了
-    [transcripts-erasing] 在转写中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [transcripts-except] 在转写中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中因为当时开着“排除其他声音”而移除了
+    [transcripts-erasing] 在记忆视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中因为当时开着“排除其他声音”而移除了
     [body-erasing] 在身体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [body-except] 在身体中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2406,10 +2406,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [none-erasing] 已抹掉，并抹掉碍事的内容
     [none-except] 已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已抹掉
-    [transcripts-erasing] 在转写中已抹掉，并抹掉碍事的内容
-    [transcripts-except] 在转写中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已抹掉
+    [transcripts-erasing] 在记忆视图中已抹掉，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已抹掉
     [body-erasing] 在身体中已抹掉，并抹掉碍事的内容
     [body-except] 在身体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2458,10 +2458,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [none-erasing] 已按其日期抹掉，并抹掉碍事的内容
     [none-except] 已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已按其日期抹掉
-    [transcripts-erasing] 在转写中已按其日期抹掉，并抹掉碍事的内容
-    [transcripts-except] 在转写中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已按其日期抹掉
+    [transcripts-erasing] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已按其日期抹掉
     [body-erasing] 在身体中已按其日期抹掉，并抹掉碍事的内容
     [body-except] 在身体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2510,10 +2510,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [none-erasing] 已恢复，并抹掉碍事的内容
     [none-except] 已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已恢复
-    [transcripts-erasing] 在转写中已恢复，并抹掉碍事的内容
-    [transcripts-except] 在转写中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已恢复
+    [transcripts-erasing] 在记忆视图中已恢复，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已恢复
     [body-erasing] 在身体中已恢复，并抹掉碍事的内容
     [body-except] 在身体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
@@ -2562,10 +2562,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [none-erasing] 已移到回收站，并抹掉碍事的内容
     [none-except] 已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中已移到回收站
-    [transcripts-erasing] 在转写中已移到回收站，并抹掉碍事的内容
-    [transcripts-except] 在转写中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已移到回收站
+    [transcripts-erasing] 在记忆视图中已移到回收站，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [body-plain] 在身体中已移到回收站
     [body-erasing] 在身体中已移到回收站，并抹掉碍事的内容
     [body-except] 在身体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
@@ -3224,7 +3224,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
 
 }
 
-journal.window.settings.trash.backup.storage.refused = 存储服务拒绝删除，或报告已删除但仍保留了副本。如果 journal 使用的密钥没有删除文件的权限，为该密钥授予此权限。
+journal.window.settings.trash.backup.storage.refused = 存储拒绝了，或报告已删除但仍保留了它们。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容。你的 journal 无法确认它们的副本是否已从你的存储桶中删除。
@@ -3798,7 +3798,7 @@ journal.window.settings.visible.text.local.access.is.open = 本机访问已打�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = 本地语音识别使用 { $slot1 }。
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = 日志保留期限已关闭。运行日志将无限期保留。
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = 你的 journal 正在保留全部日志。要抹掉较旧的日志，先打开“自动抹掉较旧的日志”。
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = 创建只有你能读取的加密副本
 
@@ -4430,7 +4430,7 @@ journal.window.sources.email.discover.hint.paid.imap = 该提供商的 IMAP 访�
 
 journal.window.sources.email.discover.hint.per.device = 在你的提供商安全设置中创建单设备 IMAP 密码并粘贴到下方。
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail 通过这台电脑上的 Proton Mail Bridge 在本机连接（127.0.0.1:1143，使用 STARTTLS），需要付费版 Proton Mail。将 Bridge 的 IMAP 密码粘贴到下方并信任其本机证书。免费 Proton 账户可以使用 Proton Mail Export Tool 导出邮件。
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail 通过你的 journal 所在电脑上的 Proton Mail Bridge 连接（127.0.0.1:1143，使用 STARTTLS），需要付费版 Proton Mail。在下方粘贴 Bridge 的 IMAP 密码并信任其本机证书。免费 Proton 账户可以使用 Proton Mail Export Tool 导出邮件。
 
 journal.window.sources.email.discover.hint.titan = 如果登录被拒，在你的 Titan 网页邮箱设置中打开第三方邮件应用。
 
@@ -4931,7 +4931,7 @@ journal.window.sources.email.steady.boundary1 = 如果在 Gmail 删除了已导�
 
 journal.window.sources.email.steady.boundary2 = 你在你的 journal 内删除的邮件会进入 journal 回收站，不会在后续同步中再次出现。
 
-journal.window.sources.email.steady.boundary3 = 要将邮件移到回收站，在转写中打开它并删除。
+journal.window.sources.email.steady.boundary3 = 要将邮件移到回收站，在记忆视图中打开它并删除。
 
 journal.window.sources.email.steady.check.started = 正在检查 Gmail 是否有新邮件。
 
@@ -5509,7 +5509,7 @@ journal.window.sources.photos.picker.empty = 这个月没有照片。
 
 journal.window.sources.photos.picker.heading = 你的 journal 中的照片
 
-journal.window.sources.photos.picker.intro = 选择一张或多张照片将其移到你的 journal 回收站中。你也可以在转写中从某张照片所属的日期将其删除。
+journal.window.sources.photos.picker.intro = 选择一张或多张照片，将其移到你的 journal 回收站。你也可以在记忆视图中，从照片所在的那一天删除任意照片。
 
 journal.window.sources.photos.picker.load.more = 加载更多
 
@@ -7003,7 +7003,7 @@ journal.window.sources.bluesky.widen.cancel = 保留当前选择
 
 journal.window.sources.bluesky.footer.edits = 对已在你的 journal 中的帖子或文章所做的编辑会同步更新到这里。内容一旦导入，即使之后在 Bluesky 或托管你账户的服务器上被删除或撤销，仍会保留在你的 journal 中。
 
-journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在转写中打开它所在的那一天，并将其移到回收站。已删除的内容不会在之后的同步中重新出现。
+journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在记忆视图中打开它所在的那一天，并移到回收站。已删除的项不会在之后的同步中重新出现。
 
 journal.window.sources.bluesky.disc.title = 断开 { $account }？
 
@@ -7695,3 +7695,21 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }打开 Google 应用专用密码页面{ $link_end }，登录你的 Google 账户。
+
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = 如果也需要移除那些备份里的内容，获取帮助。
+
+journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = 你的 journal 无法读取移除它们所需的信息。
+
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = 你的 journal 现在无法使用你的备份。打开备份以检查它。
+
+journal.window.settings.trash.aside.count = { $quantity ->
+    *[other] 恢复你的 journal 时移出另存了 { $count } 个无法匹配到录制文件的文件，其中任何一个都可能是你已抹掉内容的副本。
+}
+
+journal.window.settings.trash.aside.link = 打开备份查看更多
+
+journal.window.settings.trash.backup.delete.refused = 存储拒绝了。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
+
+journal.window.settings.trash.unread.count = { $quantity ->
+    *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法恢复它们，也不会抹掉它们。针对此问题获取帮助。
+}

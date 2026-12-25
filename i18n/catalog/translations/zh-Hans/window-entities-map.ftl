@@ -1904,7 +1904,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = 显示所有分面
 
 journal.window.facets.activities.copy.empty.today.heading = 今天还没有
 
-journal.window.facets.activities.copy.evidence.open = 在转写中打开 ›
+journal.window.facets.activities.copy.evidence.open = 在记忆中打开 ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = 打开 ›
 
@@ -2438,7 +2438,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = 这些�
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = 发现于
 
-journal.window.facets.curation.response.copy.empty.state = 没有要检查的内容。还没有可建议的新结构。
+journal.window.facets.curation.response.copy.empty.state = 现在没有要检查的内容。
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = 全部保持分开
 
@@ -2834,7 +2834,7 @@ journal.window.facets.experiences.action.open.in.activities = 在活动中打开
 
 journal.window.facets.experiences.action.open.photo = 打开照片
 
-journal.window.facets.experiences.action.open.transcripts = 在转写中打开
+journal.window.facets.experiences.action.open.transcripts = 在记忆中打开
 
 journal.window.facets.experiences.action.remove = 移除
 
@@ -4064,7 +4064,7 @@ journal.window.map.entry.time.missing.arrival = 到达时间未知
 journal.window.map.entry.time.missing.departure = 没有报告离开
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    *[other] 在转写中打开：{ $count } 段
+    *[other] 在记忆中打开：{ $count } 段
 }
 
 journal.window.map.entry.visit.margin.inside.place = 你的设备给出的位置误差范围为 { $margin_meters } m，整个范围都在 { $place } 内。
@@ -4097,7 +4097,7 @@ journal.window.map.leaflet.zoom.out = 缩小
 
 journal.window.map.link.label.next.month = 下个月
 
-journal.window.map.link.label.open.in.transcripts = 在转写中打开
+journal.window.map.link.label.open.in.transcripts = 在记忆中打开
 
 journal.window.map.link.label.open.the.day = 打开这一天
 
@@ -4420,7 +4420,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = 根据手机报告的经过或 journal 推算的停留，若至少两个不同日期的位置相近到可视为同一点，就会形成一个地点。大致位置不会形成地点。
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = 只要还有一段来源内容保留着，这个地点就会保留。在转写里删除所有相关的段后，地点和名称也会一并删除。
+journal.window.map.visible.text.a.place.lasts.as.long.as = 只要它来自的段还保留着，这个地点就会保留。在记忆视图中删除这些段，地点和名称也会一并删除。
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = 地点由两个或更多个日期上的经过或停留形成，它们彼此都在 50 m 以内，并且离任何其他地点都超过 100 m。后来距该地点 50 m 以内的经过或停留会并入该地点。误差范围超过 50 m 的停留或经过，永远不会形成地点，也永远不会并入。
 
@@ -4440,7 +4440,7 @@ journal.window.map.visible.text.days.with.a.stop = 有停留点的天数
 
 journal.window.map.visible.text.each.area.is.about.km.across = 每个区域大约 1 km 宽，并容纳其中的停留点：你的手机报告的经过，以及你的 journal 推算出的任何停留。
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上面的每条记录都可以在转写里打开，像删除其他段一样删除对应的段。删除后，段不会再显示在这个视图或搜索结果中。
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上面的每条记录都可以在记忆视图中打开，在那里可以像删除其他段一样删除它的段。删除后的段会从地图视图和搜索中移除。
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = 实心条形是你的手机报告的经过；描边条形是你的 journal 推算出的停留。每天的页面列出了当天的全部读数。
 
@@ -4498,7 +4498,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = 没有街道地图。�
 
 journal.window.map.visible.text.there.s.no.street.map.the = 没有街道地图。这些名称是随你的 journal 附带的，或是你下载的，并且不会向任何地图服务索取任何内容。
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = 要移除一次经过或停留，打开发生的那一天，在转写里删除对应的条目。只要还有在该地点的经过或停留，地点就会保留。
+journal.window.map.visible.text.to.remove.a.visit.or.stay = 要移除一次经过或停留，打开发生的那一天，在记忆视图中删除它的条目。只要该地点还有经过或停留，这个地点就会保留。
 
 journal.window.map.visible.text.what.you.call.a.place.a = 你对地点的称呼，无论是名字、家还是工作，会用在搜索里，你的 journal 自己的思考也会用到它，而且能看到你整个 journal 里的转写的智能体可以读到它。
 
@@ -4569,7 +4569,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = 误差范围�
 
 journal.window.map.window.explanation.no.named.town.nearby = 附近没有已命名的城镇
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = 在转写里打开它以查看或删除它
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = 在记忆视图中打开它以查看或删除
 
 journal.window.map.window.explanation.the.area.with.the.most.days = 天数最多的区域
 
@@ -4761,7 +4761,7 @@ journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity
 journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
    *[other] 已将 { $resolved } 个选项保存为 { $candidate_name }。
 }
-journal.window.facets.curation.set.aside.subtitle = 已自动处理或暂放；未计入上方数量。
+journal.window.facets.curation.set.aside.subtitle = 已自动处理或暂放。这里没有等待你回答的内容。
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
    *[other] 显示 { $shown } / { $total_quantity ->
@@ -4906,3 +4906,25 @@ journal.window.map.month.live.zoomed.out = 已缩小
 journal.window.map.time.since.day = 从 { $start } 开始
 
 journal.window.map.time.until.day = 直到 { $end }
+
+journal.window.facets.curation.ambiguity.apply = 保存
+
+journal.window.facets.curation.ambiguity.no = 否
+
+journal.window.facets.curation.ambiguity.origins = 这些名称出现的位置
+
+journal.window.facets.curation.ambiguity.origins.one = 这个名称出现的位置
+
+journal.window.facets.curation.ambiguity.same = “{ $ambiguous_name }”和 { $candidate_name } 是同一个吗？
+
+journal.window.facets.curation.ambiguity.same.person = “{ $ambiguous_name }”和 { $candidate_name } 是同一个人吗？
+
+journal.window.facets.curation.ambiguity.unticked = 如果勾选其中一部分，其余的会留在这里稍后处理。
+
+journal.window.facets.curation.ambiguity.which.names = 以下哪些是 { $candidate_name }？
+
+journal.window.facets.curation.ambiguity.which.ticked = 哪个与你勾选的名称匹配？
+
+journal.window.facets.curation.ambiguity.yes = 是
+
+journal.window.facets.curation.review.lead = 你的 journal 最确凿的建议会排在最前面。其余的可以等一等，就算一直不回答也不会影响任何功能。

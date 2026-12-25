@@ -2543,7 +2543,7 @@ journal.window.home.status.service.restarting = { $service } s’arrête et red�
 
 journal.window.home.status.service.stopped = { $service } s’est arrêté et n’a pas redémarré de lui-même.
 
-journal.window.home.status.transcripts.today = voir les transcriptions d’aujourd’hui
+journal.window.home.status.transcripts.today = voir aujourd’hui dans souvenirs
 
 journal.window.home.text.backup.status.is.unavailable = l’état de la sauvegarde est indisponible.
 
@@ -3558,7 +3558,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = restaurer ton journal depuis une sauvegarde ne les récupérera plus. tes sauvegardes restent en place avec tout le reste.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = ton journal n’a pas pu vérifier tes sauvegardes à l’instant. elles restent donc en l’état.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = ton journal n’a pas pu vérifier tes sauvegardes à l’instant ; il les laisse donc telles quelles. pour le retirer aussi de tes sauvegardes, attends et efface-le plus tard.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] message système ({ $count })
@@ -5113,7 +5113,7 @@ journal.window.health.speech.packs.explanation.metered = les téléchargements a
 
 journal.window.health.speech.packs.explanation.manual = les téléchargements automatiques de packs vocaux sont désactivés pour ce journal. installe { $language } dans les paramètres de transcription.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } a été retiré ou annulé pour ce journal. installe-le dans les paramètres de transcription, ou change la langue des enregistrements en attente dans les transcriptions.
+journal.window.health.speech.packs.explanation.suppressed = { $language } a été retiré ou annulé pour ce journal. installe-le dans les paramètres de transcription, ou change la langue des enregistrements en attente dans la vue souvenirs.
 
 journal.window.health.speech.packs.explanation.low.disk = environ { $required } libres sont nécessaires sur l’ordinateur de ton journal ({ $free } libres actuellement). libère de l’espace dessus, puis réessaie dans les paramètres de transcription.
 
@@ -5139,7 +5139,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } enregistrements en attente
 }
 
-journal.window.health.speech.packs.open.transcripts = voir dans les transcriptions
+journal.window.health.speech.packs.open.transcripts = voir dans souvenirs
 
 journal.window.health.speech.packs.open.settings = ouvrir les paramètres de transcription
 
@@ -5376,7 +5376,7 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } originaux ont été supprimés ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
     }
 
-journal.window.home.originals.row.open.transcripts = ouvrir dans les transcriptions
+journal.window.home.originals.row.open.transcripts = ouvrir dans souvenirs
 
 journal.window.home.originals.row.says.described = description : { $words }
 
@@ -5433,3 +5433,69 @@ journal.window.shared.gate.drawer.statements = propos
 journal.window.shared.status.pane.visible.text.update.status.unknown = impossible de savoir s’il y a une mise à jour
 
 journal.window.shell.connection.details = détails de connexion
+
+journal.window.home.originals.copy.done.declined.gone = l’élément que tu as choisi n’est plus dans la liste. il a peut-être déjà été supprimé ou conservé.
+
+journal.window.home.originals.copy.done.declined.gone.some = certains des éléments que tu as choisis ne sont plus dans la liste ; rien n’a donc été modifié. choisis à nouveau parmi ceux qui restent.
+
+journal.window.search.response.segment.several.folders = plusieurs segments correspondent à { $segment } : { $folders }. lis un fichier dans l’un d’eux avec { $slot1 }.
+
+journal.window.search.response.segment.several.streams = plusieurs segments correspondent à { $segment } : { $folders }. choisis-en un avec { $slot1 } ({ $streams }), ou lis un fichier dans l’un d’eux avec { $slot2 }.
+
+journal.window.search.response.stream.misplaced = { $slot1 } nécessite { $slot2 } et ne peut pas être combiné avec { $slot3 }
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = ton journal n’a pas pu vérifier tes sauvegardes à l’instant ; il les laisse donc telles quelles. pour retirer ces éléments aussi de tes sauvegardes, attends et efface-les plus tard.
+
+journal.window.view.activities.keywords = activités, jour, journée, calendrier, agenda, facettes, fait, réunions
+
+journal.window.view.agents.keywords = agents, claude, chatgpt, mcp, connecter, connexion, solstone.me, ia, assistant, accès, confidentialité, vie privée
+
+journal.window.view.atmosphere.keywords = Atmosphere, Bluesky, PDS, AT Protocol, handle, identifiant, pseudo, solstone.me, Spaces
+
+journal.window.view.backup.keywords = sauvegarde, restaurer, restauration, clé, chiffrée, copie, récupération, cloud, stockage
+
+journal.window.view.body.keywords = corps, santé, sommeil, entraînement, sport, strava, oura, apple, cœur, fréquence cardiaque, pas, poids, forme
+
+journal.window.view.curation.keywords = suggestions, tri, examen, vérifier, doublons, fusion, fusionner, sélection
+
+journal.window.view.entities.keywords = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts
+
+journal.window.view.experiences.keywords = expériences, épisodes, histoires, temps forts, moments, jours, journées, activités
+
+journal.window.view.export.keywords = exportation, export, exporter, zip, télécharger, déplacer, portable, copie
+
+journal.window.view.health.keywords = état, état du système, santé, erreurs, traitement, fonctionne, problème, panne, lent, mise à jour, version
+
+journal.window.view.home.keywords = aujourd’hui, accueil, hier, résumé, résumé du matin, semaine
+
+journal.window.view.import.keywords = importation, import, importer, téléverser, chatgpt, claude, gemini, calendrier, notes, strava, fichier, ajouter
+
+journal.window.view.items.keywords = éléments, documents, notes, pdf, photos, captures d’écran, transcriptions, dossiers, importations, fichiers, images
+
+journal.window.view.map.keywords = carte, localisation, lieu, lieux, endroit, où, gps, voyage, voyages, déplacements
+
+journal.window.view.memories.date.holds = contient des entrées
+
+journal.window.view.memories.keywords = souvenirs, transcriptions, jour, journée, chronologie, photos, conversations, lieux, audio, écran, enregistrement, dit, entendu, écouter
+
+journal.window.view.network.keywords = réseau, appareils, associer, association, téléphone, ordinateur, privé, lien, qr, wifi, wi-fi, internet, connexion, tablette
+
+journal.window.view.notifications.keywords = notifications, alertes, avis, historique
+
+journal.window.view.search.keywords = recherche, rechercher, trouver, chercher, retrouver
+
+journal.window.view.settings.keywords = paramètres, réglages, profil, facettes, clés, stockage, conservation, transcription, mot de passe, connexion, langue, fuseau horaire, confidentialité, vie privée, supprimer, corbeille, logs
+
+journal.window.view.sources.keywords = sources, appareils, audio, écran, ajouté, micro, microphone, caméra, appareil photo, e-mail, navigateur, téléphone, confidentialité
+
+journal.window.view.speakers.keywords = intervenants, voix, qui, dit, locuteur, personne qui parle
+
+journal.window.view.stats.keywords = statistiques, utilisation, jetons, tokens, disque, heures, chiffres, nombres, stockage
+
+journal.window.view.support.keywords = assistance, aide, signaler, bug, problème, contact, question
+
+journal.window.view.thinking.keywords = réflexion, modèle, ia, traitement, local, claude, gemini, gpt, exécutions, chatgpt, clé api, confidentialité
+
+journal.window.view.tiles.keywords = tuiles, web tiles, vues, apps, applications, dasl
+
+journal.window.view.year.keywords = année, années, calendrier, lieux, personnes, gens, noms, semaines

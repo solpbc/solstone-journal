@@ -128,17 +128,17 @@ journal.cli.backup.offload.restore.day.required = ระบุวันหรื
 
 journal.cli.backup.offload.restore.heading = กู้คืนไฟล์ที่ย้ายออกไปยังข้อมูลสำรอง:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = บันทึกการสำรองข้อมูลไม่ได้ระบุว่าไฟล์เหล่านี้อยู่ในที่เก็บข้อมูลสำรองใด
+journal.cli.backup.offload.restore.reason.archive.unbound = journal ของคุณระบุไม่ได้ว่าไฟล์บางส่วนอยู่ในข้อมูลสำรองชุดใด จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = คุณยังไม่ได้ตั้งค่าการสำรองข้อมูล จึงเรียกไฟล์ที่ย้ายออกกลับมาไม่ได้
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = เชื่อมต่อกับปลายทางของข้อมูลสำรองไม่ได้
+journal.cli.backup.offload.restore.reason.destination.admission.failed = journal ของคุณเปิดข้อมูลสำรองไม่ได้
 
-journal.cli.backup.offload.restore.reason.failed = กู้คืนไม่สำเร็จโดยไม่ระบุสาเหตุ
+journal.cli.backup.offload.restore.reason.failed = การกู้คืนหยุดก่อนเสร็จ
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = พื้นที่ว่างบนคอมพิวเตอร์เครื่องนี้ไม่พอที่จะนำไฟล์กลับมา
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = บันทึกว่าไฟล์ใดถูกย้ายออกเสียหาย จึงใช้กู้คืนไม่ได้
+journal.cli.backup.offload.restore.reason.ledger.degraded = อ่านบันทึกบางส่วนเกี่ยวกับสิ่งที่อยู่ในข้อมูลสำรองไม่ได้ journal จึงระบุไม่ได้ว่าต้องกู้คืนอะไร
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = อ่านสำเนาสำรองของสื่อที่ journal ของคุณเวอร์ชันก่อนย้ายออกไว้ไม่ได้ จึงไม่ได้กู้คืน
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = เทียบ�
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = สำเนาสำรองของสื่อที่ journal ของคุณเวอร์ชันก่อนย้ายออกไว้ไม่ตรงกับบันทึก จึงไม่ได้กู้คืน
 
-journal.cli.backup.offload.restore.reason.locked = ข้อมูลสำรองที่ปลายทางถูกล็อก มักเกิดจากงานที่ยังทำอยู่หรือถูกขัดจังหวะ
+journal.cli.backup.offload.restore.reason.locked = journal หรือข้อมูลสำรองของคุณกำลังทำงานอยู่ การกู้คืนจึงหยุด ลองอีกครั้งในอีกไม่กี่นาที หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = ไฟล์ที่ควรได้คืนจากการกู้คืนหายไป
 
@@ -154,23 +154,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = ไม่มี�
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = ใช้งานโปรแกรม { $rclone_program } ไม่ได้
 
-journal.cli.backup.offload.restore.reason.repo.missing = ยังไม่มีข้อมูลสำรองที่ปลายทาง
+journal.cli.backup.offload.restore.reason.repo.missing = journal ของคุณหาข้อมูลสำรองที่ปลายทางไม่พบ
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = ใช้งานโปรแกรมสำรองข้อมูล { $restic_program } ไม่ได้
 
 journal.cli.backup.offload.restore.reason.restore.conflict = มีไฟล์อื่นอยู่ในตำแหน่งของไฟล์อย่างน้อยหนึ่งรายการ จึงเก็บไฟล์ที่มีอยู่และไม่ได้กู้คืนสำเนาสำรอง
 
-journal.cli.backup.offload.restore.reason.restore.held = กู้คืนไฟล์ที่ย้ายออกไว้ไม่ได้ชั่วคราว
+journal.cli.backup.offload.restore.reason.restore.held = journal ของคุณดำเนินการกู้คืนต่อไม่ได้
 
 journal.cli.backup.offload.restore.reason.restore.not.published = ครั้งนี้นำไฟล์อย่างน้อยหนึ่งไฟล์กลับเข้า journal ของคุณไม่ได้ และไม่มีการใส่ไฟล์อื่นแทน ลองอีกครั้งภายหลัง
 
-journal.cli.backup.offload.restore.reason.segment.identity = ยืนยันรายการบันทึกหนึ่งใน journal ของคุณกับบันทึกข้อมูลระบุตัวของรายการนั้นไม่ได้
+journal.cli.backup.offload.restore.reason.segment.identity = journal ของคุณจับคู่ไฟล์บางส่วนกับไฟล์ที่บันทึกไว้รายการใดรายการหนึ่งไม่ได้ จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
-journal.cli.backup.offload.restore.reason.segment.missing = ตำแหน่งใน journal ที่ไฟล์เหล่านี้เคยอยู่ไม่มีบนคอมพิวเตอร์เครื่องนี้แล้ว
+journal.cli.backup.offload.restore.reason.segment.missing = ไฟล์ที่บันทึกไว้ซึ่งไฟล์บางส่วนเป็นของรายการนั้นไม่อยู่ใน journal ของคุณแล้ว จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = กู้คืนไฟล์แล้ว แต่อัปเดตบันทึกของ journal หลังจากนั้นไม่สำเร็จ
 
-journal.cli.backup.offload.restore.reason.timeout = ใช้เวลานานเกินไปและหยุดทำงาน
+journal.cli.backup.offload.restore.reason.timeout = ข้อมูลสำรองตอบกลับช้าเกินไป การกู้คืนจึงหยุด
 
 journal.cli.backup.offload.restore.reason.unknown.code = หยุดโดยไม่ระบุสาเหตุ ({ $code })
 
@@ -216,9 +216,9 @@ journal.cli.backup.prune.failure.access = ตัดส่วนเกินข�
 
 journal.cli.backup.prune.failure.auth.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลของ journal ของคุณใช้ไม่ได้แล้ว
+journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
-journal.cli.backup.prune.failure.binding.superseded = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าสำรองข้อมูลชุดใหม่แทนที่ชุดนี้แล้ว
+journal.cli.backup.prune.failure.binding.superseded = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
 journal.cli.backup.prune.failure.broker.error = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
@@ -226,7 +226,7 @@ journal.cli.backup.prune.failure.broker.unreachable = ตัดส่วนเ�
 
 journal.cli.backup.prune.failure.bucket.not.found = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
-journal.cli.backup.prune.failure.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่มีการระบุสาเหตุ
+journal.cli.backup.prune.failure.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: หยุดทำงานเพราะข้อผิดพลาด
 
 journal.cli.backup.prune.failure.journal.path.unresolved = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่พบ journal ของคุณ
 
@@ -236,7 +236,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = ตัดส่วนเ�
 
 journal.cli.backup.prune.failure.repo.exists = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: มีข้อมูลสำรองอยู่ที่ปลายทางแล้ว
 
-journal.cli.backup.prune.failure.repo.missing = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ยังไม่มีข้อมูลสำรองที่ปลายทาง
+journal.cli.backup.prune.failure.repo.missing = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่พบปลายทางข้อมูลสำรองของคุณ
 
 journal.cli.backup.prune.failure.repository.unsupported = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: คลังข้อมูลสำรองในการตั้งค่าไม่ได้ขึ้นต้นด้วย { $s3_backend } หรือ { $b2_backend } ให้ตรงกับประเภทพื้นที่จัดเก็บ
 
@@ -428,11 +428,11 @@ journal.cli.backup.rotation.failed = เปลี่ยนคีย์กู้�
 
 journal.cli.backup.rotation.failure.access = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ปลายทางไม่อนุญาตให้เขียนข้อมูลครั้งนี้
 
-journal.cli.backup.rotation.failure.auth.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ปลายทางไม่ยอมรับข้อมูลยืนยันตัวตน
+journal.cli.backup.rotation.failure.auth.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.rotation.failure.binding.invalid = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลของ journal ของคุณใช้ไม่ได้แล้ว
+journal.cli.backup.rotation.failure.binding.invalid = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
-journal.cli.backup.rotation.failure.binding.superseded = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลชุดใหม่แทนที่ชุดนี้แล้ว
+journal.cli.backup.rotation.failure.binding.superseded = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
 journal.cli.backup.rotation.failure.broker.error = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
@@ -440,7 +440,7 @@ journal.cli.backup.rotation.failure.broker.unreachable = เปลี่ยน�
 
 journal.cli.backup.rotation.failure.bucket.not.found = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
-journal.cli.backup.rotation.failure.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่มีการระบุสาเหตุ
+journal.cli.backup.rotation.failure.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: หยุดทำงานเพราะข้อผิดพลาด
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่พบ journal ของคุณ
 
@@ -450,7 +450,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = เปลี่ยน�
 
 journal.cli.backup.rotation.failure.repo.exists = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: มีข้อมูลสำรองอยู่ที่ปลายทางแล้ว
 
-journal.cli.backup.rotation.failure.repo.missing = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ยังไม่มีข้อมูลสำรองที่ปลายทาง
+journal.cli.backup.rotation.failure.repo.missing = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่พบปลายทางข้อมูลสำรองของคุณ
 
 journal.cli.backup.rotation.failure.repository.unsupported = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: คลังข้อมูลสำรองในการตั้งค่าไม่ได้ขึ้นต้นด้วย { $s3_backend } หรือ { $b2_backend } ให้ตรงกับประเภทพื้นที่จัดเก็บ
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.failure.broker.unreachable = สำรองข้อม�
 
 journal.cli.backup.run.failure.bucket.not.found = สำรองข้อมูลไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
-journal.cli.backup.run.failure.failed = สำรองข้อมูลไม่สำเร็จ: ไม่มีการระบุสาเหตุ
+journal.cli.backup.run.failure.failed = สำรองข้อมูลไม่สำเร็จ: หยุดทำงานเพราะข้อผิดพลาด
 
 
 journal.cli.backup.run.failure.journal.path.unresolved = สำรองข้อมูลไม่สำเร็จ: ไม่พบ journal ของคุณ
@@ -3718,3 +3718,51 @@ journal.cli.transcribe.sound.helper.timeout.seconds = โปรแกรมช�
 journal.cli.transcribe.sound.probe.helper.exit.code = โปรแกรมช่วยตรวจสอบ ced ออกจากโปรแกรมด้วยรหัส { $code }: { $stderr }
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = โปรแกรมช่วยตรวจสอบ ced ถูกหยุดก่อนทำงานเสร็จ: { $stderr }
+
+journal.cli.backup.destination.refused.access = พื้นที่จัดเก็บปฏิเสธการเข้าถึง ตรวจสอบชื่อบักเก็ต และตรวจสอบว่าข้อมูลยืนยันตัวตนนี้ใช้อ่าน เขียน และลบที่นั่นได้ ไม่มีการบันทึกข้อมูล
+
+journal.cli.backup.destination.refused.backup.key.refused = พื้นที่จัดเก็บยอมรับข้อมูลยืนยันตัวตนนี้ แต่คีย์ของ journal เองเปิดข้อมูลสำรองที่นั่นไม่ได้ จึงไม่ได้บันทึกข้อมูล ให้ขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.cli.backup.enable.refused.access = พื้นที่จัดเก็บปฏิเสธการเข้าถึง ตรวจสอบชื่อบักเก็ต และตรวจสอบว่าข้อมูลยืนยันตัวตนนี้ใช้อ่าน เขียน และลบที่นั่นได้ ไม่มีการเปิดใช้งานใด ๆ
+
+journal.cli.backup.offload.restore.reason.auth.failed = คีย์ที่ journal คุณใช้เปิดข้อมูลสำรองไม่ได้
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนจึงหยุดลง
+
+journal.cli.backup.prune.failure.not.turned.on.in.portal = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.cli.backup.restore.failure.access = กู้คืนไม่สำเร็จ: ปลายทางปฏิเสธการเข้าถึงเมื่อใช้ข้อมูลยืนยันตัวตนนี้; { $counters }
+
+journal.cli.backup.restore.failure.auth.failed = กู้คืนไม่สำเร็จ: คีย์กู้คืนที่ป้อนเปิดข้อมูลสำรองนี้ไม่ได้; { $counters }
+
+journal.cli.backup.restore.failure.bucket.not.found = กู้คืนไม่สำเร็จ: ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้; { $counters }
+
+journal.cli.backup.restore.failure.credentials.refused = กู้คืนไม่สำเร็จ: ปลายทางปฏิเสธข้อมูลยืนยันตัวตน; { $counters }
+
+journal.cli.backup.restore.failure.locked = กู้คืนไม่สำเร็จ: ข้อมูลสำรองที่ปลายทางกำลังทำงานอยู่; { $counters }
+
+journal.cli.backup.restore.failure.repo.missing = กู้คืนไม่สำเร็จ: ไม่มีข้อมูลสำรองที่ปลายทาง; { $counters }
+
+journal.cli.backup.restore.failure.timeout = กู้คืนไม่สำเร็จ: ใช้เวลานานเกินไปจึงหยุด; { $counters }
+
+journal.cli.backup.rotation.failure.backup.setup.changed = การตั้งค่าข้อมูลสำรองเปลี่ยนไปก่อนการเปลี่ยนเป็นคีย์กู้คืนใหม่จะเสร็จ การเปลี่ยนคีย์อีกครั้งจึงทำให้เสร็จไม่ได้ รัน `{ $command_show }` แล้วบันทึกคีย์ใหม่ โดยเก็บคีย์เก่าไว้ด้วย จากนั้นขอความช่วยเหลือ
+
+journal.cli.backup.rotation.failure.credentials.refused = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ปลายทางปฏิเสธข้อมูลยืนยันตัวตน
+
+journal.cli.backup.rotation.failure.journal.busy = มีการเปลี่ยนแปลงอื่นใน journal ของคุณกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal คุณต้องใช้คีย์นี้
+
+journal.cli.backup.rotation.failure.recovery.key.refused = คีย์กู้คืนที่ journal คุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
+
+journal.cli.backup.rotation.keys.changing = เปลี่ยนเป็นคีย์กู้คืนใหม่ไม่เสร็จ รัน `{ $command_show }` แล้วบันทึกคีย์ใหม่ โดยเก็บคีย์เก่าไว้ด้วย เปลี่ยนคีย์อีกครั้งเพื่อทำขั้นตอนให้เสร็จด้วยคีย์ใหม่เดิม หากยังไม่ได้ผล ให้ขอความช่วยเหลือ
+
+journal.cli.backup.rotation.keys.replaced = รัน `{ $command_show }` แล้วบันทึกคีย์ที่แสดง คีย์นั้นเป็นคีย์ที่เปิดข้อมูลสำรองของคุณได้ในตอนนี้
+
+journal.cli.backup.rotation.keys.unchanged = ยังไม่ได้เปลี่ยนคีย์กู้คืนของคุณ เก็บคีย์ที่คุณบันทึกไว้ตามเดิม
+
+journal.cli.backup.teardown.already.off = การสำรองข้อมูลปิดอยู่แล้ว จึงไม่มีอะไรให้ปิด
+
+journal.cli.client.erase.backups.unavailable.here = ข้อผิดพลาด: journal ของคุณนำรายการออกจากข้อมูลสำรองไม่ได้ ให้ส่ง { $skip_backups } เพื่อลบถาวรจาก journal ของคุณเท่านั้น

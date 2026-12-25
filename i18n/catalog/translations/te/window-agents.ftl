@@ -279,7 +279,7 @@ journal.window.agents.byo.off.scope.note = ఆఫ్ చేస్తే, మీ�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = మీ జర్నల్‌కు ఇంకా సర్టిఫికేట్ లేదు.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = మీ చిరునామా మీ సర్వర్ ద్వారా మీ జర్నల్‌కు చేరుతుంది. ఈ తనిఖీ ఈ పరికరం నుండి నడుస్తుంది, కాబట్టి ఏజెంట్ ఇంకా కనెక్ట్ కాలేకపోతే మీ సర్వర్ ఫైర్‌వాల్ సరిచూడండి.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = మీ చిరునామా మీ సర్వర్ ద్వారా మీ జర్నల్‌కు చేరుతుంది. ఈ తనిఖీ మీ జర్నల్ కంప్యూటర్ నుండి నడుస్తుంది, కాబట్టి ఏజెంట్ ఇంకా కనెక్ట్ కాలేకపోతే మీ సర్వర్ ఫైర్‌వాల్‌ను సరిచూడండి.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = మీ చిరునామా ఇంకా మీ జర్నల్‌కు చేరడం లేదు. మీ సర్వర్‌లోను, మీ ప్రొవైడర్ ఫైర్‌వాల్‌లోను పోర్ట్ 443 తెరిచి ఉందో సరిచూడండి.
 
@@ -371,9 +371,9 @@ journal.window.agents.connection.again.action = { $agent_name } మళ్ళీ 
 
 journal.window.agents.connection.again.instructions = { $agent_name } మళ్ళీ సెటప్ చేశారా, లేదా దాన్ని మరో పరికరానికి తరలించారా? ఇక్కడి నుండి దాన్ని మళ్ళీ కనెక్ట్ చేయండి. అది ఇదే ఏజెంట్‌గా ఉంటుంది; దాని జ్ఞాపకాలు, అది ఏమి చూడవచ్చో అనే అనుమతులు అలాగే ఉంటాయి. ఇప్పుడు కనెక్ట్ అయి ఉన్నది, కొత్తది కనెక్ట్ అయిన వెంటనే పని చేయడం ఆగుతుంది.
 
-journal.window.agents.connection.agents.on.this.device.and.through = ఈ పరికరంలోని ఏజెంట్‌లు, solstone.me ద్వారా వచ్చేవి కూడా, పని చేస్తూనే ఉంటాయి.
+journal.window.agents.connection.agents.on.this.device.and.through = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు, solstone.me ద్వారా వచ్చేవి కూడా, పని చేస్తూనే ఉంటాయి.
 
-journal.window.agents.connection.agents.on.this.device.keep.working = ఈ పరికరంలోని ఏజెంట్‌లు పని చేస్తూనే ఉంటాయి.
+journal.window.agents.connection.agents.on.this.device.keep.working = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు పని చేస్తూనే ఉంటాయి.
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = solstone.me ద్వారా వచ్చే ఏజెంట్‌లు పని చేస్తూనే ఉంటాయి.
 
@@ -552,16 +552,16 @@ journal.window.agents.local.address.taken = ఆన్, కానీ చిరు
 
 journal.window.agents.local.addresses.one.taken = ఆన్, కానీ మీ జర్నల్ చిరునామాల్లో ఒకటి మరేదో దగ్గర ఉంది
 
-journal.window.agents.local.taken.address.warning = ఈ పరికరంలో మరేదో { $address } చిరునామాను వాడుతోంది. ఆ చిరునామాను వాడే ఏజెంట్ అక్కడ ఉన్నదానికే కనెక్ట్ అవుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్‌కు చెందిన జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు { $address } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్‌ను ఎంటర్ చేయకండి. అలాంటి పేజీలు తెరిచి ఉంటే వాటిని మూసివేయండి.
+journal.window.agents.local.taken.address.warning = మీ జర్నల్ కంప్యూటర్‌లో మరేదో { $address } చిరునామాను వాడుతోంది. ఆ చిరునామాను వాడే ఏజెంట్ అక్కడ ఉన్నదానికే చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఆ కంప్యూటర్‌లో మరో లాగిన్ కింద ఉన్న జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు { $address } చిరునామా ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి, తెరిచి ఉన్న పేజీ ఏదైనా ఉంటే దాన్ని మూసివేయండి.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] ఈ పరికరంలో మరేదో ఈ చిరునామా వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
-       *[other] ఈ పరికరంలో మరేదో ఈ చిరునామాలు వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
+        [one] మీ జర్నల్ కంప్యూటర్‌లో మరేదో ఈ చిరునామాను వాడుతోంది. దాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికే చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఆ కంప్యూటర్‌లో మరో లాగిన్ కింద ఉన్న జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఏదైనా తెరిచి ఉంటే, దాన్ని మూసివేయండి.
+       *[other] మీ జర్నల్ కంప్యూటర్‌లో మరేదో ఈ చిరునామాలను వాడుతోంది. వీటిలో ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికే చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఆ కంప్యూటర్‌లో మరో లాగిన్ కింద ఉన్న జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఏదైనా తెరిచి ఉంటే, దాన్ని మూసివేయండి.
     }
 
 journal.window.agents.me.off.confirm.action = solstone.me ఆఫ్ చేయండి
 
-journal.window.agents.me.off.confirm.body = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్‌లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్‌ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.agents.me.off.confirm.body = మీ జర్నల్ కంప్యూటర్‌లో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లో ఉన్న ఏజెంట్‌లన్నీ పని చేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌కు చేరే ఏజెంట్‌లు కనెక్ట్ అవ్వడం ఆగుతుంది, మీ జర్నల్ చెక్కుచెదరకుండా ఉంటుంది. దీన్ని ఇక్కడ ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.agents.me.off.receipt = solstone.me ఆఫ్‌లో ఉంది. మీ చిరునామా, ఏజెంట్ పెయిరింగ్‌లు ఉంచబడ్డాయి.
 
@@ -641,7 +641,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
        *[other] solstone.me కూడా ఆన్‌లో ఉంది. { $agents } ఏజెంట్‌లు దాని ద్వారా కనెక్ట్ అవుతాయి: { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = Claude Code ప్రారంభించేటప్పుడు { $claude_variable } ఆ ఫైల్‌కు సెట్ చేయండి. Codex CLI కోసం { $codex_variable } దానికి సెట్ చేయండి. TLS ధృవీకరణ ఆన్‌లో ఉంచండి. ఈ చిరునామా కావలసిన ఏజెంట్‌కు మాత్రమే ఈ సెట్టింగ్‌లు వాడండి: అది మీ జర్నల్ CA సంతకం చేసిన ఏ సర్టిఫికేట్‌నైనా నమ్ముతుంది. ఈ సెట్టింగ్‌లు మీ బ్రౌజర్‌ను CA నమ్మేలా చేయవు. ఈ పరికరం నెట్‌వర్క్ చిరునామా మారితే, కొత్త చిరునామా వాడండి. అదే CA కొత్త సర్టిఫికేట్‌కు సంతకం చేస్తుంది.
+journal.window.agents.network.certificate.agent.variables = Claude Code స్టార్ట్ చేసేటప్పుడు { $claude_variable } వేరియబుల్‌ను ఆ ఫైల్‌కు సెట్ చేయండి. Codex CLI కోసం { $codex_variable } వేరియబుల్‌ను దానికి సెట్ చేయండి. TLS ధృవీకరణను ఆన్‌లోనే ఉంచండి. ఈ చిరునామా అవసరమైన ఏజెంట్‌కు మాత్రమే ఈ సెట్టింగ్‌లను వాడండి: అది మీ జర్నల్ CA సంతకం చేసిన ఏ సర్టిఫికెట్‌నైనా నమ్ముతుంది. ఈ సెట్టింగ్‌ల వల్ల మీ బ్రౌజర్ ఆ CAను నమ్మదు. మీ జర్నల్ కంప్యూటర్ నెట్‌వర్క్ చిరునామా మారితే కొత్త చిరునామా వాడండి; అదే CA దాని కొత్త సర్టిఫికెట్‌పై సంతకం చేస్తుంది.
 
 journal.window.agents.notice.connected.body = మీరు దాన్ని కనెక్ట్ చేసి ఉంటే, చేయాల్సింది ఏమీ లేదు. కాకపోతే, ఏజెంట్‌ల వ్యూలో దాన్ని డిస్‌కనెక్ట్ చేయండి.
 
@@ -830,7 +830,7 @@ journal.window.agents.section.heading.paused = పాజ్ అయి ఉంద�
 
 journal.window.agents.section.heading.suggestions = సూచనలు
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = ఈ పరికరంలోని ఏజెంట్‌లను ఆఫ్ చేయాలా?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లను ఆఫ్ చేయాలా?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లను ఆఫ్ చేయాలా?
 
@@ -854,7 +854,7 @@ journal.window.agents.service.address.not.ready = మీ { $slot1 } చిరు
 
 journal.window.agents.service.address.refused = { $slot1 } ఈ జర్నల్ అభ్యర్థనను అర్థం చేసుకోలేకపోయింది. మీ జర్నల్ అప్‌డేట్ చేయడం సహాయపడవచ్చు. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది.
 
-journal.window.agents.service.bootstrap.failed = ఈ కంప్యూటర్‌లో ఉంచిన దాని నుండి మీ జర్నల్ తన { $slot1 } చిరునామా సెటప్ చేయలేకపోయింది. దీనికి సాధారణంగా దిద్దుబాటు కావాలి, మరింత సమయం కాదు. మీ జర్నల్ లాగ్ విఫలమైన దశ పేరు చెబుతుంది: { $slot2 } రన్ చేయండి.
+journal.window.agents.service.bootstrap.failed = తన కంప్యూటర్‌లో ఉంచిన దాని నుండి మీ జర్నల్ { $slot1 } చిరునామాను సెటప్ చేయలేకపోయింది. దీనికి సాధారణంగా దిద్దుబాటు కావాలి, ఎక్కువ సమయం కాదు. విఫలమైన దశ పేరు మీ జర్నల్ లాగ్‌లో ఉంటుంది: { $slot2 } రన్ చేయండి.
 
 journal.window.agents.service.certificate.wait = సర్టిఫికేట్ అథారిటీకి ప్రస్తుతం ఉన్న కోటా అయిపోయింది. మీ జర్నల్ క్యూలో ఉంది. దానంతట అదే మళ్ళీ ప్రయత్నిస్తుంది. మీరు ఏమీ చేయనవసరం లేదు. సిద్ధమైనప్పుడు ఇక్కడ కనిపిస్తుంది.
 
@@ -866,7 +866,7 @@ journal.window.agents.service.offline = మీ జర్నల్ ఇప్ప�
 
 journal.window.agents.service.retrying = జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది
 
-journal.window.agents.service.services.unavailable = ఈ కంప్యూటర్ { $slot1 } వద్దకు చేరలేకపోయింది; సేవ రీస్టార్ట్ అయినప్పుడు అది మళ్ళీ ప్రయత్నిస్తుంది
+journal.window.agents.service.services.unavailable = మీ జర్నల్ కంప్యూటర్ { $slot1 } తో కనెక్ట్ కాలేకపోయింది; సేవ రీస్టార్ట్ అయినప్పుడు అది మళ్ళీ ప్రయత్నిస్తుంది
 
 journal.window.agents.service.subscription = { $slot1 } ఇంకా ఆన్‌లో లేదు. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది. సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి.
 
@@ -938,9 +938,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = ఆన్, కా�
 
 journal.window.agents.status.text.on.but.something.else.has.the = ఆన్, కానీ చిరునామా వేరే దాని దగ్గర ఉంది
 
-journal.window.agents.status.text.on.but.this.device.isn.t = ఆన్, కానీ ఈ పరికరం మీ జర్నల్ వాడగల నెట్‌వర్క్‌లో లేదు
+journal.window.agents.status.text.on.but.this.device.isn.t = ఆన్, కానీ మీ జర్నల్ కంప్యూటర్ జర్నల్ వాడగల నెట్‌వర్క్‌లో లేదు
 
-journal.window.agents.status.text.on.but.your.journal.can.t = ఆన్, కానీ మీ జర్నల్ ఈ పరికరం చిరునామాలు చదవలేదు
+journal.window.agents.status.text.on.but.your.journal.can.t = ఆన్, కానీ మీ జర్నల్ తన కంప్యూటర్ చిరునామాలను చదవలేకపోతోంది
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = ఆన్, కానీ మీ జర్నల్ తన చిరునామాలు తెరవలేకపోయింది
 
@@ -1053,9 +1053,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = మీ వ�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = మీ జర్నల్ ఉన్న అదే పరికరంలోని ఏజెంట్‌లు
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అనే అనుమతులతో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు ఉపయోగించడానికి అలాగే ఉంటాయి.
+journal.window.agents.visible.text.agents.on.this.device.can.t = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు జర్నల్‌తో కనెక్ట్ కాలేవు. మళ్ళీ ఆన్ చేసినప్పుడు వాడటానికి, కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కోటి చూడగల సమాచారం అలాగే ఉంటాయి.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = ఈ పరికరంలోని ఏజెంట్‌లు కొన్ని సెకన్లలో మీ జర్నల్‌కు చేరడం ఆపేస్తాయి.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు కొన్ని సెకన్లలో మీ జర్నల్‌తో కనెక్ట్ అవ్వడం ఆగుతుంది.
 
 journal.window.agents.visible.text.agents.on.your.network = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు
 
@@ -1067,7 +1067,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = ఎ�
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = మీ వై-ఫై లేదా VPNలోని మరో పరికరంలో ఒక ఏజెంట్ · ఆ పరికరం ఉన్న అదే నెట్‌వర్క్‌లోని చిరునామా వాడండి
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = దాన్ని వాడే ఏజెంట్ అక్కడ ఉన్న దాని వద్దకు చేరుతుంది, మీ జర్నల్ వద్దకు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = దాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికే చేరుతుంది, మీ జర్నల్‌కు కాదు. అది మీ జర్నల్ కంప్యూటర్‌లో మరో లాగిన్ కింద ఉన్న జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు.
 
 journal.window.agents.visible.text.and = మరియు
 
@@ -1101,7 +1101,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = మీ
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = మీ ఏజెంట్‌లు మీ జర్నల్‌కు ఎలా చేరతాయి
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = మరో పరికరం వాటి వద్దకు చేరలేకపోతే, ఈ పరికరం ఫైర్‌వాల్ లోపలికి వచ్చే కనెక్షన్‌లను అడ్డుకుంటోందో సరిచూడండి.
+journal.window.agents.visible.text.if.another.device.can.t.reach = మరో పరికరం వాటిని చేరలేకపోతే, మీ జర్నల్ కంప్యూటర్ ఫైర్‌వాల్ లోపలికి వచ్చే కనెక్షన్‌లను అడ్డుకుంటోందో లేదో సరిచూడండి.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = మీ జర్నల్ నడుస్తున్న పరికరం దానితో పాటు OpenSSH నడపగలిగితే, మీరు నియంత్రించే పబ్లిక్ సర్వర్ నుండి ఈ చిరునామాకు TCP పోర్ట్ 443 ను ఫార్వార్డ్ చేయండి, ఎన్‌క్రిప్ట్ అయిన బైట్‌లు అలాగే ఉంచుతూ.
 
@@ -1175,21 +1175,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = తెరి�
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి ఈ చిరునామాలు మూసి ఉన్నాయి.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి ఈ పరికరంలోని ఏజెంట్‌లు దాని వద్దకు చేరలేవు.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు దాన్ని చేరలేవు.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, ఎంత డేటా ప్రయాణిస్తుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం మీ జర్నల్ మాత్రమే సర్టిఫికేట్ పొందేలా అనుమతిస్తుంది, రిలే కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివేదాన్ని చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది. అలా చూసిన క్రెడెన్షియల్ ద్వారా ఎవరైనా, మీరు ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు మీ జర్నల్‌తో కనెక్ట్ అవ్వవచ్చు; మీరు సృష్టించిన కీ అయితే, దాన్ని రివోక్ చేసే వరకు.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = పోర్ట్ 443లో ఈ ఫార్వార్డింగ్‌కు సర్వర్ OpenSSH పబ్లిక్ యాక్సెస్ ఇవ్వాలి. GatewayPorts విలువను yesగా పెట్టండి. ఆ పోర్ట్‌లో కనెక్షన్‌లు స్వీకరించగల లాగిన్ వాడండి.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = ఈ పరికరం మళ్ళీ ఒక నెట్‌వర్క్‌లో చేరినప్పుడు ఈ చిరునామాలు మారవచ్చు. ఒకటి మారితే, మీ ఏజెంట్‌కు కొత్తది ఇవ్వండి. కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయాల్సి రావచ్చు.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = మీ జర్నల్ కంప్యూటర్ మళ్ళీ నెట్‌వర్క్‌లో చేరినప్పుడు ఈ చిరునామాలు మారవచ్చు. ఏదైనా మారితే మీ ఏజెంట్‌కు కొత్త చిరునామా ఇవ్వండి. కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయాల్సి రావచ్చు.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ఈ చిరునామా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో శాశ్వతంగా చేరుతుంది.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = ఈ కోడ్ ఇక తెరిచి లేదు. మీరు దాన్ని ఎంటర్ చేసి ఉంటే, మీ బ్రౌజర్‌లోని మీ జర్నల్ పేజీలో పూర్తి చేయండి.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = మీ జర్నల్ వాడగల లోకల్ నెట్‌వర్క్ లేదా VPN చిరునామా ఈ పరికరానికి ఇప్పుడు లేదు. మీ జర్నల్ లోకల్ నెట్‌వర్క్, VPN చిరునామాలనే వాడుతుంది. పబ్లిక్ చిరునామాలను గానీ, రెండు పరికరాలను నేరుగా కలిపే కేబుల్‌ను గానీ వాడదు. ఈ పరికరం అనుకూలమైన నెట్‌వర్క్‌లో చేరగానే తన చిరునామాలను తానే తెరుస్తుంది.
+journal.window.agents.visible.text.this.device.has.no.local.network = మీ జర్నల్ వాడగల లోకల్ నెట్‌వర్క్ లేదా VPN చిరునామా ఇప్పుడు మీ జర్నల్ కంప్యూటర్‌కు లేదు. జర్నల్ లోకల్ నెట్‌వర్క్, VPN చిరునామాలనే వాడుతుంది; పబ్లిక్ చిరునామాలను గానీ, రెండు పరికరాలను నేరుగా కలిపే కేబుల్‌ను గానీ వాడదు. ఆ కంప్యూటర్ వాడగల నెట్‌వర్క్‌లో చేరగానే తన చిరునామాలను తానే తెరుస్తుంది.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = ఈ పరికరం ఇప్పుడు solstone.me వద్దకు చేరడం లేదు, కాబట్టి ఏజెంట్‌లు దాని ద్వారా మీ జర్నల్‌కు చేరలేవు. మీ జర్నల్ తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = మీ జర్నల్ కంప్యూటర్ ఇప్పుడు solstone.me తో కనెక్ట్ అవ్వడం లేదు, కాబట్టి ఏజెంట్‌లు దాని ద్వారా మీ జర్నల్‌ను చేరలేవు. మీ జర్నల్ తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = మీ జర్నల్ ఈ వెర్షన్‌లో ఇది ఇంకా అందుబాటులో లేదు.
 
@@ -1203,7 +1203,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = మీ DNS హ
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = అది చేయగలిగే వరకు ఈ చిరునామాలు మూసే ఉంటాయి. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటిలో ఒక్కోటి చూడగల సమాచారం మారవు.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = అది చేయగలిగే వరకు ఇది ఇలాగే ఉంటుంది. ప్రస్తుతం ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటిలో ఒక్కోటి చూడగల సమాచారం మారవు.
+journal.window.agents.visible.text.until.it.can.this.stays.as = అది వీలయ్యే వరకు ఇది ఇలాగే ఉంటుంది, ప్రస్తుతం మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి చూడగల సమాచారం మారవు.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = ఇది తొలగిపోయే వరకు, ఈ చిరునామా ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయవద్దు, తెరిచి ఉన్నవాటిని మూసివేయండి.
 
@@ -1231,7 +1231,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = మీ బ్�
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = మీ జర్నల్ ఈ చిరునామాల సర్టిఫికేట్‌ను చదవలేదు, తయారు చేయలేదు, కాబట్టి వాటిని తెరవలేదు. అది తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = మీ జర్నల్ ఇప్పుడు ఈ పరికరం నెట్‌వర్క్ చిరునామాలు చదవలేదు, కాబట్టి ఏదీ తెరవలేదు. అది తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
+journal.window.agents.visible.text.your.journal.can.t.read.this = మీ జర్నల్ ఇప్పుడు తన కంప్యూటర్ నెట్‌వర్క్ చిరునామాలను చదవలేకపోతోంది, కాబట్టి ఏదీ తెరవలేదు. అది తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = మీ జర్నల్ మీ నెట్‌వర్క్‌లో తన చిరునామాలు తెరవలేకపోయింది. అది తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
 
@@ -1257,7 +1257,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = ఈ �
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = మీ జర్నల్ సెట్టింగ్‌ల ఫైల్‌లో దీనికి అర్థం కాని విలువ ఉంది, కాబట్టి దీన్ని ఆఫ్‌లోనే ఉంచుతుంది. దీన్ని ఆన్ చేయడం ఆ విలువను భర్తీ చేస్తుంది.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = మీ జర్నల్ సెట్టింగ్‌ల ఫైల్‌లో దీనికి అర్థం కాని విలువ ఉంది, కాబట్టి ఈ పరికరంలోని ఏజెంట్‌లను బయట ఉంచుతుంది. దీన్ని ఆన్ చేయడం ఆ విలువను భర్తీ చేస్తుంది.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = మీ జర్నల్ సెట్టింగ్‌ల ఫైల్‌లో దీనికి అర్థం కాని విలువ ఉంది, కాబట్టి మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లను లోపలికి రానివ్వడం లేదు. దీన్ని ఆన్ చేస్తే ఆ విలువ భర్తీ అవుతుంది.
 
 journal.window.agents.visible.text.your.server = మీ సర్వర్
 
@@ -1307,9 +1307,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = రిలే�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = ముందు మీ DNS హోస్ట్ వద్ద A రికార్డ్ తొలగించండి, తర్వాత CAA రికార్డ్, లేదా రెండూ కలిపి. మీ వద్ద ఇక లేని సర్వర్‌ను A రికార్డ్ చూపిస్తూ వదిలేయవద్దు.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దాని కోసం సర్టిఫికేట్ పొందుతోంది (ఒక నిమిషం లోపే). దాని కీ ఎప్పుడూ ఈ పరికరాన్ని వదలదు.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దాని కోసం సర్టిఫికెట్ తీసుకుంటోంది (ఒక నిమిషం లోపే). దాని కీ ఎప్పుడూ మీ జర్నల్ కంప్యూటర్‌ను వదలదు.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = సర్టిఫికేట్ పొందుతోంది. దాని కీ ఎప్పుడూ ఈ పరికరం వదలదు.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = సర్టిఫికెట్ తీసుకుంటోంది. దాని కీ ఎప్పుడూ మీ జర్నల్ కంప్యూటర్‌ను వదలదు.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = మీ జర్నల్‌కు చిరునామా తెస్తోంది
 
@@ -1341,9 +1341,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } �
 
 journal.window.agents.window.explanation.something.else.is.using.it = మరేదో దీన్ని వాడుతోంది
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = ఈ పరికరంలో మరేదో మీ జర్నల్ చిరునామాను ఏజెంట్‌ల కోసం వాడుతోంది.
+journal.window.agents.window.explanation.something.else.on.this.device.is = మీ జర్నల్ కంప్యూటర్‌లో మరేదో ఏజెంట్‌ల కోసం మీ జర్నల్ చిరునామాను వాడుతోంది.
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = ఈ పరికరంలో మరేదో మీ నెట్‌వర్క్‌లోని ఏజెంట్‌ల కోసం మీ జర్నల్ చిరునామాల్లో ఒకదాన్ని వాడుతోంది.
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = మీ జర్నల్ కంప్యూటర్‌లో మరేదో మీ నెట్‌వర్క్‌లోని ఏజెంట్‌ల కోసం మీ జర్నల్ చిరునామాలలో ఒకదాన్ని వాడుతోంది.
 
 journal.window.agents.window.explanation.the.device.running.your.journal = మీ జర్నల్ నడుస్తున్న పరికరం
 
@@ -1359,7 +1359,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = ఇ�
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ఈ జ్ఞాపకాన్ని చదవలేకపోయింది.
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = ఈ పరికరంలోని ఏజెంట్‌లను ఆఫ్ చేయండి
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లను ఆఫ్ చేయండి
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = ఈ చిరునామాను మీ జర్నల్ నడుస్తున్న పరికరంలోని ఏజెంట్‌కు మాత్రమే వాడండి. మరో పరికరంలోని ఏజెంట్‌కు, మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లను ఆన్ చేసి, నెట్‌వర్క్ చిరునామా వాడండి.
 
@@ -3348,7 +3348,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = లోకల్ స్థితి మారింది; మళ్ళీ తనిఖీ చేయండి
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = ఈ పరికరంలో లోకల్ ఆలోచనను ప్రారంభించడం సాధ్యం కాదు.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ ఆలోచన స్టార్ట్ కాలేదు.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = మోడల్ ఖాళీ కాని స్ట్రింగ్ అయి ఉండాలి.
 
@@ -4052,3 +4052,5 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = ప్రాసెసింగ్ మీ జర్నల్ కంప్యూటర్‌పైనే జరుగుతుంది. మీ endpoint సేవ్ అయి అలాగే ఉంటుంది. ఎప్పుడైనా తిరిగి మారవచ్చు.
+
+journal.window.thinking.chatgpt.store.unavailable = మీ జర్నల్ ఇప్పుడు తన ChatGPT సైన్-ఇన్‌ను తెరవలేకపోతోంది. మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి. ఇలాగే కొనసాగితే, మీ జర్నల్ కంప్యూటర్‌లోని కీ స్టోర్, అంటే linux లో కీరింగ్ వంటిది, నడుస్తూ అన్‌లాక్ అయి ఉందో లేదో సరిచూడండి.
