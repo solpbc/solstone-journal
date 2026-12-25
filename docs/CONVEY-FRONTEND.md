@@ -262,7 +262,11 @@ root, as before.
 - Never put a password, a code, a PIN, a key, consent, an open confirmation or
   anything already sent in `state`. It stays in this page's memory: never in an
   address, storage, a log or a message to the app around the page. It ends with
-  the page, when the owner's access ends, and when another journal answers.
+  the page, when the owner's access ends, and when another journal answers. The
+  window then hears `sol-places-ended`, for a file or a leave question of its own
+  that a view holds in the page.
+- When `save()` or `blocks()` throws, or `state` can't be written as JSON, the
+  owner is asked before the view goes.
 - `blocks()` is for work `state` can't hold, such as a chosen file. It answers
   true, or `{ message, action }`, and the owner is asked before they leave. A view
   asks the same question about a step of its own with `ctx.confirmLoss()`. In its

@@ -36,14 +36,20 @@
 
   // ---- keeping
 
+  // What a hook answered, null, or FAILED: then nobody knows what the view holds,
+  // and the owner is asked before it goes.
+  const FAILED = Object.freeze({});
+
   function ask(name) {
     const fn = hooks()?.[name];
     if (typeof fn !== 'function') return null;
     try {
-      return fn() || null;
+      const answer = fn() || null;
+      if (name === 'save') JSON.stringify(answer?.state);
+      return answer;
     } catch (error) {
       window.logError?.(error, { context: 'view-place', view: on?.view });
-      return null;
+      return FAILED;
     }
   }
 
@@ -52,15 +58,7 @@
     return Number.isInteger(at) && Number.isInteger(of) && at >= 1 && at <= of ? { at, of } : null;
   }
 
-  function stateText(state) {
-    if (state === undefined || state === null) return null;
-    try {
-      return JSON.stringify(state) ?? null;
-    } catch (error) {
-      window.logError?.(error, { context: 'view-place', view: on?.view });
-      return null;
-    }
-  }
+  const stateText = (state) => (state === undefined || state === null ? null : JSON.stringify(state) ?? null);
 
   // A copy each time, so nothing a view does to it changes what is kept.
   const stateIn = (place) => (place?.state ? JSON.parse(place.state) : null);
@@ -276,7 +274,9 @@
     const blocked = ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
-    const unsaved = !!hooks() && !!ask('save')?.unfinished;
+    const saved = ask('save');
+    if (saved === FAILED) return { key: 'blocks' };
+    const unsaved = !!saved?.unfinished;
     if (whole) {
       for (const fn of pageHolds) {
         const held = fn();
@@ -398,13 +398,28 @@
     window.SolViews.whenReady(view).then(() => { if (window.SolViews.current() === view) restore(); });
   }
 
+  // The owner's access has ended, or another journal answers: nothing kept from
+  // before holds here. A move on its way can still have one of these places in
+  // hand, so each is emptied and not only let go. The view on the page is from
+  // before too, so it keeps nothing more. `sol-places-ended` is for whatever else
+  // a view holds in the page, such as a file or a leave question of its own.
   function clear() {
     release();
+    [...stored.values(), origin?.place, on?.place, on?.parent].filter(Boolean).forEach((place) => {
+      Object.assign(place, {
+        state: null, position: null, unfinished: false, rows: [], boxes: [], control: null, y: 0, parent: null, gone: true
+      });
+    });
     stored.clear();
     endOrigin();
     trail.forEach((record) => { record.origin = null; });
+    pageHolds.clear();
+    lastFocus = null;
     if (on) Object.assign(on, { place: null, parent: null });
+    const view = window.SolViews?.current();
+    if (view) Object.assign(view.ctx, { place: null, kept: null, keep() {} });
     showReturn();
+    window.dispatchEvent(new Event('sol-places-ended'));
   }
 
   document.addEventListener('focusin', (event) => {

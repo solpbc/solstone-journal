@@ -1232,6 +1232,8 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
     Promise, JSON, Map, Set, WeakMap, Error, TypeError, Math, Number, String, Object, Array, Date, structuredClone,
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
+    Event: class { constructor(type) { this.type = type; } },
+    KeyboardEvent: class { constructor(type, init) { Object.assign(this, { type }, init); } },
     __views: {
       home: { mounts: 0, disposes: 0, draws: [], throwAfterAdding: false },
       memories: { mounts: 0, disposes: 0, updates: [], draws: [], pops: 0 },
@@ -6604,6 +6606,115 @@ asyncCase('places: another journal, or the end of the owner\'s access, clears al
   assert.deepStrictEqual([views.length, unfinished.length, origin, parent], [0, 0, null, false]);
   await page.menu('support');
   assert.strictEqual(last(support.places), null);
+});
+
+asyncCase('places: a journal that changes while a kept view is on its way opens that view empty, and the old draft is never kept again', async () => {
+  const page = await keeperPage();
+  const { support, sources } = page.kept;
+  let ended = 0;
+  page.window.addEventListener('sol-places-ended', () => { ended += 1; });
+  sources.save = { state: 'old journal', unfinished: true };
+  await page.menu('sources');
+  await page.menu('support');
+  support.save = { state: 'old draft', unfinished: true };
+  page.window.solPlaces.holdPage(() => true);
+  let arrive;
+  sources.wait = new Promise((resolve) => { arrive = resolve; });
+  page.focusOn('support-b');
+  await page.menu('sources');
+  assert.strictEqual(last(sources.needs), 'old journal');
+  page.window.solPlaces.clear();
+  assert.strictEqual(ended, 1);
+  arrive();
+  sources.wait = undefined;
+  await page.clock.advance(50);
+  assert.ok(page.view('sources'));
+  assert.deepStrictEqual([last(sources.places), page.address(), page.asked.length], [null, '/app/sources/', 0]);
+  await page.menu('support');
+  assert.strictEqual(last(support.places), null, 'the view that was on the page kept nothing');
+  await page.loads('/app/settings/?tab=2', async () => { sources.save = support.save = {}; page.click('/app/settings/?tab=2'); return true; });
+  assert.strictEqual(page.asked.length, 0, 'and no hold is left from before');
+  // Views opened since then keep their places as ever.
+  const next = await keeperPage();
+  next.window.solPlaces.clear();
+  await next.menu('sources');
+  next.kept.sources.save = { state: 'new journal' };
+  await next.menu('support');
+  await next.menu('sources');
+  assert.strictEqual(last(next.kept.sources.places), 'new journal');
+});
+
+asyncCase('leaving: a view that can\'t say what it holds is asked about, never dropped without a word', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  const loop = {};
+  loop.self = loop;
+  const broken = [
+    () => { support.save = { state: loop, unfinished: true }; },
+    () => { support.save = { state: loop }; },
+    () => { Object.defineProperty(support, 'save', { configurable: true, get() { throw new Error('no save'); } }); },
+    () => { Object.defineProperty(support, 'save', { configurable: true, writable: true, value: {} }); Object.defineProperty(support, 'blocks', { configurable: true, get() { throw new Error('no blocks'); } }); },
+  ];
+  for (const [index, breakIt] of broken.entries()) {
+    breakIt();
+    await page.menu('home');
+    assert.strictEqual(page.asked.length, index + 1);
+    await page.answer(false);
+    assert.ok(page.view('support'));
+  }
+  await page.menu('home');
+  await page.answer(true);
+  assert.ok(page.view('home'), 'and a yes still leaves');
+});
+
+asyncCase('a phone\'s Back: an open dialog is put away first, and the reconnect box never is', async () => {
+  const page = await keeperPage();
+  await page.press('/app/sources/?item=7');
+  const router = page.window.solRouter;
+  const dialog = page.document.createElement('div');
+  dialog.setAttribute('data-convey-active-dialog', '');
+  page.document.body.appendChild(dialog);
+  const keys = [];
+  page.document.activeElement = dialog;
+  dialog.addEventListener('keydown', (event) => { keys.push(event.key); dialog.remove(); });
+  assert.strictEqual(router.backState(), 'layer');
+  assert.strictEqual(router.back(), true);
+  await page.clock.advance(50);
+  assert.deepStrictEqual([keys, page.view('sources'), router.backState()], [['Escape'], true, 'link']);
+  dialog.id = 'reconnect-modal';
+  page.document.body.appendChild(dialog);
+  assert.deepStrictEqual([router.backState(), router.back(), keys.length], ['none', false, 1]);
+});
+
+asyncCase('a phone\'s Back: a second press before the first has settled does nothing more', async () => {
+  const page = await keeperPage();
+  const { support, sources } = page.kept;
+  await page.press('/app/sources/?item=7');
+  await page.press('/app/agents/?about=3');
+  const router = page.window.solRouter;
+  // The browser takes its step after the call has answered.
+  const go = page.history.go;
+  page.history.go = (steps) => { page.window.setTimeout(() => go(steps), 10); };
+  page.history.back = () => page.history.go(-1);
+  let closed = 0;
+  router.holdBack(() => { closed += 1; });
+  assert.deepStrictEqual([router.back(), router.back()], [true, true]);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([closed, page.view('agents')], [1, true]);
+
+  let arrive;
+  sources.wait = new Promise((resolve) => { arrive = resolve; });
+  assert.strictEqual(router.back(), true);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([router.back(), page.view('agents')], [true, true]);
+  arrive();
+  sources.wait = undefined;
+  await page.clock.advance(100);
+  assert.ok(page.view('sources'), 'the first one went through');
+  assert.strictEqual(router.back(), true);
+  await page.clock.advance(100);
+  assert.ok(page.view('support'));
+  assert.ok(support.places.length > 1);
 });
 
 asyncCase('places: a hundred visits leave one place a view, and nothing followed', async () => {

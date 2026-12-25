@@ -55,6 +55,8 @@
   // whether a back is asking it to.
   let layer = null;
   let closing = false;
+  // The back a phone asked for, while it settles.
+  let undoing = null;
   let nextMode = null;
   let transition = null;
   let loadingTimer = null;
@@ -343,25 +345,44 @@
     go(new URL(place.href, window.location.href), 'push', { intent: 'return', place });
   }
 
+  // The dialog on top, unless it is a glance, which has an entry of its own.
+  function dialogOnTop() {
+    const dialog = document.querySelector('[data-convey-active-dialog]');
+    return dialog && !dialog.closest('.sol-glance') ? dialog : null;
+  }
+
   // What a phone's own Back would undo: what is open over the view or on its way
-  // ('layer'), a link ('link'), or nothing, and then the app shows its home.
+  // ('layer'), a link ('link'), or nothing, and then the app shows its home. The
+  // reconnect box can't be put away.
   function backState() {
     if (!active || window.solDashboardLock?.covered) return 'none';
     const held = window.solMoves.current();
-    if (layer || (held?.asked && !held.committed)) return 'layer';
+    const dialog = dialogOnTop();
+    if (dialog?.id === 'reconnect-modal') return 'none';
+    if (dialog || layer || (held?.asked && !held.committed)) return 'layer';
     return window.solPlaces.linkFrom(position) === null ? 'none' : 'link';
   }
 
   // Undoes that one thing. True when there was one, at once, whether or not a
-  // question about unfinished work comes first.
+  // question about unfinished work comes first. The browser takes its step later,
+  // so a second press before the first has settled does nothing more.
   function back() {
     const state = backState();
-    const held = window.solMoves.current();
     if (state === 'none') return false;
-    if (layer) window.history.back();
-    else if (state === 'layer') held.end('cancelled');
-    else window.history.go(window.solPlaces.linkFrom(position) - position);
+    // Every dialog closes on Escape, the one on top first.
+    if (dialogOnTop()) (document.activeElement || document.body).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    else if (undoing || restoring) return true;
+    else if (layer) undo(-1);
+    else if (state === 'layer') window.solMoves.current().end('cancelled');
+    else undo(window.solPlaces.linkFrom(position) - position);
     return true;
+  }
+
+  function undo(steps) {
+    const step = { done() { if (undoing === step) undoing = null; } };
+    undoing = step;
+    step.timer = window.setTimeout(step.done, RESTORE_WAIT_MS);
+    window.history.go(steps);
   }
 
   function follow(url, anchor = null) {
@@ -470,6 +491,14 @@
   }
 
   function onPopState(event) {
+    const step = undoing;
+    const settled = popped(event);
+    if (!step) return;
+    window.clearTimeout(step.timer);
+    Promise.resolve(settled).then(step.done, step.done);
+  }
+
+  function popped(event) {
     if (!active || window.solDashboardLock?.left) return;
     tookLast = false;
     // Only the step that `returnTo` took is a return, whatever this one becomes.
@@ -498,7 +527,7 @@
       if (layer) {
         take(event);
         if (Number.isInteger(route?.at)) walkTo(position + 1, route.at);
-        return;
+        return restoring?.over;
       }
       // What it was opening goes with it.
       const opening = window.solMoves.current();
@@ -549,8 +578,7 @@
     const agreed = popAgreed;
     popAgreed = null;
     const intent = returned ? 'return' : null;
-    if (!isPilot(viewOf(path))) leave(url, 'pop', agreed);
-    else go(url, 'pop', { place, agreed, intent });
+    return isPilot(viewOf(path)) ? go(url, 'pop', { place, agreed, intent }) : leave(url, 'pop', agreed);
   }
 
   // While a view transition runs, the browser hit-tests the page as its root
@@ -1004,6 +1032,7 @@
     let install = null;
     let ask = false;
     let lost = null;
+    let gone = false;
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
       const risk = window.solPlaces?.risk({ whole: true });
       ask = !covers(agreed, risk) && (edited() || !!risk);
@@ -1017,6 +1046,9 @@
       if (!app || !app.workspace_url) return loadNewBuild(move, target, SHELL_BUILD_RELOAD_STAMP_KEY);
       try {
         return await change(move, target, app, mode, place, () => {
+          // The journal it was kept from isn't the one that answers now.
+          gone = !!place?.gone;
+          if (gone) return false;
           // The view stayed in use while this one was read, so ask again now.
           lost = unasked();
           return !lost;
@@ -1028,6 +1060,7 @@
         return loadNewBuild(move, target, BUILD_RELOAD_STAMP_KEY);
       }
     });
+    if (gone) return mode === 'pop' ? result : go(new URL(`/app/${encodeURIComponent(name)}/`, window.location.href), mode, { intent });
     if (lost) return askAbout(lost);
     return ask ? askFirst(url, mode, trip) : result;
   }
