@@ -3831,7 +3831,7 @@ journal.cli.backup.restore.failure.repo.missing = Wiederherstellung fehlgeschlag
 
 journal.cli.backup.restore.failure.timeout = Wiederherstellung fehlgeschlagen: sie lief zu lange und hat gestoppt; { $counters }.
 
-journal.cli.backup.rotation.failure.backup.setup.changed = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. führe `{ $command_show }` aus, speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
+journal.cli.backup.rotation.failure.backup.setup.changed = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; daher lässt sich der Wechsel auch durch erneutes Auswechseln nicht abschließen. führe `{ $command_show }` aus, speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
 
 journal.cli.backup.rotation.failure.credentials.refused = Auswechslung fehlgeschlagen: das Ziel hat die Zugangsdaten abgelehnt.
 
@@ -3847,7 +3847,7 @@ journal.cli.backup.rotation.keys.changing = der Wechsel zu einem neuen Wiederher
 
 journal.cli.backup.rotation.keys.replaced = führe `{ $command_show }` aus und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
 
-journal.cli.backup.rotation.keys.unchanged = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
+journal.cli.backup.rotation.keys.unchanged = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
 journal.cli.backup.teardown.already.off = die Sicherung ist schon aus, es gibt also nichts auszuschalten.
 

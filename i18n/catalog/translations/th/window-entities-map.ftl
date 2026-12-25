@@ -4927,4 +4927,4 @@ journal.window.facets.curation.ambiguity.which.ticked = รายการใด
 
 journal.window.facets.curation.ambiguity.yes = ใช่
 
-journal.window.facets.curation.review.lead = ข้อเสนอแนะที่ journal มั่นใจที่สุดจะแสดงก่อน ส่วนที่เหลือรอได้ และไม่มีอะไรเสียหายหากคุณไม่เคยตอบ
+journal.window.facets.curation.review.lead = ข้อเสนอแนะที่ journal มั่นใจที่สุดจะแสดงก่อน ส่วนที่เหลือรอได้ และไม่มีอะไรเสียหายหากคุณไม่ตอบเลย

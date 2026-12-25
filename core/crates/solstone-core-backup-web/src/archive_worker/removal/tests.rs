@@ -797,7 +797,7 @@ fn packaged_owned_approval_entrance() {
         let ArchivePayload::ProofFinished { report, runtime } = returned.payload() else {
             panic!("whole actual finished actor plus Runtime owner");
         };
-        assert_eq!(report.outcome().removed_paths().count(), 1);
+        assert_eq!(report.completed().outcome().removed_paths().count(), 1);
         assert!(Arc::ptr_eq(runtime.owned_clock(), &clock));
         assert_eq!(returned.terminal().phase, "done");
         positive(returned.terminal().report.as_ref().unwrap());
@@ -1163,7 +1163,7 @@ fn packaged_owned_removal_worker() {
                 ));
                 positive(facts.unwrap());
                 assert_eq!(facts.unwrap()["archive_reads"][0]["state"], "confirmed");
-                assert_eq!(report.outcome().removed_paths().count(), 1);
+                assert_eq!(report.completed().outcome().removed_paths().count(), 1);
                 assert!(Arc::ptr_eq(runtime.journal_root(), &root));
                 assert!(Arc::ptr_eq(runtime.owned_clock(), &clock));
                 assert_eq!(
@@ -1213,7 +1213,7 @@ fn packaged_owned_removal_worker() {
                 assert_eq!(mode, Cut::FinishPanic);
                 assert!(finish_hook);
                 positive(facts.unwrap());
-                assert_eq!(report.outcome().removed_paths().count(), 1);
+                assert_eq!(report.completed().outcome().removed_paths().count(), 1);
                 assert_eq!(facts.unwrap()["settlement"]["state"], "settled");
                 assert_eq!(facts.unwrap()["runtime"]["state"], "unknown");
                 assert!(

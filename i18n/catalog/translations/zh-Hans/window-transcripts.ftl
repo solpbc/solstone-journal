@@ -1057,7 +1057,7 @@ journal.window.health.storage.privacy.changed = 你的 journal 的存储已更�
 
 journal.window.health.storage.privacy.heading = journal 文件夹隐私
 
-journal.window.health.storage.privacy.private = 你的 journal 文件夹在其所在电脑上对你的账户是私密的。
+journal.window.health.storage.privacy.private = 你的 journal 文件夹在其所在电脑上归你的账户私有。
 
 journal.window.health.storage.privacy.save.failed = 无法保存你的选择。请重试。
 

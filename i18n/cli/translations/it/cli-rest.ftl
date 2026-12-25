@@ -120,11 +120,11 @@ journal.cli.brain.ready.other.model.checked = Ragionamento pronto: { $lane } { $
 
 journal.cli.brain.ready.spp = Ragionamento pronto: elaborazione confidenziale
 
-journal.cli.brain.ready.spp.checked = Ragionamento pronto: elaborazione confidenziale, prontezza controllata { $age } fa
+journal.cli.brain.ready.spp.checked = Ragionamento pronto: elaborazione confidenziale, disponibilità controllata { $age } fa
 
 journal.cli.brain.ready.spp.model = Ragionamento pronto: elaborazione confidenziale { $model }
 
-journal.cli.brain.ready.spp.model.checked = Ragionamento pronto: elaborazione confidenziale { $model }, prontezza controllata { $age } fa
+journal.cli.brain.ready.spp.model.checked = Ragionamento pronto: elaborazione confidenziale { $model }, disponibilità controllata { $age } fa
 
 journal.cli.brain.ready.unknown = Ragionamento pronto: sconosciuto
 

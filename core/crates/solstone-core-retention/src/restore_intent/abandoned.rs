@@ -108,27 +108,7 @@ pub(crate) fn recover_abandoned_restores(
     )))]
     {
         let _ = (activity, go_on);
-        Err(unsupported_storage())
-    }
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-fn unsupported_storage() -> std::io::Error {
-    std::io::Error::new(
-        std::io::ErrorKind::Unsupported,
-        "the activity lease does not exclude every writer here",
-    )
-}
-
-pub(super) fn platform_miss<T>(error: Option<std::io::Error>) -> Result<Vec<T>, std::io::Error> {
-    #[cfg(any(target_os = "ios", target_os = "android"))]
-    {
-        Err(error.unwrap_or_else(unsupported_storage))
-    }
-    #[cfg(not(any(target_os = "ios", target_os = "android")))]
-    {
-        let _ = error;
-        Ok(Vec::new())
+        Err(crate::leftovers::unsupported_storage())
     }
 }
 
@@ -164,6 +144,7 @@ pub(super) mod local {
     use super::*;
     use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
     use crate::archive_catalog::{RestoreDisposition, read_complete_catalog};
+    use crate::leftovers::{census_miss, storage_miss};
     use crate::mark_mutation::withdraw_restored_witness;
 
     type Hold = AbandonedRestoreHold;
@@ -228,21 +209,6 @@ pub(super) mod local {
     /// complete one can be left as well.
     fn half_written(entry: &MediaEntry) -> bool {
         entry.kind == JournalEntryKind::RegularFile && is_publication_candidate_name(&entry.name)
-    }
-
-    fn storage_miss<T>(qualified: std::io::Result<bool>) -> Option<Result<Vec<T>, std::io::Error>> {
-        match qualified {
-            Ok(true) => None,
-            Ok(false) => Some(super::platform_miss(None)),
-            Err(error) => Some(super::platform_miss(Some(error))),
-        }
-    }
-
-    /// Every job looks for itself afterwards, and refuses there. This only says
-    /// why nothing was cleared.
-    fn census_miss<T>(error: impl std::fmt::Display) -> Result<Vec<T>, std::io::Error> {
-        log::warn!("nothing cut off was cleared: {error}");
-        super::platform_miss(Some(std::io::Error::other(error.to_string())))
     }
 
     /// A restore, legacy probe or approval readback that ended mid-download

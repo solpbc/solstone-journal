@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = Sfoltimento non riuscito: la destinazi
 
 journal.cli.backup.prune.failure.auth.failed = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: il collegamento del computer al backup cifrato è stato rifiutato.
+journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
 
 journal.cli.backup.prune.failure.binding.superseded = Sfoltimento non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = Rotazione non riuscita: la destinaz
 
 journal.cli.backup.rotation.failure.auth.failed = Rotazione non riuscita: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotazione non riuscita: il collegamento del computer al backup cifrato è stato rifiutato.
+journal.cli.backup.rotation.failure.binding.invalid = Rotazione non riuscita: il collegamento di questo computer al backup cifrato è stato rifiutato.
 
 journal.cli.backup.rotation.failure.binding.superseded = Rotazione non riuscita: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -3927,7 +3927,7 @@ journal.cli.backup.restore.failure.repo.missing = ripristino non riuscito: non c
 
 journal.cli.backup.restore.failure.timeout = ripristino non riuscito: è durato troppo e si è fermato; { $counters }.
 
-journal.cli.backup.rotation.failure.backup.setup.changed = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituirla di nuovo non può finirla. esegui `{ $command_show }`, salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
+journal.cli.backup.rotation.failure.backup.setup.changed = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituire di nuovo la chiave non può completare l'operazione. esegui `{ $command_show }`, salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
 
 journal.cli.backup.rotation.failure.credentials.refused = Rotazione non riuscita: la destinazione ha rifiutato le credenziali.
 

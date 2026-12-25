@@ -5462,7 +5462,8 @@ journal.window.sources.email.imap.runs.modal.body =
        *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+journal.window.sources.email.imap.steady.boundary1 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, entfernt dein Journal sie beim Abgleich deines Postfachs, ohne sie in den Papierkorb des Journals zu legen. E-Mails, die dein Journal vor Version 2.0.120 gespeichert hat, bleiben in deinem Journal. um eine entfernte E-Mail zurückzuholen, stelle sie auf deinem Server wieder her, solange sie dort noch vorhanden ist.
+journal.window.sources.email.imap.steady.boundary.fold.body = wenn dein Journal eine E-Mail entfernt, auf die du geantwortet hast, bleibt deine Antwort ohne die ursprüngliche Nachricht erhalten. Anhänge, die nur zu der entfernten E-Mail gehörten, werden mit ihr entfernt. für E-Mails, die dein Journal vor Version 2.0.120 gespeichert hat, kann es Anhänge weder abrufen noch erneut versuchen.
 
 journal.window.sources.email.imap.steady.check.started = dein Postfach wird auf neue Nachrichten geprüft.
 

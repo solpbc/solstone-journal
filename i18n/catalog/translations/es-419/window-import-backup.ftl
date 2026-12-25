@@ -1669,7 +1669,7 @@ journal.window.backup.copy.offload.result.labels.unknown = resultado no disponib
 
 journal.window.backup.copy.offload.stakes = tras esto, tu copia de seguridad guarda la única copia de tus días más antiguos. si pierdes tu clave de recuperación, nadie puede recuperarlos. ni siquiera { $slot1 }.
 
-journal.window.backup.copy.offload.stall.reason.labels.archive.failed = el traslado de contenido multimedia no pudo agregar originales anteriores a tu copia.
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = el traslado de contenido multimedia no pudo agregar originales antiguos a tu copia.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = el traslado de contenido multimedia requiere una copia de seguridad cifrada reciente y completa.
 
@@ -1723,7 +1723,7 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = no se pu
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = no se pudo confirmar que se detuviera la tarea de copia de seguridad. las demás acciones quedan en espera.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = la configuración de tu copia de seguridad está incompleta, así que tu diario no puede conectarse y no hizo cambios en la copia. pide ayuda con esto.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = la configuración de tu copia de seguridad está incompleta, así que tu diario no puede conectarse a la copia, y no se hicieron cambios en ella. pide ayuda con esto.
 
 journal.window.backup.copy.operation.reason.labels.expired = la aprobación tardó demasiado. vuelve a intentarlo.
 
@@ -5517,7 +5517,7 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = tu diario no pudo hacer coincidir algunos archivos con ninguna de sus grabaciones, así que no los restauró.
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. después pide ayuda.
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazar la clave no puede terminarlo. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. después pide ayuda.
 
 journal.window.backup.copy.operation.reason.labels.destination.changed = la configuración de tu copia de seguridad cambió mientras esto se ejecutaba, así que se detuvo. vuelve a intentarlo.
 
@@ -5570,12 +5570,12 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ocultar esto
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta que lo tengas: es posible que todavía esté ahí.
-    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
-   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
+    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta que lo hayas buscado: es posible que todavía esté ahí.
+    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
+   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
 }
 
-journal.window.backup.restored.untold.unknown = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
+journal.window.backup.restored.untold.unknown = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
 
 journal.window.export.err.busy.body = ya se está preparando o descargando otra copia. vuelve a intentarlo cuando termine.
 

@@ -1750,9 +1750,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e7468652e73616d652e6465766963652e6173 = agents sur le même appareil que ton journal
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. ceux que tu as connectés, et ce à quoi chacun peut accéder, sont conservés jusqu’à la réactivation.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. ceux que tu as connectés, et ce à quoi chacun peut accéder, sont conservés pour la réactivation.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = les agents sur l’ordinateur de ton journal ne joignent plus ton journal en quelques secondes.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = au bout de quelques secondes, les agents sur l’ordinateur de ton journal ne joignent plus ton journal.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e796f75722e6e6574776f726b = agents sur ton réseau
 
@@ -3218,7 +3218,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368 = cela ne correspond pas à ta clé de récupération. ressaisis la clé depuis ta copie.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e72656675736564 = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e72656675736564 = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de remplacer la clé ici. demande de l’aide pour ce problème.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = aucun dépôt de sauvegarde trouvé à cette destination.
 
@@ -3553,12 +3553,12 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = masquer ceci
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu l’aies : il s’y trouve peut-être encore.
-    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
-   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
+    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu l’aies cherché : il s’y trouve peut-être encore.
+    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
+   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que ce soit fait : ils s’y trouvent peut-être encore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configuration de la sauvegarde en cours
 
@@ -21298,7 +21298,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f746865722e6f746865722e7468696e67732e696e2e796f75722e6a6f75726e616c = les autres éléments de ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = demande de l’aide si tu as besoin qu’ils soient retirés aussi.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = demande de l’aide si tu as besoin de les faire retirer aussi.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e72616e67652e63686f6f73652e612e6e756d6265722e66726f6d2e746f = choisis un nombre de 1 à 30.
 
@@ -22512,389 +22512,389 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e636f70792e6e616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e64657461696c2e7468652e73656c656374696f6e2e636f756c646e2e742e62652e72656164 = impossible de lire la sélection
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d706c61696e = retrait de tes sauvegardes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d706c61696e = contenu retiré de tes sauvegardes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d706c61696e = retrait de tes sauvegardes dans la vue souvenirs
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d706c61696e = contenu retiré de tes sauvegardes dans la vue souvenirs
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d65726173696e67 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d65726173696e67 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d657863657074 = retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d657863657074 = contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d626f7468 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d626f7468 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d706c61696e = retrait de tes sauvegardes dans le corps
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d706c61696e = contenu retiré de tes sauvegardes dans le corps
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d65726173696e67 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d65726173696e67 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d657863657074 = retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d657863657074 = contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d626f7468 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d626f7468 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = retrait de tes sauvegardes dans les imports
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = contenu retiré de tes sauvegardes dans les imports
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = retrait de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = retrait de tes sauvegardes dans les entités
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = contenu retiré de tes sauvegardes dans les entités
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = retrait de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d706c61696e = retrait de tes sauvegardes dans les paramètres
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d706c61696e = contenu retiré de tes sauvegardes dans les paramètres
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d65726173696e67 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d65726173696e67 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d657863657074 = retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d657863657074 = contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d626f7468 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d626f7468 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d706c61696e = retrait de tes sauvegardes sur la page d’aujourd’hui
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d706c61696e = contenu retiré de tes sauvegardes sur la page d’aujourd’hui
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d65726173696e67 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d65726173696e67 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d657863657074 = retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d657863657074 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d626f7468 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d626f7468 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d706c61696e = retrait de tes sauvegardes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d706c61696e = contenu retiré de tes sauvegardes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = retrait de tes sauvegardes dans les agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = contenu retiré de tes sauvegardes dans les agents
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = retrait de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = retrait de tes sauvegardes dans les activités
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = contenu retiré de tes sauvegardes dans les activités
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = retrait de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d706c61696e = retrait de tes sauvegardes dans les voix
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d706c61696e = contenu retiré de tes sauvegardes dans les voix
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d65726173696e67 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d65726173696e67 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d657863657074 = retrait de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d657863657074 = contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d626f7468 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d626f7468 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d706c61696e = retrait de tes sauvegardes en ligne de commande
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d706c61696e = contenu retiré de tes sauvegardes en ligne de commande
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d65726173696e67 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d65726173696e67 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d657863657074 = retrait de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d657863657074 = contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d626f7468 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d626f7468 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = retrait de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = contenu retiré de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = retrait de tes sauvegardes dans la vue souvenirs · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = contenu retiré de tes sauvegardes dans la vue souvenirs · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = retrait de tes sauvegardes dans le corps · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = contenu retiré de tes sauvegardes dans le corps · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = retrait de tes sauvegardes dans les imports · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = contenu retiré de tes sauvegardes dans les imports · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = retrait de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = retrait de tes sauvegardes dans les entités · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = contenu retiré de tes sauvegardes dans les entités · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = retrait de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = retrait de tes sauvegardes dans les paramètres · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = contenu retiré de tes sauvegardes dans les paramètres · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = retrait de tes sauvegardes sur la page d’aujourd’hui · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = contenu retiré de tes sauvegardes sur la page d’aujourd’hui · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = retrait de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = contenu retiré de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = retrait de tes sauvegardes dans les agents · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = contenu retiré de tes sauvegardes dans les agents · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = retrait de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = retrait de tes sauvegardes dans les activités · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = contenu retiré de tes sauvegardes dans les activités · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = retrait de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = retrait de tes sauvegardes dans les voix · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = contenu retiré de tes sauvegardes dans les voix · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = retrait de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = retrait de tes sauvegardes en ligne de commande · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = contenu retiré de tes sauvegardes en ligne de commande · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = retrait de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = retrait de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = contenu retiré de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = retrait de tes sauvegardes dans la vue souvenirs · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = contenu retiré de tes sauvegardes dans la vue souvenirs · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = retrait de tes sauvegardes dans le corps · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = contenu retiré de tes sauvegardes dans le corps · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = retrait de tes sauvegardes dans les imports · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = contenu retiré de tes sauvegardes dans les imports · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = retrait de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = retrait de tes sauvegardes dans les entités · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = contenu retiré de tes sauvegardes dans les entités · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = retrait de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = retrait de tes sauvegardes dans les paramètres · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = contenu retiré de tes sauvegardes dans les paramètres · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = retrait de tes sauvegardes sur la page d’aujourd’hui · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = contenu retiré de tes sauvegardes sur la page d’aujourd’hui · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = retrait de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = contenu retiré de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = retrait de tes sauvegardes dans les agents · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = contenu retiré de tes sauvegardes dans les agents · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = retrait de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = retrait de tes sauvegardes dans les activités · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = contenu retiré de tes sauvegardes dans les activités · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = retrait de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = retrait de tes sauvegardes dans les voix · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = contenu retiré de tes sauvegardes dans les voix · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = retrait de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = retrait de tes sauvegardes en ligne de commande · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = contenu retiré de tes sauvegardes en ligne de commande · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = retrait de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = retrait de tes sauvegardes · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = contenu retiré de tes sauvegardes · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = retrait de tes sauvegardes dans la vue souvenirs · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = contenu retiré de tes sauvegardes dans la vue souvenirs · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = retrait de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = retrait de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = retrait de tes sauvegardes dans le corps · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = contenu retiré de tes sauvegardes dans le corps · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = retrait de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = retrait de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = retrait de tes sauvegardes dans les imports · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = contenu retiré de tes sauvegardes dans les imports · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = retrait de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = retrait de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = retrait de tes sauvegardes dans les entités · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = contenu retiré de tes sauvegardes dans les entités · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = retrait de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = retrait de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = retrait de tes sauvegardes dans les paramètres · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = contenu retiré de tes sauvegardes dans les paramètres · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = retrait de tes sauvegardes sur la page d’aujourd’hui · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = contenu retiré de tes sauvegardes sur la page d’aujourd’hui · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = retrait de tes sauvegardes · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = contenu retiré de tes sauvegardes · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = retrait de tes sauvegardes dans les agents · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = contenu retiré de tes sauvegardes dans les agents · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = retrait de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = retrait de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = retrait de tes sauvegardes dans les activités · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = contenu retiré de tes sauvegardes dans les activités · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = retrait de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = retrait de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = retrait de tes sauvegardes dans les voix · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = contenu retiré de tes sauvegardes dans les voix · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = retrait de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = retrait de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = retrait de tes sauvegardes en ligne de commande · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = contenu retiré de tes sauvegardes en ligne de commande · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = retrait de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = retrait de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d706c61696e = suppression quand tu as désactivé la sauvegarde
 
@@ -28030,9 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change sur ton serveur de messagerie. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = quand ton journal retire un e-mail auquel tu as répondu, ta réponse reste sans le message d’origine. les pièces jointes qui n’appartenaient qu’à l’e-mail retiré partent avec lui. ton journal ne peut pas récupérer ni réessayer de récupérer les pièces jointes des e-mails qu’il a enregistrés avant la version 2.0.120.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = quand tu supprimes un e-mail sur ton serveur de messagerie, ton journal le retire au fil de la synchronisation de ta boîte mail, sans passer par sa corbeille. les e-mails que ton journal a enregistrés avant la version 2.0.120 restent dans ton journal. pour faire revenir un e-mail retiré, restaure-le sur ton serveur tant qu’il s’y trouve encore.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = recherche de nouveaux messages dans ta boîte mail.
 
@@ -32642,7 +32642,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = se déconnecter de ChatGPT ?
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le stockage des clés sur l’ordinateur de ton journal, comme le trousseau de clés sous linux, est en cours d’exécution et déverrouillé.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le service de stockage des clés sur l’ordinateur de ton journal, comme le trousseau de clés sous linux, est en cours d’exécution et déverrouillé.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = sur une offre ChatGPT personnelle, OpenAI peut utiliser ce que ton journal envoie pour entraîner son IA. tu peux désactiver "Améliorer le modèle pour tous" dans les { $controls_start }Contrôles des données de ChatGPT{ $controls_end }, même si OpenAI ne précise pas si ce réglage s’applique aux apps comme celle-ci.
 

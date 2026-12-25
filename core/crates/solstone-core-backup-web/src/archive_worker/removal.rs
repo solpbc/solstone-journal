@@ -793,7 +793,7 @@ pub fn remove(
                 let (read, report) = proof.into_parts();
                 project(
                     &mut terminal,
-                    report.outcome(),
+                    report.completed().outcome(),
                     serde_json::to_value(removal_report::settled_archive(&report))
                         .expect("settled removal facts serialize"),
                 );
@@ -937,7 +937,7 @@ fn remove_local(
             ReviewedRemovalFinish::Settled(report) => {
                 project(
                     &mut terminal,
-                    report.outcome(),
+                    report.completed().outcome(),
                     serde_json::to_value(removal_report::settled_ordinary(&report))
                         .expect("settled removal facts serialize"),
                 );

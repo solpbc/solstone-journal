@@ -8216,6 +8216,213 @@ fn capture_zone_persists_across_paged_list_transcripts() {
     );
 }
 
+/// What a list says of each segment, with its reference and link opened to the
+/// recording they name. Fields a row may gain later are left out.
+fn opened_rows(journal: &Path, list: &Value) -> Vec<Value> {
+    use solstone_core_journal_link::Place;
+    const SAID: [&str; 11] = [
+        "time",
+        "content_kinds",
+        "speakers",
+        "lines",
+        "facets",
+        "seconds",
+        "more_lines",
+        "has_audio",
+        "capture_zone",
+        "untimed",
+        "conversation_state",
+    ];
+    let rows = list["transcripts"].as_array().unwrap().iter();
+    rows.map(|row| {
+        let named = crate::names::resolve_segment(journal, row["reference"].as_str().unwrap());
+        let named = named.expect("a segment's name");
+        let place = opened_journal_link(journal, row);
+        let Place::Recording {
+            day,
+            stream,
+            segment,
+        } = place
+        else {
+            panic!("{place:?}");
+        };
+        let mut opened = json!({
+            "reference": format!("{}/{}/{}", named.day, named.stream, named.segment),
+            "link": format!("{day}/{stream}/{segment}"),
+        });
+        for field in SAID {
+            if let Some(value) = row.get(field) {
+                opened[field] = value.clone();
+            }
+        }
+        opened
+    })
+    .collect()
+}
+
+#[test]
+fn a_listed_segment_says_the_same_about_itself_with_or_without_a_speaker() {
+    let journal = fixture();
+    let root = journal.path();
+    let day = "20260308";
+    write_journal_timezone(root, "America/Denver");
+    let write = |stream: &str, segment: &str, name: &str, rows: &[Value]| {
+        let lines: String = rows.iter().map(|row| format!("{row}\n")).collect();
+        write_segment_file(root, day, stream, segment, "alpha", name, &lines);
+        root.join("chronicle").join(day).join(stream).join(segment)
+    };
+    let said = |speaker: u8, second: usize| {
+        json!({"start": format!("08:{:02}:{:02}", second / 60, second % 60),
+            "speaker": speaker, "text": format!("line {second}")})
+    };
+
+    // Recorded away from home, in two facets, with its audio kept and more
+    // lines than a page holds.
+    let mut lines = vec![json!({"raw": "audio.wav"})];
+    lines.extend((0..102).map(|second| said(1, second)));
+    lines.extend((102..104).map(|second| said(2, second)));
+    let away = write("desk", "080000_300", "audio.jsonl", &lines);
+    fs::write(away.join("audio.wav"), synthetic_wav_with_metadata(1, b"x")).unwrap();
+    fs::write(
+        away.join("talents/facets.json"),
+        r#"[{"facet":"alpha"},{"facet":"beta"}]"#,
+    )
+    .unwrap();
+    let zone = Some("Asia/Tokyo");
+    write_ingest_receipt(&away, "desk", day, "080000_300", zone, Some(32400));
+    // Nobody can say whether these words were spoken or typed.
+    let imported = json!({"imported": {"id": "synthetic"}});
+    let typed = json!({"start": "00:00:00", "speaker": "Rae", "text": "neutral"});
+    write(
+        "import.text",
+        "110000_300",
+        "conversation_transcript.jsonl",
+        &[imported, typed],
+    );
+    // One purchase with no time of its own, and one with.
+    let mut bought = json!({"id": 42, "date": "2026-03-08", "time": null, "payee": "Cedar Cafe",
+        "amount": "4.7500", "currency": "usd"});
+    write(
+        "lunchmoney.123",
+        "120000_300",
+        "transaction_rows.jsonl",
+        &[bought.clone()],
+    );
+    bought["time"] = json!("13:00:05");
+    write(
+        "lunchmoney.123",
+        "130000_300",
+        "transaction_rows.jsonl",
+        &[bought],
+    );
+    // Recorded at home, no audio kept, beside a kind this connection lacks.
+    let raw = json!({"raw": "audio.flac"});
+    let home = write("desk", "140000_60", "audio.jsonl", &[raw, said(2, 5)]);
+    fs::write(home.join("note_transcript.md"), "a private note\n").unwrap();
+
+    let granted = [
+        "transcripts",
+        "messages",
+        "transactions",
+        "transaction_rows",
+        "facets",
+        "audio_media",
+    ];
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: granted.map(Into::into).into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let tokyo = json!({"tz": "Asia/Tokyo", "utc_offset_seconds": 32400, "label": "Tokyo"});
+    // Every row's reference and link name the same recording.
+    let row = |segment: &str, mut said: Value| {
+        said["reference"] = json!(format!("{day}/{segment}"));
+        said["link"] = said["reference"].clone();
+        said
+    };
+    let away = |mut said: Value| {
+        said["time"] = json!("08:00-08:05");
+        said["content_kinds"] = json!(["transcripts"]);
+        said["facets"] = json!([FACET_A, FACET_B]);
+        said["seconds"] = json!(300);
+        said["has_audio"] = json!(true);
+        said["capture_zone"] = tokyo.clone();
+        row("desk/080000_300", said)
+    };
+    let home = |mut said: Value| {
+        said["time"] = json!("14:00-14:01");
+        said["content_kinds"] = json!(["transcripts"]);
+        said["facets"] = json!([FACET_A]);
+        said["seconds"] = json!(60);
+        row("desk/140000_60", said)
+    };
+    let every = vec![
+        away(json!({"lines": 100, "more_lines": true})),
+        row(
+            "import.text/110000_300",
+            json!({"time": "11:00-11:05", "content_kinds": [], "lines": 1,
+                "conversation_state": "unresolved", "facets": [FACET_A], "seconds": 300}),
+        ),
+        row(
+            "lunchmoney.123/120000_300",
+            json!({"time": "", "content_kinds": ["transactions"], "lines": 1, "untimed": true,
+                "facets": [FACET_A]}),
+        ),
+        row(
+            "lunchmoney.123/130000_300",
+            json!({"time": "13:00-13:05", "content_kinds": ["transactions"], "lines": 1,
+                "facets": [FACET_A]}),
+        ),
+        home(json!({"lines": 1})),
+    ];
+    let both = json!(["Speaker 1", "Speaker 2"]);
+    let first = vec![away(json!({"lines": 102, "speakers": both}))];
+    let second = vec![
+        away(json!({"lines": 2, "speakers": both})),
+        home(json!({"lines": 1, "speakers": ["Speaker 2"]})),
+    ];
+
+    for (speaker, expected) in [
+        (None, every),
+        (Some("Speaker 1"), first),
+        (Some("Speaker 2"), second),
+    ] {
+        let targets: Vec<_> = expected
+            .iter()
+            .map(|row| row["reference"].clone())
+            .collect();
+        for limit in [100, 1] {
+            let mut arguments = json!({"day": day, "limit": limit});
+            if let Some(speaker) = speaker {
+                arguments["speaker"] = json!(speaker);
+            }
+            let (mut rows, mut recorded) = (Vec::new(), Vec::new());
+            let mut withheld = Value::Null;
+            loop {
+                let page = probe(&journal, "list_transcripts", arguments.clone()).unwrap();
+                rows.extend(opened_rows(root, &page));
+                recorded.extend(recorded_calls(root).remove(0).result.unwrap().targets);
+                if let Some(kinds) = page.get("withheld_kinds") {
+                    withheld = kinds.clone();
+                }
+                let Some(cursor) = page.get("next_cursor") else {
+                    break;
+                };
+                arguments["cursor"] = cursor.clone();
+            }
+            assert_eq!(rows, expected, "{speaker:?} {limit}");
+            assert_eq!(json!(recorded), json!(targets), "{speaker:?} {limit}");
+            let kinds = speaker.map_or(json!(["notes"]), |_| Value::Null);
+            assert_eq!(withheld, kinds, "{speaker:?} {limit}");
+        }
+    }
+}
+
 #[test]
 fn capture_zone_omitted_for_home_offset_twin() {
     let journal = fixture();

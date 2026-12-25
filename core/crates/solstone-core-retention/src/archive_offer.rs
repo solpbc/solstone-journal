@@ -318,6 +318,43 @@ fn acquire_claims(
         .collect()
 }
 
+/// One folder at a time: take its commit, require that its claims cover the
+/// output of every file selected in it, then that it's still the folder an
+/// earlier phase `observed`. Nothing is compared when `observed` is empty.
+/// This order decides which refusal a caller gets.
+///
+/// The caller keeps `claimed` and these commits until its phase ends.
+#[cfg(any(unix, windows))]
+fn commit_claims<'a>(
+    claimed: &'a [ClaimedSegment],
+    selections: &[OffloadOfferSelection],
+    observed: &[ObservedOffloadGroup],
+) -> Result<Vec<solstone_core_segment::output_attempt::SegmentCommit<'a>>, OffloadOfferRefusal> {
+    let mut commits = Vec::new();
+    for segment in claimed {
+        let absolute = &segment.absolute;
+        let commit = segment.claims.commit(absolute)?;
+        commit.require_outputs(
+            &segment.claims,
+            absolute,
+            selections
+                .iter()
+                .filter(|selection| selection_path(selection) == segment.relative)
+                .flat_map(|selection| &selection.names)
+                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
+        )?;
+        if observed
+            .iter()
+            .filter(|group| selection_path(&group.selection) == segment.relative)
+            .any(|group| group.directory.object_identity() != segment.directory.object_identity())
+        {
+            return Err(OffloadOfferRefusal::Changed);
+        }
+        commits.push(commit);
+    }
+    Ok(commits)
+}
+
 /// Capture each distinct selected file once, under the existing writer protocol.
 /// The returned observation retains inputs and the original activity, not locks.
 pub fn capture_offload_offers(
@@ -344,21 +381,7 @@ pub fn capture_offload_offers(
         let mut selections = selections.to_vec();
         selections.sort_by_key(selection_path);
         let claimed = acquire_claims(&root, &selections)?;
-        let mut commits = Vec::new();
-        for segment in &claimed {
-            let absolute = &segment.absolute;
-            let commit = segment.claims.commit(absolute)?;
-            commit.require_outputs(
-                &segment.claims,
-                absolute,
-                selections
-                    .iter()
-                    .filter(|selection| selection_path(selection) == segment.relative)
-                    .flat_map(|selection| selection.names.iter())
-                    .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
-            )?;
-            commits.push(commit);
-        }
+        let commits = commit_claims(&claimed, &selections, &[])?;
         let policy = crate::remove_marked::ReviewedPolicy::capture(&root)
             .map_err(|error| OffloadOfferRefusal::Policy(Box::new(error)))?;
         let register =
@@ -747,29 +770,7 @@ fn preflight_verification(
         .map(|group| group.selection.clone())
         .collect::<Vec<_>>();
     let claimed = acquire_claims(&observed.root, &selections)?;
-    let mut commits = Vec::new();
-    for segment in &claimed {
-        let absolute = &segment.absolute;
-        let commit = segment.claims.commit(absolute)?;
-        commit.require_outputs(
-            &segment.claims,
-            absolute,
-            selections
-                .iter()
-                .filter(|selection| selection_path(selection) == segment.relative)
-                .flat_map(|selection| &selection.names)
-                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
-        )?;
-        if observed
-            .groups
-            .iter()
-            .filter(|group| selection_path(&group.selection) == segment.relative)
-            .any(|group| group.directory.object_identity() != segment.directory.object_identity())
-        {
-            return Err(OffloadOfferRefusal::Changed);
-        }
-        commits.push(commit);
-    }
+    let commits = commit_claims(&claimed, &selections, &observed.groups)?;
     let policy = crate::remove_marked::ReviewedPolicy::capture(&observed.root)
         .map_err(|error| OffloadOfferRefusal::Policy(Box::new(error)))?;
     check_current_inputs(observed, &policy, today, now)?;
@@ -862,29 +863,7 @@ fn publish_with_approval(
         .map(|group| group.selection.clone())
         .collect::<Vec<_>>();
     let claimed = acquire_claims(&observed.root, &selections)?;
-    let mut commits = Vec::new();
-    for segment in &claimed {
-        let absolute = &segment.absolute;
-        let commit = segment.claims.commit(absolute)?;
-        commit.require_outputs(
-            &segment.claims,
-            absolute,
-            selections
-                .iter()
-                .filter(|selection| selection_path(selection) == segment.relative)
-                .flat_map(|selection| &selection.names)
-                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
-        )?;
-        if observed
-            .groups
-            .iter()
-            .filter(|group| selection_path(&group.selection) == segment.relative)
-            .any(|group| group.directory.object_identity() != segment.directory.object_identity())
-        {
-            return Err(OffloadOfferRefusal::Changed);
-        }
-        commits.push(commit);
-    }
+    let commits = commit_claims(&claimed, &selections, &observed.groups)?;
     // Governing claims precede every current catalog read and remain held until
     // final register publication, including the fresh read after register lock.
     let policy = crate::remove_marked::ReviewedPolicy::capture(approval.journal_root())
@@ -1217,6 +1196,94 @@ mod tests {
             .collect::<Vec<_>>();
         assert_ne!(paths[0], paths[1]);
         assert_eq!(paths[1], paths[2]);
+    }
+
+    /// Two parts of one spoken run share a transcript. A part on its own, and
+    /// every ordinary recording, has its own.
+    #[test]
+    fn a_folder_of_voice_notes_is_captured_beside_an_ordinary_one() {
+        use solstone_core_segment::glow::{self, runs};
+        if !glow::ENABLED {
+            return;
+        }
+        let (journal, root) = fixture();
+        let ordinary = selection(SegmentLayout::Named, &["a.flac", "b.flac"]);
+        for name in &ordinary.names {
+            seed(&root, &ordinary, name, "analyzed");
+        }
+        let spoken = [7_u8; 3200];
+        let parts = [(0, &spoken[..]), (100, &spoken[..]), (5000, &spoken[..])];
+        let folder = runs::voice_fixture(journal.path(), &parts, &[], false);
+        let write = |name: &str, size: &serde_json::Value, run: Option<serde_json::Value>| {
+            let raw = folder.join(name);
+            let mut header = json!({"raw": name, "_solstone_processing": {
+                "schema": "solstone.processing.v1", "handler": "transcribe", "state": "analyzed",
+                "reason_code": "ok", "input_size": size, "attempted_at": "2026-01-01T12:05:00Z"
+            }});
+            if let Some(run) = run {
+                header["_solstone_processing"][runs::RUN] = run;
+            }
+            let row = json!({"start": "00:00:00", "text": "words", "timing": {"start": 0.0}});
+            fs::write(glow::output(raw), format!("{header}\n{row}\n")).unwrap();
+        };
+        let run = runs::voice_run(&folder.join("glow-0.gwav")).unwrap().proof;
+        write("glow-0.gwav", &run["sizes"][0].clone(), Some(run));
+        let alone = fs::metadata(folder.join("glow-2.gwav")).unwrap().len();
+        write("glow-2.gwav", &json!(alone), None);
+        assert!(folder.join("glow-run-0.gtext").is_file());
+        assert!(folder.join("glow-2.gtext").is_file());
+
+        let voice = OffloadOfferSelection {
+            target: Target {
+                day: "20260101".into(),
+                stream: "lab_glow".into(),
+                dir: "120000_300".into(),
+            },
+            layout: SegmentLayout::Named,
+            names: ["glow-0.gwav", "glow-1.gwav", "glow-2.gwav"]
+                .map(String::from)
+                .into(),
+        };
+        let operation = operation(&root);
+        let observed = capture(operation.as_prepared(), &[ordinary, voice.clone()]).unwrap();
+        let captured = observed
+            .groups()
+            .iter()
+            .flat_map(|group| group.files())
+            .map(|file| file.name())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            captured,
+            [
+                "glow-0.gwav",
+                "glow-1.gwav",
+                "glow-2.gwav",
+                "a.flac",
+                "b.flac"
+            ]
+        );
+
+        // The first part of a run needs the run's transcript, not its own.
+        let first = OffloadOfferSelection {
+            names: vec!["glow-0.gwav".into()],
+            ..voice
+        };
+        let relative = selection_path(&first);
+        let absolute = root.canonical_path().join(&relative);
+        let options = LockOptions {
+            timeout: Duration::ZERO,
+            ..LockOptions::default()
+        };
+        for (output, enough) in [("glow-0.gtext", false), ("glow-run-0.gtext", true)] {
+            let claimed = [ClaimedSegment {
+                relative: relative.clone(),
+                directory: MediaDirectory::open(Arc::clone(&root), Path::new(&relative)).unwrap(),
+                claims: OutputClaims::acquire([absolute.join(output)], options).unwrap(),
+                absolute: absolute.clone(),
+            }];
+            let committed = commit_claims(&claimed, std::slice::from_ref(&first), &[]);
+            assert_eq!(committed.is_ok(), enough, "{output}");
+        }
     }
 
     #[test]

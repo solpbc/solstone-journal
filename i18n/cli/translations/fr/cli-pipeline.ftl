@@ -3937,7 +3937,7 @@ journal.cli.backup.rotation.failure.not.turned.on.in.portal = Échec du remplace
 
 journal.cli.backup.rotation.failure.pds.recovery.bound = impossible de remplacer ta clé de récupération, car le serveur de données personnelles de ton journal en dépend.
 
-journal.cli.backup.rotation.failure.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+journal.cli.backup.rotation.failure.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de remplacer la clé ici. demande de l’aide pour ce problème.
 
 journal.cli.backup.rotation.keys.changing = le remplacement par une nouvelle clé de récupération ne s’est pas terminé. exécute `{ $command_show }` et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. remplace à nouveau la clé pour terminer avec la même nouvelle clé. si cela ne fonctionne pas, demande de l’aide.
 

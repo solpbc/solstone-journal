@@ -3952,7 +3952,7 @@ journal.cli.transcribe.sound.probe.helper.exit.stopped = se detuvo el auxiliar d
 
 journal.cli.backup.destination.refused.access = tu almacenamiento denegó el acceso. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí. no se guardó nada.
 
-journal.cli.backup.destination.refused.backup.key.refused = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia ahí, así que no se guardó nada. pide ayuda con esto.
+journal.cli.backup.destination.refused.backup.key.refused = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia de seguridad de ahí, así que no se guardó nada. pide ayuda con esto.
 
 journal.cli.backup.enable.refused.access = tu almacenamiento denegó el acceso. revisa el nombre del bucket y que estas credenciales puedan leer, escribir y eliminar ahí. no se activó nada.
 
@@ -3976,7 +3976,7 @@ journal.cli.backup.restore.failure.repo.missing = la restauración falló: no ha
 
 journal.cli.backup.restore.failure.timeout = la restauración falló: tardó demasiado y se detuvo; { $counters }.
 
-journal.cli.backup.rotation.failure.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. ejecuta `{ $command_show }` y guarda la nueva, y conserva también la anterior. después pide ayuda.
+journal.cli.backup.rotation.failure.backup.setup.changed = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazar la clave no puede terminarlo. ejecuta `{ $command_show }` y guarda la nueva, y conserva también la anterior. después pide ayuda.
 
 journal.cli.backup.rotation.failure.credentials.refused = La rotación falló: el destino rechazó las credenciales.
 

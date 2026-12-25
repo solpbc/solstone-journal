@@ -4599,7 +4599,8 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
        *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงบนเซิร์ฟเวอร์อีเมล ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }
 
-journal.window.sources.email.imap.steady.boundary1 = หากลบอีเมลบนเซิร์ฟเวอร์ซึ่งมีอยู่ใน journal ของคุณด้วย ระบบจะนำอีเมลนั้นออกเมื่อซิงก์กล่องจดหมายโดยไม่ผ่านถังขยะของ journal หากจะนำกลับมา ให้กู้คืนบนเซิร์ฟเวอร์ขณะที่ยังมีอีเมลอยู่
+journal.window.sources.email.imap.steady.boundary1 = เมื่อคุณลบอีเมลบนเซิร์ฟเวอร์อีเมล journal ของคุณจะนำอีเมลนั้นออกขณะซิงก์กล่องจดหมายโดยไม่ผ่านถังขยะของ journal อีเมลที่ journal ของคุณบันทึกไว้ก่อนเวอร์ชัน 2.0.120 จะยังคงอยู่ใน journal ของคุณ หากต้องการนำอีเมลที่ถูกนำออกกลับมา ให้กู้คืนบนเซิร์ฟเวอร์ของคุณขณะที่ยังมีอีเมลนั้นอยู่
+journal.window.sources.email.imap.steady.boundary.fold.body = เมื่อ journal ของคุณนำอีเมลที่คุณตอบกลับออก คำตอบของคุณจะยังอยู่โดยไม่มีข้อความต้นฉบับ ไฟล์แนบที่เป็นของอีเมลที่ถูกนำออกเท่านั้นจะถูกนำออกไปด้วย journal ของคุณดึงหรือลองดึงไฟล์แนบอีกครั้งสำหรับอีเมลที่บันทึกไว้ก่อนเวอร์ชัน 2.0.120 ไม่ได้
 
 journal.window.sources.email.imap.steady.check.started = กำลังตรวจหาข้อความใหม่ในกล่องจดหมายของคุณ
 
@@ -7501,7 +7502,7 @@ journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = ตอนนี้ journal ของคุณใช้ข้อมูลสำรองไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อตรวจสอบ
 
 journal.window.settings.trash.aside.count = { $quantity ->
-   *[other] การกู้คืน journal ได้แยกไฟล์ { $count } ไฟล์ที่จับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ไว้ต่างหาก และไฟล์ใดก็ได้อาจเป็นสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
+   *[other] การกู้คืน journal ได้แยกไฟล์ { $count } ไฟล์ไว้ต่างหาก ซึ่งจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ และอาจเป็นสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
     }
 
 journal.window.settings.trash.aside.link = เปิดหน้าสำรองข้อมูลเพื่อดูเพิ่ม
@@ -7509,5 +7510,5 @@ journal.window.settings.trash.aside.link = เปิดหน้าสำรอ�
 journal.window.settings.trash.backup.delete.refused = พื้นที่จัดเก็บปฏิเสธ หากคีย์พื้นที่จัดเก็บที่ journal ของคุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
 
 journal.window.settings.trash.unread.count = { $quantity ->
-   *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือสำหรับรายการเหล่านี้
+   *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือเรื่องนี้
     }

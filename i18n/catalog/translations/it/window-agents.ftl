@@ -519,7 +519,7 @@ journal.window.agents.local.addresses.one.taken = attivo, ma uno degli indirizzi
 journal.window.agents.local.taken.address.warning = qualcos'altro sul computer del tuo diario sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
     [many] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
    *[other] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
 }
@@ -1003,7 +1003,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = gli agenti 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agenti sullo stesso dispositivo del tuo diario
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti sul computer del diario non possono connettersi al tuo diario. quelli che hai connesso sono tenuti, con ciò che ciascuno può vedere, per quando riattivi.
+journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti sul computer del diario non possono connettersi al tuo diario. quelli che hai connesso sono tenuti, con ciò che ciascuno può vedere, per quando riattivi l'accesso.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = gli agenti sul computer del tuo diario smettono di connettersi al diario entro pochi secondi.
 

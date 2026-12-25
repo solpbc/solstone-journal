@@ -4751,7 +4751,8 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
 
 }
 
-journal.window.sources.email.imap.steady.boundary1 = 如果在邮件服务器上删除了已导入的邮件，下次邮箱同步时，该邮件会直接从 journal 移除，不经过回收站。只要服务器仍保留这封邮件，就可以在服务器上恢复，再同步回 journal。
+journal.window.sources.email.imap.steady.boundary1 = 当你在邮件服务器上删除一封电子邮件时，你的 journal 会在邮箱同步时将其移除，不经过 journal 的回收站。你的 journal 在 2.0.120 版本之前保存的电子邮件会留在你的 journal 中。若要取回已移除的电子邮件，趁它仍在服务器上时在服务器上恢复。
+journal.window.sources.email.imap.steady.boundary.fold.body = 当你的 journal 移除你回复过的一封电子邮件时，你的回复会保留下来，不再包含原始消息。仅属于该已移除电子邮件的附件会随之一并移除。对于在 2.0.120 版本之前保存的电子邮件，你的 journal 无法获取或重试获取其附件。
 
 journal.window.sources.email.imap.steady.check.started = 正在检查你的邮箱是否有新邮件。
 
@@ -7003,7 +7004,7 @@ journal.window.sources.bluesky.widen.cancel = 保留当前选择
 
 journal.window.sources.bluesky.footer.edits = 对已在你的 journal 中的帖子或文章所做的编辑会同步更新到这里。内容一旦导入，即使之后在 Bluesky 或托管你账户的服务器上被删除或撤销，仍会保留在你的 journal 中。
 
-journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在记忆视图中打开它所在的那一天，并移到回收站。已删除的项不会在之后的同步中重新出现。
+journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在记忆视图中打开它所在的那一天，并把它移到回收站。已删除的项不会在之后的同步中重新出现。
 
 journal.window.sources.bluesky.disc.title = 断开 { $account }？
 
@@ -7711,5 +7712,5 @@ journal.window.settings.trash.aside.link = 打开备份查看更多
 journal.window.settings.trash.backup.delete.refused = 存储拒绝了。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
 
 journal.window.settings.trash.unread.count = { $quantity ->
-    *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法恢复它们，也不会抹掉它们。针对此问题获取帮助。
+    *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法将其恢复，也不会将其抹掉。针对此问题获取帮助。
 }

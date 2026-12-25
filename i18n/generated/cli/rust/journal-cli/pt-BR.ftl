@@ -4924,7 +4924,7 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e63686
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f61642e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f6164 = o servidor do { "ChatGPT" } devolveu um conteúdo malformado
 
-m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = seu diário não consegue abrir o acesso do { "ChatGPT" } dele agora. tente novamente em um instante. se continuar acontecendo, verifique se o armazenamento de chaves neste computador, como o chaveiro no linux, está em execução e desbloqueado.
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = seu diário não consegue abrir o acesso dele ao { "ChatGPT" } agora. tente novamente em um instante. se continuar acontecendo, verifique se o armazenamento de chaves neste computador, como o chaveiro no linux, está em execução e desbloqueado.
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564 = a concessão de token do { "ChatGPT" } foi recebida do servidor, mas não foi possível salvá-la em disco
 

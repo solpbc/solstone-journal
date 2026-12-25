@@ -366,7 +366,7 @@ journal.window.sources.bluesky.fact.since = desde { $date }
 
 journal.window.sources.bluesky.footer.edits = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
 
-journal.window.sources.bluesky.footer.trash = para excluir um post, artigo ou ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
+journal.window.sources.bluesky.footer.trash = para excluir um post, um artigo ou uma ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
 journal.window.sources.bluesky.kind.article = artigos do Standard.site
 
@@ -1216,7 +1216,8 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
        *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = excluir no seu servidor de e-mail uma mensagem que já está no diário a remove conforme sua caixa sincroniza, sem passar pela lixeira do diário. para trazer a mensagem de volta, restaure no servidor enquanto ele ainda a tiver.
+journal.window.sources.email.imap.steady.boundary1 = quando você exclui um e-mail no seu servidor de e-mail, seu diário o remove conforme sua caixa sincroniza, sem passar pela lixeira do diário. os e-mails que seu diário salvou antes da versão 2.0.120 ficam no seu diário. para trazer de volta um e-mail removido, restaure-o no servidor enquanto ele ainda estiver lá.
+journal.window.sources.email.imap.steady.boundary.fold.body = quando seu diário remove um e-mail ao qual você respondeu, sua resposta fica sem a mensagem original. os anexos que pertenciam apenas ao e-mail removido vão junto com ele. seu diário não pode buscar nem tentar buscar novamente anexos de e-mails salvos antes da versão 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = verificando se há mensagens novas na sua caixa de e-mail.
 

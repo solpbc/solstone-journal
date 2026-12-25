@@ -1057,7 +1057,7 @@ journal.window.health.storage.privacy.changed = ที่จัดเก็บ j
 
 journal.window.health.storage.privacy.heading = ความเป็นส่วนตัวของโฟลเดอร์ journal
 
-journal.window.health.storage.privacy.private = โฟลเดอร์ journal ของคุณเป็นส่วนตัวเฉพาะบัญชีของคุณบนคอมพิวเตอร์เครื่องนั้น
+journal.window.health.storage.privacy.private = โฟลเดอร์ journal ของคุณเป็นส่วนตัวเฉพาะบัญชีของคุณบนคอมพิวเตอร์ของ journal
 
 journal.window.health.storage.privacy.save.failed = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
 

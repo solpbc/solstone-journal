@@ -1330,7 +1330,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] ninguna copia de seguridad puede restaurar { $remaining } elementos borrados, pero sus copias se quedan en tu bucket.
 }
 
-journal.window.settings.trash.backup.storage.refused = tu almacenamiento dijo que no, o que sí y los conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
+journal.window.settings.trash.backup.storage.refused = tu almacenamiento dijo que no, o que sí y las conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] ninguna copia de seguridad puede restaurar 1 elemento borrado. tu diario no pudo confirmar que sus copias ya no están en tu bucket.
@@ -5637,7 +5637,8 @@ journal.window.sources.email.error.sync.incomplete = las últimas sincronizacion
 
 journal.window.sources.email.error.invalid.input = revisa lo que ingresaste y vuelve a intentarlo.
 
-journal.window.sources.email.imap.steady.boundary1 = si eliminas en tu servidor de correo un mensaje que ya está en tu diario, se quita al sincronizar el buzón sin pasar por la papelera del diario. para recuperarlo, restáuralo en el servidor mientras siga ahí.
+journal.window.sources.email.imap.steady.boundary1 = cuando eliminas un correo electrónico en tu servidor de correo, tu diario lo quita mientras se sincroniza tu buzón, sin pasar por la papelera de tu diario. los correos que tu diario guardó antes de la versión 2.0.120 se quedan en tu diario. para recuperar un correo quitado, restáuralo en tu servidor mientras siga ahí.
+journal.window.sources.email.imap.steady.boundary.fold.body = cuando tu diario quita un correo electrónico al que respondiste, tu respuesta se queda sin el mensaje original. los archivos adjuntos que pertenecían solo al correo quitado se van con él. tu diario no puede obtener ni reintentar archivos adjuntos de los correos que guardó antes de la versión 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = revisando si hay mensajes nuevos en tu buzón.
 
@@ -8802,7 +8803,7 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abre las contraseñas de aplicación de Google{ $link_end } e inicia sesión en tu cuenta de Google.
 
-journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pide ayuda si también necesitas quitar esos.
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pide ayuda si también necesitas quitar eso.
 
 journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = tu diario no pudo leer lo necesario para quitarlos.
 

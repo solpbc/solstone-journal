@@ -217,3 +217,38 @@ fn lookalike_and_uncertain_stages_are_held_untouched() {
         }
     }
 }
+
+/// Where others can write to the journal, or part of it can't be looked at, a
+/// computer clears neither an interrupted removal nor an interrupted restore.
+#[test]
+fn nothing_is_cleared_from_a_journal_it_cannot_be_sure_of() {
+    use crate::leftovers::{clear_any_leftovers, clear_leftovers};
+    use solstone_core_journal_io::media::with_shared_storage;
+
+    let journal = Journal::new();
+    let stage = journal.interrupt(MediaPrimitive::BeforeClaimDelete);
+    let records = journal.temp.path().join("health/offload/restore-intents");
+    fs::create_dir_all(&records).unwrap();
+    let record = records.join(".tmp_1_0.tmp");
+    fs::write(&record, b"").unwrap();
+    let activity = ActivityLease::try_acquire(Arc::clone(&journal.root)).unwrap();
+    let cleared = || {
+        let cleared = clear_leftovers(&activity, &|| true).unwrap();
+        (cleared.removals.len(), cleared.restores.len())
+    };
+    with_shared_storage(|| assert_eq!(cleared(), (0, 0)));
+
+    let elsewhere = journal.day().join("elsewhere");
+    std::os::unix::fs::symlink(&records, &elsewhere).unwrap();
+    assert_eq!(cleared(), (0, 0));
+    clear_any_leftovers(&activity, &|| true).unwrap_err();
+    assert!(!journal.raw().exists());
+    assert!(stage.join(REMOVAL_ORIGINAL_LEAF).is_file());
+    assert!(record.is_file());
+
+    // Nothing else kept them.
+    fs::remove_file(&elsewhere).unwrap();
+    assert_eq!(cleared(), (1, 1));
+    assert_eq!(fs::read(journal.raw()).unwrap(), b"original");
+    assert!(!record.exists());
+}

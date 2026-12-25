@@ -812,18 +812,18 @@ mod owned_finish_qualification {
                 assert!(Arc::ptr_eq(settled_read.carrier(), outside.carrier()));
                 assert!(Arc::ptr_eq(settled_read.owned_clock(), &clock));
                 assert_eq!(
-                    serde_json::to_value(report.outcome())?,
+                    serde_json::to_value(report.completed().outcome())?,
                     field(&before, "outcome")?
                 );
                 assert_eq!(
-                    serde_json::to_value(report.selected_marks())?,
+                    serde_json::to_value(report.completed().selected_marks())?,
                     field(&before, "marks")?
                 );
                 assert_eq!(
-                    mutation_facts(report.mutation())?,
+                    mutation_facts(report.completed().mutation())?,
                     field(&before, "mutation")?
                 );
-                let report_attempts=report.attempts().iter().map(|a| {
+                let report_attempts=report.completed().attempts().iter().map(|a| {
                     qualified_native(a.native());
                     Ok(json!({"relative":a.relative(),"class":a.class(),"native":native_facts(a.native()),
                         "bookkeeping":bookkeeping_facts(a.append(),a.marker(),a.binding_error())?}))

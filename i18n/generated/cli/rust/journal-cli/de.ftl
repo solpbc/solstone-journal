@@ -541,7 +541,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6163636
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = Auswechslung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. führe `{ "solstone journal backup recovery-key show" }` aus, speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; daher lässt sich der Wechsel auch durch erneutes Auswechseln nicht abschließen. führe `{ "solstone journal backup recovery-key show" }` aus, speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Auswechslung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
 
@@ -591,7 +591,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e6368616e67696
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e7265706c61636564 = führe `{ "solstone journal backup recovery-key show" }` aus und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e756e6368616e676564 = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e756e6368616e676564 = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e736b6970706564 = Auswechslung des Wiederherstellungsschlüssels übersprungen (Sicherung nicht konfiguriert).
 

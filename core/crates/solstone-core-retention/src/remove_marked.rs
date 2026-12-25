@@ -664,9 +664,10 @@ mod archive_finish;
 ))]
 pub(crate) use archive_finish::remove_reviewed_with_owned_archive_at;
 pub use archive_finish::{
-    OwnedReviewedArchiveFinish, OwnedReviewedArchiveRemoval, OwnedReviewedArchiveRun,
-    OwnedSettledReviewedArchiveRemoval, ReviewedArchiveFinishRefusal, ReviewedArchiveReadReport,
-    ReviewedArchiveReport, ReviewedRemovalFileReport, remove_reviewed_with_owned_archive,
+    CompletedRemoval, OwnedReviewedArchiveFinish, OwnedReviewedArchiveRemoval,
+    OwnedReviewedArchiveRun, OwnedSettledReviewedArchiveRemoval, ReviewedArchiveFinishRefusal,
+    ReviewedArchiveReadReport, ReviewedArchiveReport, ReviewedRemovalFileReport,
+    remove_reviewed_with_owned_archive,
 };
 mod interrupted;
 pub use interrupted::InterruptedRemoval;

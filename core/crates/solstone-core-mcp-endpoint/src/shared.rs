@@ -731,6 +731,128 @@ mod tests {
     }
 
     #[test]
+    fn a_shared_page_link_is_not_recorded_as_changed_content() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        let connection = "bearer:shared-digest-test";
+        let space = "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n";
+        let store = |n: usize, start: &str, title: &str, name: Option<&str>| {
+            let letters = b"234567abcdefghijklmnopqrstuvwxyz";
+            let record = json!({
+                "$type": "app.solstone.memory.experience",
+                "startedAt": start,
+                "createdAt": "2026-11-22T12:00:00Z",
+                "title": title,
+            });
+            let item = ReceivedExperience {
+                author: Author {
+                    did: "did:plc:sender".into(),
+                    handle: "sender.test".into(),
+                    name: name.map(Into::into),
+                },
+                space: space.into(),
+                link_id: "link1".into(),
+                cid: received::experience_cid(&record).unwrap(),
+                rkey: format!(
+                    "3n2wamhgx6k{}{}",
+                    letters[n / 32] as char,
+                    letters[n % 32] as char
+                ),
+                hidden: false,
+                record,
+            };
+            received::store_verified(journal, &item).unwrap();
+        };
+        // The newest comes first on every page; a week's page holds fifty.
+        let newest = |start: &str, title: &str, name| store(0, start, title, name);
+        newest("2026-11-21T12:00:00Z", "alpine hike", None);
+        for n in 1..=50 {
+            store(n, "2026-11-20T12:00:00Z", "hike", None);
+        }
+        std::fs::write(
+            journal.join("social/links.json"),
+            json!([{"id": "link1", "space": space, "name": "Crew", "pending": false}]).to_string(),
+        )
+        .unwrap();
+        // The owner's own recording, so a search that names no kind finds both.
+        let segment = journal.join("chronicle/20261120/desk/090000_300");
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(
+            segment.join("audio.jsonl"),
+            "{\"raw\":\"audio.flac\"}\n{\"start\":\"09:00:05\",\"speaker\":1,\"text\":\"a hike\"}\n",
+        )
+        .unwrap();
+        solstone_core_indexer_store::scan::scan_journal(journal, true).unwrap();
+        PermissionStore::open(journal)
+            .set_permission(
+                connection,
+                ReadPermission {
+                    categories: vec!["shared".into(), "transcripts".into()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        let read = |tool: &str, arguments: &Value| {
+            let value = run_mcp_probe(journal, connection, tool, arguments).unwrap();
+            // All of them: calls in one second are put in order only within a page.
+            let query = crate::activity::ActivityQuery {
+                limit: 100,
+                ..Default::default()
+            };
+            let recorded = crate::activity::read_activity(journal, &query)
+                .unwrap()
+                .entries
+                .remove(0);
+            (value, recorded.result.unwrap().digest)
+        };
+        let week = json!({"week": "20261120"});
+        let range = json!({"day_from": "20261101", "day_to": "20261130"});
+        let mixed = json!({"query": "hike", "limit": 1});
+        let only_shared = json!({"query": "hike", "limit": 1, "kind": "shared"});
+        let paged = [
+            ("search", &mixed, "shared_next_cursor"),
+            ("get_week", &week, "shared_next_cursor"),
+            ("get_week", &range, "shared_next_cursor"),
+            ("search", &only_shared, "next_cursor"),
+        ];
+        let same_twice = || {
+            paged.map(|(tool, arguments, link)| {
+                let (first, digest) = read(tool, arguments);
+                let (second, again) = read(tool, arguments);
+                assert!(first[link].is_string(), "{first}");
+                assert_ne!(first[link], second[link], "each read gives a fresh link");
+                assert_eq!(digest, again, "{tool} {arguments}");
+                digest
+            })
+        };
+        let (both, _) = read("search", &mixed);
+        assert_eq!(both["results"].as_array().unwrap().len(), 1, "{both}");
+        let mut recorded = vec![same_twice()];
+        for (start, title, name) in [
+            ("2026-11-21T12:00:00Z", "alpine walk hike", None),
+            ("2026-11-21T13:00:00Z", "alpine walk hike", None),
+            ("2026-11-21T13:00:00Z", "alpine walk hike", Some("Alex")),
+        ] {
+            newest(start, title, name);
+            recorded.push(same_twice());
+        }
+        for (before, after) in recorded.iter().zip(&recorded[1..]) {
+            for (before, after) in before.iter().zip(after) {
+                assert_ne!(before, after, "a new title, time or name is a change");
+            }
+        }
+
+        // With one page there is no link: a mixed search says null, a range nothing.
+        let (one, _) = read("search", &json!({"query": "alpine"}));
+        assert_eq!(one["shared_experiences"].as_array().unwrap().len(), 1);
+        assert_eq!(one.get("shared_next_cursor"), Some(&Value::Null));
+        let day = json!({"day_from": "20261121", "day_to": "20261121"});
+        let (one, _) = read("get_week", &day);
+        assert_eq!(one["shared_experiences"].as_array().unwrap().len(), 1);
+        assert!(one.get("shared_next_cursor").is_none());
+    }
+
+    #[test]
     fn fetch_bounds_padded_people_and_locations_within_max_fetch_record_bytes() {
         let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
         let journal = temp.path();

@@ -18,10 +18,10 @@ use solstone_core_journal_io::media::{
 use solstone_core_journal_io::{ExistingParentLockError, FlatDirectoryError};
 use solstone_core_retention::mark_mutation::{BoundMutationOutcome, BoundMutationRefusal};
 use solstone_core_retention::remove_marked::{
-    ArchiveReadState, OwnedReviewedArchiveRemoval, OwnedReviewedArchiveRun, OwnedReviewedRemoval,
-    ReviewedArchiveFinishRefusal, ReviewedArchiveReport, ReviewedFileRemoval, ReviewedRemoval,
-    ReviewedRemovalFileReport, ReviewedRemovalFinishRefusal, ReviewedRemovalRefusal,
-    ReviewedRemovalReport,
+    ArchiveReadState, CompletedRemoval, OwnedReviewedArchiveRemoval, OwnedReviewedArchiveRun,
+    OwnedReviewedRemoval, ReviewedArchiveFinishRefusal, ReviewedArchiveReport, ReviewedFileRemoval,
+    ReviewedRemoval, ReviewedRemovalFileReport, ReviewedRemovalFinishRefusal,
+    ReviewedRemovalRefusal, ReviewedRemovalReport,
 };
 use solstone_core_retention::review_context::ReviewRefusal;
 
@@ -142,6 +142,23 @@ fn common<'a>(
     }
 }
 
+/// Only a completed run says which files were already gone. The marks it was
+/// given stay out of the page.
+fn completed(removal: &CompletedRemoval) -> Common<'_> {
+    Common {
+        outcome: removal.outcome(),
+        already_gone: removal.already_gone(),
+        refusal: removal.refusal().map(refusal_facts),
+        attempts: removal
+            .attempts()
+            .iter()
+            .map(settled_attempt_facts)
+            .collect(),
+        stage_failures: Vec::new(),
+        mutation: removal.mutation().map(mutation_facts),
+    }
+}
+
 impl Serialize for OrdinaryView<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         #[derive(Serialize)]
@@ -211,18 +228,7 @@ impl Serialize for SettledOrdinaryView<'_> {
         }
         let report = self.0;
         View {
-            common: Common {
-                outcome: report.outcome(),
-                already_gone: report.already_gone(),
-                refusal: report.refusal().map(refusal_facts),
-                attempts: report
-                    .attempts()
-                    .iter()
-                    .map(settled_attempt_facts)
-                    .collect(),
-                stage_failures: Vec::new(),
-                mutation: report.mutation().map(mutation_facts),
-            },
+            common: completed(report.completed()),
             finish_refusal: None,
             retirement: report.retirement().map(retirement_facts),
         }
@@ -298,18 +304,7 @@ impl Serialize for SettledArchiveView<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let report = self.0;
         ArchiveFacts {
-            common: Common {
-                outcome: report.outcome(),
-                already_gone: report.already_gone(),
-                refusal: report.refusal().map(refusal_facts),
-                attempts: report
-                    .attempts()
-                    .iter()
-                    .map(settled_attempt_facts)
-                    .collect(),
-                stage_failures: Vec::new(),
-                mutation: report.mutation().map(mutation_facts),
-            },
+            common: completed(report.completed()),
             approval_readback_error: None,
             approval_cleanup: None,
             approval_native_error: None,
