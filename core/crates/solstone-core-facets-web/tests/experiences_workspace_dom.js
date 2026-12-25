@@ -268,6 +268,37 @@ test('a day without experiences is only called empty once its activities have be
   assert.strictEqual(env.reads.length, reads, 'nothing is left to ask again');
 });
 
+// On a narrow page an open experience takes the list's place, so whatever was
+// pressed can go out of sight. The stand-in page has no layout of its own.
+test('on a narrow page the focus follows what is in sight, and comes back to where it left', async () => {
+  const seen = (el) => {
+    const open = el.ownerDocument.querySelector('[data-experiences-root]').classList.contains('exp-shell--detail-open');
+    const within = (selector) => Boolean(el.closest(selector));
+    if (!el.isConnected) return false;
+    if (within('.exp-header') || within('.exp-stream-pane')) return !open;
+    return !within('[data-exp-back]') || open;
+  };
+  Element.prototype.getClientRects = function getClientRects() { return seen(this) ? [{}] : []; };
+  try {
+    const env = await createPage({ list: listOf([experience('standup'), experience('lunch')]) });
+    const held = () => env.doc.activeElement;
+    const press = async (selector) => { env.q(selector).focus(); await env.click(selector); };
+    await press('.exp-header [data-exp-new]');
+    assert.ok(held().hasAttribute('data-exp-back'), 'a new one starts at the way back');
+    await press('[data-exp-back]');
+    assert.ok(held().hasAttribute('data-exp-new'), 'and leaving it returns to the button');
+    await press('.exp-header [data-exp-new]');
+    await press('[data-exp-create-cancel]');
+    assert.ok(held().hasAttribute('data-exp-new'), 'as cancel does');
+    await press('[data-exp-card-id="lunch"]');
+    assert.ok(held().hasAttribute('data-exp-back'), 'an experience opens at the way back');
+    await press('[data-exp-back]');
+    assert.strictEqual(held().getAttribute('data-exp-card-id'), 'lunch', 'and leaving it returns to its card');
+  } finally {
+    delete Element.prototype.getClientRects;
+  }
+});
+
 test('a new experience keeps what was typed while its activities are read again', async () => {
   const env = await createPage({ url: `/app/experiences/${DAY}` });
   await env.click('[data-exp-new]');
