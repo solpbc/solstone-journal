@@ -1,4 +1,4 @@
-journal.cli.about.os.release.unavailable = about: { $release_file }を利用できません: { $error }
+journal.cli.about.os.release.unavailable = about: { $release_file }は利用できません: { $error }
 
 journal.cli.about.resource.unavailable = ジャーナルの情報を読み取れませんでした。ジャーナルが実行中であることを確認してから、もう一度お試しください。
 
@@ -6,11 +6,11 @@ journal.cli.about.usage.journal = usage: { $syntax }
 
 journal.cli.about.usage.remote = usage: { $syntax }
 
-journal.cli.client.date.short = { $month }{ $day }日({ $weekday })
+journal.cli.client.date.short = { $month }{ $day }日 ({ $weekday })
 
-journal.cli.client.date.short.year = '{ $year }年{ $month }{ $day }日({ $weekday })
+journal.cli.client.date.short.year = '{ $year }年{ $month }{ $day }日 ({ $weekday })
 
-journal.cli.client.erase.backups.conflict = エラー: { $from_backups }か{ $skip_backups }のどちらかを選んでください(両方は指定できません)。
+journal.cli.client.erase.backups.conflict = エラー: { $from_backups }か{ $skip_backups }のどちらかを選んでください (両方は指定できません)。
 
 journal.cli.client.erase.backups.missing = エラー: バックアップがセットアップされていないため、削除元となるバックアップがありません。
 
@@ -32,13 +32,13 @@ journal.cli.client.error.port.closed = このポート経由のローカルア�
 
 journal.cli.client.error.target.unavailable = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であること、およびソケットまたはポートがそのジャーナルのものであることを確認してください。TCPポートを指定するには、{ $variable }を設定してください。
 
-journal.cli.client.error.target.unavailable.v2 = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であることを確認するか({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)、TCPポートを選ぶために{ $variable }を設定してください。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
+journal.cli.client.error.target.unavailable.v2 = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であることを確認するか ({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)、TCPポートを選ぶために{ $variable }を設定してください。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
 
 journal.cli.client.error.timeout = ジャーナルから時間内に応答がありませんでした。
 
 journal.cli.client.error.unreachable = { $http }経由でジャーナルに接続できませんでした。
 
-journal.cli.client.error.unreachable.v2 = { $http }経由でジャーナルに接続できませんでした。ジャーナルが実行中であることを確認してください({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
+journal.cli.client.error.unreachable.v2 = { $http }経由でジャーナルに接続できませんでした。ジャーナルが実行中であることを確認してください ({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
 
 journal.cli.client.error.unreadable = ジャーナルから読み取れないエラーが返されました。
 
@@ -208,19 +208,19 @@ journal.cli.client.qr.too.large = リンクが長すぎてターミナルの{ $q
 
 journal.cli.client.stdin.read = ネイティブの{ $brand }の{ $input }読み取りに失敗しました: { $error }
 
-journal.cli.client.transport.timeout = { $method } { $path }がローカル{ $service }のタイムアウトを超えました(connect={ $connect }s, read={ $read }s, total={ $total }s)
+journal.cli.client.transport.timeout = { $method } { $path }がローカル{ $service }のタイムアウトを超えました (connect={ $connect }s, read={ $read }s, total={ $total }s)
 
-journal.cli.client.transport.timeout.open = { $method } { $path }がローカル{ $service }のタイムアウトを超えました(connect={ $connect }s, read=none, total=none)
+journal.cli.client.transport.timeout.open = { $method } { $path }がローカル{ $service }のタイムアウトを超えました (connect={ $connect }s, read=none, total=none)
 
 journal.cli.client.trash.moved = "{ $name }"をゴミ箱へ移動しました。
 
-journal.cli.client.trash.moved.day = "{ $name }"をゴミ箱へ移動しました。復旧しない限り、消去予定日: { $day }。
+journal.cli.client.trash.moved.day = "{ $name }"をゴミ箱へ移動しました。復元しない限り、消去予定日: { $day }。
 
 journal.cli.client.trash.moved.failed = "{ $name }"をゴミ箱へ移動しました。今は消去できませんでした。
 
-journal.cli.client.trash.moved.failed.day = "{ $name }"をゴミ箱へ移動しました。今は消去できませんでした。復旧しない限り、消去予定日: { $day }。
+journal.cli.client.trash.moved.failed.day = "{ $name }"をゴミ箱へ移動しました。今は消去できませんでした。復元しない限り、消去予定日: { $day }。
 
-journal.cli.grab.alternatives.days = 利用可能な日付(近い5件):
+journal.cli.grab.alternatives.days = 利用可能な日付 (近い5件):
 
 journal.cli.grab.alternatives.screens = { $day }/{ $stream }/{ $segment }で利用可能な画面:
 
@@ -232,7 +232,7 @@ journal.cli.grab.error.captured.not.analyzed = { $segment }の画面{ $screen }�
 
 journal.cli.grab.error.day.not.found = 日付{ $day }が見つかりません
 
-journal.cli.grab.error.decode.failed.ids = フレームのデコードに失敗しました(ID: { $ids })
+journal.cli.grab.error.decode.failed.ids = フレームのデコードに失敗しました (ID: { $ids })
 
 journal.cli.grab.error.decode.invalid.rgb = 動画のデコードに失敗しました: 無効なRGBフレームです
 
@@ -266,7 +266,7 @@ journal.cli.grab.error.legacy.schema = 画面のファイルがframe_id導入前
 
 journal.cli.grab.error.multiple.ids.require.out = 複数のフレームIDを指定する場合は{ $out_flag }が必要です
 
-journal.cli.grab.error.out.exists = 出力パスはすでに存在します({ $force_flag }を使用してください): { $paths }
+journal.cli.grab.error.out.exists = 出力パスはすでに存在します ({ $force_flag }を使用してください): { $paths }
 
 journal.cli.grab.error.out.extension = { $out_flag }の末尾は{ $extensions }にしてください
 
@@ -364,7 +364,7 @@ journal.cli.grab.missing.reason.owner = 所有者が元の動画を削除しま�
 
 journal.cli.grab.missing.reason.policy = 保持設定で印が付いた後で、所有者が元の動画を削除しました
 
-journal.cli.grab.missing.reason.trash = 元の動画はゴミ箱にあり、設定画面から復旧できます
+journal.cli.grab.missing.reason.trash = 元の動画はゴミ箱にあり、設定画面から復元できます
 
 journal.cli.grab.missing.reason.unknown = 元の動画はもうジャーナルにありません
 
@@ -374,7 +374,7 @@ journal.cli.grab.saved = { $path }を保存しました
 
 journal.cli.grab.status.analyzed = 分析済み
 
-journal.cli.grab.status.captured = 受け取り済み(未分析)
+journal.cli.grab.status.captured = 受け取り済み (未分析)
 
 journal.cli.grab.status.missing.offload = 分析済み。バックアップにコピーされた後で、所有者が元の動画を削除しました
 
@@ -394,7 +394,7 @@ journal.cli.install.archive.download = ダウンロードに失敗しました: 
 
 journal.cli.install.archive.host = ダウンロードホストが拒否されました: { $host }
 
-journal.cli.install.archive.origin = { $host }のダウンロード元を利用できません: { $message }
+journal.cli.install.archive.origin = { $host }のダウンロード元は利用できません: { $message }
 
 journal.cli.install.archive.path = アーカイブ内のファイルが保存先の外に出ています: { $path }
 
@@ -428,7 +428,7 @@ journal.cli.install.coreml.asset.size = parakeet { $coreml }アセット{ $file 
 
 journal.cli.install.coreml.attempt.changed = 音声認識のインストール試行が変更されました。
 
-journal.cli.install.coreml.cache.directory = parakeet { $coreml }のセンチネルキャッシュディレクトリ({ $installed })が設定値({ $configured })と一致しません
+journal.cli.install.coreml.cache.directory = parakeet { $coreml }のセンチネルキャッシュディレクトリ ({ $installed })が設定値 ({ $configured })と一致しません
 
 journal.cli.install.coreml.catalog.conflict = { $artifact }のカタログ行でバージョンが競合しています
 
@@ -436,7 +436,7 @@ journal.cli.install.coreml.catalog.empty = { $artifact }のカタログ行が見
 
 journal.cli.install.coreml.catalog.mismatch = parakeet { $coreml }のカタログバージョンが一致しません: 検出値{ $found }、期待値{ $expected }
 
-journal.cli.install.coreml.platform = parakeet { $coreml }は{ $host }のみ対応しています({ $os_name }/{ $arch }は非対応)
+journal.cli.install.coreml.platform = parakeet { $coreml }は{ $host }のみ対応しています ({ $os_name }/{ $arch }は非対応)
 
 journal.cli.install.coreml.publication.lock = 公開ロックの取得に失敗しました: { $error }
 
@@ -472,13 +472,13 @@ journal.cli.install.fit.check.platform = プラットフォーム
 
 journal.cli.install.fit.check.ram = RAM
 
-journal.cli.install.fit.disk.insufficient = { $requirement }用のディスク容量が不足しています(必要: { $required } GB、空き: { $available } GB)
+journal.cli.install.fit.disk.insufficient = { $requirement }用のディスク容量が不足しています (必要: { $required } GB、空き: { $available } GB)
 
-journal.cli.install.fit.disk.insufficient.named = { $requirement }用のディスク容量が不足しています(必要: { $required } GB、空き: { $available } GB): { $known }
+journal.cli.install.fit.disk.insufficient.named = { $requirement }用のディスク容量が不足しています (必要: { $required } GB、空き: { $available } GB): { $known }
 
-journal.cli.install.fit.disk.insufficient.named.unknown = { $requirement }用のディスク容量が不足しています(必要: { $required } GB、空き: { $available } GB): { $known }。次のダウンロードサイズは不明です: { $unknown }
+journal.cli.install.fit.disk.insufficient.named.unknown = { $requirement }用のディスク容量が不足しています (必要: { $required } GB、空き: { $available } GB): { $known }。次のダウンロードサイズは不明です: { $unknown }
 
-journal.cli.install.fit.disk.insufficient.unknown = { $requirement }用のディスク容量が不足しています(必要: { $required } GB、空き: { $available } GB)。次のダウンロードサイズは不明です: { $unknown }
+journal.cli.install.fit.disk.insufficient.unknown = { $requirement }用のディスク容量が不足しています (必要: { $required } GB、空き: { $available } GB)。次のダウンロードサイズは不明です: { $unknown }
 
 journal.cli.install.fit.disk.item.cuda.tarball = CUDA llama-server tarball
 
@@ -548,23 +548,23 @@ journal.cli.install.fit.platform.llama.blocked = プラットフォーム{ $key 
 
 journal.cli.install.fit.platform.llama.ok = { $key }でピン留めされたllama-server成果物を利用できます
 
-journal.cli.install.fit.platform.mlx.blocked = MLXにはApple silicon上のmacosが必要です(検出値: { $os }/{ $arch })
+journal.cli.install.fit.platform.mlx.blocked = MLXにはApple silicon上のmacosが必要です (検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.mlx.ok = MLXランタイムはjournalに同梱されています
 
 journal.cli.install.fit.platform.parakeet.ok = { $key }でピン留めされたparakeet.cpp音声認識モデルを利用できます
 
-journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cppにはdarwin/arm64、linux/x86_64、またはlinux/arm64が必要です(検出値: { $os }/{ $arch })
+journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cppにはdarwin/arm64、linux/x86_64、またはlinux/arm64が必要です (検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.rfdetr.ok = { $key }でピン留めされたrf-detr.cpp成果物を利用できます
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = { $os }/{ $arch }では署名済みrf-detr.cppパッケージのペイロードに対応しています
 
-journal.cli.install.fit.platform.windows.llama.blocked = llama-serverには対応するwindowsアーキテクチャが必要です(検出値: { $os }/{ $arch })
+journal.cli.install.fit.platform.windows.llama.blocked = llama-serverには対応するwindowsアーキテクチャが必要です (検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.windows.llama.ok = windows/{ $arch }では署名済みllama-serverパッケージのペイロードに対応しています
 
-journal.cli.install.fit.ram.insufficient = { $model }用のRAMが不足しています(必要: 空き{ $required } GB、現在: 空き{ $available } GB)
+journal.cli.install.fit.ram.insufficient = { $model }用のRAMが不足しています (必要: 空き{ $required } GB、現在: 空き{ $available } GB)
 
 journal.cli.install.fit.ram.ok = 利用可能なメモリ{ $available } GBは{ $model }の要件{ $required } GBを満たしています
 
@@ -586,7 +586,7 @@ journal.cli.install.hardware.memory.minimum = { $available_bytes ->
    *[other] デバイスローカルの{ $vram }が下限の{ $minimum }を下回っています: { $available_bytes }バイト
 }
 
-journal.cli.install.hardware.memory.unknown = { $vulkan }プローブがメモリを報告できませんでした
+journal.cli.install.hardware.memory.unknown = { $vulkan }プローブがメモリの報告に失敗しました
 
 journal.cli.install.hardware.no.hardware = ハードウェアの{ $vulkan } GPUが見つかりませんでした
 
@@ -848,23 +848,23 @@ journal.cli.journal.archive.day.invalid = { $token_day }には実在する{ $tok
 
 journal.cli.journal.archive.day.required = { $day_flag }には{ $token_yyyymmdd }が必要です
 
-journal.cli.journal.archive.encode.finish.body = アーカイブの本文終了処理: { $detail }
+journal.cli.journal.archive.encode.finish.body = アーカイブの本文を完了できませんでした: { $detail }
 
-journal.cli.journal.archive.encode.finish.finalize = アーカイブの最終処理: { $detail }
+journal.cli.journal.archive.encode.finish.finalize = アーカイブの最終処理を完了できませんでした: { $detail }
 
-journal.cli.journal.archive.encode.member = アーカイブへの{ $member }の書き込み: { $detail }
+journal.cli.journal.archive.encode.member = アーカイブに{ $member }を書き込めませんでした: { $detail }
 
 journal.cli.journal.archive.encode.metadata = 無効なアーカイブメタデータ{ $field } { $value }: { $reason }
 
 journal.cli.journal.archive.encode.source = アーカイブのソース: { $detail }
 
-journal.cli.journal.archive.encode.write = アーカイブの書き込み: { $detail }
+journal.cli.journal.archive.encode.write = アーカイブを書き込めませんでした: { $detail }
 
 journal.cli.journal.archive.encode.writer = 無効なアーカイブ書き込み側: { $reason }
 
 journal.cli.journal.archive.export.help = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な索引とキャッシュ、ロック、一時ファイルは含めません。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます。
 
-journal.cli.journal.archive.export.help.v2 = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの持ち運べる{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な検索の索引、キャッシュ、ロックファイル、一時ファイルは含めません。{ $line_break }{ $flag_without_processed_media }を指定すると、処理済みの音声と動画(インポートした音声を含む)は含めませんが、文字起こし、要約、写真、メディア以外のインポート、残してある元のインポートファイル、未処理または失敗したメディアは含めます。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます(設定、認証情報、エンティティ、分野、インポートは含まれません)。
+journal.cli.journal.archive.export.help.v2 = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの持ち運べる{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な検索の索引、キャッシュ、ロックファイル、一時ファイルは含めません。{ $line_break }{ $flag_without_processed_media }を指定すると、処理済みの音声と動画 (インポートした音声を含む)は含めませんが、文字起こし、要約、写真、メディア以外のインポート、残してある元のインポートファイル、未処理または失敗したメディアは含めます。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます (設定、認証情報、エンティティ、分野、インポートは含まれません)。
 
 journal.cli.journal.archive.exports.unsafe = 安全ではないexportsディレクトリです: { $path }
 
@@ -945,7 +945,7 @@ journal.cli.journal.archive.import.busy = { $path }でアーカイブ統合ロ�
 journal.cli.journal.archive.import.cleanup = 展開先{ $path }のクリーンアップに失敗しました: { $detail }
 
 journal.cli.journal.archive.import.compressed = { $count ->
-   *[other] アーカイブ{ $path }のサイズは{ $bytes }バイトです(上限: { $maximum })
+   *[other] アーカイブ{ $path }のサイズは{ $bytes }バイトです (上限: { $maximum })
 }
 
 journal.cli.journal.archive.import.coordinate = 無効な予定区間座標です
@@ -959,7 +959,7 @@ journal.cli.journal.archive.import.encrypted.validation = 検証中に暗号化�
 journal.cli.journal.archive.import.entity = { $entity_id }のエンティティ統合に失敗しました: { $detail }
 
 journal.cli.journal.archive.import.expanded = { $count ->
-   *[other] アーカイブは展開すると{ $bytes }バイトになります(上限: { $maximum })
+   *[other] アーカイブは展開すると{ $bytes }バイトになります (上限: { $maximum })
 }
 
 journal.cli.journal.archive.import.extract = { $archive }の{ $dir }への展開に失敗しました: { $detail }
@@ -990,7 +990,7 @@ journal.cli.journal.archive.import.log = { $path }で判定ログの書き込み
 
 journal.cli.journal.archive.import.magic = 認識できないマジックナンバーです
 
-journal.cli.journal.archive.import.marker = アーカイブの内容はジャーナルに入っていますが、その後のジャーナル側の記録の更新に失敗しました: { $detail }
+journal.cli.journal.archive.import.marker = アーカイブの内容はジャーナルに入っていますが、その後のジャーナル側の項目の更新に失敗しました: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -1000,7 +1000,7 @@ journal.cli.journal.archive.import.missing = アーカイブが見つかりま�
 
 journal.cli.journal.archive.import.name = { $token_utf_8 }ではないか、ファイル名が欠けています
 
-journal.cli.journal.archive.import.owner = ロックの保持元を待つか、{ $path }で古くなっていることが検証済みのロック保持メタデータだけを確認または外してください
+journal.cli.journal.archive.import.owner = ロックの保持元を待つか、{ $path }で古くなっていることが検証済みの所有元メタデータだけを確認または削除してください
 
 journal.cli.journal.archive.import.path.encoding = { $path }は{ $token_utf_8 }ではありません
 
@@ -1038,11 +1038,11 @@ journal.cli.journal.archive.import.undo = { $detail }。取り消しが未完了
 
 journal.cli.journal.archive.import.undo.coordinate = 座標{ $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.restore = { $relative }の復元: { $detail }
+journal.cli.journal.archive.import.undo.restore = { $relative }を復元できませんでした: { $detail }
 
-journal.cli.journal.archive.import.undo.rewrite = アイデンティティマップの書き換え: { $detail }
+journal.cli.journal.archive.import.undo.rewrite = アイデンティティマップを書き換えられませんでした: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = { $relative }のリンク解除: { $detail }
+journal.cli.journal.archive.import.undo.unlink = { $relative }のリンクを解除できませんでした: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: 未実装: { $module }
 
@@ -1087,11 +1087,11 @@ journal.cli.journal.archive.negative.size = 通常のファイルのサイズが
 journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルの使用をやめる前に、サポートにお問い合わせください。
 
 journal.cli.journal.archive.offload.note = { $days ->
-   *[other] 注: { $days }日分({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップを開いてください。
+   *[other] 注: { $days }日分 ({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップを開いてください。
 }
 
 journal.cli.journal.archive.omitted.media = { $files ->
-   *[other] 処理済みの音声と動画{ $size }({ $files }個のファイル)を含めませんでした
+   *[other] 処理済みの音声と動画{ $size } ({ $files }個のファイル)を含めませんでした
 }
 
 journal.cli.journal.archive.out.required = { $out_flag }には{ $token_path }が必要です
@@ -1100,17 +1100,17 @@ journal.cli.journal.archive.output.parent = アーカイブ出力に親ディレ
 
 journal.cli.journal.archive.output.tree = 出力先がエクスポート対象の{ $family }のディレクトリツリー内にあります
 
-journal.cli.journal.archive.preview = アーカイブの統合(対象日: { $days }): コミット済み0件、スキップ{ $skipped }件、失敗0件。
+journal.cli.journal.archive.preview = アーカイブの統合 (対象日: { $days }): コミット済み0件、スキップ{ $skipped }件、失敗0件。
 
-journal.cli.journal.archive.publish.cleanup = アーカイブの一時ファイルのクリーンアップ: { $detail }
+journal.cli.journal.archive.publish.cleanup = アーカイブの一時ファイルをクリーンアップできませんでした: { $detail }
 
-journal.cli.journal.archive.publish.createtemp = アーカイブの一時ファイルの作成: { $detail }
+journal.cli.journal.archive.publish.createtemp = アーカイブの一時ファイルを作成できませんでした: { $detail }
 
-journal.cli.journal.archive.publish.publish = 保存先へのアーカイブの保存: { $detail }
+journal.cli.journal.archive.publish.publish = 保存先にアーカイブを保存できませんでした: { $detail }
 
-journal.cli.journal.archive.publish.syncdirectory = アーカイブのディレクトリの同期: { $detail }
+journal.cli.journal.archive.publish.syncdirectory = アーカイブのディレクトリを同期できませんでした: { $detail }
 
-journal.cli.journal.archive.publish.synctemp = アーカイブの一時ファイルの同期: { $detail }
+journal.cli.journal.archive.publish.synctemp = アーカイブの一時ファイルを同期できませんでした: { $detail }
 
 journal.cli.journal.archive.range = { $from_flag }は{ $to_flag }より後にできません
 
@@ -1123,74 +1123,74 @@ journal.cli.journal.archive.scratch.name = 排他的なアーカイブの一時�
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: スキップした最上位の項目: { $skipped }
 
 journal.cli.journal.archive.skipped.symlinks = { $count ->
-   *[other] 注: { $count }個のシンボリックリンク({ $paths })をスキップしました。エクスポートではシンボリックリンクをたどりません。
+   *[other] 注: { $count }個のシンボリックリンク ({ $paths })をスキップしました。エクスポートではシンボリックリンクをたどりません。
 }
 
 journal.cli.journal.archive.skipped.symlinks.more = { $more ->
-   *[other] 注: { $count }個のシンボリックリンク({ $paths }、ほか{ $more }個)をスキップしました。エクスポートではシンボリックリンクをたどりません。
+   *[other] 注: { $count }個のシンボリックリンク ({ $paths }、ほか{ $more }個)をスキップしました。エクスポートではシンボリックリンクをたどりません。
 }
 
 journal.cli.journal.archive.source.budget = 対応していないジャーナルのルート{ $path }: アーカイブのソースが対応する一覧化の上限を超えています
 
 journal.cli.journal.archive.source.changed = { $member }でジャーナルのソースが変更されました
 
-journal.cli.journal.archive.source.io.list.journal.directory = ジャーナルのディレクトリの一覧取得: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory = ジャーナルのディレクトリの一覧を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.list.journal.directory.member = ジャーナルのディレクトリ{ $member }の一覧取得: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory.member = ジャーナルのディレクトリ{ $member }の一覧を取得できませんでした: { $detail }
 
 journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing = 一覧取得用のジャーナルのディレクトリを開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing = 一覧取得用のジャーナルのディレクトリを開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = 一覧取得用のジャーナルのディレクトリ{ $member }を開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = 一覧取得用のジャーナルのディレクトリ{ $member }を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.member = ジャーナルのディレクトリ{ $member }を開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.member = ジャーナルのディレクトリ{ $member }を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file = ジャーナルのファイルを開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file = ジャーナルのファイルを開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file.member = ジャーナルのファイル{ $member }を開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file.member = ジャーナルのファイル{ $member }を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root = 保持中のジャーナルのルートを開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root = 保持中のジャーナルのルートを開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root.member = 保持中のジャーナルのルート{ $member }を開く処理: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root.member = 保持中のジャーナルのルート{ $member }を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file = 一覧化済みファイルの読み取り: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file = 一覧化済みファイルを読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file.member = 一覧化済みファイル{ $member }の読み取り: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file.member = 一覧化済みファイル{ $member }を読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size = 通常のファイルのサイズ読み取り: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size = 通常のファイルのサイズを読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size.member = 通常のファイル{ $member }のサイズ読み取り: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size.member = 通常のファイル{ $member }のサイズを読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.read.source.file.identity.member = ソースファイル{ $member }の識別子読み取り: { $detail }
+journal.cli.journal.archive.source.io.read.source.file.identity.member = ソースファイル{ $member }の識別子を読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory = 一覧化済みディレクトリのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory = 一覧化済みディレクトリの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory.member = 一覧化済みディレクトリ{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory.member = 一覧化済みディレクトリ{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file = 一覧化済みファイルのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file = 一覧化済みファイルの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file.member = 一覧化済みファイル{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file.member = 一覧化済みファイル{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry = ジャーナル項目のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry = ジャーナル項目の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry.member = ジャーナル項目{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry.member = ジャーナル項目{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = 開いた一覧化済みディレクトリのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = 開いた一覧化済みディレクトリの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = 開いた一覧化済みディレクトリ{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = 開いた一覧化済みディレクトリ{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file = 開いた一覧化済みファイルのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file = 開いた一覧化済みファイルの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = 開いた一覧化済みファイル{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = 開いた一覧化済みファイル{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory = 開いたジャーナルのディレクトリのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory = 開いたジャーナルのディレクトリの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = 開いたジャーナルのディレクトリ{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = 開いたジャーナルのディレクトリ{ $member }の情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file = 開いたジャーナルのファイルのstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file = 開いたジャーナルのファイルの情報を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file.member = 開いたジャーナルのファイル{ $member }のstat: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file.member = 開いたジャーナルのファイル{ $member }の情報を取得できませんでした: { $detail }
 
 journal.cli.journal.archive.source.missing = { $token_source }が存在しません: { $path }
 
@@ -1200,91 +1200,91 @@ journal.cli.journal.archive.source.required = { $token_source }が必要です
 
 journal.cli.journal.archive.source.unsafe = 安全ではないジャーナル項目{ $member }: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = 再帰的な名前空間のウィットネスをセット: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = 再帰的な名前空間のウィットネスをセットできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスをセット: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスをセットできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = 受け入れ済みのジャーナルのルートを借用: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = 受け入れ済みのジャーナルのルートを借用できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = { $member }で受け入れ済みのジャーナルのルートを借用: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = { $member }で受け入れ済みのジャーナルのルートを借用できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = 受け入れ済みのジャーナルのルートの名前空間ウォッチを借用: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = 受け入れ済みのジャーナルのルートの名前空間ウォッチを借用できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = { $member }で受け入れ済みのジャーナルのルートの名前空間ウォッチを借用: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = { $member }で受け入れ済みのジャーナルのルートの名前空間ウォッチを借用できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = 再帰的な名前空間のウィットネスをキャンセル: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = 再帰的な名前空間のウィットネスをキャンセルできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスをキャンセル: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスをキャンセルできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = 再帰的な名前空間のウィットネスを確認: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = 再帰的な名前空間のウィットネスを確認できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを確認: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを確認できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = 再帰的な名前空間のウィットネスイベントを作成: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = 再帰的な名前空間のウィットネスイベントを作成できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = { $member }で再帰的な名前空間のウィットネスイベントを作成: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = { $member }で再帰的な名前空間のウィットネスイベントを作成できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = 再帰的な名前空間のウィットネスの待ち行列を空にする処理: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = 再帰的な名前空間のウィットネスの待ち行列を空にできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスの待ち行列を空にする処理: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスの待ち行列を空にできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory = 保持中のディレクトリの一覧取得: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory = 保持中のディレクトリの一覧を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory.member = 保持中のディレクトリ{ $member }の一覧取得: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory.member = 保持中のディレクトリ{ $member }の一覧を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry = 保持中の相対項目を開く処理: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry = 保持中の相対項目を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = 保持中の相対項目{ $member }を開く処理: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = 保持中の相対項目{ $member }を開けませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing = 保持中のディレクトリ一覧の解析: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing = 保持中のディレクトリ一覧を解析できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = 保持中のディレクトリ一覧{ $member }の解析: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = 保持中のディレクトリ一覧{ $member }を解析できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.attributes = 保持中の項目の属性取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.attributes = 保持中の項目の属性を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.attributes.member = 保持中の項目{ $member }の属性取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.attributes.member = 保持中の項目{ $member }の属性を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity = 保持中の項目の識別子取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity = 保持中の項目の識別子を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = 保持中の項目{ $member }の識別子取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = 保持中の項目{ $member }の識別子を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.metadata = 保持中の項目のメタデータ取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.metadata = 保持中の項目のメタデータを取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.metadata.member = 保持中の項目{ $member }のメタデータ取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.metadata.member = 保持中の項目{ $member }のメタデータを取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.type = 保持中の項目の種類取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.type = 保持中の項目の種類を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.type.member = 保持中の項目{ $member }の種類取得: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.type.member = 保持中の項目{ $member }の種類を取得できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file = 検出済みファイルの読み取り: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file = 検出済みファイルを読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file.member = 検出済みファイル{ $member }の読み取り: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file.member = 検出済みファイル{ $member }を読み取れませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = 保持中の相対ディレクトリの識別子を再検証: { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = 保持中の相対ディレクトリの識別子を再検証できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = 保持中の相対ディレクトリ{ $member }の識別子を再検証: { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = 保持中の相対ディレクトリ{ $member }の識別子を再検証できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = チェック付き読み取りバッファのサイズ設定: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = チェック付き読み取りバッファのサイズを設定できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = { $member }のチェック付き読み取りバッファのサイズ設定: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = { $member }でチェック付き読み取りバッファのサイズを設定できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = 保持中の相対ディレクトリ一覧オープンのトレース: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = 保持中の相対ディレクトリ一覧を開く処理をトレースできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = 保持中の相対ディレクトリ一覧{ $member }オープンのトレース: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = 保持中の相対ディレクトリ一覧{ $member }を開く処理をトレースできませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスをセット
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスのセット
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスをキャンセル
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスのキャンセル
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスを確認
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスの確認
 
 journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスの待ち行列を空にする処理
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスを待機
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = 対応していないジャーナルのルート{ $path }: 再帰的な名前空間のウィットネスの待機
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = 再帰的な名前空間のウィットネスを待機: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = 再帰的な名前空間のウィットネスを待機できませんでした: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを待機: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを待機できませんでした: { $detail }
 
 journal.cli.journal.archive.space.overflow = 利用可能なディスク容量の計算がオーバーフローしました
 
@@ -1382,7 +1382,7 @@ journal.cli.journal.facet.doctor.history.reused = これらの分野は以前に
 
 journal.cli.journal.facet.doctor.history.unknown = 操作ログに次の名前がありますが、どこへ移動したかは残っていません: { $names }。資料がまだその名前を使っている場合は、{ $retire_arguments }または{ $deleted_flag }で残してください。
 
-journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上で使われなくなっているものの、残っていない分野の名前(残すには{ $fix_flag }付きで実行):
+journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上で使われなくなっているものの、残っていない分野の名前 (残すには{ $fix_flag }付きで実行):
 
 journal.cli.journal.facet.doctor.leftovers.failed = 統合後に残ったフォルダを読み取れませんでした: { $error }
 
@@ -1392,9 +1392,9 @@ journal.cli.journal.facet.doctor.leftovers.moved = 分野の統合後に残っ�
 
 journal.cli.journal.facet.doctor.leftovers.safe = 中断された分野の統合後に残ったフォルダです。統合が実行中でなければ安全に削除できます: { $folders }
 
-journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: "{ $id }"が複数のフォルダから関連付けられています({ $folders })
+journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: "{ $id }"が複数のフォルダから関連付けられています ({ $folders })
 
-journal.cli.journal.facet.doctor.link.duplicate.repaired = { $facet }: "{ $id }"が複数のフォルダから関連付けられていました({ $folders })
+journal.cli.journal.facet.doctor.link.duplicate.repaired = { $facet }: "{ $id }"が複数のフォルダから関連付けられていました ({ $folders })
 
 journal.cli.journal.facet.doctor.link.merged.open = { $folder_count ->
    *[other] { $facet }: "{ $id }"は"{ $successor }"に統合されましたが、フォルダ{ $folders }からまだ関連付けられています
@@ -1412,9 +1412,9 @@ journal.cli.journal.facet.doctor.link.unreadable = { $facet }: フォルダ{ $fo
 
 journal.cli.journal.facet.doctor.link.unreadable.check = { $facet }: フォルダ{ $folders }に読み取れない、または使用できない関連付けがあります。{ $fix_flag }ではそのまま残します
 
-journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: フォルダ{ $folders }に読み取れない、または使用できない関連付けがあります({ $fix_flag }はどのエンティティへの関連付けか判定できないため、そのまま残します)
+journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: フォルダ{ $folders }に読み取れない、または使用できない関連付けがあります ({ $fix_flag }はどのエンティティへの関連付けか判定できないため、そのまま残します)
 
-journal.cli.journal.facet.doctor.links.check = 修復が必要なエンティティの関連付け(修復可能なものを修復するには{ $fix_flag }付きで実行):
+journal.cli.journal.facet.doctor.links.check = 修復が必要なエンティティの関連付け (修復可能なものを修復するには{ $fix_flag }付きで実行):
 
 journal.cli.journal.facet.doctor.links.check.failed = エンティティの関連付けチェックに失敗しました: { $error }
 
@@ -1434,7 +1434,7 @@ journal.cli.journal.facet.doctor.merge.collision = { $source } -> { $destination
 
 journal.cli.journal.facet.doctor.merge.failed = { $source } -> { $destination } (コミット前に統合が失敗しました: { $error })
 
-journal.cli.journal.facet.doctor.merge.ios = { $platform }では分野の統合を利用できません
+journal.cli.journal.facet.doctor.merge.ios = 分野の統合は{ $platform }では利用できません
 
 journal.cli.journal.facet.doctor.merged.heading = 統合した未登録の分野
 
@@ -1490,13 +1490,13 @@ journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
     }
 }
 
-journal.cli.journal.facet.doctor.retired.malformed = { $retired_path }を解析できません({ $detail })。再構築するには{ $fix_flag }付きで実行してください。このファイルで確保されている名前は解放されません。
+journal.cli.journal.facet.doctor.retired.malformed = { $retired_path }を解析できません ({ $detail })。再構築するには{ $fix_flag }付きで実行してください。このファイルで確保されている名前は解放されません。
 
-journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path }を解析できませんでした({ $detail })。{ $path }へ移動して再構築しました。
+journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path }を解析できませんでした ({ $detail })。{ $path }へ移動して再構築しました。
 
 journal.cli.journal.facet.doctor.retired.reserved = 次の名前はたどれなかったため、削除済みとして残しました: { $names }。
 
-journal.cli.journal.facet.doctor.retired.unreadable = { $retired_path }を読み取れませんでした({ $detail })。権限を確認してください。ファイルはそのまま残しました。
+journal.cli.journal.facet.doctor.retired.unreadable = { $retired_path }を読み取れませんでした ({ $detail })。権限を確認してください。ファイルはそのまま残しました。
 
 journal.cli.journal.facet.doctor.search.failed = 検索の更新を順番待ちに入れられませんでした: { $error }
 
@@ -1612,7 +1612,7 @@ journal.cli.journal.facet.merge.preview.notes = { $count ->
    *[other] { $count }件のメモに、既存のメモに続く新しい番号が付けられます。
 }
 
-journal.cli.journal.facet.merge.preview.records = 同じIDの異なる項目が残されるため、破棄される項目(IDごとに最初の項目を残し、"{ $destination }"を先に読み込みます):
+journal.cli.journal.facet.merge.preview.records = 同じIDの異なる項目が残されるため、破棄される項目 (IDごとに最初の項目を残し、"{ $destination }"を先に読み込みます):
 
 journal.cli.journal.facet.merge.preview.settings = 引き継がれない、"{ $source }"の{ $declaration }内の設定。
 
@@ -1674,7 +1674,7 @@ journal.cli.journal.facet.record.name.retired = 分野名"{ $name }"は統合ま
 
 journal.cli.journal.facet.record.not.object = { $json_format }オブジェクトではありません
 
-journal.cli.journal.facet.record.reason.content = 空ではない文字列のcontentを含むオブジェクトを期待しています
+journal.cli.journal.facet.record.reason.content = 空ではない文字列のcontentを含むオブジェクトが必要です
 
 journal.cli.journal.facet.record.reason.history = 無効な{ $history_field }フィールドです
 
@@ -1682,15 +1682,15 @@ journal.cli.journal.facet.record.reason.id = { $id_field }は符号なし整数�
 
 journal.cli.journal.facet.record.reason.json = 無効な{ $json_format }です
 
-journal.cli.journal.facet.record.reason.object = オブジェクトを期待しています
+journal.cli.journal.facet.record.reason.object = オブジェクトが必要です
 
-journal.cli.journal.facet.record.reason.relation = 空ではない文字列のcontentまたはrelationを含むオブジェクトを期待しています
+journal.cli.journal.facet.record.reason.relation = 空ではない文字列のcontentまたはrelationを含むオブジェクトが必要です
 
 journal.cli.journal.facet.record.reason.retired = 無効な{ $retired_field }フィールドです
 
 journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われなくなった名前としてすでに残っています
 
-journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした({ $detail })。"{ $repair_command }"を実行してください
+journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。"{ $repair_command }"を実行してください
 
 journal.cli.journal.facet.record.source.snapshot = 取得済みのスナップショット
 
@@ -1712,11 +1712,11 @@ journal.cli.journal.facet.transaction.exists = トランザクションパスは
 
 journal.cli.journal.facet.transaction.rollback = トランザクションに失敗したためロールバックしました: { $primary }
 
-journal.cli.journal.facet.transaction.rollback.failed = トランザクションに失敗し({ $primary })、ロールバックにも失敗しました({ $rollback_error })
+journal.cli.journal.facet.transaction.rollback.failed = トランザクションに失敗し ({ $primary })、ロールバックにも失敗しました ({ $rollback_error })
 
 journal.cli.journal.facet.trash.absent = それはもうゴミ箱にありません
 
-journal.cli.journal.facet.trash.busy = それはすでに復旧中または消去中です
+journal.cli.journal.facet.trash.busy = それはすでに復元中または消去中です
 
 journal.cli.journal.facet.trash.io = ゴミ箱を変更できませんでした: { $error }
 
@@ -1724,7 +1724,7 @@ journal.cli.journal.facet.trash.missing = ジャーナルに該当する{ $item 
 
 journal.cli.journal.facet.trash.unfinished = ゴミ箱に入っています。片付けは後で完了します
 
-journal.cli.journal.facet.trash.unknown = このビルドでは復旧できません
+journal.cli.journal.facet.trash.unknown = このビルドでは復元できません
 
 journal.cli.journal.help.desc.doctor = ジャーナルの状態とローカルの前提条件を確認する
 
@@ -1732,17 +1732,17 @@ journal.cli.journal.help.desc.down = ジャーナルを停止する
 
 journal.cli.journal.help.desc.mcp = コーディングエージェントを接続し、ローカルまたはリモートの{ $term }経路を調べる
 
-journal.cli.journal.help.desc.open = ブラウザでジャーナルを開く(例: { $example_cmd })
+journal.cli.journal.help.desc.open = ブラウザでジャーナルを開く (例: { $example_cmd })
 
 journal.cli.journal.help.desc.setup = このコンピューターにジャーナルをセットアップする
 
-journal.cli.journal.help.desc.status = ジャーナルが存在するか、および何日分を保管しているかを表示する
+journal.cli.journal.help.desc.status = ジャーナルが存在するかどうかと、何日分を保管しているかを表示する
 
 journal.cli.journal.help.desc.up = ジャーナルを起動して準備が整うまで待つ
 
 journal.cli.journal.help.overview = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }使い方: { $syntax }{ $line_break }{ $line_break }{ $old_command }は"{ $invocation }"へ移動しました。ローカルのジャーナル操作にはそのコマンドを使ってください。{ $line_break }{ $line_break }ローカルコマンド:{ $line_break }{ $commands }{ $line_break }{ $line_break }プロセスコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }ジャーナル固有のローカルコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }よく使うコマンド:{ $line_break }{ $common }{ $line_break }{ $line_break }ローカルとメンテナンスのコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }サービスとパイプラインのコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview.v2 = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }よく使うコマンド:{ $line_break }{ $common }{ $line_break }{ $line_break }ローカルとメンテナンスのコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }サービスとパイプラインのコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }解決したジャーナルのパスを表示します。
 
@@ -1750,7 +1750,7 @@ journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.journal.help.setup.copy = usage: { $syntax }
 
-journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }ジャーナルが存在するか、および何日分あるかを表示します。
+journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }ジャーナルが存在するかどうかと、何日分あるかを表示します。
 
 journal.cli.journal.help.usage = 使い方: { $syntax }
 
@@ -1896,9 +1896,9 @@ journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.n
 
 journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key }は文字列または{ $null_input }にしてください
 
-journal.cli.journal.indexer.calendar.validation.segment.grid = 区間はジャーナルのグリッド上の1つの300秒区間にしてください
+journal.cli.journal.indexer.calendar.validation.segment.grid = 区間には、ジャーナルのグリッドに沿った300秒の時間枠を1つ指定してください
 
-journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = 区間はその日の範囲を指定してください
+journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = 区間には、その日の中の時間範囲を指定してください
 
 journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $all_day_field }が{ $true_key }の場合のみ、{ $start_field }と{ $end_field }を日付にしてください
 
@@ -1915,38 +1915,38 @@ journal.cli.journal.indexer.chunker.activity = 対応していないデスクト
 journal.cli.journal.indexer.chunker.calendar = カレンダーのメモをスキップしました: { $reason }
 
 journal.cli.journal.indexer.chunker.lines = { $collapsed ->
-   *[other] 索引作成中に、長すぎるMarkdown行{ $collapsed }行の空白をまとめました
+   *[other] 索引作成中に、長すぎるMarkdownの{ $collapsed }行で空白をまとめました
 }
 
 journal.cli.journal.indexer.classification.absent = 分類: データベースがありません
 
-journal.cli.journal.indexer.classification.complete = 分類: 完了(処理済み{ $processed }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.complete = 分類: 完了 (処理済み{ $processed }件、未分類{ $unclassified }件)
 
-journal.cli.journal.indexer.classification.incomplete = 分類: カーソル"{ $cursor }"の付属ファイルが不完全です("{ $repair }"を実行してください)
+journal.cli.journal.indexer.classification.incomplete = 分類: カーソル"{ $cursor }"の付属ファイルが不完全です ("{ $repair }"を実行してください)
 
-journal.cli.journal.indexer.classification.mismatch = 分類: カーソル"{ $cursor }"で網羅性が一致しません(処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.mismatch = 分類: カーソル"{ $cursor }"で対象件数が一致しません (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
 journal.cli.journal.indexer.classification.missing = { $missing ->
-   *[other] チャンク分類の網羅性が一致しません: { $missing }行不足しています
+   *[other] チャンク分類の対象件数が一致しません: { $missing }行不足しています
 }
 
-journal.cli.journal.indexer.classification.progress = 分類: カーソル"{ $cursor }"を処理中(処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.progress = 分類: カーソル"{ $cursor }"を処理中 (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
 journal.cli.journal.indexer.classification.stall = チャンク分類の未処理分の処理が止まっています: { $err }
 
-journal.cli.journal.indexer.classification.stalled = 分類: "{ $path }"で止まっています(処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.stalled = 分類: "{ $path }"で止まっています (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
-journal.cli.journal.indexer.classification.unready = 分類: カーソル"{ $cursor }"で準備ができていません("{ $repair_command }"を実行してください)
+journal.cli.journal.indexer.classification.unready = 分類: カーソル"{ $cursor }"で準備ができていません ("{ $repair_command }"を実行してください)
 
 journal.cli.journal.indexer.database.absent = 索引: なし
 
-journal.cli.journal.indexer.database.files = ファイル: ディスク上{ $discovered }件、索引済み{ $indexed }件、最新{ $current }件、古くなっているもの{ $stale }件、見つからないもの{ $missing }件、失敗{ $failed }件、対応先のないもの{ $orphaned }件、完全な再スキャンまで残すもの{ $retained }件、索引対象外だが検索に残っているもの{ $ineligible_rows }件、読み取り不可{ $unreadable }件、索引対象外{ $ineligible }件
+journal.cli.journal.indexer.database.files = ファイル: ディスク上{ $discovered }個、索引済み{ $indexed }個、最新{ $current }個、古くなっているもの{ $stale }個、見つからないもの{ $missing }個、失敗{ $failed }個、ファイルのない項目{ $orphaned }件、完全な再スキャンまで残すもの{ $retained }件、索引対象外だが検索に残っているもの{ $ineligible_rows }件、読み取り不可{ $unreadable }個、索引対象外{ $ineligible }個
 
 journal.cli.journal.indexer.database.present = 索引: あり
 
 journal.cli.journal.indexer.database.sqlite = { $sqlite }データベースではありません
 
-journal.cli.journal.indexer.database.unreadable = 索引: 読み取り不可({ $reason })
+journal.cli.journal.indexer.database.unreadable = 索引: 読み取り不可 ({ $reason })
 
 journal.cli.journal.indexer.discovery.listing = globトラバーサルに失敗しました: "{ $path }"の読み取り中にエラーが発生しました: { $error }
 
@@ -1980,7 +1980,7 @@ journal.cli.journal.indexer.edge.kind = 不明なエッジの種類です: { $ki
 
 journal.cli.journal.indexer.edge.path = 無効な観測値パスです: { $path }
 
-journal.cli.journal.indexer.edge.payload = { $source }のペイロードは{ $json }オブジェクトである必要があります(取得値: { $value_type })
+journal.cli.journal.indexer.edge.payload = { $source }のペイロードは{ $json }オブジェクトである必要があります (取得値: { $value_type })
 
 journal.cli.journal.indexer.edge.refresh = { $rel }のエッジ更新をスキップします: { $error }
 
@@ -1998,7 +1998,7 @@ journal.cli.journal.indexer.edge.string = { $value_type }型の{ $field }値に�
 
 journal.cli.journal.indexer.edge.target = 観測値の関係の{ $target_field }は空ではない文字列にしてください
 
-journal.cli.journal.indexer.edge.type = { $source }のエッジの種類は文字列にしてください(取得値: { $value_type })
+journal.cli.journal.indexer.edge.type = { $source }のエッジの種類は文字列にしてください (取得値: { $value_type })
 
 journal.cli.journal.indexer.edge.unsupported = エッジのフィールド{ $field }は{ $value_type }に対応していません
 
@@ -2046,9 +2046,9 @@ journal.cli.journal.indexer.files.partial = { $rel }は今のところ一部が�
 
 journal.cli.journal.indexer.files.screen.text.source.insert = { $rel }の画面のテキストソースの挿入に失敗しました: { $error }
 
-journal.cli.journal.indexer.generation.locked = 世代: { $generation }(このバージョンが読み取れる上限: { $known }、書き込み可: いいえ)
+journal.cli.journal.indexer.generation.locked = 世代: { $generation } (このバージョンが読み取れる上限: { $known }、書き込み可: いいえ)
 
-journal.cli.journal.indexer.generation.writable = 世代: { $generation }(このバージョンが読み取れる上限: { $known }、書き込み可: はい)
+journal.cli.journal.indexer.generation.writable = 世代: { $generation } (このバージョンが読み取れる上限: { $known }、書き込み可: はい)
 
 journal.cli.journal.indexer.help.drain = 使い方: { $syntax }{ $line_break }順番待ちの検索更新を適用します。{ $force_flag }を付けると遅延中の再試行も含みます。{ $line_break }{ $budget_seconds_flag }を指定するとN秒後に処理を止めます。残り300秒未満の場合、ジャーナル全体の更新は開始せず、順番待ちのまま残ります。
 
@@ -2102,7 +2102,7 @@ journal.cli.journal.indexer.original.state.ready = 準備完了
 
 journal.cli.journal.indexer.original.state.staged = 準備済み
 
-journal.cli.journal.indexer.original.state.unavailable = 利用不可({ $detail })
+journal.cli.journal.indexer.original.state.unavailable = 利用不可 ({ $detail })
 
 journal.cli.journal.indexer.original.state.unready = 未準備
 
@@ -2134,7 +2134,7 @@ journal.cli.journal.indexer.query.error = { $command }: { $detail }
 
 journal.cli.journal.indexer.query.input = stdinの読み取りに失敗しました: { $error }
 
-journal.cli.journal.indexer.query.locked = ジャーナルの索引がロック中です({ $path }): { $detail }
+journal.cli.journal.indexer.query.locked = ジャーナルの索引がロック中です ({ $path }): { $detail }
 
 journal.cli.journal.indexer.query.more = ... ほか{ $remaining }件
 
@@ -2154,19 +2154,19 @@ journal.cli.journal.indexer.query.total = { $total ->
    *[other] 合計: { $total }チャンク
 }
 
-journal.cli.journal.indexer.query.unreadable = ジャーナルの索引を読み取れません({ $path }): { $detail }
+journal.cli.journal.indexer.query.unreadable = ジャーナルの索引を読み取れません ({ $path }): { $detail }
 
 journal.cli.journal.indexer.receipt.absent = 最終スキャン: 残っていません
 
-journal.cli.journal.indexer.receipt.full.finished = 最終スキャン: 完全({ $time })、索引済み{ $indexed }件、削除{ $removed }件、失敗{ $failed }件
+journal.cli.journal.indexer.receipt.full.finished = 最終スキャン: 完全 ({ $time })、索引済み{ $indexed }件、索引から除外{ $removed }件、失敗{ $failed }件
 
-journal.cli.journal.indexer.receipt.full.stopped = 最終スキャン: 完全({ $time })で停止: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = 最終スキャン: 完全 ({ $time })で停止: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = 最終スキャン: 簡易({ $time })、索引済み{ $indexed }件、削除{ $removed }件、失敗{ $failed }件
+journal.cli.journal.indexer.receipt.light.finished = 最終スキャン: 簡易 ({ $time })、索引済み{ $indexed }件、索引から除外{ $removed }件、失敗{ $failed }件
 
-journal.cli.journal.indexer.receipt.light.stopped = 最終スキャン: 簡易({ $time })で停止: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = 最終スキャン: 簡易 ({ $time })で停止: { $error }
 
-journal.cli.journal.indexer.rel.absolute = { $rel }はジャーナル相対パス(journal-{ $rel }ative)にしてください
+journal.cli.journal.indexer.rel.absolute = { $rel }はジャーナル相対パス (journal-{ $rel }ative)にしてください
 
 journal.cli.journal.indexer.rel.backslash = { $rel }には{ $posix }の区切り文字を使ってください
 
@@ -2182,12 +2182,12 @@ journal.cli.journal.indexer.scan.connections = 今回の再スキャンで新し
 
 journal.cli.journal.indexer.scan.connections.failed = エンティティの変更とつながりの照合ができませんでした: { $error }
 
-journal.cli.journal.indexer.scan.deferred = 完全な検索パスがすでにこれらの変更を処理しているため、このチェックではそのまま任せました。詳細は{ $status_command }を実行してください。
+journal.cli.journal.indexer.scan.deferred = 完全な検索更新の処理がすでにこれらの変更を扱っているため、このチェックではそのまま任せました。詳細は{ $status_command }を実行してください。
 
 journal.cli.journal.indexer.scan.edge.skip = { $rel }のエッジ抽出をスキップします: { $error }
 
 journal.cli.journal.indexer.scan.failed = { $indexed ->
-   *[other] { $indexed }個のファイルを索引付けし、{ $removed }件を削除し、{ $skipped }件をスキップし、{ $failed }件が失敗しました
+   *[other] { $indexed }個のファイルを索引付けし、{ $removed }個を索引から外し、{ $skipped }個をスキップし、{ $failed }個が失敗しました
 }
 
 journal.cli.journal.indexer.scan.failure = { $failed ->
@@ -2203,7 +2203,7 @@ journal.cli.journal.indexer.scan.retained = { $count ->
 }
 
 journal.cli.journal.indexer.scan.summary = { $indexed ->
-   *[other] { $indexed }個のファイルを索引付けし、{ $removed }件を削除し、{ $skipped }件をスキップしました
+   *[other] { $indexed }個のファイルを索引付けし、{ $removed }個を索引から外し、{ $skipped }個をスキップしました
 }
 
 journal.cli.journal.indexer.speaker.duplicate = { $composite_id }の話者エッジの文字起こしで{ $field } { $sentence }が重複しています
@@ -2212,11 +2212,11 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id }の話者エッ�
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id }の話者エッジの文字起こしを解決できません
 
-journal.cli.journal.indexer.status.check = 最終検索チェック: { $time }時点、索引済み{ $indexed }件、削除{ $removed }件
+journal.cli.journal.indexer.status.check = 最終検索チェック: { $time }時点、索引済み{ $indexed }件、索引から除外{ $removed }件
 
 journal.cli.journal.indexer.status.check.absent = 最終検索チェック: 残っていません
 
-journal.cli.journal.indexer.status.check.overdue = 最終検索チェック: 期限超過(前回以降に実行されましたが完了していません)
+journal.cli.journal.indexer.status.check.overdue = 最終検索チェック: 期限超過 (前回以降に実行されましたが完了していません)
 
 journal.cli.journal.indexer.status.failure = 失敗: { $reason }
 
@@ -2224,7 +2224,7 @@ journal.cli.journal.indexer.status.health = ステータス: { $state } ({ $desc
 
 journal.cli.journal.indexer.status.queued = 順番待ち: { $queued }
 
-journal.cli.journal.indexer.status.removals = 待機中の削除: { $removals }
+journal.cli.journal.indexer.status.removals = 索引からの除外待ち: { $removals }
 
 journal.cli.journal.indexer.status.wait.days = 最も古い順番待ち: { $days }日{ $hours }時間待機中
 
@@ -2240,7 +2240,7 @@ journal.cli.journal.indexer.store.busy = { $operation }の索引書き込み側�
 
 journal.cli.journal.indexer.store.encoding = パスが有効な{ $encoding }ではありません: { $path }
 
-journal.cli.journal.indexer.store.generation = 検索の索引はより新しいバージョンの{ $brand }で書き込まれています(索引の世代{ $found }、このバージョンが読み取れる上限{ $known })。そのためこのバージョンでは変更せずに残します
+journal.cli.journal.indexer.store.generation = 検索の索引はより新しいバージョンの{ $brand }で書き込まれています (索引の世代{ $found }、このバージョンが読み取れる上限{ $known })。そのためこのバージョンでは変更せずに残します
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
@@ -2250,7 +2250,7 @@ journal.cli.journal.indexer.store.original = { $path }の記憶の元のファ�
 
 journal.cli.journal.indexer.store.outside = ファイルがジャーナルのディレクトリ外にあります: { $path }
 
-journal.cli.journal.indexer.stream.json = { $path }のストリームマーカー{ $syntax }に失敗しました: { $error }
+journal.cli.journal.indexer.stream.json = { $path }のストリームマーカー{ $syntax }の解析に失敗しました: { $error }
 
 journal.cli.journal.indexer.stream.path = { $rel_segment }のストリームマーカーのパス作成に失敗しました: { $error }
 
@@ -2268,9 +2268,9 @@ journal.cli.journal.init.error.utf8 = { $cmd }の引数は有効なUTF-8にし�
 
 journal.cli.journal.init.finalized = セットアップが完了しました。
 
-journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ブラウザを開かずに、ターミナルから新しいジャーナルをセットアップします。{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }    現在のセットアップ状況としるしを表示する{ $line_break }  { $sub_mark }      しるしの候補を表示または再生成する{ $line_break }  { $sub_lock }      提案されたしるしを確定して固定する{ $line_break }  { $sub_thinking }  思考の選択を保存する({ $choices }){ $line_break }  { $sub_finalize }  セットアップを完了する(任意: { $flag_tz }){ $line_break }{ $line_break }thinking choices:{ $line_break }  { $tok_local }         このコンピューターでモデルを実行する{ $line_break }  { $tok_byo }           自分のモデルを使う{ $line_break }  { $tok_conf }  コンフィデンシャル処理を使う{ $line_break }  { $tok_later }         後で選ぶ{ $line_break }{ $line_break }options:{ $line_break }  { $flag_accept }      現在または新しく生成したしるしの候補を確定する{ $line_break }  { $flag_prop }  指定した候補IDを確定する{ $line_break }  { $flag_think }     思考を選ぶ({ $choices }){ $line_break }  { $flag_tz }     IANAタイムゾーン名を設定する{ $line_break }  { $flag_json }             機械可読な形式で出力する
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ブラウザを開かずに、ターミナルから新しいジャーナルをセットアップします。{ $line_break }{ $line_break }サブコマンド:{ $line_break }  { $sub_status }    現在のセットアップ状況としるしを表示する{ $line_break }  { $sub_mark }      しるしの候補を表示または再生成する{ $line_break }  { $sub_lock }      提案されたしるしを確定して固定する{ $line_break }  { $sub_thinking }  思考の選択を保存する ({ $choices }){ $line_break }  { $sub_finalize }  セットアップを完了する (任意: { $flag_tz }){ $line_break }{ $line_break }思考の選択肢:{ $line_break }  { $tok_local }         このコンピューターでモデルを実行する{ $line_break }  { $tok_byo }           自分のモデルを使う{ $line_break }  { $tok_conf }  コンフィデンシャル処理を使う{ $line_break }  { $tok_later }         後で選ぶ{ $line_break }{ $line_break }オプション:{ $line_break }  { $flag_accept }      現在または新しく生成したしるしの候補を確定する{ $line_break }  { $flag_prop }  指定した候補IDを確定する{ $line_break }  { $flag_think }     思考を選ぶ ({ $choices }){ $line_break }  { $flag_tz }     IANAタイムゾーン名を設定する{ $line_break }  { $flag_json }             機械可読な形式で出力する
 
-journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ブラウザを開かずに、ターミナルから新しいジャーナルをセットアップします。{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }    現在のセットアップ状況、名前、しるしを表示する{ $line_break }  { $sub_name }      ジャーナルで使う名前を保存する{ $line_break }  { $sub_mark }      しるしの候補を表示または再生成する{ $line_break }  { $sub_lock }      提案されたしるしを確定して固定する{ $line_break }  { $sub_thinking }  思考の選択を保存する({ $choices }){ $line_break }  { $sub_finalize }  セットアップを完了する(任意: { $flag_name }、{ $flag_tz }){ $line_break }{ $line_break }thinking choices:{ $line_break }  { $tok_local }         このコンピューターでモデルを実行する{ $line_break }  { $tok_byo }           自分のモデルを使う{ $line_break }  { $tok_conf }  コンフィデンシャル処理を使う{ $line_break }  { $tok_later }         後で選ぶ{ $line_break }{ $line_break }options:{ $line_break }  { $flag_name }          ジャーナルで使う名前を設定する{ $line_break }  { $flag_accept }      現在または新しく生成したしるしの候補を確定する{ $line_break }  { $flag_prop }  指定した候補IDを確定する{ $line_break }  { $flag_think }     思考を選ぶ({ $choices }){ $line_break }  { $flag_tz }     IANAタイムゾーン名を設定する{ $line_break }  { $flag_json }             機械可読な形式で出力する
+journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ブラウザを開かずに、ターミナルから新しいジャーナルをセットアップします。{ $line_break }{ $line_break }サブコマンド:{ $line_break }  { $sub_status }    現在のセットアップ状況、名前、しるしを表示する{ $line_break }  { $sub_name }      ジャーナルで使う自分の呼び名を保存する{ $line_break }  { $sub_mark }      しるしの候補を表示または再生成する{ $line_break }  { $sub_lock }      提案されたしるしを確定して固定する{ $line_break }  { $sub_thinking }  思考の選択を保存する ({ $choices }){ $line_break }  { $sub_finalize }  セットアップを完了する (任意: { $flag_name }、{ $flag_tz }){ $line_break }{ $line_break }思考の選択肢:{ $line_break }  { $tok_local }         このコンピューターでモデルを実行する{ $line_break }  { $tok_byo }           自分のモデルを使う{ $line_break }  { $tok_conf }  コンフィデンシャル処理を使う{ $line_break }  { $tok_later }         後で選ぶ{ $line_break }{ $line_break }オプション:{ $line_break }  { $flag_name }          ジャーナルで使う自分の呼び名を設定する{ $line_break }  { $flag_accept }      現在または新しく生成したしるしの候補を確定する{ $line_break }  { $flag_prop }  指定した候補IDを確定する{ $line_break }  { $flag_think }     思考を選ぶ ({ $choices }){ $line_break }  { $flag_tz }     IANAタイムゾーン名を設定する{ $line_break }  { $flag_json }             機械可読な形式で出力する
 
 journal.cli.journal.init.mark.already.locked = ジャーナルのしるしはすでに確定されているため、再生成できません。
 
@@ -2278,7 +2278,7 @@ journal.cli.journal.init.mark.conflict = そのしるしの候補はもう最新
 
 journal.cli.journal.init.mark.locked = 確定したしるし: { $mark }
 
-journal.cli.journal.init.mark.locked.mismatch = ジャーナルのしるしはすでに別のID({ $current })に確定されています。
+journal.cli.journal.init.mark.locked.mismatch = ジャーナルのしるしはすでに別のID ({ $current })に確定されています。
 
 journal.cli.journal.init.name.error.invalid = 名前はプレーンテキストで入力してください。
 
@@ -2296,27 +2296,27 @@ journal.cli.journal.init.noninteractive.name = 名前がまだ確定していま
 
 journal.cli.journal.init.noninteractive.thinking = 思考オプションがまだ保存されていません。{ $flag }を指定してください。
 
-journal.cli.journal.init.partial.mark.locked = 注: ジャーナルのしるしはすでに変更できない形で確定されています({ $mark })。
+journal.cli.journal.init.partial.mark.locked = 注: ジャーナルのしるしはすでに変更できない形で確定されています ({ $mark })。
 
 journal.cli.journal.init.prompt.mark = このしるしを確定しますか、新しいものを再生成しますか、それとも終了しますか？ { $keys }:
 
 journal.cli.journal.init.prompt.mark.invalid = 確定するには{ $lock }、再生成するには{ $regen }、終了するには{ $quit }を入力してください。
 
-journal.cli.journal.init.prompt.name.default = 名前[{ $default }](そのまま残す場合はEnterを押します):
+journal.cli.journal.init.prompt.name.default = 名前[{ $default }] (そのまま残す場合はEnterを押します):
 
-journal.cli.journal.init.prompt.name.required = 名前(下の名前、または普段の呼び名):
+journal.cli.journal.init.prompt.name.required = 名前 (下の名前、または普段の呼び名):
 
-journal.cli.journal.init.prompt.thinking = 思考を選んでください({ $tok_local }、{ $tok_byo }、{ $tok_conf }、{ $tok_later }):
+journal.cli.journal.init.prompt.thinking = 思考を選んでください ({ $tok_local }、{ $tok_byo }、{ $tok_conf }、{ $tok_later }):
 
-journal.cli.journal.init.prompt.timezone = タイムゾーン(IANA名、現在の値を残す場合はEnterを押します):
+journal.cli.journal.init.prompt.timezone = タイムゾーン (IANA名、現在の値を残す場合はEnterを押します):
 
 journal.cli.journal.init.recovery.paused = ジャーナルは復旧のため一時停止中です。確認するには{ $cmd }を実行してください。
 
 journal.cli.journal.init.status.done = セットアップ: 完了
 
-journal.cli.journal.init.status.mark.locked = しるし(確定済み): { $mark }
+journal.cli.journal.init.status.mark.locked = しるし (確定済み): { $mark }
 
-journal.cli.journal.init.status.mark.proposed = しるし(候補): { $mark }
+journal.cli.journal.init.status.mark.proposed = しるし (候補): { $mark }
 
 journal.cli.journal.init.status.mark.unavailable = しるし: 現在利用できません
 
@@ -2324,7 +2324,7 @@ journal.cli.journal.init.status.mark.uncommitted = しるし: まだ設定され
 
 journal.cli.journal.init.status.name.confirmed = 名前: { $name }
 
-journal.cli.journal.init.status.name.suggested = 名前: まだ確定していません(候補: { $name })
+journal.cli.journal.init.status.name.suggested = 名前: まだ確定していません (候補: { $name })
 
 journal.cli.journal.init.status.name.unset = 名前: まだ設定されていません
 
@@ -2332,7 +2332,7 @@ journal.cli.journal.init.status.pending = セットアップ: 未完了
 
 journal.cli.journal.init.status.proposal = 候補ID: { $id }
 
-journal.cli.journal.init.status.recovery = セットアップ: 復旧のため一時停止中({ $state })
+journal.cli.journal.init.status.recovery = セットアップ: 復旧のため一時停止中 ({ $state })
 
 journal.cli.journal.init.status.thinking.saved = 思考: { $choice }
 
@@ -2344,19 +2344,19 @@ journal.cli.journal.init.thinking.label.byo = 自分のモデル
 
 journal.cli.journal.init.thinking.label.confidential = コンフィデンシャル処理
 
-journal.cli.journal.init.thinking.local.unavailable = このコンピューターではローカル思考を利用できません。次から選んでください: { $tok_byo }(自分のモデル)、{ $tok_conf }(コンフィデンシャル処理)、または{ $tok_later }。
+journal.cli.journal.init.thinking.local.unavailable = ローカル思考はこのコンピューターでは利用できません。次から選んでください: { $tok_byo } (自分のモデル)、{ $tok_conf } (コンフィデンシャル処理)、または{ $tok_later }。
 
 journal.cli.journal.init.thinking.saved = 思考オプションを保存しました: { $choice }
 
-journal.cli.journal.init.usage.flags.conflict = { $flag_a }か{ $flag_b }のどちらかを選んでください(両方は指定できません)。
+journal.cli.journal.init.usage.flags.conflict = { $flag_a }か{ $flag_b }のどちらかを選んでください (両方は指定できません)。
 
-journal.cli.journal.init.usage.invalid.thinking = 不明な思考オプション"{ $choice }"です。有効なオプション: { $tok_local }、{ $tok_byo }(自分のモデル)、{ $tok_conf }(コンフィデンシャル処理)、または{ $tok_later }。
+journal.cli.journal.init.usage.invalid.thinking = 不明な思考オプション"{ $choice }"です。有効なオプション: { $tok_local }、{ $tok_byo } (自分のモデル)、{ $tok_conf } (コンフィデンシャル処理)、または{ $tok_later }。
 
-journal.cli.journal.init.usage.missing.name = { $cmd }の後に名前を指定してください(例: { $example })。
+journal.cli.journal.init.usage.missing.name = { $cmd }の後に名前を指定してください (例: { $example })。
 
 journal.cli.journal.init.usage.missing.proposal = { $cmd }で表示された候補IDを指定してください。
 
-journal.cli.journal.init.usage.missing.thinking = 思考オプションを選んでください: { $tok_local }、{ $tok_byo }(自分のモデル)、{ $tok_conf }(コンフィデンシャル処理)、または{ $tok_later }。
+journal.cli.journal.init.usage.missing.thinking = 思考オプションを選んでください: { $tok_local }、{ $tok_byo } (自分のモデル)、{ $tok_conf } (コンフィデンシャル処理)、または{ $tok_later }。
 
 journal.cli.journal.init.usage.missing.value = { $flag }の値がありません。
 
@@ -2368,7 +2368,7 @@ journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
 journal.cli.journal.local.resolution.config = ジャーナルの解決に失敗しました: 設定のデコードに失敗しました
 
-journal.cli.journal.local.resolution.home = ジャーナルの解決に失敗しました: ホームを利用できません
+journal.cli.journal.local.resolution.home = ジャーナルの解決に失敗しました: ホームは利用できません
 
 journal.cli.journal.local.unknown = 不明なローカル操作
 
@@ -2380,7 +2380,7 @@ journal.cli.journal.lock.help = 使い方: { $syntax }{ $line_break }{ $line_bre
 
 journal.cli.journal.lock.off = ダッシュボードのPINはオフです。
 
-journal.cli.journal.notify.error.facet = { $invocation }: エラー: { $option }はもう対応していません。分野の選択は{ $action_flag }に含めてください(例: { $action_flag } { $example })。
+journal.cli.journal.notify.error.facet = { $invocation }: エラー: { $option }はもう対応していません。分野の選択は{ $action_flag }に含めてください (例: { $action_flag } { $example })。
 
 journal.cli.journal.notify.error.integer = { $invocation }: エラー: 引数{ $auto_dismiss_flag }: 無効な整数値です: "{ $value }"
 
@@ -2390,9 +2390,9 @@ journal.cli.journal.notify.error.unknown = { $invocation }: エラー: 認識で
 
 journal.cli.journal.notify.error.value = { $invocation }: エラー: 引数{ $option }: 値が1個必要です
 
-journal.cli.journal.notify.failed = 通知の送信に失敗しました({ $channel }は実行中ですか？)
+journal.cli.journal.notify.failed = 通知の送信に失敗しました ({ $channel }は実行中ですか？)
 
-journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel }経由で通知を送信する{ $line_break }{ $line_break }positional arguments:{ $line_break }{ $positional }通知メッセージの本文{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }通知のタイトル{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set }アイコン名(デフォルト: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }イベント名(デフォルト: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }クリック時に開くURLパス{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ソースアプリ名{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }バッジのテキストまたは数値{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        Nミリ秒後に自動で閉じる{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }通知を閉じられないようにする{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }デバッグログを有効にする
+journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel }経由で通知を送信する{ $line_break }{ $line_break }位置引数:{ $line_break }{ $positional }通知メッセージの本文{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }通知のタイトル{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set }アイコン名 (デフォルト: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }イベント名 (デフォルト: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }クリック時に開くURLパス{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ソースアプリ名{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }バッジのテキストまたは数値{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        Nミリ秒後に自動で閉じる{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }通知を閉じられないようにする{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }デバッグログを有効にする
 
 journal.cli.journal.notify.sent = 通知を送信しました
 
@@ -2408,7 +2408,7 @@ journal.cli.journal.recovery.error.creds.field = ストレージの認証情報�
 
 journal.cli.journal.recovery.error.creds.json = ストレージの認証情報ファイルを{ $json }オブジェクトとして読み取れませんでした。
 
-journal.cli.journal.recovery.error.creds.read = ストレージの認証情報ファイルを読み取れませんでした({ $reason })。
+journal.cli.journal.recovery.error.creds.read = ストレージの認証情報ファイルを読み取れませんでした ({ $reason })。
 
 journal.cli.journal.recovery.error.key.cancelled = 復旧キーの入力をキャンセルしました。
 
@@ -2416,7 +2416,7 @@ journal.cli.journal.recovery.error.key.empty = 復旧キーは空にできませ
 
 journal.cli.journal.recovery.error.key.large = 復旧キーの入力が大きすぎます。
 
-journal.cli.journal.recovery.error.key.read = 復旧キーを読み取れませんでした({ $reason })。
+journal.cli.journal.recovery.error.key.read = 復旧キーを読み取れませんでした ({ $reason })。
 
 journal.cli.journal.recovery.error.key.tty = 非表示の復旧キー入力プロンプトに使える対話型ターミナルがありません。{ $flag_a }または{ $flag_b }を指定してください。
 
@@ -2424,7 +2424,7 @@ journal.cli.journal.recovery.error.request = 復旧リクエストに失敗し�
 
 journal.cli.journal.recovery.error.utf8 = { $cmd }の引数は有効なUTF-8にしてください。
 
-journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }ペアリング済みデバイスなしで、このコンピューター上で一時停止中のジャーナル復旧を確認、再試行、停止します。{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }  ジャーナルが復旧のため一時停止中か表示する{ $line_break }  { $sub_retry }   保留中の復旧の復元を再試行する{ $line_break }  { $sub_stop }    実行中の復旧の復元を停止する{ $line_break }{ $line_break }retry options:{ $line_break }  { $flag_file }     ファイルから復旧キーを読み取る{ $line_break }  { $flag_stdin }           標準入力から復旧キーを読み取る{ $line_break }  { $flag_snap }              期待するスナップショットIDを検証する{ $line_break }  { $flag_sub }          期待するサブツリーを検証する{ $line_break }  { $flag_byo }  自分で用意したストレージの認証情報をファイルから読み取る{ $line_break }  { $flag_broker }       保存済みのバックアップ認証情報を更新するためのサービスポータルURLを確認する{ $line_break }  { $flag_json }                         機械可読な形式で出力する
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }ペアリング済みデバイスなしで、このコンピューター上で一時停止中のジャーナル復旧を確認、再試行、停止します。{ $line_break }{ $line_break }サブコマンド:{ $line_break }  { $sub_status }  ジャーナルが復旧のため一時停止中か表示する{ $line_break }  { $sub_retry }   保留中の復旧の復元を再試行する{ $line_break }  { $sub_stop }    実行中の復旧の復元を停止する{ $line_break }{ $line_break }再試行のオプション:{ $line_break }  { $flag_file }     ファイルから復旧キーを読み取る{ $line_break }  { $flag_stdin }           標準入力から復旧キーを読み取る{ $line_break }  { $flag_snap }              期待するスナップショットIDを検証する{ $line_break }  { $flag_sub }          期待するサブツリーを検証する{ $line_break }  { $flag_byo }  自分で用意したストレージの認証情報をファイルから読み取る{ $line_break }  { $flag_broker }       保存済みのバックアップ認証情報を更新するためのサービスポータルURLを確認する{ $line_break }  { $flag_json }                         機械可読な形式で出力する
 
 journal.cli.journal.recovery.not.paused = ジャーナルは復旧のため一時停止していません。
 
@@ -2432,7 +2432,7 @@ journal.cli.journal.recovery.retry.accepted = 復旧の復元が完了しまし�
 
 journal.cli.journal.recovery.retry.prompt = 復旧キー:
 
-journal.cli.journal.recovery.retry.storage.needed = この復元は自分で用意したストレージからコピーしますが、ジャーナルにそのストレージの認証情報がありません。ブラウザでジャーナルを開いて入力してください。または、開始時に使ったストレージ情報をJSONファイル(`repository`、`backend`、`credentials`)に保存し、`--byo-credentials-file`とそのファイルのパスを指定してもう一度実行してください。
+journal.cli.journal.recovery.retry.storage.needed = この復元は自分で用意したストレージからコピーしますが、ジャーナルにそのストレージの認証情報がありません。ブラウザでジャーナルを開いて入力してください。または、開始時に使ったストレージ情報をJSONファイル (`repository`、`backend`、`credentials`)に保存し、`--byo-credentials-file`とそのファイルのパスを指定してもう一度実行してください。
 
 journal.cli.journal.recovery.status.active.no = 進行中: いいえ
 
@@ -2442,9 +2442,9 @@ journal.cli.journal.recovery.status.active.yes = 進行中: はい
 
 journal.cli.journal.recovery.status.snapshot = スナップショット: { $snapshot }
 
-journal.cli.journal.recovery.status.source.byo = ソース: 自分で用意したストレージ({ $backend }、{ $repository })
+journal.cli.journal.recovery.status.source.byo = ソース: 自分で用意したストレージ ({ $backend }、{ $repository })
 
-journal.cli.journal.recovery.status.source.hosted = ソース: 暗号化バックアップ({ $company }が運営)
+journal.cli.journal.recovery.status.source.hosted = ソース: 暗号化バックアップ ({ $company }が運営)
 
 journal.cli.journal.recovery.status.state = 復旧: { $state }
 
@@ -2454,7 +2454,7 @@ journal.cli.journal.recovery.stop.done = 復旧を停止しました。
 
 journal.cli.journal.recovery.usage.key.argv = 復旧キーはコマンドラインに直接渡さず、{ $flag_a }、{ $flag_b }、または非表示のプロンプトで渡してください。
 
-journal.cli.journal.recovery.usage.key.conflict = { $flag_a }か{ $flag_b }のどちらかを選んでください(両方は指定できません)。
+journal.cli.journal.recovery.usage.key.conflict = { $flag_a }か{ $flag_b }のどちらかを選んでください (両方は指定できません)。
 
 journal.cli.journal.recovery.usage.missing.value = { $flag }の値がありません。
 
@@ -2462,7 +2462,7 @@ journal.cli.journal.recovery.usage.unknown = { $cmd }の不明なオプション
 
 journal.cli.journal.resolution.config = ネイティブのジャーナル解決に失敗しました: 設定のデコードに失敗しました
 
-journal.cli.journal.resolution.home = ネイティブのジャーナル解決に失敗しました: ホームを利用できません
+journal.cli.journal.resolution.home = ネイティブのジャーナル解決に失敗しました: ホームは利用できません
 
 journal.cli.journal.root.inspect = ネイティブのジャーナルのプロジェクトルート解決に失敗しました: 現在の実行ファイルを調べられませんでした: { $error }
 
@@ -2476,9 +2476,9 @@ journal.cli.oauth.oura.callback.allowed = Ouraで許可しました。このタ�
 
 journal.cli.oauth.oura.callback.declined = Ouraは接続されませんでした。このタブを閉じられます。
 
-journal.cli.oauth.oura.callback.rejected = Ouraの認証が拒否されました。
+journal.cli.oauth.oura.callback.rejected = Ouraの承認が拒否されました。
 
-journal.cli.path.create = ジャーナルのディレクトリを作成できませんでした({ $source }): { $path }: { $error }
+journal.cli.path.create = ジャーナルのディレクトリを作成できませんでした ({ $source }): { $path }: { $error }
 
 journal.cli.path.home = journal-pathに失敗しました: ホームディレクトリを特定できませんでした
 
@@ -2503,12 +2503,12 @@ journal.cli.social.receive.removed = { $activity_quantity ->
 }
 
 journal.cli.social.receive.updated = { $activity_quantity ->
-   *[other] { $sharer }が共有したアクティビティを{ $activities }件更新しました。
+   *[other] { $sharer }が、共有しているアクティビティを{ $activities }件更新しました。
 }
 
-journal.cli.social.resolve.done = { $account }は{ $did }です(ホスト: { $host })。
+journal.cli.social.resolve.done = { $account }は{ $did }です (ホスト: { $host })。
 
-journal.cli.social.share.done = "{ $title }"を共有しました。相手のジャーナルがフォローできるように、共有した人にこのスペースのアドレスを送ってください:{ $line_break }{ $space }
+journal.cli.social.share.done = "{ $title }"を共有しました。共有した相手のジャーナルがフォローできるように、このスペースのアドレスを相手に送ってください:{ $line_break }{ $space }
 
 journal.cli.social.signed.out = サインインしていません。{ $sign_in }から始めてください
 
@@ -2548,7 +2548,7 @@ journal.cli.social.unshare.done = そのアクティビティの共有を停止�
 
 journal.cli.social.unshare.unknown = そのアクティビティは共有されていません。
 
-journal.cli.social.usage = 使い方: { $syntax }{ $line_break }{ $line_break }自分のAtmosphereアカウント上のスペースを通じて、ジャーナルのアクティビティを選んだ人と共有したり、ほかの人が共有したスペースをフォローしたりします。ジャーナルは共有されたものを自分の記憶とは別々のままにします。
+journal.cli.social.usage = 使い方: { $syntax }{ $line_break }{ $line_break }自分のAtmosphereアカウント上のスペースを通じて、ジャーナルのアクティビティを選んだ人と共有したり、ほかの人が共有したスペースをフォローしたりします。ジャーナルは、共有されたものを自分の記憶とは分けて保管します。
 
 journal.cli.stats.arguments = usage: { $syntax }{ $line_break }{ $command }: エラー: 認識できない引数です: { $argument }
 
@@ -2562,7 +2562,7 @@ journal.cli.stats.cause.path = ジャーナルのパスエラー: { $detail }
 
 journal.cli.stats.cause.read = ジャーナルの読み取りエラー: { $detail }
 
-journal.cli.stats.cause.schema = 統計の検証に失敗しました: { $schema }は{ $actual }です(期待値: { $expected })
+journal.cli.stats.cause.schema = 統計の検証に失敗しました: { $schema }は{ $actual }です (期待値: { $expected })
 
 journal.cli.stats.cause.timestamp = 統計の検証に失敗しました: { $timestamp }は空にできません
 
@@ -2576,7 +2576,7 @@ journal.cli.stats.day.cache = { $day }の日次キャッシュの保存に失敗
 
 journal.cli.stats.enumerate = ジャーナルの日付一覧の取得中にエラーが発生しました: { $error }
 
-journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand }のジャーナルをスキャンして統計を生成する{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }日ごとのキャッシュを無効にする(すべての日を強制的に再スキャンする){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }デバッグログを有効にする
+journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand }のジャーナルをスキャンして統計を生成する{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }日ごとのキャッシュを無効にする (すべての日を強制的に再スキャンする){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }デバッグログを有効にする
 
 journal.cli.stats.overrides = 統計の検証に失敗しました: { $path }から処理モジュールの個別設定を読み取れませんでした
 
@@ -2606,7 +2606,7 @@ journal.cli.stats.written = { $days ->
    *[other] { $days }日分の統計を{ $path }に書き込みました
 }
 
-journal.cli.transcribe.audio.directory = 音声ファイルは区間ディレクトリ({ $pattern })にある必要がありますが、親ディレクトリは次の場所です: { $parent }
+journal.cli.transcribe.audio.directory = 音声ファイルは区間ディレクトリ ({ $pattern })にある必要がありますが、親ディレクトリは次の場所です: { $parent }
 
 journal.cli.transcribe.audio.format = 対応していない音声形式です: { $extension }。対応形式: { $formats }
 
@@ -2649,7 +2649,7 @@ journal.cli.transcribe.claim.lock.invalid = 無効な永続ロック項目です
 
 journal.cli.transcribe.claim.lock.missing = 永続ロックの親ディレクトリがありません: { $path }
 
-journal.cli.transcribe.claim.lock.mode = 永続ロック項目のモードは{ $mode }です(期待値: 600): { $path }
+journal.cli.transcribe.claim.lock.mode = 永続ロック項目のモードは{ $mode }です (期待値: 600): { $path }
 
 journal.cli.transcribe.claim.lock.namespace = 取得中に永続ロック項目が変更されました: { $path }
 
@@ -2694,7 +2694,7 @@ journal.cli.transcribe.config.backend = ジャーナルの設定の{ $key }が�
 
 journal.cli.transcribe.error.asset.absent = 空ではないモデルアセット{ $asset }が見つかりませんでした。検索先: { $paths }
 
-journal.cli.transcribe.error.asset.digest = { $path }のモデルアセット{ $asset }の{ $code_sha256 }は{ $actual }です(期待値: { $expected })
+journal.cli.transcribe.error.asset.digest = { $path }のモデルアセット{ $asset }の{ $code_sha256 }は{ $actual }です (期待値: { $expected })
 
 journal.cli.transcribe.error.asset.executable = 現在の実行ファイルを特定できませんでした: { $error }
 
@@ -2706,15 +2706,15 @@ journal.cli.transcribe.error.audio.corrupt = 破損した音声入力です: { $
 
 journal.cli.transcribe.error.audio.empty = 音声入力が空です: { $path }
 
-journal.cli.transcribe.error.audio.ffmpeg = { $code_ffmpeg }のエラー({ $path }): { $detail }
+journal.cli.transcribe.error.audio.ffmpeg = { $code_ffmpeg }のエラー ({ $path }): { $detail }
 
 journal.cli.transcribe.error.audio.flush = { $iterations ->
    *[other] { $flushed ->
-       *[other] { $iterations }回の反復後も{ $path }のリサンプラーのフラッシュが収束しませんでした(フラッシュ済み{ $flushed }サンプル、遅延残り{ $remaining })
+       *[other] { $iterations }回の反復後も{ $path }のリサンプラーのフラッシュが収束しませんでした (フラッシュ済み{ $flushed }サンプル、遅延残り{ $remaining })
     }
 }
 
-journal.cli.transcribe.error.audio.io = { $code_i_o }エラー({ $path }): { $error }
+journal.cli.transcribe.error.audio.io = { $code_i_o }エラー ({ $path }): { $error }
 
 journal.cli.transcribe.error.audio.sample.rate = 無効な{ $code_wav }サンプルレート: { $rate }
 
@@ -2732,9 +2732,9 @@ journal.cli.transcribe.error.audio.wav.size = { $samples ->
    *[other] WAVデータが{ $riff_u32 }フィールドに対して大きすぎます: { $samples }サンプル
 }
 
-journal.cli.transcribe.error.backend.memory = 利用可能な{ $code_stt }エンジンがありません(利用可能なメモリ: { $available }、ローカル下限: { $floor })
+journal.cli.transcribe.error.backend.memory = 利用可能な{ $code_stt }エンジンがありません (利用可能なメモリ: { $available }、ローカル下限: { $floor })
 
-journal.cli.transcribe.error.backend.platform = このホストのプラットフォームでは{ $code_stt }エンジンを利用できません: { $backend }
+journal.cli.transcribe.error.backend.platform = { $code_stt }エンジンはこのホストのプラットフォームでは利用できません: { $backend }
 
 journal.cli.transcribe.error.cancelled = 公開前に組み込みの文字起こし処理がキャンセルされました
 
@@ -2782,7 +2782,7 @@ journal.cli.transcribe.error.confidential.word.response.was.not.an.object = 応�
 
 journal.cli.transcribe.error.confidential.word.response.was.not.json = 応答は{ $code_json }ではありませんでした
 
-journal.cli.transcribe.error.confidential.word.word.key.was.not.a.finite.number.found = 単語の`{ $key }`が有限な数値ではありませんでした(検出値: { $found })
+journal.cli.transcribe.error.confidential.word.word.key.was.not.a.finite.number.found = 単語の`{ $key }`が有限な数値ではありませんでした (検出値: { $found })
 
 journal.cli.transcribe.error.coreml.failure = { $code_parakeet } { $code_coreml }の{ $reason }: { $detail }
 
@@ -2822,7 +2822,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.timed.out = { $code_parakeet
 
 journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = { $code_parakeet }ヘルパーが{ $seconds }秒後にタイムアウトしました
 
-journal.cli.transcribe.error.coreml.publication.busy = { $code_parakeet } { $code_coreml }の公開ロックが処理中です
+journal.cli.transcribe.error.coreml.publication.busy = { $code_parakeet } { $code_coreml }の公開ロックは使用中です
 
 journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = トークン時刻はオブジェクトである必要があります
 
@@ -2842,13 +2842,13 @@ journal.cli.transcribe.error.cpp.word.timing.text.was.blank = 単語の時刻の
 
 journal.cli.transcribe.error.input.inspect = 入力{ $path }を調べられませんでした: { $detail }
 
-journal.cli.transcribe.error.orphan = 項目のない{ $code_npz } { $path }を外せませんでした: { $detail }
+journal.cli.transcribe.error.orphan = 項目のない{ $code_npz } { $path }を削除できませんでした: { $detail }
 
 journal.cli.transcribe.error.payload.parent = 文字起こしの保存先に親ディレクトリがありません
 
 journal.cli.transcribe.error.process.admission = ホスト型起動の受け入れ判定に失敗しました: { $reason }
 
-journal.cli.transcribe.error.process.capability = ホストの機能を利用できません: { $needed }
+journal.cli.transcribe.error.process.capability = ホストの機能は利用できません: { $needed }
 
 journal.cli.transcribe.error.process.command = 空のコマンドは起動できません
 
@@ -2884,13 +2884,13 @@ journal.cli.transcribe.error.transcript.payload.path = 文字起こしのペイ�
 
 journal.cli.transcribe.error.transcript.request = 文字起こしの書き込み側リクエストをシリアライズできませんでした: { $detail }
 
-journal.cli.transcribe.error.vad.contract.exit = { $code_vad }ヘルパーのコントラクトエラー(終了コード{ $code }): { $detail }
+journal.cli.transcribe.error.vad.contract.exit = { $code_vad }ヘルパーのコントラクトエラー (終了コード{ $code }): { $detail }
 
-journal.cli.transcribe.error.vad.contract.exit.stderr = { $code_vad }ヘルパーのコントラクトエラー(終了コード{ $code }): { $detail }: { $stderr }
+journal.cli.transcribe.error.vad.contract.exit.stderr = { $code_vad }ヘルパーのコントラクトエラー (終了コード{ $code }): { $detail }: { $stderr }
 
-journal.cli.transcribe.error.vad.contract.signal = { $code_vad }ヘルパーのコントラクトエラー(終了コードなし): { $detail }
+journal.cli.transcribe.error.vad.contract.signal = { $code_vad }ヘルパーのコントラクトエラー (終了コードなし): { $detail }
 
-journal.cli.transcribe.error.vad.contract.signal.stderr = { $code_vad }ヘルパーのコントラクトエラー(終了コードなし): { $detail }: { $stderr }
+journal.cli.transcribe.error.vad.contract.signal.stderr = { $code_vad }ヘルパーのコントラクトエラー (終了コードなし): { $detail }: { $stderr }
 
 journal.cli.transcribe.error.vad.could.not.create.vad.input.directory.error = { $code_vad }入力ディレクトリを作成できませんでした: { $error }
 
@@ -2908,7 +2908,7 @@ journal.cli.transcribe.error.vad.error.many = { $code_vad }のエラー応答が
 
 journal.cli.transcribe.error.vad.error.utf8 = { $code_vad }のエラー応答が{ $code_utf_8 }ではありませんでした: { $error }
 
-journal.cli.transcribe.error.vad.helper = { $code_vad }ヘルパー{ $reason }(終了コード{ $code }): { $detail }
+journal.cli.transcribe.error.vad.helper = { $code_vad }ヘルパー{ $reason } (終了コード{ $code }): { $detail }
 
 journal.cli.transcribe.error.vad.launch.failed = { $code_vad }ヘルパー{ $path }を起動できませんでした: { $detail }
 
@@ -2986,7 +2986,7 @@ journal.cli.transcribe.error.windows.executable.unavailable = 制限付きヘル
 
 journal.cli.transcribe.error.windows.input.limit.exceeded = 制限付きヘルパーの入力が宣言されたバイト数の上限を超えています
 
-journal.cli.transcribe.error.windows.input.write.failed = 制限付きヘルパーの入力書き込み側に失敗しました
+journal.cli.transcribe.error.windows.input.write.failed = 制限付きヘルパーの入力の書き込み処理が失敗しました
 
 journal.cli.transcribe.error.windows.io.worker.start.failed = 制限付きヘルパーの{ $stream }用{ $code_i_o }ワーカーを起動できませんでした
 
@@ -3000,7 +3000,7 @@ journal.cli.transcribe.error.windows.missing.system.root = 制限付きヘルパ
 
 journal.cli.transcribe.error.windows.output.limit.exceeded = 制限付きヘルパーの{ $stream }出力が宣言されたバイト数の上限を超えています
 
-journal.cli.transcribe.error.windows.output.read.failed = 制限付きヘルパーの{ $stream }出力の読み取り側に失敗しました
+journal.cli.transcribe.error.windows.output.read.failed = 制限付きヘルパーの{ $stream }出力の読み取り処理が失敗しました
 
 journal.cli.transcribe.error.windows.package.root.unavailable = 制限付きヘルパーのパッケージのルートを正規化できませんでした
 
@@ -3174,29 +3174,29 @@ journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.objec
 
 journal.cli.transcribe.error.writer.turn.version.must.be.a.string = versionは文字列にしてください
 
-journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = { $extra_at }のセントラル拡張フィールド: { $error }
+journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = 位置{ $extra_at }のセントラル拡張フィールド: { $error }
 
-journal.cli.transcribe.error.writer.zip.central.header.at.central.header.start.error = { $central_header_start }のセントラルヘッダー: { $error }
+journal.cli.transcribe.error.writer.zip.central.header.at.central.header.start.error = 位置{ $central_header_start }のセントラルヘッダー: { $error }
 
-journal.cli.transcribe.error.writer.zip.central.name.at.name.at.error = { $name_at }のセントラル名: { $error }
+journal.cli.transcribe.error.writer.zip.central.name.at.name.at.error = 位置{ $name_at }のセントラル名: { $error }
 
 journal.cli.transcribe.error.writer.zip.central.record.extends.beyond.archive = セントラルレコードがアーカイブの範囲を超えています
 
-journal.cli.transcribe.error.writer.zip.central.signature.at.central.header.start = { $central_header_start }のセントラル署名
+journal.cli.transcribe.error.writer.zip.central.signature.at.central.header.start = 位置{ $central_header_start }のセントラル署名
 
 journal.cli.transcribe.error.writer.zip.cp437.scalar = { $code_cp437 }スカラー値
 
 journal.cli.transcribe.error.writer.zip.flagged.name.is.not.utf8 = フラグ付きの名前が{ $code_utf_8 }ではありません
 
-journal.cli.transcribe.error.writer.zip.local.header.at.header.start.error = { $header_start }のローカルヘッダー: { $error }
+journal.cli.transcribe.error.writer.zip.local.header.at.header.start.error = 位置{ $header_start }のローカルヘッダー: { $error }
 
-journal.cli.transcribe.error.writer.zip.local.signature.at.header.start = { $header_start }のローカル署名
+journal.cli.transcribe.error.writer.zip.local.signature.at.header.start = 位置{ $header_start }のローカル署名
 
-journal.cli.transcribe.error.writer.zip.raw.and.exposed.central.populations.disagree = 生のセントラル項目数と公開済みのセントラル項目数が一致しません
+journal.cli.transcribe.error.writer.zip.raw.and.exposed.central.populations.disagree = 生のセントラル項目数と読み取りで得られたセントラル項目数が一致しません
 
-journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = 生のセントラルファイルがZIP索引から失われました
+journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = 生のセントラル項目がZIP索引から失われました
 
-journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = 公開済みのセントラル座標が重複しています
+journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = 読み取りで得られたセントラル座標が重複しています
 
 journal.cli.transcribe.error.writer.zip.unicode.path.extra.crc.mismatch = Unicodeパス拡張フィールドのCRCが一致しません
 
@@ -3204,13 +3204,13 @@ journal.cli.transcribe.error.writer.zip.unicode.path.extra.is.not.utf8 = Unicode
 
 journal.cli.transcribe.error.writer.zip.unicode.path.extra.too.small = Unicodeパス拡張フィールドが小さすぎます
 
-journal.cli.transcribe.error.writer.zip.unproved = ZIPファイル{ $index }の名前が未検証です: { $detail }
+journal.cli.transcribe.error.writer.zip.unproved = ZIP内のファイル{ $index }の名前が未検証です: { $detail }
 
 journal.cli.transcribe.error.writer.zip.unreadable = ZIPアーカイブを読み取れません: { $detail }
 
-journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = ZIPファイル名が競合しています: { $name }
+journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = ZIP内のファイル名が競合しています: { $name }
 
-journal.cli.transcribe.feed.failure = { $path }の話者の候補一覧への供給に失敗しました: { $detail }
+journal.cli.transcribe.feed.failure = { $path }の話者の候補一覧への反映に失敗しました: { $detail }
 
 journal.cli.transcribe.feed.parse = 文字起こしの解析に失敗しました: { $detail }
 
@@ -3226,9 +3226,9 @@ journal.cli.transcribe.feed.read = 文字起こしの読み取りに失敗しま
 
 journal.cli.transcribe.feed.unreadable = 完了した文字起こしまたは埋め込みベクトルを読み取れませんでした
 
-journal.cli.transcribe.file.failed = { $file }: 文字起こし処理に失敗しました({ $reason })。詳細: { $output }
+journal.cli.transcribe.file.failed = { $file }: 文字起こし処理に失敗しました ({ $reason })。詳細: { $output }
 
-journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }差し替え可能な{ $stt }とネイティブ話者分析を使って音声ファイルを文字起こしする{ $line_break }{ $line_break }positional arguments:{ $line_break }  { $input }            ジャーナルの区間ディレクトリ内の音声ファイルへのパス(例:{ $line_break }                        { $sample }){ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }ジャーナル内のすべての未処理の音声区間を一括で{ $line_break }                        文字起こしする{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }既存の出力を上書きしてファイルを再処理する{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        使用する{ $stt }エンジン(設定およびリソースに応じた{ $line_break }                        自動デフォルトを上書きする){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }デバッグログを有効にする
+journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }差し替え可能な{ $stt }とネイティブ話者分析を使って音声ファイルを文字起こしする{ $line_break }{ $line_break }位置引数:{ $line_break }  { $input }            ジャーナルの区間ディレクトリ内の音声ファイルへのパス (例:{ $line_break }                        { $sample }){ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }ジャーナル内のすべての未処理の音声区間を一括で{ $line_break }                        文字起こしする{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }既存の出力を上書きしてファイルを再処理する{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        使用する{ $stt }エンジン (設定およびリソースに応じた{ $line_break }                        自動デフォルトを上書きする){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }デバッグログを有効にする
 
 journal.cli.transcribe.installation.capability.mismatch = 世代の機能が現在のインストールと一致しません
 
@@ -3342,15 +3342,15 @@ journal.cli.transcribe.sound.windows.root = { $variable }が設定されてい�
 
 journal.cli.transcribe.sound.windows.signed = Windows版CEDには署名済みパッケージのヘルパーと宣言されたコマンドが必要です
 
-journal.cli.transcribe.stage.confidential.cap = 音声は{ $seconds }秒で{ $bytes }バイトを送信することになりますが、コンフィデンシャル処理のSTTが受け入れる上限は{ $limit }バイトです
+journal.cli.transcribe.stage.confidential.cap = 音声は{ $seconds }秒の長さで、送信量は{ $bytes }バイトになりますが、コンフィデンシャル処理のSTTが受け入れる上限は{ $limit }バイトです
 
-journal.cli.transcribe.stage.confidential.verification.clear = { $path }のコンフィデンシャル処理の文字起こし検証をクリアできませんでした: { $error }
+journal.cli.transcribe.stage.confidential.verification.clear = { $path }のコンフィデンシャル処理の文字起こし検証の結果を消去できませんでした: { $error }
 
 journal.cli.transcribe.stage.confidential.verification.record = { $path }のコンフィデンシャル処理の文字起こし検証を残せませんでした: { $error }
 
 journal.cli.transcribe.stage.embedded.missing.draft = recognize処理に下書きスプールがありません
 
-journal.cli.transcribe.stage.embedded.range.missing = 統合した話者交代の区間がありません
+journal.cli.transcribe.stage.embedded.range.missing = 統合した話者交代の範囲がありません
 
 journal.cli.transcribe.stage.embedded.scratch = 組み込みの一時ファイルを作成できませんでした: { $error }
 
@@ -3358,20 +3358,20 @@ journal.cli.transcribe.stage.output.parent = 文字起こしパスに親ディ�
 
 journal.cli.transcribe.stage.owner.deleted.unrecorded = 声のみの元のファイルは削除されましたが、削除イベントは残されませんでした
 
-journal.cli.transcribe.stage.owner.helper.outdated = 話者分析ヘルパーが重なり区間または話者交代に対応していない古いバージョンです
+journal.cli.transcribe.stage.owner.helper.outdated = 話者分析ヘルパーは、重なりの範囲や話者交代に対応していない古いバージョンです
 
-journal.cli.transcribe.stage.owner.not.deleted = 声のみの元のファイルは今削除されませんでした: { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = 声のみの元のファイルは今回は削除されませんでした: { $outcome }
 
 journal.cli.transcribe.stage.owner.save.or.disable = 話者ページで声を保存するか、{ $setting }をオフにしてください
 
 journal.cli.transcribe.stage.owner.save.to.finish = この絞り込み済みの録音を完了するには、話者ページで声を保存してください
 
-journal.cli.transcribe.summary = 処理済み{ $processed }件、スキップ{ $skipped }件(文字起こし済み)
+journal.cli.transcribe.summary = 処理済み{ $processed }件、スキップ{ $skipped }件 (文字起こし済み)
 
-journal.cli.transcribe.summary.deferred = 処理済み{ $processed }件、スキップ{ $skipped }件(文字起こし済み)、延期{ $deferred }件(プロバイダーの準備ができていないため、再試行します)
+journal.cli.transcribe.summary.deferred = 処理済み{ $processed }件、スキップ{ $skipped }件 (文字起こし済み)、延期{ $deferred }件 (プロバイダーの準備ができていないため、再試行します)
 
-journal.cli.transcribe.summary.deferred.failed = 処理済み{ $processed }件、スキップ{ $skipped }件(文字起こし済み)、延期{ $deferred }件(プロバイダーの準備ができていないため、再試行します)、失敗{ $failed }件
+journal.cli.transcribe.summary.deferred.failed = 処理済み{ $processed }件、スキップ{ $skipped }件 (文字起こし済み)、延期{ $deferred }件 (プロバイダーの準備ができていないため、再試行します)、失敗{ $failed }件
 
-journal.cli.transcribe.summary.failed = 処理済み{ $processed }件、スキップ{ $skipped }件(文字起こし済み)、失敗{ $failed }件
+journal.cli.transcribe.summary.failed = 処理済み{ $processed }件、スキップ{ $skipped }件 (文字起こし済み)、失敗{ $failed }件
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: エラー: { $message }
