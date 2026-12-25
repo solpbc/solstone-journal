@@ -71,6 +71,30 @@ impl ConfiguredHomeDecision {
     };
 }
 
+/// The one rule for a home address: an IPv4 address and port, on the port the
+/// direct door listens on, that a direct link may carry. Reads the text exactly
+/// as given, so a caller that accepts surrounding space trims it first.
+pub fn check_home_address(text: &str, direct_port: u16) -> ConfiguredHomeDecision {
+    let refused = |state| ConfiguredHomeDecision {
+        address: None,
+        state,
+    };
+    let parsed = text
+        .rsplit_once(':')
+        .and_then(|(host, port)| Some((host.parse::<Ipv4Addr>().ok()?, port.parse::<u16>().ok()?)));
+    match parsed {
+        None => refused(ConfiguredHomeState::NotIpv4HostPort),
+        Some((_, port)) if port != direct_port => refused(ConfiguredHomeState::WrongPort),
+        Some((address, _)) if !configured_home_is_direct_mintable(address) => {
+            refused(ConfiguredHomeState::NotAllowedDirect)
+        }
+        Some((address, _)) => ConfiguredHomeDecision {
+            address: Some(address),
+            state: ConfiguredHomeState::None,
+        },
+    }
+}
+
 /// Read the configured home address and classify its state for diagnostics.
 pub fn read_configured_home(journal_root: &Path) -> ConfiguredHomeDecision {
     let read = match solstone_core_journal_config::read_journal_config(journal_root) {
@@ -91,50 +115,17 @@ pub fn read_configured_home(journal_root: &Path) -> ConfiguredHomeDecision {
     let Some(raw_address) = pairing.get("home_address") else {
         return ConfiguredHomeDecision::NONE;
     };
-    let Some(address_str) = raw_address.as_str() else {
+    // Text with no colon can't be a host and port, whatever port the journal uses.
+    let Some(saved) = raw_address.as_str().filter(|text| text.contains(':')) else {
         return ConfiguredHomeDecision {
             address: None,
             state: ConfiguredHomeState::NotIpv4HostPort,
         };
     };
-    let Some((host, port)) = address_str.rsplit_once(':') else {
-        return ConfiguredHomeDecision {
-            address: None,
-            state: ConfiguredHomeState::NotIpv4HostPort,
-        };
-    };
-    let Ok(expected_port) = solstone_core_journal_config::direct_door_port_from_config(config)
-    else {
+    let Ok(direct_port) = solstone_core_journal_config::direct_door_port_from_config(config) else {
         return ConfiguredHomeDecision::NONE;
     };
-    let Ok(parsed_port) = port.parse::<u16>() else {
-        return ConfiguredHomeDecision {
-            address: None,
-            state: ConfiguredHomeState::NotIpv4HostPort,
-        };
-    };
-    let Ok(parsed_ip) = host.parse::<Ipv4Addr>() else {
-        return ConfiguredHomeDecision {
-            address: None,
-            state: ConfiguredHomeState::NotIpv4HostPort,
-        };
-    };
-    if parsed_port != expected_port {
-        return ConfiguredHomeDecision {
-            address: None,
-            state: ConfiguredHomeState::WrongPort,
-        };
-    }
-    if !configured_home_is_direct_mintable(parsed_ip) {
-        return ConfiguredHomeDecision {
-            address: None,
-            state: ConfiguredHomeState::NotAllowedDirect,
-        };
-    }
-    ConfiguredHomeDecision {
-        address: Some(parsed_ip),
-        state: ConfiguredHomeState::None,
-    }
+    check_home_address(saved, direct_port)
 }
 
 /// Result of detailed source minting, carrying the outcome and any emitted diagnostic.
@@ -2366,6 +2357,43 @@ mod tests {
             diag.contains("saved_home=config_unreadable"),
             "expected saved_home=config_unreadable in diag: {diag}"
         );
+    }
+
+    #[test]
+    fn an_invalid_direct_port_hides_the_configured_home_and_fails_the_mint() {
+        let cases = [
+            (r#""10.0.0.2""#, ConfiguredHomeState::NotIpv4HostPort),
+            ("12345", ConfiguredHomeState::NotIpv4HostPort),
+            (r#""10.0.0.2:7657""#, ConfiguredHomeState::None),
+            (r#""home.example:7657""#, ConfiguredHomeState::None),
+        ];
+        let temporary = TempDir::new();
+        identity(temporary.path());
+        fs::create_dir_all(temporary.path().join("config")).expect("config dir");
+        for (saved, expected_state) in cases {
+            fs::write(
+                temporary.path().join("config/journal.json"),
+                format!(r#"{{"pairing":{{"home_address":{saved},"direct_port":0}}}}"#),
+            )
+            .expect("config write");
+            let decision = read_configured_home(temporary.path());
+            assert_eq!(decision.address, None, "{saved}");
+            assert_eq!(decision.state, expected_state, "{saved}");
+
+            let minted = mint_pairing_from_snapshot(
+                temporary.path(),
+                &MintRequest {
+                    configured_home: decision,
+                    ..request()
+                },
+                1,
+                &PairingSnapshot::default(),
+            );
+            assert!(
+                matches!(minted, Err(PairingError::JournalConfig)),
+                "{saved}: {minted:?}"
+            );
+        }
     }
 
     #[test]

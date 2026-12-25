@@ -10,7 +10,6 @@
 //! any owner through `require_access`, and a `same_machine` mint still requires
 //! hardened loopback. Do not add a local-owner gate here.
 
-use std::net::Ipv4Addr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -28,7 +27,7 @@ use solstone_core_sol_link::ledger::{
     AuthorizedClientsRead, ClientActivity, ClientEntry, DeviceActivityRead, SourceRecord,
     read_authorized_clients, read_device_activity,
 };
-use solstone_core_sol_link::pairing::addresses::{is_allowed_direct_ipv4, is_usable_ipv4};
+use solstone_core_sol_link::pairing::check_home_address;
 use solstone_core_sol_link::service_identity::ServiceIdentity;
 use solstone_core_spl::{
     CancelPendingError, CommitFreeEnableOutcome, EnrollError, EnrollMode,
@@ -1449,43 +1448,25 @@ fn copy(locale: &str, name: &str) -> String {
         .unwrap_or_default()
 }
 fn validate_home_address(value: &str, expected_port: u16, locale: &str) -> Result<String, String> {
-    let invalid_copy = || {
+    let cleaned = value.trim();
+    if let Some(ipv4) = check_home_address(cleaned, expected_port).address {
+        return Ok(format!("{ipv4}:{expected_port}"));
+    }
+    // A name gets its own guidance, whatever port follows it. A name with a path
+    // or with nothing after its colon gets the address-and-port guidance.
+    let host = match cleaned.rsplit_once(':') {
+        Some((host, port)) if !port.is_empty() => host,
+        _ => cleaned,
+    };
+    Err(if looks_hostname(host) && !cleaned.contains('/') {
+        copy(locale, "HOME_ADDRESS_HOSTNAME_UNSUPPORTED")
+    } else {
         window_catalog::strings(
             locale,
             "journal.window.network.address.home.invalid.port",
             [("port", &expected_port.to_string())],
         )
-    };
-    let cleaned = value.trim();
-    if cleaned.is_empty() || cleaned.contains("://") || cleaned.contains('/') {
-        return Err(invalid_copy());
-    }
-    let Some((host, port)) = cleaned.rsplit_once(':') else {
-        return Err(if looks_hostname(cleaned) {
-            copy(locale, "HOME_ADDRESS_HOSTNAME_UNSUPPORTED")
-        } else {
-            invalid_copy()
-        });
-    };
-    if host.is_empty() || port.is_empty() {
-        return Err(if looks_hostname(cleaned) {
-            copy(locale, "HOME_ADDRESS_HOSTNAME_UNSUPPORTED")
-        } else {
-            invalid_copy()
-        });
-    }
-    let ipv4 = host.parse::<Ipv4Addr>().map_err(|_| {
-        if looks_hostname(host) {
-            copy(locale, "HOME_ADDRESS_HOSTNAME_UNSUPPORTED")
-        } else {
-            invalid_copy()
-        }
-    })?;
-    let port = port.parse::<u16>().map_err(|_| invalid_copy())?;
-    if port != expected_port || !is_usable_ipv4(ipv4) || !is_allowed_direct_ipv4(ipv4) {
-        return Err(invalid_copy());
-    }
-    Ok(format!("{ipv4}:{port}"))
+    })
 }
 fn looks_hostname(value: &str) -> bool {
     value.contains('.')
