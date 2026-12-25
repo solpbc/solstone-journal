@@ -366,7 +366,7 @@ journal.window.sources.bluesky.fact.since = desde { $date }
 
 journal.window.sources.bluesky.footer.edits = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
 
-journal.window.sources.bluesky.footer.trash = para excluir um post, artigo ou ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
+journal.window.sources.bluesky.footer.trash = para excluir um post, um artigo ou uma ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
 journal.window.sources.bluesky.kind.article = artigos do Standard.site
 

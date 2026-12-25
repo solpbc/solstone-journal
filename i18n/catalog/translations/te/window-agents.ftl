@@ -641,7 +641,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
        *[other] solstone.me కూడా ఆన్‌లో ఉంది. { $agents } ఏజెంట్‌లు దాని ద్వారా కనెక్ట్ అవుతాయి: { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = Claude Code స్టార్ట్ చేసేటప్పుడు { $claude_variable } వేరియబుల్‌ను ఆ ఫైల్‌కు సెట్ చేయండి. Codex CLI కోసం { $codex_variable } వేరియబుల్‌ను దానికి సెట్ చేయండి. TLS ధృవీకరణను ఆన్‌లోనే ఉంచండి. ఈ చిరునామా అవసరమైన ఏజెంట్‌కు మాత్రమే ఈ సెట్టింగ్‌లను వాడండి: అది మీ జర్నల్ CA సంతకం చేసిన ఏ సర్టిఫికెట్‌నైనా నమ్ముతుంది. ఈ సెట్టింగ్‌ల వల్ల మీ బ్రౌజర్ ఆ CAను నమ్మదు. మీ జర్నల్ కంప్యూటర్ నెట్‌వర్క్ చిరునామా మారితే కొత్త చిరునామా వాడండి; అదే CA దాని కొత్త సర్టిఫికెట్‌పై సంతకం చేస్తుంది.
+journal.window.agents.network.certificate.agent.variables = Claude Code స్టార్ట్ చేసేటప్పుడు { $claude_variable } వేరియబుల్‌ను ఆ ఫైల్‌కు సెట్ చేయండి. Codex CLI కోసం { $codex_variable } వేరియబుల్‌ను దానికి సెట్ చేయండి. TLS ధృవీకరణను ఆన్‌లోనే ఉంచండి. ఈ చిరునామా అవసరమైన ఏజెంట్‌కు మాత్రమే ఈ సెట్టింగ్‌లను వాడండి: అది మీ జర్నల్ CA సంతకం చేసిన ఏ సర్టిఫికెట్‌నైనా నమ్ముతుంది. ఈ సెట్టింగ్‌లు మీ బ్రౌజర్ ఆ CAను నమ్మేలా చేయవు. మీ జర్నల్ కంప్యూటర్ నెట్‌వర్క్ చిరునామా మారితే కొత్త చిరునామా వాడండి; అదే CA దాని కొత్త సర్టిఫికెట్‌పై సంతకం చేస్తుంది.
 
 journal.window.agents.notice.connected.body = మీరు దాన్ని కనెక్ట్ చేసి ఉంటే, చేయాల్సింది ఏమీ లేదు. కాకపోతే, ఏజెంట్‌ల వ్యూలో దాన్ని డిస్‌కనెక్ట్ చేయండి.
 
@@ -938,7 +938,7 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = ఆన్, కా�
 
 journal.window.agents.status.text.on.but.something.else.has.the = ఆన్, కానీ చిరునామా వేరే దాని దగ్గర ఉంది
 
-journal.window.agents.status.text.on.but.this.device.isn.t = ఆన్, కానీ మీ జర్నల్ కంప్యూటర్ జర్నల్ వాడగల నెట్‌వర్క్‌లో లేదు
+journal.window.agents.status.text.on.but.this.device.isn.t = ఆన్, కానీ మీ జర్నల్ వాడగల నెట్‌వర్క్‌లో మీ జర్నల్ కంప్యూటర్ లేదు
 
 journal.window.agents.status.text.on.but.your.journal.can.t = ఆన్, కానీ మీ జర్నల్ తన కంప్యూటర్ చిరునామాలను చదవలేకపోతోంది
 
@@ -3348,7 +3348,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = లోకల్ స్థితి మారింది; మళ్ళీ తనిఖీ చేయండి
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ ఆలోచన స్టార్ట్ కాలేదు.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ ఆలోచనను స్టార్ట్ చేయడం సాధ్యం కాదు.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = మోడల్ ఖాళీ కాని స్ట్రింగ్ అయి ఉండాలి.
 

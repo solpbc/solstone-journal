@@ -4677,7 +4677,7 @@ journal.window.health.speech.packs.explanation.metered = 自动下载会在按�
 
 journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }。
 
-journal.window.health.speech.packs.explanation.suppressed = 此 journal 的 { $language } 已移除或取消。在转写设置中安装它，或在记忆视图中更改等待中录音的语言。
+journal.window.health.speech.packs.explanation.suppressed = 此 journal 的语音包（{ $language }）已移除或取消。在转写设置中安装它，或在记忆视图中更改等待中录音的语言。
 
 journal.window.health.speech.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在转写设置中重试。
 

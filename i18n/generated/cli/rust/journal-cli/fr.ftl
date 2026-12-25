@@ -570,7 +570,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7064732
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Échec du remplacement de la clé : le programme { "rclone" } est indisponible.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265636f766572792e6b65792e72656675736564 = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265636f766572792e6b65792e72656675736564 = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de remplacer la clé ici. demande de l’aide pour ce problème.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e657869737473 = Échec du remplacement de la clé : il y a déjà une sauvegarde à cette destination.
 
@@ -4924,7 +4924,7 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e63686
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f61642e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f6164 = le serveur { "ChatGPT" } a renvoyé des données mal formées
 
-m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = ton journal ne peut pas ouvrir sa connexion { "ChatGPT" } pour l’instant. réessaie dans un moment. si cela se reproduit, vérifie que le magasin de clés sur cet ordinateur, comme le trousseau sous Linux, est en cours d’exécution et déverrouillé.
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = ton journal ne peut pas ouvrir sa connexion { "ChatGPT" } pour l’instant. réessaie dans un moment. si cela se reproduit, vérifie que le service de stockage des clés sur cet ordinateur, comme le trousseau sous linux, est en cours d’exécution et déverrouillé.
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564 = octroi de jeton { "ChatGPT" } reçu du serveur, mais impossible de l’enregistrer sur disque
 

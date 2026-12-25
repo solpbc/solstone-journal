@@ -1083,7 +1083,7 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = der Status der Sicherung ist gerade nicht verfügbar.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = die verschlüsselte Sicherung erreicht den Speicher nicht vom Computer deines Journals.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = die verschlüsselte Sicherung erreicht den Speicher vom Computer deines Journals nicht.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = die verschlüsselte Sicherung kann auf dem Computer deines Journals nicht laufen.
 
@@ -5039,11 +5039,11 @@ journal.window.backup.copy.destination.reason.labels.access = dein Speicher hat 
 
 journal.window.backup.copy.destination.reason.labels.credentials.refused = das Ziel hat die Zugangsdaten abgelehnt. prüfe sie und versuch es noch einmal.
 
-journal.window.backup.copy.management.rotate.failed.changing = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
+journal.window.backup.copy.management.rotate.failed.changing = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle den Schlüssel erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
 
 journal.window.backup.copy.management.rotate.failed.replaced = wähle "Wiederherstellungsschlüssel anzeigen" und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
 
-journal.window.backup.copy.management.rotate.failed.unchanged = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
+journal.window.backup.copy.management.rotate.failed.unchanged = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
 journal.window.backup.copy.management.status.labels.last.prune.failed = nicht abgeschlossen
 
@@ -5053,9 +5053,9 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = dein Journal konnte manche Dateien keiner seiner Aufnahmen zuordnen, daher wurden sie nicht wiederhergestellt.
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. wähle "Wiederherstellungsschlüssel anzeigen", speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; daher lässt sich der Wechsel auch durch erneutes Auswechseln nicht abschließen. wähle "Wiederherstellungsschlüssel anzeigen", speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
 
-journal.window.backup.copy.operation.reason.labels.destination.changed = die Sicherungseinstellungen haben sich währenddessen geändert, daher wurde gestoppt. versuch es noch einmal.
+journal.window.backup.copy.operation.reason.labels.destination.changed = die Sicherungseinstellungen haben sich währenddessen geändert, daher wurde der Vorgang gestoppt. versuch es noch einmal.
 
 journal.window.backup.copy.operation.reason.labels.journal.busy = eine andere Änderung an deinem Journal läuft noch. versuch es gleich noch einmal.
 
@@ -5103,11 +5103,11 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ausblenden
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegt möglicherweise noch dort.
-   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
+    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte bis dahin den Speicher deiner Sicherung: die Datei liegt möglicherweise noch dort.
+   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
 }
 
-journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
+journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
 
 journal.window.export.err.busy.body = eine andere Kopie wird bereits vorbereitet oder heruntergeladen. versuch es noch einmal, sobald sie fertig ist.
 
@@ -5145,8 +5145,8 @@ journal.window.import.history.count.imports = { $import_quantity ->
    *[other] { $imports } Importe
 }
 
-journal.window.import.import.delete.copy.waits.erase = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+journal.window.import.import.delete.copy.waits.erase = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderer Löschvorgang läuft. versuch es noch einmal, sobald das fertig ist.
 
-journal.window.import.import.delete.copy.waits.move = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+journal.window.import.import.delete.copy.waits.move = das wurde nicht verschoben, weil noch ein Import oder ein anderer Löschvorgang läuft. versuch es noch einmal, sobald das fertig ist.
 
 journal.window.import.removal.date.added = hinzugefügt: { $day }

@@ -833,7 +833,7 @@ journal.window.health.storage.privacy.save.failed = non è stato possibile salva
 
 journal.window.health.storage.privacy.unavailable = non è stato possibile controllare la privacy della cartella del tuo diario.
 
-journal.window.health.storage.privacy.warning = altri account sul computer del diario potrebbero leggerlo. non è stato possibile rendere privata la sua cartella su questo disco. puoi tenerlo qui o spostarlo su un disco che mantiene private le cartelle.
+journal.window.health.storage.privacy.warning = altri account sul computer del diario potrebbero leggere il tuo diario. non è stato possibile rendere privata la sua cartella su questo disco. puoi tenerlo qui o spostarlo su un disco che mantiene private le cartelle.
 
 journal.window.health.talent.names.entities.detection.entity.detection = rilevamento delle entità
 
@@ -5850,16 +5850,16 @@ journal.window.health.search.checked.updated = { $quantity ->
 journal.window.health.work.hold.files.aside = { $quantity ->
     [one] { $count } file non può essere elaborato e riprovare non aiuterà.
     [many] { $days_quantity ->
-        [one] { $count } di file di { $days } giorno non possono essere elaborati e riprovare non aiuterà.
-        [many] { $count } di file di { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
-       *[other] { $count } di file di { $days } giorni non possono essere elaborati e riprovare non aiuterà.
+        [one] { $count } di file relativi a { $days } giorno non possono essere elaborati e riprovare non aiuterà.
+        [many] { $count } di file distribuiti su { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
+       *[other] { $count } di file distribuiti su { $days } giorni non possono essere elaborati e riprovare non aiuterà.
     }
    *[other] { $days_quantity ->
-        [one] { $count } file di { $days } giorno non possono essere elaborati e riprovare non aiuterà.
-        [many] { $count } file di { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
-       *[other] { $count } file di { $days } giorni non possono essere elaborati e riprovare non aiuterà.
+        [one] { $count } file relativi a { $days } giorno non possono essere elaborati e riprovare non aiuterà.
+        [many] { $count } file distribuiti su { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
+       *[other] { $count } file distribuiti su { $days } giorni non possono essere elaborati e riprovare non aiuterà.
     }
-}
+    }
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
     [one] { $total } elemento messo da parte nel tuo diario.

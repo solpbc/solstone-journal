@@ -526,7 +526,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confer
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi il backup non è stato modificato. ripristina prima tutto, poi riprova.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = il backup contiene l'unica copia di alcuni contenuti meno recenti non associabili a una registrazione del diario, quindi non si possono ripristinare e il backup non è stato modificato. se il diario è stato spostato o copiato, riporta i giorni mancanti e riprova.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = il backup contiene l'unica copia di alcuni contenuti multimediali meno recenti non associabili a una registrazione del diario, quindi non si possono ripristinare e il backup non è stato modificato. se il diario è stato spostato o copiato, riporta i giorni mancanti e riprova.
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = non è stato possibile completare l'operazione. riprova e, se succede di nuovo, chiedi aiuto.
 
@@ -542,7 +542,7 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = non è s
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = non è stato possibile confermare che l'attività di backup si è fermata. le altre azioni di backup sono in attesa.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = le impostazioni del backup sono incomplete, quindi il diario non può connettersi e il backup non è stato modificato. chiedi aiuto per questo.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = le impostazioni del backup sono incomplete, quindi il diario non può connettersi a esso e il backup non è stato modificato. chiedi aiuto per questo.
 
 journal.window.backup.copy.operation.reason.labels.expired = l'approvazione ha impiegato troppo tempo. riprova.
 
@@ -5008,7 +5008,7 @@ journal.window.backup.copy.operation.reason.labels.backup.running = un compito d
 
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = non è stato possibile avviare la disattivazione e l'eliminazione del backup. il backup non è stato modificato. riprova e, se ancora non parte, chiedi aiuto.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = la disattivazione e l'eliminazione del backup si sono fermate a metà, quindi parte o tutto potrebbe essere eliminato. se il backup è ancora attivo, riprova per finire. se si ferma ancora, chiedi aiuto.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la disattivazione e l'eliminazione del backup si sono fermate a metà, quindi parte o tutto il backup potrebbe essere stato eliminato. se il backup è ancora attivo, riprova per finire. se si ferma ancora, chiedi aiuto.
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } creata
@@ -5301,9 +5301,9 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = il tuo diario non ha potuto far corrispondere alcuni file a una delle sue registrazioni, quindi non sono stati ripristinati.
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituirla di nuovo non può finirla. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituire di nuovo la chiave non può completare l'operazione. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
 
-journal.window.backup.copy.operation.reason.labels.destination.changed = le impostazioni del backup sono cambiate mentre era in corso, quindi si è fermato. riprova.
+journal.window.backup.copy.operation.reason.labels.destination.changed = le impostazioni del backup sono cambiate mentre l'operazione era in corso, quindi si è fermata. riprova.
 
 journal.window.backup.copy.operation.reason.labels.journal.busy = un'altra modifica al tuo diario è ancora in corso. riprova tra poco.
 
@@ -5311,7 +5311,7 @@ journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = la tua c
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.refused = la chiave di ripristino del tuo diario non apre questo backup, quindi non si può sostituire qui. chiedi aiuto per questo.
 
-journal.window.backup.copy.operation.reason.labels.teardown.unknown = il tuo diario non sa a che punto sia arrivata la disattivazione, quindi parte o tutto il backup potrebbe essere eliminato. riavvia il diario, poi apri di nuovo backup. se il backup è ancora attivo, riprova per finire.
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = il tuo diario non sa a che punto sia arrivata la disattivazione, quindi parte o tutto il backup potrebbe essere stato eliminato. riavvia il diario, poi apri di nuovo backup. se il backup è ancora attivo, riprova per finire.
 
 journal.window.backup.offload.restore.step.again = non è stato rimosso nulla dal tuo backup. riprova e, se succede di nuovo, chiedi aiuto.
 
@@ -5321,13 +5321,13 @@ journal.window.backup.offload.restore.step.keep = chiedi aiuto per questo. fino 
 
 journal.window.backup.offload.restore.step.online = non è stato rimosso nulla dal tuo backup. controlla che il computer del diario sia in linea, poi riprova. se succede di nuovo, chiedi aiuto.
 
-journal.window.backup.offload.restore.step.portal = attivalo lì, poi riprova. 30 giorni dopo la disattivazione del backup cifrato, sol pbc elimina il backup che conserva.
+journal.window.backup.offload.restore.step.portal = attivalo lì, poi riprova. 30 giorni dopo l'interruzione del backup cifrato, sol pbc elimina il backup che conserva.
 
 journal.window.backup.offload.restore.step.restart = non è stato rimosso nulla dal tuo backup. riavvia il diario, poi riprova. se succede di nuovo, chiedi aiuto.
 
 journal.window.backup.offload.restore.step.space = non è stato rimosso nulla dal tuo backup. libera spazio sul computer del diario, poi riprova. se succede di nuovo, chiedi aiuto.
 
-journal.window.backup.offload.stopped.step.daily = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. riprova ogni giorno. se persiste, chiedi aiuto.
+journal.window.backup.offload.stopped.step.daily = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. ci riprova ogni giorno. se persiste, chiedi aiuto.
 
 journal.window.backup.offload.stopped.step.once = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. chiedi aiuto se succede di nuovo.
 
@@ -5346,20 +5346,20 @@ journal.window.backup.restored.aside.step = { $files_quantity ->
 }
 
 journal.window.backup.restored.aside.stored = { $files_quantity ->
-    [one] lo spazio di archiviazione del tuo backup potrebbe ancora conservarlo.
-    [many] lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
-   *[other] lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
+    [one] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarlo.
+    [many] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
+   *[other] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
 }
 
 journal.window.backup.restored.hide = nascondi
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai: potrebbe essere ancora lì.
-    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
-   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
+    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbe essere ancora lì.
+    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
+   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
 }
 
-journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
+journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
 
 journal.window.export.err.busy.body = un'altra copia è già in preparazione o in scaricamento. riprova quando finisce.
 

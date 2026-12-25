@@ -1303,7 +1303,7 @@ journal.window.export.move.summary = 要把你的 journal 迁到一台新电脑�
 
 journal.window.export.offload.degraded.body = 有些较早的录制文件可能只在你的备份里，不在这个 ZIP 里。保留你的备份；在退役这个 journal 之前，先获取帮助。
 
-journal.window.export.offload.degraded.title = 无法读取媒体移出本机所移动内容的完整记录
+journal.window.export.offload.degraded.title = 无法读取已移出本机媒体的完整记录
 
 journal.window.export.offload.healthy.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的备份设置和移出本机记录会包含在内，所以只要你有备份和恢复密钥，恢复后的 journal 仍能取回那些天。
 
@@ -4770,7 +4770,7 @@ journal.window.backup.copy.destination.reason.labels.access = 存储拒绝了访
 
 journal.window.backup.copy.destination.reason.labels.credentials.refused = 目的地拒绝了凭据。检查它们并重试。
 
-journal.window.backup.copy.management.rotate.failed.changing = 更换为新恢复密钥未能完成。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥。再次替换密钥，以完成更换为同一新密钥。如果仍不行，获取帮助。
+journal.window.backup.copy.management.rotate.failed.changing = 更换为新恢复密钥未能完成。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥。再次替换密钥，即可用同一把新密钥完成更换。如果仍不行，获取帮助。
 
 journal.window.backup.copy.management.rotate.failed.replaced = 选择“查看恢复密钥”并保存显示的密钥。现在打开备份使用的是这个密钥。
 
@@ -4784,7 +4784,7 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = 你的 journal 无法将有些文件匹配到它的任何录制文件，因此没有恢复这些文件。
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 在更换为新恢复密钥完成前，你的备份设置发生了变化，因此再次替换密钥无法完成此操作。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥，然后获取帮助。
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 在新恢复密钥更换完成前，你的备份设置发生了变化，因此再次替换密钥无法完成此操作。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥，然后获取帮助。
 
 journal.window.backup.copy.operation.reason.labels.destination.changed = 运行期间你的备份设置发生了变化，因此已停止。重试。
 
@@ -4794,7 +4794,7 @@ journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = 无法�
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.refused = 你的 journal 现有的恢复密钥无法打开这份备份，因此无法在这里替换密钥。针对此问题获取帮助。
 
-journal.window.backup.copy.operation.reason.labels.teardown.unknown = 你的 journal 无法确认关闭进行到了哪一步，因此部分或全部备份可能已被删除。重启你的 journal，然后再次打开备份。如果备份仍处于开启状态，重试以完成。
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = 你的 journal 无法确认关闭进行到了哪一步，因此部分或全部备份可能已被删除。重启你的 journal，然后再次打开备份页。如果备份仍处于开启状态，重试以完成。
 
 journal.window.backup.offload.restore.step.again = 没有从你的备份中移除任何内容。重试；如果再次发生，获取帮助。
 
@@ -4831,10 +4831,10 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = 隐藏此提示
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    *[other] 恢复你的 journal 时，有 { $files } 个文件没有恢复过来，你的 journal 无法判断它们是不是有意移除的。获取帮助以查找这些文件，在找回它们之前一直保留你的备份存储：它们可能仍在那里。
+    *[other] 恢复你的 journal 时，有 { $files } 个文件没有恢复过来，你的 journal 无法判断它们是不是有意移除的。获取帮助以查找这些文件，在查找完成前一直保留你的备份存储：它们可能仍在那里。
 }
 
-journal.window.backup.restored.untold.unknown = 恢复你的 journal 时，无法检查是否有文件缺失。获取帮助以查找缺失的文件，在找回它们之前一直保留你的备份存储：它们可能仍在那里。
+journal.window.backup.restored.untold.unknown = 恢复你的 journal 时，无法检查是否有文件缺失。获取帮助以查找缺失的文件，在查找完成前一直保留你的备份存储：它们可能仍在那里。
 
 journal.window.export.err.busy.body = 另一份副本正在准备或下载中。完成后重试。
 

@@ -644,7 +644,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = เกิดข้�
 
 journal.window.backup.copy.service.name = ข้อมูลสำรองที่เข้ารหัส
 
-journal.window.backup.copy.status.last.backup.never.run = ยังไม่มีข้อมูลสำรองที่เสร็จแล้วบนคอมพิวเตอร์ของ journal ของคุณ
+journal.window.backup.copy.status.last.backup.never.run = ยังไม่มีบันทึกการสำรองที่เสร็จแล้วบนคอมพิวเตอร์ของ journal ของคุณ
 
 journal.window.backup.detail.bin.directory = ไฟล์ปฏิบัติการปัจจุบันไม่ได้อยู่ในไดเรกทอรี { $bin_directory }
 
@@ -1301,9 +1301,9 @@ journal.window.export.move.step4 = เมื่อ journal ใหม่ทำง
 
 journal.window.export.move.summary = กำลังย้าย journal ไปเครื่องใหม่ไหม?
 
-journal.window.export.offload.degraded.body = ไฟล์ที่บันทึกไว้เก่าบางรายการอาจอยู่ในข้อมูลสำรองเท่านั้นและไม่อยู่ในไฟล์ ZIP นี้ เก็บข้อมูลสำรองไว้ และขอความช่วยเหลือก่อนเลิกใช้ journal นี้
+journal.window.export.offload.degraded.body = ไฟล์เก่าที่บันทึกไว้บางรายการอาจอยู่ในข้อมูลสำรองเท่านั้นและไม่อยู่ในไฟล์ ZIP นี้ เก็บข้อมูลสำรองไว้ และขอความช่วยเหลือก่อนเลิกใช้ journal นี้
 
-journal.window.export.offload.degraded.title = อ่านบันทึกทั้งหมดเกี่ยวกับสิ่งที่การย้ายสื่อออกจากเครื่องย้ายไปไม่ได้
+journal.window.export.offload.degraded.title = อ่านบันทึกได้ไม่ครบว่าการย้ายสื่อออกจากเครื่องย้ายอะไรไปบ้าง
 
 journal.window.export.offload.healthy.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ สำเนารวมการตั้งค่าข้อมูลสำรองและบันทึกการย้ายสื่อออกจากเครื่องไว้แล้ว journal ที่กู้คืนจึงยังดึงวันเหล่านั้นกลับมาได้หากคุณมีข้อมูลสำรองและคีย์กู้คืน
 
@@ -4652,7 +4652,7 @@ journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
 
 journal.window.backup.offload.restore.unreadable.heading = กู้คืนได้ไม่ครบทั้งหมด
 
-journal.window.backup.offload.restore.unreadable.step = เลือก "กู้คืนวันนั้น" เพื่อลองอีกครั้ง หากยังกู้กลับมาไม่ครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
+journal.window.backup.offload.restore.unreadable.step = เลือก "กู้คืนวันนั้น" เพื่อลองอีกครั้ง หากยังกู้กลับมาไม่ครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง เพราะอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = ปลายทางข้อมูลสำรองของคุณเปลี่ยนไปหลังจากที่คุณเห็นคำถาม จึงไม่ได้เปิดใช้หรือบันทึกสิ่งใด
 
@@ -4694,7 +4694,7 @@ journal.window.backup.status.step.get.help = ขอความช่วยเ�
 
 journal.window.backup.status.step.key.is.kept = journal เก็บคีย์นี้ไว้เอง ไม่ใช่คีย์กู้คืนของคุณ จึงไม่มีอะไรให้คุณตรวจสอบหรือเปลี่ยน ขอความช่วยเหลือสำหรับปัญหานี้
 
-journal.window.backup.status.step.leave.damaged = การสุ่มตรวจพบความเสียหายในสำเนาข้อมูลสำรอง ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมระหว่างนั้น อย่าปิดหรือเปลี่ยนปลายทาง หากต้องการสำเนาแยกของสิ่งที่ยังอยู่ใน journal ให้ส่งออกข้อมูล
+journal.window.backup.status.step.leave.damaged = การสุ่มตรวจพบความเสียหายในสำเนาข้อมูลสำรอง ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมระหว่างนั้น อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง หากต้องการสำเนาแยกของสิ่งที่ยังอยู่ใน journal ให้ส่งออกข้อมูล
 
 journal.window.backup.status.step.leave.replaced.storage = การสุ่มตรวจนี้เป็นของพื้นที่จัดเก็บที่คุณใช้ก่อนหน้า ไฟล์ต้นฉบับเก่าบางส่วนอาจอยู่ที่นั่นเท่านั้น ให้คงพื้นที่จัดเก็บนั้นไว้ตามเดิม และขอความช่วยเหลือสำหรับปัญหานี้
 
@@ -4780,7 +4780,7 @@ journal.window.backup.copy.management.status.labels.last.prune.failed = ไม�
 
 journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = journal ของคุณเปิดข้อมูลสำรองไม่ได้
 
-journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนสื่อจึงหยุดลง
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนสื่อจึงหยุดลง
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = journal ของคุณจับคู่ไฟล์บางส่วนกับไฟล์ที่บันทึกไว้รายการใดรายการหนึ่งไม่ได้ จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
@@ -4794,13 +4794,13 @@ journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = เป�
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.refused = คีย์กู้คืนที่ journal ของคุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
 
-journal.window.backup.copy.operation.reason.labels.teardown.unknown = journal ของคุณระบุไม่ได้ว่าการปิดทำงานคืบหน้าไปถึงไหน ข้อมูลสำรองบางส่วนหรือทั้งหมดอาจถูกลบไปแล้ว ให้เริ่ม journal ใหม่แล้วเปิดหน้าสำรองข้อมูลอีกครั้ง หากการสำรองข้อมูลยังเปิดอยู่ ให้ลองอีกครั้งเพื่อทำให้เสร็จ
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = journal ของคุณระบุไม่ได้ว่าการปิดการสำรองข้อมูลคืบหน้าไปถึงไหน ข้อมูลสำรองบางส่วนหรือทั้งหมดอาจถูกลบไปแล้ว ให้เริ่ม journal ใหม่แล้วเปิดหน้าสำรองข้อมูลอีกครั้ง หากการสำรองข้อมูลยังเปิดอยู่ ให้ลองอีกครั้งเพื่อทำให้เสร็จ
 
 journal.window.backup.offload.restore.step.again = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ ลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
 journal.window.backup.offload.restore.step.conflict = หากไฟล์ใน journal ของคุณไม่ใช่ไฟล์ที่ต้องการ ให้ขอความช่วยเหลือ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม
 
-journal.window.backup.offload.restore.step.keep = ขอความช่วยเหลือสำหรับปัญหานี้ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเก็บสำเนาเดียวของสิ่งที่ไม่กลับมาไว้
+journal.window.backup.offload.restore.step.keep = ขอความช่วยเหลือสำหรับปัญหานี้ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง เพราะอาจเก็บสำเนาเดียวของสิ่งที่ไม่กลับมาไว้
 
 journal.window.backup.offload.restore.step.online = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ ตรวจสอบว่าคอมพิวเตอร์ของ journal ของคุณออนไลน์อยู่ แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
@@ -4817,7 +4817,7 @@ journal.window.backup.offload.stopped.step.once = ระบบจะไม่น
 journal.window.backup.response.destination.result.message.the.destination.refused.access = ปลายทางปฏิเสธการเข้าถึง
 
 journal.window.backup.restored.aside = { $files_quantity ->
-   *[other] การกู้คืน journal ได้แยกไฟล์ { $files } ไฟล์ที่จับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ไว้ต่างหาก ไฟล์เหล่านี้อาจเป็นไฟล์ที่บันทึกไว้ที่คุณต้องการนำกลับมา หรือสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
+   *[other] การกู้คืน journal ได้แยกไฟล์ { $files } ไฟล์ไว้ต่างหาก ซึ่งจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ ไฟล์เหล่านี้อาจเป็นไฟล์ที่บันทึกไว้ที่คุณต้องการนำกลับมา หรือสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
     }
 
 journal.window.backup.restored.aside.step = { $files_quantity ->
@@ -4831,10 +4831,10 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ซ่อนรายการนี้
 
 journal.window.backup.restored.untold = { $files_quantity ->
-   *[other] เมื่อกู้คืน journal ของคุณ มีไฟล์ { $files } ไฟล์ที่ไม่กลับมา และ journal ของคุณ ระบุไม่ได้ว่าไฟล์เหล่านั้นถูกนำออกโดยตั้งใจหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์เหล่านี้ และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะได้ไฟล์เหล่านี้ เพราะอาจยังอยู่ที่นั่น
+   *[other] เมื่อกู้คืน journal ของคุณ มีไฟล์ { $files } ไฟล์ที่ไม่กลับมา และ journal ของคุณระบุไม่ได้ว่าไฟล์เหล่านั้นถูกนำออกโดยตั้งใจหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์เหล่านี้ และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะค้นหาเสร็จ เพราะไฟล์เหล่านี้อาจยังอยู่ที่นั่น
     }
 
-journal.window.backup.restored.untold.unknown = เมื่อกู้คืน journal ของคุณ ตรวจสอบไม่ได้ว่ามีไฟล์ใดขาดหายไปหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์ที่อาจหายไป และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะได้ไฟล์เหล่านั้น เพราะอาจยังอยู่ที่นั่น
+journal.window.backup.restored.untold.unknown = เมื่อกู้คืน journal ของคุณ ตรวจสอบไม่ได้ว่ามีไฟล์ใดขาดหายไปหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์ที่อาจหายไป และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะค้นหาเสร็จ เพราะไฟล์ที่หายไปอาจยังอยู่ที่นั่น
 
 journal.window.export.err.busy.body = กำลังเตรียมหรือดาวน์โหลดสำเนาอื่นอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
 

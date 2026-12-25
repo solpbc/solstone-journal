@@ -703,7 +703,7 @@ journal.window.agents.local.addresses.one.taken = ativado, mas outra coisa está
 journal.window.agents.local.taken.address.warning = outra coisa no computador do seu diário está usando { $address }. um agente que usar esse endereço se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $address }, e feche qualquer uma que esteja aberta.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] outra coisa no computador do seu diário está usando este endereço. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
+        [one] outra coisa no computador do seu diário está usando este endereço. um agente que usar esse endereço se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
         [many] outra coisa no computador do seu diário está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
        *[other] outra coisa no computador do seu diário está usando estes endereços. um agente que usar um deles se conecta ao que estiver ali, não ao seu diário. pode ser um diário em outra conta nesse computador ou um programa se passando pelo seu diário. até isso ser resolvido, não digite um código de pareamento em uma página aberta por { $addresses }. se houver uma aberta, feche-a.
     }
@@ -3691,9 +3691,9 @@ journal.window.backup.offload.restore.step.restart = nada foi removido do seu ba
 
 journal.window.backup.offload.restore.step.space = nada foi removido do seu backup. libere um pouco de espaço no computador do seu diário e tente novamente. se acontecer de novo, procure ajuda.
 
-journal.window.backup.offload.stopped.step.daily = ele não remove um arquivo original até que a cópia dele no seu backup seja verificada. ele tenta de novo todo dia. se isso continuar, procure ajuda.
+journal.window.backup.offload.stopped.step.daily = ela não remove um arquivo original até que a cópia dele no seu backup seja verificada. ela tenta de novo todo dia. se isso continuar, procure ajuda.
 
-journal.window.backup.offload.stopped.step.once = ele não remove um arquivo original até que a cópia dele no seu backup seja verificada. procure ajuda se acontecer de novo.
+journal.window.backup.offload.stopped.step.once = ela não remove um arquivo original até que a cópia dele no seu backup seja verificada. procure ajuda se acontecer de novo.
 
 journal.window.backup.response.destination.result.message.the.destination.refused.access = o destino recusou o acesso
 
@@ -3718,9 +3718,9 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ocultar isto
 
 journal.window.backup.restored.untold = { $files_quantity ->
-        [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até tê-lo: ele ainda pode estar lá.
-        [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até tê-los: eles ainda podem estar lá.
-       *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até tê-los: eles ainda podem estar lá.
+        [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até fazer isso: ele ainda pode estar lá.
+        [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+       *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
     }
 
-journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar algum, e mantenha o armazenamento do seu backup até tê-los: eles ainda podem estar lá.
+journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.

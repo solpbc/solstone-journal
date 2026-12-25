@@ -242,10 +242,10 @@ journal.cli.journal.archive.negative.identity = 源标识为负
 
 journal.cli.journal.archive.negative.size = 普通文件大小为负
 
-journal.cli.journal.archive.offload.degraded = 警告：无法读取媒体移出本机所移动内容的完整记录。有些较早的录制文件可能只在你的备份里，不在这个 { $token_zip } 里。保留你的备份；在退役这个 journal 之前，先获取帮助。
+journal.cli.journal.archive.offload.degraded = 警告：无法读取已移出本机媒体的完整记录。有些较早的录制文件可能只在你的备份里，不在这个 { $token_zip } 里。保留你的备份；在退役这个 journal 之前，先获取帮助。
 
 journal.cli.journal.archive.offload.note = { $days ->
-    *[other] 注意：{ $days } 天（{ $size }）较早的录制文件已移到你的备份里，不在这个 { $token_zip } 里。在你的 journal 中打开备份以查看或恢复它们。
+    *[other] 注意：{ $days } 天（{ $size }）的较早录制文件已移到你的备份里，不在这个 { $token_zip } 里。在你的 journal 中打开备份以查看或恢复它们。
 }
 
 journal.cli.journal.archive.omitted.media = { $files ->

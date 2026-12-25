@@ -1884,7 +1884,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e636f64652e69732e6e6f2e6c6f6e6765722e6f70656e = este código ya no está activo. si lo ingresaste, termina en la página de tu diario en tu navegador.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = la computadora de tu diario no tiene ahora una dirección de red local o VPN que tu diario pueda usar. tu diario solo usa esas direcciones, no públicas ni un cable directo entre dos dispositivos. abre sus direcciones por sí solo cuando esa computadora se conecta a una red compatible.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = la computadora de tu diario no tiene ahora una dirección de red local o VPN que tu diario pueda usar. tu diario solo usa esas direcciones, no las públicas ni un cable directo entre dos dispositivos. abre sus direcciones por sí solo cuando esa computadora se conecta a una red compatible.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e69736e2e742e7265616368696e672e736f6c73746f6e65 = la computadora de tu diario no conecta con solstone.me ahora, así que los agentes no pueden conectar con tu diario por esa vía. tu diario sigue intentándolo solo.
 
@@ -1900,7 +1900,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74776f2e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e74686573652e6164647265737365732e73746179 = hasta que pueda, estas direcciones siguen cerradas. tus agentes conectados y lo que cada uno puede ver no cambian.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = hasta que pueda, esto sigue igual y los agentes en la computadora de tu diario no pueden conectar con tu diario. tus agentes conectados y lo que cada uno puede ver no cambian.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = hasta que pueda, esto sigue igual y ahora los agentes en la computadora de tu diario no pueden conectar con tu diario. tus agentes conectados y lo que cada uno puede ver no cambian.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e746869732e636c656172732e646f6e2e742e656e746572 = hasta que se resuelva, no ingreses códigos de vinculación en páginas que abras desde esta dirección. cierra las que ya estén abiertas.
 
@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = el traslado de contenido multimedia luego muestra los originales anteriores en la vista de originales. no se quita nada de la computadora de tu diario hasta que lo apruebes ahí. después, tu copia de seguridad cifrada guarda la única copia, y solo tu clave de recuperación puede abrirla.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = el traslado de contenido multimedia no pudo agregar originales anteriores a tu copia.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = el traslado de contenido multimedia no pudo agregar originales antiguos a tu copia.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = el traslado de contenido multimedia requiere una copia de seguridad cifrada reciente y completa.
 
@@ -3162,7 +3162,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67 = hay una tarea de copia de seguridad en curso, así que no se desactivó ni se eliminó nada. espera a que termine y vuelve a intentarlo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. después pide ayuda.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazar la clave no puede terminarlo. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. después pide ayuda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = no se pudo conectar con el servicio de copia de seguridad. inícialo y vuelve a intentarlo.
 
@@ -3178,7 +3178,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = la configuración de tu copia de seguridad cambió mientras esto se ejecutaba, así que se detuvo. vuelve a intentarlo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = la configuración de tu copia de seguridad está incompleta, así que tu diario no puede conectarse y no hizo cambios en la copia. pide ayuda con esto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = la configuración de tu copia de seguridad está incompleta, así que tu diario no puede conectarse a la copia, y no se hicieron cambios en ella. pide ayuda con esto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e65787069726564 = la aprobación tardó demasiado. vuelve a intentarlo.
 
@@ -3553,12 +3553,12 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = ocultar esto
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta que lo tengas: es posible que todavía esté ahí.
-    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
-   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
+    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta que lo hayas buscado: es posible que todavía esté ahí.
+    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
+   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los hayas buscado: es posible que todavía estén ahí.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configuración inicial de la copia de seguridad: en curso
 
@@ -21298,7 +21298,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f746865722e6f746865722e7468696e67732e696e2e796f75722e6a6f75726e616c = otras cosas en tu diario
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = pide ayuda si también necesitas quitar esos.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = pide ayuda si también necesitas quitar eso.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e72616e67652e63686f6f73652e612e6e756d6265722e66726f6d2e746f = elige un número del 1 al 30.
 
@@ -25068,7 +25068,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746
    *[other] ninguna copia de seguridad puede restaurar { $remaining } elementos borrados, pero sus copias se quedan en tu bucket.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = tu almacenamiento dijo que no, o que sí y los conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = tu almacenamiento dijo que no, o que sí y las conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
     [one] ninguna copia de seguridad puede restaurar 1 elemento borrado. tu diario no pudo confirmar que sus copias ya no están en tu bucket.
@@ -36500,7 +36500,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e746f6f6c6f6e672e63686f6f73652e646179732e6f722e6c657373 = elige 31 días o menos.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = parte sigue en tu diario porque hay una importación u otra eliminación en curso. elimina este tramo otra vez cuando termine.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = una parte sigue en tu diario porque hay una importación u otra eliminación en curso. elimina este tramo otra vez cuando termine.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c6574652e73746172742e6c6162656c = eliminar un tramo de tiempo a partir de { $day }
 

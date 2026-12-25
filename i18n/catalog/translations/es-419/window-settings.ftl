@@ -1330,7 +1330,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] ninguna copia de seguridad puede restaurar { $remaining } elementos borrados, pero sus copias se quedan en tu bucket.
 }
 
-journal.window.settings.trash.backup.storage.refused = tu almacenamiento dijo que no, o que sí y los conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
+journal.window.settings.trash.backup.storage.refused = tu almacenamiento dijo que no, o que sí y las conservó. si la clave de almacenamiento que usa tu diario no puede eliminar archivos, concédele ese permiso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] ninguna copia de seguridad puede restaurar 1 elemento borrado. tu diario no pudo confirmar que sus copias ya no están en tu bucket.
@@ -8803,7 +8803,7 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abre las contraseñas de aplicación de Google{ $link_end } e inicia sesión en tu cuenta de Google.
 
-journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pide ayuda si también necesitas quitar esos.
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pide ayuda si también necesitas quitar eso.
 
 journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = tu diario no pudo leer lo necesario para quitarlos.
 

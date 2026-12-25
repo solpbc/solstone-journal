@@ -539,7 +539,7 @@ journal.window.agents.local.addresses.one.taken = 已开启，但你的 journal 
 journal.window.agents.local.taken.address.warning = 你的 journal 所在电脑上的其他程序正在使用 { $address }。使用这个地址的智能体会连到占用该地址的程序，而不是你的 journal。那可能是那台电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $address } 打开的页面上输入配对码，并关闭已经打开的页面。
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    *[other] 你的 journal 所在电脑上的其他程序正在使用这些地址。使用其中一个的智能体会连到占用该地址的程序，而不是你的 journal。那可能是那台电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $addresses } 打开的页面上输入配对码。如果有页面开着，关闭它。
+    *[other] 你的 journal 所在电脑上的其他程序正在使用你的 journal 的地址。使用被占用地址的智能体会连到占用该地址的程序，而不是你的 journal。那可能是那台电脑上另一个登录账户下的 journal，或是冒充你的 journal 的程序。在这个问题消除之前，不要在通过 { $addresses } 打开的页面上输入配对码。如果有页面开着，关闭它。
 }
 
 journal.window.agents.me.off.confirm.action = 关闭 solstone.me
@@ -1029,7 +1029,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = 其他设�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = 与你的 journal 在同一台设备上的智能体
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = 你的 journal 所在电脑上的智能体连不上你的 journal。已连接的智能体及各自能看到的内容都会保留，重新打开后可继续使用。
+journal.window.agents.visible.text.agents.on.this.device.can.t = 你的 journal 所在电脑上的智能体连不上你的 journal。已连接的智能体及各自的访问权限都会保留，重新打开后可继续使用。
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 几秒内，你的 journal 所在电脑上的智能体将无法再连上你的 journal。
 
@@ -4641,4 +4641,4 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 
 journal.window.thinking.lane.switch.local.from.endpoint = 处理将直接在你的 journal 所在电脑上运行。你的端点会保留，随时可以切回。
 
-journal.window.thinking.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 ChatGPT 登录。重新加载此页面重试。如果问题仍在，检查你的 journal 所在电脑上的密钥存储（例如 Linux 上的密钥环）是否正在运行且已解锁。
+journal.window.thinking.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 ChatGPT 登录。重新加载此页面重试。如果问题仍在，检查你的 journal 所在电脑上的密钥存储（例如 linux 上的密钥环）是否正在运行且已解锁。

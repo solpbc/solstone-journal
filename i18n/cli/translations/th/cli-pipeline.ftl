@@ -166,7 +166,7 @@ journal.cli.backup.offload.restore.reason.restore.not.published = ครั้�
 
 journal.cli.backup.offload.restore.reason.segment.identity = journal ของคุณจับคู่ไฟล์บางส่วนกับไฟล์ที่บันทึกไว้รายการใดรายการหนึ่งไม่ได้ จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
-journal.cli.backup.offload.restore.reason.segment.missing = ไฟล์ที่บันทึกไว้ซึ่งไฟล์บางส่วนเป็นของรายการนั้นไม่อยู่ใน journal ของคุณแล้ว จึงไม่ได้กู้คืนไฟล์เหล่านั้น
+journal.cli.backup.offload.restore.reason.segment.missing = ไฟล์ที่บันทึกไว้ซึ่งไฟล์บางส่วนสังกัดอยู่นั้นไม่อยู่ใน journal ของคุณแล้ว จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = กู้คืนไฟล์แล้ว แต่อัปเดตบันทึกของ journal หลังจากนั้นไม่สำเร็จ
 
@@ -3727,9 +3727,9 @@ journal.cli.backup.enable.refused.access = พื้นที่จัดเก�
 
 journal.cli.backup.offload.restore.reason.auth.failed = คีย์ที่ journal ของคุณใช้เปิดข้อมูลสำรองไม่ได้
 
-journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนจึงหยุดลง
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนจึงหยุดลง
 
-journal.cli.backup.prune.failure.not.turned.on.in.portal = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+journal.cli.backup.prune.failure.not.turned.on.in.portal = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
 
 journal.cli.backup.restore.failure.access = กู้คืนไม่สำเร็จ: ปลายทางปฏิเสธการเข้าถึงเมื่อใช้ข้อมูลยืนยันตัวตนนี้; { $counters }
 
@@ -3751,7 +3751,7 @@ journal.cli.backup.rotation.failure.credentials.refused = เปลี่ยน�
 
 journal.cli.backup.rotation.failure.journal.busy = มีการเปลี่ยนแปลงอื่นใน journal ของคุณกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
 
-journal.cli.backup.rotation.failure.not.turned.on.in.portal = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
 
 journal.cli.backup.rotation.failure.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal ของคุณต้องใช้คีย์นี้
 

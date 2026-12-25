@@ -7004,7 +7004,7 @@ journal.window.sources.bluesky.widen.cancel = 保留当前选择
 
 journal.window.sources.bluesky.footer.edits = 对已在你的 journal 中的帖子或文章所做的编辑会同步更新到这里。内容一旦导入，即使之后在 Bluesky 或托管你账户的服务器上被删除或撤销，仍会保留在你的 journal 中。
 
-journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在记忆视图中打开它所在的那一天，并移到回收站。已删除的项不会在之后的同步中重新出现。
+journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在记忆视图中打开它所在的那一天，并把它移到回收站。已删除的项不会在之后的同步中重新出现。
 
 journal.window.sources.bluesky.disc.title = 断开 { $account }？
 
@@ -7712,5 +7712,5 @@ journal.window.settings.trash.aside.link = 打开备份查看更多
 journal.window.settings.trash.backup.delete.refused = 存储拒绝了。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
 
 journal.window.settings.trash.unread.count = { $quantity ->
-    *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法恢复它们，也不会抹掉它们。针对此问题获取帮助。
+    *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法将其恢复，也不会将其抹掉。针对此问题获取帮助。
 }

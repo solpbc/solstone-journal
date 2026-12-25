@@ -5047,13 +5047,13 @@ journal.window.backup.copy.destination.reason.labels.access = आपके स�
 
 journal.window.backup.copy.destination.reason.labels.credentials.refused = गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए। उन्हें जाँचें और फिर कोशिश करें।
 
-journal.window.backup.copy.management.rotate.failed.changing = नई रिकवरी कुंजी में बदलाव पूरा नहीं हुआ। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
+journal.window.backup.copy.management.rotate.failed.changing = रिकवरी कुंजी को नई कुंजी से बदलने का काम पूरा नहीं हुआ। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
 
 journal.window.backup.copy.management.rotate.failed.replaced = "रिकवरी कुंजी देखें" चुनें और दिखने वाली कुंजी सहेजें। अब यही कुंजी आपका बैकअप खोलती है।
 
 journal.window.backup.copy.management.rotate.failed.unchanged = आपकी रिकवरी कुंजी नहीं बदली गई। आपने जो सहेजी है, उसे रखें।
 
-journal.window.backup.copy.management.status.labels.last.prune.failed = पूरा नहीं हुआ
+journal.window.backup.copy.management.status.labels.last.prune.failed = पूरी नहीं हुई
 
 journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = आपका जर्नल आपका बैकअप नहीं खोल सका।
 
@@ -5061,7 +5061,7 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = आपका जर्नल कुछ फ़ाइलों का मिलान अपनी किसी रिकॉर्डिंग से नहीं कर सका, इसलिए वे रीस्टोर नहीं हुईं।
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = नई रिकवरी कुंजी में बदलाव पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = रिकवरी कुंजी को नई कुंजी से बदलने का काम पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
 
 journal.window.backup.copy.operation.reason.labels.destination.changed = यह काम चलते समय आपके बैकअप की सेटिंग्स बदल गईं, इसलिए यह रुक गया। फिर कोशिश करें।
 
@@ -5111,11 +5111,11 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = इसे छिपाएँ
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइल वापस नहीं आई, और आपका जर्नल यह नहीं बता सकता कि उसे जानबूझकर हटाया गया था या नहीं। इसे ढूँढने के लिए मदद लें, और जब तक वह आपके पास न हो, अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है यह वहाँ अब भी मौजूद हो।
-   *[other] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइलें वापस नहीं आईं, और आपका जर्नल यह नहीं बता सकता कि उन्हें जानबूझकर हटाया गया था या नहीं। इन्हें ढूँढने के लिए मदद लें, और जब तक वे आपके पास न हों, अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है ये वहाँ अब भी मौजूद हों।
+    [one] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइल वापस नहीं आई, और आपका जर्नल यह नहीं बता सकता कि उसे जानबूझकर हटाया गया था या नहीं। इसे ढूँढने के लिए मदद लें, और खोज पूरी होने तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है यह वहाँ अब भी मौजूद हो।
+   *[other] आपका जर्नल रीस्टोर होने पर { $files } फ़ाइलें वापस नहीं आईं, और आपका जर्नल यह नहीं बता सकता कि उन्हें जानबूझकर हटाया गया था या नहीं। इन्हें ढूँढने के लिए मदद लें, और खोज पूरी होने तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है ये वहाँ अब भी मौजूद हों।
 }
 
-journal.window.backup.restored.untold.unknown = आपका जर्नल रीस्टोर होने पर यह जाँच नहीं हो सकी कि कोई फ़ाइल छूटी है या नहीं। छूटी फ़ाइलें ढूँढने के लिए मदद लें, और जब तक वे आपके पास न हों, अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है वे वहाँ अब भी मौजूद हों।
+journal.window.backup.restored.untold.unknown = आपका जर्नल रीस्टोर होने पर यह जाँच नहीं हो सकी कि कोई फ़ाइल छूटी है या नहीं। छूटी फ़ाइलें ढूँढने के लिए मदद लें, और खोज पूरी होने तक अपने बैकअप का स्टोरेज बनाए रखें: हो सकता है वे वहाँ अब भी मौजूद हों।
 
 journal.window.export.err.busy.body = एक और कॉपी पहले से तैयार या डाउनलोड हो रही है। वह पूरी होने पर फिर कोशिश करें।
 

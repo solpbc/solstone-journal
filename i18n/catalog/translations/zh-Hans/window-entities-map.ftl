@@ -4420,7 +4420,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点�
 
 journal.window.map.visible.text.a.place.is.a.spot.your = 根据手机报告的经过或 journal 推算的停留，若至少两个不同日期的位置相近到可视为同一点，就会形成一个地点。大致位置不会形成地点。
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = 只要它来自的段还保留着，这个地点就会保留。在记忆视图中删除这些段，地点和名称也会一并删除。
+journal.window.map.visible.text.a.place.lasts.as.long.as = 只要还有一段来源内容保留着，这个地点就会保留。在记忆视图中删除所有相关的段后，地点和名称也会一并删除。
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = 地点由两个或更多个日期上的经过或停留形成，它们彼此都在 50 m 以内，并且离任何其他地点都超过 100 m。后来距该地点 50 m 以内的经过或停留会并入该地点。误差范围超过 50 m 的停留或经过，永远不会形成地点，也永远不会并入。
 
@@ -4927,4 +4927,4 @@ journal.window.facets.curation.ambiguity.which.ticked = 哪个与你勾选的名
 
 journal.window.facets.curation.ambiguity.yes = 是
 
-journal.window.facets.curation.review.lead = 你的 journal 最确凿的建议会排在最前面。其余的可以等一等，就算一直不回答也不会影响任何功能。
+journal.window.facets.curation.review.lead = 你的 journal 最有把握的建议会排在最前面。其余的可以等一等，就算一直不回答也不会影响任何功能。

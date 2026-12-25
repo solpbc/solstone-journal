@@ -5985,7 +5985,7 @@ journal.window.transcripts.browse.start.waiting = la app de solstone está vincu
 
 journal.window.transcripts.consent.trash.copy.imported.content = contenido importado
 
-journal.window.transcripts.stretch.copy.waits.rest = parte sigue en tu diario porque hay una importación u otra eliminación en curso. elimina este tramo otra vez cuando termine.
+journal.window.transcripts.stretch.copy.waits.rest = una parte sigue en tu diario porque hay una importación u otra eliminación en curso. elimina este tramo otra vez cuando termine.
 
 journal.window.transcripts.trash.copy.waits.erase = no se borró porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
 

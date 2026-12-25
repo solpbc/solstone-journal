@@ -5127,7 +5127,7 @@ journal.window.view.memories.date.holds = प्रविष्टियाँ �
 
 journal.window.view.memories.keywords = यादें, बातचीत का टेक्स्ट, दिन, टाइमलाइन, फ़ोटो, बातचीत, जगहें, ऑडियो, स्क्रीन, रिकॉर्डिंग, आवाज़, कही गई बात
 
-journal.window.view.network.keywords = नेटवर्क, डिवाइस, जोड़ी बनाएँ, फ़ोन, कंप्यूटर, निजी, लिंक, QR, Wi-Fi, इंटरनेट, कनेक्शन, टैबलेट
+journal.window.view.network.keywords = नेटवर्क, डिवाइस, जोड़ी बनाएँ, फ़ोन, कंप्यूटर, निजी, लिंक, QR, Wi-Fi, wifi, इंटरनेट, कनेक्शन, टैबलेट
 
 journal.window.view.notifications.keywords = सूचनाएँ, अलर्ट, इतिहास
 

@@ -7502,7 +7502,7 @@ journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = ตอนนี้ journal ของคุณใช้ข้อมูลสำรองไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อตรวจสอบ
 
 journal.window.settings.trash.aside.count = { $quantity ->
-   *[other] การกู้คืน journal ได้แยกไฟล์ { $count } ไฟล์ที่จับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ไว้ต่างหาก และไฟล์ใดก็ได้อาจเป็นสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
+   *[other] การกู้คืน journal ได้แยกไฟล์ { $count } ไฟล์ไว้ต่างหาก ซึ่งจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ และอาจเป็นสำเนาของสิ่งที่คุณลบถาวรไปแล้ว
     }
 
 journal.window.settings.trash.aside.link = เปิดหน้าสำรองข้อมูลเพื่อดูเพิ่ม
@@ -7510,5 +7510,5 @@ journal.window.settings.trash.aside.link = เปิดหน้าสำรอ�
 journal.window.settings.trash.backup.delete.refused = พื้นที่จัดเก็บปฏิเสธ หากคีย์พื้นที่จัดเก็บที่ journal ของคุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
 
 journal.window.settings.trash.unread.count = { $quantity ->
-   *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือสำหรับรายการเหล่านี้
+   *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือเรื่องนี้
     }

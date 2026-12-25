@@ -3235,7 +3235,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] nessun backup può ripristinare { $remaining } elementi cancellati, ma le loro copie restano nel tuo bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha detto di no, o ha detto sì e li ha tenuti. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
+journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha detto di no, o ha detto sì e le ha tenute. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] nessun backup può ripristinare 1 elemento cancellato. il tuo diario non ha potuto confermare che le sue copie non sono più nel tuo bucket.
@@ -8805,7 +8805,7 @@ journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = il tuo diario non può usare il backup ora. apri backup per controllarlo.
 
 journal.window.settings.trash.aside.count = { $quantity ->
-    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
+    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e quel file potrebbe essere una copia di qualcosa che hai cancellato.
     [many] il ripristino del tuo diario ha messo da parte { $count } di file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
    *[other] il ripristino del tuo diario ha messo da parte { $count } file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
 }

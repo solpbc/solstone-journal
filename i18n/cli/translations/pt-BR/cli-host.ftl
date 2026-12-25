@@ -3420,6 +3420,6 @@ journal.cli.host.mcp.permission.status = { $state ->
    *[unknown] Estado: desconhecido
 }
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = seu diário não consegue abrir o acesso do { $literal_1 } dele agora. tente novamente em um instante. se continuar acontecendo, verifique se o armazenamento de chaves neste computador, como o chaveiro no linux, está em execução e desbloqueado.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = seu diário não consegue abrir o acesso dele ao { $literal_1 } agora. tente novamente em um instante. se continuar acontecendo, verifique se o armazenamento de chaves neste computador, como o chaveiro no linux, está em execução e desbloqueado.
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = sua alteração foi salva, mas seu diário não conseguiu confirmar o registro dela.

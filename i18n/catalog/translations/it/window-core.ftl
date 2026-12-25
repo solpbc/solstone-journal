@@ -5627,7 +5627,7 @@ journal.window.search.response.segment.several.streams = più di un segmento cor
 
 journal.window.search.response.stream.misplaced = { $slot1 } richiede { $slot2 } e non può essere combinato con { $slot3 }
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = il tuo diario non ha potuto controllare i backup proprio ora, quindi li lascia come sono. per rimuoverli anche dai backup, aspetta e cancellali più tardi.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = il tuo diario non ha potuto controllare i backup proprio ora, quindi li lascia come sono. per rimuovere questi elementi anche dai backup, aspetta e cancellali più tardi.
 
 journal.window.view.activities.keywords = attività, giorno, calendario, faccette, fatto, riunioni, impegni
 
