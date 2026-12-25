@@ -929,11 +929,9 @@ impl RestoreIntent {
 
     pub fn output_paths(&self, journal: &Path) -> Vec<PathBuf> {
         let segment = journal.join(self.locator.relative_segment());
-        let mut paths = vec![
-            segment
-                .join(&self.witness.file.name)
-                .with_extension("jsonl"),
-        ];
+        let mut paths = vec![solstone_core_segment::glow::output(
+            segment.join(&self.witness.file.name),
+        )];
         if let Some(mark) = self.retirement.expected() {
             paths.extend(
                 mark.proposal
@@ -1778,8 +1776,17 @@ pub(super) mod tests {
                 PathBuf::from("/j/chronicle/20261009/camera/120000_60_suffix/b.jsonl")
             ]
         );
-        let no_mark = fixture(false);
+        let mut no_mark = fixture(false);
         assert_eq!(no_mark.output_paths(Path::new("/j")).len(), 1);
+        // A voice note's words go in a file of their own kind, and that is the
+        // one a restore has to keep others from writing.
+        no_mark.witness.file.name = "glow-0.gwav".into();
+        assert_eq!(
+            no_mark.output_paths(Path::new("/j")),
+            vec![PathBuf::from(
+                "/j/chronicle/20261009/camera/120000_60_suffix/glow-0.gtext"
+            )]
+        );
         let mut tampered = serde_json::to_value(&intent).unwrap();
         tampered["retirement"]["plan"]["replacement"]["proposal"]["reason"] =
             "new remainder".into();
