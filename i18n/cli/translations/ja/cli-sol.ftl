@@ -50,9 +50,9 @@ journal.cli.backup.config.teardown.recovery.read = バックアップのオフ�
 
 journal.cli.backup.config.teardown.recovery.write = バックアップのオフと削除の記録を保存できませんでした。
 
-journal.cli.backup.config.unsupported.backend = 対応していないバックアップのバックエンドです
+journal.cli.backup.config.unsupported.backend = 対応していない保存先の種類です
 
-journal.cli.backup.destination.backend.prefix = リポジトリは{ $backend }:で始まる必要があります（例: { $example }）。
+journal.cli.backup.destination.backend.prefix = リポジトリは{ $backend }:で始まる必要があります (例: { $example })。
 
 journal.cli.backup.destination.hosted = バックアップの保存先は{ $company }が運営しているため、ここで変更できる保存先はありません。サービスポータルで管理してください。
 
@@ -76,17 +76,17 @@ journal.cli.backup.destination.refused.setup.cut.short = 以前のセットア�
 
 journal.cli.backup.destination.refused.timeout = 保存先から時間内に応答がありませんでした。リポジトリと認証情報を確認してから、もう一度お試しください。何も保存されませんでした。
 
-journal.cli.backup.destination.setup.failed = そこにバックアップをセットアップできませんでした（{ $reason }）。何も保存されませんでした。
+journal.cli.backup.destination.setup.failed = そこにバックアップをセットアップできませんでした ({ $reason })。何も保存されませんでした。
 
 journal.cli.backup.destination.switch.confirm = 切り替えるには、{ $confirm_new_repository_flag }を付けてもう一度実行してください。
 
-journal.cli.backup.destination.switch.lead = それは別のリポジトリです。既存のバックアップは変更されずにそのまま残り、ジャーナルからのバックアップも復元も行われません。
+journal.cli.backup.destination.switch.lead = それは別のリポジトリです。既存のバックアップは変更されずに今の場所に残りますが、ジャーナルがそこへバックアップしたり、そこから復元したりすることはありません。
 
 journal.cli.backup.enable.complete = バックアップをオンにしました。
 
 journal.cli.backup.enable.complete.key = バックアップをオンにしました。復旧キー:{ $line_break }{ $key_grid }
 
-journal.cli.backup.enable.confirm.key = 復旧キー（書き留めてください。復元する唯一の方法です）:{ $line_break }{ $key_grid }{ $line_break }キーをパイプで戻して確認してください: { $command_enable }
+journal.cli.backup.enable.confirm.key = 復旧キー (書き留めてください。復元する唯一の方法です):{ $line_break }{ $key_grid }{ $line_break }キーをパイプで渡して確認してください: { $command_enable }
 
 journal.cli.backup.enable.destination.required = 先に保存先を設定してください: { $command_destination_set }
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.media.byte.overflow = メディアのバイト合計�
 
 journal.cli.backup.offload.media.file.overflow = メディアのファイル合計がオーバーフローしました
 
-journal.cli.backup.offload.preview.held = 読み取り専用のバックアップへの移動のプレビューは利用できません。移動処理は開始されませんでした。
+journal.cli.backup.offload.preview.held = バックアップへの移動の読み取り専用プレビューは利用できません。移動処理は開始されませんでした。
 
 journal.cli.backup.offload.restore.day.invalid = 日付が無効です。
 
@@ -154,7 +154,7 @@ journal.cli.backup.offload.restore.day.or.all = 日付か{ $all_flag }のどち�
 
 journal.cli.backup.offload.restore.day.required = 日付または{ $all_flag }を指定してください。
 
-journal.cli.backup.offload.restore.heading = バックアップからの復元:
+journal.cli.backup.offload.restore.heading = バックアップへ移動したファイルの復元:
 
 journal.cli.backup.offload.restore.reason.archive.unbound = 一部のファイルがどのバックアップにあるかジャーナルが判別できないため、復元されませんでした
 
@@ -194,7 +194,7 @@ journal.cli.backup.offload.restore.reason.repo.missing = 保存先にバック�
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = バックアッププログラムの{ $restic_program }は利用できません
 
-journal.cli.backup.offload.restore.reason.restore.conflict = 少なくとも1つのファイルについて、戻す先に別のファイルがすでにあるため、元のファイルを残し、バックアップコピーは復元されませんでした
+journal.cli.backup.offload.restore.reason.restore.conflict = 少なくとも1つのファイルについて、戻す先に別のファイルがすでにあったため、そのファイルを残し、バックアップコピーは復元されませんでした
 
 journal.cli.backup.offload.restore.reason.restore.held = 復元を進められませんでした
 
@@ -234,7 +234,7 @@ journal.cli.backup.pause.off = バックアップはオフのため、一時停�
 
 journal.cli.backup.paused = バックアップは一時停止中のため、何も実行されませんでした。再開するには`{ $resume }`を実行してください。
 
-journal.cli.backup.payload.backend = バックエンドがありません。
+journal.cli.backup.payload.backend = 保存先の種類が指定されていません。
 
 journal.cli.backup.payload.credential = 認証情報がありません: { $key }。
 
@@ -244,11 +244,11 @@ journal.cli.backup.payload.recovery.key = { $key_field }がありません。
 
 journal.cli.backup.payload.repository = リポジトリがありません。
 
-journal.cli.backup.payload.unsupported = 対応していないバックエンドです。
+journal.cli.backup.payload.unsupported = 対応していない保存先の種類です。
 
-journal.cli.backup.prune.busy = バックアップのチェックまたは別の古いバックアップの削除が実行中のため、今回は実行されませんでした。あとでもう一度お試しください。
+journal.cli.backup.prune.busy = バックアップのチェックか、古いバックアップの別の削除処理が実行中のため、今回は実行されませんでした。あとでもう一度お試しください。
 
-journal.cli.backup.prune.complete = 保持期間に基づく古いバックアップの削除が完了しました。
+journal.cli.backup.prune.complete = 保持設定に基づく古いバックアップの削除が完了しました。
 
 journal.cli.backup.prune.damaged = チェックでバックアップの破損が見つかったため、古いバックアップの削除を保留しています。サポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
 
@@ -294,7 +294,7 @@ journal.cli.backup.prune.failure.unknown.code = 古いバックアップの削�
 
 journal.cli.backup.prune.failure.unreachable = 古いバックアップの削除に失敗しました: 保存先に接続できませんでした。
 
-journal.cli.backup.prune.skipped = 古いバックアップの削除をスキップしました（オフまたは未構成のため）。
+journal.cli.backup.prune.skipped = 古いバックアップの削除をスキップしました (オフまたは未構成のため)。
 
 journal.cli.backup.recovery.key.missing = 復旧キーが設定されていません。
 
@@ -304,9 +304,9 @@ journal.cli.backup.restore.begun.backup.not.found = 復元に失敗しました:
 
 journal.cli.backup.restore.complete = 復元が完了しました: { $counters }、{ $integrity_field }{ $integrity }、{ $resume_field }{ $resumable }。
 
-journal.cli.backup.restore.degraded.integrity.failed = 復元の完了時に問題が発生しました: { $counters }。バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはバックアップに設定されません ({ $reason_field }{ $code })。
+journal.cli.backup.restore.degraded.integrity.failed = 復元の完了時に問題が発生しました: { $counters }。バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはこのバックアップを使うように設定されていません ({ $reason_field }{ $code })。
 
-journal.cli.backup.restore.degraded.integrity.unverified = 復元の完了時に問題が発生しました: { $counters }。その後のチェックでバックアップに問題がないか確認できなかったため、ジャーナルはバックアップに設定されません ({ $reason_field }{ $code })。
+journal.cli.backup.restore.degraded.integrity.unverified = 復元の完了時に問題が発生しました: { $counters }。その後のチェックでバックアップに問題がないか確認できなかったため、ジャーナルはこのバックアップを使うように設定されていません ({ $reason_field }{ $code })。
 
 journal.cli.backup.restore.degraded.other = 復元の完了時に問題が発生しました: { $counters }。不完全な検証データで復元が完了しました ({ $reason_field }{ $code })。
 
@@ -328,7 +328,7 @@ journal.cli.backup.restore.failure.destination.admission.failed = 復元に失�
 
 journal.cli.backup.restore.failure.destination.invalid = 復元に失敗しました: 保存先が無効です。{ $counters }。
 
-journal.cli.backup.restore.failure.destination.publish.failed = 復元に失敗しました: 復元したジャーナルを保存先に保存できませんでした。{ $counters }。
+journal.cli.backup.restore.failure.destination.publish.failed = 復元に失敗しました: 復元したジャーナルを復元先に保存できませんでした。{ $counters }。
 
 journal.cli.backup.restore.failure.full.scan.failed = 復元に失敗しました: 復元したジャーナルのフルスキャンに失敗しました。{ $counters }。
 
@@ -336,7 +336,7 @@ journal.cli.backup.restore.failure.insufficient.free.space = 復元に失敗し�
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = 復元に失敗しました: 復元したファイルをチェックできませんでした。{ $counters }。
 
-journal.cli.backup.restore.failure.integrity.failed = 復元に失敗しました: バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはバックアップに設定されません。{ $counters }。
+journal.cli.backup.restore.failure.integrity.failed = 復元に失敗しました: バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはこのバックアップを使うように設定されていません。{ $counters }。
 
 journal.cli.backup.restore.failure.integrity.unverified = 復元に失敗しました: その後のチェックでバックアップに問題がないか確認できなかったため、ジャーナルはまだ使える状態ではありません。{ $counters }。同じ復元をもう一度実行するか、代わりに新しいジャーナルを開始してください。
 
@@ -390,7 +390,7 @@ journal.cli.backup.restore.hosted.choose.missing = スナップショット'{ $s
 
 journal.cli.backup.restore.hosted.choose.noninteractive = 複数のバックアップがあります。1つ選ぶには{ $flag }を付けて再実行してください。
 
-journal.cli.backup.restore.hosted.choose.prompt = バックアップ番号またはスナップショットIDを入力してください（キャンセルは{ $quit }）:
+journal.cli.backup.restore.hosted.choose.prompt = バックアップ番号またはスナップショットIDを入力してください (キャンセルは{ $quit }):
 
 journal.cli.backup.restore.hosted.done = 復元が完了しました。
 
@@ -406,11 +406,11 @@ journal.cli.backup.restore.hosted.error.operation.missing = 完了前に復元�
 
 journal.cli.backup.restore.hosted.error.portal.url = ジャーナルが安全でない承認URLまたは空の承認URLを返しました。
 
-journal.cli.backup.restore.hosted.error.recovery.mismatch = 指定したスナップショットまたはサブツリーが保留中の復旧 ({ $snapshot }, { $subtree }) と一致しません。
+journal.cli.backup.restore.hosted.error.recovery.mismatch = 指定したスナップショットまたはサブツリーが保留中の復旧 ({ $snapshot }, { $subtree })と一致しません。
 
 journal.cli.backup.restore.hosted.error.recovery.not.hosted = ジャーナルは{ $company }が運営する暗号化バックアップではなく、自分で用意したストレージからの復旧で一時停止しています。代わりに{ $cmd }を実行してください。
 
-journal.cli.backup.restore.hosted.error.recovery.state = ジャーナルは復旧中 ({ $state }) で一時停止しているため、今は{ $company }が運営する暗号化バックアップの復元を開始できません。確認するには{ $cmd }を実行してください。
+journal.cli.backup.restore.hosted.error.recovery.state = ジャーナルは復旧中 ({ $state })で一時停止しているため、今は{ $company }が運営する暗号化バックアップの復元を開始できません。確認するには{ $cmd }を実行してください。
 
 journal.cli.backup.restore.hosted.error.refused = 復元が拒否されました。
 
@@ -418,9 +418,9 @@ journal.cli.backup.restore.hosted.error.subscription = 暗号化バックアッ�
 
 journal.cli.backup.restore.hosted.error.timeout = 復元の承認待ちがタイムアウトしました。
 
-journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }実行中のジャーナルのローカル接続経由で、そのバックアップのセットアップ中または復旧の一時停止中に{ $company }が運営する暗号化バックアップを復元します。{ $line_break }{ $line_break }オプション:{ $line_break }  { $flag_file }  ファイルから復旧キーを読み取る{ $line_break }  { $flag_stdin }        標準入力から復旧キーを読み取る{ $line_break }  { $flag_snap }           復元するスナップショットID（または復旧時の検証対象）{ $line_break }  { $flag_sub }       想定するサブツリーを検証する{ $line_break }  { $flag_wait }       サービスポータルの承認を待つ秒数（デフォルト900）{ $line_break }  { $flag_poll }      ステータス確認の間隔秒数（デフォルト2）{ $line_break }  { $flag_no_qr }                     ターミナルへのQRコード表示をスキップする{ $line_break }  { $flag_ascii }                  ターミナルのQRコードを通常のASCII文字で描画する{ $line_break }  { $flag_json }                      JSON結果を1件出力する（承認リンクはstderrへ）
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }セットアップ中か、そのバックアップからの復旧が一時停止しているときに、{ $company }が運営する暗号化バックアップを、実行中のジャーナルのローカル接続経由で復元します。{ $line_break }{ $line_break }オプション:{ $line_break }  { $flag_file }  ファイルから復旧キーを読み取る{ $line_break }  { $flag_stdin }        標準入力から復旧キーを読み取る{ $line_break }  { $flag_snap }           復元するスナップショットID (または復旧時の検証対象){ $line_break }  { $flag_sub }       想定するサブツリーを検証する{ $line_break }  { $flag_wait }       サービスポータルの承認を待つ秒数 (デフォルト900){ $line_break }  { $flag_poll }      ステータス確認の間隔秒数 (デフォルト2){ $line_break }  { $flag_no_qr }                     ターミナルへのQRコード表示をスキップする{ $line_break }  { $flag_ascii }                  ターミナルのQRコードを通常のASCII文字で描画する{ $line_break }  { $flag_json }                      JSON結果を1件出力する (承認リンクはstderrへ)
 
-journal.cli.backup.restore.hosted.portal = サービスポータルで復元を承認してください（どのブラウザでも可）: { $url }
+journal.cli.backup.restore.hosted.portal = サービスポータルで復元を承認してください (どのブラウザでも可): { $url }
 
 journal.cli.backup.restore.hosted.prompt.key = 復旧キー:
 
@@ -438,7 +438,7 @@ journal.cli.backup.restore.recording.failure.destination.admission.failed = 結�
 
 journal.cli.backup.restore.recording.failure.destination.invalid = 結果の記録にも失敗しました: 保存先が無効です。
 
-journal.cli.backup.restore.recording.failure.destination.publish.failed = 結果の記録にも失敗しました: 復元したジャーナルを保存先に保存できませんでした。
+journal.cli.backup.restore.recording.failure.destination.publish.failed = 結果の記録にも失敗しました: 復元したジャーナルを復元先に保存できませんでした。
 
 journal.cli.backup.restore.recording.failure.full.scan.failed = 結果の記録にも失敗しました: 復元したジャーナルのフルスキャンに失敗しました。
 
@@ -446,7 +446,7 @@ journal.cli.backup.restore.recording.failure.insufficient.free.space = 結果の
 
 journal.cli.backup.restore.recording.failure.integrity.check.io.failed = 結果の記録にも失敗しました: 復元したファイルをチェックできませんでした。
 
-journal.cli.backup.restore.recording.failure.integrity.failed = 結果の記録にも失敗しました: バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはバックアップに設定されません。
+journal.cli.backup.restore.recording.failure.integrity.failed = 結果の記録にも失敗しました: バックアップの整合性チェックに失敗し、破損している可能性があるため、ジャーナルはこのバックアップを使うように設定されていません。
 
 journal.cli.backup.restore.recording.failure.integrity.unverified = 結果の記録にも失敗しました: その後のチェックでバックアップに問題がないか確認できなかったため、ジャーナルはまだ使える状態ではありません。
 
@@ -516,7 +516,7 @@ journal.cli.backup.rotation.failure.locked = ローテーションに失敗し�
 
 journal.cli.backup.rotation.failure.not.turned.on.in.portal = ローテーションに失敗しました: サービスポータルで暗号化バックアップがオンになっていません。
 
-journal.cli.backup.rotation.failure.pds.recovery.bound = ジャーナルの個人データサーバーが復旧キーに依存しているため、復旧キーを置き換えられません。
+journal.cli.backup.rotation.failure.pds.recovery.bound = ジャーナルのパーソナルデータサーバーが復旧キーに依存しているため、復旧キーを置き換えられません。
 
 journal.cli.backup.rotation.failure.rclone.unavailable = ローテーションに失敗しました: { $rclone_program }プログラムは利用できません。
 
@@ -536,7 +536,7 @@ journal.cli.backup.rotation.failure.unknown.code = ローテーションに失�
 
 journal.cli.backup.rotation.failure.unreachable = ローテーションに失敗しました: 保存先に接続できませんでした。
 
-journal.cli.backup.rotation.key = 新しい復旧キー（書き留めてください）:{ $line_break }{ $key_grid }
+journal.cli.backup.rotation.key = 新しい復旧キー (書き留めてください):{ $line_break }{ $key_grid }
 
 journal.cli.backup.rotation.keys.changing = 新しい復旧キーへの変更が完了しませんでした。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。同じ新しいキーで完了させるには、もう一度キーを置き換えてください。それでもうまくいかない場合は、サポートにお問い合わせください。
 
@@ -544,9 +544,9 @@ journal.cli.backup.rotation.keys.replaced = `{ $command_show }`を実行して�
 
 journal.cli.backup.rotation.keys.unchanged = 復旧キーは置き換えられませんでした。保存済みのキーをそのまま保管してください。
 
-journal.cli.backup.rotation.skipped = 復旧キーのローテーションをスキップしました（バックアップが未構成のため）。
+journal.cli.backup.rotation.skipped = 復旧キーのローテーションをスキップしました (バックアップが未構成のため)。
 
-journal.cli.backup.run.complete = バックアップが完了しました（スナップショット{ $snapshot }）。
+journal.cli.backup.run.complete = バックアップが完了しました (スナップショット{ $snapshot })。
 
 journal.cli.backup.run.failure.access = バックアップに失敗しました: 保存先でこの書き込みの権限が拒否されました。
 
@@ -587,14 +587,14 @@ journal.cli.backup.run.failure.unknown.code = バックアップに失敗しま�
 journal.cli.backup.run.failure.unreachable = バックアップに失敗しました: 保存先に接続できませんでした。
 
 journal.cli.backup.run.partial.snapshot.count = { $quantity ->
-   *[other] バックアップは一部のみ完了しました（スナップショット{ $snapshot }）。{ $count }個のファイルを読み取れなかったため、含まれていません。修正したら、もう一度`{ $command }`を実行してください。
+   *[other] バックアップは一部のみ完了しました (スナップショット{ $snapshot })。{ $count }個のファイルを読み取れなかったため、含まれていません。修正したら、もう一度`{ $command }`を実行してください。
 }
 
 journal.cli.backup.run.partial.snapshot.count.reason = { $quantity ->
-   *[other] バックアップは一部のみ完了しました（スナップショット{ $snapshot }）。{ $count }個のファイルを読み取れなかったため、含まれていません。最初の理由: { $reason }。修正したら、もう一度`{ $command }`を実行してください。
+   *[other] バックアップは一部のみ完了しました (スナップショット{ $snapshot })。{ $count }個のファイルを読み取れなかったため、含まれていません。最初の理由: { $reason }。修正したら、もう一度`{ $command }`を実行してください。
 }
 
-journal.cli.backup.run.partial.snapshot.unmeasured = バックアップは一部のみ完了しました（スナップショット{ $snapshot }）。一部のファイルを読み取れなかったため、含まれていません。修正したら、もう一度`{ $command_run }`を実行してください。
+journal.cli.backup.run.partial.snapshot.unmeasured = バックアップは一部のみ完了しました (スナップショット{ $snapshot })。一部のファイルを読み取れなかったため、含まれていません。修正したら、もう一度`{ $command_run }`を実行してください。
 
 journal.cli.backup.run.partial.unconfirmed.count = { $quantity ->
    *[other] バックアップは一部のみ完了しました。{ $count }個のファイルを読み取れなかったため、含まれていません。また、スナップショットを確認できませんでした。修正したら、もう一度`{ $command }`を実行してください。
@@ -606,7 +606,7 @@ journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
 
 journal.cli.backup.run.partial.unconfirmed.unmeasured = バックアップは一部のみ完了しました。一部のファイルを読み取れなかったため、含まれていません。また、スナップショットを確認できませんでした。修正したら、もう一度`{ $command_run }`を実行してください。
 
-journal.cli.backup.run.skipped = バックアップをスキップしました（オフまたは未構成のため）。
+journal.cli.backup.run.skipped = バックアップをスキップしました (オフまたは未構成のため)。
 
 journal.cli.backup.run.taken.over = バックアップに失敗しました: ジャーナルの別のコピーが暗号化バックアップを引き継いだため、ここではオフになっています。
 
@@ -630,7 +630,7 @@ journal.cli.backup.teardown.already.off = バックアップはすでにオフ�
 
 journal.cli.backup.teardown.backup.only.held = 一部のメディアの唯一のコピーがバックアップにあるため、バックアップは変更されませんでした。先にバックアップページからすべて復元し、もう一度お試しください。
 
-journal.cli.backup.teardown.confirm = { $yes_flag }なしでのバックアップの終了と消去は拒否されます。これにより、すべてのスナップショットの参照が消えます。
+journal.cli.backup.teardown.confirm = { $yes_flag }がないため、バックアップの終了と消去は行いませんでした。実行すると、すべてのスナップショットが失われます。
 
 journal.cli.backup.teardown.prelaunch.held = ここではバックアップのオフと削除は利用できません。バックアップは変更されませんでした。
 
@@ -698,15 +698,15 @@ journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }�
 
 journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }このヘルプメッセージを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }通常出力の代わりに{ $json_format }を出力する
 
-journal.cli.brain.hold.capacity = 認証情報の保留容量を利用できません
+journal.cli.brain.hold.capacity = 認証情報の保留容量は利用できません
 
-journal.cli.brain.hold.invalid.provider = 対応していない認証情報の保留プロバイダーです
+journal.cli.brain.hold.invalid.provider = 認証情報の保留に対応していないプロバイダーです
 
 journal.cli.brain.hold.root.changed = 受け入れ済みのジャーナルのルートが変更されました
 
 journal.cli.brain.hold.superseded = 認証情報の検証が置き換えられました
 
-journal.cli.brain.hold.unavailable = 認証情報の保留状態を利用できません
+journal.cli.brain.hold.unavailable = 認証情報の保留状態は利用できません
 
 journal.cli.brain.ready.byo = 思考の準備完了: 自分のモデル
 
@@ -748,15 +748,15 @@ journal.cli.brain.ready.unknown.model = 思考の準備完了: 不明{ $model }
 
 journal.cli.brain.ready.unknown.model.checked = 思考の準備完了: 不明{ $model }、確認は{ $age }前
 
-journal.cli.brain.settlement.fingerprint.changed = 検証後に保護されたフィンガープリントキーが変更されました
+journal.cli.brain.settlement.fingerprint.changed = 保護されたフィンガープリントキーが、検証後に変更されました
 
-journal.cli.brain.settlement.publication.changed = 公開後に認証情報の検証が変更されました
+journal.cli.brain.settlement.publication.changed = 反映後に認証情報の検証が変更されました
 
 journal.cli.brain.settlement.root.changed = 受け入れ済みのジャーナルのパスが変更されました
 
 journal.cli.brain.settlement.selection.changed = 更新中に認証情報の選択が変更されました
 
-journal.cli.brain.settlement.unconfirmed = 認証情報の検証の公開を確認できませんでした
+journal.cli.brain.settlement.unconfirmed = 認証情報の検証結果の反映を確認できませんでした
 
 journal.cli.brain.settlement.validation.changed = 更新後に認証情報の検証が変更されました
 
@@ -800,7 +800,7 @@ journal.cli.brain.validation.must.be.an.object = オブジェクトである必�
 
 journal.cli.brain.validation.must.be.evidence.recordable = 証拠として残せる値である必要があります
 
-journal.cli.brain.validation.must.be.non.empty = 空でない値である必要があります
+journal.cli.brain.validation.must.be.non.empty = 空にできません
 
 journal.cli.brain.validation.must.be.null.when.aggregate.state.is.ready = { $token_aggregate_state }がreadyのときはnullである必要があります
 
@@ -860,7 +860,7 @@ journal.cli.brain.writer.brain.refresh.run.id.changed = 頭脳の更新実行ID�
 
 journal.cli.brain.writer.brain.runtime.failure.marker.changed = 頭脳のランタイム障害マーカーが変更されました
 
-journal.cli.brain.writer.configuration.rejection.changed.after.publication = 公開後に構成の拒否が変更されました
+journal.cli.brain.writer.configuration.rejection.changed.after.publication = 反映後に構成の拒否が変更されました
 
 journal.cli.brain.writer.credential.authority.changed.during.inspection = 調査中に認証情報の管理元が変更されました
 
@@ -894,9 +894,9 @@ journal.cli.brain.writer.credential.observations.are.not.an.object = 認証情�
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = 調査中に認証情報のプロセス状態が変更されました
 
-journal.cli.brain.writer.credential.publication.reservation.is.absent = 認証情報の公開予約がありません
+journal.cli.brain.writer.credential.publication.reservation.is.absent = 認証情報の反映の予約がありません
 
-journal.cli.brain.writer.credential.rejection.changed.after.publication = 公開後に認証情報の拒否が変更されました
+journal.cli.brain.writer.credential.rejection.changed.after.publication = 反映後に認証情報の拒否が変更されました
 
 journal.cli.brain.writer.credential.rejection.changed.during.refresh = 更新中に認証情報の拒否が変更されました
 
@@ -904,17 +904,17 @@ journal.cli.brain.writer.credential.rejection.changed.during.validation = 検証
 
 journal.cli.brain.writer.field.must.be.an.object = { $field }はオブジェクトである必要があります
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.after.rejection = 拒否後に保護されたフィンガープリントキーが変更されました
+journal.cli.brain.writer.protected.fingerprint.key.changed.after.rejection = 保護されたフィンガープリントキーが、拒否後に変更されました
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.during.admission = 受け入れ判定中に保護されたフィンガープリントキーが変更されました
+journal.cli.brain.writer.protected.fingerprint.key.changed.during.admission = 保護されたフィンガープリントキーが、受け入れ判定中に変更されました
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.during.inspection = 調査中に保護されたフィンガープリントキーが変更されました
+journal.cli.brain.writer.protected.fingerprint.key.changed.during.inspection = 保護されたフィンガープリントキーが、調査中に変更されました
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.during.validation = 検証中に保護されたフィンガープリントキーが変更されました
+journal.cli.brain.writer.protected.fingerprint.key.changed.during.validation = 保護されたフィンガープリントキーが、検証中に変更されました
 
-journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.a.credential.binding.exists = 認証情報の紐付けが存在する間に保護されたフィンガープリントキーがありません
+journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.a.credential.binding.exists = 認証情報の紐付けがあるのに、保護されたフィンガープリントキーがありません
 
-journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.credential.authority.exists = 認証情報の管理元が存在する間に保護されたフィンガープリントキーがありません
+journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.credential.authority.exists = 認証情報の管理元があるのに、保護されたフィンガープリントキーがありません
 
 journal.cli.brain.writer.protected.fingerprint.key.is.unavailable = 保護されたフィンガープリントキーは利用できません
 
@@ -924,7 +924,7 @@ journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = 拒
 
 journal.cli.brain.writer.rejection.receipt.root.provider.changed = 拒否の控えのルートまたはプロバイダーが変更されました
 
-journal.cli.brain.writer.settled.credential.observation.changed.during.work = 確定した認証情報の観測値が変更されました
+journal.cli.brain.writer.settled.credential.observation.changed.during.work = 確定した認証情報の観測値が、処理中に変更されました
 
 journal.cli.brain.writer.validation.result.does.not.match.its.credential = 検証結果が認証情報と一致しません
 
@@ -964,7 +964,7 @@ journal.cli.offload.stopped.archive.deadline.exceeded = バックアップへの
 
 journal.cli.offload.stopped.archive.invalid.credential.expiry = バックアップへの移動が停止しました: アーカイブの認証情報の有効期限が無効です。
 
-journal.cli.offload.stopped.archive.invalid.selection = バックアップへの移動が停止しました: アーカイブの対象には、絶対パスの空でない選択が必要です。
+journal.cli.offload.stopped.archive.invalid.selection = バックアップへの移動が停止しました: アーカイブの対象には、絶対パスを1つ以上選択する必要があります。
 
 journal.cli.offload.stopped.archive.journal.identity.changed = バックアップへの移動が停止しました: ジャーナルを確認できませんでした。
 
@@ -978,7 +978,7 @@ journal.cli.offload.stopped.archive.snapshot.identity.invalid = バックアッ�
 
 journal.cli.offload.stopped.archive.source.unavailable = バックアップへの移動が停止しました: 準備済みのアーカイブファイルを確認できませんでした。
 
-journal.cli.offload.stopped.archive.tool.unavailable = バックアップへの移動が停止しました: アーカイブツールが利用できません。
+journal.cli.offload.stopped.archive.tool.unavailable = バックアップへの移動が停止しました: アーカイブツールは利用できません。
 
 journal.cli.offload.stopped.archive.unresolved.activity = バックアップへの移動が停止しました: ジャーナルに未完了のバックアップまたは復元処理が残っています。
 
@@ -992,13 +992,13 @@ journal.cli.offload.stopped.broker.unreachable = バックアップへの移動�
 
 journal.cli.offload.stopped.creation = バックアップへの移動が停止しました: 提案の作成が完了しませんでした。
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = バックアップへの移動が停止しました: { $company }はバックアップを運営していません。
+journal.cli.offload.stopped.hosted.entitlement.inactive = バックアップへの移動が停止しました: { $company }はこのジャーナルのバックアップを運営していません。
 
 journal.cli.offload.stopped.inputs.io = バックアップへの移動が停止しました: ジャーナル内のファイルを開いたり読み取ったりできませんでした。
 
-journal.cli.offload.stopped.inputs.space = バックアップへの移動が停止しました: このコンピューターに十分な空き容量がありません（空き{ $available }、必要{ $required }）。
+journal.cli.offload.stopped.inputs.space = バックアップへの移動が停止しました: このコンピューターに十分な空き容量がありません (空き{ $available }、必要{ $required })。
 
-journal.cli.offload.stopped.native.start = バックアップへの移動が停止しました: アーカイブ開始が拒否されました（ステータス{ $status }）。
+journal.cli.offload.stopped.native.start = バックアップへの移動が停止しました: アーカイブ開始が拒否されました (ステータス{ $status })。
 
 journal.cli.offload.stopped.plan.incomplete = バックアップへの移動が停止しました: 提案の準備が完了しませんでした。
 
@@ -1006,7 +1006,7 @@ journal.cli.offload.stopped.planning = バックアップへの移動が停止�
 
 journal.cli.offload.stopped.readback = バックアップへの移動が停止しました: バックアップからのコピーの読み戻しに失敗しました。
 
-journal.cli.offload.stopped.readback.credentials.unavailable = バックアップへの移動が停止しました: アーカイブの読み取り用認証情報が利用できません。
+journal.cli.offload.stopped.readback.credentials.unavailable = バックアップへの移動が停止しました: アーカイブの読み取り用認証情報は利用できません。
 
 journal.cli.offload.stopped.readback.incomplete.discovery = バックアップへの移動が停止しました: アーカイブの走査ですべてのノードを把握できませんでした。
 
@@ -1022,9 +1022,9 @@ journal.cli.offload.stopped.readback.target.root.changed = バックアップへ
 
 journal.cli.offload.stopped.readback.tool.changed = バックアップへの移動が停止しました: インストール済みのアーカイブツールが変更されました。もう一度お試しください。
 
-journal.cli.offload.stopped.readback.tool.failed = バックアップへの移動が停止しました: アーカイブの読み取りコマンドに失敗しました。
+journal.cli.offload.stopped.readback.tool.failed = バックアップへの移動が停止しました: アーカイブの読み取りコマンドが失敗しました。
 
-journal.cli.offload.stopped.readback.tool.unavailable = バックアップへの移動が停止しました: インストール済みのアーカイブツールが利用できません。
+journal.cli.offload.stopped.readback.tool.unavailable = バックアップへの移動が停止しました: インストール済みのアーカイブツールは利用できません。
 
 journal.cli.offload.stopped.readback.unsupported = バックアップへの移動が停止しました: このプラットフォームではアーカイブ済みファイルの読み取りは利用できません。
 
@@ -1120,7 +1120,7 @@ journal.cli.segment.check.index = 索引の有無
 
 journal.cli.segment.check.index.absent = ジャーナルの索引は利用できません
 
-journal.cli.segment.check.index.error = ジャーナルの索引エラー: { $error }（実行: { $index_command }）
+journal.cli.segment.check.index.error = ジャーナルの索引エラー: { $error } (実行: { $index_command })
 
 journal.cli.segment.check.index.missing = 区間は索引に登録されていません
 
@@ -1148,11 +1148,11 @@ journal.cli.segment.guard.binding = ジャーナルを確認できなかった�
 
 journal.cli.segment.guard.reserved = この場所はジャーナルの操作用に予約されているため、変更できません
 
-journal.cli.segment.help.inspect = usage: { $syntax }{ $break }{ $break }位置引数:{ $break }{ $option_3 }区間のパス: { $example_path }（例:{ $break }{ $syntax_line_4 }{ $break }{ $break }オプション:{ $break }{ $option_7 }このヘルプメッセージを表示して終了する{ $break }{ $option_8 }{ $json_format }として出力する
+journal.cli.segment.help.inspect = usage: { $syntax }{ $break }{ $break }位置引数:{ $break }{ $option_3 }区間のパス: { $example_path } (例:{ $break }{ $syntax_line_4 }{ $break }{ $break }オプション:{ $break }{ $option_7 }このヘルプメッセージを表示して終了する{ $break }{ $option_8 }{ $json_format }として出力する
 
 journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }位置引数:{ $break }{ $option_5 }{ $day_format }形式の日付{ $break }{ $break }オプション:{ $break }{ $option_8 }このヘルプメッセージを表示して終了する{ $break }{ $option_9 }特定のストリームに絞り込む{ $break }{ $option_10 }{ $json_format }として出力する
 
-journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }位置引数:{ $break }{ $option_6 }区間のパス: { $example_path }（例:{ $break }{ $syntax_line_7 }{ $break }{ $break }オプション:{ $break }{ $option_10 }このヘルプメッセージを表示して終了する{ $break }{ $option_11 }移動先の日付（{ $day_format }）{ $break }{ $option_12 }新しい時刻（{ $time_format }）。元の長さは維持する{ $break }{ $option_13 }変更せずに計画を表示する{ $break }{ $option_14 }詳細な進行状況を表示する
+journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }位置引数:{ $break }{ $option_6 }区間のパス: { $example_path } (例:{ $break }{ $syntax_line_7 }{ $break }{ $break }オプション:{ $break }{ $option_10 }このヘルプメッセージを表示して終了する{ $break }{ $option_11 }移動先の日付 ({ $day_format }){ $break }{ $option_12 }新しい時刻 ({ $time_format })。元の長さは維持する{ $break }{ $option_13 }変更せずに計画を表示する{ $break }{ $option_14 }詳細な進行状況を表示する
 
 journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ジャーナルの区間を調べて管理する{ $break }{ $break }位置引数:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }指定した日の区間を一覧表示する{ $break }{ $option_7 }区間のメタデータを表示する{ $break }{ $option_8 }区間の整合性を検証する{ $break }{ $option_9 }区間を別の日付や時刻へ移動する{ $break }{ $break }オプション:{ $break }{ $option_12 }このヘルプメッセージを表示して終了する{ $break }{ $option_13 }詳細出力をオンにする{ $break }{ $option_14 }デバッグログをオンにする
 
@@ -1173,26 +1173,26 @@ journal.cli.segment.inspect.events = { $quantity ->
 }
 
 journal.cli.segment.inspect.events.tracts = { $quantity ->
-   *[other] イベント: { $entries }件（{ $tracts }）
+   *[other] イベント: { $entries }件 ({ $tracts })
 }
 
-journal.cli.segment.inspect.files = ファイル（{ $count }）:
+journal.cli.segment.inspect.files = ファイル ({ $count }):
 
-journal.cli.segment.inspect.index.error = 索引: エラー ({ $error })（実行: { $index_command }）
+journal.cli.segment.inspect.index.error = 索引: エラー ({ $error }) - 実行: { $index_command }
 
 journal.cli.segment.inspect.index.missing = 索引: 未登録
 
 journal.cli.segment.inspect.index.unavailable = 索引: 利用不可
 
 journal.cli.segment.inspect.indexed = { $quantity ->
-   *[other] 索引: 登録済み（{ $chunks }チャンク）
+   *[other] 索引: 登録済み ({ $chunks }チャンク)
 }
 
 journal.cli.segment.inspect.next = 次: { $next }
 
-journal.cli.segment.inspect.next.none = 次: （なし）
+journal.cli.segment.inspect.next.none = 次: (なし)
 
-journal.cli.segment.inspect.next.tail = 次: （末尾）
+journal.cli.segment.inspect.next.tail = 次: (末尾)
 
 journal.cli.segment.inspect.path = 区間:       { $path }
 
@@ -1200,7 +1200,7 @@ journal.cli.segment.inspect.prev = 前: { $previous }
 
 journal.cli.segment.inspect.prev.missing = 前: { $path } [なし]
 
-journal.cli.segment.inspect.prev.none = 前: （なし）
+journal.cli.segment.inspect.prev.none = 前: (なし)
 
 journal.cli.segment.inspect.size = サイズ: { $size }
 
@@ -1208,7 +1208,7 @@ journal.cli.segment.inspect.stream = ストリーム: { $stream }
 
 journal.cli.segment.inspect.stream.seq = ストリーム: { $stream } (seq { $sequence })
 
-journal.cli.segment.inspect.talents = 処理モジュール（{ $count }）:
+journal.cli.segment.inspect.talents = 処理モジュール ({ $count }):
 
 journal.cli.segment.inspect.time = 時刻:       { $range } ({ $seconds }s)
 
@@ -1228,7 +1228,7 @@ journal.cli.segment.list.heading.time = 時刻
 
 journal.cli.segment.missing = 区間が見つかりません: { $path }
 
-journal.cli.segment.move.day.format = 無効な{ $to_day_flag }形式です: { $to_day }（{ $date_format }が必要）
+journal.cli.segment.move.day.format = 無効な{ $to_day_flag }形式です: { $to_day } ({ $date_format }が必要)
 
 journal.cli.segment.move.directory.created = ディレクトリを作成しました: { $path }
 
@@ -1243,7 +1243,7 @@ journal.cli.segment.move.dry = [予行] 変更は行っていません
 journal.cli.segment.move.events.none = 書き換える{ $event_file }はありません
 
 journal.cli.segment.move.events.rewritten = { $quantity ->
-   *[other] { $event_file }を{ $count }行書き換えました（日付: { $source_day }->{ $destination_day }、区間: { $source }->{ $destination }）
+   *[other] { $event_file }を{ $count }行書き換えました (日付: { $source_day }->{ $destination_day }、区間: { $source }->{ $destination })
 }
 
 journal.cli.segment.move.exists = { $day }/{ $stream }に区間{ $segment }がすでにあります。別の時刻を指定するには{ $to_time_flag }を使ってください。
@@ -1266,7 +1266,7 @@ journal.cli.segment.move.fail.tail.malformed = 移動後の手順4のストリ�
 
 journal.cli.segment.move.fail.tail.no.record = 移動後の手順4のストリーム末尾の修復で整合性が取れませんでした: ストリームのレコードがありません。識別子は再作成されませんでした
 
-journal.cli.segment.move.fail.tail.write = 移動後の手順4のストリーム末尾の修復で整合性が取れませんでした: アトミックな公開に失敗しました
+journal.cli.segment.move.fail.tail.write = 移動後の手順4のストリーム末尾の修復で整合性が取れませんでした: アトミックな反映に失敗しました
 
 journal.cli.segment.move.markers.touched = 状態マーカーを更新しました: { $days }
 
@@ -1279,20 +1279,20 @@ journal.cli.segment.move.no.slot = { $to_day }の{ $destination_segment }付近�
 journal.cli.segment.move.plan = 移動: { $source } -> { $destination }
 
 journal.cli.segment.move.plan.ambiguous = { $quantity ->
-   *[other] パッチを当てる後続: （あいまい: 後続{ $count }個）
+   *[other] パッチを当てる後続: (あいまい: 後続{ $count }個)
 }
 
 journal.cli.segment.move.plan.events = { $event_file }の行数: { $count }
 
 journal.cli.segment.move.plan.index = 索引チャンク: { $chunks }
 
-journal.cli.segment.move.plan.index.error = 索引の読み取りエラー: { $error }（削除と再索引付けを試みます。実行: { $index_command }）
+journal.cli.segment.move.plan.index.error = 索引の読み取りエラー: { $error } (削除と再索引付けを試みます。実行: { $index_command })
 
 journal.cli.segment.move.plan.markers = 状態マーカー: { $source_day }, { $destination_day }
 
 journal.cli.segment.move.plan.successor = パッチを当てる後続: { $path }
 
-journal.cli.segment.move.plan.tail = パッチを当てる後続: （なし、ストリームの末尾）
+journal.cli.segment.move.plan.tail = パッチを当てる後続: (なし、ストリームの末尾)
 
 journal.cli.segment.move.running = 移動を実行しています…
 
@@ -1304,15 +1304,15 @@ journal.cli.segment.move.stream.mismatch = ストリームが一致しません:
 
 journal.cli.segment.move.stream.rebuilt = ストリームの状態を再構築しました: { $stream }
 
-journal.cli.segment.move.successor.none = パッチを当てる後続はありません（ストリームの末尾）
+journal.cli.segment.move.successor.none = パッチを当てる後続はありません (ストリームの末尾)
 
 journal.cli.segment.move.successor.patched = 後続{ $path }にパッチを当てました
 
 journal.cli.segment.move.talents = { $command }により、変更された日の日次処理モジュールが再実行されます
 
-journal.cli.segment.move.time.format = 無効な{ $to_time_flag }形式です: { $time }（{ $time_format }が必要）
+journal.cli.segment.move.time.format = 無効な{ $to_time_flag }形式です: { $time } ({ $time_format }が必要)
 
-journal.cli.segment.path.syntax = 区間パスは{ $path_form }である必要があります（例: { $example }）
+journal.cli.segment.path.syntax = 区間パスは{ $path_form }である必要があります (例: { $example })
 
 journal.cli.segment.relocation.deleted = 区間は所有者によって削除されました
 
@@ -1332,15 +1332,15 @@ journal.cli.segment.verify.result = { $quantity ->
    *[other] { $total }件中{ $passed }件のチェックに合格しました
 }
 
-journal.cli.sol.call.activities.day.invalid = エラー: 無効な日付'{ $value }'
+journal.cli.sol.call.activities.day.invalid = エラー: 日付'{ $value }'は無効です
 
-journal.cli.sol.call.activities.day.missing = エラー: 日付が必要です（引数で指定するか、{ $literal_1 }を設定してください）。
+journal.cli.sol.call.activities.day.missing = エラー: 日付が必要です (引数で指定するか、{ $literal_1 }を設定してください)。
 
 journal.cli.sol.call.activities.empty = アクティビティが見つかりませんでした。
 
 journal.cli.sol.call.activities.exists = エラー: アクティビティはすでにあります: { $detail }
 
-journal.cli.sol.call.activities.facet.missing = エラー: 分野が必要です（引数で指定するか、{ $literal_1 }を設定してください）。
+journal.cli.sol.call.activities.facet.missing = エラー: 分野が必要です (引数で指定するか、{ $literal_1 }を設定してください)。
 
 journal.cli.sol.call.activities.facet.unknown = エラー: 分野'{ $facet }'の不明なアクティビティです: { $activity_type }
 
@@ -1358,9 +1358,9 @@ journal.cli.sol.call.activities.participation.name = エラー: { $literal_1 }[{
 
 journal.cli.sol.call.activities.participation.object = エラー: { $literal_1 }[{ $index }]はオブジェクトである必要があります
 
-journal.cli.sol.call.activities.participation.role = エラー: { $literal_1 }[{ $index }]に無効な役割'{ $role }'があります（次のいずれかが必要です: ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }']）
+journal.cli.sol.call.activities.participation.role = エラー: { $literal_1 }[{ $index }]に無効な役割'{ $role }'があります (次のいずれかが必要です: ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }'])
 
-journal.cli.sol.call.activities.participation.source = エラー: { $literal_1 }[{ $index }]に無効なソース'{ $source }'があります（次のいずれかが必要です: ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }']）
+journal.cli.sol.call.activities.participation.source = エラー: { $literal_1 }[{ $index }]に無効なソース'{ $source }'があります (次のいずれかが必要です: ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }'])
 
 journal.cli.sol.call.activities.patch.disallowed = エラー: 更新できないフィールドです: { $fields }
 
@@ -1368,9 +1368,9 @@ journal.cli.sol.call.activities.patch.empty = エラー: 更新ペイロード�
 
 journal.cli.sol.call.activities.range.options = エラー: { $literal_1 }は{ $literal_2 }/{ $literal_3 }と同時に使えません。
 
-journal.cli.sol.call.activities.range.reversed = エラー: { $literal_1 } ({ $end_day }) は{ $literal_2 } ({ $start_day }) より前の日付にできません
+journal.cli.sol.call.activities.range.reversed = エラー: { $literal_1 } ({ $end_day })は{ $literal_2 } ({ $start_day })より前の日付にできません
 
-journal.cli.sol.call.activities.segment.invalid = エラー: 無効な{ $literal_1 }'{ $segment }'（{ $literal_2 }が必要）
+journal.cli.sol.call.activities.segment.invalid = エラー: { $literal_1 }'{ $segment }'は無効です ({ $literal_2 }が必要)
 
 journal.cli.sol.call.activities.source.create = エラー: { $literal_1 }は'{ $literal_2 }'である必要があります。
 
@@ -1466,10 +1466,10 @@ journal.cli.sol.call.transcripts.max.integer = エラー: オプション{ $lite
 
 journal.cli.sol.call.transcripts.month.empty = { $month }のデータはありません。
 
-journal.cli.sol.call.transcripts.none = （なし）
+journal.cli.sol.call.transcripts.none = (なし)
 
 journal.cli.sol.call.transcripts.pending = { $count ->
-   *[other] { $indent }{ $start } - { $end }（{ $starts }に{ $display_count }個の区間が処理待ち）
+   *[other] { $indent }{ $start } - { $end } ({ $starts }に{ $display_count }個の区間が処理待ち)
 }
 
 journal.cli.sol.call.transcripts.range.flags = エラー: { $literal_1 }、{ $literal_2 }、{ $literal_3 }/{ $literal_4 }は混在させられません。
@@ -1485,7 +1485,7 @@ journal.cli.sol.call.transcripts.start.invalid = エラー: 開始時刻は{ $li
 journal.cli.sol.call.transcripts.tag.owner = { $marker } 対応不可: { $literal_1 }
 
 journal.cli.sol.call.transcripts.total.days = { $count ->
-   *[other] 合計: データあり{ $display_count }日間
+   *[other] 合計: データのある日は{ $display_count }日
 }
 
 journal.cli.sol.call.transcripts.truncated = [省略されました: 合計{ $total }バイト、{ $literal_1 } { $maximum }]
@@ -1514,11 +1514,11 @@ journal.cli.sol.entities.aka.added.alias.to = エイリアス'{ $aka_value }'を
 
 journal.cli.sol.entities.aka.alias.already.exists.for = エイリアス'{ $aka_value }'はすでに'{ $resolved_name }'にあります。
 
-journal.cli.sol.entities.aka.alias.is.the.first.word = エイリアス'{ $aka_value }'は'{ $resolved_name }'の先頭の単語です（スキップしました）。
+journal.cli.sol.entities.aka.alias.is.the.first.word = エイリアス'{ $aka_value }'は'{ $resolved_name }'の先頭の単語です (スキップしました)。
 
 journal.cli.sol.entities.ambiguities.error.status.must.be.open = エラー: { $option_status }はopenまたはresolvedである必要があります。
 
-journal.cli.sol.entities.ambiguities.from = { $spacing_2 }元: { $sources }
+journal.cli.sol.entities.ambiguities.from = { $spacing_2 }由来: { $sources }
 
 journal.cli.sol.entities.ambiguities.no.entity.ambiguities.found = エンティティのあいまいさは見つかりませんでした。
 
@@ -1532,7 +1532,7 @@ journal.cli.sol.entities.attach.entity.attached = エンティティ'{ $entity }
 
 journal.cli.sol.entities.busy = そのエンティティは処理中のため、今は更新できませんでした。少し待ってからもう一度お試しください。
 
-journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱に移動します。{ $option_erase }を指定すると、この先ずっと消去されます。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
+journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱に移動します。{ $option_erase }を指定すると、消去され、この先ずっと戻せません。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
 
 journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }'を消去しました。
 
@@ -1562,13 +1562,13 @@ journal.cli.sol.entities.entity.error.error.entity.is.hidden = エラー: エン
 
 journal.cli.sol.entities.entity.error.error.entity.not.found = エラー: エンティティ'{ $name }'が見つかりませんでした。
 
-journal.cli.sol.entities.entity.error.error.invalid.entity.type = エラー: 無効なエンティティの種類'{ $entity_type }'です。
+journal.cli.sol.entities.entity.error.error.invalid.entity.type = エラー: エンティティの種類'{ $entity_type }'は無効です。
 
 journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id } ({ $description })
 
-journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity }のID履歴はありません。
+journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity }のアイデンティティの履歴はありません。
 
-journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = エンティティのID履歴はありません。
+journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = エンティティのアイデンティティの履歴はありません。
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = エラー: エンティティ'entity'は非表示です。
 
@@ -1583,11 +1583,11 @@ journal.cli.sol.entities.history.all.evidence.rows.for = { $quantity ->
 journal.cli.sol.entities.history.no.recorded.connection.history.between = { $entity_id }と{ $peer }の間に残っているつながりの履歴はありません。
 
 journal.cli.sol.entities.history.no.visible.rows = { $quantity ->
-   *[other] { $entity_id } <-> { $peer }の証拠{ $total }件（0件表示中）:
+   *[other] { $entity_id } <-> { $peer }の証拠{ $total }件 (0件表示中):
 }
 
 journal.cli.sol.entities.history.range.evidence.rows.for.showing = { $quantity ->
-   *[other] { $entity_id } <-> { $peer }の証拠{ $total }件（{ $first }～{ $last }を表示中）:
+   *[other] { $entity_id } <-> { $peer }の証拠{ $total }件 ({ $first }～{ $last }を表示中):
 }
 
 journal.cli.sol.entities.list.attached.attached.entities = { $quantity ->
@@ -1630,13 +1630,13 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
 }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }このプレビューはエイリアスとメールアドレスの追加を対象としています。統合では、分野への関連付け、メモ、話者ラベル、音声サンプルも変更される場合があります。
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }このプレビューはエイリアスとメールアドレスの追加を対象としています。統合では、分野への関連付け、メモ、話者ラベル、声のサンプルも変更される場合があります。
 
-journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }移動される音声サンプル: 追加{ $added }件、合計{ $total }件
+journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }移動される声のサンプル: 追加{ $added }件、合計{ $total }件
 
-journal.cli.sol.entities.move.entity.error.facet.from.does.not = エラー: 分野'{ $from_facet }' ({ $option_from }) は存在しません。
+journal.cli.sol.entities.move.entity.error.facet.from.does.not = エラー: 分野'{ $from_facet }' ({ $option_from })は存在しません。
 
-journal.cli.sol.entities.move.entity.error.facet.to.does.not = エラー: 分野'{ $to_facet }' ({ $option_to }) は存在しません。
+journal.cli.sol.entities.move.entity.error.facet.to.does.not = エラー: 分野'{ $to_facet }' ({ $option_to })は存在しません。
 
 journal.cli.sol.entities.move.entity.moved.entity.from.to = エンティティ'{ $entity_name }'を'{ $from_facet }'から'{ $to_facet }'へ移動しました。
 
@@ -1647,7 +1647,7 @@ journal.cli.sol.entities.neighbor.kinds = kinds={ $kinds }
 journal.cli.sol.entities.neighbor.score = score={ $score }
 
 journal.cli.sol.entities.network.all.recorded.connections.for = { $quantity ->
-   *[other] { $entity_id }の残っているつながり{ $total }件:
+   *[other] { $entity_id }に残っているつながり{ $total }件:
 }
 
 journal.cli.sol.entities.network.directed.both.directed.out.in = directed=out:{ $out_count }, in:{ $in_count }
@@ -1657,10 +1657,10 @@ journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_cou
 journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing = { $quantity ->
-   *[other] { $entity_id }の残っているつながり{ $total }件（{ $shown }件表示中）:
+   *[other] { $entity_id }に残っているつながり{ $total }件 ({ $shown }件表示中):
 }
 
-journal.cli.sol.entities.network.no.recorded.connections.for = { $entity_id }の残っているつながりはありません。
+journal.cli.sol.entities.network.no.recorded.connections.for = { $entity_id }に残っているつながりはありません。
 
 journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
 
@@ -1669,13 +1669,13 @@ journal.cli.sol.entities.network.seen.seen = seen={ $day }
 journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }'に保存された場面を読み取れませんでした: ファイルの{ $line_str }行目が無効です。何も変更されませんでした。
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
-   *[other] '{ $facet }'の'{ $name }'の場面{ $total }件（新しい順）:
+   *[other] '{ $facet }'の'{ $name }'の場面{ $total }件 (新しい順):
 }
 
 journal.cli.sol.entities.observations.nothing.with.yet = { $resolved_name }との場面はまだありません。
 
 journal.cli.sol.entities.observations.oldest.moments.for.in.oldest.first = { $quantity ->
-   *[other] '{ $facet }'の'{ $name }'の場面{ $total }件（古い順）:
+   *[other] '{ $facet }'の'{ $name }'の場面{ $total }件 (古い順):
 }
 
 journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = '{ $name }'の場面{ $total }件のうち新しい{ $shown }件を表示しています。すべて見るには{ $option_all }を追加してください。
@@ -1683,7 +1683,7 @@ journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recen
 journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = '{ $name }'の場面{ $total }件のうち古い{ $shown }件を表示しています。すべて見るには{ $option_all }を追加してください。
 
 journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
-   *[other] 追加しました。'{ $facet }'の'{ $name }'の場面{ $count }件です。
+   *[other] 追加しました。'{ $facet }'の'{ $name }'の場面は{ $count }件です。
 }
 
 journal.cli.sol.entities.observe.your.journal.already.holds.that = '{ $resolved_name }'のその場面はすでにジャーナルに保管されています。何も追加されませんでした。
@@ -1698,7 +1698,7 @@ journal.cli.sol.entities.overview.kinds = 種類: { $kinds }
 
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities = { $quantity ->
    *[other] { $entities_quantity ->
-       *[other] ネットワーク概要: エンティティ{ $entities }件にわたるエッジ{ $edges }件（{ $shown }件表示中）:
+       *[other] ネットワーク概要: エンティティ{ $entities }件にわたるエッジ{ $edges }件 ({ $shown }件表示中):
     }
 }
 
@@ -1714,17 +1714,17 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.m
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = エラー: 必須のオプション{ $option_revision }がありません
 
-journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes }なしでのこのあいまいさグループの解決は拒否されます。
+journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes }がないため、このあいまいさグループを解決しませんでした。
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
    *[other] { $count }件のあいまいさを{ $entity_id }として解決しました。
 }
 
-journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes }なしでのこのあいまいさの解決は拒否されます。
+journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes }がないため、このあいまいさを解決しませんでした。
 
 journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $resolved_at }に{ $ambiguity_id }を{ $entity_id }として解決しました。
 
-journal.cli.sol.entities.resolve.day.error.day.is.required.pass = エラー: 日付が必要です（引数で指定するか、{ $literal_sol_day }を設定してください）。
+journal.cli.sol.entities.resolve.day.error.day.is.required.pass = エラー: 日付が必要です (引数で指定するか、{ $literal_sol_day }を設定してください)。
 
 journal.cli.sol.entities.resolve.error.error.entity.is.hidden = エラー: エンティティ'{ $blocked_name }'は非表示です。
 
@@ -1732,7 +1732,7 @@ journal.cli.sol.entities.resolve.error.error.entity.not.found.did = エラー: �
 
 journal.cli.sol.entities.resolve.error.error.entity.not.found.in = エラー: 分野'{ $facet }'にエンティティ'{ $entity }'が見つかりませんでした。
 
-journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = エラー: 分野が必要です（引数で指定するか、{ $literal_sol_facet }を設定してください）。
+journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = エラー: 分野が必要です (引数で指定するか、{ $literal_sol_facet }を設定してください)。
 
 journal.cli.sol.entities.restore.review.error.missing.required.option.ambiguity = エラー: 必須のオプション{ $option_ambiguity_id }がありません
 
@@ -1744,18 +1744,18 @@ journal.cli.sol.entities.restore.review.error.missing.required.option.target = �
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = エラー: { $literal_target }はambiguityまたはmerge_candidateである必要があります
 
-journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes }なしでの確認項目の復元は拒否されます。
+journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes }がないため、確認項目を復元しませんでした。
 
 journal.cli.sol.entities.restore.review.restored.review.item = 確認項目{ $target }を復元しました。
 
-journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes }なしでのこのIDバージョンの復元は拒否されます。
+journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes }がないため、このアイデンティティのバージョンを復元しませんでした。
 
 journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $version_id }から{ $entity_id }を復元しました。新しい履歴バージョンは{ $version }です。
 
 journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
    *[other] { $ambiguities_quantity ->
        *[other] { $candidates_quantity ->
-           *[other] 確認項目: あいまいさカード{ $cards }件、取り分けたあいまいさ{ $ambiguities }件、取り分けた統合の候補{ $candidates }件。
+           *[other] 確認項目: あいまいさカード{ $cards }件、別に取り分けたあいまいさ{ $ambiguities }件、別に取り分けた統合の候補{ $candidates }件。
         }
     }
 }
@@ -1768,15 +1768,15 @@ journal.cli.sol.entities.search.entities = { $quantity ->
 
 journal.cli.sol.entities.search.facets = { $spacing_4 }分野: { $facets }
 
-journal.cli.sol.entities.search.index.busy = 索引の更新中はエンティティ検索を利用できません。完了してからもう一度お試しください。
+journal.cli.sol.entities.search.index.busy = 索引の更新中、エンティティ検索は利用できません。完了してからもう一度お試しください。
 
 journal.cli.sol.entities.search.index.stale = エンティティ検索の索引が古くなっています。`{ $command }`を実行して、もう一度お試しください。
 
-journal.cli.sol.entities.search.index.unavailable = エンティティ検索の索引を利用できません。`{ $command }`を実行して、もう一度お試しください。
+journal.cli.sol.entities.search.index.unavailable = エンティティ検索の索引は利用できません。`{ $command }`を実行して、もう一度お試しください。
 
 journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = エンティティの見直しの一括チェックが完了しました。
 
-journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = { $option_yes }なしでの見直しの一括チェックの実行は拒否されます。
+journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = { $option_yes }がないため、見直しの一括チェックを実行しませんでした。
 
 journal.cli.sol.entities.update.entity.updated = エンティティ'{ $resolved_name }'を更新しました。
 
@@ -1793,41 +1793,41 @@ journal.cli.sol.health.activities.with.story = { $space_2 }{ $activities_with_st
 journal.cli.sol.health.argument.unexpected = エラー: 予期しない引数{ $token }です。
 
 journal.cli.sol.health.backlog.days = { $days_quantity ->
-   *[other] { $space_3 }{ $days }日間にわたり
+   *[other] { $space_3 }{ $days }日分
 }
 
 journal.cli.sol.health.backlog.days.incomplete = { $days_quantity ->
-   *[other] { $space_3 }{ $days }日間にわたり（ステータス不完全）
+   *[other] { $space_3 }{ $days }日分 (ステータス不完全)
 }
 
 journal.cli.sol.health.backlog.media.days = { $media_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $days }日間にわたり、メディア処理待ちの区間{ $media }個
+       *[other] { $space_2 }メディア処理待ちの区間{ $media }個 ({ $days }日分)
     }
 }
 
 journal.cli.sol.health.backlog.media.days.incomplete = { $media_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $days }日間にわたり、少なくともメディア処理待ちの区間{ $media }個（ステータス不完全）
+       *[other] { $space_2 }メディア処理待ちの区間が少なくとも{ $media }個 ({ $days }日分、ステータス不完全)
     }
 }
 
 journal.cli.sol.health.backlog.thinking.days = { $thinking_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $days }日間にわたり、思考待ちの区間{ $thinking }個
+       *[other] { $space_2 }思考待ちの区間{ $thinking }個 ({ $days }日分)
     }
 }
 
 journal.cli.sol.health.backlog.thinking.days.incomplete = { $thinking_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $days }日間にわたり、少なくとも思考待ちの区間{ $thinking }個（ステータス不完全）
+       *[other] { $space_2 }思考待ちの区間が少なくとも{ $thinking }個 ({ $days }日分、ステータス不完全)
     }
 }
 
 journal.cli.sol.health.backlog.thinking.media.days = { $thinking_quantity ->
    *[other] { $media_quantity ->
        *[other] { $days_quantity ->
-           *[other] { $space_2 }{ $days }日間にわたり、思考待ちの区間{ $thinking }個、メディア処理待ちの区間{ $media }個
+           *[other] { $space_2 }思考待ちの区間{ $thinking }個、メディア処理待ちの区間{ $media }個 ({ $days }日分)
         }
     }
 }
@@ -1835,7 +1835,7 @@ journal.cli.sol.health.backlog.thinking.media.days = { $thinking_quantity ->
 journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quantity ->
    *[other] { $media_quantity ->
        *[other] { $days_quantity ->
-           *[other] { $space_2 }{ $days }日間にわたり、少なくとも思考待ちの区間{ $thinking }個、少なくともメディア処理待ちの区間{ $media }個（ステータス不完全）
+           *[other] { $space_2 }思考待ちの区間が少なくとも{ $thinking }個、メディア処理待ちの区間が少なくとも{ $media }個 ({ $days }日分、ステータス不完全)
         }
     }
 }
@@ -1870,7 +1870,7 @@ journal.cli.sol.health.profile.entities.total = { $space_2 }{ $profile_entities_
 
 journal.cli.sol.health.range = 範囲: { $start } -> { $end }
 
-journal.cli.sol.health.silent = サイレントな分野の詳細
+journal.cli.sol.health.silent = 動きのない分野の詳細
 
 journal.cli.sol.health.synthesis = 統合処理
 
@@ -1878,7 +1878,7 @@ journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_
 
 journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
 
-journal.cli.sol.help.apps = アプリ（{ $invocation }）:
+journal.cli.sol.help.apps = アプリ ({ $invocation }):
 
 journal.cli.sol.help.authority = 権限元: { $path }
 
@@ -1886,7 +1886,7 @@ journal.cli.sol.help.command.activities.create = { $argv }フラグまたは{ $s
 
 journal.cli.sol.help.command.activities.get = IDを指定してアクティビティの項目を1件取得する
 
-journal.cli.sol.help.command.activities.list = 1日または指定した日付範囲（両端含む）のアクティビティの項目を一覧表示する
+journal.cli.sol.help.command.activities.list = 1日または指定した日付範囲 (両端含む)のアクティビティの項目を一覧表示する
 
 journal.cli.sol.help.command.activities.mute = アクティビティの項目を削除せずに非表示にする
 
@@ -1908,7 +1908,7 @@ journal.cli.sol.help.command.body.status = インポート済みのからだの�
 
 journal.cli.sol.help.command.body.window = 指定した時間帯に関連するインポート済みのからだのデータを表示する
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = 残されているエンティティの統合の候補1件をプレビューまたは受け入れる
+journal.cli.sol.help.command.entities.accept.merge.candidate = 残されているエンティティの統合の候補1件をプレビューするか受け入れる
 
 journal.cli.sol.help.command.entities.aka = 関連付け済みのエンティティにエイリアスを追加する
 
@@ -1922,7 +1922,7 @@ journal.cli.sol.help.command.entities.detect = 分野内の指定した日に検
 
 journal.cli.sol.help.command.entities.dismiss.merge.candidate = 残されているエンティティの統合の候補1件を却下する
 
-journal.cli.sol.help.command.entities.entity.history = 永続的なIDのバージョンを表示する（関係の履歴ではない）
+journal.cli.sol.help.command.entities.entity.history = 永続的なアイデンティティのバージョンを表示する (関係の履歴ではない)
 
 journal.cli.sol.help.command.entities.history = エンティティのペアに残っているつながりの証拠を表示する
 
@@ -1934,7 +1934,7 @@ journal.cli.sol.help.command.entities.merge.candidates = 残されているエ�
 
 journal.cli.sol.help.command.entities.move = エンティティをある分野から別の分野へ移動する
 
-journal.cli.sol.help.command.entities.network = エンティティの1ホップ分の残っているつながりを表示する
+journal.cli.sol.help.command.entities.network = エンティティに残っている1ホップ分のつながりを表示する
 
 journal.cli.sol.help.command.entities.observations = 関連付け済みのエンティティの観測値を一覧表示する
 
@@ -1942,17 +1942,17 @@ journal.cli.sol.help.command.entities.observe = 関連付け済みのエンテ�
 
 journal.cli.sol.help.command.entities.overview = 残っているつながりの全体概要を表示する
 
-journal.cli.sol.help.command.entities.record.merge.candidate = 提案されたエンティティの統合を残す（元の表記 -> 正規の対象）
+journal.cli.sol.help.command.entities.record.merge.candidate = 提案されたエンティティの統合を残す (元の表記 -> 正規の対象)
 
-journal.cli.sol.help.command.entities.resolve.ambiguity = 保存済みのあいまいさの選択を1件解決または置き換える
+journal.cli.sol.help.command.entities.resolve.ambiguity = 保存済みのあいまいさの選択を1件解決するか置き換える
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = エンティティ候補のあいまいさカードグループを解決する
 
-journal.cli.sol.help.command.entities.restore.review = 取り分けた確認項目1件を復元するか、自動選択を取り消す
+journal.cli.sol.help.command.entities.restore.review = 別に取り分けた確認項目1件を復元するか、自動選択を取り消す
 
-journal.cli.sol.help.command.entities.restore.version = 通常のIDバージョン1件を復元する
+journal.cli.sol.help.command.entities.restore.version = 通常のアイデンティティのバージョン1件を復元する
 
-journal.cli.sol.help.command.entities.review = グループ化されたエンティティの確認カードと取り分けた項目を一覧表示する
+journal.cli.sol.help.command.entities.review = グループ化されたエンティティの確認カードと別に取り分けた項目を一覧表示する
 
 journal.cli.sol.help.command.entities.search = テキスト、種類、分野、またはアクティビティでエンティティを検索する
 
@@ -1966,7 +1966,7 @@ journal.cli.sol.help.command.facets.dismiss = 分野の確認候補1件を却下
 
 journal.cli.sol.help.command.facets.list.candidates = 残されている分野の確認候補を一覧表示する
 
-journal.cli.sol.help.command.health.for.range = 指定した日付範囲（両端含む）のジャーナルデータの信頼性レポートを表示する
+journal.cli.sol.help.command.health.for.range = 指定した日付範囲 (両端含む)のジャーナルデータの信頼性レポートを表示する
 
 journal.cli.sol.help.command.health.full = 指定した1日分のジャーナルデータの信頼性レポートをすべて表示する
 
@@ -1976,19 +1976,19 @@ journal.cli.sol.help.command.health.summary = 1日分のジャーナルデータ
 
 journal.cli.sol.help.command.import.top.level = ジャーナル経由でメディアをインポートする
 
-journal.cli.sol.help.command.journal.agents = 指定した日に利用できるエージェントの出力を一覧表示する
+journal.cli.sol.help.command.journal.agents = 指定した日のエージェントの出力のうち、利用できるものを一覧表示する
 
 journal.cli.sol.help.command.journal.facet.create = 新しい分野を作成します。{ $line_break }{ $line_break }{ $consent_flag }は、所有者がこれを承認したことを分野の監査ログに残します。{ $line_break }エージェントは、所有者が依頼した変更ではなく、エージェントが提案して{ $line_break }所有者が承認した変更に対して指定します。作成される内容は変わりません。
 
 journal.cli.sol.help.command.journal.facet.delete = 分野とそこに含まれるすべてをゴミ箱へ移動します。消去されるまでは復元できます。{ $line_break }{ $line_break }{ $yes_flag }は必須です。指定しない場合、このコマンドは拒否されます。{ $line_break }削除はすべて所有者承認済みとしてジャーナルの操作ログに残ります。{ $line_break }{ $consent_flag }は受け付けられますが、動作は変わりません。
 
-journal.cli.sol.help.command.journal.facet.mute = 分野をミュートする（デフォルトの一覧で非表示にする）
+journal.cli.sol.help.command.journal.facet.mute = 分野を一時停止する (デフォルトの一覧で非表示にする)
 
 journal.cli.sol.help.command.journal.facet.rename = 分野の名前を変更します。{ $line_break }{ $line_break }{ $consent_flag }は、所有者がこれを承認したことを分野の監査ログに残します。{ $line_break }エージェントは、所有者が依頼した変更ではなく、エージェントが提案して{ $line_break }所有者が承認した変更に対して指定します。名前変更の内容は変わりません。
 
 journal.cli.sol.help.command.journal.facet.show = 分野の概要を表示する
 
-journal.cli.sol.help.command.journal.facet.unmute = 分野のミュートを解除する（デフォルトの一覧に表示する）
+journal.cli.sol.help.command.journal.facet.unmute = 分野の一時停止を解除する (デフォルトの一覧に表示する)
 
 journal.cli.sol.help.command.journal.facet.update = 分野の構成を更新する
 
@@ -2004,11 +2004,11 @@ journal.cli.sol.help.command.journal.retention.config = 保持構成を表示ま
 
 journal.cli.sol.help.command.journal.retention.list = 削除できる元のメディアを一覧表示する
 
-journal.cli.sol.help.command.journal.search = ジャーナルの索引を検索します。{ $line_break }{ $line_break }自然な質問文ではなく、2～4個の語句を使用してください。{ $line_break }このキーワード/{ $bm25 }の索引では、{ $example_terms }のような疑問詞はノイズになります。{ $line_break }構文: いずれかの語句に一致させるには{ $or_operator }、{ $line_break }完全一致には引用符で囲んだ語句、前方一致には{ $wildcard }を使います。{ $line_break }{ $n_flag }/{ $limit_flag }は1日あたりの最大表示件数です。結果は新しい順で日ごとにグループ化され、{ $line_break }1ページあたり最大20日分表示されます。{ $offset_flag }は指定した日数分をスキップします。{ $line_break }{ $d_flag }/{ $day_flag }は特定の日を1日だけ指定するもので、{ $day_from_flag }や{ $day_to_flag }とは併用できません。{ $line_break }他のフィルター（分野、エージェント、ストリーム、時間帯）内でジャーナル全体を通して{ $line_break }すべての語句に一致するものがない場合、応答には{ $relaxed }と印が付き、一致度の弱い結果が表示されます。{ $line_break }この判定は日付フィルターの前に行われるため、ある日や期間が空でも、{ $line_break }その期間に語句が一度も登場しないわけではありません。条件を広げるには、{ $line_break }まず語句を減らし、次に{ $or_operator }、その次に{ $wildcard }を使ってください。{ $json_flag }を指定しても出力は{ $json }のままで変わりません。{ $line_break }最後に索引に登録された内容として1件読み取るには`{ $command }`を実行してください。同じ結果から3つのフィールドすべてをコピーし、表示IDをファイルパスとして使わないでください。
+journal.cli.sol.help.command.journal.search = ジャーナルの索引を検索します。{ $line_break }{ $line_break }自然な質問文ではなく、内容を表す語句を2～4個使用してください。{ $line_break }このキーワード/{ $bm25 }の索引では、{ $example_terms }のような疑問詞はノイズになります。{ $line_break }構文: いずれかの語句に一致させるには{ $or_operator }、{ $line_break }完全一致には引用符で囲んだ語句、前方一致には{ $wildcard }を使います。{ $line_break }{ $n_flag }/{ $limit_flag }は1日あたりの最大表示件数です。結果は新しい順で日ごとにグループ化され、{ $line_break }1ページあたり最大20日分表示されます。{ $offset_flag }は指定した日数分をスキップします。{ $line_break }{ $d_flag }/{ $day_flag }は特定の日を1日だけ指定するもので、{ $day_from_flag }や{ $day_to_flag }とは併用できません。{ $line_break }他のフィルター (分野、エージェント、ストリーム、時間帯)内でジャーナル全体を通して{ $line_break }すべての語句に一致するものがない場合、応答には{ $relaxed }と印が付き、一致度の弱い結果が表示されます。{ $line_break }この判定は日付フィルターの前に行われるため、ある日や期間が空でも、{ $line_break }その期間に語句が一度も登場しないわけではありません。条件を広げるには、{ $line_break }まず語句を減らし、次に{ $or_operator }、その次に{ $wildcard }を使ってください。{ $json_flag }を指定しても出力は{ $json }のままで変わりません。{ $line_break }最後に索引に登録された時点の内容で結果を1件読み取るには`{ $command }`を実行してください。同じ結果から3つのフィールドすべてをコピーし、表示IDをファイルパスとして使わないでください。
 
 journal.cli.sol.help.command.journal.storage.summary = ジャーナルのストレージ概要を表示する
 
-journal.cli.sol.help.command.link.authorized.clients = 承認済みのクライアント証明書をすべて一覧表示する（フィンガープリント、ラベル、最後に確認した日時、フラット表示）
+journal.cli.sol.help.command.link.authorized.clients = 承認済みのクライアント証明書をすべて一覧表示する (フィンガープリント、ラベル、最後に確認した日時、フラット表示)
 
 journal.cli.sol.help.command.link.confirm = 確認待ちのリンクについて、ジャーナルのしるしを確認する
 
@@ -2022,11 +2022,11 @@ journal.cli.sol.help.command.link.local.network.open = 同じネットワーク�
 
 journal.cli.sol.help.command.link.local.network.status = 同じネットワーク上のデバイスにジャーナルが開かれているか表示する
 
-journal.cli.sol.help.command.link.observer.pause = リンク済みデバイスを一時停止する（まだ利用できません）
+journal.cli.sol.help.command.link.observer.pause = リンク済みデバイスを一時停止する (まだ利用できません)
 
 journal.cli.sol.help.command.link.open = 提供されているジャーナルをブラウザで開く
 
-journal.cli.sol.help.command.link.pair = ペアリングリンクを開始し、参加用の認証情報を出力する（必要に応じて待機する）
+journal.cli.sol.help.command.link.pair = ペアリングリンクを作成し、参加用の認証情報を出力する (必要に応じて待機する)
 
 journal.cli.sol.help.command.link.private.link.disable = プライベートネットワークをオフにする
 
@@ -2058,11 +2058,11 @@ journal.cli.sol.help.command.settings.keys.set = ジャーナルの構成にAPI�
 
 journal.cli.sol.help.command.settings.keys.show = 構成済みのAPIキーのステータスを表示する
 
-journal.cli.sol.help.command.settings.keys.validate = 構成済みのすべてのAPIキーを検証する（デフォルトでは結果を保存しない）
+journal.cli.sol.help.command.settings.keys.validate = 構成済みのすべてのAPIキーを検証する (デフォルトでは結果を保存しない)
 
 journal.cli.sol.help.command.settings.processing.set = 延期処理モードと待ち行列を空にする時間を設定する
 
-journal.cli.sol.help.command.settings.processing.show = 有効な延期処理の設定を表示する
+journal.cli.sol.help.command.settings.processing.show = 現在適用されている延期処理の設定を表示する
 
 journal.cli.sol.help.command.settings.show = ジャーナルの設定の概要を表示する
 
@@ -2070,9 +2070,9 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = 文字起こし�
 
 journal.cli.sol.help.command.settings.transcribe.show = 文字起こしバックエンドの構成を表示する
 
-journal.cli.sol.help.command.speakers.attribute.segment = 単一の区間に対して話者の割り当て（レイヤー1～3）を実行します。{ $line_break }{ $line_break }所有者の検出、構造的なヒューリスティック、音響的な声紋の照合を使って各文を分類します。{ $line_break }必要に応じて{ $labels_file }を書き込み、{ $line_break }信頼度の高い声紋を蓄積します。
+journal.cli.sol.help.command.speakers.attribute.segment = 単一の区間に対して話者の割り当て (レイヤー1～3)を実行します。{ $line_break }{ $line_break }所有者の検出、構造的なヒューリスティック、音響的な声紋の照合を使って各文を分類します。{ $line_break }必要に応じて{ $labels_file }を書き込み、{ $line_break }信頼度の高い声紋を蓄積します。
 
-journal.cli.sol.help.command.speakers.backfill = 埋め込みベクトルのあるすべての区間に対して話者の割り当てを実行します。{ $line_break }{ $line_break }声紋を段階的に構築するため、古い区間から順に処理します。{ $line_break }すでに{ $labels_file }がある区間はスキップします（安全に再実行できます）。
+journal.cli.sol.help.command.speakers.backfill = 埋め込みベクトルのあるすべての区間に対して話者の割り当てを実行します。{ $line_break }{ $line_break }声紋を段階的に構築するため、古い区間から順に処理します。{ $line_break }すでに{ $labels_file }がある区間はスキップします (安全に再実行できます)。
 
 journal.cli.sol.help.command.speakers.backfill.last.seen = 既存の声紋メタデータ行に対して{ $last_seen_field }の未処理分を処理する
 
@@ -2084,7 +2084,7 @@ journal.cli.sol.help.command.speakers.bootstrap = 単一話者の区間から声
 
 journal.cli.sol.help.command.speakers.build.from.tags = 検証済みの手動の所有者タグから所有者の声のセントロイドを構築する
 
-journal.cli.sol.help.command.speakers.confirm.owner = ブラウザで所有者の声の候補を確認します。{ $line_break }{ $line_break }ネイティブの{ $confirm_verb }はセントロイドを保存しません。ブラウザの{ $speakers_page }で候補を確認・確定してください。
+journal.cli.sol.help.command.speakers.confirm.owner = ブラウザで所有者の声の候補を確定します。{ $line_break }{ $line_break }ネイティブの{ $confirm_verb }はセントロイドを保存しません。ブラウザの{ $speakers_page }で候補を確認・確定してください。
 
 journal.cli.sol.help.command.speakers.correct = 1件の話者の割り当てをすぐに修正する
 
@@ -2094,9 +2094,9 @@ journal.cli.sol.help.command.speakers.detect = 所有者の声の候補の検出
 
 journal.cli.sol.help.command.speakers.discover = 複数の区間をまたいで繰り返し登場する不明な話者を検出する
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = 現在の検出グループを一覧から却下する
+journal.cli.sol.help.command.speakers.dismiss.cluster = 現在の検出グループを却下し、一覧に表示しないようにする
 
-journal.cli.sol.help.command.speakers.dismissals = 折りたたまれた話者グループの却下一覧を表示する
+journal.cli.sol.help.command.speakers.dismissals = 話者グループの却下を集約して一覧表示する
 
 journal.cli.sol.help.command.speakers.identify = 検出された不明な話者グループを特定する
 
@@ -2106,7 +2106,7 @@ journal.cli.sol.help.command.speakers.identify.operations = 伏せ字処理済�
 
 journal.cli.sol.help.command.speakers.identify.undo = コミット済みの話者特定処理を取り消す
 
-journal.cli.sol.help.command.speakers.keep.separate.list = 折りたたまれた話者の別々のままにする指定を一覧表示する
+journal.cli.sol.help.command.speakers.keep.separate.list = 話者を別々のままにする指定を集約して一覧表示する
 
 journal.cli.sol.help.command.speakers.link.import = インポートの参加者の名前を既存のエンティティの別名として関連付ける
 
@@ -2122,21 +2122,21 @@ journal.cli.sol.help.command.speakers.rebuild.owner = 現在の手動の所有�
 
 journal.cli.sol.help.command.speakers.reject.owner = 表示された所有者の声の候補の世代を却下する
 
-journal.cli.sol.help.command.speakers.repair = { $person_type }以外の話者の混入を、そこから再学習せずに修復します。{ $line_break }{ $line_break }IDと声紋を調査して{ $person_type }以外の声紋の混入を取り除き、{ $line_break }現在の状態に基づく新しい割り当てで区間ラベルを更新します。
+journal.cli.sol.help.command.speakers.repair = { $person_type }以外の話者の混入を、そこから再学習せずに修復します。{ $line_break }{ $line_break }アイデンティティと声紋を調査して{ $person_type }以外の声紋の混入を取り除き、{ $line_break }現在の状態に基づく新しい割り当てで区間ラベルを更新します。
 
 journal.cli.sol.help.command.speakers.repair.resume = 中断または失敗した話者の修復処理を再開する
 
 journal.cli.sol.help.command.speakers.repair.status = 話者の修復処理のステータスを表示する
 
-journal.cli.sol.help.command.speakers.resolve.names = 声紋の類似度を使って話者名の表記ゆれを解決します。{ $line_break }{ $line_break }すべてのエンティティ間で声紋のセントロイドを比較します。{ $line_break }コサイン類似度が0.90を超えるペアは同一人物として印が付けられます。{ $line_break }あいまいさのない表記ゆれ（短い名前がフルネームの先頭の単語である場合）は、{ $line_break }短い名前を正規のエンティティの別名に追加することで自動的に統合されます。
+journal.cli.sol.help.command.speakers.resolve.names = 声紋の類似度を使って話者名の表記ゆれを解決します。{ $line_break }{ $line_break }すべてのエンティティ間で声紋のセントロイドを比較します。{ $line_break }コサイン類似度が0.90を超えるペアは同一人物として印が付けられます。{ $line_break }あいまいさのない表記ゆれ (短い名前がフルネームの先頭の単語である場合)は、{ $line_break }短い名前を正規のエンティティの別名に追加することで自動的に統合されます。
 
-journal.cli.sol.help.command.speakers.seed.from.imports = 話者が割り当てられた文字起こしのあるインポート区間から声紋の初期データを作成します。{ $line_break }{ $line_break }{ $transcript_file }（話者ラベル付き）と音声の埋め込みベクトルの両方がある区間を{ $line_break }インポートストリームからスキャンします。時刻に基づく照合で各埋め込みベクトルを話者に対応付け、{ $line_break }話者を既存のエンティティと一致させ、{ $line_break }自分の声の混入防止チェック付きで埋め込みベクトルを声紋として保存します。
+journal.cli.sol.help.command.speakers.seed.from.imports = 話者が割り当てられた文字起こしのあるインポート区間から声紋の初期データを作成します。{ $line_break }{ $line_break }{ $transcript_file } (話者ラベル付き)と音声の埋め込みベクトルの両方がある区間を{ $line_break }インポートストリームからスキャンします。時刻に基づく照合で各埋め込みベクトルを話者に対応付け、{ $line_break }話者を既存のエンティティと一致させ、{ $line_break }自分の声の混入防止チェック付きで埋め込みベクトルを声紋として保存します。
 
 journal.cli.sol.help.command.speakers.sentences = 1つの話者確認用ソースの文IDを一覧表示する
 
 journal.cli.sol.help.command.speakers.status = 話者サブシステムのステータスを{ $json }で表示する
 
-journal.cli.sol.help.command.speakers.suggest = 話者の整理の機会を提案する
+journal.cli.sol.help.command.speakers.suggest = 整理できる話者を提案する
 
 journal.cli.sol.help.command.speakers.tag.owner = 1つの文に所有者の声のタグを付ける
 
@@ -2198,15 +2198,15 @@ journal.cli.sol.help.computer = このコンピューター
 
 journal.cli.sol.help.desc.about = バージョンとジャーナルのビルド情報を表示する
 
-journal.cli.sol.help.desc.call = ジャーナル内アプリの{ $api_term }を呼び出す（スクリプトと管理用）
+journal.cli.sol.help.desc.call = ジャーナル内アプリの{ $api_term }を呼び出す (スクリプトと管理用)
 
 journal.cli.sol.help.desc.import = ファイルやアーカイブをジャーナルへインポートする
 
-journal.cli.sol.help.desc.journal = このコンピューターのジャーナルを起動、停止、開く、または調べる
+journal.cli.sol.help.desc.journal = このコンピューターのジャーナルを起動・停止したり、開いたり、調べたりする
 
 journal.cli.sol.help.desc.link = このコンピューターをデバイスとして別のコンピューターのジャーナルとペアリングする
 
-journal.cli.sol.help.desc.mcp = コーディングエージェント（{ $claude_code }、{ $codex }、{ $gemini_cli }）をジャーナルに接続する
+journal.cli.sol.help.desc.mcp = コーディングエージェント ({ $claude_code }、{ $codex }、{ $gemini_cli })をジャーナルに接続する
 
 journal.cli.sol.help.desc.skills = ローカルのコーディングエージェントのskillファイルを管理する
 
@@ -2219,46 +2219,46 @@ journal.cli.sol.help.journal = ジャーナル
 journal.cli.sol.help.operation = 操作: { $operation }
 
 journal.cli.sol.help.parameter = { $shape ->
-    *[count] { $syntax } [count]
-    [multiple] { $syntax } [multiple]
-    [multiple_count] { $syntax } [multiple, count]
-    [required] { $syntax } [required]
-    [required_count] { $syntax } [required, count]
-    [required_multiple] { $syntax } [required, multiple]
-    [required_multiple_count] { $syntax } [required, multiple, count]
+    *[count] { $syntax } [回数]
+    [multiple] { $syntax } [複数指定可]
+    [multiple_count] { $syntax } [複数指定可、回数]
+    [required] { $syntax } [必須]
+    [required_count] { $syntax } [必須、回数]
+    [required_multiple] { $syntax } [必須、複数指定可]
+    [required_multiple_count] { $syntax } [必須、複数指定可、回数]
 }
 
 journal.cli.sol.help.parameter.default = { $shape ->
-    *[plain] { $syntax } [default: { $default_value }]
-    [count] { $syntax } [default: { $default_value }, count]
-    [multiple] { $syntax } [default: { $default_value }, multiple]
-    [multiple_count] { $syntax } [default: { $default_value }, multiple, count]
-    [required] { $syntax } [required, default: { $default_value }]
-    [required_count] { $syntax } [required, default: { $default_value }, count]
-    [required_multiple] { $syntax } [required, default: { $default_value }, multiple]
-    [required_multiple_count] { $syntax } [required, default: { $default_value }, multiple, count]
+    *[plain] { $syntax } [デフォルト: { $default_value }]
+    [count] { $syntax } [デフォルト: { $default_value }、回数]
+    [multiple] { $syntax } [デフォルト: { $default_value }、複数指定可]
+    [multiple_count] { $syntax } [デフォルト: { $default_value }、複数指定可、回数]
+    [required] { $syntax } [必須、デフォルト: { $default_value }]
+    [required_count] { $syntax } [必須、デフォルト: { $default_value }、回数]
+    [required_multiple] { $syntax } [必須、デフォルト: { $default_value }、複数指定可]
+    [required_multiple_count] { $syntax } [必須、デフォルト: { $default_value }、複数指定可、回数]
 }
 
 journal.cli.sol.help.parameter.default.flag = { $shape ->
-    *[plain] { $syntax } [default: { $default_value }, flag value: { $flag_value }]
-    [count] { $syntax } [default: { $default_value }, flag value: { $flag_value }, count]
-    [multiple] { $syntax } [default: { $default_value }, flag value: { $flag_value }, multiple]
-    [multiple_count] { $syntax } [default: { $default_value }, flag value: { $flag_value }, multiple, count]
-    [required] { $syntax } [required, default: { $default_value }, flag value: { $flag_value }]
-    [required_count] { $syntax } [required, default: { $default_value }, flag value: { $flag_value }, count]
-    [required_multiple] { $syntax } [required, default: { $default_value }, flag value: { $flag_value }, multiple]
-    [required_multiple_count] { $syntax } [required, default: { $default_value }, flag value: { $flag_value }, multiple, count]
+    *[plain] { $syntax } [デフォルト: { $default_value }、フラグの値: { $flag_value }]
+    [count] { $syntax } [デフォルト: { $default_value }、フラグの値: { $flag_value }、回数]
+    [multiple] { $syntax } [デフォルト: { $default_value }、フラグの値: { $flag_value }、複数指定可]
+    [multiple_count] { $syntax } [デフォルト: { $default_value }、フラグの値: { $flag_value }、複数指定可、回数]
+    [required] { $syntax } [必須、デフォルト: { $default_value }、フラグの値: { $flag_value }]
+    [required_count] { $syntax } [必須、デフォルト: { $default_value }、フラグの値: { $flag_value }、回数]
+    [required_multiple] { $syntax } [必須、デフォルト: { $default_value }、フラグの値: { $flag_value }、複数指定可]
+    [required_multiple_count] { $syntax } [必須、デフォルト: { $default_value }、フラグの値: { $flag_value }、複数指定可、回数]
 }
 
 journal.cli.sol.help.parameter.flag = { $shape ->
-    *[plain] { $syntax } [flag value: { $flag_value }]
-    [count] { $syntax } [flag value: { $flag_value }, count]
-    [multiple] { $syntax } [flag value: { $flag_value }, multiple]
-    [multiple_count] { $syntax } [flag value: { $flag_value }, multiple, count]
-    [required] { $syntax } [required, flag value: { $flag_value }]
-    [required_count] { $syntax } [required, flag value: { $flag_value }, count]
-    [required_multiple] { $syntax } [required, flag value: { $flag_value }, multiple]
-    [required_multiple_count] { $syntax } [required, flag value: { $flag_value }, multiple, count]
+    *[plain] { $syntax } [フラグの値: { $flag_value }]
+    [count] { $syntax } [フラグの値: { $flag_value }、回数]
+    [multiple] { $syntax } [フラグの値: { $flag_value }、複数指定可]
+    [multiple_count] { $syntax } [フラグの値: { $flag_value }、複数指定可、回数]
+    [required] { $syntax } [必須、フラグの値: { $flag_value }]
+    [required_count] { $syntax } [必須、フラグの値: { $flag_value }、回数]
+    [required_multiple] { $syntax } [必須、フラグの値: { $flag_value }、複数指定可]
+    [required_multiple_count] { $syntax } [必須、フラグの値: { $flag_value }、複数指定可、回数]
 }
 
 journal.cli.sol.help.section.arguments = 引数:
@@ -2280,15 +2280,15 @@ journal.cli.sol.import.argument.unexpected = 予期しない引数: { $arguments
 journal.cli.sol.import.argument.unknown = 認識できない引数: { $token }
 
 journal.cli.sol.import.duplicate.entries = { $entries_quantity ->
-   *[other] { $solstone_import }: { $date }にインポート済みです（{ $entries }件）。スキップします
+   *[other] { $solstone_import }: { $date }にインポート済みです ({ $entries }件)。スキップします
 }
 
-journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: { $date }にインポート済みです（{ $entries }件）。スキップします{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: { $date }にインポート済みです ({ $entries }件)。スキップします{ $line_break }
 
-journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: 日付不明でインポート済みです（{ $entries }件）。スキップします{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: 日付不明でインポート済みです ({ $entries }件)。スキップします{ $line_break }
 
 journal.cli.sol.import.duplicate.entries.unknown = { $entries_quantity ->
-   *[other] { $solstone_import }: 日付不明でインポート済みです（{ $entries }件）。スキップします
+   *[other] { $solstone_import }: 日付不明でインポート済みです ({ $entries }件)。スキップします
 }
 
 journal.cli.sol.import.duplicate.imported = { $solstone_import }: { $date }にインポート済みです。スキップします{ $line_break }
@@ -2321,7 +2321,7 @@ journal.cli.sol.import.size.skipped = { $skipped }件スキップ{ $line_break }
 
 journal.cli.sol.import.size.total = { $recordings_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $days }日間にわたる録音{ $recordings }件
+       *[other] { $days }日分の録音{ $recordings }件
     }
 }
 
@@ -2387,7 +2387,7 @@ journal.cli.sol.link.bundle.files.missing = { $pl }バンドルのファイル�
 
 journal.cli.sol.link.bundle.home.missing = このデバイスのペアリング認証情報用のホームディレクトリを解決できませんでした。
 
-journal.cli.sol.link.bundle.invalid = '{ $label }'のリンクバンドル（{ $path }）が無効です: { $error }。このデバイスをペアリングするには`{ $solstone_link_join }`を実行してください。
+journal.cli.sol.link.bundle.invalid = '{ $label }'のリンクバンドル ({ $path })が無効です: { $error }。このデバイスをペアリングするには`{ $solstone_link_join }`を実行してください。
 
 journal.cli.sol.link.bundle.multiple = 複数のリンクバンドルが見つかりました: { $labels }。1つ選ぶには{ $label }を指定してください。
 
@@ -2401,7 +2401,7 @@ journal.cli.sol.link.confirm.done = ジャーナルのしるしはすでに確�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: エラー: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }確認待ちのリンクについて、ジャーナルのしるしを確認します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル（デフォルトは唯一のペアリング済みリンク）{ $line_break }{ $mark_mark }{ $space_4 }ジャーナルのネットワーク画面に表示されるしるしの2語。{ $line_break }{ $space_17 }質問できるターミナルがない場合に必要{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }確認待ちのリンクについて、ジャーナルのしるしを確認します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル (デフォルトは唯一のペアリング済みリンク){ $line_break }{ $mark_mark }{ $space_4 }ジャーナルのネットワーク画面に表示されるしるしの2語。{ $line_break }{ $space_17 }質問できるターミナルがない場合に必要{ $line_break }
 
 journal.cli.sol.link.confirm.success = ペアリングしました。{ $line_break }
 
@@ -2415,9 +2415,9 @@ journal.cli.sol.link.join.code.invalid = ペアリングコードが受け付け
 
 journal.cli.sol.link.join.code.malformed = ペアリングリンクの形式が正しくありません。ペアリング出力の{ $https_go_solstone_app_p }...の値をすべて使ってください。
 
-journal.cli.sol.link.join.code.nonlocal = ペアリングリンクが、この参加側が接続を試行するローカルネットワーク外のアドレスを指しています。
+journal.cli.sol.link.join.code.nonlocal = ペアリングリンクの宛先が、この参加側が接続するローカルネットワークの外にあります。
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $home_home }{ $space_4 }受信側のベース{ $url }{ $line_break }{ $code_code }{ $space_4 }ペアリングリンクの{ $url }{ $line_break }{ $as_as_role }{ $space_3 }参加時の任意のタグ{ $line_break }{ $label_label }{ $space_2 }ローカル認証情報のラベル（デフォルトはこのコンピューターのホスト名）{ $line_break }{ $mark_mark }{ $space_4 }ジャーナルのネットワーク画面に表示されるしるしの2語。{ $line_break }{ $space_17 }質問できるターミナルがない場合に必要{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $home_home }{ $space_4 }受信側のベース{ $url }{ $line_break }{ $code_code }{ $space_4 }ペアリングリンクの{ $url }{ $line_break }{ $as_as_role }{ $space_3 }参加時の任意のタグ{ $line_break }{ $label_label }{ $space_2 }ローカル認証情報のラベル (デフォルトはこのコンピューターのホスト名){ $line_break }{ $mark_mark }{ $space_4 }ジャーナルのネットワーク画面に表示されるしるしの2語。{ $line_break }{ $space_17 }質問できるターミナルがない場合に必要{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = 無効なロールです。次のいずれかが必要です: { $phone }, { $observer }{ $line_break }
 
@@ -2431,7 +2431,7 @@ journal.cli.sol.link.join.required.code = 次の引数が必要です: { $code }
 
 journal.cli.sol.link.join.response.large = ペアリング応答の{ $local_endpoints }が大きすぎます。{ $line_break }
 
-journal.cli.sol.link.join.scope = { $join }と{ $confirm }は以前の接続のみを使います。古いアプリ用のペアリングリンクをジャーナルから使ってください。
+journal.cli.sol.link.join.scope = { $join }と{ $confirm }が使うのは古い方式の接続だけです。ジャーナルから古いアプリ用のペアリングリンクを取得して使ってください。
 
 journal.cli.sol.link.join.target.host = ペアリングリンクの宛先にホストがありません。
 
@@ -2457,7 +2457,7 @@ journal.cli.sol.link.mark.ask.unavailable = そのままペアリングするに
 
 journal.cli.sol.link.mark.confirm.cancel = ペアリングをキャンセルしました。準備ができたら、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお問い合わせください。{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお知らせください。お手伝いします。{ $line_break }
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm }はここでジャーナルのしるしについて尋ねられません。ターミナルで実行するか、{ $mark_word_word }でしるしの2語を指定してください。{ $line_break }
 
@@ -2465,17 +2465,17 @@ journal.cli.sol.link.mark.confirm.unavailable = このコンピューターで�
 
 journal.cli.sol.link.mark.confirm.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = ペアリングをキャンセルしました。このリンク経由でこのコンピューターが保存していたものがそのジャーナルに送られたことはありません。準備ができたら、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.cancel = ペアリングをキャンセルしました。このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。準備ができたら、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。また、このリンク経由でこのコンピューターが保存していたものがそのジャーナルに送られたことはありません。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお問い合わせください。{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお知らせください。お手伝いします。{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = 検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、指定された語を照合できません。このコンピューターはペアリングされませんでした。また、このリンク経由でこのコンピューターが保存していたものがそのジャーナルに送られたことはありません。自分で判断するには、ジャーナルから新しいペアリングリンクを取得し、ターミナルで{ $solstone_link_join }を実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = 検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、指定された語を照合できません。このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。自分で判断するには、ジャーナルから新しいペアリングリンクを取得し、ターミナルで{ $solstone_link_join }を実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。また、このリンク経由でこのコンピューターが保存していたものがそのジャーナルに送られたことはありません。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = あと1ステップ: ジャーナルのしるしを確認してください。{ $line_break }{ $line_break }{ $space_2 }ジャーナルのしるし: { $spoken }{ $line_break }{ $line_break }ジャーナルのネットワーク画面にも同じしるしが表示されます。完全に一致しているはずです。{ $line_break }ジャーナルと一致していますか？ { $yes }または{ $no }と入力してください:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = あと1ステップ: ジャーナルのしるしを確認してください。{ $line_break }{ $line_break }{ $space_2 }ジャーナルのしるし: { $spoken }{ $line_break }{ $line_break }ジャーナルのネットワーク画面にも同じしるしが表示されます。完全に一致していなければなりません。{ $line_break }ジャーナルと一致していますか？ { $yes }または{ $no }と入力してください:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = あと1ステップ: ジャーナルのしるしを確認してください。{ $line_break }{ $line_break }{ $space_2 }ジャーナルのしるし: 現在利用できません{ $line_break }{ $line_break }検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、比較できるものがありません。リンクがジャーナルから取得したものだと確かな場合にのみ{ $continue }してください。{ $line_break }そのままペアリングするには{ $continue }、停止するには{ $cancel }と入力してください:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = あと1ステップ: ジャーナルのしるしを確認してください。{ $line_break }{ $line_break }{ $space_2 }ジャーナルのしるし: 現在利用できません{ $line_break }{ $line_break }検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、比較できるものがありません。リンクがジャーナルから取得したものだと確信できる場合にのみ、{ $continue }と入力してください。{ $line_break }そのままペアリングするには{ $continue }、停止するには{ $cancel }と入力してください:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join }はここでジャーナルのしるしについて尋ねられません。ターミナルで実行するか、{ $mark_word_word }でしるしの2語を指定してください。{ $line_break }
 
@@ -2485,7 +2485,7 @@ journal.cli.sol.link.open.error = { $solstone_link_open }: エラー: { $error }
 
 journal.cli.sol.link.open.failed = { $solstone_link_serve }からブラウザのリンクを取得できませんでした。再試行してください。{ $line_break }
 
-journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }提供されているジャーナルをブラウザで開きます。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $path_arg }{ $space_13 }開くページ（デフォルト: { $slash }）{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル（デフォルトは唯一のペアリング済みリンク）{ $line_break }
+journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }提供されているジャーナルをブラウザで開きます。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $path_arg }{ $space_13 }開くページ (デフォルト: { $slash }){ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル (デフォルトは唯一のペアリング済みリンク){ $line_break }
 
 journal.cli.sol.link.open.manual = このリンクを30秒以内にブラウザで開いてください。一度だけ使えます:{ $line_break }{ $url }{ $line_break }
 
@@ -2517,7 +2517,7 @@ journal.cli.sol.link.relay.abnormal = リレー接続が異常終了しました
 
 journal.cli.sol.link.relay.closed = リレーのペアリングの受付時間が終わりました。新しいコードで{ $solstone_link_join }を再実行してください。
 
-journal.cli.sol.link.relay.offline = リレーがジャーナルのオフラインを報告しています。ジャーナルを起動するか、LAN/VPN上で{ $direct }を使用してください。
+journal.cli.sol.link.relay.offline = リレーによると、ジャーナルはオフラインです。ジャーナルを起動するか、LAN/VPN上で{ $direct }を使用してください。
 
 journal.cli.sol.link.relay.overflow = リレーが一時的に過負荷状態です。再試行するか、{ $lan_vpn }上で{ $direct }を使用してください。
 
@@ -2527,7 +2527,7 @@ journal.cli.sol.link.relay.unauthorized = リレーがこのデバイストー�
 
 journal.cli.sol.link.relay.unknown = リレーがこのジャーナルを認識していません。{ $solstone_link_join }を再実行してください。
 
-journal.cli.sol.link.relay.unpaid = リレーアカウントが利用できません。リレーのサービスまたはアカウントの状態を確認するか、{ $direct }を使用してください。
+journal.cli.sol.link.relay.unpaid = リレーアカウントは利用できません。リレーのサービスまたはアカウントの状態を確認するか、{ $direct }を使用してください。
 
 journal.cli.sol.link.relay.upgrade = リレーがWebSocketアップグレードを拒否しました。{ $relay_url }を確認して再試行してください。
 
@@ -2567,7 +2567,7 @@ journal.cli.sol.link.serve.forward.relay = { $value_127_0_0_1 }{ $port } -> { $m
 
 journal.cli.sol.link.serve.forward.relay.unnamed = { $value_127_0_0_1 }{ $port } -> ジャーナルへリレーのみで転送しています{ $line_break }
 
-journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_12 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_9 }リンクバンドルのラベル{ $line_break }{ $port_port }{ $space_11 }待ち受けるループバックポート（デフォルト: 5015）{ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }リレー{ $url }を上書きする{ $line_break }{ $direct }{ $space_14 }直接接続のみ: リレーを使わず、直接接続でのみ{ $line_break }{ $space_24 }ジャーナルに接続します。同じネットワーク/VPNなどで{ $line_break }{ $space_24 }直接接続でき、リレーへの依存を{ $line_break }{ $space_24 }避けたい場合に使います。{ $line_break }{ $relay_only }{ $space_10 }リレーのみ: 直接接続はせず、リレー経由でのみ{ $line_break }{ $space_24 }ジャーナルに接続します。ローカルで接続できる場合でも{ $line_break }{ $space_24 }直接接続を試みてはならないときに{ $line_break }{ $space_24 }使います。{ $line_break }{ $open }{ $space_16 }オープンアクセス: このコンピューター上のどのアカウントでも{ $line_break }{ $space_24 }ポートを使えます。指定しない場合、{ $solstone_link_serve }は{ $line_break }{ $space_24 }お使いのアカウントのみに応答します（{ $solstone }コマンドは{ $line_break }{ $space_24 }プライベートエンドポイント経由、ブラウザは{ $line_break }{ $space_24 }{ $solstone_link_open }経由）。{ $line_break }
+journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_12 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_9 }リンクバンドルのラベル{ $line_break }{ $port_port }{ $space_11 }待ち受けるループバックポート (デフォルト: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }リレー{ $url }を上書きする{ $line_break }{ $direct }{ $space_14 }直接接続のみ: リレーを使わず、直接接続でのみ{ $line_break }{ $space_24 }ジャーナルに接続します。同じネットワーク/VPNなどで{ $line_break }{ $space_24 }直接接続でき、リレーへの依存を{ $line_break }{ $space_24 }避けたい場合に使います。{ $line_break }{ $relay_only }{ $space_10 }リレーのみ: 直接接続はせず、リレー経由でのみ{ $line_break }{ $space_24 }ジャーナルに接続します。ローカルで接続できる場合でも{ $line_break }{ $space_24 }直接接続を試みてはならないときに{ $line_break }{ $space_24 }使います。{ $line_break }{ $open }{ $space_16 }オープンアクセス: このコンピューター上のどのアカウントでも{ $line_break }{ $space_24 }ポートを使えます。指定しない場合、{ $solstone_link_serve }は{ $line_break }{ $space_24 }お使いのアカウントのみに応答します ({ $solstone }コマンドは{ $line_break }{ $space_24 }プライベートエンドポイント経由、ブラウザは{ $line_break }{ $space_24 }{ $solstone_link_open }経由)。{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = このリンクバンドルにはジャーナルIDがないため、名前を付けられません。{ $solstone_link_join }を再実行してください。{ $line_break }
 
@@ -2589,9 +2589,9 @@ journal.cli.sol.link.serve.warning = 警告: 信頼できるシステムでの�
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }直接接続より確実性が低くなります。
 
-journal.cli.sol.link.sighting.claim.unshown = 応答した側:{ $space_2 } 自己申告のアイデンティティを表示できませんでした（自己申告であり、未検証）
+journal.cli.sol.link.sighting.claim.unshown = 応答した側:{ $space_2 } 自己申告のアイデンティティを表示できませんでした (自己申告であり、未検証)
 
-journal.cli.sol.link.sighting.claimed = 応答した側:{ $space_2 } { $spoken }（自己申告であり、未検証）
+journal.cli.sol.link.sighting.claimed = 応答した側:{ $space_2 } { $spoken } (自己申告であり、未検証)
 
 journal.cli.sol.link.sighting.direct = { $addr }で不明なジャーナルを検出しました:
 
@@ -2605,11 +2605,11 @@ journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }最近ジャ
 
 journal.cli.sol.link.status.access.open = アクセス: このコンピューター上のどのアカウントでも利用できます。プライベートエンドポイントは{ $endpoint }にあります{ $line_break }
 
-journal.cli.sol.link.status.access.private = アクセス: お使いのアカウントのみ（{ $endpoint }）{ $line_break }
+journal.cli.sol.link.status.access.private = アクセス: お使いのアカウントのみ ({ $endpoint }){ $line_break }
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: エラー: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }リンクのステータスと検出されたリモートジャーナルのバージョンを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル（デフォルトは唯一のペアリング済みリンク）{ $line_break }
+journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }リンクのステータスと検出されたリモートジャーナルのバージョンを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル (デフォルトは唯一のペアリング済みリンク){ $line_break }
 
 journal.cli.sol.link.status.label = ラベル: { $label }{ $line_break }
 
@@ -2625,7 +2625,7 @@ journal.cli.sol.link.status.usage.error = usage: { $solstone_link_status_h_label
 
 journal.cli.sol.link.status.version.fresh = ジャーナルのバージョン: { $version }{ $line_break }
 
-journal.cli.sol.link.status.version.last = ジャーナルのバージョン: { $version }（最後に確認した値）{ $line_break }
+journal.cli.sol.link.status.version.last = ジャーナルのバージョン: { $version } (最後に確認した値){ $line_break }
 
 journal.cli.sol.link.status.version.unknown = ジャーナルのバージョン: 不明{ $line_break }
 
@@ -2643,7 +2643,7 @@ journal.cli.sol.link.transport.io = 提供中にリンクの通信I/Oに失敗�
 
 journal.cli.sol.link.transport.json = リレーまたはブリッジの{ $json }を解析できませんでした。リレーの{ $url }を確認して再試行してください。
 
-journal.cli.sol.link.transport.no.endpoint = 利用できるジャーナルのエンドポイントがありません。意図的に{ $direct }を使わない限り、{ $solstone_link_join }を再実行するか、{ $relay_url }を指定してください。
+journal.cli.sol.link.transport.no.endpoint = 利用できるジャーナルのエンドポイントがありません。{ $direct }を意図的に使っている場合を除き、{ $solstone_link_join }を再実行するか、{ $relay_url }を指定してください。
 
 journal.cli.sol.link.transport.not.paired = リンクの認証情報がありません。{ $solstone_link_serve }の前に{ $solstone_link_join }を実行してください。
 
@@ -2659,7 +2659,7 @@ journal.cli.sol.link.transport.tls = 安全なリンクのハンドシェイク�
 
 journal.cli.sol.link.unpaired.instructions = 保存済みのペアリングではこのデバイスからジャーナルに接続できません。ペアリングし直すには、'{ $solstone_link_serve }'を停止し、フォルダ{ $path }を削除し、'{ $solstone_link_join_code_new_pa }'を実行してから、もう一度'{ $solstone_link_serve }'を起動してください。{ $line_break }
 
-journal.cli.sol.moved = '{ $command }'は'{ $journal_command } { $command }'へ移動しました。代わりにそちらを実行してください。{ $line_break }（このコンピューター上でジャーナルを操作するコマンドは'{ $journal_command }'の下にあります。'{ $journal_help }'を参照してください。）
+journal.cli.sol.moved = '{ $command }'は'{ $journal_command } { $command }'へ移動しました。代わりにそちらを実行してください。{ $line_break }(このコンピューター上でジャーナルを操作するコマンドは'{ $journal_command }'の下にあります。'{ $journal_help }'を参照してください。)
 
 journal.cli.sol.moved.navigate = `{ $solstone_journal_navigate }`へ移動しました。代わりにそちらを実行してください。{ $line_break }
 
@@ -2673,7 +2673,7 @@ journal.cli.sol.profile.entity.id = エンティティID: { $value }
 
 journal.cli.sol.profile.full.interactions = { $space_2 }直近30日間のやり取り回数: { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }平均間隔（日）: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }平均間隔 (日): { $value }
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }最後に確認した日時: { $value }
 
@@ -2683,7 +2683,7 @@ journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } 
 
 journal.cli.sol.profile.interactions = 直近30日間のやり取り回数: { $value }
 
-journal.cli.sol.profile.interval = 平均間隔（日）: { $value }
+journal.cli.sol.profile.interval = 平均間隔 (日): { $value }
 
 journal.cli.sol.profile.last.seen = 最後に確認した日時: { $value }
 
@@ -2695,7 +2695,7 @@ journal.cli.sol.profile.quiet = 連絡がない日数: { $value }
 
 journal.cli.sol.profile.type = 種類: { $value }
 
-journal.cli.sol.resident.platform = このプラットフォームではシャットダウンシグナルを利用できません
+journal.cli.sol.resident.platform = このプラットフォームではシャットダウンシグナルは利用できません
 
 journal.cli.sol.resident.signal = ネイティブ{ $solstone_name }の常駐シグナル設定に失敗しました: { $error }
 
@@ -2723,7 +2723,7 @@ journal.cli.sol.skills.copy.special = ユーザー単位のskillのディレク�
 
 journal.cli.sol.skills.copy.symlink = ユーザー単位のskillのディレクトリツリーではシンボリックリンクは許可されていません
 
-journal.cli.sol.skills.cwd.failed = { $solstone }: ネイティブのskillの現在のディレクトリが利用できません: { $error }。アクセスできるディレクトリからこのコマンドを実行してください。
+journal.cli.sol.skills.cwd.failed = { $solstone }: ネイティブのskillの現在のディレクトリは利用できません: { $error }。アクセスできるディレクトリからこのコマンドを実行してください。
 
 journal.cli.sol.skills.exe.current = 現在の実行ファイルを特定できません: { $error }
 
@@ -2733,7 +2733,7 @@ journal.cli.sol.skills.file.utf = { $skill_file }は有効な{ $encoding }では
 
 journal.cli.sol.skills.home.absolute = ホームは絶対パスである必要があります
 
-journal.cli.sol.skills.home.missing = { $solstone }: ネイティブのskillのホームが利用できません。{ $home }をホームディレクトリに設定してください。
+journal.cli.sol.skills.home.missing = { $solstone }: ネイティブのskillのホームは利用できません。{ $home }をホームディレクトリに設定してください。
 
 journal.cli.sol.skills.identity.census = 棚卸しの読み取りに失敗しました: { $detail }
 
@@ -2741,21 +2741,21 @@ journal.cli.sol.skills.identity.home.must.be.absolute = ホームは絶対パス
 
 journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = インストールIDはAndroidでは対応していません
 
-journal.cli.sol.skills.identity.io.clone.namespace.directory = 名前空間ディレクトリの複製: { $error }
+journal.cli.sol.skills.identity.io.clone.namespace.directory = 名前空間ディレクトリを複製できませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.clone.namespace.registry = 名前空間の登録簿の複製: { $error }
+journal.cli.sol.skills.identity.io.clone.namespace.registry = 名前空間の登録簿を複製できませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.open.home.directory = ホームディレクトリを開く: { $error }
+journal.cli.sol.skills.identity.io.open.home.directory = ホームディレクトリを開けませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.open.namespace.directory = 名前空間ディレクトリを開く: { $error }
+journal.cli.sol.skills.identity.io.open.namespace.directory = 名前空間ディレクトリを開けませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.open.namespace.registry = 名前空間の登録簿を開く: { $error }
+journal.cli.sol.skills.identity.io.open.namespace.registry = 名前空間の登録簿を開けませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.read.namespace.registry = 名前空間の登録簿を読み取る: { $error }
+journal.cli.sol.skills.identity.io.read.namespace.registry = 名前空間の登録簿を読み取れませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.stat.storage.directory = ストレージディレクトリのstat: { $error }
+journal.cli.sol.skills.identity.io.stat.storage.directory = ストレージディレクトリの情報を取得できませんでした: { $error }
 
-journal.cli.sol.skills.identity.io.stat.storage.file = ストレージファイルのstat: { $error }
+journal.cli.sol.skills.identity.io.stat.storage.file = ストレージファイルの情報を取得できませんでした: { $error }
 
 journal.cli.sol.skills.identity.namespace.entry.is.not.lowercase.hex = 名前空間の項目が小文字の16進数ではありません
 
@@ -2799,11 +2799,11 @@ journal.cli.sol.skills.path.overlap = パス{ $path }が保護されたジャー
 
 journal.cli.sol.skills.path.resolved.overlap = 解決された上位のディレクトリパス{ $path }が保護されたジャーナルと重なっています
 
-journal.cli.sol.skills.payload.failed = { $solstone }: ネイティブのskillのペイロードルートが利用できません: { $detail }。{ $solstone }と{ $core }を再インストールしてください。
+journal.cli.sol.skills.payload.failed = { $solstone }: ネイティブのskillのペイロードルートは利用できません: { $detail }。{ $solstone }と{ $core }を再インストールしてください。
 
 journal.cli.sol.skills.payload.project = エラー: { $path }にプロジェクトのskillが必要です
 
-journal.cli.sol.skills.payload.umbrella = エラー: { $skill_file } ({ $path }) にバンドルされた親skillが必要です
+journal.cli.sol.skills.payload.umbrella = エラー: { $skill_file } ({ $path })にバンドルされた親skillが必要です
 
 journal.cli.sol.skills.project.agent = エラー: { $project_flag }では{ $agent_flag } { $agent }に対応していません。{ $all_option }または{ $claude_option }を使ってください
 
@@ -2811,7 +2811,7 @@ journal.cli.sol.skills.project.agent.v2 = エラー: { $project_flag }では{ $a
 
 journal.cli.sol.skills.project.missing = { $path }にプロジェクトのskillが必要です
 
-journal.cli.sol.skills.publish.rollback = skillの公開に失敗しました: { $error }。復元に失敗しました: { $restore }。バックアップのパス: { $path }
+journal.cli.sol.skills.publish.rollback = skillの反映に失敗しました: { $error }。復元に失敗しました: { $restore }。バックアップのパス: { $path }
 
 journal.cli.sol.skills.registry.unknown = インストールの登録簿が不明です
 
@@ -2819,23 +2819,23 @@ journal.cli.sol.skills.remove.directory = ディレクトリ以外の削除を�
 
 journal.cli.sol.skills.remove.done = 削除済み: { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.remove.retired = 削除済み: { $agent } { $skill }（提供終了した製品のskill） -> { $path }
+journal.cli.sol.skills.remove.retired = 削除済み: { $agent } { $skill } (提供終了した製品のskill) -> { $path }
 
-journal.cli.sol.skills.remove.stale = 削除済み: { $agent } { $skill }（古くなっています） -> { $path }
+journal.cli.sol.skills.remove.stale = 削除済み: { $agent } { $skill } (古くなっています) -> { $path }
 
 journal.cli.sol.skills.remove.symlink = シンボリックリンク以外の削除を拒否します
 
 journal.cli.sol.skills.replace.done = 置き換え済み: { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.skip.absent = スキップしました: { $agent } { $skill }（削除するものはありません）
+journal.cli.sol.skills.skip.absent = スキップしました: { $agent } { $skill } (削除するものはありません)
 
 journal.cli.sol.skills.skip.all = AIコーディングエージェントの構成ディレクトリが見つかりませんでした。skillの登録をスキップします
 
-journal.cli.sol.skills.skip.config = スキップしました: { $agent }（{ $path }に構成ディレクトリがありません）
+journal.cli.sol.skills.skip.config = スキップしました: { $agent } ({ $path }に構成ディレクトリがありません)
 
 journal.cli.sol.skills.status.absent = { $agent } { $skill } 未インストール
 
-journal.cli.sol.skills.status.header = エージェント skill                状態
+journal.cli.sol.skills.status.header = エージェント skill              状態
 
 journal.cli.sol.skills.status.installed = { $agent } { $skill } インストール済み
 
@@ -2861,11 +2861,11 @@ journal.cli.sol.skills.tree.special = ユーザー単位のskillのディレク�
 
 journal.cli.sol.skills.usage = 使い方: { $syntax }
 
-journal.cli.sol.skills.warning.existing = 警告 { $agent } { $skill } -> { $path }（対象の既存内容は保たれています）
+journal.cli.sol.skills.warning.existing = 警告 { $agent } { $skill } -> { $path } (対象の既存内容は保たれています)
 
-journal.cli.sol.skills.warning.retired = 警告 { $agent } { $skill } -> { $path }（提供終了した{ $retired_skill }のskillと一致しません。{ $path }の既存内容は保たれています）
+journal.cli.sol.skills.warning.retired = 警告 { $agent } { $skill } -> { $path } (提供終了した{ $retired_skill }のskillと一致しません。{ $path }の既存内容は保たれています)
 
-journal.cli.sol.skills.warning.stale = 警告 { $agent } { $skill } -> { $path }（古い対象の既存内容は保たれています）
+journal.cli.sol.skills.warning.stale = 警告 { $agent } { $skill } -> { $path } (古い対象の既存内容は保たれています)
 
 journal.cli.sol.skills.warnings = 警告:
 
@@ -2915,7 +2915,7 @@ journal.cli.sol.speakers.backfill.operation.id = 処理ID:{ $spacing_14 }       
 
 journal.cli.sol.speakers.backfill.pending.count = 未完了件数:{ $spacing_13 }       { $count }
 
-journal.cli.sol.speakers.backfill.protected.skipped = 保護済み（スキップ）:{ $spacing_7 }   { $count }
+journal.cli.sol.speakers.backfill.protected.skipped = 保護済み (スキップ):{ $spacing_7 }    { $count }
 
 journal.cli.sol.speakers.backfill.selected.for.backfill = 未処理分の処理の対象:{ $spacing_5 }     { $count }
 
@@ -2931,9 +2931,9 @@ journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = 保存された埋め込みベクトル: { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = スキップされた埋め込みベクトル（重複）: { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = スキップされた埋め込みベクトル (重複): { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = スキップされた埋め込みベクトル（所有者）: { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = スキップされた埋め込みベクトル (所有者): { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = 作成されたエンティティ: { $count }
 
@@ -2943,7 +2943,7 @@ journal.cli.sol.speakers.bootstrap.stats.single.speaker.segments = 単一話者�
 
 journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = 埋め込みベクトル数が多い上位の話者:
 
-journal.cli.sol.speakers.bootstrap.stats.unique.speakers = ユニークな話者: { $count }
+journal.cli.sol.speakers.bootstrap.stats.unique.speakers = 話者 (重複を除く): { $count }
 
 journal.cli.sol.speakers.build.from.tags.guidance = 案内: { $guidance }
 
@@ -2953,9 +2953,9 @@ journal.cli.sol.speakers.build.from.tags.next.step = 次の手順: { $step }
 
 journal.cli.sol.speakers.build.from.tags.observed = 検出済み: { $observed }
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = 所有者のセントロイドはすでに確認済みです。
+journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = 所有者のセントロイドはすでに確定済みです。
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = 手動タグから所有者のセントロイドを確認しました (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = 手動タグから所有者のセントロイドを確定しました (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = 所有者の手動タグはまだ準備できていません。
 
@@ -2968,7 +2968,7 @@ journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must 
 journal.cli.sol.speakers.correct.line.corrected = 修正しました { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
-   *[other] 区間{ $total }個中{ $shown }個を表示中（上限{ $limit }）
+   *[other] 区間{ $total }個中{ $shown }個を表示中 (上限{ $limit })
 }
 
 journal.cli.sol.speakers.discover.cluster.samples.across.segments = { $quantity ->
@@ -2995,15 +2995,15 @@ journal.cli.sol.speakers.errors.errors = { $line_break }エラー ({ $count }):
 
 journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = 未処理分の処理を実行中: status={ $status_kind }, completed={ $completed }/{ $total }, pending={ $pending }
 
-journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }未処理分の処理は完了していません（ステータス: { $status_kind }）。{ $line_break }ステータスを確認するには:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }再開するには:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
+journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }未処理分の処理は完了していません (ステータス: { $status_kind })。{ $line_break }ステータスを確認するには:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }再開するには:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
 journal.cli.sol.speakers.follow.repair.start.repair.in.progress.segments.repaired = 修復を実行中。これまでに修復された区間: { $count }
 
 journal.cli.sol.speakers.follow.repair.start.repair.running = 修復を実行中: { $operation_id }
 
-journal.cli.sol.speakers.identify.error.inspect.operations.with.solstone.call = 次のコマンドで処理を調べる: { $command }
+journal.cli.sol.speakers.identify.error.inspect.operations.with.solstone.call = 処理を調べるには: { $command }
 
-journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = 次のコマンドでこの処理を調べる: { $command } { $operation_id }
+journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = この処理を調べるには: { $command } { $operation_id }
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = 同じ{ $option_request_id } { $request_id }で再試行してください。
 
@@ -3031,7 +3031,7 @@ journal.cli.sol.speakers.presence.cluster.was.not.found.run = グループ{ $clu
 
 journal.cli.sol.speakers.presence.co.presence = { $line_break }居合わせたこと:
 
-journal.cli.sol.speakers.presence.evidence.complete = 証拠: 完了
+journal.cli.sol.speakers.presence.evidence.complete = 証拠: すべて揃っています
 
 journal.cli.sol.speakers.presence.evidence.gap.s = { $quantity ->
    *[other] 証拠: 抜け{ $gaps }件
@@ -3079,7 +3079,7 @@ journal.cli.sol.speakers.repair.dry.run.complete = 完了:{ $spacing_2 }        
 
 journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }声紋を削除するエンティティ: { $entities }
 
-journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }検出された抜け: { $gaps }
+journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }検出された抜け ({ $gaps }):
 
 journal.cli.sol.speakers.repair.dry.run.mode.dry.run = モード:{ $spacing_6 }  予行
 
@@ -3104,7 +3104,7 @@ journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
 }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] そのまま残しました: ファイルまたは名前が誰を指すかの以前の選択を使用できない区間{ $count }個
+   *[other] そのまま残しました: 使用できないファイルや、名前が誰を指すかについての使用できない以前の選択を含む区間{ $count }個
 }
 
 journal.cli.sol.speakers.repair.status.left.rerun = もう一度修復を実行してもこれらは変わりません。ジャーナルのログにそれぞれの項目と理由が残っています。
@@ -3187,7 +3187,7 @@ journal.cli.sol.update.argument.lane.missing = { $lane_flag }には値が必要�
 
 journal.cli.sol.update.argument.lane.utf8 = { $lane_flag }は有効な{ $encoding }である必要があります
 
-journal.cli.sol.update.argument.lane.value = 無効なリリースオプション'{ $lane }'です。{ $lane_values }を選んでください
+journal.cli.sol.update.argument.lane.value = リリースオプション'{ $lane }'は無効です。{ $lane_values }を選んでください
 
 journal.cli.sol.update.argument.mode.conflict = { $check_flag }、{ $hold_flag }、{ $unhold_flag }、{ $rollback_flag }のうち1つだけを選んでください
 
@@ -3197,11 +3197,11 @@ journal.cli.sol.update.argument.utf8 = 引数は有効な{ $encoding }である�
 
 journal.cli.sol.update.argument.version.conflict = { $version_flag }は{ $check_flag }、{ $hold_flag }、{ $unhold_flag }と組み合わせられません
 
-journal.cli.sol.update.argument.version.format = 無効なバージョン形式'{ $version }'です。{ $version_format }または{ $revision_format }である必要があります
+journal.cli.sol.update.argument.version.format = バージョン形式'{ $version }'は無効です。{ $version_format }または{ $revision_format }である必要があります
 
 journal.cli.sol.update.argument.version.missing = { $version_flag }には値が必要です
 
-journal.cli.sol.update.argument.version.numeric = 無効なバージョン形式'{ $version }'です。各要素は数値である必要があります
+journal.cli.sol.update.argument.version.numeric = バージョン形式'{ $version }'は無効です。各要素は数値である必要があります
 
 journal.cli.sol.update.argument.version.revision = '{ $version }'のプラットフォームリビジョンが無効です。リビジョンは数字である必要があります
 
@@ -3416,7 +3416,7 @@ journal.cli.sol.update.catalogue.signature = リリースカタログの署名�
 
 journal.cli.sol.update.catalogue.version = 指定されたプラットフォームバージョンが無効です。
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースオプション（{ $lane_values }）{ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }残されている以前のインストールへ戻す{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースオプション ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }残されている以前のインストールへ戻す{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
 
 journal.cli.sol.update.receipt.claimed.twice = コンポーネント{ $component }がディレクトリ形式とパッケージの両方の控えに記載されています
 
@@ -3480,7 +3480,7 @@ journal.cli.sol.update.report.held = アップデートは保留中です。解�
 
 journal.cli.sol.update.report.hold.changed = アップデートの保留状態を読み取れません。何も変更されませんでした。
 
-journal.cli.sol.update.report.hold.off = アップデートは保留中ではなくなりました。
+journal.cli.sol.update.report.hold.off = アップデートの保留を解除しました。
 
 journal.cli.sol.update.report.hold.on = アップデートは保留中です。
 
@@ -3528,7 +3528,7 @@ journal.cli.sol.update.rollback.range.absent = インストール済みリリー
 
 journal.cli.sol.update.rollback.range.outside = 選択されたバージョンは宣言されたリーダー範囲外です。何も変更されませんでした。
 
-journal.cli.sol.update.rollback.retained = そのビルドは残っていません。現在のリリースを再インストールしてください
+journal.cli.sol.update.rollback.retained = そのビルドは残っていません。現在のバージョンを再インストールしてください
 
 journal.cli.sol.update.rollback.state = インストーラーがジャーナルの状態を特定できません。何も変更されませんでした。
 
@@ -3550,21 +3550,21 @@ journal.cli.sol.update.summary.platform = プラットフォーム: { $value }
 
 journal.cli.sol.update.summary.route = 経路: { $value }
 
-journal.cli.sol.update.summary.target = 利用可能: { $available }（ジャーナル{ $journal }）
+journal.cli.sol.update.summary.target = 利用可能: { $available } (ジャーナル{ $journal })
 
 journal.cli.sol.usage = 使い方: { $syntax }
 
-journal.cli.top.crashed.attempts = { $name }（試行: { $attempts }）
+journal.cli.top.crashed.attempts = { $name } (試行: { $attempts })
 
-journal.cli.top.crashed.crashed = { $name }（予期せず終了、試行: { $attempts }）
+journal.cli.top.crashed.crashed = { $name } (予期せず終了、試行: { $attempts })
 
 journal.cli.top.crashed.heading.attention = 確認が必要なサービス:
 
 journal.cli.top.crashed.heading.crashed = 予期せず終了:
 
-journal.cli.top.crashed.retrying = { $name }（再試行中、試行: { $attempts }）
+journal.cli.top.crashed.retrying = { $name } (再試行中、試行: { $attempts })
 
-journal.cli.top.error.apply = ターミナルの適用に失敗しました: { $detail }
+journal.cli.top.error.apply = ターミナル設定の適用に失敗しました: { $detail }
 
 journal.cli.top.error.journal.config = ジャーナルの構成: { $detail }
 
@@ -3580,7 +3580,7 @@ journal.cli.top.error.transport = 通信のエラー: { $detail }
 
 journal.cli.top.error.width = ターミナル幅の取得に失敗しました: { $detail }
 
-journal.cli.top.error.width.unavailable = ターミナル幅を利用できません
+journal.cli.top.error.width.unavailable = ターミナル幅は利用できません
 
 journal.cli.top.footer.empty = q: 終了
 
@@ -3630,7 +3630,7 @@ journal.cli.top.observe.voice = 声 { $hits }
 
 journal.cli.top.queued = 順番待ち: { $commands }
 
-journal.cli.top.reconnecting = （再接続中）
+journal.cli.top.reconnecting = (再接続中)
 
 journal.cli.top.section.observe = 受け取り
 
@@ -3654,16 +3654,16 @@ journal.cli.top.think.last.prefix = 前回: { $success }件OK
 
 journal.cli.top.think.segments = 区間 { $completed }/{ $total }
 
-journal.cli.top.thinking.checking = （確認中）
+journal.cli.top.thinking.checking = (確認中)
 
-journal.cli.top.thinking.unavailable = （状態利用不可）
+journal.cli.top.thinking.unavailable = (状態は利用できません)
 
 journal.cli.top.title = solstoneアクティビティマネージャー
 
 journal.cli.top.unknown = 不明
 
-journal.cli.top.waiting.services = （サービス待機中）
+journal.cli.top.waiting.services = (サービスを待っています)
 
-journal.cli.top.waiting.status = （状態待機中）
+journal.cli.top.waiting.status = (状態を待っています)
 
-journal.cli.top.waiting.think = （思考待機中）
+journal.cli.top.waiting.think = (思考を待っています)
