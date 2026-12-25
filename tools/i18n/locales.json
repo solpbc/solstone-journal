@@ -247,6 +247,28 @@
       "android_qualifier": "in",
       "webextension_folder": "id",
       "description": "Indonesian draft translation."
+    },
+    {
+      "tag": "ja",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "ja",
+      "webextension_folder": "ja",
+      "description": "Japanese draft translation."
+    },
+    {
+      "tag": "ko",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "ko",
+      "webextension_folder": "ko",
+      "description": "Korean draft translation."
     }
   ],
   "namespaces": [
@@ -330,7 +352,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -388,7 +412,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -405,7 +431,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -422,7 +450,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -439,7 +469,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -456,7 +488,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -473,7 +507,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -490,7 +526,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -507,7 +545,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -524,7 +564,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -541,7 +583,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -558,7 +602,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -575,7 +621,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -592,7 +640,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -609,7 +659,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -626,7 +678,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -643,7 +697,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     },
     {
@@ -660,7 +716,9 @@
         "zh-Hans",
         "fr",
         "pt-BR",
-        "id"
+        "id",
+        "ja",
+        "ko"
       ]
     }
   ]

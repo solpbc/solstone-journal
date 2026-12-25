@@ -2504,18 +2504,32 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    let id = reg
-        .locales
-        .iter()
-        .find(|l| l.tag == "id")
-        .expect("id registered");
-    assert_eq!(id.tier, crate::vocab::LocaleTier::Draft);
-    assert_eq!(id.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(id.production, crate::vocab::ReleaseState::Withheld);
-    assert_eq!(id.cardinal.as_deref(), Some("other"));
-    assert_eq!(id.android_qualifier.as_deref(), Some("in"));
-    assert_eq!(id.webextension_folder.as_deref(), Some("id"));
-    assert!(crate::locale::is_standard_formatting_locale("id"));
+    for (tag, android_qual) in [("id", "in"), ("ja", "ja"), ("ko", "ko")] {
+        let entry = reg
+            .locales
+            .iter()
+            .find(|l| l.tag == tag)
+            .unwrap_or_else(|| panic!("{tag} registered"));
+        assert_eq!(entry.tier, crate::vocab::LocaleTier::Draft, "{tag}");
+        assert_eq!(
+            entry.development,
+            crate::vocab::ReleaseState::Released,
+            "{tag}"
+        );
+        assert_eq!(
+            entry.production,
+            crate::vocab::ReleaseState::Withheld,
+            "{tag}"
+        );
+        assert_eq!(entry.cardinal.as_deref(), Some("other"), "{tag}");
+        assert_eq!(
+            entry.android_qualifier.as_deref(),
+            Some(android_qual),
+            "{tag}"
+        );
+        assert_eq!(entry.webextension_folder.as_deref(), Some(tag), "{tag}");
+        assert!(crate::locale::is_standard_formatting_locale(tag), "{tag}");
+    }
 
     for bundle_id in [
         "account",
@@ -2545,10 +2559,12 @@ fn test_draft_registry_and_formatting_locales() {
             "de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
-        assert!(
-            !prod.iter().any(|l| l == "id"),
-            "prod bundle {bundle_id} admitted id: {prod:?}"
-        );
+        for tag in ["id", "ja", "ko"] {
+            assert!(
+                !prod.iter().any(|l| l == tag),
+                "prod bundle {bundle_id} admitted {tag}: {prod:?}"
+            );
+        }
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
@@ -2560,10 +2576,12 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
-        assert!(
-            dev.iter().any(|l| l == "id"),
-            "dev bundle {bundle_id} missing id: {dev:?}"
-        );
+        for tag in ["id", "ja", "ko"] {
+            assert!(
+                dev.iter().any(|l| l == tag),
+                "dev bundle {bundle_id} missing {tag}: {dev:?}"
+            );
+        }
     }
     for bundle_id in [
         "synth-app",
@@ -2580,10 +2598,12 @@ fn test_draft_registry_and_formatting_locales() {
             !dev.iter().any(|l| l == "zh-Hans"),
             "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
         );
-        assert!(
-            !dev.iter().any(|l| l == "id"),
-            "test bundle {bundle_id} must not admit id: {dev:?}"
-        );
+        for tag in ["id", "ja", "ko"] {
+            assert!(
+                !dev.iter().any(|l| l == tag),
+                "test bundle {bundle_id} must not admit {tag}: {dev:?}"
+            );
+        }
         assert!(
             !dev.iter().any(|l| l == "pt-BR"),
             "test bundle {bundle_id} must not admit pt-BR: {dev:?}"
@@ -3696,7 +3716,7 @@ fn status_and_lock_reject_unregistered_and_non_bundle_locales() {
 
     // 1. Absent source-lock.json must not be created when rejecting unregistered tags.
     let _ = fs::remove_file(&lock_path);
-    for tag in ["ja", "zh-hans"] {
+    for tag in ["eo", "zh-hans"] {
         let expected = format!("*:{tag}:unknown-locale\n");
         let (code, err) = run_lock_cap(vec![
             cat_str.clone(),
@@ -3715,10 +3735,10 @@ fn status_and_lock_reject_unregistered_and_non_bundle_locales() {
     assert_eq!(init_code, 0, "unexpected lock error: {init_err}");
     let orig_lock = fs::read(&lock_path).unwrap();
 
-    // 2. Unregistered ("ja") and case-mismatched ("zh-hans") across:
+    // 2. Unregistered ("eo") and case-mismatched ("zh-hans") across:
     //    (a) absent translation file, (b) valid plain-text negative twin,
     //    (c) other-only plural translation.
-    for tag in ["ja", "zh-hans"] {
+    for tag in ["eo", "zh-hans"] {
         let expected = format!("*:{tag}:unknown-locale\n");
         let tr_path = cat.join(format!("translations/{tag}.ftl"));
         for fixture in [
@@ -3811,12 +3831,12 @@ fn status_and_lock_reject_unregistered_and_non_bundle_locales() {
     let (code, out, err) = run_status_cap(vec![
         cat_str.clone(),
         "--locale".into(),
-        "ja".into(),
+        "eo".into(),
         "--json".into(),
     ]);
     assert_eq!(code, 1);
     assert_eq!(out, "");
-    assert_eq!(err, "*:ja:unknown-locale\n");
+    assert_eq!(err, "*:eo:unknown-locale\n");
     fs::write(cat.join("source/en-US.ftl"), broken_src).unwrap();
 
     // 5. Unregistered source_locale rejected by both lock and update_history.
@@ -3829,21 +3849,21 @@ fn status_and_lock_reject_unregistered_and_non_bundle_locales() {
             "catalog_version": 1,
             "label": "Unknown source locale",
             "history": true,
-            "source_locale": "ja"
+            "source_locale": "eo"
         }))
         .unwrap(),
     )
     .unwrap();
-    fs::write(bad_src_cat.join("source/ja.ftl"), "link.test.hello = hi\n").unwrap();
+    fs::write(bad_src_cat.join("source/eo.ftl"), "link.test.hello = hi\n").unwrap();
     let (code, err) = run_lock_cap(vec![bad_src_cat.to_str().unwrap().into()]);
     assert_eq!(code, 1);
-    assert_eq!(err, "*:ja:unknown-locale\n");
+    assert_eq!(err, "*:eo:unknown-locale\n");
     assert!(!bad_src_cat.join("source-lock.json").exists());
 
     let hist_err = update_history(&bad_src_cat).unwrap_err();
     assert_eq!(
         hist_err.iter().map(ToString::to_string).collect::<Vec<_>>(),
-        vec!["*:ja:unknown-locale"]
+        vec!["*:eo:unknown-locale"]
     );
     assert!(!bad_src_cat.join("history.json").exists());
 
