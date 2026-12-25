@@ -130,7 +130,14 @@ impl ToolRunner for StandIn {
                 json!({"schema": 1, "targets": pieces, "entries": {"t1": pieces}}).to_string(),
             )
             .unwrap();
-            let in_use = if self.in_no_backup {
+            let all_taken = !self.uses.is_empty()
+                && self.uses.iter().all(|(snapshot, path, _)| {
+                    let requests = self.requests.borrow();
+                    requests
+                        .iter()
+                        .any(|request| takes(request, *snapshot, path))
+                });
+            let in_use = if self.in_no_backup || all_taken {
                 0
             } else if self.requests.borrow().len() == 1 {
                 2
@@ -223,6 +230,26 @@ impl ToolRunner for StandIn {
             stderr: stderr.as_bytes().to_vec(),
         })
     }
+}
+
+/// Whether a request asks for this file of a snapshot, or a folder it is in.
+fn takes(request: &Value, snapshot: char, path: &str) -> bool {
+    let rows = |rows: &Value| rows.as_array().cloned().unwrap_or_default();
+    let within = |path: &str, place: &str| {
+        path.strip_prefix(place)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    };
+    rows(&request["snapshot_paths"][id(snapshot)])
+        .iter()
+        .any(|target| target["path"] == json!(path))
+        || rows(&request["roots"]).iter().any(|root| {
+            let Some(path) = path.strip_prefix(&format!("{}/", root.as_str().unwrap())) else {
+                return false;
+            };
+            rows(&request["targets"])
+                .iter()
+                .any(|target| within(path, target["path"].as_str().unwrap()))
+        })
 }
 
 struct Case {
@@ -874,4 +901,196 @@ fn an_uploaded_zip_that_may_hold_it_is_said_to() {
         case.run();
         assert_eq!(case.outcome().as_deref(), Some("BackupErase"));
     }
+}
+
+const ORIGINAL: &str = "chronicle/20261101/macbook/090000_300/audio.m4a";
+const SOUND: &str = "sound";
+
+/// The folder a restore set an original aside in, and where it was before.
+fn set_aside(number: u32) -> (String, String) {
+    let own = format!("tmp-offload-{number:032x}");
+    (
+        format!("health/offload/20261101.macbook.{own}.wedged-1792000000"),
+        format!("chronicle/20261101/macbook/.{own}"),
+    )
+}
+
+impl Case {
+    fn set_aside(&self, number: u32) -> (String, String) {
+        let (folder, before) = set_aside(number);
+        let digest = solstone_core_journal_io::media::digest_reader(&mut SOUND.as_bytes()).unwrap();
+        let record = json!({"version": 1, "source": "090000_300", "name": "audio.m4a",
+                            "digest": digest});
+        self.write(&format!("{folder}/removal-record"), &record.to_string());
+        self.write(&format!("{folder}/removal-original"), SOUND);
+        (folder, before)
+    }
+
+    /// Erase the original for good and from the backups, and take the entry the
+    /// trash wrote as this case's.
+    fn erase_original(&self) {
+        use solstone_core_retention::original_trash::{Originals, trash_originals};
+        self.write(ORIGINAL, SOUND);
+        let item = trash_originals(
+            &self.journal(),
+            &solstone_core_retention::receipt::Target {
+                day: "20261101".into(),
+                stream: "macbook".into(),
+                dir: "090000_300".into(),
+            },
+            vec!["audio.m4a".into()],
+            Action::OriginalsRelease,
+            Surface::Cli,
+        )
+        .unwrap()
+        .id;
+        solstone_core_trash::erase_with(
+            &self.journal(),
+            &[&Originals],
+            &item,
+            Action::Erase,
+            Surface::Cli,
+            None,
+            true,
+        )
+        .unwrap();
+        let entries = self.journal().join(backup_erase::DIR);
+        let written = entries.join(format!("{item}.json"));
+        let text = fs::read_to_string(&written).unwrap().replace(&item, "t1");
+        fs::remove_file(written).unwrap();
+        fs::write(entries.join("t1.json"), text).unwrap();
+    }
+
+    /// Say these are the folders the erase took.
+    fn took(&self, names: &[&str]) {
+        let file = self.journal().join(backup_erase::DIR).join("t1.json");
+        let mut entry: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        entry["set_aside"] = json!(names);
+        fs::write(file, entry.to_string()).unwrap();
+    }
+
+    /// The backup holds the erased sound here too.
+    fn also_at(&mut self, path: &str) {
+        let path = format!("{}/{path}", self.root());
+        self.storage.uses.push(('b', path, PIECES.to_vec()));
+    }
+
+    /// Whether the helper was asked to take this file of the backup.
+    fn asked_for(&self, path: &str) -> bool {
+        let path = format!("{}/{path}", self.root());
+        let requests = self.requests();
+        requests.iter().any(|request| takes(request, 'b', &path))
+    }
+}
+
+/// The copy a restore set aside is what was erased too, so it goes from the
+/// backups from both places it had. The same sound anywhere else isn't shown to
+/// be it, so that stays, and nobody says that the owner kept it.
+#[test]
+fn a_copy_that_was_erased_goes_from_the_backups_made_before_and_after_it_moved() {
+    let mut wrong = Vec::new();
+    for (place, gone) in [
+        ("after it moved", true),
+        ("before it moved", true),
+        ("another one", false),
+        ("another one before it moved", false),
+        ("its folder's name somewhere else", false),
+    ] {
+        let mut case = Case::new();
+        let (folder, before) = case.set_aside(1);
+        case.erase_original();
+        assert!(!case.journal().join(&folder).exists());
+        let held = match place {
+            "after it moved" => folder,
+            "before it moved" => before,
+            "another one" => set_aside(2).0,
+            "another one before it moved" => set_aside(2).1,
+            _ => before.replace("chronicle/20261101/macbook/", ""),
+        };
+        let held = format!("{held}/removal-original");
+        case.also_at(&held);
+        case.run();
+        let outcome = case.outcome().unwrap();
+        let wanted = if gone {
+            "BackupErase"
+        } else {
+            "BackupErasePartly"
+        };
+        if (case.asked_for(&held), outcome.as_str()) != (gone, wanted) {
+            wrong.push(format!("{place}: {}, {outcome}", case.asked_for(&held)));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Only the exact name a restore gives a folder is ever taken. For any other
+/// the rest still goes, and the owner is told a backup may hold more.
+#[test]
+fn a_damaged_list_of_set_aside_copies_takes_nothing_else() {
+    let good = set_aside(1).0;
+    let good = good.rsplit('/').next().unwrap();
+    for bad in [
+        "",
+        "..",
+        "../20261101.jsonl",
+        "20261101.jsonl",
+        "20261101.macbook.tmp-offload-0a1b.wedged-1",
+        "20261101.wedged-1-cut.txt",
+        "20261101/macbook",
+    ] {
+        let mut case = Case::new();
+        case.took(&[bad, good]);
+        let held = format!("health/offload/{good}/removal-original");
+        case.also_at(&held);
+        case.run();
+        assert!(case.asked_for(&held), "{bad:?}");
+        for request in case.requests() {
+            for target in request["targets"].as_array().unwrap() {
+                let path = target["path"].as_str().unwrap();
+                assert!(
+                    [PATH, ".trash/t1"].contains(&path) || path.contains(&format!("{:032x}", 1)),
+                    "{bad:?}: {path}"
+                );
+            }
+        }
+        assert_eq!(case.outcome().unwrap(), "BackupErasePartly", "{bad:?}");
+    }
+}
+
+/// A folder that was in the journal's root, in a day's or beside the record has
+/// no place in its name. Where it was isn't guessed.
+#[test]
+fn a_copy_whose_name_has_no_place_goes_only_from_where_it_was_set_aside() {
+    let own = format!("tmp-offload-{:032x}", 1);
+    let name = format!("{own}.wedged-1792000000");
+    for (held, gone) in [
+        (format!("health/offload/{name}/audio.m4a"), true),
+        (format!(".{own}/audio.m4a"), false),
+        (format!("health/offload/.{own}/audio.m4a"), false),
+    ] {
+        let mut case = Case::new();
+        case.took(&[&name]);
+        case.also_at(&held);
+        case.run();
+        let wanted = if gone {
+            "BackupErase"
+        } else {
+            "BackupErasePartly"
+        };
+        assert_eq!(case.asked_for(&held), gone, "{held}");
+        assert_eq!(case.outcome().unwrap(), wanted, "{held}");
+    }
+}
+
+/// What a restore set aside may be a copy of anything, so an archive nothing
+/// names, which has the same in it, may be the only other copy of that.
+#[test]
+fn a_copy_set_aside_still_guards_the_same_one_in_an_unnamed_archive() {
+    let mut case = Case::new();
+    case.also_at(&format!("{}/removal-original", set_aside(2).0));
+    let archived = case.unnamed_archive('c', OLD, &PIECES);
+    case.run();
+    let requests = case.requests();
+    assert!(!requests.iter().any(|asked| takes(asked, 'c', &archived)));
+    assert_eq!(case.outcome().unwrap(), "BackupErasePartly");
 }

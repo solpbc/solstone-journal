@@ -12,6 +12,7 @@ use std::io::{self, BufRead as _};
 use std::path::{Component, Path};
 use std::time::UNIX_EPOCH;
 
+use solstone_core_journal_io::activity_obligations::is_stage_namespace_name;
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_journal_io::is_incidental_file_name;
 use solstone_core_journal_io::media::{
@@ -122,6 +123,41 @@ fn place_of(name: &str) -> Option<Option<String>> {
         Some((day, stream)) => format!("chronicle/{day}/{stream}"),
         None => format!("chronicle/{place}"),
     }))
+}
+
+/// Where backups may hold a folder a restore set aside, from its name alone:
+/// where it is now, and where it was before when the name says so. `None` for
+/// any name a restore wouldn't give.
+pub fn set_aside_places(name: &str) -> Option<Vec<String>> {
+    let place = place_of(name).filter(|_| plain(name))?;
+    let mut places = vec![format!("{OFFLOAD}/{name}")];
+    if let Some(place) = place {
+        let mut parts = place.split('/').skip(1);
+        let day = parts.next()?;
+        if day.len() != 8 || !day.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        if parts.any(|stream| stream.is_empty() || stream.starts_with('.')) {
+            return None;
+        }
+        let (_, own) = name
+            .rsplit_once(SET_ASIDE_MARKER)?
+            .0
+            .rsplit_once("tmp-offload-")?;
+        places.push(format!("{place}/.tmp-offload-{own}"));
+    }
+    Some(places)
+}
+
+/// Whether a path in the journal is in a folder a restore works in or set
+/// aside. What is there may be a copy of anything.
+pub fn in_a_restores_folder(path: &str) -> bool {
+    path.strip_prefix(OFFLOAD)
+        .and_then(|rest| rest.strip_prefix('/')?.split('/').next())
+        .is_some_and(|name| place_of(name).is_some())
+        || path
+            .split('/')
+            .any(|name| is_stage_namespace_name(name.as_ref()))
 }
 
 /// An original an approval had moved aside, before the owner let go of it.
@@ -346,5 +382,47 @@ mod tests {
         // One that holds more than files can't be told, and it isn't nothing.
         fs::create_dir(journal.join(&copy).join("more")).unwrap();
         assert!(set_aside_here(journal).unwrap().contains(&copy));
+    }
+
+    #[test]
+    fn only_a_name_a_restore_gives_says_where_a_backup_may_hold_it() {
+        let own = format!("tmp-offload-{}", "0123456789abcdef".repeat(2));
+        let last = format!("{own}{SET_ASIDE_MARKER}{STAMP}");
+        for (place, before) in [
+            ("20260101.laptop.", Some("chronicle/20260101/laptop/.")),
+            (
+                "20260101.import.audio.",
+                Some("chronicle/20260101/import.audio/."),
+            ),
+            ("20260101.", Some("chronicle/20260101/.")),
+            ("", None),
+        ] {
+            let name = format!("{place}{last}");
+            let mut places = vec![format!("{OFFLOAD}/{name}")];
+            places.extend(before.map(|before| format!("{before}{own}")));
+            assert_eq!(set_aside_places(&name), Some(places));
+        }
+        for place in [
+            "../",
+            "20260101/laptop.",
+            "20260101..",
+            "20260101....",
+            "20260101..trash.",
+            "...",
+            "health.offload.",
+            "2026010.laptop.",
+            ".",
+        ] {
+            assert_eq!(set_aside_places(&format!("{place}{last}")), None, "{place}");
+        }
+        for name in [
+            "",
+            "..",
+            &own,
+            "20260101.jsonl",
+            "20260101.wedged-1-cut.txt",
+        ] {
+            assert_eq!(set_aside_places(name), None, "{name}");
+        }
     }
 }

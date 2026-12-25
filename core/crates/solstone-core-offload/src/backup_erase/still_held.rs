@@ -28,6 +28,7 @@ use serde_json::{Value, json};
 use solstone_core_backup_runtime::engine::BackupServices;
 use solstone_core_backup_runtime::erase_paths::{Destination, has_tag, this_computer};
 use solstone_core_retention::content::JournalMedia;
+use solstone_core_retention::restore_intent::in_a_restores_folder;
 use solstone_core_retention::{ContentName, MediaClassifier as _};
 use solstone_core_trash::backup_erase::Entry;
 
@@ -136,6 +137,11 @@ pub(super) fn look(
                     kept.insert(&used.piece);
                 }
             } else {
+                if in_journal(roots, &used.path).is_some_and(in_a_restores_folder) {
+                    // A copy a restore was making or set aside. It isn't shown to
+                    // be the erased thing's own, nor that anyone kept it.
+                    found.left.insert(entry.clone());
+                }
                 kept.insert(&used.piece);
             }
         }
@@ -287,11 +293,16 @@ struct Scratch {
     recording: Option<String>,
 }
 
+/// A path in a backup, from the journal's root.
+fn in_journal<'a>(roots: &[String], path: &'a str) -> Option<&'a str> {
+    roots
+        .iter()
+        .find_map(|root| path.strip_prefix(root)?.strip_prefix('/'))
+}
+
 /// A file's place, when it is one of a merge's own copies under this journal.
 fn merge_scratch(roots: &[String], path: &str) -> Option<Scratch> {
-    let file = roots
-        .iter()
-        .find_map(|root| path.strip_prefix(root)?.strip_prefix('/'))?;
+    let file = in_journal(roots, path)?;
     let parts: Vec<&str> = file
         .strip_prefix(MERGE_WORK)?
         .strip_prefix('/')?

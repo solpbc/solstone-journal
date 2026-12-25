@@ -264,3 +264,113 @@ fn the_setting_reads_off_unless_set_on() {
     assert!(erase_from_backups(&root));
     assert!(backup_erase::backups_on(&root));
 }
+
+/// A folder a restore set a copy of the item aside in, which its erase takes.
+fn take(root: &Path, item: &Item, number: u32) -> String {
+    let name = format!("20261101.tmp-offload-{number:032x}.wedged-1792000000");
+    let folder = format!("health/offload/{name}");
+    fs::create_dir_all(root.join(&folder)).unwrap();
+    fs::write(root.join(&folder).join("removal-original"), b"one").unwrap();
+    set_aside(root, item, &folder).unwrap();
+    name
+}
+
+fn entry_file(root: &Path, item: &Item) -> PathBuf {
+    root.join(backup_erase::DIR)
+        .join(format!("{}.json", item.id))
+}
+
+fn entry(root: &Path, item: &Item) -> serde_json::Value {
+    serde_json::from_slice(&fs::read(entry_file(root, item)).unwrap()).unwrap()
+}
+
+/// An erase that stopped part way is finished later, and may then find another
+/// copy a restore set aside, or have none left to look at. What an entry says
+/// stays said.
+#[test]
+fn a_retry_adds_the_set_aside_copies_it_finds_and_loses_none() {
+    let (_keep, root) = journal(true, None);
+    let item = trash_segment(&root);
+    backup_erase::write(&root, &item).unwrap();
+    let mut first = entry(&root, &item);
+    assert!(first.get("set_aside").is_none());
+    let mut told = Vec::new();
+    for number in [2, 1] {
+        take(&root, &item, number);
+        backup_erase::write(&root, &item).unwrap();
+        told.push(entry(&root, &item)["set_aside"].clone());
+    }
+    // The copies are gone before the item's own files are, and what was kept
+    // with it may be.
+    for part in [DISPLACED_DIR, KEPT_DIR] {
+        fs::remove_dir_all(root.join(TRASH_DIR).join(&item.id).join(part)).unwrap();
+    }
+    backup_erase::write(&root, &item).unwrap();
+    let last = entry(&root, &item);
+    told.push(last["set_aside"].clone());
+    let name = |number: u32| format!("20261101.tmp-offload-{number:032x}.wedged-1792000000");
+    let both = serde_json::json!([name(1), name(2)]);
+    assert_eq!(told, [serde_json::json!([name(2)]), both.clone(), both]);
+    // Nothing else it said has changed.
+    first["set_aside"] = last["set_aside"].clone();
+    assert_eq!(first, last);
+}
+
+fn use_backup(root: &Path, repository: &str) {
+    let set_up = solstone_core_backup::Destination {
+        repository: repository.into(),
+        backend: "local".into(),
+        credentials: serde_json::Map::new(),
+    };
+    solstone_core_backup::set_destination(root, &set_up).unwrap();
+}
+
+/// An entry for a backup that isn't used any more is dropped, also while the
+/// erase is still going on. What it said is known again when that backup is
+/// back, and is never asked of another one.
+#[test]
+fn what_an_erase_took_is_known_again_only_for_the_same_backup() {
+    let (_keep, root) = journal(true, None);
+    let (first, other) = ("/made-up/first", "/made-up/other");
+    use_backup(&root, first);
+    let item = trash_segment(&root);
+    let mut names = Vec::new();
+    for number in [1, 2] {
+        names.push(take(&root, &item, number));
+        backup_erase::write(&root, &item).unwrap();
+    }
+    fs::remove_dir_all(root.join(TRASH_DIR).join(&item.id).join(DISPLACED_DIR)).unwrap();
+    for (backup, known) in [(other, false), (first, true)] {
+        backup_erase::retire(&root, &item.id).unwrap();
+        use_backup(&root, backup);
+        backup_erase::write(&root, &item).unwrap();
+        let said = entry(&root, &item);
+        assert_eq!(
+            said["destination"],
+            serde_json::json!(solstone_core_backup::destination_identity(&root).unwrap())
+        );
+        let said = said.get("set_aside").cloned();
+        assert_eq!(said, known.then(|| serde_json::json!(names)), "{backup}");
+    }
+}
+
+/// An entry that can't be read may be for another backup than the one set up
+/// now, so none is written for that one. It isn't lost, and stays reported.
+#[test]
+fn an_entry_that_cant_be_read_stays_and_asks_nothing_of_another_backup() {
+    for unread in ["{\"schema\": 1, \"id\"", "{\"schema\": 2}", ""] {
+        let (_keep, root) = journal(true, None);
+        use_backup(&root, "/made-up/other");
+        let item = trash_segment(&root);
+        take(&root, &item, 1);
+        let file = entry_file(&root, &item);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, unread).unwrap();
+        erase_with(&root, &[&Kind1], &item.id, Action::Erase, web(), None, true).unwrap();
+        // The erase here doesn't wait for it.
+        assert!(!trash_root(&root).join(&item.id).exists(), "{unread:?}");
+        assert_eq!(fs::read_to_string(&file).unwrap(), unread);
+        let (entries, unreadable) = backup_erase::pending(&root);
+        assert_eq!((entries.len(), unreadable.len()), (0, 1), "{unread:?}");
+    }
+}

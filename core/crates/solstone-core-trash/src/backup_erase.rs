@@ -10,6 +10,7 @@
 //! drains these entries when it can (the local erase never waits). The folder
 //! is a local obligation, never copied or restored with the journal.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -32,6 +33,13 @@ pub const SCHEMA: u32 = 1;
 /// key in it that names the item.
 pub const MARKER_NAME: &str = "tombstone.json";
 pub const MARKER_KEY: &str = "cid";
+
+/// Where a restore sets aside what it can't place, each in a folder of its own.
+/// An erase takes the folders that hold what it erases.
+const SET_ASIDE_IN: &str = "health/offload";
+
+/// What each of their names is kept under with the item.
+const KEPT_PREFIX: &str = "set-aside.";
 
 /// One erased thing, still to leave the backups.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -57,6 +65,10 @@ pub struct Entry {
     /// to that one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub destination: Option<String>,
+    /// The names of the folders a restore had set copies of it aside in, which
+    /// the erase took too. A backup made since the restore holds them there.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub set_aside: BTreeSet<String>,
 }
 
 impl Entry {
@@ -104,37 +116,111 @@ pub fn backups_on_checked(journal: &Path) -> Result<bool, TrashError> {
         .unwrap_or(false))
 }
 
-/// Write `item`'s entry, once and durably. Safe to repeat: a resumed erase
-/// writes the same entry again.
+/// Write `item`'s entry, durably. Safe to repeat: a resumed erase leaves what
+/// the entry says, and adds only the set-aside folders it took since.
 pub(crate) fn write(journal: &Path, item: &Item) -> Result<(), TrashError> {
     let path = entry_path(journal, &item.id)?;
-    if path.exists() {
+    let saved = read(&path, &item.id);
+    if saved.is_none() && crate::path_lexists(&path)? {
+        // It may be for another backup than the one set up now, so nothing is
+        // asked of that one in its place. It stays as it is, and the backup
+        // half says there is one it can't read.
+        log::warn!(
+            "trash item {}: what to remove from the backups can't be read",
+            item.id
+        );
+        return Ok(());
+    }
+    let mut entry = match &saved {
+        Some(entry) => entry.clone(),
+        None => Entry {
+            schema: SCHEMA,
+            id: item.id.clone(),
+            unit: item.unit.clone(),
+            surface: item
+                .pending
+                .as_ref()
+                .map_or(crate::timer_surface(), |pending| pending.surface),
+            paths: item.paths.clone(),
+            trash_path: format!("{TRASH_DIR}/{}", item.id),
+            trashed_at: item.trashed_at.clone(),
+            settled_at: item.settled_at.clone(),
+            erased_at: utc_z(Timestamp::now(), Precision::Millis),
+            // Which backup it drains to. One that can't be read stops the erase,
+            // for the sweep to try again, rather than leave an entry bound to none.
+            destination: solstone_core_backup::destination_identity(journal).map_err(|error| {
+                TrashError::Io(format!("the backup set up can't be read: {error}"))
+            })?,
+            set_aside: BTreeSet::new(),
+        },
+    };
+    entry.set_aside.extend(taken(journal, item)?);
+    keep_with_item(journal, item, &mut entry);
+    if saved.as_ref() == Some(&entry) {
         return Ok(());
     }
     std::fs::create_dir_all(dir(journal)).map_err(|error| TrashError::Io(error.to_string()))?;
-    let entry = Entry {
-        schema: SCHEMA,
-        id: item.id.clone(),
-        unit: item.unit.clone(),
-        surface: item
-            .pending
-            .as_ref()
-            .map_or(crate::timer_surface(), |pending| pending.surface),
-        paths: item.paths.clone(),
-        trash_path: format!("{TRASH_DIR}/{}", item.id),
-        trashed_at: item.trashed_at.clone(),
-        settled_at: item.settled_at.clone(),
-        erased_at: utc_z(Timestamp::now(), Precision::Millis),
-        // Which backup it drains to. One that can't be read stops the erase,
-        // for the sweep to try again, rather than leave an entry bound to none.
-        destination: solstone_core_backup::destination_identity(journal)
-            .map_err(|error| TrashError::Io(format!("the backup set up can't be read: {error}")))?,
-    };
     let bytes =
         serde_json::to_vec_pretty(&entry).map_err(|error| TrashError::Io(error.to_string()))?;
     atomic_replace(&path, &bytes, AtomicWriteOptions { mode: Some(0o600) })
         .map_err(|error| TrashError::Io(error.to_string()))?;
     sync_dir(journal, DIR).map_err(|error| TrashError::Io(error.to_string()))
+}
+
+/// The set-aside folders `item`'s erase has taken, by name.
+fn taken(journal: &Path, item: &Item) -> Result<BTreeSet<String>, TrashError> {
+    names_in(&crate::trash_root(journal).join(crate::displaced_rel(&item.id, SET_ASIDE_IN)))
+        .map_err(|error| TrashError::Io(error.to_string()))
+}
+
+/// Keep those names with the item too, each with the backup it was saved for,
+/// and add the ones kept before for this same backup. The entry is dropped when
+/// another backup is set up, and the folders are gone before the item is.
+/// Nothing waits for this: without it, a backup may be said to still hold a copy.
+fn keep_with_item(journal: &Path, item: &Item, entry: &mut Entry) {
+    let backup = entry.destination.as_deref().unwrap_or_default().as_bytes();
+    let warn = |what: &str, error: &dyn std::fmt::Display| {
+        log::warn!("trash item {}: {what} isn't kept with it: {error}", item.id);
+    };
+    for name in &entry.set_aside {
+        // One entry for each name, since what is kept is written only once.
+        if let Err(error) = crate::keep(journal, &item.id, &format!("{KEPT_PREFIX}{name}"), backup)
+        {
+            warn(name, &error);
+        }
+    }
+    let kept = crate::trash_root(journal)
+        .join(&item.id)
+        .join(crate::KEPT_DIR);
+    let names = names_in(&kept).unwrap_or_else(|error| {
+        warn("a set-aside copy", &error);
+        BTreeSet::new()
+    });
+    for kept in names {
+        if let Some(name) = kept.strip_prefix(KEPT_PREFIX)
+            && crate::kept(journal, &item.id, &kept)
+                .is_ok_and(|saved| saved.as_deref() == Some(backup))
+        {
+            entry.set_aside.insert(name.to_owned());
+        }
+    }
+}
+
+/// The names in a folder, or none when it isn't there.
+fn names_in(folder: &Path) -> std::io::Result<BTreeSet<String>> {
+    match std::fs::read_dir(folder) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(BTreeSet::new()),
+        listing => listing?
+            .map(|found| Ok(found?.file_name().to_string_lossy().into_owned()))
+            .collect(),
+    }
+}
+
+/// The entry at `path`, when it can be read and is this item's.
+fn read(path: &Path, id: &str) -> Option<Entry> {
+    serde_json::from_slice::<Entry>(&std::fs::read(path).ok()?)
+        .ok()
+        .filter(|entry| entry.id == id && entry.schema == SCHEMA)
 }
 
 /// Every entry still to drain, oldest first. One that can't be read is named
@@ -163,12 +249,9 @@ pub fn pending(journal: &Path) -> (Vec<Entry>, Vec<String>) {
         if RUNNER_FILES.contains(&name.as_str()) {
             continue;
         }
-        match std::fs::read(found.path())
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<Entry>(&bytes).ok())
-        {
-            Some(entry) if entry.id == id && entry.schema == SCHEMA => entries.push(entry),
-            _ => unreadable.push(name),
+        match read(&found.path(), id) {
+            Some(entry) => entries.push(entry),
+            None => unreadable.push(name),
         }
     }
     entries.sort_by(|a, b| a.erased_at.cmp(&b.erased_at).then(a.id.cmp(&b.id)));

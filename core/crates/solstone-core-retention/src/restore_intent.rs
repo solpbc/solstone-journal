@@ -59,7 +59,7 @@ mod kept;
     target_os = "android"
 ))]
 pub(crate) use kept::{Recording, recording, within};
-pub use kept::{erase_set_aside, set_aside_here};
+pub use kept::{erase_set_aside, in_a_restores_folder, set_aside_here, set_aside_places};
 
 const INTENT_VERSION: u32 = 1;
 

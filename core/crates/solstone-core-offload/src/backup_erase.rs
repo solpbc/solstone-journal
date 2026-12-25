@@ -35,6 +35,7 @@ use solstone_core_backup_runtime::erase_paths;
 use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
 use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
 use solstone_core_removals::{Action, Event, OperationId, Page, Removal, Surface};
+use solstone_core_retention::restore_intent::set_aside_places;
 use solstone_core_time::Precision;
 use solstone_core_trash::backup_erase::{self, Entry, MARKER_KEY, MARKER_NAME};
 
@@ -659,6 +660,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
     let mut targets = Vec::new();
     let mut snapshot_paths: BTreeMap<String, Vec<Value>> = BTreeMap::new();
     let mut legacy = BTreeSet::new();
+    let mut misnamed = BTreeSet::new();
     let mut runnable = Vec::new();
     for entry in &live {
         if status
@@ -692,6 +694,20 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             }
         }
         targets.push(json!({"entry": entry.id, "path": entry.trash_path}));
+        for name in &entry.set_aside {
+            match set_aside_places(name) {
+                Some(places) => targets.extend(
+                    places
+                        .into_iter()
+                        .map(|path| json!({"entry": entry.id, "path": path})),
+                ),
+                // Not a name a restore gives, so it says nothing of where the
+                // copy is.
+                None => {
+                    misnamed.insert(entry.id.clone());
+                }
+            }
+        }
         for (snapshot, paths) in archives {
             snapshot_paths.entry(snapshot).or_default().extend(
                 paths
@@ -932,6 +948,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             unsettled.extend(nowhere.iter().map(|entry| (entry.id.clone(), reason)));
         }
     }
+    found.left.append(&mut misnamed);
     if let Some(keys) = result.get("unmatched_keys").and_then(Value::as_array)
         && !keys.is_empty()
     {
