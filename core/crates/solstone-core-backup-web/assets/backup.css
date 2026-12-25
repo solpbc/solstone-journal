@@ -499,7 +499,6 @@
 
 .backup-management-grid h2 {
   font-size: 0.82rem;
-  text-transform: lowercase;
   color: var(--ink-soft-paper);
   margin: 0 0 0.3rem;
 }
@@ -627,7 +626,6 @@
   margin: 0 0 0.3rem;
   color: var(--ink-soft-paper);
   font-size: 0.82rem;
-  text-transform: lowercase;
 }
 
 .backup-offload-subline {

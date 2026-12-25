@@ -2756,7 +2756,7 @@
 .exp-share-inc-note { font-size: 0.8rem; color: var(--ink-soft); }
 .exp-share-warn { display: inline-flex; gap: 0.35rem; align-items: flex-start; color: var(--ink); }
 .exp-share-group { display: flex; flex-direction: column; gap: 0.35rem; }
-.exp-share-inc-h { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); text-transform: lowercase; }
+.exp-share-inc-h { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); }
 .exp-share-thumb { width: 96px; height: 72px; flex: none; object-fit: cover; border-radius: 6px; border: 1px solid var(--hairline); }
 .exp-share-act { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.65rem 0.5rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); }
 .exp-share-act-head { padding: 0.5rem 0 0; border: 0; min-height: var(--touch-min, 44px); cursor: pointer; }
