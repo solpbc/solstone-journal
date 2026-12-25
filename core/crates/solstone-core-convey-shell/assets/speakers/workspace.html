@@ -6662,7 +6662,7 @@ function runOverview(ctx, page) {
     }
     sortSelect.hidden = false;
     knownFilter.hidden = false;
-    const query = knownFilter.value.trim().toLowerCase();
+    const query = window.JournalI18n.filterText(knownFilter.value.trim());
     const speakerDayKey = (ts) => {
       if (!ts) return TODAY;
       const ms = typeof ts === 'number' ? ts : Date.parse(ts);
@@ -6702,7 +6702,7 @@ function runOverview(ctx, page) {
     // not yet named — they don't belong under "known voices". Keep them
     // reachable but out of the way, same pattern as the unlabeled discovery
     // clusters below.
-    const matches = (speaker) => !query || String(speaker.name || '').toLowerCase().includes(query);
+    const matches = (speaker) => !query || window.JournalI18n.filterText(speaker.name || '').includes(query);
     const named = speakers.filter((speaker) => !isPlaceholderSpeakerName(speaker.name)).filter(matches);
     const unnamed = speakers.filter((speaker) => isPlaceholderSpeakerName(speaker.name)).filter(matches);
     const wasOpen = knownContainer.querySelector('details')?.open || false;

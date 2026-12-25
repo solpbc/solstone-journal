@@ -527,7 +527,7 @@
     function drawGroup(group, query, keepPages) {
       [group.rest, group.once].forEach((list) => {
         if (!keepPages) list.limit = THREAD_PAGE_SIZE;
-        list.matched = query ? list.rows.filter((row) => row.label.toLowerCase().includes(query)) : list.rows;
+        list.matched = query ? list.rows.filter((row) => global.JournalI18n.filterText(row.label).includes(query)) : list.rows;
       });
       if (query && !group.searched) group.foldBefore = group.foldOpen;
       if (query) group.foldOpen = true;
@@ -582,7 +582,7 @@
     }
 
     function drawGroups(keepPages) {
-      const query = String(find.value || '').trim().toLowerCase();
+      const query = global.JournalI18n.filterText(String(find.value || '').trim());
       let any = false;
       groups.forEach((group) => {
         if (drawGroup(group, query, keepPages) > 0) any = true;

@@ -128,6 +128,28 @@ async fn people_search_is_empty_for_an_established_empty_journal() {
 }
 
 #[tokio::test]
+async fn people_search_finds_a_name_typed_without_its_accents() {
+    let journal = EmptyEstablishedJournal::new();
+    for (id, name) in [("jose", "José Núñez"), ("joss", "Joss")] {
+        let folder = journal.0.join("entities").join(id);
+        fs::create_dir_all(&folder).expect("entity folder creates");
+        let entity = serde_json::json!({"id": id, "name": name, "type": "Person"});
+        fs::write(folder.join("entity.json"), entity.to_string()).expect("entity writes");
+    }
+    let (status, _, body) = request(
+        router(journal.0.clone()),
+        "/app/speakers/api/people/search?q=jose",
+        &serde_json::Map::new(),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let found: Value = serde_json::from_slice(&body).expect("response JSON parses");
+    let people = found["people"].as_array().expect("people is an array");
+    assert_eq!(people.len(), 1, "{found}");
+    assert_eq!(people[0]["entity_id"], "jose");
+}
+
+#[tokio::test]
 async fn serve_audio_matches_every_captured_case_except_the_declared_refusal() {
     let journal = support::build_populated_journal();
     let app = router(journal.root().to_path_buf());

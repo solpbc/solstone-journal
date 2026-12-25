@@ -284,7 +284,7 @@ const MORE_STATE_FIELDS = [
     const input = root.querySelector('#more-filter');
     const empty = root.querySelector('.more-empty');
     if (!input) return;
-    const query = input.value.trim().toLowerCase();
+    const query = window.JournalI18n.filterText(input.value.trim());
     let visible = 0;
     root.querySelectorAll('.more-card').forEach((card) => {
       const name = card.getAttribute('data-app-name');
@@ -293,7 +293,7 @@ const MORE_STATE_FIELDS = [
       const source = app && app.source ? app.source : '';
       const description = app && app.description ? app.description : '';
       const label = app && app.label ? app.label : '';
-      const blob = (label + ' ' + name + ' ' + description + ' ' + source + ' ' + keywords).toLowerCase();
+      const blob = window.JournalI18n.filterText(label + ' ' + name + ' ' + description + ' ' + source + ' ' + keywords);
       const matches = blob.includes(query);
       card.hidden = !matches;
       if (matches) visible += 1;

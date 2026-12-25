@@ -2562,6 +2562,18 @@ async fn journal_summary_filters_by_bucket_and_by_name() {
 }
 
 #[tokio::test]
+async fn journal_summary_finds_a_name_typed_without_its_accents() {
+    let j = Journal::new();
+    seed_entity(j.path(), "a", "José Núñez");
+    seed_entity(j.path(), "b", "Joss");
+    for typed in ["jose", "JOSE%20nunez", "Jos%C3%A9"] {
+        let url = format!("/app/entities/api/journal/summary?q={typed}");
+        let (_, found) = call(j.path(), &url).await;
+        assert_eq!(summary_ids(&found), vec!["a".to_owned()], "{typed}");
+    }
+}
+
+#[tokio::test]
 async fn journal_summary_breaks_page_ties_by_folder_in_both_orders() {
     let j = Journal::new();
     for i in 0..6 {

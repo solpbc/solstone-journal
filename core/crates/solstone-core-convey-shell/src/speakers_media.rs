@@ -20,6 +20,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::media::{
     MediaBody, ParsedRange, media_response, mime_type, parse_range,
 };
+use solstone_core_entity_matching::name_filter_key;
 use solstone_core_journal_io::is_day_key;
 
 use crate::JournalRoot;
@@ -44,9 +45,7 @@ pub async fn people_search(
         return Json(json!({"query": "", "people": []})).into_response();
     }
     spawn_blocking_response(OwnerReadRole::SpeakersPeopleSearch, move || {
-        // The frozen fixture is ASCII; lowercase is the intentionally narrow stand-in
-        // for Python's Unicode-aware casefold on this wave's read-only surface.
-        let folded_query = query.to_lowercase();
+        let folded_query = name_filter_key(&query);
         let principal_id = journal_principal_id(&root.0);
         let mut people = live_entities(&root.0)
             .into_iter()
@@ -56,7 +55,7 @@ pub async fn people_search(
                 let name = entity.get("name").and_then(Value::as_str)?.to_owned();
                 is_speaker_attach_candidate(&entity, &entity_id, principal_id.as_deref()).then_some((directory, entity_id, name, entity))
             })
-            .filter(|(_, _, _, entity)| person_search_strings(entity).iter().any(|value| value.to_lowercase().contains(&folded_query)))
+            .filter(|(_, _, _, entity)| person_search_strings(entity).iter().any(|value| name_filter_key(value).contains(&folded_query)))
             .map(|(directory, entity_id, name, _)| {
                 // Read-only presence badge, from the folder that holds the
                 // entity; this listing does not write.

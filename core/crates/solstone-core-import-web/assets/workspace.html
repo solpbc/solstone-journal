@@ -3230,13 +3230,13 @@ function renderCatalogFacets() {
 }
 
 function sourceMatchesCatalogQuery(source, terms) {
-  const haystack = [
+  const haystack = window.JournalI18n.filterText([
     source.name || '',
     source.display_name || '',
     source.description || '',
     ...(Array.isArray(source.synonyms) ? source.synonyms : []),
     ...(Array.isArray(source.family) ? source.family : []),
-  ].join(' ').toLowerCase();
+  ].join(' '));
   return terms.every(term => haystack.includes(term));
 }
 
@@ -3265,7 +3265,7 @@ function blogGuidesHtml(source) {
 function renderSourceGridCards() {
   const grid = document.getElementById('importGrid');
   if (!grid) return;
-  const query = catalogSearchQuery.trim().toLowerCase();
+  const query = window.JournalI18n.filterText(catalogSearchQuery.trim());
   const clearBtn = document.getElementById('importCatalogSearchClear');
   if (clearBtn && clearBtn.hidden !== !query) clearBtn.hidden = !query;
 

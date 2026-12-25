@@ -6542,10 +6542,10 @@
     }
 
     function speakerPickerOptions(people, query, options = {}) {
-      const normalized = String(query || '').trim().toLowerCase();
+      const normalized = window.JournalI18n.filterText(String(query || '').trim());
       const filtered = people.filter(person => {
         if (!normalized) return true;
-        return String(person.name || person.entity_id || '').toLowerCase().includes(normalized);
+        return window.JournalI18n.filterText(person.name || person.entity_id || '').includes(normalized);
       });
       const lineChoices = !options.voiceNaming;
       // The line's own answers come first, then the people, and last the way

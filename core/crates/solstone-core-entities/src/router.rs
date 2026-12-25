@@ -25,7 +25,7 @@ use solstone_core_convey_http::refusal::MergeRepairRequired;
 use solstone_core_convey_http::window_catalog::{response_locale, strings, text};
 use solstone_core_entity::{ChosenEntity, EntityLifecycleError};
 use solstone_core_entity_matching::{
-    EntityNameCandidate, EntityNameMatchOutcome, find_matching_entity_detailed,
+    EntityNameCandidate, EntityNameMatchOutcome, find_matching_entity_detailed, name_filter_key,
 };
 use solstone_core_indexer::entity_search::json_truthy;
 use solstone_core_indexer_query::{
@@ -3079,7 +3079,7 @@ fn parse_journal_summary_query(
         offset: usize::try_from(offset).unwrap_or_default(),
         limit: usize::try_from(limit).unwrap_or_default(),
         bucket,
-        needle: normalize_entity_search_value(query.q.clone()).map(|value| value.to_lowercase()),
+        needle: normalize_entity_search_value(query.q.clone()).map(|value| name_filter_key(&value)),
         by_name,
         hidden,
     })
@@ -3202,10 +3202,9 @@ fn summarize_journal_entities(
                 .bucket
                 .as_deref()
                 .is_none_or(|bucket| bucket == row.bucket)
-            && params
-                .needle
-                .as_deref()
-                .is_none_or(|needle| row.name_key.contains(needle))
+            && params.needle.as_deref().is_none_or(|needle| {
+                name_filter_key(row.item["name"].as_str().unwrap_or("")).contains(needle)
+            })
     });
     // Each page reads a fresh identity map. Break ties with the unique
     // folder so equal names and dates cannot move across page boundaries.

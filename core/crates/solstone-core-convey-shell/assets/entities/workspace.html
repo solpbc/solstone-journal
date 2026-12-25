@@ -12423,7 +12423,7 @@ function renderEntityCards(searchTerm = '') {
 
   const attached = entitiesData.attached || [];
   const totalCount = attached.length;
-  const term = searchTerm.toLowerCase();
+  const term = window.JournalI18n.filterText(searchTerm);
 
   if (attached.length === 0) {
     // "star anything below" needs something below to star.
@@ -12443,7 +12443,7 @@ function renderEntityCards(searchTerm = '') {
 
   groupEntitiesByType(attached).forEach(({label, items}) => {
     const filteredEntities = term
-      ? items.filter(entity => entity.name.toLowerCase().includes(term))
+      ? items.filter(entity => window.JournalI18n.filterText(entity.name).includes(term))
       : items;
     if (filteredEntities.length === 0) return;
 
@@ -12634,8 +12634,8 @@ function renderDetectedTable(searchTerm = '') {
   let filtered = detected.filter(e => !attachedNames.has(e.name));
 
   if (searchTerm) {
-    const term = searchTerm.toLowerCase();
-    filtered = filtered.filter(e => e.name.toLowerCase().includes(term));
+    const term = window.JournalI18n.filterText(searchTerm);
+    filtered = filtered.filter(e => window.JournalI18n.filterText(e.name).includes(term));
   }
 
   // Paginate
@@ -12746,9 +12746,9 @@ function renderDetectedHidden(hidden, searchTerm = '') {
   document.getElementById('detected-hidden-lede').textContent = detectedCopy('ENT_DETECTED_HIDDEN_LEDE');
   tbody.innerHTML = '';
   if (!shown) return;
-  const term = searchTerm.toLowerCase();
+  const term = window.JournalI18n.filterText(searchTerm);
   hidden
-    .filter(entry => !term || String(entry.name).toLowerCase().includes(term))
+    .filter(entry => !term || window.JournalI18n.filterText(entry.name).includes(term))
     .forEach(entry => tbody.appendChild(createHiddenRow(entry)));
 }
 

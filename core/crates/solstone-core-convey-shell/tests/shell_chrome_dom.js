@@ -973,6 +973,34 @@ asyncCase('more page groups every served view except more', async () => {
   assert.strictEqual(curation.getAttribute('title'), 'pin suggestions to the side rail');
 });
 
+asyncCase('more page filter finds a word typed without its accents, joined letters or curly apostrophe', async () => {
+  const harness = createHarness({ pinned: [] });
+  const only = (name, label) => { harness.shell.apps.find((app) => app.name === name).label = label; };
+  only('home', 'zz aujourd’hui');
+  only('body', 'zz cœur');
+  only('map', 'zz où');
+  only('speakers', 'zz की');
+  only('entities', 'zz が');
+  const root = await paintMore(harness);
+  const input = root.querySelector('#more-filter');
+  const found = (typed) => {
+    input.value = typed;
+    input.dispatchEvent(event('input'));
+    return root.querySelectorAll('.more-card:not([hidden])').map((card) => card.getAttribute('data-app-name'));
+  };
+  for (const [name, spellings] of [
+    ['home', ["zz aujourd'hui", 'ZZ AUJOURD’HUI']],
+    ['body', ['zz coeur', 'zz cœur', 'ZZ CŒUR']],
+    ['map', ['zz ou', 'zz où', 'zz ou\u0300']],
+    ['speakers', ['zz की']],
+  ]) {
+    for (const typed of spellings) assert.deepStrictEqual(found(typed), [name], typed);
+  }
+  // A vowel sign or a voicing mark is part of the word, not an accent on it.
+  assert.deepStrictEqual(found('zz का'), []);
+  assert.deepStrictEqual(found('zz か'), []);
+});
+
 asyncCase('more page filter uses a generated keyword and escape clears it', async () => {
   const harness = createHarness({ pinned: [] });
   const root = await paintMore(harness);

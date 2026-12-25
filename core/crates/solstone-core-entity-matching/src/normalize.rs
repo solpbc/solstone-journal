@@ -25,6 +25,27 @@ pub fn name_spelling_key(name: &str) -> String {
     collapse_python_whitespace(&folded)
 }
 
+/// A name as a filter box compares it: [`name_spelling_key`], with a curly
+/// apostrophe as a straight one and joined or barred letters as plain ones. The
+/// page does the same (`filterText` in `convey_copy.js`). It finds a name, and
+/// never says that two names are one.
+pub fn name_filter_key(name: &str) -> String {
+    let mut key = String::with_capacity(name.len());
+    for ch in name_spelling_key(name).chars() {
+        match ch {
+            '‘' | '’' => key.push('\''),
+            'œ' => key.push_str("oe"),
+            'æ' => key.push_str("ae"),
+            'ø' => key.push('o'),
+            'ł' => key.push('l'),
+            'đ' => key.push('d'),
+            'ı' => key.push('i'),
+            _ => key.push(ch),
+        }
+    }
+    key
+}
+
 pub fn matchable_resolution_query(query: &str) -> String {
     let normalized: String = query.nfkc().collect();
     collapse_python_whitespace(&normalized)
@@ -98,7 +119,7 @@ fn is_python_regex_whitespace(ch: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        is_python_regex_whitespace, matchable_resolution_query, name_spelling_key,
+        is_python_regex_whitespace, matchable_resolution_query, name_filter_key, name_spelling_key,
         normalize_resolution_query,
     };
 
@@ -142,6 +163,19 @@ mod tests {
         // These marks change the word.
         assert!(!same("कमल", "कमला"));
         assert!(!same("がく", "かく"));
+    }
+
+    #[test]
+    fn a_name_is_found_by_its_plain_letters() {
+        let finds =
+            |typed: &str, name: &str| name_filter_key(name).contains(&name_filter_key(typed));
+        assert!(finds("jose", "José Núñez"));
+        assert!(finds("JOSÉ", "Jose"));
+        assert!(finds("o'brien", "Siobhán O’Brien"));
+        assert!(finds("coeur", "Sacré-Cœur"));
+        assert!(finds("soren", "Søren"));
+        assert!(!finds("か", "がく"));
+        assert!(!finds("कमला", "कमल"));
     }
 
     #[test]

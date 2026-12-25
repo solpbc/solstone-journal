@@ -16,6 +16,7 @@ pub use matcher::{
     token_subset_match,
 };
 pub use normalize::{
-    matchable_resolution_query, name_spelling_key, normalize_resolution_query, person_name_parts,
+    matchable_resolution_query, name_filter_key, name_spelling_key, normalize_resolution_query,
+    person_name_parts,
 };
 pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug, html_entity};

@@ -8599,9 +8599,9 @@ function buildCluesPickBar(slug, facetTitle, canMove, facet) {
     allBox.type = 'checkbox';
     allBox.id = 'facetCluesPickAll';
     allBox.addEventListener('change', () => {
-      const q = facetCluesFilter.trim().toLowerCase();
+      const q = window.JournalI18n.filterText(facetCluesFilter.trim());
       [...(facet?.listed || []), ...(facet?.waiting || []), ...(facet?.shared || [])]
-        .filter(e => !q || String(e.name || '').toLowerCase().includes(q))
+        .filter(e => !q || window.JournalI18n.filterText(e.name || '').includes(q))
         .forEach(e => facetCluesPicked.set(e.entity_id, e));
       renderFacetCluesDetail();
     });
@@ -8880,8 +8880,8 @@ function renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet) {
   if (!host) return;
   host.replaceChildren();
 
-  const q = facetCluesFilter.trim().toLowerCase();
-  const match = entry => !q || String(entry.name || '').toLowerCase().includes(q);
+  const q = window.JournalI18n.filterText(facetCluesFilter.trim());
+  const match = entry => !q || window.JournalI18n.filterText(entry.name || '').includes(q);
   const listed = (facet?.listed || []).filter(match);
   const waiting = (facet?.waiting || []).filter(match);
   const shared = (facet?.shared || []).filter(match);

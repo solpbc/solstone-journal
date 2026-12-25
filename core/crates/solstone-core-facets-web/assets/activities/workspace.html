@@ -3628,9 +3628,9 @@
   function personListHtml() {
     if (state.peopleFailed) return `<li class="act-correct-note" data-copy-key="people-load-failed">${esc(STRINGS['people-load-failed'])}</li>`;
     if (!state.people) return `<li class="act-correct-note" role="status" data-copy-key="people-loading">${esc(STRINGS['people-loading'])}</li>`;
-    const q = state.correct.query.trim().toLowerCase();
+    const q = window.JournalI18n.filterText(state.correct.query.trim());
     const matches = state.people
-      .filter(p => !q || p.name.toLowerCase().includes(q) || p.aka.some(a => a.toLowerCase().includes(q)))
+      .filter(p => !q || window.JournalI18n.filterText(p.name).includes(q) || p.aka.some(a => window.JournalI18n.filterText(a).includes(q)))
       .slice(0, 8);
     if (!matches.length) return `<li class="act-correct-note" data-copy-key="person-none">${esc(STRINGS['person-none'])}</li>`;
     return matches.map(p => `<li><button type="button" class="act-btn act-person" data-person-id="${esc(p.id)}">${esc(p.name)}</button></li>`).join('');
@@ -4169,12 +4169,12 @@
     const heading = activityText(`media.move.heading.${kindTag}`, [['time', timeStr]]);
     const allCands = mediaMoveCandidates(item, moving);
     const nonCurrentCount = allCands.filter(c => !c.isCurrent).length;
-    const query = (state.mediaMoveQuery || '').trim().toLowerCase();
+    const query = window.JournalI18n.filterText((state.mediaMoveQuery || '').trim());
     const filtered = query
       ? allCands.filter(c =>
-          c.title.toLowerCase().includes(query) ||
-          c.facetTitle.toLowerCase().includes(query) ||
-          `${c.start}-${c.end}`.toLowerCase().includes(query))
+          window.JournalI18n.filterText(c.title).includes(query) ||
+          window.JournalI18n.filterText(c.facetTitle).includes(query) ||
+          `${c.start}-${c.end}`.includes(query))
       : allCands;
 
     let html = `<div class="act-media-move-panel" id="act-media-move-panel" role="region" aria-labelledby="act-media-move-heading">`;

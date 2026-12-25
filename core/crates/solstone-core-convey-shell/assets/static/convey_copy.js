@@ -87,6 +87,15 @@
     return language === 'de' && !sourceEnglish ? String(text) : String(text).toLowerCase();
   }
 
+  // Text as a filter on the page compares it: without case, accents, curly
+  // apostrophes or joined letters, so "jose" finds "José" and "coeur" finds
+  // "cœur". Pass both sides through it, and never show what it returns.
+  const plainLetters = { '‘': "'", '’': "'", 'œ': 'oe', 'æ': 'ae', 'ß': 'ss', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ı': 'i' };
+  function filterText(value) {
+    return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+      .replace(/[‘’œæßøłđı]/g, letter => plainLetters[letter]);
+  }
+
   // A time of day on the reader's own clock, or null in English, where the
   // view sets the time out itself. Without the language's own dates it is on a
   // 24-hour clock, as Burmese is.
@@ -319,6 +328,7 @@
     formatDate,
     formatDateRange,
     dateInSentence,
+    filterText,
     formatClock,
     clock24,
     renderMarkup,

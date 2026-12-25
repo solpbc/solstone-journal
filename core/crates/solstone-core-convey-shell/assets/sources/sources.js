@@ -2579,7 +2579,7 @@
 
   function catalogMatches(terms, fields) {
     if (!terms.length) return true;
-    const hay = fields.filter(Boolean).join(' ').toLowerCase();
+    const hay = global.JournalI18n.filterText(fields.filter(Boolean).join(' '));
     for (let i = 0; i < terms.length; i += 1) {
       if (hay.indexOf(terms[i]) === -1) return false;
     }
@@ -2589,7 +2589,7 @@
   function renderDiscoveryBody(doc, bodyHost, catalog, opts) {
     bodyHost.textContent = '';
     const rawQuery = String(opts.discoveryQuery || '').trim();
-    const terms = rawQuery ? rawQuery.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const terms = rawQuery ? global.JournalI18n.filterText(rawQuery).split(/\s+/).filter(Boolean) : [];
     const searching = terms.length > 0;
     const highlight = String(opts.addHighlight || '').trim().toLowerCase();
 
