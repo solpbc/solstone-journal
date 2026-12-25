@@ -942,6 +942,14 @@ impl ReceivedLedgerSnapshot {
         if self.present_hashes.contains(&asset_hash) {
             let rec = self.read_cached_hash(&asset_hash)?;
             if self.ledger_suppresses_cached(&rec) {
+                // Only an owner suppression can displace an earlier match.
+                // Keep checking the sender if the namespace lookup could fail.
+                if live_match.is_some()
+                    && !rec.owner_suppressed
+                    && matches!(self.segment_namespaces, Some(Ok(_)))
+                {
+                    return Ok(live_match.map(PhotoReceipt::from));
+                }
                 let belongs = if canonical_id.starts_with("dev:") {
                     true
                 } else {
@@ -1037,6 +1045,55 @@ mod tests {
             owner_suppressed: false,
         }
         .to_record()
+    }
+
+    #[test]
+    fn only_the_senders_suppressed_local_receipt_overrides_a_cloud_match() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cloud = legacy_record("20260101", "120000_1");
+        let mut local = legacy_record("20260102", "120000_1");
+        let asset = id_hash("asset", "shared-local-id");
+        let records = HashMap::from([
+            (id_hash("cloud", "cloud-id"), cloud.clone()),
+            (asset.clone(), local.clone()),
+        ]);
+        let mut snapshot = ReceivedLedgerSnapshot::from_preloaded(
+            root,
+            records.keys().cloned().collect(),
+            records,
+            Ok(HashMap::new()),
+        );
+        let lookup = |snapshot: &mut ReceivedLedgerSnapshot, cid| {
+            snapshot.lookup_for_device(cid, "shared-local-id", None, Some("cloud-id"), false)
+        };
+        let first = Some(PhotoReceipt::from(cloud));
+        assert_eq!(lookup(&mut snapshot, "phone").unwrap(), first);
+        snapshot.segment_namespaces = Some(Err("damaged ledger".into()));
+        assert_eq!(
+            lookup(&mut snapshot, "phone").unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+
+        snapshot.segment_namespaces = Some(Ok(HashMap::new()));
+        let segment = root
+            .join("chronicle")
+            .join(&local.day)
+            .join(&local.stream)
+            .join(&local.segment);
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(
+            segment.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            r#"{"status":"kept","ingest_cid":"phone"}"#,
+        )
+        .unwrap();
+        local.owner_suppressed = true;
+        snapshot.parsed.insert(asset, local.clone());
+        assert_eq!(
+            lookup(&mut snapshot, "phone").unwrap(),
+            Some(PhotoReceipt::from(local))
+        );
+        assert_eq!(lookup(&mut snapshot, "tablet").unwrap(), first);
     }
 
     /// The dashboard checks every legacy receipt's segment; reading the whole
