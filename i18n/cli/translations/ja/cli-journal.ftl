@@ -1,6 +1,6 @@
 journal.cli.about.os.release.unavailable = about: { $release_file }を利用できません: { $error }
 
-journal.cli.about.resource.unavailable = ジャーナルのabout情報を読み取れませんでした。ジャーナルが実行中であることを確認してから、もう一度お試しください。
+journal.cli.about.resource.unavailable = ジャーナルの情報を読み取れませんでした。ジャーナルが実行中であることを確認してから、もう一度お試しください。
 
 journal.cli.about.usage.journal = usage: { $syntax }
 
@@ -12,13 +12,13 @@ journal.cli.client.date.short.year = '{ $year }年{ $month }{ $day }日({ $weekd
 
 journal.cli.client.erase.backups.conflict = エラー: { $from_backups }か{ $skip_backups }のどちらかを選んでください(両方は指定できません)。
 
-journal.cli.client.erase.backups.missing = エラー: バックアップがセットアップされていないため、削除対象のバックアップがありません。
+journal.cli.client.erase.backups.missing = エラー: バックアップがセットアップされていないため、削除元となるバックアップがありません。
 
 journal.cli.client.erase.backups.next = 次にバックアップから削除します。
 
 journal.cli.client.erase.backups.resume = バックアップを再開したら、バックアップから削除します。
 
-journal.cli.client.erase.backups.unavailable.here = エラー: このジャーナルはバックアップから削除できません。ジャーナルからのみ消去するには{ $skip_backups }を指定してください。
+journal.cli.client.erase.backups.unavailable.here = エラー: このジャーナルでは、バックアップから削除できません。ジャーナルからのみ消去するには{ $skip_backups }を指定してください。
 
 journal.cli.client.erase.backups.unchecked = エラー: 今バックアップを確認できませんでした。もう一度お試しください。または、バックアップから削除せずに消去するには{ $skip_backups }を指定してください。
 
@@ -28,21 +28,21 @@ journal.cli.client.error.malformed = ジャーナルからの応答を読み取�
 
 journal.cli.client.error.not.set.up = ジャーナルはまだセットアップされていません。セットアップを完了してから、もう一度お試しください。
 
-journal.cli.client.error.port.closed = このポート経由のローカルアクセスは閉じています。ジャーナルを実行しているアカウントを使い、正しいジャーナルが選択されていることを確認して、{ $variable }なしで再試行してください。
+journal.cli.client.error.port.closed = このポート経由のローカルアクセスは閉じています。ジャーナルを実行しているアカウントを使い、正しいジャーナルが選択されていることを確認して、{ $variable }なしでもう一度お試しください。
 
 journal.cli.client.error.target.unavailable = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であること、およびソケットまたはポートがそのジャーナルのものであることを確認してください。TCPポートを指定するには、{ $variable }を設定してください。
 
-journal.cli.client.error.target.unavailable.v2 = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であることを確認するか({ $up_cmd }を実行、journalアプリを開く、または{ $doctor_cmd }で確認)、TCPポートを選ぶために{ $variable }を設定してください。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
+journal.cli.client.error.target.unavailable.v2 = 選択したジャーナルに接続できませんでした。ジャーナルが実行中であることを確認するか({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)、TCPポートを選ぶために{ $variable }を設定してください。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
 
 journal.cli.client.error.timeout = ジャーナルから時間内に応答がありませんでした。
 
 journal.cli.client.error.unreachable = { $http }経由でジャーナルに接続できませんでした。
 
-journal.cli.client.error.unreachable.v2 = { $http }経由でジャーナルに接続できませんでした。ジャーナルが実行中であることを確認してください({ $up_cmd }を実行、journalアプリを開く、または{ $doctor_cmd }で確認)。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
+journal.cli.client.error.unreachable.v2 = { $http }経由でジャーナルに接続できませんでした。ジャーナルが実行中であることを確認してください({ $up_cmd }を実行する、journalアプリを開く、または{ $doctor_cmd }で確認する)。コーディングエージェントを接続するには{ $mcp_cmd }を実行してください。
 
 journal.cli.client.error.unreadable = ジャーナルから読み取れないエラーが返されました。
 
-journal.cli.client.lock.acquire = 付属ファイルロックの取得に失敗しました: { $error }
+journal.cli.client.lock.acquire = 付属ファイルのロックの取得に失敗しました: { $error }
 
 journal.cli.client.lock.open = ロックファイルを開けません: { $error }
 
@@ -50,7 +50,7 @@ journal.cli.client.missing.argument = エラー: 引数{ $argument }がありま
 
 journal.cli.client.network.cli.pair.join.hint = 次のコマンドでこのデバイスをリンクします:
 
-journal.cli.client.network.cli.pair.local.network.closed = ペアリングを開始できません。ジャーナルは同じネットワーク上のデバイスからの接続を閉じています。ネットワーク越しに別のデバイスとペアリングするには`{ $call_open }`を実行するか、リレー経由でペアリングするにはプライベートネットワークをオンにしてください。
+journal.cli.client.network.cli.pair.local.network.closed = ペアリングを開始できません。ジャーナルは同じネットワーク上のデバイスには閉じています。ネットワーク越しに別のデバイスとペアリングするには`{ $call_open }`を実行するか、リレー経由でペアリングするにはプライベートネットワークをオンにしてください。
 
 journal.cli.client.network.cli.pair.no.lan.address = ペアリングを開始できません。ジャーナルにはまだ接続できるネットワークアドレスがありません。どこからでもペアリングするにはプライベートネットワークをオンにするか、このデバイスを自宅のネットワークに接続してください。
 
@@ -62,7 +62,7 @@ journal.cli.client.network.device.fingerprint.absent = フィンガープリン�
 
 journal.cli.client.network.device.label.absent = ラベル{ $label }のペアリング済みデバイスはありません
 
-journal.cli.client.network.device.label.cleared = デバイスのラベルを設定しました: (解除済み)
+journal.cli.client.network.device.label.cleared = デバイスのラベルを設定しました: (なし)
 
 journal.cli.client.network.device.label.set = デバイスのラベルを設定しました: { $label }
 
@@ -82,7 +82,7 @@ journal.cli.client.network.listen.state = { $protocol }の状態: (リアルタ�
 
 journal.cli.client.network.local.network.open = ジャーナルは同じネットワーク上のデバイスに開いています。同じネットワーク上のデバイスが直接ペアリングできます。
 
-journal.cli.client.network.local.network.this.pc = ジャーナルは同じネットワーク上のデバイスには閉じています。このコンピューターの{ $brand }アプリはペアリングでき、プライベートネットワークをオンにすればリレー経由のデバイスもペアリングできます。
+journal.cli.client.network.local.network.this.pc = ジャーナルは同じネットワーク上のデバイスには閉じています。このコンピューターの{ $brand }アプリは引き続きペアリングでき、プライベートネットワークをオンにすればリレー経由のデバイスもペアリングできます。
 
 journal.cli.client.network.local.network.windows.asks = windowsはjournalがネットワークを使用してよいか尋ねることがあります。標準アカウントでは管理者が許可する必要があります。windowsが尋ねず、それでもデバイスからジャーナルに接続できない場合は、以前のwindowsの設定がjournalをブロックしている可能性があります。管理者が{ $security }の{ $firewall }で許可できます。
 
@@ -116,7 +116,7 @@ journal.cli.client.network.pair.result.fingerprint = { $indent }フィンガー�
 
 journal.cli.client.network.pair.wait = リンク済みシステムを待っています…
 
-journal.cli.client.network.portal.approve = 承認を続ける → { $url }
+journal.cli.client.network.portal.approve = 承認へ進む → { $url }
 
 journal.cli.client.network.posture.direct = 接続のしかた: 直接
 
@@ -124,11 +124,11 @@ journal.cli.client.network.posture.private = 接続のしかた: プライベー
 
 journal.cli.client.network.private.enrolled = 登録済み: はい
 
-journal.cli.client.network.private.link.needs.subscription = プライベートネットワークはまだオンになっていません。同意は保存されています。サービスポータルで有効化を完了してから、ここでもう一度オンにしてください:
+journal.cli.client.network.private.link.needs.subscription = プライベートネットワークはまだオンになっていません。同意は保存されています。サービスポータルでオンにする操作を完了してから、ここでもう一度オンにしてください:
 
 journal.cli.client.network.private.link.setting.up = プライベートネットワークをセットアップしています…
 
-journal.cli.client.network.private.link.subscribing = プライベートネットワークはまだオンになっていません。同意は保存されています。1時間以内にサービスポータルで有効化を完了すると、ジャーナルが自動で反映します:
+journal.cli.client.network.private.link.subscribing = プライベートネットワークはまだオンになっていません。同意は保存されています。1時間以内にサービスポータルでオンにする操作を完了すると、ジャーナルが自動で反映します:
 
 journal.cli.client.network.private.state.enabled = 状態: オン
 
@@ -228,11 +228,11 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream }で利用可能な�
 
 journal.cli.grab.alternatives.streams = { $day }で利用可能なストリーム:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment }の画面{ $screen }は取得済みですが、未分析です
+journal.cli.grab.error.captured.not.analyzed = { $segment }の画面{ $screen }は受け取り済みですが、未分析です
 
 journal.cli.grab.error.day.not.found = 日付{ $day }が見つかりません
 
-journal.cli.grab.error.decode.failed.ids = フレームIDのデコードに失敗しました: { $ids }
+journal.cli.grab.error.decode.failed.ids = フレームのデコードに失敗しました(ID: { $ids })
 
 journal.cli.grab.error.decode.invalid.rgb = 動画のデコードに失敗しました: 無効なRGBフレームです
 
@@ -244,7 +244,7 @@ journal.cli.grab.error.decoder.init = 動画デコーダーの初期化に失敗
 
 journal.cli.grab.error.force.requires.out = { $force_flag }には{ $out_flag }が必要です
 
-journal.cli.grab.error.frame.id.positive = フレームIDは正の整数にしてください: 取得値"{ $token }"
+journal.cli.grab.error.frame.id.positive = フレームIDは正の整数にしてください: 指定値"{ $token }"
 
 journal.cli.grab.error.frame.id.unique = フレームIDは重複しないようにしてください: { $frame_id }
 
@@ -264,7 +264,7 @@ journal.cli.grab.error.io = { $path }へのアクセスに失敗しました: { 
 
 journal.cli.grab.error.legacy.schema = 画面のファイルがframe_id導入前のスキーマのため、フレーム選択は利用できません
 
-journal.cli.grab.error.multiple.ids.require.out = 複数のframe_idを指定する場合は{ $out_flag }が必要です
+journal.cli.grab.error.multiple.ids.require.out = 複数のフレームIDを指定する場合は{ $out_flag }が必要です
 
 journal.cli.grab.error.out.exists = 出力パスはすでに存在します({ $force_flag }を使用してください): { $paths }
 
@@ -338,7 +338,7 @@ journal.cli.grab.header.timestamp = タイムスタンプ
 
 journal.cli.grab.level4.empty = この画面の分析に該当するフレームはありません。
 
-journal.cli.grab.level4.footer = 確認:     { $inspect_command }{ $line_break }1枚保存:  { $save_one_command }{ $line_break }複数保存: { $save_many_command }{ $line_break }{ $line_break }抽出の仕組み:{ $line_break }  デコードはフレーム0から順に動画を走査します。1 Hzの取得間隔では{ $line_break }  シークは安全ではありません。処理コストは件数ではなく、要求した最大の{ $line_break }  frame_idで決まります。ID 7、12、23の取得コストは23単体と同じです。{ $line_break }  同じ画面から複数のフレームを取得する場合は、バッチモードを使ってください。
+journal.cli.grab.level4.footer = 確認:     { $inspect_command }{ $line_break }1枚保存:  { $save_one_command }{ $line_break }複数保存: { $save_many_command }{ $line_break }{ $line_break }抽出の仕組み:{ $line_break }  デコードはフレーム0から順に動画を走査します。受け取りが1 Hzのため、{ $line_break }  シークは安全ではありません。処理コストは件数ではなく、要求した最大の{ $line_break }  frame_idで決まります。ID 7、12、23の取得コストは23単体と同じです。{ $line_break }  同じ画面から複数のフレームを取得する場合は、バッチモードを使ってください。
 
 journal.cli.grab.level4.legacy = 分析済みフレーム0枚: frame_id導入前のスキーマを使用しています
 
@@ -358,11 +358,11 @@ journal.cli.grab.level5a.time = 時刻: { $value }
 
 journal.cli.grab.level5a.video = 動画: { $value }
 
-journal.cli.grab.missing.reason.offload = バックアップへのコピー後で、元の動画を削除しました
+journal.cli.grab.missing.reason.offload = バックアップにコピーされた後で、所有者が元の動画を削除しました
 
-journal.cli.grab.missing.reason.owner = 元の動画を削除しました
+journal.cli.grab.missing.reason.owner = 所有者が元の動画を削除しました
 
-journal.cli.grab.missing.reason.policy = 保持設定による対象指定の後で、元の動画を削除しました
+journal.cli.grab.missing.reason.policy = 保持設定で印が付いた後で、所有者が元の動画を削除しました
 
 journal.cli.grab.missing.reason.trash = 元の動画はゴミ箱にあり、設定画面から復旧できます
 
@@ -374,13 +374,13 @@ journal.cli.grab.saved = { $path }を保存しました
 
 journal.cli.grab.status.analyzed = 分析済み
 
-journal.cli.grab.status.captured = 取得済み(未分析)
+journal.cli.grab.status.captured = 受け取り済み(未分析)
 
-journal.cli.grab.status.missing.offload = 分析済み。バックアップへのコピー後で、元の動画を削除しました
+journal.cli.grab.status.missing.offload = 分析済み。バックアップにコピーされた後で、所有者が元の動画を削除しました
 
-journal.cli.grab.status.missing.owner = 分析済み。元の動画を削除しました
+journal.cli.grab.status.missing.owner = 分析済み。所有者が元の動画を削除しました
 
-journal.cli.grab.status.missing.policy = 分析済み。保持設定による対象指定の後で、元の動画を削除しました
+journal.cli.grab.status.missing.policy = 分析済み。保持設定で印が付いた後で、所有者が元の動画を削除しました
 
 journal.cli.grab.status.missing.trash = 分析済み。元の動画はゴミ箱にあります
 
@@ -398,7 +398,7 @@ journal.cli.install.archive.origin = { $host }のダウンロード元を利用�
 
 journal.cli.install.archive.path = アーカイブ内のファイルが保存先の外に出ています: { $path }
 
-journal.cli.install.archive.redirect = ダウンロードのリダイレクト中継点の上限を超えました: { $limit }
+journal.cli.install.archive.redirect = ダウンロードのリダイレクト回数が上限を超えました: { $limit }
 
 journal.cli.install.archive.scheme = { $host }のダウンロードスキームが拒否されました: { $scheme }
 
@@ -406,7 +406,7 @@ journal.cli.install.archive.size = { $quantity ->
    *[other] ダウンロードサイズが一致しません: 期待値{ $expected }バイト、取得値{ $actual }
 }
 
-journal.cli.install.archive.userinfo = ダウンロードURLの権限元にuserinfoを含められません: { $authority }
+journal.cli.install.archive.userinfo = ダウンロードURLのオーソリティ部分にuserinfoを含めることはできません: { $authority }
 
 journal.cli.install.backend.metal = 指定する場合、バックエンドは"metal"にしてください
 
@@ -500,7 +500,7 @@ journal.cli.install.fit.disk.ok = { $requirement }の必要容量{ $required } G
 
 journal.cli.install.fit.disk.ok.unknown = 空き容量は{ $available } GBです。{ $requirement }には{ $required } GB必要です。次のダウンロードサイズは不明です: { $unknown }
 
-journal.cli.install.fit.disk.overflow = 利用可能なディスク容量がオーバーフローしました
+journal.cli.install.fit.disk.overflow = 利用可能なディスク容量の計算がオーバーフローしました
 
 journal.cli.install.fit.disk.requirement.bundled = 同梱アセットのインストール
 
@@ -518,15 +518,15 @@ journal.cli.install.fit.gpu.cuda.ok = CUDAバックエンドを選択しまし�
 
 journal.cli.install.fit.gpu.cuda.ok.cpu = CUDAバックエンドを選択しました: { $reason }。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
 
-journal.cli.install.fit.gpu.cuda.ok.unified = CUDAバックエンドを選択しました: { $reason }。GPUの階層メモリにはシステムのMemAvailableを使用します
+journal.cli.install.fit.gpu.cuda.ok.unified = CUDAバックエンドを選択しました: { $reason }。GPUの階層判定に使うメモリ量には、システムのMemAvailableを使用します
 
-journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDAバックエンドを選択しました: { $reason }。GPUの階層メモリにはシステムのMemAvailableを使用します。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
+journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDAバックエンドを選択しました: { $reason }。GPUの階層判定に使うメモリ量には、システムのMemAvailableを使用します。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
 
 journal.cli.install.fit.gpu.cuda.probe.unavailable = NVIDIA GPUプローブが利用できません。選択されたバックエンドは{ $backend }です: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name }の容量は{ $available } GBです。同梱のローカルモデルには6 GB以上が必要です。選択されたバックエンドは{ $backend }です: { $reason }
+journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name }のメモリは{ $available } GBです。同梱のローカルモデルには6 GB以上が必要です。選択されたバックエンドは{ $backend }です: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name }の容量は{ $available } GBです。同梱のローカルモデルには6 GB以上が必要です。選択されたバックエンドは{ $backend }です: { $reason }。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name }のメモリは{ $available } GBです。同梱のローカルモデルには6 GB以上が必要です。選択されたバックエンドは{ $backend }です: { $reason }。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
 
 journal.cli.install.fit.gpu.vulkan.eligible = Vulkan GPUを選択しました: { $name }。選択されたバックエンドは{ $backend }です: { $reason }
 
@@ -548,19 +548,19 @@ journal.cli.install.fit.platform.llama.blocked = プラットフォーム{ $key 
 
 journal.cli.install.fit.platform.llama.ok = { $key }でピン留めされたllama-server成果物を利用できます
 
-journal.cli.install.fit.platform.mlx.blocked = MLXにはApple silicon上のmacosが必要です(取得値: { $os }/{ $arch })
+journal.cli.install.fit.platform.mlx.blocked = MLXにはApple silicon上のmacosが必要です(検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.mlx.ok = MLXランタイムはjournalに同梱されています
 
 journal.cli.install.fit.platform.parakeet.ok = { $key }でピン留めされたparakeet.cpp音声認識モデルを利用できます
 
-journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cppにはdarwin/arm64、linux/x86_64、またはlinux/arm64が必要です(取得値: { $os }/{ $arch })
+journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cppにはdarwin/arm64、linux/x86_64、またはlinux/arm64が必要です(検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.rfdetr.ok = { $key }でピン留めされたrf-detr.cpp成果物を利用できます
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = { $os }/{ $arch }では署名済みrf-detr.cppパッケージのペイロードに対応しています
 
-journal.cli.install.fit.platform.windows.llama.blocked = llama-serverには対応するwindowsアーキテクチャが必要です(取得値: { $os }/{ $arch })
+journal.cli.install.fit.platform.windows.llama.blocked = llama-serverには対応するwindowsアーキテクチャが必要です(検出値: { $os }/{ $arch })
 
 journal.cli.install.fit.platform.windows.llama.ok = windows/{ $arch }では署名済みllama-serverパッケージのペイロードに対応しています
 
@@ -622,7 +622,7 @@ journal.cli.install.member.link.unreadable = { $name }のチェーン内のリ�
 
 journal.cli.install.member.regular.missing = 必要な通常ファイルがありません: { $name }
 
-journal.cli.install.member.regular.type = 必要な通常ファイルが通常のファイルではありません: { $name }
+journal.cli.install.member.regular.type = 必要なファイルが通常のファイルではありません: { $name }
 
 journal.cli.install.metal.platform = { $key }では{ $metal }のローカル推論に対応していません
 
@@ -660,7 +660,7 @@ journal.cli.install.mlx.input.extra = 未検証のモデル入力が余分に含
 
 journal.cli.install.mlx.metadata.read = { $file }のメタデータを読み取れません: { $error }
 
-journal.cli.install.mlx.override.failed = { $mlx }の上書き検証に失敗しました
+journal.cli.install.mlx.override.failed = { $mlx }の上書き指定の検証に失敗しました
 
 journal.cli.install.mlx.pins.empty = ピン一覧が空です
 
@@ -698,9 +698,9 @@ journal.cli.install.rfdetr.binary.missing = 展開したアーカイブに{ $bin
 
 journal.cli.install.rfdetr.bundled.missing = 同梱のrf-detrアセットがありません: { $filename }。ジャーナルのパッケージを再インストールしてください
 
-journal.cli.install.rfdetr.contract.missing = コンパイル済みrf-detr配送コントラクトがありません
+journal.cli.install.rfdetr.contract.missing = コンパイル済みrf-detr配信コントラクトがありません
 
-journal.cli.install.rfdetr.contract.slot = コンパイル済みrf-detr配送コントラクトのスロット{ $actual }が{ $expected }と一致しません
+journal.cli.install.rfdetr.contract.slot = コンパイル済みrf-detr配信コントラクトのスロット{ $actual }が{ $expected }と一致しません
 
 journal.cli.install.rfdetr.member.mismatch = rf-detrバイナリのファイル{ $actual }が{ $expected }と一致しません
 
@@ -832,7 +832,7 @@ journal.cli.install.windows.payload.unexpected.member = 予期しないファイ
 
 journal.cli.install.windows.payload.unsafe.path = 安全ではないパス{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.unsorted.or.duplicate = 未並べ替えまたは重複{ $line_break }  { $detail }
+journal.cli.install.windows.payload.unsorted.or.duplicate = 並び順の誤りまたは重複{ $line_break }  { $detail }
 
 journal.cli.install.windows.platform = 対応していないWindowsプラットフォームです: { $key }
 
@@ -852,7 +852,7 @@ journal.cli.journal.archive.encode.finish.body = アーカイブの本文終了�
 
 journal.cli.journal.archive.encode.finish.finalize = アーカイブの最終処理: { $detail }
 
-journal.cli.journal.archive.encode.member = アーカイブの書き込み{ $member }: { $detail }
+journal.cli.journal.archive.encode.member = アーカイブへの{ $member }の書き込み: { $detail }
 
 journal.cli.journal.archive.encode.metadata = 無効なアーカイブメタデータ{ $field } { $value }: { $reason }
 
@@ -864,7 +864,7 @@ journal.cli.journal.archive.encode.writer = 無効なアーカイブ書き込み
 
 journal.cli.journal.archive.export.help = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な索引とキャッシュ、ロック、一時ファイルは含めません。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます。
 
-journal.cli.journal.archive.export.help.v2 = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの持ち運べる{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な検索の索引、キャッシュ、ロックファイル、一時ファイルは含めません。{ $line_break }{ $flag_without_processed_media }を指定すると、処理済みの音声と動画(インポートした音声を含む)は含めませんが、文字起こし、要約、写真、メディア以外のインポート、残してある元のインポートファイル、未処理または失敗したメディアは残します。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます(設定、認証情報、エンティティ、分野、インポートは含まれません)。
+journal.cli.journal.archive.export.help.v2 = 使い方: { $syntax }{ $line_break }{ $line_break }設定と認証情報を含む、ジャーナルの持ち運べる{ $token_zip }を作成します。{ $line_break }処理ログ、再構築可能な検索の索引、キャッシュ、ロックファイル、一時ファイルは含めません。{ $line_break }{ $flag_without_processed_media }を指定すると、処理済みの音声と動画(インポートした音声を含む)は含めませんが、文字起こし、要約、写真、メディア以外のインポート、残してある元のインポートファイル、未処理または失敗したメディアは含めます。{ $line_break }日付フィルターを指定すると、選択した日だけが含まれます(設定、認証情報、エンティティ、分野、インポートは含まれません)。
 
 journal.cli.journal.archive.exports.unsafe = 安全ではないexportsディレクトリです: { $path }
 
@@ -884,7 +884,7 @@ journal.cli.journal.archive.fact.archive.output.path.is.not.valid.utf8 = アー�
 
 journal.cli.journal.archive.fact.archive.output.uses.an.unsupported.prefix = アーカイブ出力に対応していない接頭辞が使われています
 
-journal.cli.journal.archive.fact.archive.parent.component.is.invalid = アーカイブの親要素が無効です
+journal.cli.journal.archive.fact.archive.parent.component.is.invalid = アーカイブの親パスの構成要素が無効です
 
 journal.cli.journal.archive.fact.block.device = ブロックデバイス
 
@@ -910,7 +910,7 @@ journal.cli.journal.archive.fact.must.be.empty = 空にしてください
 
 journal.cli.journal.archive.fact.must.be.opened.for.writing = 書き込み用に開いてください
 
-journal.cli.journal.archive.fact.must.be.positioned.at.the.start = 先頭に位置付けてください
+journal.cli.journal.archive.fact.must.be.positioned.at.the.start = 位置を先頭にしてください
 
 journal.cli.journal.archive.fact.must.be.valid.utf8 = 有効な{ $token_utf_8 }にしてください
 
@@ -938,9 +938,9 @@ journal.cli.journal.archive.from.required = { $from_flag }には{ $token_yyyymmd
 
 journal.cli.journal.archive.import.ambiguities = { $token_entities_ambiguities_jsonl }で種類が一致しません
 
-journal.cli.journal.archive.import.appeared = インポートの実行中に{ $relative }が現れました
+journal.cli.journal.archive.import.appeared = インポートの実行中に{ $relative }が作成されました
 
-journal.cli.journal.archive.import.busy = { $path }でアーカイブ統合ロックが処理中です: { $detail }
+journal.cli.journal.archive.import.busy = { $path }でアーカイブ統合ロックは使用中です: { $detail }
 
 journal.cli.journal.archive.import.cleanup = 展開先{ $path }のクリーンアップに失敗しました: { $detail }
 
@@ -968,11 +968,11 @@ journal.cli.journal.archive.import.facet = { $facet }の分野統合に失敗し
 
 journal.cli.journal.archive.import.handling = { $path }の処理中: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = このアーカイブの非表示のからだのデータを読み取れないため、インポートできません
+journal.cli.journal.archive.import.hidden.archive = このアーカイブで非表示になっているからだのデータの日付を読み取れないため、インポートできません
 
 journal.cli.journal.archive.import.hidden.details = { $detail }。{ $warning }
 
-journal.cli.journal.archive.import.hidden.target = 非表示にしたからだのデータをこのジャーナルが読み取れないため、このアーカイブはインポートできません
+journal.cli.journal.archive.import.hidden.target = このジャーナルは、からだのデータのどの日を非表示にしたかを読み取れないため、このアーカイブはインポートできません
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
    *[other] { $days }日分のからだのデータがアーカイブ内で非表示になっていたため、このジャーナルでも非表示になっています。からだのデータ画面で再表示できます。
@@ -982,7 +982,7 @@ journal.cli.journal.archive.import.invalid = 無効なアーカイブです: { $
 
 journal.cli.journal.archive.import.kind = { $relative }で種類が一致しません
 
-journal.cli.journal.archive.import.legacy = { $token_tgz }または{ $token_tar_gz }アーカイブには対応していません。古い移行用アーカイブの場合は、元のジャーナルから{ $token_zip }としてもう一度エクスポートして統合するか、以前の{ $token_2_x }リリースの新しい空のジャーナルにこのファイルを統合してから{ $token_zip }としてエクスポートし、その{ $token_zip }をジャーナルに統合してください
+journal.cli.journal.archive.import.legacy = { $token_tgz }または{ $token_tar_gz }アーカイブには対応していません。古い移行用アーカイブの場合は、元のジャーナルからその日を{ $token_zip }としてもう一度エクスポートして統合するか、以前の{ $token_2_x }リリースの新しい空のジャーナルにこのファイルを統合してから{ $token_zip }としてエクスポートし、その{ $token_zip }をジャーナルに統合してください
 
 journal.cli.journal.archive.import.lock = { $path }でアーカイブ統合ロックに失敗しました: { $detail }
 
@@ -1000,7 +1000,7 @@ journal.cli.journal.archive.import.missing = アーカイブが見つかりま�
 
 journal.cli.journal.archive.import.name = { $token_utf_8 }ではないか、ファイル名が欠けています
 
-journal.cli.journal.archive.import.owner = 保持側を待つか、{ $path }で古くなっていることが検証済みのロック保持メタデータだけを確認または外してください
+journal.cli.journal.archive.import.owner = ロックの保持元を待つか、{ $path }で古くなっていることが検証済みのロック保持メタデータだけを確認または外してください
 
 journal.cli.journal.archive.import.path.encoding = { $path }は{ $token_utf_8 }ではありません
 
@@ -1014,7 +1014,7 @@ journal.cli.journal.archive.import.redirect.facet = このジャーナルには"
 
 journal.cli.journal.archive.import.segment = { $path }で区間の統合に失敗しました: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = インポートの実行中にジャーナルに区間が現れました
+journal.cli.journal.archive.import.segment.appeared = インポートの実行中にジャーナルに区間が作成されました
 
 journal.cli.journal.archive.import.segment.changed = インポートの実行中に区間が変更されました
 
@@ -1038,11 +1038,11 @@ journal.cli.journal.archive.import.undo = { $detail }。取り消しが未完了
 
 journal.cli.journal.archive.import.undo.coordinate = 座標{ $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.restore = 復元{ $relative }: { $detail }
+journal.cli.journal.archive.import.undo.restore = { $relative }の復元: { $detail }
 
 journal.cli.journal.archive.import.undo.rewrite = アイデンティティマップの書き換え: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = リンク解除{ $relative }: { $detail }
+journal.cli.journal.archive.import.undo.unlink = { $relative }のリンク解除: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: 未実装: { $module }
 
@@ -1058,15 +1058,15 @@ journal.cli.journal.archive.merge.help = 使い方: { $syntax }
 
 journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = 無効なカレンダーの日付または時刻です
 
-journal.cli.journal.archive.metadata.reason.invalid.day = 無効な日です
+journal.cli.journal.archive.metadata.reason.invalid.day = 日の値が無効です
 
-journal.cli.journal.archive.metadata.reason.invalid.hour = 無効な時です
+journal.cli.journal.archive.metadata.reason.invalid.hour = 時の値が無効です
 
-journal.cli.journal.archive.metadata.reason.invalid.minute = 無効な分です
+journal.cli.journal.archive.metadata.reason.invalid.minute = 分の値が無効です
 
-journal.cli.journal.archive.metadata.reason.invalid.month = 無効な月です
+journal.cli.journal.archive.metadata.reason.invalid.month = 月の値が無効です
 
-journal.cli.journal.archive.metadata.reason.invalid.second = 無効な秒です
+journal.cli.journal.archive.metadata.reason.invalid.second = 秒の値が無効です
 
 journal.cli.journal.archive.metadata.reason.must.contain.digits.in.numeric.positions = 数値の位置には数字を指定してください
 
@@ -1084,7 +1084,7 @@ journal.cli.journal.archive.negative.identity = ソースの識別子が負の�
 
 journal.cli.journal.archive.negative.size = 通常のファイルのサイズが負の値です
 
-journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルを終了する前にサポートに確認してください。
+journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルの使用をやめる前に、サポートにお問い合わせください。
 
 journal.cli.journal.archive.offload.note = { $days ->
    *[other] 注: { $days }日分({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップを開いてください。
@@ -1098,7 +1098,7 @@ journal.cli.journal.archive.out.required = { $out_flag }には{ $token_path }が
 
 journal.cli.journal.archive.output.parent = アーカイブ出力に親ディレクトリがありません
 
-journal.cli.journal.archive.output.tree = 出力先がエクスポートした{ $family }のディレクトリツリー内にあります
+journal.cli.journal.archive.output.tree = 出力先がエクスポート対象の{ $family }のディレクトリツリー内にあります
 
 journal.cli.journal.archive.preview = アーカイブの統合(対象日: { $days }): コミット済み0件、スキップ{ $skipped }件、失敗0件。
 
@@ -1286,11 +1286,11 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを待機: { $detail }
 
-journal.cli.journal.archive.space.overflow = 利用可能なディスク容量がオーバーフローしました
+journal.cli.journal.archive.space.overflow = 利用可能なディスク容量の計算がオーバーフローしました
 
 journal.cli.journal.archive.space.platform = このプラットフォームではディスク容量の確認に対応していません
 
-journal.cli.journal.archive.stopped.try.again = もう一度お試しください。それでも停止する場合は、サポートを確認してください。
+journal.cli.journal.archive.stopped.try.again = もう一度お試しください。それでも停止する場合は、サポートにお問い合わせください。
 
 journal.cli.journal.archive.summary = アーカイブの統合: コミット済み{ $committed }件、スキップ{ $skipped }件、失敗{ $failed }件。
 
@@ -1452,7 +1452,7 @@ journal.cli.journal.facet.doctor.orphans.held = 操作ログ上これらの分�
 
 journal.cli.journal.facet.doctor.orphans.none = 未登録の分野は見つかりませんでした。
 
-journal.cli.journal.facet.doctor.orphans.retired = これらのフォルダには、別の分野に統合または名前変更された分野名の下に内容があるため、分野としては登録されません。ファイルは元の場所のまま残ります: { $folders }
+journal.cli.journal.facet.doctor.orphans.retired = これらのフォルダには、別の分野に統合または名前変更された分野名の内容が入っているため、分野としては登録されません。ファイルは元の場所のまま残ります: { $folders }
 
 journal.cli.journal.facet.doctor.queue.failed = 修復は完了しましたが、検索の更新を順番待ちに入れられませんでした: { $error }
 
@@ -1506,7 +1506,7 @@ journal.cli.journal.facet.doctor.search.skipped = { $retired_path }がまだ使�
 
 journal.cli.journal.facet.doctor.twins.heading = 既存の分野と同じような名前のフォルダ:
 
-journal.cli.journal.facet.doctor.twins.merge = これらは既存の分野の横に別途登録されません。既存の分野にまとめるには{ $adopt_flag } { $merge_flag }付きで実行してください。統合は元に戻せず、両方に同じファイルがある場合は既存の分野のコピーが残ります。
+journal.cli.journal.facet.doctor.twins.merge = これらが既存の分野とは別に登録されることはありません。既存の分野にまとめるには{ $adopt_flag } { $merge_flag }付きで実行してください。統合は元に戻せず、両方に同じファイルがある場合は既存の分野のコピーが残ります。
 
 journal.cli.journal.facet.doctor.twins.preview = 統合される内容を先に確認するには: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -1576,7 +1576,7 @@ journal.cli.journal.facet.merge.argument.invalid = 無効な{ $source_argument }
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument }が必要です
 
-journal.cli.journal.facet.merge.cleanup.failed = 統合は完了しましたが、残ったフォルダを外せませんでした: { $error }。整理するには"{ $repair_command }"を実行してください
+journal.cli.journal.facet.merge.cleanup.failed = 統合は完了しましたが、残ったフォルダを削除できませんでした: { $error }。整理するには"{ $repair_command }"を実行してください
 
 journal.cli.journal.facet.merge.collisions.kept = 両方の分野にこれらのファイルがありました。"{ $destination }"は自身のコピーを残し、"{ $source }"のコピーは残されています。"{ $repair_command }"を実行するとゴミ箱へ移動します:
 
@@ -1618,7 +1618,7 @@ journal.cli.journal.facet.merge.preview.settings = 引き継がれない、"{ $s
 
 journal.cli.journal.facet.merge.queue.failed = 修復は完了しましたが、検索の更新を順番待ちに入れられませんでした: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = 予行用の一時コピー{ $path }を外せませんでした: { $error }。ほかは何も変更しておらず、そのフォルダは削除できます
+journal.cli.journal.facet.merge.scratch.failed = 予行用の一時コピー{ $path }を削除できませんでした: { $error }。ほかは何も変更しておらず、そのフォルダは削除できます
 
 journal.cli.journal.facet.merge.source.absent = "{ $source }"は分野ではありません
 
