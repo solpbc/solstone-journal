@@ -28030,7 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change sur ton serveur de messagerie. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = si tu supprimes sur ton serveur un e-mail qui est déjà dans ton journal, la synchronisation le retire du journal sans passer par sa corbeille. récupère-le sur le serveur tant qu’il l’a encore pour le faire revenir.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = recherche de nouveaux messages dans ta boîte mail.
 

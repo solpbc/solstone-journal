@@ -26549,7 +26549,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = dein Postfach wird auf neue Nachrichten geprüft.
 

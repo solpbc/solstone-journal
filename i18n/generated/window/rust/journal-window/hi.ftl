@@ -26549,7 +26549,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। मेल सर्वर पर कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = जर्नल में पहले से मौजूद कोई ईमेल अपने मेल सर्वर पर मिटाते हैं, तो मेलबॉक्स सिंक होने पर वह जर्नल के ट्रैश में जाए बिना हट जाता है। उसे वापस लाने के लिए सर्वर पर रहते हुए वहीं से वापस पाएँ।
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = आपके मेलबॉक्स में नए संदेशों की जाँच जारी है।
 

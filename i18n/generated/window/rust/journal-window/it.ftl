@@ -28030,7 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] questa operazione sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = controllo della casella per cercare nuovi messaggi.
 

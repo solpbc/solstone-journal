@@ -27599,7 +27599,9 @@ journal.window.sources.email.error.storage = your journal couldn't save what cam
 
 journal.window.sources.email.error.invalid.input = check what you entered and try again.
 
-journal.window.sources.email.imap.steady.boundary1 = deleting an email on your mail server that's already in your journal removes it as your mailbox syncs without using journal trash. restore it there while your server still has it to bring it back.
+journal.window.sources.email.imap.steady.boundary1 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+
+journal.window.sources.email.imap.steady.boundary.fold.body = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = checking your mailbox for new messages.
 

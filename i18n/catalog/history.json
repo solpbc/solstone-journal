@@ -207448,6 +207448,18 @@
       }
     },
     {
+      "id": "journal.window.sources.email.imap.steady.boundary.fold.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479",
+      "namespace": "journal.window.sources.email.imap.steady.boundary.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.email.imap.steady.boundary1",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931",
       "namespace": "journal.window.sources.email.imap.steady",

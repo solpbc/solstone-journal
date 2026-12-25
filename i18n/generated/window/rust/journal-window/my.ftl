@@ -25252,7 +25252,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ အီးမေးလ်ဆာဗာပေါ်တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို အီးမေးလ်ဆာဗာတွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် ဆာဗာတွင် စာရှိနေစဉ် ထိုနေရာတွင် ပြန်ယူပါ။
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = စာအသစ်များ ရှိမရှိ အီးမေးလ်စာတိုက်ပုံးကို စစ်ဆေးနေသည်။
 

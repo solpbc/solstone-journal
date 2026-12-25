@@ -1,0 +1,16 @@
+{
+  "description": "IMAP only. Explain what happens to replies and attachments, including the limit for messages saved before 2.0.120.",
+  "context": "Journal window, /app/sources/email IMAP steady screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a8109dabcd73c4d7d2d6edd0017f820e8c6b21225c4d6f8f2efd87ca1c658e6",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

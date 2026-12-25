@@ -26549,7 +26549,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. మీ మెయిల్ సర్వర్‌లో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను మీ మెయిల్ సర్వర్‌లో తొలగిస్తే, మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి, మీ సర్వర్‌లో ఇంకా ఉన్నప్పుడే అక్కడ రీస్టోర్ చేయండి.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను తనిఖీ చేస్తోంది.
 
