@@ -3363,6 +3363,9 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         }
         Some("import.facebook") => "Facebook",
         Some("import.linkedin") => "LinkedIn",
+        Some(stream) if solstone_core_format::content::segment_items::whatsapp_stream(stream) => {
+            "WhatsApp"
+        }
         Some(stream) if solstone_core_format::content::segment_items::messenger_stream(stream) => {
             "Messenger"
         }
@@ -5451,7 +5454,7 @@ mod tests {
 
     #[test]
     fn a_chat_picture_is_told_by_who_sent_it_as_messages() {
-        for source in ["facebook_messenger", "instagram_messages"] {
+        for source in ["facebook_messenger", "instagram_messages", "whatsapp"] {
             let tmp = tempfile::tempdir().unwrap();
             let seg = tmp.path().join(format!(
                 "chronicle/20261206/import.{source}.0123456789ab/101600_300"

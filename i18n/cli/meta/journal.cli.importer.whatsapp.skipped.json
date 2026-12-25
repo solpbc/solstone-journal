@@ -1,0 +1,21 @@
+{
+  "description": "Review of a single WhatsApp export.",
+  "context": "Shown before importing one chat. A value can be a count, a chat title or a time zone.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "24a6108995691213a5b0644a4c303f659ab22a295df69ffb1654390e557944db",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

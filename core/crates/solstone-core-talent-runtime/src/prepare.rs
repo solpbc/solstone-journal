@@ -72,6 +72,9 @@ fn social_rule(stream: &str) -> Option<&'static str> {
     if messenger_stream(stream) {
         return Some(MESSENGER_RULE);
     }
+    if solstone_core_format::content::segment_items::whatsapp_stream(stream) {
+        return Some(WHATSAPP_RULE);
+    }
     if linkedin_chat_stream(stream) {
         return Some(LINKEDIN_CHAT_RULE);
     }
@@ -102,6 +105,7 @@ macro_rules! picture_chat {
 const MESSENGER_RULE: &str = picture_chat!("Facebook Messenger");
 const INSTAGRAM_CHAT_RULE: &str = picture_chat!("Instagram");
 const TELEGRAM_RULE: &str = picture_chat!("Telegram");
+const WHATSAPP_RULE: &str = picture_chat!("WhatsApp");
 
 const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");
 
@@ -139,9 +143,21 @@ fn chat_lines(journal: &Path, composed: &Map<String, Value>) -> Option<(Value, V
     Some((header, lines.collect()))
 }
 
+// WhatsApp lists only people who wrote during the exported interval.
+// Even one other visible writer does not establish a sole recipient.
+fn writers_only(composed: &Map<String, Value>) -> bool {
+    composed
+        .get("stream")
+        .and_then(Value::as_str)
+        .is_some_and(solstone_core_format::content::segment_items::whatsapp_stream)
+}
+
 /// The one person the owner wrote to, when only the owner wrote in the segment.
 /// A closed account is counted in the chat but has no name here.
 fn chat_written_to(journal: &Path, composed: &Map<String, Value>) -> Option<String> {
+    if writers_only(composed) {
+        return None;
+    }
     let (header, lines) = chat_lines(journal, composed)?;
     if lines.iter().any(|line| !line.mine) || !lines.iter().any(|line| line.worded) {
         return None;
@@ -185,8 +201,9 @@ fn chat_rule(journal: &Path, composed: &Map<String, Value>) -> String {
         );
     } else if !lines.iter().any(|line| line.mine) {
         "The owner wrote nothing in this segment. Say what the others wrote and name them (`\"Received Noor Haddad's request to bring chairs.\"`). Never write that the owner asked, sent, answered or agreed to anything."
-    } else if one_other && !replied {
-        // Measured: with nothing to answer, a small model does better untold.
+    } else if one_other && (writers_only(composed) || !replied) {
+        // Leave the addressee open if the export omits membership or
+        // there was nothing to answer.
         return String::new();
     } else if one_other {
         "This chat is between the owner and one other person, so every question or request in that person's lines was put to the owner: say the owner answered it (`\"Answered Noor Haddad's question about parking.\"`). The owner did only what the lines marked `You` say. Never write that the owner asked, requested or inquired about what only the other person asked."
@@ -1223,6 +1240,9 @@ mod tests {
             assert!(rule(stream, "101500_300", 1, &["You"]).contains("wrote to Sam."));
             assert_eq!(rule(stream, "102000_300", 2, &["You"]), "");
         }
+        let whatsapp = "import.whatsapp.0123456789ab";
+        assert_eq!(rule(whatsapp, "100000_300", 1, &["Sam", "You"]), "");
+        assert_eq!(rule(whatsapp, "101500_300", 1, &["You"]), "");
         assert_eq!(rule("import.chatgpt", "100000_300", 1, &["Sam", "You"]), "");
         // A picture says who is here, and answers nothing.
         let pictured = |segment: &str, lines: &[(&str, bool)]| {

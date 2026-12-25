@@ -64006,6 +64006,218 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.whatsapp.dates",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.held",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.invalid",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.legacy",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.mixed",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.notices",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.omitted",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.partial",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.photos",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.skipped",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.untimed",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.who",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.whatsapp.zone",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65",
+      "namespace": "journal.cli.importer.whatsapp",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.install.archive.binary",
       "resource": "m6a6f75726e616c2e636c692e696e7374616c6c2e617263686976652e62696e617279",
       "namespace": "journal.cli.install.archive",

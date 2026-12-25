@@ -158,6 +158,32 @@ pub(crate) fn checked_picture(index: usize, crc: u32, bytes: &[u8]) -> Option<Us
     })
 }
 
+/// Check a still named by its position in a validated chat archive.
+pub(crate) fn zip_picture(
+    zip: &mut ZipArchive<File>,
+    index: usize,
+    place: usize,
+) -> Option<Usable> {
+    let entry = zip.by_index_raw(index).ok()?;
+    let (size, crc) = (entry.size(), entry.crc32());
+    drop(entry);
+    if size == 0 || size > MAX_FILE_BYTES as u64 {
+        return None;
+    }
+    let mime = still(size, |limit| {
+        let mut bytes = Vec::new();
+        zip.by_index(index)?.take(limit).read_to_end(&mut bytes)?;
+        Ok(bytes)
+    })?;
+    Some(Usable {
+        place,
+        mime,
+        size,
+        crc,
+        index,
+    })
+}
+
 /// Which of these files can be brought in, and how many pictures cannot.
 pub(crate) fn usable(export: &mut Export, media: &[String]) -> (Vec<Usable>, Counts) {
     let mut out = Vec::new();

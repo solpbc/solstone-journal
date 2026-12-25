@@ -12,11 +12,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::io;
 
 pub(crate) use ids::{by_ids, holds_note, is_copy};
-#[cfg(test)]
 pub(crate) use model::short;
 pub(crate) use model::{Chat, Journal, Kept, Key, Message, by_words, key, nobody, says};
 pub(crate) use plan::{
-    ChatPictures, Days, Place, Reach, Selection, called, day, history, owner, place_messages,
+    ChatPictures, Days, Place, Reach, Selection, called, day, history, owner, pick, place_messages,
     reach, write_chats,
 };
 

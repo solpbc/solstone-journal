@@ -9,7 +9,9 @@ use std::path::Path;
 
 use jiff::civil::Date;
 use serde_json::{Map, Value};
-use solstone_core_format::content::segment_items::{chat_stream, messenger_stream};
+use solstone_core_format::content::segment_items::{
+    chat_stream, linkedin_chat_stream, messenger_stream, whatsapp_stream,
+};
 use solstone_core_format::segment::{
     activity_segment_bounds as segment_bounds, estimate_duration_minutes,
 };
@@ -557,7 +559,10 @@ fn stream_content_description(
             _ if messenger_stream(stream) => {
                 return "messages from one imported Facebook Messenger chat".to_owned();
             }
-            _ if chat_stream(stream) => {
+            _ if whatsapp_stream(stream) => {
+                return "messages from one imported WhatsApp chat".to_owned();
+            }
+            _ if linkedin_chat_stream(stream) => {
                 return "messages from one imported LinkedIn chat".to_owned();
             }
             _ => {
@@ -751,6 +756,14 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn whatsapp_is_described_as_a_written_chat() {
+        assert_eq!(
+            stream_content_description(Some("import.whatsapp.0123456789ab"), None, None),
+            "messages from one imported WhatsApp chat"
+        );
+    }
 
     #[test]
     fn the_owners_account_is_told_to_them_and_their_quotes_stay_as_said() {

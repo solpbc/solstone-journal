@@ -38,7 +38,7 @@ const WORTH_TURNS: usize = 3;
 const WORTH_CHARS: usize = 1_500;
 const ACTIVITY_THOUGHTS: usize = 2;
 
-fn pick(
+pub(crate) fn pick(
     lead: &mut ProductPlan,
     selection: &Selection,
     key: &str,

@@ -244,6 +244,7 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
             | "instagram"
             | "linkedin"
             | "telegram"
+            | "whatsapp"
             | "mem"
     ) {
         return false;

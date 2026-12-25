@@ -273,10 +273,18 @@ fn facebook_follows_the_social_grant_and_its_events_follow_calendar() {
 
 #[test]
 fn a_chat_and_its_pictures_open_together_and_only_with_messages() {
+    for stream in [
+        "import.facebook_messenger.0123456789ab",
+        "import.whatsapp.0123456789ab",
+    ] {
+        check_chat_access(stream);
+    }
+}
+
+fn check_chat_access(stream: &str) {
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
     let root = journal.path();
     setup_facets(root);
-    let stream = "import.facebook_messenger.0123456789ab";
     let ids = ["a".repeat(64), "b".repeat(64)];
     let mut rows = format!(
         "{}\n",

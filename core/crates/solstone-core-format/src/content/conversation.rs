@@ -175,6 +175,7 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
             Some(stream) if super::segment_items::instagram_chat_stream(stream) => {
                 Some("Instagram")
             }
+            Some(stream) if super::segment_items::whatsapp_stream(stream) => Some("WhatsApp"),
             Some(stream) if super::segment_items::messenger_stream(stream) => Some("Messenger"),
             Some(stream) if super::segment_items::telegram_stream(stream) => Some("Telegram"),
             Some(stream) if super::segment_items::linkedin_chat_stream(stream) => Some("LinkedIn"),

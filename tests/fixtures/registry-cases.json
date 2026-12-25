@@ -60,6 +60,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.whatsapp.0123456789ab/120000_60/items/0000000000000000000000000000000000000000000000000000000000000003/image_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.whatsapp.*/*/items/*/image_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.facebook/120000_300/items/0000000000000000000000000000000000000000000000000000000000000004/screenshot_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook/*/items/*/screenshot_transcript.md",
     "condition": "Path"
@@ -72,6 +77,11 @@
   {
     "path": "20260107/import.telegram.0123456789ab/120000_60/items/0000000000000000000000000000000000000000000000000000000000000004/screenshot_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.telegram.*/*/items/*/screenshot_transcript.md",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/import.whatsapp.0123456789ab/120000_60/items/0000000000000000000000000000000000000000000000000000000000000004/screenshot_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.whatsapp.*/*/items/*/screenshot_transcript.md",
     "condition": "Path"
   },
   {
@@ -272,6 +282,11 @@
   {
     "path": "20260107/import.telegram.0123456789ab/120000_60/conversation_transcript.jsonl",
     "pattern": "*/import.telegram.*/*/conversation_transcript.jsonl",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/import.whatsapp.0123456789ab/120000_60/conversation_transcript.jsonl",
+    "pattern": "*/import.whatsapp.*/*/conversation_transcript.jsonl",
     "condition": "Path"
   },
   {
@@ -982,6 +997,11 @@
   {
     "path": "20260107/import.telegram.0123456789ab/120000_60/att_0000000000000000000000000000000000000000000000000000000000000005.jpg",
     "pattern": "*/import.telegram.*/*/att_*",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/import.whatsapp.0123456789ab/120000_60/att_0000000000000000000000000000000000000000000000000000000000000005.jpg",
+    "pattern": "*/import.whatsapp.*/*/att_*",
     "condition": "Path"
   },
   {

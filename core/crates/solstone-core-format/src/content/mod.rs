@@ -642,6 +642,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         Kind::Messages,
     ),
     segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.whatsapp.*/*/items/*/image_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook_messenger.*/*/items/*/screenshot_transcript.md",
         Kind::Messages,
     ),
@@ -651,6 +655,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
     ),
     segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.telegram.*/*/items/*/screenshot_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.whatsapp.*/*/items/*/screenshot_transcript.md",
         Kind::Messages,
     ),
     segment_items::spec(
@@ -1540,6 +1548,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.whatsapp.*/*/conversation_transcript.jsonl",
+        format: FileFormat::Content(Family::AiChat),
+        classification: ContentResolution::Indexed(Family::AiChat),
+        kind: KindAssignment::Settled(Kind::Messages),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.linkedin_messages.*/*/conversation_transcript.jsonl",
         format: FileFormat::Content(Family::AiChat),
         classification: ContentResolution::Indexed(Family::AiChat),
@@ -2036,6 +2059,18 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
     },
     FilePattern {
         pattern: "*/import.telegram.*/*/att_*",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
+        pattern: "*/import.whatsapp.*/*/att_*",
         root: PatternRoot::DayRooted,
         format: FileFormat::NotContent,
         classification: ContentResolution::Unrecognized,
@@ -3097,6 +3132,7 @@ fn valid_item_coordinate(rel: &str) -> bool {
         "/import.facebook/",
         "/import.facebook_messenger.",
         "/import.telegram.",
+        "/import.whatsapp.",
     ]
     .iter()
     .any(|stream| rel.contains(stream))

@@ -84,6 +84,8 @@ fn run_social(
             solstone_core_import_sources::facebook::instagram::plan(
                 media, journal, chosen, &zone, today, id,
             )
+        } else if dispatch.source == RegistrySource::Whatsapp {
+            solstone_core_import_sources::whatsapp::plan(media, journal, chosen, &zone, today, id)
         } else if dispatch.source == RegistrySource::Facebook {
             solstone_core_import_sources::facebook::plan(
                 media, journal, chosen, &zone, today, id, encrypted,
@@ -130,6 +132,7 @@ pub(crate) fn run_with_seams(
             | RegistrySource::Linkedin
             | RegistrySource::Instagram
             | RegistrySource::Telegram
+            | RegistrySource::Whatsapp
     ) {
         return run_social(
             dispatch,
@@ -372,7 +375,8 @@ pub(crate) fn run_with_seams(
         RegistrySource::Facebook
         | RegistrySource::Linkedin
         | RegistrySource::Instagram
-        | RegistrySource::Telegram => {
+        | RegistrySource::Telegram
+        | RegistrySource::Whatsapp => {
             unreachable!("handled by reviewed social dispatch")
         }
         RegistrySource::Daylio => run_daylio(dispatch, journal, &mut selected, seams),
@@ -4235,6 +4239,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
         | RegistrySource::Instagram
         | RegistrySource::Linkedin
         | RegistrySource::Telegram
+        | RegistrySource::Whatsapp
         | RegistrySource::Mem
         | RegistrySource::OldBlogs => {
             let pdf = solstone_core_import_sources::NullPdfWorker;
@@ -4286,6 +4291,9 @@ mod facebook_run_tests;
 #[cfg(test)]
 #[path = "linkedin_run_tests.rs"]
 mod linkedin_run_tests;
+#[cfg(test)]
+#[path = "whatsapp_run_tests.rs"]
+mod whatsapp_run_tests;
 
 #[cfg(test)]
 #[path = "telegram_run_tests.rs"]

@@ -53,6 +53,7 @@ pub mod strava;
 pub mod takeout;
 pub mod telegram;
 pub mod tiktok;
+pub mod whatsapp;
 mod zip_names;
 
 pub use producer::{

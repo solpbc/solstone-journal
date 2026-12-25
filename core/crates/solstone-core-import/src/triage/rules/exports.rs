@@ -354,7 +354,7 @@ pub(super) fn meeting_kind(lines: &[&str]) -> Option<Kind> {
     })
 }
 
-pub(crate) fn whatsapp_notice(body: &str) -> bool {
+pub fn whatsapp_notice(body: &str) -> bool {
     [
         "Messages and calls are end-to-end encrypted.",
         "Berichten en oproepen worden end-to-end versleuteld.",
@@ -365,7 +365,7 @@ pub(crate) fn whatsapp_notice(body: &str) -> bool {
     .any(|notice| body.starts_with(notice))
 }
 
-pub(crate) fn whatsapp_row(line: &str, bracketed: bool) -> Option<&str> {
+pub fn whatsapp_row(line: &str, bracketed: bool) -> Option<&str> {
     static BRACKETED: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(concat!(r"^\[(?:\p{Nd}{1,2}[-/.]\p{Nd}{1,2}[-/.]\p{Nd}{2,4}|\p{Nd}{4}[/.]\p{Nd}{1,2}[/.]\p{Nd}{1,2})(?: BE)?[,،]?\s+",
             r"\p{Nd}{1,2}[:.]\p{Nd}{2}(?:[:.]\p{Nd}{2})?(?:\s+(?:[aApP]\.?\s?[mM]\.?|[صم]))?\]\s+(.+)$")).unwrap()
@@ -429,7 +429,7 @@ pub(super) fn whatsapp(lines: &[&str], bracketed: bool) -> bool {
         }
 }
 
-pub(crate) const BIDI_MARKS: [char; 11] = [
+pub const BIDI_MARKS: [char; 11] = [
     '\u{200e}', '\u{200f}', '\u{202a}', '\u{202b}', '\u{202c}', '\u{202d}', '\u{202e}', '\u{2066}',
     '\u{2067}', '\u{2068}', '\u{2069}',
 ];

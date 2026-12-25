@@ -3000,9 +3000,16 @@ mod tests {
 
     #[test]
     fn a_chat_message_carries_its_own_pictures_and_where_each_one_stands() {
+        for stream in [
+            "import.facebook_messenger.0123456789ab",
+            "import.whatsapp.0123456789ab",
+        ] {
+            check_chat_pictures(stream);
+        }
+    }
+    fn check_chat_pictures(stream: &str) {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
-        let stream = "import.facebook_messenger.0123456789ab";
         let dir = root
             .join("chronicle/20260101")
             .join(stream)

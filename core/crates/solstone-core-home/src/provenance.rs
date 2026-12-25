@@ -267,6 +267,8 @@ fn classify_record_with_origin(
                     "facebook_messenger".to_owned()
                 } else if solstone_core_format::content::segment_items::telegram_stream(stem) {
                     "telegram".to_owned()
+                } else if solstone_core_format::content::segment_items::whatsapp_stream(stem) {
+                    "whatsapp".to_owned()
                 } else if solstone_core_format::content::segment_items::linkedin_chat_stream(stem) {
                     "linkedin".to_owned()
                 } else {
@@ -578,6 +580,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 "facebook" => "Facebook".to_owned(),
                 "linkedin" => "LinkedIn".to_owned(),
                 "facebook_messenger" => "Messenger".to_owned(),
+                "whatsapp" => "WhatsApp".to_owned(),
                 "apple_notes" => "Apple Notes".to_owned(),
                 "day_one" => "Day One".to_owned(),
                 "google_keep" => "Google Keep".to_owned(),
@@ -762,6 +765,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "facebook" => ("Facebook".to_owned(), true),
             "linkedin" => ("LinkedIn".to_owned(), true),
             "facebook_messenger" => ("Messenger".to_owned(), true),
+            "whatsapp" => ("WhatsApp".to_owned(), true),
             "apple_notes" => ("Apple Notes".to_owned(), true),
             "day_one" => ("Day One".to_owned(), true),
             "google_keep" => ("Google Keep".to_owned(), true),
@@ -1026,6 +1030,8 @@ mod tests {
                 "facebook_messenger",
             ),
             ("import.linkedin_messages.0123456789ab", "linkedin"),
+            ("import.whatsapp.0123456789ab", "whatsapp"),
+            ("import.whatsapp.ba9876543210", "whatsapp"),
         ] {
             assert_eq!(
                 classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),

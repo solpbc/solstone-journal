@@ -906,21 +906,26 @@ fn prepare(
         .filter(|p| {
             matches!(
                 p.source,
-                facebook::MESSENGER | facebook::instagram::MESSAGES | linkedin::MESSAGES
+                facebook::MESSENGER
+                    | facebook::instagram::MESSAGES
+                    | linkedin::MESSAGES
+                    | "whatsapp"
             )
         })
         .map(|p| p.entries as u64)
         .sum();
     let source = d.source.name();
     for (key, count) in [("messagesadded", messages), ("added", entries - messages)] {
-        if count == 0 && (key == "messagesadded" || matches!(source, "facebook" | "instagram")) {
+        if count == 0
+            && (key == "messagesadded" || matches!(source, "facebook" | "instagram" | "whatsapp"))
+        {
             continue;
         }
         let count = count.to_string();
         lines.insert(
             0,
             match source {
-                "telegram" => solstone_core_cli_copy::strings(
+                "telegram" | "whatsapp" => solstone_core_cli_copy::strings(
                     "journal.cli.importer.facebook.messagesadded",
                     [("value", count.as_str())],
                 ),

@@ -42,7 +42,7 @@ pub const SOURCES: &[&str] = &[
 pub fn always_discards(source: &str) -> bool {
     matches!(
         source,
-        "google_takeout" | "facebook" | "instagram" | "linkedin" | "mem" | "telegram"
+        "google_takeout" | "facebook" | "instagram" | "linkedin" | "mem" | "telegram" | "whatsapp"
     )
 }
 

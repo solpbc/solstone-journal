@@ -4813,6 +4813,9 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
     if segment_items::telegram_stream(stream) {
         return "Telegram".to_owned();
     }
+    if segment_items::whatsapp_stream(stream) {
+        return "WhatsApp".to_owned();
+    }
     if solstone_core_format::content::segment_items::linkedin_chat_stream(stream) {
         return "LinkedIn".to_owned();
     }
@@ -6640,7 +6643,16 @@ mod tests {
             telegram.join("conversation_transcript.jsonl"),
         )
         .unwrap();
-        // Check transcripts include _default audio, the Granola meeting and both chats.
+        // Check transcripts include _default audio, the Granola meeting and all three chats.
+        let words = root.join("chronicle/20261201/import.whatsapp.0123456789ab/140000_300");
+        fs::create_dir_all(&words).unwrap();
+        fs::write(
+            words.join("conversation_transcript.jsonl"),
+            "{}\n{\"speaker\":\"Kay\",\"text\":\"Lunch\"}\n",
+        )
+        .unwrap();
+
+        // The text-only chat has its own item too.
         let (st, tr_body) = get_json(
             root,
             "/app/items/api/list?kind=transcripts",
@@ -6650,8 +6662,9 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::OK);
         let trs = tr_body["items"].as_array().unwrap();
-        assert_eq!(trs.len(), 4);
+        assert_eq!(trs.len(), 5);
         assert!(trs.iter().any(|r| r["source_label"] == "Telegram"));
+        assert!(trs.iter().any(|r| r["source_label"] == "WhatsApp"));
         assert!(trs.iter().any(|r| r["source_label"] == "Messenger"));
         let direct_row = trs.iter().find(|r| r["stream"] == DEFAULT_STREAM).unwrap();
         assert_eq!(

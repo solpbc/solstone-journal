@@ -144,7 +144,10 @@ pub fn instagram_chat_stream(stream: &str) -> bool {
 }
 
 pub fn picture_chat_stream(stream: &str) -> bool {
-    messenger_stream(stream) || instagram_chat_stream(stream) || telegram_stream(stream)
+    messenger_stream(stream)
+        || instagram_chat_stream(stream)
+        || telegram_stream(stream)
+        || whatsapp_stream(stream)
 }
 
 pub const TIKTOK_CHAT_PREFIX: &str = "import.tiktok_messages.";
@@ -165,6 +168,12 @@ fn numbered(stream: &str, prefix: &str) -> bool {
 
 pub fn messenger_stream(stream: &str) -> bool {
     numbered(stream, MESSENGER_PREFIX)
+}
+
+pub const WHATSAPP_PREFIX: &str = "import.whatsapp.";
+
+pub fn whatsapp_stream(stream: &str) -> bool {
+    numbered(stream, WHATSAPP_PREFIX)
 }
 
 pub fn linkedin_chat_stream(stream: &str) -> bool {

@@ -14411,3 +14411,17 @@ journal.cli.importer.tiktok.sections = sections your journal left out ({ $value 
 journal.cli.importer.tiktok.fields = fields your journal left out ({ $value })
 journal.cli.importer.tiktok.files = other files left out, including any pictures and videos ({ $value })
 journal.cli.importer.tiktok.activity = comments and links to add ({ $value })
+
+journal.cli.importer.whatsapp.who = which name is yours in this chat?
+journal.cli.importer.whatsapp.held = have you brought this chat into your journal before? { $value }
+journal.cli.importer.whatsapp.untimed = messages already in your journal without their original send times: { $value }
+journal.cli.importer.whatsapp.photos = pictures included with this chat: { $value }
+journal.cli.importer.whatsapp.legacy = is this the same chat you brought in as text? matching messages will stay at the time you brought them in.
+journal.cli.importer.whatsapp.skipped = messages outside the dates you chose or after today: { $value }
+journal.cli.importer.whatsapp.notices = chat notices left out: { $value }
+journal.cli.importer.whatsapp.omitted = messages with media missing from the export: { $value }
+journal.cli.importer.whatsapp.dates = how are dates written in this chat?
+journal.cli.importer.whatsapp.mixed = the dates don't all follow the same order. choose one order to use. dates that don't fit it will be left out.
+journal.cli.importer.whatsapp.zone = this file has no time zone. your journal will use { $value }.
+journal.cli.importer.whatsapp.invalid = choose one chat exported from WhatsApp as a text file or a ZIP with one chat.
+journal.cli.importer.whatsapp.partial = only messages in this file can come in. earlier messages may be missing.
