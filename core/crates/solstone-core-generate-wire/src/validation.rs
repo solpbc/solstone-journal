@@ -48,6 +48,17 @@ pub struct ProviderResultView<'a> {
     pub thinking_seen: bool,
 }
 
+/// What a personal cloud connection parsed from its provider's reply.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CloudGenerated {
+    pub text: String,
+    pub model: String,
+    pub usage: Value,
+    pub finish_reason: String,
+    pub thinking: Option<Value>,
+    pub raw_response_snippet: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SanitizedFinishReason {
     Stop,

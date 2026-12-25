@@ -17,6 +17,7 @@ use crate::thinking::{
     google_rejected_thinking_level_control,
 };
 use crate::transport::{capture_provider_detail, request_timeout};
+use crate::validation::CloudGenerated;
 
 const GOOGLE_API_KEY_ENV: &str = "GOOGLE_API_KEY";
 const GOOGLE_BASE_URL: &str = "https://generativelanguage.googleapis.com";
@@ -49,18 +50,8 @@ pub struct GoogleFailure {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct GoogleGenerated {
-    pub text: String,
-    pub model: String,
-    pub usage: Value,
-    pub finish_reason: String,
-    pub thinking: Option<Value>,
-    pub raw_response_snippet: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub enum GoogleResult {
-    Generated(GoogleGenerated),
+    Generated(CloudGenerated),
     Failed(GoogleFailure),
 }
 
@@ -385,7 +376,7 @@ fn parse_response(body: &str, secret: &str) -> GoogleResult {
             text.push_str(value);
         }
     }
-    GoogleResult::Generated(GoogleGenerated {
+    GoogleResult::Generated(CloudGenerated {
         text,
         model: model.to_owned(),
         usage,
@@ -666,14 +657,14 @@ mod tests {
         })
     }
 
-    fn generated(result: GoogleResult) -> GoogleGenerated {
+    fn generated(result: GoogleResult) -> CloudGenerated {
         match result {
             GoogleResult::Generated(success) => success,
             GoogleResult::Failed(failure) => panic!("unexpected failure: {failure:?}"),
         }
     }
 
-    fn parsed(body: Value) -> GoogleGenerated {
+    fn parsed(body: Value) -> CloudGenerated {
         generated(parse_response(&body.to_string(), ""))
     }
 

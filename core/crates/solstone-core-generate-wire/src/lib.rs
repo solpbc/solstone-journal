@@ -7,6 +7,8 @@ mod anthropic;
 mod broker;
 mod bundled;
 pub mod chatgpt;
+#[cfg(all(test, feature = "full-tests"))]
+mod cloud_reply_tests;
 mod confidential;
 mod credential_binding;
 mod dispatch;
@@ -29,8 +31,8 @@ mod transport;
 mod validation;
 
 pub use anthropic::{
-    AnthropicFailure, AnthropicGenerated, AnthropicResult, AnthropicTransport,
-    UreqAnthropicTransport, anthropic_generate,
+    AnthropicFailure, AnthropicResult, AnthropicTransport, UreqAnthropicTransport,
+    anthropic_generate,
 };
 #[cfg(any(unix, windows))]
 pub use broker::ConfidentialBroker;
@@ -55,13 +57,11 @@ pub use endpoint::{
     UreqEndpointTransport, endpoint_generate, endpoint_generate_with, endpoint_overflow_decision,
 };
 pub use google::{
-    GoogleFailure, GoogleGenerated, GoogleResult, GoogleTransport, UreqGoogleTransport,
-    google_generate,
+    GoogleFailure, GoogleResult, GoogleTransport, UreqGoogleTransport, google_generate,
 };
 pub use lane::{LaneOutcome, resolve_lane};
 pub use openai::{
-    OpenAiFailure, OpenAiGenerated, OpenAiResult, OpenAiTransport, UreqOpenAiTransport,
-    openai_generate,
+    OpenAiFailure, OpenAiResult, OpenAiTransport, UreqOpenAiTransport, openai_generate,
 };
 #[cfg(feature = "test-hooks")]
 pub use pool::{ConfidentialChannelPool, PoolClock, SystemPoolClock};
@@ -75,6 +75,7 @@ pub use token_log::{
     record_generate_usage, record_generate_usage_with_provider, record_usage, usage_for_log,
 };
 pub use validation::{
-    FACET_DESCRIPTION_CONTEXT, PRIVATE_GLOW_WORDS_CONTEXT, ProviderResultAssessment,
-    ProviderResultView, SanitizedFinishReason, ValidationFailure, assess_provider_result,
+    CloudGenerated, FACET_DESCRIPTION_CONTEXT, PRIVATE_GLOW_WORDS_CONTEXT,
+    ProviderResultAssessment, ProviderResultView, SanitizedFinishReason, ValidationFailure,
+    assess_provider_result,
 };

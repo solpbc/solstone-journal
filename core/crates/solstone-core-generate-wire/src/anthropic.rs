@@ -16,6 +16,7 @@ use crate::thinking::{
     byo_thinking, shared_ceiling,
 };
 use crate::transport::{capture_provider_detail, request_timeout};
+use crate::validation::CloudGenerated;
 
 const ANTHROPIC_API_KEY_ENV: &str = "ANTHROPIC_API_KEY";
 const ANTHROPIC_BASE_URL: &str = "https://api.anthropic.com";
@@ -35,18 +36,8 @@ pub struct AnthropicFailure {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct AnthropicGenerated {
-    pub text: String,
-    pub model: String,
-    pub usage: Value,
-    pub finish_reason: String,
-    pub thinking: Option<Value>,
-    pub raw_response_snippet: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub enum AnthropicResult {
-    Generated(AnthropicGenerated),
+    Generated(CloudGenerated),
     Failed(AnthropicFailure),
 }
 
@@ -336,7 +327,7 @@ fn parse_response(body: &str, secret: &str) -> AnthropicResult {
         }
     }
     let usage = usage_from_provider(provider_usage);
-    AnthropicResult::Generated(AnthropicGenerated {
+    AnthropicResult::Generated(CloudGenerated {
         text,
         model: model.to_owned(),
         usage,
@@ -545,7 +536,7 @@ mod tests {
         }
     }
 
-    fn generated(result: AnthropicResult) -> AnthropicGenerated {
+    fn generated(result: AnthropicResult) -> CloudGenerated {
         match result {
             AnthropicResult::Generated(success) => success,
             AnthropicResult::Failed(failure) => panic!("unexpected failure: {failure:?}"),

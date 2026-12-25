@@ -605,58 +605,25 @@ fn respond_config_with_packaged(
             {
                 return Ok(captured);
             }
-            match crate::anthropic::anthropic_generate_admitted(
+            let reply = match crate::anthropic::anthropic_generate_admitted(
                 request,
                 config,
                 process_overrides,
                 &gate,
             )? {
-                crate::AnthropicResult::Generated(mut success) => {
-                    if cancellation.is_cancelled() {
-                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
-                    }
-                    let assessment = crate::validation::assess_provider_result_for(
-                        crate::ProviderResultView {
-                            journal_path: journal,
-                            context: &request.context,
-                            model: &success.model,
-                            text: &success.text,
-                            finish_reason: &success.finish_reason,
-                            usage: &success.usage,
-                            json_output: request.json_output,
-                            raw_response_snippet: success.raw_response_snippet.as_deref(),
-                            thinking_seen: success.thinking.is_some(),
-                        },
-                        Some(&provider),
-                    );
-                    if let Some(error) = assessment.token_log_error {
-                        eprintln!("generate token usage log failed: {error}");
-                    }
-                    if let Some(failure) = assessment.failure {
-                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                            &crate::LaneOutcome::ValidationFailure(failure),
-                            &provider,
-                            request_id.clone(),
-                        ))
-                    } else {
-                        let schema_validation = apply_schema_validation(
-                            &request.context,
-                            &mut success.text,
-                            request.json_schema.as_ref(),
-                        );
-                        let response =
-                            anthropic_generated_response(request, success, schema_validation)?;
-                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
-                    }
-                }
+                crate::AnthropicResult::Generated(reply) => Ok(reply),
                 crate::AnthropicResult::Failed(failure) => {
-                    solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::AnthropicFailure(failure),
-                        &provider,
-                        request_id.clone(),
-                    ))
+                    Err(crate::LaneOutcome::AnthropicFailure(failure))
                 }
-            }
+            };
+            cloud_result_response(
+                reply,
+                request,
+                journal,
+                &provider,
+                request_id.clone(),
+                cancellation,
+            )
         }
         crate::LaneOutcome::OpenAi => {
             let outbound = crate::output_language::apply_for(request, config, packaged);
@@ -665,58 +632,25 @@ fn respond_config_with_packaged(
             if let Some(captured) = capture_dispatched("openai", request, &provider, &request_id) {
                 return Ok(captured);
             }
-            match crate::openai::openai_generate_admitted(
+            let reply = match crate::openai::openai_generate_admitted(
                 request,
                 config,
                 process_overrides,
                 &gate,
             )? {
-                crate::OpenAiResult::Generated(mut success) => {
-                    if cancellation.is_cancelled() {
-                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
-                    }
-                    let assessment = crate::validation::assess_provider_result_for(
-                        crate::ProviderResultView {
-                            journal_path: journal,
-                            context: &request.context,
-                            model: &success.model,
-                            text: &success.text,
-                            finish_reason: &success.finish_reason,
-                            usage: &success.usage,
-                            json_output: request.json_output,
-                            raw_response_snippet: success.raw_response_snippet.as_deref(),
-                            thinking_seen: false,
-                        },
-                        Some(&provider),
-                    );
-                    if let Some(error) = assessment.token_log_error {
-                        eprintln!("generate token usage log failed: {error}");
-                    }
-                    if let Some(failure) = assessment.failure {
-                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                            &crate::LaneOutcome::ValidationFailure(failure),
-                            &provider,
-                            request_id.clone(),
-                        ))
-                    } else {
-                        let schema_validation = apply_schema_validation(
-                            &request.context,
-                            &mut success.text,
-                            request.json_schema.as_ref(),
-                        );
-                        let response =
-                            openai_generated_response(request, success, schema_validation)?;
-                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
-                    }
-                }
+                crate::OpenAiResult::Generated(reply) => Ok(reply),
                 crate::OpenAiResult::Failed(failure) => {
-                    solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::OpenAiFailure(failure),
-                        &provider,
-                        request_id.clone(),
-                    ))
+                    Err(crate::LaneOutcome::OpenAiFailure(failure))
                 }
-            }
+            };
+            cloud_result_response(
+                reply,
+                request,
+                journal,
+                &provider,
+                request_id.clone(),
+                cancellation,
+            )
         }
         crate::LaneOutcome::Google => {
             let outbound = crate::output_language::apply_for(request, config, packaged);
@@ -725,58 +659,25 @@ fn respond_config_with_packaged(
             if let Some(captured) = capture_dispatched("google", request, &provider, &request_id) {
                 return Ok(captured);
             }
-            match crate::google::google_generate_admitted(
+            let reply = match crate::google::google_generate_admitted(
                 request,
                 config,
                 process_overrides,
                 &gate,
             )? {
-                crate::GoogleResult::Generated(mut success) => {
-                    if cancellation.is_cancelled() {
-                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
-                    }
-                    let assessment = crate::validation::assess_provider_result_for(
-                        crate::ProviderResultView {
-                            journal_path: journal,
-                            context: &request.context,
-                            model: &success.model,
-                            text: &success.text,
-                            finish_reason: &success.finish_reason,
-                            usage: &success.usage,
-                            json_output: request.json_output,
-                            raw_response_snippet: success.raw_response_snippet.as_deref(),
-                            thinking_seen: false,
-                        },
-                        Some(&provider),
-                    );
-                    if let Some(error) = assessment.token_log_error {
-                        eprintln!("generate token usage log failed: {error}");
-                    }
-                    if let Some(failure) = assessment.failure {
-                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                            &crate::LaneOutcome::ValidationFailure(failure),
-                            &provider,
-                            request_id.clone(),
-                        ))
-                    } else {
-                        let schema_validation = apply_schema_validation(
-                            &request.context,
-                            &mut success.text,
-                            request.json_schema.as_ref(),
-                        );
-                        let response =
-                            google_generated_response(request, success, schema_validation)?;
-                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
-                    }
-                }
+                crate::GoogleResult::Generated(reply) => Ok(reply),
                 crate::GoogleResult::Failed(failure) => {
-                    solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::GoogleFailure(failure),
-                        &provider,
-                        request_id.clone(),
-                    ))
+                    Err(crate::LaneOutcome::GoogleFailure(failure))
                 }
-            }
+            };
+            cloud_result_response(
+                reply,
+                request,
+                journal,
+                &provider,
+                request_id.clone(),
+                cancellation,
+            )
         }
         crate::LaneOutcome::ChatGpt => {
             let outbound = crate::output_language::apply_for(request, config, packaged);
@@ -798,53 +699,20 @@ fn respond_config_with_packaged(
                 }
                 crate::chatgpt::chatgpt_generate_from_config(request, config, journal)
             };
-            match result {
-                crate::ChatGptResult::Generated(mut success) => {
-                    if cancellation.is_cancelled() {
-                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
-                    }
-                    let assessment = crate::validation::assess_provider_result_for(
-                        crate::ProviderResultView {
-                            journal_path: journal,
-                            context: &request.context,
-                            model: &success.model,
-                            text: &success.text,
-                            finish_reason: &success.finish_reason,
-                            usage: &success.usage,
-                            json_output: request.json_output,
-                            raw_response_snippet: success.raw_response_snippet.as_deref(),
-                            thinking_seen: false,
-                        },
-                        Some(&provider),
-                    );
-                    if let Some(error) = assessment.token_log_error {
-                        eprintln!("generate token usage log failed: {error}");
-                    }
-                    if let Some(failure) = assessment.failure {
-                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                            &crate::LaneOutcome::ValidationFailure(failure),
-                            &provider,
-                            request_id.clone(),
-                        ))
-                    } else {
-                        let schema_validation = apply_schema_validation(
-                            &request.context,
-                            &mut success.text,
-                            request.json_schema.as_ref(),
-                        );
-                        let response =
-                            openai_generated_response(request, success, schema_validation)?;
-                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
-                    }
-                }
+            let reply = match result {
+                crate::ChatGptResult::Generated(reply) => Ok(reply),
                 crate::ChatGptResult::Failed(failure) => {
-                    solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::ChatGptFailure(failure),
-                        &provider,
-                        request_id.clone(),
-                    ))
+                    Err(crate::LaneOutcome::ChatGptFailure(failure))
                 }
-            }
+            };
+            cloud_result_response(
+                reply,
+                request,
+                journal,
+                &provider,
+                request_id.clone(),
+                cancellation,
+            )
         }
         crate::LaneOutcome::NoEngine
         | crate::LaneOutcome::AttestationNotVerified(_)
@@ -961,6 +829,74 @@ fn endpoint_result_response(
     }
 }
 
+/// Finish one personal cloud call, whichever connection made it. `reply` is what
+/// the connection parsed, or its own failure.
+///
+/// A failure stands even when the call was cancelled meanwhile. A parsed reply
+/// that nobody waits for any more is dropped before its usage is recorded.
+fn cloud_result_response(
+    reply: Result<crate::CloudGenerated, crate::LaneOutcome>,
+    request: &solstone_core_generate::GenerateRequest,
+    journal: &Path,
+    provider: &str,
+    request_id: Option<String>,
+    cancellation: &solstone_core_generate::Cancellation,
+) -> solstone_core_generate::GenerateResponse {
+    use solstone_core_generate::GenerateResponse;
+
+    let mut success = match reply {
+        Ok(success) => success,
+        Err(failure) => {
+            return GenerateResponse::Refused(crate::refusal_for(&failure, provider, request_id));
+        }
+    };
+    if cancellation.is_cancelled() {
+        return GenerateResponse::Cancelled;
+    }
+    let assessment = crate::validation::assess_provider_result_for(
+        crate::ProviderResultView {
+            journal_path: journal,
+            context: &request.context,
+            model: &success.model,
+            text: &success.text,
+            finish_reason: &success.finish_reason,
+            usage: &success.usage,
+            json_output: request.json_output,
+            raw_response_snippet: success.raw_response_snippet.as_deref(),
+            thinking_seen: success.thinking.is_some(),
+        },
+        Some(provider),
+    );
+    if let Some(error) = assessment.token_log_error {
+        eprintln!("generate token usage log failed: {error}");
+    }
+    if let Some(failure) = assessment.failure {
+        return GenerateResponse::Refused(crate::refusal_for(
+            &crate::LaneOutcome::ValidationFailure(failure),
+            provider,
+            request_id,
+        ));
+    }
+    let schema_validation = apply_schema_validation(
+        &request.context,
+        &mut success.text,
+        request.json_schema.as_ref(),
+    );
+    GenerateResponse::Generated(Box::new(solstone_core_generate::GeneratedResponse {
+        id: request.id.clone(),
+        text: success.text,
+        model: success.model,
+        usage: success.usage,
+        finish_reason: success.finish_reason,
+        thinking: success.thinking,
+        schema_validation,
+        input_budget: None,
+        request_budget: None,
+        inference: None,
+        hints_applied: applied_hints(request, false, false),
+    }))
+}
+
 fn generated_response(
     request: &solstone_core_generate::GenerateRequest,
     success: solstone_core_local::GenerateSuccess,
@@ -1066,69 +1002,6 @@ fn endpoint_generated_response(
         schema_validation,
         input_budget,
         request_budget,
-        inference: None,
-        hints_applied,
-    })
-}
-
-fn anthropic_generated_response(
-    request: &solstone_core_generate::GenerateRequest,
-    success: crate::AnthropicGenerated,
-    schema_validation: Option<Value>,
-) -> Result<solstone_core_generate::GeneratedResponse, String> {
-    let hints_applied = applied_hints(request, false, false);
-    Ok(solstone_core_generate::GeneratedResponse {
-        id: request.id.clone(),
-        text: success.text,
-        model: success.model,
-        usage: success.usage,
-        finish_reason: success.finish_reason,
-        thinking: success.thinking,
-        schema_validation,
-        input_budget: None,
-        request_budget: None,
-        inference: None,
-        hints_applied,
-    })
-}
-
-fn openai_generated_response(
-    request: &solstone_core_generate::GenerateRequest,
-    success: crate::OpenAiGenerated,
-    schema_validation: Option<Value>,
-) -> Result<solstone_core_generate::GeneratedResponse, String> {
-    let hints_applied = applied_hints(request, false, false);
-    Ok(solstone_core_generate::GeneratedResponse {
-        id: request.id.clone(),
-        text: success.text,
-        model: success.model,
-        usage: success.usage,
-        finish_reason: success.finish_reason,
-        thinking: success.thinking,
-        schema_validation,
-        input_budget: None,
-        request_budget: None,
-        inference: None,
-        hints_applied,
-    })
-}
-
-fn google_generated_response(
-    request: &solstone_core_generate::GenerateRequest,
-    success: crate::GoogleGenerated,
-    schema_validation: Option<Value>,
-) -> Result<solstone_core_generate::GeneratedResponse, String> {
-    let hints_applied = applied_hints(request, false, false);
-    Ok(solstone_core_generate::GeneratedResponse {
-        id: request.id.clone(),
-        text: success.text,
-        model: success.model,
-        usage: success.usage,
-        finish_reason: success.finish_reason,
-        thinking: success.thinking,
-        schema_validation,
-        input_budget: None,
-        request_budget: None,
         inference: None,
         hints_applied,
     })
@@ -1413,25 +1286,30 @@ mod tests {
     }
 
     #[test]
-    fn anthropic_generated_response_preserves_thinking_blocks() {
-        let request = request();
-        let response = anthropic_generated_response(
-            &request,
-            crate::AnthropicGenerated {
-                text: "text".into(),
-                model: "model".into(),
-                usage: json!({"input_tokens": 1}),
-                finish_reason: "stop".into(),
-                thinking: Some(json!({"type": "thinking", "thinking": "work"})),
-                raw_response_snippet: None,
-            },
-            None,
-        )
-        .unwrap();
-        assert_eq!(
-            response.thinking,
-            Some(json!({"type": "thinking", "thinking": "work"}))
-        );
+    fn a_cloud_reply_keeps_the_thinking_it_came_with() {
+        let journal = crate::validation::isolated_journal_dir("cloud-thinking");
+        for thinking in [Some(json!({"type": "thinking", "thinking": "work"})), None] {
+            let response = cloud_result_response(
+                Ok(crate::CloudGenerated {
+                    text: "text".into(),
+                    model: "model".into(),
+                    usage: json!({"input_tokens": 1}),
+                    finish_reason: "stop".into(),
+                    thinking: thinking.clone(),
+                    raw_response_snippet: None,
+                }),
+                &request(),
+                &journal,
+                "anthropic",
+                None,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            let solstone_core_generate::GenerateResponse::Generated(response) = response else {
+                panic!("expected an answer, got {response:?}");
+            };
+            assert_eq!(response.thinking, thinking);
+        }
+        std::fs::remove_dir_all(journal).unwrap();
     }
 
     #[test]

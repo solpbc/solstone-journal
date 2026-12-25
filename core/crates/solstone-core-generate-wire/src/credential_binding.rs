@@ -1574,7 +1574,7 @@ mod tests {
 }
 
 #[cfg(all(test, feature = "full-tests"))]
-mod loopback {
+pub(crate) mod loopback {
     use std::io::{Read, Write};
     use std::net::{TcpListener, TcpStream};
     use std::path::{Path, PathBuf};
@@ -1861,11 +1861,11 @@ mod loopback {
     }
 
     #[derive(Debug, Clone, PartialEq, Eq)]
-    struct ReceivedRequest {
+    pub(crate) struct ReceivedRequest {
         method: String,
         target: String,
         headers: Vec<(String, String)>,
-        body: String,
+        pub(crate) body: String,
     }
 
     impl ReceivedRequest {
@@ -1952,7 +1952,7 @@ mod loopback {
         })
     }
 
-    fn read_http(stream: &mut TcpStream) -> ReceivedRequest {
+    pub(crate) fn read_http(stream: &mut TcpStream) -> ReceivedRequest {
         let mut buffer = Vec::new();
         let mut chunk = [0u8; 2048];
         loop {

@@ -13,11 +13,11 @@ use solstone_core_generate::GenerateRequest;
 
 use crate::endpoint::EndpointTransportError;
 use crate::openai::{
-    OpenAiGenerated, OpenAiResult, RequestBodyMode, is_context_window_error, parse_response,
-    request_body,
+    OpenAiResult, RequestBodyMode, is_context_window_error, parse_response, request_body,
 };
 use crate::thinking::{byo_thinking, openai_efforts, shared_ceiling};
 use crate::transport::{capture_provider_detail, classify_ureq_error, request_timeout};
+use crate::validation::CloudGenerated;
 
 const OPENAI_BASE_URL: &str = "https://api.openai.com";
 const OPENAI_RESPONSES_PATH: &str = "/v1/responses";
@@ -31,7 +31,7 @@ pub struct ChatGptFailure {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ChatGptResult {
-    Generated(OpenAiGenerated),
+    Generated(CloudGenerated),
     Failed(ChatGptFailure),
 }
 

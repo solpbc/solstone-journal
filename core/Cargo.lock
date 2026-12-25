@@ -5930,6 +5930,7 @@ dependencies = [
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
  "solstone-core-local",
+ "solstone-core-sign-in-custody",
  "solstone-core-spp-attest",
  "solstone-core-spp-ratls",
  "solstone-core-time",

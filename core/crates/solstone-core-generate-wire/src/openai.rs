@@ -17,6 +17,7 @@ use crate::thinking::{
     Thinking, byo_thinking, openai_efforts, openai_refused_thinking, shared_ceiling,
 };
 use crate::transport::{capture_provider_detail, request_timeout};
+use crate::validation::CloudGenerated;
 
 const OPENAI_API_KEY_ENV: &str = "OPENAI_API_KEY";
 const OPENAI_BASE_URL: &str = "https://api.openai.com";
@@ -47,18 +48,8 @@ pub struct OpenAiFailure {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct OpenAiGenerated {
-    pub text: String,
-    pub model: String,
-    pub usage: Value,
-    pub finish_reason: String,
-    pub thinking: Option<Value>,
-    pub raw_response_snippet: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub enum OpenAiResult {
-    Generated(OpenAiGenerated),
+    Generated(CloudGenerated),
     Failed(OpenAiFailure),
 }
 
@@ -387,7 +378,7 @@ pub(crate) fn parse_response(body: &str, secret: &str) -> OpenAiResult {
             }
         }
     }
-    OpenAiResult::Generated(OpenAiGenerated {
+    OpenAiResult::Generated(CloudGenerated {
         text,
         model: model.to_owned(),
         usage,
@@ -638,14 +629,14 @@ mod tests {
         })
     }
 
-    fn generated(result: OpenAiResult) -> OpenAiGenerated {
+    fn generated(result: OpenAiResult) -> CloudGenerated {
         match result {
             OpenAiResult::Generated(success) => success,
             OpenAiResult::Failed(failure) => panic!("unexpected failure: {failure:?}"),
         }
     }
 
-    fn parsed(body: Value) -> OpenAiGenerated {
+    fn parsed(body: Value) -> CloudGenerated {
         generated(parse_response(&body.to_string(), ""))
     }
 
