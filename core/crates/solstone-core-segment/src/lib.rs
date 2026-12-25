@@ -153,10 +153,10 @@ pub use stream_record::{
     StreamCollisionScheme, StreamHints, StreamRecord, UnboundStreamAdvanceError,
     advance_agent_memory_stream, advance_bound_stream, advance_unbound_stream,
     advance_unbound_stream_checked, bind_agent_memory_stream, bind_named_stream,
-    bind_paired_stream, bound_stream_source, delete_stream_record, has_unattributed_stream_record,
-    list_stream_bindings, list_stream_records, lookup_stream, lookup_stream_state,
-    parse_agent_memory_chain, place_returned_tail, read_agent_memory_chain, record_unbound_source,
-    resolve_stream, retry_bound_stream,
+    bind_paired_stream, bound_stream_source, has_unattributed_stream_record, list_stream_bindings,
+    list_stream_records, lookup_stream, lookup_stream_state, parse_agent_memory_chain,
+    place_returned_tail, read_agent_memory_chain, record_unbound_source, resolve_stream,
+    retry_bound_stream,
 };
 // Stream identity is allocated inside this crate; other crates reach the
 // unpaired binder and cache counters only from tests.
@@ -167,8 +167,7 @@ pub use stream_record::{
 pub use stream_repair::{
     MarkerTail, RepairOutcome, StreamRecordAnomaly, StreamTailHealReport, StreamTailHold,
     TolerantStreamRecords, UnchangedReason, list_stream_records_tolerant, read_stream_record,
-    repair_stream_tail_from_markers, self_heal_stream_tails, set_stream_tail_unconditionally,
-    touch_stream_health_marker,
+    repair_stream_tail_from_markers, self_heal_stream_tails, touch_stream_health_marker,
 };
 pub use supervisor::{
     SUPERVISOR_MESSAGE, SupervisorRefusal, is_solstone_up, read_convey_port, require_solstone,

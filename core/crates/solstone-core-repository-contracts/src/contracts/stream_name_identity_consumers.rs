@@ -8,11 +8,9 @@ use std::path::{Path, PathBuf};
 use syn::visit::Visit;
 
 const TARGETS: &[&str] = &[
-    "delete_stream_record",
     "read_stream_record",
     "repair_stream_tail_from_markers",
     "self_heal_stream_tails",
-    "set_stream_tail_unconditionally",
     "advance_unbound_stream",
     "advance_unbound_stream_checked",
     "inspect_stream",
@@ -373,11 +371,6 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
             "solstone-core-home/src/first_minutes.rs",
             "read_first_minutes_with",
         ),
-        // name-keyed unlink of streams/<name>.json; no production caller today
-        (
-            "solstone-core-segment/src/stream_record.rs",
-            "delete_stream_record",
-        ),
         // inventory listing by filename stem
         (
             "solstone-core-segment/src/stream_repair.rs",
@@ -398,11 +391,6 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         (
             "solstone-core-segment/src/stream_repair.rs",
             "self_heal_stream_tails",
-        ),
-        // name-keyed tail write; no production caller today
-        (
-            "solstone-core-segment/src/stream_repair.rs",
-            "set_stream_tail_unconditionally",
         ),
         // daily housekeeping runs the marker-keyed tail self-heal
         (
@@ -435,28 +423,28 @@ fn stream_name_identity_consumers_match_the_reviewed_set() {
 }
 
 #[test]
-fn unreviewed_delete_stream_record_caller_is_flagged() {
+fn unreviewed_stream_tail_repair_caller_is_flagged() {
     let root = tempfile::tempdir().expect("fixture root creates");
     let nested = root.path().join("device/ingest");
     fs::create_dir_all(&nested).expect("nested fixture directory creates");
     fs::write(
-        nested.join("cleanup.rs"),
-        "fn rogue_cleanup(journal: &Path, name: &str) {\n    delete_stream_record(journal, name);\n}\n",
+        nested.join("repair.rs"),
+        "fn rogue_repair(journal: &Path, name: &str, tail: &MarkerTail<'_>) {\n    repair_stream_tail_from_markers(journal, name, tail, LockOptions::default());\n}\n",
     )
     .expect("injected caller writes");
 
     let reviewed = BTreeSet::from([(
         "reviewed/src/lib.rs".to_owned(),
-        "reviewed_delete".to_owned(),
+        "reviewed_repair".to_owned(),
     )]);
     let discovered = discover_from_files(&load_root_files(root.path()));
     let unexpected: BTreeSet<_> = discovered.difference(&reviewed).cloned().collect();
     assert_eq!(
         unexpected,
         BTreeSet::from([(
-            "device/ingest/cleanup.rs".to_owned(),
-            "rogue_cleanup".to_owned()
+            "device/ingest/repair.rs".to_owned(),
+            "rogue_repair".to_owned()
         )]),
-        "scanner must flag an unreviewed delete_stream_record caller: {discovered:?}"
+        "scanner must flag an unreviewed repair_stream_tail_from_markers caller: {discovered:?}"
     );
 }

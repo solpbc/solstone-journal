@@ -20,8 +20,8 @@ use solstone_core_journal_io::atomic::{
 };
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, DEFAULT_STREAM, FileLock, JsonWriteOptions, LockOptions,
-    MalformedPolicy, PathOrDay, ReadError, Removed, day_dirs, hold_lock, iter_segments,
-    path_lexists, read_json, remove_file, write_bytes_exclusive, write_json,
+    MalformedPolicy, PathOrDay, ReadError, day_dirs, hold_lock, iter_segments, path_lexists,
+    read_json, write_bytes_exclusive, write_json,
 };
 #[cfg(unix)]
 use solstone_core_journal_io::{FlatDirectory, JournalRoot};
@@ -1968,32 +1968,6 @@ pub fn bound_stream_source(journal: &Path, name: &str) -> Result<Option<String>,
     Ok(read_typed_stream_record(&stream_record_path(journal, name))?.and_then(|r| r.source))
 }
 
-/// Unlink `streams/{name}.json` after the owner has erased that source.
-///
-/// ⛔ Already-absent is reported as [`Removed::AlreadyAbsent`], never as a
-/// removal this call performed.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "no product caller since per-source delete was excised; an owner path that adds one goes through the deletion route"
-)]
-pub fn delete_stream_record(journal: &Path, name: &str) -> Result<Removed, SegmentError> {
-    if !is_safe_stream_component(name) {
-        return Err(SegmentError::StreamInput(
-            "stream must be a plain path component",
-        ));
-    }
-    let rel = format!("streams/{name}.json");
-    let path = stream_record_path(journal, name);
-    if !path_lexists(&path)? {
-        evict_cached_stream_record(&path);
-        return Ok(Removed::AlreadyAbsent);
-    }
-    let _lock = hold_lock(&path, LockOptions::default())?;
-    let result = remove_file(journal, &rel);
-    evict_cached_stream_record(&path);
-    Ok(result?)
-}
-
 pub(crate) fn read_typed_stream_record(path: &Path) -> Result<Option<StreamRecord>, SegmentError> {
     match read_json(path, None, MalformedPolicy::Raise) {
         Ok(record) => Ok(record),
@@ -2275,6 +2249,7 @@ mod tests {
     use solstone_core_journal_io::{hold_lock, write_json};
 
     use crate::test_support::TempDir;
+    use crate::{MarkerTail, RepairOutcome, repair_stream_tail_from_markers};
 
     use super::*;
 
@@ -3493,26 +3468,6 @@ mod tests {
         assert!(has_unattributed_stream_record(temporary.path()).unwrap());
     }
 
-    #[test]
-    fn delete_stream_record_unlinks_and_reports_already_absent() {
-        let temporary = TempDir::new();
-        write_record(
-            temporary.path(),
-            &record("location", Some(CID_A), Some(""), 1, 1),
-        );
-        let path = stream_record_path(temporary.path(), "location");
-        assert!(path.is_file());
-        assert_eq!(
-            delete_stream_record(temporary.path(), "location").unwrap(),
-            Removed::Unlinked
-        );
-        assert!(!path.exists());
-        assert_eq!(
-            delete_stream_record(temporary.path(), "location").unwrap(),
-            Removed::AlreadyAbsent
-        );
-    }
-
     fn paired_label(input: &str) -> PairedStreamBase<'_> {
         PairedStreamBase {
             origin: StreamAllocationBase::ClientLabel,
@@ -4621,7 +4576,7 @@ mod tests {
         );
 
         // (c) Direct writer evictions: write_stream_record, record_unbound_source,
-        // delete_stream_record, advance_agent_memory_stream, exclusive-create writers.
+        // repair_stream_tail_from_markers, advance_agent_memory_stream, exclusive-create writers.
         age_file_seconds(&fresh_path, 10);
         let _ = list_stream_bindings(journal).unwrap();
         assert!(cache_contains_normalized(&fresh_path));
@@ -4665,15 +4620,35 @@ mod tests {
             Some("email")
         );
 
-        // delete_stream_record evicts aged cached record.
+        // repair_stream_tail_from_markers evicts aged cached record.
         age_file_seconds(&unbound_path, 10);
         let _ = list_stream_records(journal).unwrap();
         assert!(cache_contains_normalized(&unbound_path));
         assert_eq!(
-            delete_stream_record(journal, "unbound_a").unwrap(),
-            Removed::Unlinked
+            repair_stream_tail_from_markers(
+                journal,
+                "unbound_a",
+                &MarkerTail {
+                    last_day: "20261220",
+                    last_segment: "093000_60",
+                    max_seq: 2,
+                },
+                LockOptions::default(),
+            ),
+            RepairOutcome::Repaired
         );
-        assert!(!cache_contains_normalized(&unbound_path));
+        assert!(
+            !cache_contains_normalized(&unbound_path),
+            "marker repair must evict the record it rewrote"
+        );
+        assert_eq!(list_stream_records(journal).unwrap()["unbound_a"].seq, 2);
+
+        // A cached record whose file is gone is not listed.
+        age_file_seconds(&unbound_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&unbound_path));
+        fs::remove_file(&unbound_path).unwrap();
+        assert!(cache_contains_normalized(&unbound_path));
         assert!(
             !list_stream_records(journal)
                 .unwrap()

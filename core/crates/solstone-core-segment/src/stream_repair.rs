@@ -209,41 +209,6 @@ fn set_tail_fields(value: &mut Value, tail: &MarkerTail<'_>) {
     object.insert("seq".to_owned(), json!(tail.max_seq));
 }
 
-/// Set a registry tail after prune has already determined that its recorded
-/// tail is absent. This preserves the prune path's intentionally best-effort,
-/// lock-free behavior.
-pub fn set_stream_tail_unconditionally(
-    journal: &Path,
-    stream: &str,
-    last_day: Option<&str>,
-    last_segment: Option<&str>,
-    max_seq: u64,
-) -> StreamRecord {
-    let path = stream_record_path(journal, stream);
-    let existing =
-        read_stream_record_value(&path).ok().flatten().and_then(
-            |value| match serde_json::from_value::<StreamRecord>(value.clone()) {
-                Ok(record) if value.is_object() => Some((value, record)),
-                Err(_) | Ok(_) => None,
-            },
-        );
-    if let Some((mut value, record)) = existing {
-        let object = value.as_object_mut().expect("object checked above");
-        object.remove("last_marker");
-        object.insert("last_day".to_owned(), json!(last_day));
-        object.insert("last_segment".to_owned(), json!(last_segment));
-        object.insert("seq".to_owned(), json!(record.seq.max(max_seq)));
-        let updated: StreamRecord = serde_json::from_value(value.clone())
-            .expect("in-place mutation preserves a usable stream record");
-        let _ = write_stream_record(&path, &value);
-        return updated;
-    }
-
-    let state = default_stream_record(stream, last_day, last_segment, max_seq);
-    let _ = write_stream_record(&path, &state);
-    state
-}
-
 /// Touch a chronicle day's stream health marker.
 pub fn touch_stream_health_marker(
     journal: &Path,
@@ -353,8 +318,7 @@ impl StreamTailHealReport {
 ///   and whose tail segment directory is absent (not tombstoned, not mid
 ///   removal) is moved back to the newest marker still on disk;
 /// - a stream with markers but no `streams/<name>.json` gets a record whose
-///   tail is its newest marker. The record carries no device binding, the same
-///   shape a prune-time tail rebuild writes.
+///   tail is its newest marker. The record carries no device binding.
 ///
 /// The newest marker must be the only one at its sequence, every marker of
 /// the stream must read, and it must sit where the stream's writers resolve
