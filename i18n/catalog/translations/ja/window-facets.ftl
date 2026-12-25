@@ -1,6 +1,6 @@
-journal.setup.cancel.admission = インストーラーの受け入れ判定を利用できません
+journal.setup.cancel.admission = インストーラーの受け入れ判定は利用できません
 
-journal.setup.cancel.attempt = インストーラーの試行情報を利用できません
+journal.setup.cancel.attempt = インストーラーの試行情報は利用できません
 
 journal.setup.cancel.busy = インストーラーがロックを保持したままです
 
@@ -8,9 +8,9 @@ journal.setup.cancel.changed = インストールの試行内容が変わりま�
 
 journal.setup.cancel.failed = キャンセルできませんでした
 
-journal.setup.cancel.identity = インストーラーのアイデンティティを利用できません
+journal.setup.cancel.identity = インストーラーのアイデンティティは利用できません
 
-journal.setup.cancel.owner = インストーラーの所有者情報を利用できません
+journal.setup.cancel.owner = インストーラーの所有元は利用できません
 
 journal.setup.cleanup.legacy.log = 古いログ別名の整理に失敗しました: { $error }
 
@@ -58,7 +58,7 @@ journal.setup.recovery.unfinished.storage = 復元がまだ完了していませ
 
 journal.window.access.notice.removed.body = もうアクセスできません。
 
-journal.window.access.notice.still.body = 現在もアクセスできます。
+journal.window.access.notice.still.body = 引き続きアクセスできます。
 
 journal.window.atmosphere.account = Atmosphereのサインインをセットアップ
 
@@ -138,7 +138,7 @@ journal.window.atmosphere.confirm.card4.details.p1 = solstone.meでは、sol pbc
 
 journal.window.atmosphere.confirm.card4.details.p2 = sol pbcは、生成されたサーバーアドレスへの証明書発行をジャーナルのLet's Encryptアカウントキーに限定するDNSの固定を公開します。solstone.meのDNSゾーンの管理権限があれば、その固定を変更して別の証明書を取得することもできます。また、公開証明書の記録は、証明書の透明性ログにずっと残ります。
 
-journal.window.atmosphere.confirm.card4.details.p3 = 選んだ@name.solstone.meハンドルについて、sol pbcはその名前と変わらないIDを関連付けるDNS TXTレコードを公開します。sol pbcがsolstone.meハンドルを取り消すのは、命名ルールの違反、確認された不正利用、欺瞞行為、権利侵害、または法的手続きの場合のみです。その際は法律で許される限り通知と異議申し立ての機会を設け、別の人に譲渡することはありません。自分のドメインでは、代わりに利用中のDNSプロバイダーでそのTXTレコードを公開または削除します。
+journal.window.atmosphere.confirm.card4.details.p3 = 選んだ@name.solstone.meハンドルについて、sol pbcはその名前と変わらないIDを関連付ける公開のDNS TXTレコードを公開します。sol pbcがsolstone.meハンドルを取り消すのは、命名ルールの違反、確認された不正利用、欺瞞行為、権利侵害、または法的手続きの場合のみです。その際は法律で許される限り通知と異議申し立ての機会を設け、別の人に譲渡することはありません。自分のドメインでは、代わりに利用中のDNSプロバイダーでそのTXTレコードを公開または削除します。
 
 journal.window.atmosphere.confirm.card4.details.p4 = パーソナルデータサーバーは、専用のストレージとキーを備えた独立した管理プロセスとしてジャーナル内で動作します。通常のジャーナルの記憶は別々のまま保たれ、サーバーからアクセスできません。プライベートスペースは、それを受け取る参加中のサーバーから読めます。
 
@@ -276,7 +276,7 @@ journal.window.atmosphere.handle.review.cta = 確認を依頼
 
 journal.window.atmosphere.handle.state.available = @{ $handle }は使えます。確認ステップで確定するまで、確保も公開もされません。
 
-journal.window.atmosphere.handle.state.invalid = 関連のない文字体系を混ぜずに2～24文字で入力し、数字とハイフン以外の文字を少なくとも1文字含めてください（標準的な日本語や韓国語の組み合わせは使えます）。数字と、文字列の途中にある単独のハイフンは使えますが、絵文字や記号は使えません。
+journal.window.atmosphere.handle.state.invalid = 関連のない文字体系を混ぜずに2～24文字で入力し、数字とハイフン以外の文字を1文字以上含めてください（標準的な日本語や韓国語の組み合わせは使えます）。数字と、文字列の途中にある単独のハイフンは使えますが、絵文字や記号は使えません。
 
 journal.window.atmosphere.handle.state.pending = セットアップを終えられるよう、@{ $handle }は{ $deadline }まで確保されます。
 
@@ -310,7 +310,7 @@ journal.window.atmosphere.migrate.in.leg.repo = リポジトリのレコード�
 
 journal.window.atmosphere.migrate.in.safe = 最終的な署名付きの切り替えの前は、以前のサーバーは有効なままで、いつでもキャンセルできます。
 
-journal.window.atmosphere.migration.note = サーバー上で続けてください。求められたら招待コードを使ってください。移行を承認する前に、投稿、メディア、スペースがあるか確認してください。
+journal.window.atmosphere.migration.note = サーバー上で続けてください。求められたら招待コードを使ってください。移行を承認する前に、投稿、メディア、スペースがあることを確認してください。
 
 journal.window.atmosphere.migration.open = 移行を続ける
 
@@ -703,7 +703,7 @@ journal.window.facets.activities.hide.failed = 非表示にできませんでし
 journal.window.facets.activities.hide.group.confirm.action = { $count }件すべてを非表示
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-   *[other] この項目は{ $days }日間にまたがるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
+   *[other] この項目は{ $days }日分にわたるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
 }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
@@ -1356,7 +1356,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.body = ジ�
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = 別々のままにする
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = 時間帯
+journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = 発話区間
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = 声をまとめる
 
@@ -1692,21 +1692,21 @@ journal.window.facets.experiences.activities.cross.toggle = ほかの分野の�
 
 journal.window.facets.experiences.activities.heading = この体験に含まれるアクティビティ
 
-journal.window.facets.experiences.activities.included = 含む
+journal.window.facets.experiences.activities.included = 含まれる項目
 
-journal.window.facets.experiences.activities.nearby.cross = すべての分野で近くのアクティビティ
+journal.window.facets.experiences.activities.nearby.cross = 近くのアクティビティ（すべての分野）
 
 journal.window.facets.experiences.activities.nearby.empty.cross = すべての分野で、ほかに近くのアクティビティはありません。
 
 journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name }には、ほかに近くのアクティビティはありません。
 
-journal.window.facets.experiences.activities.nearby.facet = { $facet_name }の近くのアクティビティ
+journal.window.facets.experiences.activities.nearby.facet = 近くのアクティビティ（{ $facet_name }）
 
 journal.window.facets.experiences.activities.remove.note = アクティビティを外すと、ジャーナルが自動で再び追加しなくなります。
 
 journal.window.facets.experiences.activities.update.error = アクティビティを更新できませんでした。何も変更されていません。
 
-journal.window.facets.experiences.create.day = 日
+journal.window.facets.experiences.create.day = 日付
 
 journal.window.facets.experiences.create.error = この体験を作成できませんでした。何も変更されていません。
 
@@ -1730,7 +1730,7 @@ journal.window.facets.experiences.create.summary.optional = 要約（任意）
 
 journal.window.facets.experiences.create.title.optional = タイトル（任意）
 
-journal.window.facets.experiences.create.validation.pick = 体験を作成するには、アクティビティを少なくとも1件選んでください。
+journal.window.facets.experiences.create.validation.pick = 体験を作成するには、アクティビティを1件以上選んでください。
 
 journal.window.facets.experiences.cue.edited = 自分で編集
 
@@ -1758,14 +1758,14 @@ journal.window.facets.experiences.empty.day.none.body = この日のアクティ
 
 journal.window.facets.experiences.empty.day.none.heading = この日の体験やアクティビティはありません
 
-journal.window.facets.experiences.empty.day.today = 今日の注目すべきエピソードは、1日の終わりに表示されます。自分で始めることもできます。
+journal.window.facets.experiences.empty.day.today = 今日の注目すべきエピソードは、1日の終わりに表示されます。体験を自分で作成することもできます。
 
 journal.window.facets.experiences.empty.day.today.heading = 今日の体験はまだありません
 
 journal.window.facets.experiences.empty.day.view.activities = アクティビティを見る
 
 journal.window.facets.experiences.empty.day.with.activities = { $quantity ->
-   *[other] { $count }件のアクティビティがアクティビティに残っています。ジャーナルが体験にするのは注目すべきエピソードだけですが、自分で作成することもできます。
+   *[other] { $count }件のアクティビティは、体験にならずにそのまま残っています。ジャーナルが体験にするのは注目すべきエピソードだけですが、自分で作成することもできます。
 }
 
 journal.window.facets.experiences.empty.facet.body = ほかの分野には閲覧できる体験があります。
@@ -1774,13 +1774,13 @@ journal.window.facets.experiences.empty.facet.heading = { $facet_name }に体験
 
 journal.window.facets.experiences.empty.facet.show.all = すべての分野を表示
 
-journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = 相手のアクセスは取り消されました。共有の記憶がグループから外れたか確認できませんでした。完了するにはもう一度外す操作を行ってください。
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = 相手のアクセスは取り消されました。相手が共有した記憶がグループから外れたか確認できませんでした。完了するにはもう一度外す操作を行ってください。
 
 journal.window.facets.experiences.error.account.cant.make.change.space = このアカウントはこのスペースにその変更を行えません。
 
 journal.window.facets.experiences.error.account.host.returned.different.photo = Atmosphereのアカウントのサーバーで写真を検証できませんでした。
 
-journal.window.facets.experiences.error.account.member.space = アカウントはこのスペースのメンバーではありません。
+journal.window.facets.experiences.error.account.member.space = 自分のアカウントはこのスペースのメンバーではありません。
 
 journal.window.facets.experiences.error.another.sharing.change.still.progress = 別の共有設定の変更がまだ進行中です。
 
@@ -1832,7 +1832,7 @@ journal.window.facets.experiences.error.group.choose.space = このグループ�
 
 journal.window.facets.experiences.error.group.no.listing = このグループには共有の記憶スペースがまだ掲載されていません。
 
-journal.window.facets.experiences.error.group.sign.in = このグループの記憶を読める人を確認できるよう、Atmosphereにサインインし直してください。
+journal.window.facets.experiences.error.group.sign.in = ジャーナルがこのグループの記憶を読める人を確認できるよう、Atmosphereにサインインし直してください。
 
 journal.window.facets.experiences.error.invalid.experience.time = 体験の時刻が無効です。
 
@@ -1852,7 +1852,7 @@ journal.window.facets.experiences.error.open.connection = 接続を開けませ�
 
 journal.window.facets.experiences.error.open.sharing.settings = 共有設定を開けませんでした。
 
-journal.window.facets.experiences.error.open.sign.callback = サインインを開始できませんでした。もう一度サインインしてみてください。
+journal.window.facets.experiences.error.open.sign.callback = サインインを開始できませんでした。もう一度サインインをお試しください。
 
 journal.window.facets.experiences.error.page.shared.memories.no.longer.available = この共有の記憶ページはもう利用できません。
 
@@ -1862,7 +1862,7 @@ journal.window.facets.experiences.error.prepare.photo.sharing = この写真を�
 
 journal.window.facets.experiences.error.read.experience = その体験を読み取れませんでした。
 
-journal.window.facets.experiences.error.read.or.save.sharing.settings = 共有設定を読み取るか保存できませんでした。
+journal.window.facets.experiences.error.read.or.save.sharing.settings = 共有設定の読み取りまたは保存ができませんでした。
 
 journal.window.facets.experiences.error.read.received.memories = 受け取った記憶を読み取れませんでした。
 
@@ -1914,7 +1914,7 @@ journal.window.facets.experiences.error.verify.senders.account.name = 送信元�
 
 journal.window.facets.experiences.error.verify.shared.memory = この記憶を誰が共有したか検証できませんでした。
 
-journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = 削除を確認できませんでした。もう一度試します。
+journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = ジャーナルは削除を確認できませんでした。もう一度試します。
 
 journal.window.facets.experiences.field.moments = 場面
 
@@ -1959,7 +1959,7 @@ journal.window.facets.experiences.hide.activities.link = { $quantity ->
 journal.window.facets.experiences.hide.activities.none = この体験は非表示です。
 
 journal.window.facets.experiences.hide.activities.shown = { $quantity ->
-   *[other] この体験は非表示です。含まれるアクティビティ{ $count }件はまだ検索と接続済みのエージェントに表示されます。同じように非表示にできます。
+   *[other] この体験は非表示です。含まれるアクティビティ{ $count }件は引き続き検索と接続済みのエージェントに表示されます。同じように非表示にできます。
 }
 
 journal.window.facets.experiences.hide.error = この体験を非表示にできませんでした。何も変更されていません。
@@ -2034,15 +2034,15 @@ journal.window.facets.experiences.join.shareback = ここでも、好きなと�
 
 journal.window.facets.experiences.join.signin = 参加するには、まずAtmosphereアカウントでサインインしてください。
 
-journal.window.facets.experiences.join.title = { $name }が体験を共有しようとしています
+journal.window.facets.experiences.join.title = { $name }が体験の共有を希望しています
 
-journal.window.facets.experiences.join.title.someone = 誰かが体験を共有しようとしています
+journal.window.facets.experiences.join.title.someone = 誰かが体験の共有を希望しています
 
 journal.window.facets.experiences.join.who = このスペースのメンバー
 
 journal.window.facets.experiences.link.close.group = このグループを閉じる
 
-journal.window.facets.experiences.link.close.group.body = 共有したものはすべてグループから外れ、今後は誰も追加できなくなります。相手がすでに持っているコピーはそのまま残ります。
+journal.window.facets.experiences.link.close.group.body = 自分が共有したものはすべてグループから外れ、今後は誰も追加できなくなります。相手がすでに持っているコピーはそのまま残ります。
 
 journal.window.facets.experiences.link.handle = 相手のAtmosphereハンドル
 
@@ -2058,7 +2058,7 @@ journal.window.facets.experiences.link.notfound = { $handle }が見つかりま�
 
 journal.window.facets.experiences.link.shareback = 相手もここで体験を共有できるようにする
 
-journal.window.facets.experiences.link.shareback.help = 相手のジャーナルやアプリからこのスペースに追加できるようになり、共有された内容を閲覧できます。
+journal.window.facets.experiences.link.shareback.help = 相手のジャーナルやアプリからこのスペースに追加できるようになり、相手が共有した内容が表示されます。
 
 journal.window.facets.experiences.link.shared.list = ここで共有したもの
 
@@ -2170,7 +2170,7 @@ journal.window.facets.experiences.people.signin.required = 人を関連付けた
 
 journal.window.facets.experiences.people.start.group = グループを開始
 
-journal.window.facets.experiences.people.unbuilt = 人とグループ機能はこのビルドにはまだ入っていません。
+journal.window.facets.experiences.people.unbuilt = 人とグループの機能はこのビルドにはまだ入っていません。
 
 journal.window.facets.experiences.preview.made.from = 元になった内容
 
@@ -2220,7 +2220,7 @@ journal.window.facets.experiences.received.lost = { $name }のスペースにも
 
 journal.window.facets.experiences.received.made.from.help = { $name }は、いつ起きたかを共有しました。内容は共有していません。
 
-journal.window.facets.experiences.received.no.reshare = 共有された体験は、ジャーナルからさらに共有できません。
+journal.window.facets.experiences.received.no.reshare = 共有された体験を、ジャーナルから再共有することはできません。
 
 journal.window.facets.experiences.received.private = 自分の体験には混ざりません。
 
@@ -2231,7 +2231,7 @@ journal.window.facets.experiences.review.activities = { $quantity ->
 }
 
 journal.window.facets.experiences.scope.activities = { $quantity ->
-   *[other] アクティビティの見出しと時刻{ $count }件
+   *[other] 時刻付きのアクティビティの見出し{ $count }件
 }
 
 journal.window.facets.experiences.scope.all = すべての分野
@@ -2300,7 +2300,7 @@ journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
    *[other] { $count }個の区間それぞれの開始時刻と終了時刻
 }
 
-journal.window.facets.experiences.sheet.act.goes.times = 実行された時刻: { $time }
+journal.window.facets.experiences.sheet.act.goes.times = 行われた時間: { $time }
 
 journal.window.facets.experiences.sheet.act.hide = 送られる内容を隠す
 
@@ -2316,9 +2316,9 @@ journal.window.facets.experiences.sheet.custody.hosts = スペースはエンド
 
 journal.window.facets.experiences.sheet.custody.more = 仕組み
 
-journal.window.facets.experiences.sheet.custody.signed = ジャーナル自身が、サインインした本人として項目を書き込みます。途中でsol pbcを通過することはありません。
+journal.window.facets.experiences.sheet.custody.signed = ジャーナル自身が、サインインした本人として項目を書き込みます。途中でsol pbcを経由するものはありません。
 
-journal.window.facets.experiences.sheet.custody.unshare = 共有を解除すると、項目はスペースから外れ、相手のアプリは次回確認時に表示から外します。すでに相手が持っているコピーは残る場合があります。
+journal.window.facets.experiences.sheet.custody.unshare = 共有を解除すると、項目はスペースから外れ、相手のアプリは次回確認時にその項目を取り除きます。すでに相手が持っているコピーは残る場合があります。
 
 journal.window.facets.experiences.sheet.edit.words = 文面を変えたい場合は、{ $edit_start }体験を編集{ $edit_end }してください。変更は共有先の全員に届きます。
 
@@ -2338,7 +2338,7 @@ journal.window.facets.experiences.sheet.group.photos = 写真
 
 journal.window.facets.experiences.sheet.group.places = 場所
 
-journal.window.facets.experiences.sheet.named = { $first }は{ $where }にも名前が含まれています。
+journal.window.facets.experiences.sheet.named = { $first }の名前は、まだ{ $where }に含まれています。
 
 journal.window.facets.experiences.sheet.named.fix.activity = アクティビティに名前を出さないようにするには、そのアクティビティを外してください。
 
@@ -2346,19 +2346,19 @@ journal.window.facets.experiences.sheet.named.fix.photo = 写真の説明に名�
 
 journal.window.facets.experiences.sheet.named.fix.words = 文面を変えるには、体験を編集してください。
 
-journal.window.facets.experiences.sheet.pane.choose = 選ぶ
+journal.window.facets.experiences.sheet.pane.choose = 選択
 
 journal.window.facets.experiences.sheet.pane.preview = プレビュー
 
 journal.window.facets.experiences.sheet.photo.help = 写真は位置情報やカメラの詳細なしで送られます。
 
-journal.window.facets.experiences.sheet.photo.text = 各写真は、その横に表示されている説明と一緒に送られます。あとからジャーナルがその説明を変更しても、ここで再び保存するまでは、その写真は説明なしで送られます。
+journal.window.facets.experiences.sheet.photo.text = 各写真は、その横に表示されている説明と一緒に送られます。あとからジャーナルがその説明を変更した場合は、ここで再び保存するまでは、その写真は説明なしで送られます。
 
-journal.window.facets.experiences.sheet.place.help = 地図上の地点ではなく、名前のみ送られます。
+journal.window.facets.experiences.sheet.place.help = 地図上の地点としてではなく、名前として送られます。
 
 journal.window.facets.experiences.sheet.preview = { $name }に表示される内容
 
-journal.window.facets.experiences.sheet.preview.help = これは{ $name }に送られる内容です。さらに下の項目には、フルネーム、正確な時刻、タイムゾーンなどの詳細も含まれます。見た目は相手のアプリによって決まります。
+journal.window.facets.experiences.sheet.preview.help = これは{ $name }に送られる内容です。さらに下の項目には、フルネーム、正確な時刻、自分のタイムゾーンなどの詳細も含まれます。見た目は相手のアプリによって決まります。
 
 journal.window.facets.experiences.sheet.preview.none = 相手に表示される内容
 
@@ -2394,7 +2394,7 @@ journal.window.facets.experiences.sheet.tier = 共有する範囲
 
 journal.window.facets.experiences.sheet.tier.full = 概要、場面、写真、アクティビティ
 
-journal.window.facets.experiences.sheet.tier.full.help.times = 元になったアクティビティ（各見出しと、アクティビティおよび各区間の開始・終了時刻）を追加します。発言などの内容はジャーナルに残ります。
+journal.window.facets.experiences.sheet.tier.full.help.times = 元になったアクティビティ（各見出しと、アクティビティおよび各区間の開始・終了時刻）を追加します。内容そのものはジャーナルに残ります。
 
 journal.window.facets.experiences.sheet.tier.moments = 概要、場面、写真
 
@@ -2410,7 +2410,7 @@ journal.window.facets.experiences.sheet.validation.pick = 最初に共有相手�
 
 journal.window.facets.experiences.sheet.whats.in = 含まれる内容
 
-journal.window.facets.experiences.sheet.whats.in.help = 外したものは、この体験が更新されてもずっと外れたままになります。
+journal.window.facets.experiences.sheet.whats.in.help = 外したものは、この体験が更新されても外れたままになります。
 
 journal.window.facets.experiences.sheet.with = 共有相手
 
@@ -2444,9 +2444,9 @@ journal.window.facets.experiences.social.error = Atmosphereアカウントに接
 
 journal.window.facets.experiences.source.unknown = 不明なソース
 
-journal.window.facets.experiences.story.none = ここには物語がありません。
+journal.window.facets.experiences.story.none = ここにはまとめの文章がありません。
 
-journal.window.facets.experiences.story.waiting = ジャーナルはまだこの物語を書いていません。
+journal.window.facets.experiences.story.waiting = ジャーナルはまだこのまとめの文章を書いていません。
 
 journal.window.facets.experiences.tab.people = 人とグループ
 
@@ -2454,7 +2454,7 @@ journal.window.facets.experiences.tab.received = 共有された体験
 
 journal.window.facets.experiences.tab.yours = 自分の体験
 
-journal.window.facets.experiences.tip.body = 体験は、注目すべき会話、外出、作業のひとまとまりから1件以上のアクティビティをまとめたものです。ほかのアクティビティはアクティビティに残り、自分で体験にまとめることもできます。
+journal.window.facets.experiences.tip.body = 体験は、注目すべき会話、外出、ひと続きの作業などから、1件以上のアクティビティをまとめたものです。それ以外のアクティビティは体験にならずに残り、自分で体験にまとめることもできます。
 
 journal.window.facets.experiences.tip.dismiss = わかりました
 
@@ -2476,7 +2476,7 @@ journal.window.facets.experiences.tip.schematic.experience = 体験
 
 journal.window.facets.experiences.unhide.error = この体験を再表示できませんでした。何も変更されていません。
 
-journal.window.facets.experiences.unshare.body = スペースから外れ、相手のアプリは次回確認時に表示から外します。相手がすでに持っているコピーは残る場合があります。
+journal.window.facets.experiences.unshare.body = スペースから外れ、相手のアプリは次回確認時にその項目を取り除きます。相手がすでに持っているコピーは残る場合があります。
 
 journal.window.facets.experiences.unshare.confirm = 共有を解除
 
@@ -2550,9 +2550,9 @@ journal.window.shared.app.label.disable = オフにする
 
 journal.window.shared.app.label.try.now = 今すぐ試す
 
-journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }バックグラウンドタスク
+journal.window.shared.app.notice.background.task = バックグラウンドタスク:{ $slot1 }{ $app_name }
 
-journal.window.shared.app.notification.segments = { $count }{ $slot1 }個の区間
+journal.window.shared.app.notification.segments = 区間:{ $slot1 }{ $count }個
 
 journal.window.shared.app.notification.title = 通知
 
@@ -2592,17 +2592,17 @@ journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 
 
 journal.window.shared.app.window.explanation.reload.to.try.again = 再読み込みして、もう一度お試しください。
 
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = バックアップからの削除には、ゴミ箱に入る前の破損した元のファイルのコピーも含まれます。そのコピーが最後の正常なコピーである可能性があります。
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = バックアップからの削除には、ゴミ箱に入る前の破損した元のファイルのコピーも含まれます。その中に、最後の正常なコピーが含まれている可能性があります。
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = 次回バックアップから削除します。
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = 続けて、バックアップから削除します。
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = バックアップを再開したらバックアップから削除します。
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = 次回バックアップから削除します。
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = 続けて、バックアップから削除します。
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = バックアップを再開したらバックアップから削除します。
 
-journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = 破損した元のファイルは、消去日までゴミ箱に残ります。その区間が消去されると、復旧できなくなります。
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = 破損した元のファイルは、消去日までゴミ箱に残ります。その区間が消去されると、復元できなくなります。
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = その場合、バックアップからジャーナルを復元しても戻せなくなります。バックアップと、その中のほかのデータはそのまま残ります。
 
@@ -2626,7 +2626,7 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
    *[other] システムメッセージ{ $count }件のスナップショット
 }
 
-journal.window.shared.date.format.day.time = { $day }、{ $slot1 }{ $time }
+journal.window.shared.date.format.day.time = { $day }{ $slot1 }{ $time }
 
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
    *[other] { $hours }時間{ $minutes_quantity ->
@@ -2666,7 +2666,7 @@ journal.window.shared.date.format.import.journal.archive = 別のジャーナル
 
 journal.window.shared.date.format.import.obsidian = メモ
 
-journal.window.shared.date.format.imported.source.label = { $source_name }{ $slot1 }· インポート
+journal.window.shared.date.format.imported.source.label = { $source_name }{ $slot1 }· インポート済み
 
 journal.window.shared.date.format.lane.byo = 自分のモデル
 
@@ -2728,7 +2728,7 @@ journal.window.shared.date.nav.cell.date.and.count = { $day_label }、{ $quantit
 
 journal.window.shared.date.nav.days.counting = 日数を数えています…
 
-journal.window.shared.date.nav.days.loading = 日を読み込んでいます…
+journal.window.shared.date.nav.days.loading = 日付を読み込んでいます…
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
    *[other] { $count }日分を数えられませんでした。引き続き試しています。
@@ -2760,7 +2760,7 @@ journal.window.shared.date.nav.months.label.september = 9月
 
 journal.window.shared.date.nav.months.loading = 月を読み込んでいます…
 
-journal.window.shared.date.nav.visible.text.pick.a.day = 日を選ぶ
+journal.window.shared.date.nav.visible.text.pick.a.day = 日付を選択
 
 journal.window.shared.date.nav.visible.text.today = 今日
 
@@ -2768,9 +2768,9 @@ journal.window.shared.date.nav.visible.text.try.again = 再試行
 
 journal.window.shared.date.nav.week.current = 今週
 
-journal.window.shared.date.nav.week.headline.month.day = { $slot1 }{ $month }{ $slot2 }{ $day }日の週
+journal.window.shared.date.nav.week.headline.month.day = { $slot1 }{ $slot2 }{ $month }{ $day }日の週
 
-journal.window.shared.date.nav.week.option.month.day = { $slot1 }{ $month }{ $slot2 }{ $day }日の週
+journal.window.shared.date.nav.week.option.month.day = { $slot1 }{ $slot2 }{ $month }{ $day }日の週
 
 journal.window.shared.date.nav.week.previous = 先週
 
@@ -2778,7 +2778,7 @@ journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have 
 
 journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = どの月に内容があるか読み込めませんでした。
 
-journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 }カレンダー
+journal.window.shared.day.grid.calendar.year = { $slot1 }{ $year }年カレンダー
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
@@ -2788,7 +2788,7 @@ journal.window.shared.day.grid.range.cleared = 範囲をクリアしました
 
 journal.window.shared.day.grid.range.first = 範囲の開始: { $start_day }。終了日を選んでください。
 
-journal.window.shared.day.grid.range.last = { $start_day }からの範囲を終了
+journal.window.shared.day.grid.range.last = { $start_day }からの範囲を終了します
 
 journal.window.shared.day.grid.range.shown = { $first_day }～{ $last_day }を表示中
 
@@ -2868,7 +2868,7 @@ journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = 
 
 journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = 声のパターンがまだばらついています
 
-journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = 声を保存できるところまで教えました。
+journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = 声を保存できるだけの発言がそろいました。
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
@@ -2914,7 +2914,7 @@ journal.window.shared.import.item.source.gemini = Gemini
 
 journal.window.shared.import.item.source.google.keep = Google Keep
 
-journal.window.shared.import.item.source.imported = インポート
+journal.window.shared.import.item.source.imported = インポート済み
 
 journal.window.shared.import.item.source.linkedin = LinkedIn
 
@@ -2944,13 +2944,13 @@ journal.window.shared.move.opening.view = { $view }画面を開いています�
 
 journal.window.shared.move.reload.action = 開く
 
-journal.window.shared.move.reload.question = ジャーナルがアップデートされたため、これを開くとページを再読み込みします。ここで保存されていない内容は失われます。開きますか？
+journal.window.shared.move.reload.question = ジャーナルがアップデートされたため、これを開くとページを再読み込みします。ここで保存されていない内容は失われます。このまま開きますか？
 
 journal.window.shared.question.visible.text.cancel = キャンセル
 
 journal.window.shared.question.visible.text.name = 名前
 
-journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
+journal.window.shared.report.error.journal.version = ジャーナル{ $slot1 }{ $version }
 
 journal.window.shared.report.error.status.text.your.versions = 使用中のバージョン
 
@@ -3004,7 +3004,7 @@ journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
    *[other] { $count }週間前
 }
 
-journal.window.shared.status.pane.automatic.decline = 不要です
+journal.window.shared.status.pane.automatic.decline = オンにしない
 
 journal.window.shared.status.pane.automatic.enable = オンにする
 
@@ -3020,7 +3020,7 @@ journal.window.shared.status.pane.automatic.updates = 自動でアップデー�
 
 journal.window.shared.status.pane.capture.device.attention = { $device }の確認が必要です
 
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day }以降、追加されたデータがジャーナルに届いていません。
+journal.window.shared.status.pane.capture.last.reached.day = { $since_day }以降、このデバイスからのデータがジャーナルに届いていません。
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
    *[other] ほか{ $count }台も確認が必要です
@@ -3186,7 +3186,7 @@ journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 
 
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = パッケージからインストールされています。アップデートはシステムのアップデーターから届きます。
 
-journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 従量制課金接続ではない接続時にインストール
+journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 従量制課金接続でないときにインストール
 
 journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = 1日1回、ジャーナルとsolstoneアプリが新しいバージョンを確認し、バックグラウンドでインストールします。ジャーナルが自動で再起動することはありません。
 
@@ -3194,7 +3194,7 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ジャーナルを自動でアップデートしますか？
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = 追加されたデータがジャーナルに届いていません。
+journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = このデバイスからのデータがジャーナルに届いていません。
 
 journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 最近データを追加していないデバイスがあります
 
@@ -3224,9 +3224,9 @@ journal.window.shared.websocket.message.reconnecting.some.features.may.be.delaye
 
 journal.window.shared.websocket.modal.action.try.now = 今すぐ試す
 
-journal.window.shared.websocket.modal.action.trying = 試行中…
+journal.window.shared.websocket.modal.action.trying = 試しています…
 
-journal.window.shared.websocket.modal.helper.long = 引き続き試しています。ジャーナルが実行中で、ネットワークにつながっているか確認してください。
+journal.window.shared.websocket.modal.helper.long = 引き続き試しています。ジャーナルが実行中で、ネットワークにつながっていることを確認してください。
 
 journal.window.shared.websocket.modal.offline.helper = オンラインに戻ると自動で再試行します。
 
@@ -3266,13 +3266,13 @@ journal.window.shared.write.unconfirmed = 行った変更が反映されたか�
 
 journal.window.year.copy.days.days = 日
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = 各マスは1日を表し、下で選んだ件数に応じて色分けされます。
+journal.window.year.copy.days.lede.each.square.is.a.day.colored = 各マスは1日を表し、下で選んだ対象の件数に応じて色分けされます。
 
 journal.window.year.copy.days.lede.experiences = 各マスは1日を表し、体験の件数に応じて色分けされます。
 
 journal.window.year.copy.empty.action.see.your.sources = ソースを見る
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ジャーナルに1日分のアクティビティ、場所、名前が入ると、その年がここに表示されます。
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ある日のアクティビティ、場所、名前のいずれかがジャーナルに入ると、その年がここに表示されます。
 
 journal.window.year.copy.empty.nothing.here.yet = まだ何もありません。
 
@@ -3282,7 +3282,7 @@ journal.window.year.copy.find.find.a.place.or.a.name = 場所や名前を探す
 
 journal.window.year.copy.layer.label.what.to.count = 数える対象
 
-journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = 名前は表示されません: 除外する名前をジャーナルで確認できませんでした。
+journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = 名前は表示されません: どれを除外するかをジャーナルが確認できませんでした。
 
 journal.window.year.copy.other.names.other.names = ほかの名前
 
@@ -3300,13 +3300,13 @@ journal.window.year.copy.switch.label.how.to.see.this.year = この年の見方
 
 journal.window.year.copy.threads.lede.each.row.is.a.place.or = 各行はジャーナルが見つけた場所または名前で、日数が多い順に並びます。各バーは1週間を表し、その場所や名前が登場する日数に応じて色分けされます。
 
-journal.window.year.copy.threads.threads = つながりの糸
+journal.window.year.copy.threads.threads = よく出てくる名前と場所
 
 journal.window.year.copy.title.year = 年
 
-journal.window.year.copy.week.after.the.later.week.with.days.on = この行に記録のある次の週
+journal.window.year.copy.week.after.the.later.week.with.days.on = この行で該当する日がある次の週
 
-journal.window.year.copy.week.before.the.earlier.week.with.days.on = この行に記録のある前の週
+journal.window.year.copy.week.before.the.earlier.week.with.days.on = この行で該当する日がある前の週
 
 journal.window.year.days.empty = { $year }年にはこの種類の項目はありません。
 
@@ -3361,8 +3361,8 @@ journal.window.year.thread.cell.week.days = { $days_quantity ->
 }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->
-   *[other] { $year }年は{ $days_count }日間（{ $first_day }～{ $last_day }、{ $weeks_quantity ->
-       *[other] { $weeks_count }週間
+   *[other] { $year }年に{ $days_count }日登場します（{ $first_day }～{ $last_day }、{ $weeks_quantity ->
+       *[other] { $weeks_count }週にわたります
     }）。
 }
 
@@ -3404,7 +3404,7 @@ journal.window.year.type.labels.project.projects = プロジェクト
 
 journal.window.year.type.labels.tool.tools = ツール
 
-journal.window.year.view.empty = { $year }年にここに表示する項目はありません。
+journal.window.year.view.empty = { $year }年には、ここに表示する項目はありません。
 
 journal.window.year.year.invalid = その年は使えませんでした。
 
