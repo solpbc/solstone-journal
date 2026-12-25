@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use solstone_core_import::body_trash::TRASH_MOVING;
 use solstone_core_import::{RegistrySource, stretch_trash, trash_kinds};
 use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker, NullWireClient};
 use solstone_core_removals::{Action, OperationId, Surface, Unit};
@@ -1321,6 +1322,219 @@ fn a_daylio_stretch_waits_for_a_stopped_delete_and_both_finish() {
     assert_eq!(moving(root), 0);
     assert_eq!(five_notes(root), [true; 5]);
     assert_eq!(note_text(root, "20260408"), "");
+}
+
+const OPERATION: &str = "config/daylio-imports/operation.json";
+
+/// Import `csv`, stopping once its notes are written and its entries aren't.
+fn stopped_import(root: &Path, csv: &str, timestamp: &str) {
+    set_daylio_crash_seam(Some(DaylioCrashSeam::AfterTranscriptsBeforeLedger));
+    let run = import_csv(root, csv, timestamp);
+    set_daylio_crash_seam(None);
+    assert_ne!(run.0, 0);
+    assert!(root.join(OPERATION).is_file());
+}
+
+/// An import of [`NEXT_DAY`] that stopped with its write recorded, and a stretch of two notes
+/// recorded as recovering since, which waits for that write: the stretch's items.
+fn a_recorded_write_and_a_waiting_stretch(root: &Path) -> Vec<Item> {
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    let stretch = delete_two_notes(root, "09:10", "12:15");
+    stopped_import(root, NEXT_DAY, "20260408_100000");
+    trash_kinds::with_kinds(root, |kinds| recover_stretch(root, kinds, &stretch)).unwrap_err();
+    assert_eq!(moving(root), 2);
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+    solstone_core_trash::stretch_members(root, &stretch).unwrap()
+}
+
+#[test]
+fn a_stopped_daylio_import_and_the_stretch_waiting_for_it_both_finish() {
+    let journal = test_journal();
+    let root = journal.path();
+    a_recorded_write_and_a_waiting_stretch(root);
+
+    let again = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(again.0, 0, "{}", again.1);
+    assert!(!root.join(OPERATION).exists());
+    assert!(note_text(root, "20260408").contains("Next body"));
+    // The stretch is still where it was: the import finished only its own write.
+    assert_eq!(moving(root), 2);
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(moving(root), 0);
+    assert_eq!(five_notes(root), [true; 5]);
+    assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 6);
+}
+
+#[test]
+fn a_new_daylio_import_waits_for_a_recorded_recovery_after_finishing_a_recorded_write() {
+    let journal = test_journal();
+    let root = journal.path();
+    a_recorded_write_and_a_waiting_stretch(root);
+    let later = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-09,April 9,Thursday,09:15,good,work,Later Occ,Later body
+";
+    // The first try finishes the recorded write, and then there is none.
+    for _ in 0..2 {
+        let new = import_csv(root, later, "20260409_100000");
+        assert_ne!(new.0, 0);
+        assert!(new.1.contains(TRASH_MOVING), "{}", new.1);
+        assert!(!root.join(OPERATION).exists());
+        assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 4);
+        assert!(!root.join("chronicle/20260409").exists());
+        assert!(!root.join("imports/20260409_100000").exists());
+        assert_eq!(moving(root), 2);
+    }
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    let new = import_csv(root, later, "20260409_100000");
+    assert_eq!(new.0, 0, "{}", new.1);
+}
+
+/// The recorded write waits, and nothing changes, once `change` has been made to the folder of one
+/// of the stretch's items.
+fn the_recorded_write_waits(change: impl FnOnce(&Path)) {
+    let journal = test_journal();
+    let root = journal.path();
+    let items = a_recorded_write_and_a_waiting_stretch(root);
+    change(&root.join(".trash").join(&items[0].id));
+    let recorded = fs::read(root.join(OPERATION)).unwrap();
+    let again = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_ne!(again.0, 0);
+    assert_eq!(fs::read(root.join(OPERATION)).unwrap(), recorded);
+    assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 3);
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+}
+
+#[test]
+fn a_recorded_daylio_write_waits_for_a_recovery_with_a_file_already_back() {
+    the_recorded_write_waits(|item| {
+        let entries = item.join("files/config/daylio-imports/entries");
+        let entry = fs::read_dir(entries).unwrap().next().unwrap().unwrap();
+        fs::remove_file(entry.path()).unwrap();
+    });
+}
+
+#[test]
+fn a_recorded_daylio_write_waits_for_a_recovery_that_set_something_aside() {
+    the_recorded_write_waits(|item| fs::create_dir(item.join("displaced")).unwrap());
+}
+
+#[test]
+fn a_recorded_daylio_write_waits_for_a_delete() {
+    the_recorded_write_waits(|item| {
+        let record = fs::read_to_string(item.join("item.json")).unwrap();
+        let mut record: serde_json::Value = serde_json::from_str(&record).unwrap();
+        assert_eq!(record["state"], "attaching");
+        record["state"] = "detaching".into();
+        fs::write(item.join("item.json"), record.to_string()).unwrap();
+    });
+}
+
+#[test]
+fn a_recorded_daylio_write_waits_when_a_trash_record_cannot_be_read() {
+    the_recorded_write_waits(|item| fs::write(item.join("item.json"), "{").unwrap());
+}
+
+/// Every file of Daylio's entries, by name.
+fn entries(root: &Path) -> BTreeMap<String, String> {
+    fs::read_dir(root.join("config/daylio-imports/entries"))
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .map(|entry| {
+            let text = fs::read_to_string(entry.path()).unwrap();
+            (entry.file_name().into_string().unwrap(), text)
+        })
+        .collect()
+}
+
+/// Every file in the trash but its locks.
+fn left_in_trash(root: &Path) -> Vec<String> {
+    let mut left = Vec::new();
+    let mut folders = vec![root.join(".trash")];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap().map(|entry| entry.unwrap()) {
+            let path = entry.path();
+            if entry.file_type().unwrap().is_dir() {
+                folders.push(path);
+            } else if path.extension().is_none_or(|kind| kind != "lock") {
+                left.push(path.strip_prefix(root).unwrap().display().to_string());
+            }
+        }
+    }
+    left.sort();
+    left
+}
+
+/// A write recorded into a note, and a recovery of that note recorded after it, leave the note,
+/// the entries and the trash as they would be had the import never stopped. `words` says whether the
+/// note then has [`FIRST_DAY`]'s body and the newer one. `first` is the import the note was deleted
+/// from.
+fn a_recorded_write_and_a_recovery_of_the_same_note(first: &str, words: [bool; 2]) {
+    let newer = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,rad,coding,Second Occ,Second body
+";
+    let bodies = ["First body", "Second body"];
+    let ends = [false, true].map(|stops| {
+        let journal = test_journal();
+        let root = journal.path();
+        assert_eq!(import_csv(root, first, "20260407_100000").0, 0);
+        assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+        let others = || {
+            let noon = words_in(root, "120000_300", ["Noon body"]);
+            (note_text(root, "20260408"), noon)
+        };
+        let (unrelated, before) = (others(), entries(root));
+        let stretch = delete_notes(root, "09:10", "09:20", 1);
+        assert_eq!(entries(root).len(), before.len() - 1);
+
+        let back = || trash_kinds::with_kinds(root, |kinds| recover_stretch(root, kinds, &stretch));
+        if stops {
+            stopped_import(root, newer, "20260407_110000");
+            back().unwrap_err();
+            let again = import_csv(root, newer, "20260407_110000");
+            assert_eq!(again.0, 0, "{}", again.1);
+            assert_eq!(words_in(root, "091500_300", bodies), [false, true]);
+            let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+            assert_eq!(swept.failed, Vec::<String>::new());
+        } else {
+            assert_eq!(import_csv(root, newer, "20260407_110000").0, 0);
+            back().unwrap();
+        }
+        assert_eq!(moving(root), 0);
+        assert_eq!(words_in(root, "091500_300", bodies), words);
+        assert_eq!(others(), unrelated);
+        // Every entry is kept, whichever words the note has.
+        let after = entries(root);
+        assert_eq!(after.len(), before.len() + 1);
+        assert!(
+            before
+                .iter()
+                .all(|(name, text)| after.get(name) == Some(text))
+        );
+        (note_text(root, "20260407"), after, left_in_trash(root))
+    });
+    assert_eq!(ends[0], ends[1]);
+    assert_eq!(ends[1].2, Vec::<String>::new());
+}
+
+/// The stretch took the whole import, whose notes are written again from every entry in them.
+#[test]
+fn a_recorded_daylio_write_and_a_recovered_import_share_their_note() {
+    a_recorded_write_and_a_recovery_of_the_same_note(FIRST_DAY, [true, true]);
+}
+
+/// The stretch took one note of a larger import, and a recovered recording replaces what is at its
+/// place.
+#[test]
+fn a_recovered_daylio_note_replaces_the_one_a_recorded_write_put_in_its_place() {
+    let first =
+        format!("{FIRST_DAY}2026-04-07,April 7,Tuesday,12:00,good,work,Noon Occ,Noon body\n");
+    a_recorded_write_and_a_recovery_of_the_same_note(&first, [true, false]);
 }
 
 #[test]

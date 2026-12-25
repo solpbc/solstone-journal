@@ -89,6 +89,14 @@ pub fn daylio_trash_moving(journal: &Path) -> Result<bool, String> {
     Ok(!daylio_moving(journal)?.is_empty())
 }
 
+/// Whether anything of Daylio's may be part way into the trash or back. Asked under its import
+/// lock, the answer holds until that is let go: nothing of it moves without the lock.
+pub fn daylio_trash_begun(journal: &Path) -> Result<bool, String> {
+    Ok(daylio_moving(journal)?
+        .iter()
+        .any(|item| solstone_core_trash::begun(journal, item)))
+}
+
 /// Hold Daylio's import lock while `item` moves. A new move waits for every other one. One already
 /// on record waits only for one that has begun: several can be recorded at once, and would
 /// otherwise wait for each other for good. A move begins only under this lock and only when no

@@ -25,13 +25,29 @@ pub use solstone_core_retention::recording_trash::DAYLIO_WRITE_LOCK as DAYLIO_LO
 pub const DAYLIO_ENTRIES_REL: &str = "config/daylio-imports/entries";
 pub use solstone_core_retention::recording_trash::DAYLIO_PENDING_WRITE as DAYLIO_OPERATION_REL;
 
+/// Hold Daylio's source lock for an import, which waits for anything of Daylio's moving. A write
+/// already recorded waits only for a move that has begun: recoveries recorded since wait for that
+/// write, and only an import finishes it. A new import then asks [`refuse_while_moving`].
 pub fn daylio_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, String> {
     let lock = hold_lock(journal.join(DAYLIO_LOCK_NAME), LockOptions::default())
         .map_err(|e| e.to_string())?;
-    if solstone_core_retention::recording_trash::daylio_trash_moving(journal)? {
+    let recorded =
+        solstone_core_journal_io::paths::path_lexists(&journal.join(DAYLIO_OPERATION_REL))
+            .map_err(|e| e.to_string())?;
+    if !recorded {
+        refuse_while_moving(journal)?;
+    } else if solstone_core_retention::recording_trash::daylio_trash_begun(journal)? {
         return Err(solstone_core_import::body_trash::TRASH_MOVING.to_owned());
     }
     Ok(lock)
+}
+
+/// Refuse while anything of Daylio's is on its way into the trash or back, begun or not.
+pub fn refuse_while_moving(journal: &Path) -> Result<(), String> {
+    if solstone_core_retention::recording_trash::daylio_trash_moving(journal)? {
+        return Err(solstone_core_import::body_trash::TRASH_MOVING.to_owned());
+    }
+    Ok(())
 }
 
 pub use solstone_core_import_sources::daylio::{

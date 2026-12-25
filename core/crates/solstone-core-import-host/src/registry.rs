@@ -1929,6 +1929,10 @@ fn run_daylio(
                         },
                     ));
                 }
+                // Only the recorded write went ahead of a recovery.
+                if let Err(error) = crate::daylio_entries::refuse_while_moving(journal) {
+                    return source_failed(name, &error);
+                }
             }
             Err(e) => {
                 return source_failed(name, &format!("reconcile failed: {e}"));
