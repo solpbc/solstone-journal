@@ -529,13 +529,13 @@ journal.cli.doctor.journal.caught.up.outside.backlog = 최근 밀린 작업 범�
 
 journal.cli.doctor.journal.caught.up.repair = { $doctor_command } 명령을 다시 실행하세요. 문제가 계속되면 내 저널의 로그를 확인하세요
 
-journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 일일 작업 파일({ $file_name })을 읽지 못했습니다: 레코드 신원이 경로와 일치하지 않음
+journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 { $file_name } 일일 작업 파일을 읽지 못했습니다: 레코드 신원이 경로와 일치하지 않음
 
 journal.cli.doctor.journal.caught.up.unit.invalid = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일 { $file_name } 형식이 잘못되었습니다: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.unreadable = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일({ $file_name })을 읽을 수 없습니다: { $source }
+journal.cli.doctor.journal.caught.up.unit.unreadable = 완전히 확인하지 못했습니다. { $day } 날짜의 { $file_name } 일일 작업 파일을 읽을 수 없습니다: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.version = { $day } 날짜의 일일 작업 파일({ $file_name })을 읽지 못했습니다: 지원하지 않는 레코드 버전 { $version }
+journal.cli.doctor.journal.caught.up.unit.version = { $day } 날짜의 { $file_name } 일일 작업 파일을 읽지 못했습니다: 지원하지 않는 레코드 버전 { $version }
 
 journal.cli.doctor.journal.caught.up.units.entry.unavailable = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 항목을 읽지 못했습니다: { $error }
 
@@ -627,7 +627,7 @@ journal.cli.doctor.package.target = { $newline }Cargo 대상 디렉터리 { $tar
 
 journal.cli.doctor.package.unavailable = 실행 파일 디렉터리 { $directory }에서 패키지에 포함된 처리 모듈 루트를 찾지 못했습니다
 
-journal.cli.doctor.parakeet.coreml.configured = parakeet 확인 실패: 설치된 캐시 경로({ $installed })가 구성된 경로({ $configured })와 일치하지 않습니다
+journal.cli.doctor.parakeet.coreml.configured = parakeet 확인 실패: 설치된 캐시 경로와 구성된 경로가 일치하지 않습니다(설치됨: { $installed }, 구성됨: { $configured })
 
 journal.cli.doctor.parakeet.coreml.digest = parakeet 확인 실패: { $file } 파일의 자산 다이제스트 불일치: 예상 { $expected }, 실제 { $found }
 
@@ -653,7 +653,7 @@ journal.cli.doctor.parakeet.cpp.pin = { $parakeet_cpp } 고정값에 { $key } �
 
 journal.cli.doctor.parakeet.cpp.platform = { $os }/{ $arch } 환경에서는 { $parakeet_cpp } 백엔드를 지원하지 않습니다
 
-journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = 구성된 백엔드가 { $backend_name } 백엔드가 아닙니다. 이 검사는 해당하지 않습니다
+journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = 구성된 백엔드는 { $backend_name } 백엔드가 아닙니다. 이 검사는 해당하지 않습니다
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } 바이너리를 시작할 수 없습니다
 
@@ -1865,11 +1865,11 @@ journal.cli.importer.linkedin.reactioncurious = 반응: 궁금함
 
 journal.cli.importer.linkedin.reactionfunny = 반응: 재미있음
 
-journal.cli.importer.linkedin.reactioninsightful = 반응: 통찰력 있음
+journal.cli.importer.linkedin.reactioninsightful = 반응: 유익함
 
 journal.cli.importer.linkedin.reactionlike = 반응: 좋아요
 
-journal.cli.importer.linkedin.reactionlove = 반응: 마음에 쏙 듦
+journal.cli.importer.linkedin.reactionlove = 반응: 최고
 
 journal.cli.importer.linkedin.reactionsupport = 반응: 응원
 
@@ -1973,7 +1973,7 @@ journal.cli.importer.mem.linked = 링크된 파일 { $value }에서:
 
 journal.cli.importer.mem.nothing = 컴퓨터로 내보낼 때 Mem이 만드는 ZIP이 아닌 것 같습니다. Mem에서 새 내보내기를 시작하고 "My Computer"를 선택한 다음, 그 ZIP을 그대로 가져오세요.
 
-journal.cli.importer.mem.recordings = 제외한 오디오 및 동영상 녹화 파일: { $value }
+journal.cli.importer.mem.recordings = 제외한 오디오 녹음 및 동영상 녹화 파일: { $value }
 
 journal.cli.importer.mem.span = 이 메모의 날짜: { $value }
 
@@ -2069,7 +2069,7 @@ journal.cli.importer.plaud.sync.missing.credential = Plaud 자격 증명이 구�
 
 journal.cli.importer.plaud.sync.operation = Plaud { $detail }
 
-journal.cli.importer.plaud.sync.state.failed = Plaud 동기화 상태를 저장하지 못했습니다: { $message }
+journal.cli.importer.plaud.sync.state.failed = Plaud 동기화 상태 처리 실패: { $message }
 
 journal.cli.importer.preview.chatgpt = ChatGPT 내보내기 파일의 { $messages }
 
@@ -2123,7 +2123,7 @@ journal.cli.importer.registry.strava.discard.failed = 준비된 Strava 다운로
 
 journal.cli.importer.registry.strava.filing.failed = { $source } 가져오기 실패: 운동을 정리하지 못했습니다: { $error }
 
-journal.cli.importer.registry.strava.release.failed = 잘못된 시각에 놓인 운동을 분리하지 못했습니다
+journal.cli.importer.registry.strava.release.failed = 잘못된 시각에 놓인 운동을 제거하지 못했습니다
 
 journal.cli.importer.registry.summary.image = 이미지 1장 가져옴
 
@@ -2176,7 +2176,7 @@ journal.cli.importer.summary.ics.reason.unknown.zone = 알 수 없는 시간대 
 journal.cli.importer.summary.ics.skipped = ; 해당 날짜에 표시되지 않은 일정 { $skipped }개({ $reasons })
 
 journal.cli.importer.summary.ics.truncated.series = { $quantity ->
-   *[other] ; 가장 늦은 날짜 { $limit }개만 표시된 반복 일정 { $count }개
+   *[other] ; 마지막 날짜 { $limit }개만 표시된 반복 일정 { $count }개
 }
 
 journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
@@ -2191,7 +2191,7 @@ journal.cli.importer.sync.complete = { $backend } 동기화 완료: saved={ $sav
 
 journal.cli.importer.sync.unknown.backend = 알 수 없는 동기화 백엔드: { $backend }
 
-journal.cli.importer.telegram.actions = 누군가 그룹에 참여했다는 알림처럼 Telegram에서 보내 제외한 안내: { $value }
+journal.cli.importer.telegram.actions = 누군가 그룹에 참여했다는 알림처럼 제외한 Telegram 안내: { $value }
 
 journal.cli.importer.telegram.edits = 같은 메시지의 문구가 서로 다르면 내 저널이 두 버전을 모두 보관합니다.
 
@@ -2487,7 +2487,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = 기존 결과물에 올바른
 
 journal.cli.setup.identity.not.found = 설치 신원이 없습니다
 
-journal.cli.setup.identity.owner.root.changed = 잠그는 동안 소유 항목의 진입 심사 루트가 변경되었습니다
+journal.cli.setup.identity.owner.root.changed = 잠그는 동안 시스템 계정의 진입 심사 루트가 변경되었습니다
 
 journal.cli.setup.identity.path.outside = PATH가 V2 설치 밖의 위치를 가리킵니다
 
@@ -2509,7 +2509,7 @@ journal.cli.setup.identity.uncertain.artifacts = 결과물의 연결 정보가 �
 
 journal.cli.setup.identity.windows.path.odd = Windows 경로의 바이트 수가 홀수입니다
 
-journal.cli.setup.identity.windows.platform.mismatch = 소유 항목의 플랫폼이 이 Windows 빌드와 일치하지 않습니다
+journal.cli.setup.identity.windows.platform.mismatch = 시스템 계정의 플랫폼이 이 Windows 빌드와 일치하지 않습니다
 
 journal.cli.setup.identity.wrapper.journal.unsafe = 실제로 적용되는 저널 경로를 관리되는 래퍼에 안전하게 나타낼 수 없습니다
 
@@ -2685,27 +2685,27 @@ journal.cli.speakers.pool.error.read = 후보 모음 읽기 실패: { $error }
 
 journal.cli.speakers.pool.error.write = 후보 모음 쓰기 실패: { $error }
 
-journal.cli.speakers.pool.refusal.days.unreadable = 밀린 목소리 목록 처리 거부됨: 저널 날짜 목록을 만들지 못했습니다
+journal.cli.speakers.pool.refusal.days.unreadable = 목소리 목록 밀린 작업 처리 거부됨: 저널 날짜 목록을 만들지 못했습니다
 
-journal.cli.speakers.pool.refusal.format.unsupported = 밀린 목소리 목록 처리 거부됨: 목소리 목록이 이 버전에서 추가할 수 없는 형식입니다
+journal.cli.speakers.pool.refusal.format.unsupported = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록이 이 버전에서 추가할 수 없는 형식입니다
 
-journal.cli.speakers.pool.refusal.lock.timeout = 밀린 목소리 목록 처리 거부됨: 목소리 목록 잠금 시간이 초과되었습니다
+journal.cli.speakers.pool.refusal.lock.timeout = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록 잠금 시간이 초과되었습니다
 
-journal.cli.speakers.pool.refusal.lock.timeout.kept = 밀린 목소리 목록 처리 거부됨: 목소리 목록 잠금 시간이 초과되었습니다. 추가된 내용은 유지됩니다
+journal.cli.speakers.pool.refusal.lock.timeout.kept = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록 잠금 시간이 초과되었습니다. 추가된 내용은 유지됩니다
 
-journal.cli.speakers.pool.refusal.pool.unreadable = 밀린 목소리 목록 처리 거부됨: 목소리 목록을 읽지 못했습니다
+journal.cli.speakers.pool.refusal.pool.unreadable = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록을 읽지 못했습니다
 
-journal.cli.speakers.pool.refusal.pool.write.failed = 밀린 목소리 목록 처리 거부됨: 목소리 목록을 쓰지 못했습니다
+journal.cli.speakers.pool.refusal.pool.write.failed = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록을 쓰지 못했습니다
 
-journal.cli.speakers.pool.refusal.pool.write.failed.kept = 밀린 목소리 목록 처리 거부됨: 목소리 목록을 쓰지 못했습니다. 추가된 내용은 유지됩니다
+journal.cli.speakers.pool.refusal.pool.write.failed.kept = 목소리 목록 밀린 작업 처리 거부됨: 목소리 목록을 쓰지 못했습니다. 추가된 내용은 유지됩니다
 
-journal.cli.speakers.pool.refusal.progress.invalid = 밀린 목소리 목록 처리 거부됨: 진행 상황 파일이 잘못되었습니다. 저널에서 awareness/speaker_candidates_backfill.json 파일을 제거하면 처리가 안전하게 처음부터 다시 시작됩니다
+journal.cli.speakers.pool.refusal.progress.invalid = 목소리 목록 밀린 작업 처리 거부됨: 진행 상황 파일이 잘못되었습니다. 저널에서 awareness/speaker_candidates_backfill.json 파일을 제거하면 처리가 안전하게 처음부터 다시 시작됩니다
 
-journal.cli.speakers.pool.refusal.progress.unreadable = 밀린 목소리 목록 처리 거부됨: 진행 상황 파일을 읽지 못했습니다. 내 저널의 awareness 폴더를 읽을 수 있는지 확인하세요
+journal.cli.speakers.pool.refusal.progress.unreadable = 목소리 목록 밀린 작업 처리 거부됨: 진행 상황 파일을 읽지 못했습니다. 내 저널의 awareness 폴더를 읽을 수 있는지 확인하세요
 
-journal.cli.speakers.pool.refusal.progress.write.failed = 밀린 목소리 목록 처리 거부됨: 진행 상황 파일을 쓰지 못했습니다
+journal.cli.speakers.pool.refusal.progress.write.failed = 목소리 목록 밀린 작업 처리 거부됨: 진행 상황 파일을 쓰지 못했습니다
 
-journal.cli.speakers.pool.refusal.progress.write.failed.kept = 밀린 목소리 목록 처리 거부됨: 진행 상황 파일을 쓰지 못했습니다. 추가된 내용은 유지됩니다
+journal.cli.speakers.pool.refusal.progress.write.failed.kept = 목소리 목록 밀린 작업 처리 거부됨: 진행 상황 파일을 쓰지 못했습니다. 추가된 내용은 유지됩니다
 
 journal.cli.think.activity.blocked = 활동 차단됨
 
@@ -2723,7 +2723,7 @@ journal.cli.think.activity.muted.blocked = 대상 패싯이 일시 중지되어 
 
 journal.cli.think.activity.muted.retry = 대상 패싯이 일시 중지되어 있습니다. 끝나지 않은 활동 처리를 재개하려면 일시 중지를 해제하세요.
 
-journal.cli.think.activity.owner.field.held = 소유자가 활동 결과물을 보류했습니다
+journal.cli.think.activity.owner.field.held = 소유자가 활동 결과물을 보류 중입니다
 
 journal.cli.think.activity.pending = 활동 재시도 대기 중
 
@@ -3208,7 +3208,7 @@ journal.cli.think.sense.error.scan = { $path } 경로를 스캔하지 못했습�
 journal.cli.think.sense.error.timeout = sense 일괄 처리 시간 초과: { $duration }
 
 journal.cli.think.sense.files = { $quantity ->
-   *[other] 처리할 파일(처리되지 않음) { $count }개를 찾았습니다({ $extensions })
+   *[other] 처리할 미처리 파일 { $count }개를 찾았습니다({ $extensions })
 }
 
 journal.cli.think.sense.interrupted.write = { $path } 파일에 { $event } 이벤트를 남기지 못했습니다: { $error }
