@@ -92,6 +92,8 @@ options:
   --dry-run          Show plan without making changes
   -v, --verbose      Show detailed progress
 
+a recording with originals offloaded to your backup can't be moved until they're back: first run `solstone journal backup offload restore` with its day. a glow can't move to a new place, only back to where it first was.
+
 === journal-stats --help
 usage: solstone journal journal-stats [-h] [--no-cache] [-v] [-d]
 

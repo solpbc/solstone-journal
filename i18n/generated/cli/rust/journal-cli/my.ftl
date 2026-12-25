@@ -9022,6 +9022,8 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  path               " }အပိုင်း ဖိုင်လမ်းကြောင်း: { "day/stream/segment" } (ဥပမာ{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help         " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --to-day TO_DAY    " }ရွှေ့မည့်ရက် ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }မူလကြာချိန်အတိုင်း အချိန်အသစ် ({ "HHMMSS" }){ "\u000a" }{ "  --dry-run          " }ဘာမျှ မပြောင်းဘဲ အစီအစဉ်ကို ပြပါ{ "\u000a" }{ "  -v, --verbose      " }လုပ်ဆောင်နေမှု အသေးစိတ်ကို ပြပါ
 
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }ဂျာနယ် အပိုင်းများကို စစ်ဆေးပြီး စီမံပါ{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }ရက်တစ်ရက်၏ အပိုင်းများကို စာရင်းပြပါ{ "\u000a" }{ "    inspect             " }အပိုင်း၏ ဆက်စပ်အချက်အလက်ကို ပြပါ{ "\u000a" }{ "    verify              " }အပိုင်း ပြည့်စုံမှန်ကန်မှုကို စစ်ပါ{ "\u000a" }{ "    move                " }အပိုင်းကို အခြားရက် သို့မဟုတ် အချိန်သို့ ရွှေ့ပါ{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help            " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  -v, --verbose         " }အသေးစိတ် ရလဒ်ပြပါ{ "\u000a" }{ "  -d, --debug           " }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e766572696679 = usage: { "solstone journal segment <command> [options] verify [-h] [--day DAY] [--json]" }{ "\u000a" }{ "                                                  [path]" }{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  path        " }အပိုင်း ဖိုင်လမ်းကြောင်း: { "day/stream/segment" }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help  " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --day DAY   " }ရက်တစ်ရက်၏ အပိုင်းအားလုံးကို အတည်ပြုပါ{ "\u000a" }{ "  --json      " }{ "JSON" } ဖြင့် ထုတ်ပါ
@@ -9136,6 +9138,14 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = အဆင့် 4 ရွှေ့ပြီးနောက် ဒေတာအဆုံး ပြင်မှု မကိုက်ပါ: တစ်ကြိမ်တည်း အပြီးရေးခြင်း မအောင်မြင်ပါ
 
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = စနစ်ကျန်းမာရေး အမှတ်အသားများ မွမ်းမံပြီး: { $days }
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6e6f2e6475726174696f6e = မူရင်းအပိုင်း၏ ကီးတွင် ကြာချိန် မပါပါ
@@ -9184,9 +9194,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = အပို�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = အပိုင်းကို ပိုင်ရှင် ဖျက်ခဲ့သည်
 
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = အပိုင်းနေရာသည် ရွှေ့ရန် စီစဉ်ထားသည့် နေရာနှင့် မကိုက်ပါ
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = အမှတ်အသားကို ဖတ်၍မရပါ
+
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = အောင်မြင်
 

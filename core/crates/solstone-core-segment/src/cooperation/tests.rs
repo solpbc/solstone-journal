@@ -81,6 +81,7 @@ fn request<'a>(
         stream: "audio",
         sequence: 1,
         locks: crate::LockOptions::default(),
+        admit: &|| Ok(()),
     }
 }
 fn seed(end: &RelocationEnd) {

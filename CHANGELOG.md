@@ -117,6 +117,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, going back or reloading now returns you to the tab of a person's page you were on, and in voice samples to the row you left. before, it opened their notes.
 - on the entities view, "last spoke or met" now counts recordings of a person's voice too, however long ago. before, it could miss a later day, and it showed nothing after 90 days.
 - in the terminal, `solstone journal describe` and `solstone journal depict` now check that the file you name is the right kind before they change anything. before, giving them another file from a recording, such as its transcript or its sound, could replace that recording's transcript or the log your journal keeps for it. if this already happened to you, this update doesn't repair it.
+- in the terminal, if you moved a recording with `solstone journal segment move`, new recordings from the same device could stop coming in. now they keep coming. if yours stopped this way, move that recording back to where it was.
+- in the terminal, `solstone journal segment move` no longer moves a recording with originals you offloaded to your backup, because the move cut the recording off from them. the command tells you how to bring them back first. if you already moved one, get help at support.solstone.app, and leave your backup as it is until then: don't turn it off or change its destination.
+- in the terminal, `solstone journal segment move` no longer moves a glow to a new place, because a glow you moved stopped showing as one. if you moved one, move it back to where it was.
 
 ## [2.0.121] - 2026-12-25
 

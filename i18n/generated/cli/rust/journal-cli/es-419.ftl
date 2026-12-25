@@ -9588,6 +9588,8 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = uso: { "solstone j
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = uso: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  path               " }Ruta del segmento: { "day/stream/segment" } (p. ej.{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help         " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --to-day TO_DAY    " }Día de destino ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }Hora nueva ({ "HHMMSS" }), conservando la duración original{ "\u000a" }{ "  --dry-run          " }Muestra el plan sin hacer cambios{ "\u000a" }{ "  -v, --verbose      " }Muestra el progreso detallado
 
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = uso: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }Inspecciona y administra los segmentos del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }Lista los segmentos de un día{ "\u000a" }{ "    inspect             " }Muestra los metadatos del segmento{ "\u000a" }{ "    verify              " }Verifica la integridad del segmento{ "\u000a" }{ "    move                " }Mueve el segmento a otro día u hora{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  -v, --verbose         " }Activa la salida detallada{ "\u000a" }{ "  -d, --debug           " }Activa el registro de depuración
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e766572696679 = uso: { "solstone journal segment <command> [options] verify [-h] [--day DAY] [--json]" }{ "\u000a" }{ "                                                  [path]" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  path        " }Ruta del segmento: { "day/stream/segment" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help  " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --day DAY   " }Verifica todos los segmentos de un día{ "\u000a" }{ "  --json      " }Salida como { "JSON" }
@@ -9712,6 +9714,14 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = paso 4, reparación del final del flujo inconsistente tras mover: no se pudo completar la publicación atómica
 
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = se actualizaron los marcadores de estado: { $days }
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6e6f2e6475726174696f6e = La clave del segmento de origen no tiene duración
@@ -9762,9 +9772,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = La ruta del se
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = el segmento fue eliminado por la persona propietaria del diario
 
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = la ubicación del segmento no coincide con el movimiento planeado
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = no se pudo leer el marcador
+
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = CORRECTO
 

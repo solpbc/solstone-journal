@@ -1,0 +1,23 @@
+{
+  "description": "Shown under the help for journal segment move.",
+  "context": "Last lines of the command's help. command is typed as shown, followed by a day.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7bb8a8fde1f254d52c50180944de58f85cf1d7675956fa310f60fb514397d9eb",
+  "max_length": 288,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone journal backup offload restore"
+    }
+  ]
+}

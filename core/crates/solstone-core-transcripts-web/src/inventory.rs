@@ -5364,6 +5364,7 @@ mod tests {
             stream: "field",
             sequence: 1,
             locks: solstone_core_segment::LockOptions::default(),
+            admit: &|| Ok(()),
         };
         let outcome = solstone_core_segment::relocate_segment(&relocation).unwrap();
         for day in &outcome.mutated_days {

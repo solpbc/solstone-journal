@@ -7392,6 +7392,7 @@ dependencies = [
  "solstone-core-cli-copy",
  "solstone-core-format",
  "solstone-core-indexer-store",
+ "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-system-health",
  "solstone-core-time",

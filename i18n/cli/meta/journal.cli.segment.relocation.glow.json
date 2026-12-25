@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when the recording to move is a glow.",
+  "context": "Printed in the terminal instead of moving. A glow is a recording an owner makes on a phone or watch.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "99175057b01544c2c20f2f76f0a122f72b27de3d9f8fbbb6bd6029a5148b6e4e",
+  "max_length": 161,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

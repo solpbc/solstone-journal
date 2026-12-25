@@ -17,8 +17,8 @@ use crate::stream_record::{
     REGISTRY_LOCK_NAME, registry_json_paths, stream_record_path, write_stream_record,
 };
 use crate::{
-    Kind, OwnerDeletionState, SegmentDir, SegmentError, StreamRecord, is_safe_stream_component,
-    list_days, owner_deletion_state,
+    Kind, OwnerDeletionState, SegmentDir, SegmentError, StreamAdvance, StreamRecord,
+    is_safe_stream_component, list_days, owner_deletion_state,
 };
 
 /// The tail derived from validated segment markers.
@@ -110,7 +110,18 @@ pub fn repair_stream_tail_from_markers(
         Ok(lock) => lock,
         Err(_) => return RepairOutcome::Locked,
     };
-    let value = match read_stream_record_value(&path) {
+    repair_held_stream_tail(&path, marker_tail, None)
+}
+
+/// [`repair_stream_tail_from_markers`] for a caller already holding the lock.
+/// `own` is the tail's own marker, when the caller knows which one that is: the
+/// copy the record already keeps of it stays.
+pub(crate) fn repair_held_stream_tail(
+    path: &Path,
+    marker_tail: &MarkerTail<'_>,
+    own: Option<&StreamAdvance>,
+) -> RepairOutcome {
+    let value = match read_stream_record_value(path) {
         Ok(Some(value)) if value.is_object() => value,
         Ok(Some(_)) | Ok(None) | Err(_) => return RepairOutcome::Malformed,
     };
@@ -129,9 +140,62 @@ pub fn repair_stream_tail_from_markers(
     }
     let mut value = value;
     set_tail_fields(&mut value, marker_tail);
-    match write_stream_record(&path, &value) {
+    if let Some(copy) = record.last_marker.filter(|copy| own == Some(copy)) {
+        value["last_marker"] = json!(copy);
+    }
+    match write_stream_record(path, &value) {
         Ok(()) => RepairOutcome::Repaired,
         Err(_) => RepairOutcome::WriteFailed,
+    }
+}
+
+/// The exact marker a stream record keeps for its tail, taken out while that
+/// marker is rewritten. A device's stream accepts the marker on disk when its
+/// record keeps no copy, so a stop at any point leaves one that can advance.
+pub(crate) struct TailMarkerCopy {
+    path: PathBuf,
+    value: Value,
+}
+
+impl TailMarkerCopy {
+    /// Take the copy out when the record's tail is `day`/`segment` and the copy
+    /// is exactly `marker`. One that already disagrees is left as it is: that
+    /// stream refuses to advance, and a move is no proof that it should.
+    /// The caller holds the record's lock.
+    pub(crate) fn take(
+        path: &Path,
+        day: &str,
+        segment: &str,
+        marker: &StreamAdvance,
+    ) -> Result<Option<Self>, SegmentError> {
+        // The tail repair that follows reports a record it can't use.
+        let Ok(Some(mut value)) = read_stream_record_value(path) else {
+            return Ok(None);
+        };
+        let Ok(record) = serde_json::from_value::<StreamRecord>(value.clone()) else {
+            return Ok(None);
+        };
+        if record.last_day.as_deref() != Some(day)
+            || record.last_segment.as_deref() != Some(segment)
+            || record.last_marker.as_ref() != Some(marker)
+        {
+            return Ok(None);
+        }
+        let Some(object) = value.as_object_mut() else {
+            return Ok(None);
+        };
+        object.remove("last_marker");
+        write_stream_record(path, &value)?;
+        Ok(Some(Self {
+            path: path.to_path_buf(),
+            value,
+        }))
+    }
+
+    /// Keep the copy of whichever marker is on disk now.
+    pub(crate) fn put(mut self, marker: &StreamAdvance) -> Result<(), SegmentError> {
+        self.value["last_marker"] = json!(marker);
+        write_stream_record(&self.path, &self.value)
     }
 }
 

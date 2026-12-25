@@ -384,7 +384,14 @@ fn help(name: &str) -> String {
         "segment move --help" => "journal.cli.segment.help.move",
         _ => "journal.cli.segment.help.top",
     };
-    format!("{}\n", copy::text(id))
+    let mut text = format!("{}\n", copy::text(id));
+    if name == "segment move --help" {
+        text.push_str(&format!(
+            "\n{}\n",
+            copy::text("journal.cli.segment.help.move.limits")
+        ));
+    }
+    text
 }
 
 fn missing(path: &str, locale: &str) -> String {
@@ -1617,6 +1624,151 @@ mod tests {
             collision_before
         );
         assert_inert();
+    }
+
+    fn archived(root: &Path, day: &str, stream: &str, segment: &str) {
+        let ledger = solstone_core_retention::archive_catalog::ledger_path(root, day);
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        let line = json!({"event_kind":"offload","time":1,"day":day,"stream":stream,
+            "segment":segment,"snapshot_id":"snapshot",
+            "files":[{"name":"audio.flac","bytes":7,"sha256":"a".repeat(64)}]});
+        fs::write(ledger, format!("{line}\n")).unwrap();
+    }
+
+    #[test]
+    fn a_place_the_backup_names_is_refused_while_planning_and_again_before_the_move() {
+        // A recording under its day can belong to a stream of another name.
+        for (stream, path) in [
+            ("work", "20260304/work/090000_60"),
+            ("_default", "20260304/_default/090000_60"),
+        ] {
+            for (day, names_restore) in [("20260304", true), ("20260305", false)] {
+                let root = TempDir::new().unwrap();
+                let source = segment(
+                    root.path(),
+                    "20260304",
+                    stream,
+                    "090000_60",
+                    Some(json!({"stream":"work","seq":1})),
+                );
+                stream_state(root.path(), "work", "20260304", "090000_60", 1);
+                archived(root.path(), day, stream, "090000_60");
+                for dry in [&[][..], &["--dry-run"]] {
+                    let mut command = vec!["move", path, "--to-day", "20260305"];
+                    command.extend(dry);
+                    let run = bypass(&command, root.path());
+                    assert_eq!(run.exit_code, 1, "{}", run.stderr);
+                    assert_eq!(
+                        run.stderr
+                            .contains("solstone journal backup offload restore 20260304"),
+                        names_restore,
+                        "{}",
+                        run.stderr
+                    );
+                    // The other refusal is one to get help with, and says where.
+                    let support = copy::text("journal.cli.backup.step.support");
+                    assert_ne!(run.stderr.contains(&support), names_restore);
+                    assert!(source.is_dir());
+                    assert!(!root.path().join("chronicle/20260305").exists());
+                }
+            }
+        }
+    }
+
+    /// Something that changes after planning, before the door takes its locks.
+    struct LateChange<F: Fn()>(F);
+
+    impl<F: Fn()> SegmentOperations for LateChange<F> {
+        fn relocate(
+            &self,
+            relocation: &Relocation<'_>,
+        ) -> Result<RelocationOutcome, RelocationRefusal> {
+            (self.0)();
+            NativeOperations.relocate(relocation)
+        }
+
+        fn enqueue_path(&self, _: &Path, _: &Path) -> Result<(), String> {
+            unreachable!("a refused move returns before post-move work")
+        }
+
+        fn touch_health(&self, _: &Path, _: &str) -> Result<(), String> {
+            unreachable!("a refused move returns before post-move work")
+        }
+    }
+
+    #[test]
+    fn a_change_between_planning_and_the_move_refuses_it() {
+        for change in ["backup", "next recording"] {
+            let root = TempDir::new().unwrap();
+            let source = segment(
+                root.path(),
+                "20260304",
+                "work",
+                "090000_60",
+                Some(json!({"stream":"work","seq":1})),
+            );
+            let state = stream_state(root.path(), "work", "20260304", "090000_60", 1);
+            let before = fs::read(&state).unwrap();
+            let run = run_with_operations(
+                &move_args("20260304/work/090000_60", "20260303"),
+                root.path(),
+                &LateChange(|| {
+                    if change == "backup" {
+                        archived(root.path(), "20260304", "work", "090000_60");
+                    } else {
+                        segment(
+                            root.path(),
+                            "20260304",
+                            "work",
+                            "100000_60",
+                            Some(json!({"stream":"work","seq":2,"prev_day":"20260304",
+                                "prev_segment":"090000_60"})),
+                        );
+                    }
+                }),
+            );
+            assert_eq!(run.exit_code, 1, "{change}: {}", run.stderr);
+            assert!(source.is_dir(), "{change}");
+            assert_eq!(fs::read(&state).unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn a_stream_with_a_later_recording_does_not_claim_a_rebuild() {
+        for later in [false, true] {
+            let root = TempDir::new().unwrap();
+            segment(
+                root.path(),
+                "20260304",
+                "work",
+                "090000_60",
+                Some(json!({"stream":"work","seq":1})),
+            );
+            if later {
+                segment(
+                    root.path(),
+                    "20260304",
+                    "work",
+                    "100000_60",
+                    Some(json!({"stream":"work","seq":2,"prev_day":"20260304",
+                        "prev_segment":"090000_60"})),
+                );
+                stream_state(root.path(), "work", "20260304", "100000_60", 2);
+            } else {
+                stream_state(root.path(), "work", "20260304", "090000_60", 1);
+            }
+            let run = bypass(
+                &["move", "20260304/work/090000_60", "--to-day", "20260303"],
+                root.path(),
+            );
+            let rebuilt = copy::display_for(
+                copy::cli_locale(),
+                "journal.cli.segment.move.stream.rebuilt",
+                [("stream", &"work")],
+            );
+            assert_eq!(run.exit_code, 0, "{}", run.stderr);
+            assert_eq!(run.stdout.contains(&rebuilt), !later, "{}", run.stdout);
+        }
     }
 
     #[test]

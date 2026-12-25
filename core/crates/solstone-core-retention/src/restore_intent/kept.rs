@@ -24,6 +24,19 @@ use solstone_core_trash::{Item, held_file, holding, set_aside};
 /// Where a restore keeps what it set aside.
 pub(super) const OFFLOAD: &str = "health/offload";
 
+/// Whether a line of a day's offload record was cut off and set aside. It may
+/// have named the only copy of a file.
+pub(crate) fn lost_a_line(journal: &Path, day: &str) -> bool {
+    let cut = format!("{day}{SET_ASIDE_MARKER}");
+    fs::read_dir(journal.join(OFFLOAD)).map_or(true, |mut files| {
+        files.any(|file| {
+            file.map_or(true, |file| {
+                file.file_name().to_string_lossy().starts_with(&cut)
+            })
+        })
+    })
+}
+
 /// Move every copy a restore set aside of what `item` holds into the item, so it
 /// goes when the item does. For a kind's
 /// [`prepare_erase`](solstone_core_trash::Kind::prepare_erase): an error is a

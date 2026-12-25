@@ -456,6 +456,30 @@ fn receipt_coordinates(path: &Path) -> Option<[String; 3]> {
     Some([part("day")?, part("stream")?, part("key")?])
 }
 
+/// Whether moving the recording at `source` to `destination` would leave a Glow
+/// without its proof. The receipt names one place, and nothing else can show
+/// that a recording is the one received there. A Glow that an earlier version
+/// moved away can still go back to the place its receipt names.
+///
+/// `destination` is relative to the journal: the journal's own path can be
+/// written in more than one way.
+pub fn bound_to_its_place(root: &Path, source: &Path, destination: &str) -> bool {
+    if fs::symlink_metadata(source.join("glow.json"))
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+    {
+        return false;
+    }
+    let named = || {
+        let glow: Value = serde_json::from_slice(&read(&source.join("glow.json"))?).ok()?;
+        let id = glow["id"].as_str().filter(|id| {
+            id.len() == 36 && id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-')
+        })?;
+        let [day, stream, key] = receipt_coordinates(&root.join("config/glow/received").join(id))?;
+        Some(format!("chronicle/{day}/{stream}/{key}"))
+    };
+    named().is_none_or(|place| place != destination)
+}
+
 /// Stream day, stream and segment keys without scanning non-glow recordings.
 /// A malformed receipt is distinguishable from a journal without glows.
 pub fn received(root: &Path) -> std::io::Result<impl Iterator<Item = Option<[String; 3]>>> {

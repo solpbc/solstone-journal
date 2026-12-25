@@ -50,8 +50,9 @@ pub use carried::{CarriedLeftover, CarriedOutcome, leftovers_here, settle_carrie
     target_os = "windows",
     target_os = "android"
 ))]
-pub(crate) use carried::{erased_from_backups, lost_a_line, replaced_by_a_recover};
+pub(crate) use carried::{erased_from_backups, replaced_by_a_recover};
 mod kept;
+pub(crate) use kept::lost_a_line;
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",

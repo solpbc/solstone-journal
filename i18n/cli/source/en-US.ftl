@@ -1817,6 +1817,8 @@ journal.cli.segment.guard.binding = the journal could not be checked, so this ch
 
 journal.cli.segment.guard.reserved = this location is reserved for a journal operation and cannot be changed
 
+journal.cli.segment.help.move.limits = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ $command }` with its day. a glow can't move to a new place, only back to where it first was.
+
 journal.cli.segment.relocation.deleted = segment was deleted by its owner
 
 journal.cli.segment.relocation.location = the segment location does not match the planned move
@@ -1830,6 +1832,18 @@ journal.cli.segment.inspect.next.tail = next: (tail)
 journal.cli.segment.inspect.prev.missing = prev: { $path } [MISSING]
 
 journal.cli.segment.inspect.prev.none = prev: (none)
+
+journal.cli.segment.move.held.changed = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+
+journal.cli.segment.move.held.destination = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+
+journal.cli.segment.move.held.source = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ $command } { $day }`, then move the recording.
+
+journal.cli.segment.move.held.unknown = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+
+journal.cli.segment.relocation.glow = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+
+journal.cli.segment.relocation.successor = the next recording no longer follows this one, so the next one was left as it was
 
 journal.cli.backup.destination.backend.prefix = The repository must start with { $backend }: (for example { $example }).
 

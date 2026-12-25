@@ -830,6 +830,46 @@ fn relocation_recovery_repairs_stale_tail_and_restamps_events() {
 }
 
 #[test]
+fn a_post_with_an_offloaded_video_keeps_its_place_until_the_video_is_back() {
+    let journal = utc_journal();
+    let root = journal.path();
+    let (pds, mut row, id, stream) =
+        seed_single_post(root, "did:plc:alice", "post1", "2026-05-01T12:00:00Z");
+    let old = item_coord(root, &id);
+    let ledger = solstone_core_retention::archive_catalog::ledger_path(root, &old.0);
+    std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+    let archived = json!({"event_kind":"offload","time":1,"day":old.0,"stream":stream,
+        "segment":old.1,"snapshot_id":"snapshot","files":[{"name":format!("social_{id}_screen.mp4"),
+        "bytes":7,"sha256":"a".repeat(64)}]});
+    std::fs::write(&ledger, format!("{archived}\n")).unwrap();
+
+    row["cid"] = json!("v2");
+    row["value"]["text"] = json!("edited with a later date");
+    row["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    let other = pds.post("post2", "v1", "another post", "2026-05-02T12:00:00Z");
+    let other_id = identity_key(other["uri"].as_str().unwrap());
+    *pds.head.lock().unwrap() = "second".into();
+    *pds.pages.lock().unwrap() = vec![row, other];
+    pds.run(root).unwrap();
+    assert_eq!(item_coord(root, &id), old);
+    let db = store::open(root).unwrap();
+    let removed: bool = db
+        .query_row("SELECT removed FROM items WHERE id=?", [&id], |r| r.get(0))
+        .unwrap();
+    assert!(!removed);
+    assert!(!root.join("chronicle").join("20260503").exists());
+    // The rest of the account still comes in.
+    assert_eq!(item_coord(root, &other_id).0, "20260502");
+
+    let restored = json!({"event_kind":"restore","time":2,"day":old.0,"stream":stream,
+        "segment":old.1});
+    std::fs::write(&ledger, format!("{archived}\n{restored}\n")).unwrap();
+    *pds.head.lock().unwrap() = "third".into();
+    pds.run(root).unwrap();
+    assert_eq!(item_coord(root, &id).0, "20260503");
+}
+
+#[test]
 fn relocation_events_failure_rolls_back_enqueues_move_and_recovers_on_retry() {
     use solstone_core_indexer_store::todo::{DrainOptions, drain, inspect};
 

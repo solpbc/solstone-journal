@@ -1,0 +1,21 @@
+{
+  "description": "Refusal when the place to move to is one the backup's record names.",
+  "context": "Printed in the terminal instead of moving. path is day/stream/segment of the destination.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1a94d366d469562f9a07e0e4b8d1216f8fea47356c0e630a4557b078bebca2fa",
+  "max_length": 453,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

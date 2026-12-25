@@ -1183,6 +1183,7 @@ mod tests {
             stream: "work",
             sequence: 1,
             locks: no_wait(),
+            admit: &|| Ok(()),
         };
         let claims = OutputClaims::acquire([raw.with_extension("jsonl")], no_wait()).unwrap();
         let input = InputObservation::capture(&claims, &raw).unwrap();

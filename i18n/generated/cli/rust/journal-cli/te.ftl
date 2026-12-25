@@ -9268,6 +9268,8 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  path               " }సెగ్మెంట్ పాత్: { "day/stream/segment" } (ఉదా.{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help         " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  --to-day TO_DAY    " }గమ్యం రోజు ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }కొత్త సమయం ({ "HHMMSS" }), అసలు వ్యవధిని ఉంచుతూ{ "\u000a" }{ "  --dry-run          " }మార్పులు చేయకుండా ప్లాన్ చూపండి{ "\u000a" }{ "  -v, --verbose      " }వివరమైన ప్రోగ్రెస్ చూపండి
 
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }జర్నల్ సెగ్మెంట్‌లను పరిశీలించి నిర్వహించండి{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }ఒక రోజు సెగ్మెంట్‌లను జాబితా చేయండి{ "\u000a" }{ "    inspect             " }సెగ్మెంట్ మెటాడేటా చూపండి{ "\u000a" }{ "    verify              " }సెగ్మెంట్ సమగ్రతను ధృవీకరించండి{ "\u000a" }{ "    move                " }సెగ్మెంట్‌ను వేరే రోజు/సమయానికి తరలించండి{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help            " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  -v, --verbose         " }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ "\u000a" }{ "  -d, --debug           " }డీబగ్ లాగింగ్ ఎనేబుల్ చేయండి
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e766572696679 = usage: { "solstone journal segment <command> [options] verify [-h] [--day DAY] [--json]" }{ "\u000a" }{ "                                                  [path]" }{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  path        " }సెగ్మెంట్ పాత్: { "day/stream/segment" }{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help  " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  --day DAY   " }ఒక రోజు సెగ్మెంట్‌లన్నీ ధృవీకరించండి{ "\u000a" }{ "  --json      " }{ "JSON" } గా అవుట్‌పుట్
@@ -9387,6 +9389,14 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = దశ 4 ప్రవాహం చివర బాగుచేయడం తరలింపు తర్వాత అసంగతం: అటామిక్ ప్రచురణ విఫలమైంది
 
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = అప్‌డేట్ చేసిన స్థితి గుర్తులు: { $days }
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6e6f2e6475726174696f6e = మూలం సెగ్మెంట్ కీకి వ్యవధి లేదు
@@ -9436,9 +9446,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = సెగ్�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = సెగ్మెంట్‌ను జర్నల్ యజమాని తొలగించారు
 
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = సెగ్మెంట్ స్థానం ప్లాన్ చేసిన తరలింపుతో సరిపోలేదు
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = గుర్తు చదవలేకపోయింది
+
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = పాస్ అయింది
 

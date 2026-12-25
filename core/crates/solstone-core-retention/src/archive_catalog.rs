@@ -892,6 +892,55 @@ pub fn catalog_day(journal: &Path, day: &str) -> Result<DayCatalog, String> {
     }
 }
 
+/// Why a recording's place can't change while backup refers to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlaceHold {
+    /// Backup holds originals recorded at this place.
+    Originals,
+    /// Part of that day's record is missing or can't be read, so it can't say.
+    Unknown,
+}
+
+/// Whether backup refers to the place `segment_rel` names.
+///
+/// Turning backup off looks for a file by the place its record names. Once the
+/// recording there has moved, a file that later arrives under the same name and
+/// size, or an owner's deletion there, would answer for the only copy.
+/// Callers hold the journal's activity lease, so the record can't change before
+/// they act on the answer.
+pub fn place_hold(journal: &Path, day: &str, segment_rel: &str) -> Option<PlaceHold> {
+    let (layout, stream, dir) = match segment_rel.split('/').collect::<Vec<_>>()[..] {
+        [_, at, dir] if at == day => (SegmentLayout::Direct, "_default", dir),
+        [_, at, stream, dir] if at == day => (SegmentLayout::Named, stream, dir),
+        _ => return Some(PlaceHold::Unknown),
+    };
+    // A journal that never moved originals to backup has no record to ask.
+    if ledger_directory(journal) == Ok(false) {
+        return None;
+    }
+    let Ok(catalog) = catalog_day(journal, day) else {
+        return Some(PlaceHold::Unknown);
+    };
+    if catalog.degraded() || crate::restore_intent::lost_a_line(journal, day) {
+        return Some(PlaceHold::Unknown);
+    }
+    let key = solstone_core_journal_io::segment_key_os(OsStr::new(dir)).unwrap_or(dir);
+    catalog
+        .segments
+        .iter()
+        .filter(|segment| segment.stream == stream)
+        .any(|segment| {
+            segment.active.iter().any(|witness| {
+                match (witness.layout, witness.segment_dir.as_deref()) {
+                    (Some(at), Some(named)) => at == layout && named == dir,
+                    // Records from earlier versions name only the stream and key.
+                    _ => segment.segment == key,
+                }
+            })
+        })
+        .then_some(PlaceHold::Originals)
+}
+
 /// Fresh catalog coverage for an operation retaining its own admitted root.
 ///
 /// Retained directories and exact leaf observations provide read integrity, not

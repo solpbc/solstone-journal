@@ -160,8 +160,39 @@ pub(super) fn land(
                     return Ok(());
                 }
                 let seq = marker_seq(&old.path, &stream)?;
-                let outcome =
-                    solstone_core_segment::relocate_segment(&solstone_core_segment::Relocation {
+                let place = |end: &solstone_core_segment::RelocationEnd| {
+                    solstone_core_retention::archive_catalog::place_hold(
+                        root,
+                        &end.day,
+                        &end.disk_rel,
+                    )
+                };
+                use solstone_core_retention::archive_catalog::PlaceHold;
+                let admit = || {
+                    let why = match place(&old).or_else(|| place(&dest)) {
+                        None => return Ok(()),
+                        Some(PlaceHold::Originals) => "backup refers to one of its places",
+                        Some(PlaceHold::Unknown) => "that day's backup record can't be read",
+                    };
+                    Err(solstone_core_segment::RelocationError::new(why))
+                };
+                // A post that came with a video can have it offloaded to backup
+                // under the post's old date. Keep the post where it is, and the
+                // rest of the page moving, while that is so or can't be told.
+                let wait = |hold: &dyn std::fmt::Display| {
+                    log::warn!("Bluesky post {id} keeps its old date: {hold}");
+                    db.execute(
+                        "UPDATE items SET epoch=?,removed=0 WHERE id=?",
+                        params![epoch, id],
+                    )
+                };
+                // Asked here first, so a post that waits leaves no empty day.
+                if let Err(hold) = admit() {
+                    wait(&hold)?;
+                    return Ok(());
+                }
+                let outcome = match solstone_core_segment::relocate_segment(
+                    &solstone_core_segment::Relocation {
                         journal: root,
                         source: &old,
                         destination: &dest,
@@ -169,8 +200,16 @@ pub(super) fn land(
                         stream: &stream,
                         sequence: seq,
                         locks: LockOptions::default(),
-                    })
-                    .map_err(|_| Error::Storage)?;
+                        admit: &admit,
+                    },
+                ) {
+                    Ok(outcome) => outcome,
+                    Err(solstone_core_segment::RelocationRefusal::Held(hold)) => {
+                        wait(&hold)?;
+                        return Ok(());
+                    }
+                    Err(_) => return Err(Error::Storage),
+                };
                 // Once the directory move succeeded, requeue search and mark
                 // mutated days before surfacing any post-move step failure.
                 let post_move = finish_post_move_bookkeeping(

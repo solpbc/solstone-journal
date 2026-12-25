@@ -1,0 +1,16 @@
+{
+  "description": "Detail when the recording after the moved one no longer refers to it.",
+  "context": "Follows a line that says which step of the move didn't finish.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cd9db6a58caa894548391a8e2476e277c3dd65bf678d0f3633937058c921b762",
+  "max_length": 122,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -286,3 +286,66 @@ fn complete_catalog_refuses_replaced_canonical_root_despite_retained_identity() 
     assert!(root.revalidate_canonical_binding().is_err());
     assert!(read_complete_catalog(&root).is_err());
 }
+
+#[test]
+fn a_place_is_held_while_backup_refers_to_it_or_cannot_say() {
+    const DAY: &str = "20260101";
+    let hold = |ledger: Option<&str>, rel: &str| {
+        let journal = tempfile::tempdir().unwrap();
+        if let Some(ledger) = ledger {
+            let file = path(journal.path(), DAY);
+            fs::create_dir_all(file.parent().unwrap()).unwrap();
+            fs::write(file, ledger).unwrap();
+        }
+        place_hold(journal.path(), DAY, rel)
+    };
+    let direct = "chronicle/20260101/010000_001_full";
+    let earlier = format!("{}\n", archive("snapshot", &["a.flac"]));
+    let bound = format!("{}\n", archive_v2("bound", "a.flac"));
+    // No record at all, and a record that names other places.
+    assert_eq!(hold(None, direct), None);
+    for other in [
+        "chronicle/20260101/020000_001",
+        "chronicle/20260101/desk/010000_001_full",
+        "chronicle/20260101/_default/010000_001",
+    ] {
+        assert_eq!(hold(Some(&bound), other), None, "{other}");
+    }
+    assert_eq!(hold(Some(&bound), direct), Some(PlaceHold::Originals));
+    // The folder is part of the place when the record names it.
+    assert_eq!(hold(Some(&bound), "chronicle/20260101/010000_001"), None);
+    for same in [direct, "chronicle/20260101/010000_001"] {
+        assert_eq!(
+            hold(Some(&earlier), same),
+            Some(PlaceHold::Originals),
+            "{same}"
+        );
+    }
+    // Brought back: nothing refers to the place any more.
+    let restored = format!(
+        "{earlier}{}\n",
+        json!({"event_kind":"restore", "time":3, "day":DAY, "stream":"_default", "segment":"010000_001"})
+    );
+    assert_eq!(hold(Some(&restored), direct), None);
+    // A line that doesn't read, or was cut off and set aside, may have named it.
+    assert_eq!(hold(Some("{\n"), direct), Some(PlaceHold::Unknown));
+    let journal = tempfile::tempdir().unwrap();
+    let file = path(journal.path(), DAY);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(
+        file.with_file_name(format!(
+            "{DAY}{}1",
+            solstone_core_journal_io::durability::SET_ASIDE_MARKER
+        )),
+        "{",
+    )
+    .unwrap();
+    assert_eq!(
+        place_hold(journal.path(), DAY, direct),
+        Some(PlaceHold::Unknown)
+    );
+    assert_eq!(
+        place_hold(journal.path(), "20260102", "chronicle/20260102/010000_001"),
+        None
+    );
+}

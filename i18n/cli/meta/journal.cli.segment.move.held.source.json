@@ -1,0 +1,32 @@
+{
+  "description": "Refusal when backup holds originals of the recording to move.",
+  "context": "Printed in the terminal instead of moving. path is day/stream/segment. command and day are typed as shown.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6c30b226bf935c71e146cd3de3d0fccc96a2436402bc4321ae3a488e0fc39cc9",
+  "max_length": 345,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone journal backup offload restore"
+    }
+  ]
+}

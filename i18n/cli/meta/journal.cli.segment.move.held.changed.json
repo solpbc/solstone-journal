@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when the recordings that follow this one changed between planning and moving.",
+  "context": "Printed in the terminal instead of moving. Nothing was written.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de4e776120e5c959f9bba978c7bf9a107d1032447175b229654414a01aecc4cc",
+  "max_length": 225,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

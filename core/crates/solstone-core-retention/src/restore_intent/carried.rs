@@ -24,7 +24,7 @@ use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::activity_obligations::{
     IntentRead, NativeObligation, observe_obligations, observe_settled,
 };
-use solstone_core_journal_io::durability::{SET_ASIDE_MARKER, set_aside_into};
+use solstone_core_journal_io::durability::set_aside_into;
 use solstone_core_journal_io::entry::sync_dir;
 #[cfg(unix)]
 use solstone_core_journal_io::entry::sync_root;
@@ -41,7 +41,7 @@ use solstone_core_trash::{Item, State, claimed_paths, held_file, holding};
 use super::abandoned::local::{
     Leaf, download_stage_location, finish_recorded_restore, remove_intent,
 };
-use super::kept::{OFFLOAD, Recording, begins, modified_ms, recording, within};
+use super::kept::{OFFLOAD, Recording, begins, lost_a_line, modified_ms, recording, within};
 use super::{RESTORE_DOWNLOAD_LEAF, RestoreIntent, selected_name};
 use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
 use crate::archive_catalog::{ArchiveWitness, JournalCatalog, read_complete_catalog};
@@ -837,19 +837,6 @@ impl Place<'_> {
     fn is_in(&self, day: &str, stream: &str, dir: &str) -> bool {
         self.day == day && self.stream == stream && self.dir == dir
     }
-}
-
-/// Whether a line of a day's offload record was cut off and set aside. It may
-/// have named the only copy of a file.
-pub(crate) fn lost_a_line(journal: &Path, day: &str) -> bool {
-    let cut = format!("{day}{SET_ASIDE_MARKER}");
-    fs::read_dir(journal.join(OFFLOAD)).map_or(true, |mut files| {
-        files.any(|file| {
-            file.map_or(true, |file| {
-                file.file_name().to_string_lossy().starts_with(&cut)
-            })
-        })
-    })
 }
 
 /// An entry that names the original without saying its owner let it go: erasing

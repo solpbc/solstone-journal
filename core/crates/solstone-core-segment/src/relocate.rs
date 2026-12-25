@@ -12,6 +12,11 @@
 //! The directory move is the pivot. It either happens or nothing does, so its
 //! failure is a refusal. Every later step can fail on its own without unwinding
 //! the move, so each reports separately and the caller decides what that means.
+//!
+//! Records elsewhere can name a segment's place: a Glow's receipt, and the
+//! backup's record of its originals. A move that would leave one of those
+//! naming the wrong recording is refused before the pivot. Every lock a later
+//! step needs is taken before it too.
 
 use std::collections::BTreeSet;
 use std::error::Error;
@@ -21,11 +26,16 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use solstone_core_journal_io::{
     AtomicWriteOptions, JsonWriteOptions, LockOptions, atomic_replace, ensure_directory,
-    find_available_segment, hold_path_gate, read_text, rename_within, write_json,
+    find_available_segment, hold_lock, hold_path_gate, read_text, rename_within, write_json,
 };
 
 use crate::cooperation::Cooperation;
-use crate::stream_repair::{MarkerTail, RepairOutcome, repair_stream_tail_from_markers};
+use crate::stream_record::stream_record_path;
+use crate::stream_repair::{
+    MarkerTail, RepairOutcome, TailMarkerCopy, repair_held_stream_tail,
+    repair_stream_tail_from_markers,
+};
+use crate::{SegmentError, StreamAdvance, is_safe_stream_component};
 
 /// A relocation step that could not be completed.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -77,8 +87,11 @@ pub struct Relocation<'a> {
     pub stream: &'a str,
     /// The source marker sequence carried onto the destination.
     pub sequence: u64,
-    /// How the stream record is locked during the tail repair.
+    /// How the stream record is locked, from before the move to the tail repair.
     pub locks: LockOptions,
+    /// The caller's last check, made with every lock held and nothing changed.
+    /// Records this crate can't read, such as the backup's, are checked here.
+    pub admit: &'a dyn Fn() -> Result<(), RelocationError>,
 }
 
 /// Why a relocation did not move the directory. A destination parent may exist.
@@ -86,6 +99,8 @@ pub struct Relocation<'a> {
 pub enum RelocationRefusal {
     /// The destination appeared between planning and the move.
     DestinationExists,
+    /// This recording can't be moved from or to these places. Nothing changed.
+    Held(RelocationError),
     /// The directory move itself failed.
     Failed(RelocationError),
 }
@@ -150,12 +165,23 @@ pub fn relocate_segment_for(
         .map_err(|error| RelocationRefusal::Failed(RelocationError(error.to_string())))?;
     let _live_locks = claim_pivots(
         [
-            relocation.source.path.clone(),
-            relocation.destination.path.clone(),
-        ],
+            Some(relocation.source),
+            Some(relocation.destination),
+            relocation.successor,
+        ]
+        .into_iter()
+        .flatten()
+        .map(|end| end.path.clone()),
         locale,
     )
     .map_err(RelocationRefusal::Failed)?;
+    // A stream that is advancing now would leave the later steps undone, and a
+    // moved tail that its record still names stops every upload after it.
+    let record = stream_record_path(guard.journal(), relocation.stream);
+    let record_lock = (is_safe_stream_component(relocation.stream) && record.exists())
+        .then(|| hold_lock(&record, relocation.locks))
+        .transpose()
+        .map_err(|error| RelocationRefusal::Failed(RelocationError(error.to_string())))?;
     let admitted = solstone_core_journal_io::JournalRoot::open(&relocation.source.path)
         .map_err(|error| RelocationRefusal::Failed(RelocationError(error.to_string())))?;
     admitted
@@ -174,6 +200,16 @@ pub fn relocate_segment_for(
             )));
         }
     }
+    if crate::glow::bound_to_its_place(
+        relocation.journal,
+        &relocation.source.path,
+        &relocation.destination.disk_rel,
+    ) {
+        return Err(RelocationRefusal::Held(RelocationError::new(
+            solstone_core_cli_copy::render_for(locale, "journal.cli.segment.relocation.glow", &[]),
+        )));
+    }
+    (relocation.admit)().map_err(RelocationRefusal::Held)?;
     guard
         .before_phase(&[&relocation.source.path, &relocation.destination.path])
         .map_err(|error| RelocationRefusal::Failed(RelocationError(error)))?;
@@ -190,24 +226,26 @@ pub fn relocate_segment_for(
         guard
             .before_phase(&[&end.path])
             .map_err(RelocationError)
-            .and_then(|()| patch_successor(end, &destination.day, &destination.segment, &guard))
+            .and_then(|()| {
+                let record = record_lock.is_some().then_some(record.as_path());
+                patch_successor(relocation, end, record, &guard, &mut mutated_days)
+            })
     });
-    if successor.as_ref().is_some_and(Result::is_ok)
-        && let Some(successor) = relocation.successor
-    {
-        mutated_days.insert(successor.day.clone());
-    }
     let tail = if guard.before_phase(&[&destination.path]).is_ok() {
-        repair_stream_tail_from_markers(
-            guard.journal(),
-            relocation.stream,
-            &MarkerTail {
-                last_day: &destination.day,
-                last_segment: &destination.segment,
-                max_seq: relocation.sequence,
-            },
-            relocation.locks,
-        )
+        let tail = MarkerTail {
+            last_day: &destination.day,
+            last_segment: &destination.segment,
+            max_seq: relocation.sequence,
+        };
+        match &record_lock {
+            Some(_) => repair_held_stream_tail(&record, &tail, own_marker(destination).as_ref()),
+            None => repair_stream_tail_from_markers(
+                guard.journal(),
+                relocation.stream,
+                &tail,
+                relocation.locks,
+            ),
+        }
     } else {
         RepairOutcome::WriteFailed
     };
@@ -384,41 +422,63 @@ fn rewrite_events(
     Ok(count)
 }
 
+/// What a segment's own marker says of its place in the stream. A move leaves it
+/// as it was.
+fn own_marker(end: &RelocationEnd) -> Option<StreamAdvance> {
+    let text = read_text(end.path.join("stream.json"), String::new()).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+/// Repoint the marker after the moved segment, and the exact copy of it that the
+/// stream record keeps while that segment is the tail. `record` is the held
+/// stream record, when there is one.
 fn patch_successor(
+    relocation: &Relocation<'_>,
     successor: &RelocationEnd,
-    day: &str,
-    segment: &str,
+    record: Option<&Path>,
     guard: &Cooperation,
+    mutated_days: &mut BTreeSet<String>,
 ) -> Result<(), RelocationError> {
+    let refused =
+        |id| RelocationError::new(solstone_core_cli_copy::render_for(guard.locale, id, &[]));
+    let unreadable = || refused("journal.cli.segment.relocation.marker");
     let path = successor.path.join("stream.json");
-    let text = read_text(&path, String::new()).map_err(|_| {
-        RelocationError::new(solstone_core_cli_copy::render_for(
-            guard.locale,
-            "journal.cli.segment.relocation.marker",
-            &[],
-        ))
-    })?;
-    let mut marker = serde_json::from_str::<Value>(&text).map_err(|_| {
-        RelocationError::new(solstone_core_cli_copy::render_for(
-            guard.locale,
-            "journal.cli.segment.relocation.marker",
-            &[],
-        ))
-    })?;
-    let object = marker.as_object_mut().ok_or_else(|| {
-        RelocationError::new(solstone_core_cli_copy::render_for(
-            guard.locale,
-            "journal.cli.segment.relocation.marker",
-            &[],
-        ))
-    })?;
-    object.insert("prev_day".to_owned(), Value::String(day.to_owned()));
-    object.insert("prev_segment".to_owned(), Value::String(segment.to_owned()));
+    let text = read_text(&path, String::new()).map_err(|_| unreadable())?;
+    let mut marker = serde_json::from_str::<Value>(&text).map_err(|_| unreadable())?;
+    let before =
+        serde_json::from_value::<StreamAdvance>(marker.clone()).map_err(|_| unreadable())?;
+    if marker["stream"] != relocation.stream
+        || before.prev_day.as_deref() != Some(&relocation.source.day)
+        || before.prev_segment.as_deref() != Some(&relocation.source.segment)
+    {
+        return Err(refused("journal.cli.segment.relocation.successor"));
+    }
+    let after = StreamAdvance {
+        prev_day: Some(relocation.destination.day.clone()),
+        prev_segment: Some(relocation.destination.segment.clone()),
+        seq: before.seq,
+    };
+    marker["prev_day"] = Value::from(relocation.destination.day.as_str());
+    marker["prev_segment"] = Value::from(relocation.destination.segment.as_str());
     guard
         .before_phase(&[&successor.path])
         .map_err(RelocationError)?;
-    write_json(path, &marker, JsonWriteOptions::default())
-        .map_err(|error| RelocationError(error.to_string()))
+    let failed = |error: SegmentError| RelocationError(error.to_string());
+    let copy = match record {
+        Some(record) => TailMarkerCopy::take(record, &successor.day, &successor.segment, &before)
+            .map_err(failed)?,
+        None => None,
+    };
+    let written = write_json(path, &marker, JsonWriteOptions::default())
+        .map_err(|error| RelocationError(error.to_string()));
+    if written.is_ok() {
+        mutated_days.insert(successor.day.clone());
+    }
+    let kept = copy.map_or(Ok(()), |copy| {
+        copy.put(if written.is_ok() { &after } else { &before })
+            .map_err(failed)
+    });
+    written.and(kept)
 }
 
 #[cfg(test)]
@@ -516,6 +576,7 @@ mod tests {
             stream,
             sequence,
             locks: LockOptions::default(),
+            admit: &|| Ok(()),
         }
     }
 
@@ -588,6 +649,443 @@ mod tests {
             );
         }
         assert_eq!(repaired["last_day"], "20260305");
+    }
+
+    fn device() -> String {
+        format!("sha256:{}", "1".repeat(64))
+    }
+
+    /// Upload to a bound stream as ingest does, creating the segment's folder.
+    fn upload(fixture: &Fixture, day: &str, segment: &str) -> Result<StreamAdvance, SegmentError> {
+        let dir = crate::SegmentDir::resolve(fixture.path(), day, segment, "desk").unwrap();
+        fs::create_dir_all(dir.path()).unwrap();
+        crate::advance_bound_stream(
+            "desk",
+            day,
+            segment,
+            &dir,
+            crate::StreamHints::default(),
+            &device(),
+            "desk",
+        )
+    }
+
+    /// A stream whose first recordings came in the way uploads do.
+    fn uploaded(segments: &[(&str, &str)]) -> Fixture {
+        let fixture = Fixture::new();
+        crate::bind_named_stream(
+            fixture.path(),
+            segments[0].0,
+            segments[0].1,
+            "desk",
+            &device(),
+            "desk",
+            &crate::StreamHints::default(),
+        )
+        .unwrap();
+        for (day, segment) in segments {
+            upload(&fixture, day, segment).unwrap();
+        }
+        fixture
+    }
+
+    fn record_of(fixture: &Fixture) -> Value {
+        let path = stream_record_path(fixture.path(), "desk");
+        serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+    }
+
+    fn marker_of(end: &RelocationEnd) -> Value {
+        serde_json::from_slice(&fs::read(end.path.join("stream.json")).unwrap()).unwrap()
+    }
+
+    fn move_first(fixture: &Fixture, back: bool) -> RelocationOutcome {
+        let mut ends = [
+            fixture.end("20260304", "desk", "090000_60"),
+            fixture.end("20260303", "desk", "090000_60"),
+        ];
+        if back {
+            ends.reverse();
+        }
+        let next = fixture.end("20260304", "desk", "100000_60");
+        relocate_segment(&relocation(
+            fixture.path(),
+            &ends[0],
+            &ends[1],
+            Some(&next),
+            "desk",
+            1,
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn uploads_continue_after_the_recording_before_the_latest_moves() {
+        let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+        let next = fixture.end("20260304", "desk", "100000_60");
+        let outcome = move_first(&fixture, false);
+        assert_eq!(outcome.successor, Some(Ok(())));
+        assert_eq!(
+            outcome.tail,
+            RepairOutcome::Unchanged(crate::UnchangedReason::RecordAhead)
+        );
+        let (record, marker) = (record_of(&fixture), marker_of(&next));
+        assert_eq!(marker["prev_day"], "20260303");
+        for key in ["prev_day", "prev_segment", "seq"] {
+            assert_eq!(record["last_marker"][key], marker[key], "{key}");
+        }
+        assert_eq!(record["seq"], 2);
+        // The latest one sent again, then a new one.
+        let again = upload(&fixture, "20260304", "100000_60").unwrap();
+        assert_eq!(
+            (again.seq, again.prev_day.as_deref()),
+            (2, Some("20260303"))
+        );
+        assert_eq!(upload(&fixture, "20260304", "110000_60").unwrap().seq, 3);
+    }
+
+    #[test]
+    fn a_later_tail_and_a_copy_that_already_disagrees_are_left_as_they_are() {
+        // The recording after the moved one isn't the latest.
+        let fixture = uploaded(&[
+            ("20260304", "090000_60"),
+            ("20260304", "100000_60"),
+            ("20260304", "110000_60"),
+        ]);
+        let before = record_of(&fixture);
+        assert_eq!(move_first(&fixture, false).successor, Some(Ok(())));
+        assert_eq!(record_of(&fixture), before);
+        assert_eq!(upload(&fixture, "20260304", "120000_60").unwrap().seq, 4);
+
+        // A stream stopped by an earlier version's move: only the marker went.
+        let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+        let stopped = record_of(&fixture);
+        move_first(&fixture, false);
+        write_json(
+            stream_record_path(fixture.path(), "desk"),
+            &stopped,
+            JsonWriteOptions::default(),
+        )
+        .unwrap();
+        assert!(upload(&fixture, "20260304", "110000_60").is_err());
+        assert_eq!(record_of(&fixture), stopped);
+        // Moving the recording back makes the two agree again.
+        assert_eq!(move_first(&fixture, true).successor, Some(Ok(())));
+        assert_eq!(record_of(&fixture), stopped);
+        assert_eq!(upload(&fixture, "20260304", "110000_60").unwrap().seq, 3);
+
+        // One that disagrees for another reason isn't made to agree by a move.
+        let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+        let mut other = record_of(&fixture);
+        other["last_marker"]["prev_day"] = json!("20260301");
+        write_json(
+            stream_record_path(fixture.path(), "desk"),
+            &other,
+            JsonWriteOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(move_first(&fixture, false).successor, Some(Ok(())));
+        assert_eq!(record_of(&fixture), other);
+        assert!(upload(&fixture, "20260304", "110000_60").is_err());
+    }
+
+    #[test]
+    fn every_stop_while_the_next_marker_changes_leaves_a_stream_that_advances() {
+        for stop in ["copy taken", "marker written", "marker not written"] {
+            let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+            let next = fixture.end("20260304", "desk", "100000_60");
+            let path = stream_record_path(fixture.path(), "desk");
+            let advance: StreamAdvance = serde_json::from_value(marker_of(&next)).unwrap();
+            let copy = TailMarkerCopy::take(&path, "20260304", "100000_60", &advance)
+                .unwrap()
+                .expect("the copy is the marker");
+            assert!(record_of(&fixture).get("last_marker").is_none());
+            if stop == "marker written" {
+                let mut marker = marker_of(&next);
+                marker["prev_day"] = json!("20260303");
+                write_json(
+                    next.path.join("stream.json"),
+                    &marker,
+                    JsonWriteOptions::default(),
+                )
+                .unwrap();
+            } else if stop == "marker not written" {
+                copy.put(&advance).unwrap();
+                assert_eq!(record_of(&fixture)["last_marker"]["prev_day"], "20260304");
+            }
+            assert_eq!(
+                upload(&fixture, "20260304", "110000_60").unwrap().seq,
+                3,
+                "{stop}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_move_refuses_before_it_starts_when_it_could_not_finish() {
+        // The recording before the latest, and the latest itself.
+        for (segment, successor, seq) in [("090000_60", true, 1), ("100000_60", false, 2)] {
+            for held in ["stream record", "next recording", "caller"] {
+                if held == "next recording" && !successor {
+                    continue;
+                }
+                let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+                let source = fixture.end("20260304", "desk", segment);
+                let destination = fixture.end("20260303", "desk", segment);
+                let next = fixture.end("20260304", "desk", "100000_60");
+                let before = (record_of(&fixture), marker_of(&source), marker_of(&next));
+                let no_wait = LockOptions {
+                    timeout: std::time::Duration::ZERO,
+                    ..LockOptions::default()
+                };
+                let record = stream_record_path(fixture.path(), "desk");
+                let _record =
+                    (held == "stream record").then(|| hold_lock(&record, no_wait).unwrap());
+                let _next = (held == "next recording").then(|| {
+                    crate::output_attempt::SegmentMutation::acquire(&next.path, no_wait).unwrap()
+                });
+                let seen = std::cell::Cell::new(false);
+                let admit = || {
+                    // Everything the later steps need is already held.
+                    assert!(hold_lock(&record, no_wait).is_err());
+                    for path in [&source.path, &destination.path, &next.path] {
+                        let taken = crate::output_attempt::SegmentMutation::acquire(path, no_wait);
+                        assert!(taken.is_err());
+                    }
+                    seen.set(true);
+                    Err(RelocationError::new("held"))
+                };
+                let mut request = relocation(
+                    fixture.path(),
+                    &source,
+                    &destination,
+                    successor.then_some(&next),
+                    "desk",
+                    seq,
+                );
+                request.locks = no_wait;
+                request.admit = &admit;
+                let refused = relocate_segment(&request).unwrap_err();
+                assert_eq!(
+                    matches!(refused, RelocationRefusal::Held(_)),
+                    held == "caller",
+                    "{held}: {refused:?}"
+                );
+                assert_eq!(seen.get(), held == "caller");
+                assert!(!destination.path.exists());
+                assert_eq!(
+                    before,
+                    (record_of(&fixture), marker_of(&source), marker_of(&next))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_next_recording_that_follows_another_one_is_left_as_it_is() {
+        let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+        let next = fixture.end("20260304", "desk", "100000_60");
+        for (key, value) in [("prev_segment", "080000_60"), ("stream", "other")] {
+            let original = marker_of(&next);
+            let mut marker = original.clone();
+            marker[key] = json!(value);
+            fs::write(next.path.join("stream.json"), marker.to_string()).unwrap();
+            let record = record_of(&fixture);
+            let ends = [
+                fixture.end("20260304", "desk", "090000_60"),
+                fixture.end("20260303", "desk", "090000_60"),
+            ];
+            let go = |from: &RelocationEnd, to: &RelocationEnd| {
+                relocate_segment(&relocation(
+                    fixture.path(),
+                    from,
+                    to,
+                    Some(&next),
+                    "desk",
+                    1,
+                ))
+                .unwrap()
+            };
+            assert!(go(&ends[0], &ends[1]).successor.unwrap().is_err());
+            assert_eq!(marker_of(&next), marker);
+            assert_eq!(record_of(&fixture), record);
+            assert!(go(&ends[1], &ends[0]).successor.unwrap().is_err());
+            fs::write(next.path.join("stream.json"), original.to_string()).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_stream_record_that_cannot_be_read_does_not_stop_the_next_marker() {
+        for damaged in ["{\"seq\":", "[]", "{\"seq\":\"two\"}"] {
+            let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+            let next = fixture.end("20260304", "desk", "100000_60");
+            let record = stream_record_path(fixture.path(), "desk");
+            fs::write(&record, damaged).unwrap();
+            let outcome = move_first(&fixture, false);
+            assert_eq!(outcome.successor, Some(Ok(())), "{damaged}");
+            assert_eq!(outcome.tail, RepairOutcome::Malformed, "{damaged}");
+            assert_eq!(marker_of(&next)["prev_day"], "20260303");
+            assert_eq!(fs::read_to_string(&record).unwrap(), damaged);
+        }
+    }
+
+    #[test]
+    fn the_latest_recording_keeps_its_exact_copy_when_it_moves() {
+        let fixture = uploaded(&[("20260304", "090000_60"), ("20260304", "100000_60")]);
+        let before = record_of(&fixture);
+        let latest = fixture.end("20260304", "desk", "100000_60");
+        let destination = fixture.end("20260305", "desk", "100000_60");
+        let go = |from: &RelocationEnd, to: &RelocationEnd| {
+            relocate_segment(&relocation(fixture.path(), from, to, None, "desk", 2)).unwrap()
+        };
+        assert_eq!(go(&latest, &destination).tail, RepairOutcome::Repaired);
+        let after = record_of(&fixture);
+        assert_eq!(after["last_day"], "20260305");
+        assert_eq!(after["last_marker"], before["last_marker"]);
+        assert!(after["last_marker"].is_object());
+        // A copy that disagrees with the marker is dropped, as it always was.
+        let mut other = after.clone();
+        other["last_marker"]["prev_day"] = json!("20260301");
+        write_json(
+            stream_record_path(fixture.path(), "desk"),
+            &other,
+            JsonWriteOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(go(&destination, &latest).tail, RepairOutcome::Repaired);
+        assert!(record_of(&fixture).get("last_marker").is_none());
+        assert_eq!(upload(&fixture, "20260304", "110000_60").unwrap().seq, 3);
+    }
+
+    #[test]
+    fn a_memory_saves_after_the_latest_one_moves() {
+        let fixture = Fixture::new();
+        let source = "f".repeat(64);
+        let cid = format!("sha256:{source}");
+        let stream = format!("agent-memory-{source}");
+        let save = |segment: &str| {
+            let dir =
+                crate::SegmentDir::resolve(fixture.path(), "20260304", segment, &stream).unwrap();
+            fs::create_dir_all(dir.path()).unwrap();
+            let live = solstone_core_journal_io::hold_lock(dir.path(), LockOptions::default());
+            crate::advance_agent_memory_stream(
+                &stream,
+                "20260304",
+                segment,
+                &dir,
+                &cid,
+                &source,
+                &live.unwrap(),
+            )
+        };
+        crate::bind_agent_memory_stream(
+            fixture.path(),
+            "20260304",
+            "090000_1",
+            &stream,
+            &cid,
+            &source,
+        )
+        .unwrap();
+        save("090000_1").unwrap();
+        save("100000_1").unwrap();
+        relocate_segment(&relocation(
+            fixture.path(),
+            &fixture.end("20260304", &stream, "100000_1"),
+            &fixture.end("20260303", &stream, "100000_1"),
+            None,
+            &stream,
+            2,
+        ))
+        .unwrap();
+        let third = save("110000_1").unwrap();
+        assert_eq!(
+            (third.seq, third.prev_day.as_deref()),
+            (3, Some("20260303"))
+        );
+    }
+
+    #[test]
+    fn a_glow_stays_where_its_receipt_names_or_goes_back_there() {
+        const ID: &str = "00000000-0000-4000-8000-000000000002";
+        for device in [None, Some("watch")] {
+            let fixture = Fixture::new();
+            // The journal is often reached by a path that isn't its canonical one.
+            #[cfg(unix)]
+            let link = {
+                let link = fixture.path().join("here");
+                std::os::unix::fs::symlink(fixture.path(), &link).unwrap();
+                link
+            };
+            #[cfg(windows)]
+            let link = fixture.path().to_path_buf();
+            let source = fixture.end("20260304", "lab_glow", "090000_60");
+            let destination = fixture.end("20260305", "lab_glow", "090000_60");
+            fixture.create(&source, json!({"stream": "lab_glow", "seq": 1}));
+            let mut manifest = json!({
+                "id": ID, "source": "glow", "owner": true, "opened_at": "2026-03-04T09:00:00Z",
+                "duration_ms": 60000, "text": "", "typing_ms": [],
+                "media": [{"file": "glow-0.gwav", "kind": "voice", "at_ms": 0}],
+            });
+            if let Some(device) = device {
+                manifest["device"] = json!(device);
+            }
+            let manifest = manifest.to_string();
+            fs::write(source.path.join("glow.json"), &manifest).unwrap();
+            fs::write(source.path.join("glow-0.gwav"), b"voice").unwrap();
+            let proof = |name: &str, bytes: &[u8]| {
+                let digest = <sha2::Sha256 as sha2::Digest>::digest(bytes);
+                json!({"written": name, "size": bytes.len(), "sha256": format!("{digest:x}")})
+            };
+            let event = json!({
+                "record_type": "device_ingest", "stream": "lab_glow", "cid": "lab",
+                "source": if device.is_some() { "watch-glow" } else { "glow" },
+                "day": "20260304", "segment": "090000_60",
+                "files": [proof("glow.json", manifest.as_bytes()), proof("glow-0.gwav", b"voice")],
+            });
+            fs::write(source.path.join("events.jsonl"), format!("{event}\n")).unwrap();
+            let received = fixture.path().join("config").join("glow").join("received");
+            fs::create_dir_all(&received).unwrap();
+            fs::write(
+                received.join(ID),
+                json!({"done": true, "day": "20260304", "stream": "lab_glow",
+                    "key": "090000_60", "cid": "lab"})
+                .to_string(),
+            )
+            .unwrap();
+            let go = |from: &RelocationEnd, to: &RelocationEnd| {
+                relocate_segment(&relocation(&link, from, to, None, "lab_glow", 1))
+            };
+            let loads = |end: &RelocationEnd| crate::glow::load(&end.path).is_some();
+            assert_eq!(loads(&source), crate::glow::ENABLED);
+            assert!(matches!(
+                go(&source, &destination),
+                Err(RelocationRefusal::Held(_))
+            ));
+            assert!(source.path.is_dir() && !destination.path.exists());
+            assert_eq!(loads(&source), crate::glow::ENABLED);
+            // As an earlier version left it: only the way back is open.
+            fs::create_dir_all(destination.path.parent().unwrap()).unwrap();
+            fs::rename(&source.path, &destination.path).unwrap();
+            let events = destination.path.join("events.jsonl");
+            let moved = fs::read_to_string(&events)
+                .unwrap()
+                .replace("20260304", "20260305");
+            fs::write(&events, moved).unwrap();
+            assert!(!loads(&destination));
+            let third = fixture.end("20260306", "lab_glow", "090000_60");
+            assert!(matches!(
+                go(&destination, &third),
+                Err(RelocationRefusal::Held(_))
+            ));
+            go(&destination, &source).unwrap();
+            assert_eq!(loads(&source), crate::glow::ENABLED);
+            // Without its receipt nothing shows where it belongs.
+            fs::remove_file(received.join(ID)).unwrap();
+            assert!(matches!(
+                go(&source, &destination),
+                Err(RelocationRefusal::Held(_))
+            ));
+        }
     }
 
     /// Five of the looks come after the folder has moved, where only the import

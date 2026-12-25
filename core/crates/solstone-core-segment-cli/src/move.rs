@@ -5,9 +5,11 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_cli_copy as copy;
+use solstone_core_retention::archive_catalog::{PlaceHold, place_hold};
 use solstone_core_segment::{
-    DEFAULT_STREAM, LockOptions, Relocation, RelocationOutcome, RelocationRefusal, RepairOutcome,
-    available_segment_key, read_text, relocate_segment_for, touch_stream_health_marker,
+    DEFAULT_STREAM, LockOptions, Relocation, RelocationError, RelocationOutcome, RelocationRefusal,
+    RepairOutcome, available_segment_key, read_text, relocate_segment_for,
+    touch_stream_health_marker,
 };
 
 use crate::index::{SegmentIndexStatus, read_segment_index};
@@ -195,6 +197,15 @@ pub(crate) fn build_plan(
         locale,
     )
     .map_err(MoveRefusal::Message)?;
+    if solstone_core_segment::glow::bound_to_its_place(journal, &source.path, &destination.disk_rel)
+    {
+        return Err(MoveRefusal::Message(copy::render_for(
+            locale,
+            "journal.cli.segment.relocation.glow",
+            &[],
+        )));
+    }
+    check_backup(journal, &source, &destination, locale).map_err(MoveRefusal::Message)?;
     Ok(MovePlan {
         source,
         destination,
@@ -204,6 +215,67 @@ pub(crate) fn build_plan(
         events,
         index,
     })
+}
+
+/// Refuse a move that would leave the backup's record naming the wrong place.
+fn check_backup(
+    journal: &Path,
+    source: &SegmentLocation,
+    destination: &SegmentLocation,
+    locale: &str,
+) -> Result<(), String> {
+    // Where to get help follows the two refusals the owner can't settle alone.
+    let with_help = |said: String| {
+        let support = "journal.cli.backup.step.support";
+        format!("{said}\n{}", copy::render_for(locale, support, &[]))
+    };
+    for end in [source, destination] {
+        return Err(match place_hold(journal, &end.day, &end.disk_rel) {
+            None => continue,
+            Some(PlaceHold::Originals) if std::ptr::eq(end, source) => copy::display_for(
+                locale,
+                "journal.cli.segment.move.held.source",
+                [("path", &end.token()), ("day", &end.day)],
+            ),
+            Some(PlaceHold::Originals) => with_help(copy::display_for(
+                locale,
+                "journal.cli.segment.move.held.destination",
+                [("path", &end.token())],
+            )),
+            Some(PlaceHold::Unknown) => with_help(copy::display_for(
+                locale,
+                "journal.cli.segment.move.held.unknown",
+                [("day", &end.day)],
+            )),
+        });
+    }
+    Ok(())
+}
+
+/// Check again with every lock held, because planning reads without them. A
+/// recording that arrived since can be on any day, so this reads as many
+/// markers as planning just did.
+fn check_plan(journal: &Path, plan: &MovePlan, locale: &str) -> Result<(), RelocationError> {
+    let now = successors(
+        journal,
+        &plan.source.day,
+        &plan.marker_stream,
+        &plan.source.segment,
+        locale,
+    )
+    .map_err(RelocationError::new)?;
+    if !now
+        .iter()
+        .map(SegmentLocation::token)
+        .eq(plan.successors.iter().map(SegmentLocation::token))
+    {
+        return Err(RelocationError::new(copy::render_for(
+            locale,
+            "journal.cli.segment.move.held.changed",
+            &[],
+        )));
+    }
+    check_backup(journal, &plan.source, &plan.destination, locale).map_err(RelocationError::new)
 }
 
 pub(crate) fn render_plan(plan: &MovePlan) -> String {
@@ -317,6 +389,7 @@ pub(crate) fn execute_plan(
         stream: &plan.marker_stream,
         sequence: plan.marker.get("seq").and_then(Value::as_u64).unwrap_or(0),
         locks,
+        admit: &|| check_plan(journal, plan, locale),
     }) {
         Ok(outcome) => outcome,
         Err(RelocationRefusal::DestinationExists) => {
@@ -330,6 +403,13 @@ pub(crate) fn execute_plan(
                         [("destination", &(plan.destination.token()))]
                     )
                 ),
+                exit_code: 1,
+            };
+        }
+        Err(RelocationRefusal::Held(error)) => {
+            return MoveExecution {
+                stdout,
+                stderr: format!("{error}\n"),
                 exit_code: 1,
             };
         }
@@ -455,7 +535,9 @@ pub(crate) fn execute_plan(
         }),
     }
     match outcome.tail {
-        RepairOutcome::Repaired | RepairOutcome::Unchanged(_) => stdout.push_str(&format!(
+        // A stream whose last recording is another one had nothing to rebuild.
+        RepairOutcome::Unchanged(_) => {}
+        RepairOutcome::Repaired => stdout.push_str(&format!(
             "  {}\n",
             copy::display_for(
                 locale,

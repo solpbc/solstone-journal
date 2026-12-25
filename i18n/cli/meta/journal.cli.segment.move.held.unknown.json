@@ -1,0 +1,21 @@
+{
+  "description": "Refusal when the backup's record for a day is damaged.",
+  "context": "Printed in the terminal instead of moving. day is YYYYMMDD.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e6a97f4d76468f70045104befa31adf3ec5573489d41ac6536b75cdc1a2c3244",
+  "max_length": 428,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
