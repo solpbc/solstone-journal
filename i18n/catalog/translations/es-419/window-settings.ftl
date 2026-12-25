@@ -2513,7 +2513,7 @@ journal.window.support.report.automatic.disclosure = el diario no envía un repo
 
 journal.window.support.report.open = hacer un reporte
 
-journal.window.support.report.review.disclosure = haz un reporte aquí, o usa "reportar esto" junto a cualquier error. vas a revisar todo antes de que el diario abra el sitio de soporte.
+journal.window.support.report.review.disclosure = haz un reporte aquí. vas a revisar todo antes de que el diario abra el sitio de soporte.
 
 journal.window.support.requests.link = seguir solicitudes
 

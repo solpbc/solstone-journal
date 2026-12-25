@@ -4702,7 +4702,7 @@ journal.window.facets.activities.media.move.heading.screenshot = မျက်န
 
 journal.window.facets.activities.media.move.receipt = "{ $activity_title }" သို့ ရွှေ့ပြီး။
 
-journal.window.facets.activities.media.open.image = ပုံအပြည့် ဖွင့်
+journal.window.facets.activities.media.open.image = အရွယ်အစားအပြည့် ပြ
 
 journal.window.facets.activities.media.open.label.photo = ဓာတ်ပုံ ဖွင့်၊ { $time }
 
@@ -4934,3 +4934,13 @@ journal.window.facets.curation.ambiguity.which.ticked = အမှန်ခြစ
 journal.window.facets.curation.ambiguity.yes = ဟုတ်ပါသည်
 
 journal.window.facets.curation.review.lead = သင့်ဂျာနယ်၏ အခိုင်မာဆုံး အကြံပြုချက်များကို ဦးစွာ ပြထားသည်။ ကျန်အရာများ စောင့်နိုင်ပြီး မဖြေခဲ့လျှင်လည်း ဘာမှ မပျက်ပါ။
+
+journal.window.facets.activities.media.fit = ဝင်းဒိုးအတွင်း အံဝင်အောင် ပြ
+journal.window.facets.curation.answered.choice = ရွေးချယ်ခဲ့သည်: { $choice }
+journal.window.facets.curation.answered.merged = { $name } ထဲသို့ ပေါင်းစည်းပြီး။
+journal.window.map.count.photo = { $quantity ->
+   *[other] ဓာတ်ပုံ { $count } ပုံ
+}
+journal.window.map.count.photo.over = { $quantity ->
+   *[other] { $duration } ကာလအတွင်း ဓာတ်ပုံ { $count } ပုံ
+}

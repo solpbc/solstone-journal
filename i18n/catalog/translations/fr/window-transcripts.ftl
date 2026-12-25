@@ -2031,9 +2031,9 @@ journal.window.notifications.locked = ce journal est verrouillé
 journal.window.notifications.mark.read = marquer comme lue
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marquer celle-ci comme lue
-    [many] marquer ces { $count } comme lues
-   *[other] marquer ces { $count } comme lues
+    [one] marquer la notification non lue affichée ici comme lue
+    [many] marquer les { $count } affichées ici comme lues
+   *[other] marquer les { $count } affichées ici comme lues
 }
 
 journal.window.notifications.mark.unread = marquer comme non lue
@@ -2070,7 +2070,7 @@ journal.window.notifications.permission.allowed = alertes autorisées
 
 journal.window.notifications.permission.blocked = alertes bloquées
 
-journal.window.notifications.placeholder.body = rien n’est marqué comme lu tant que tu ne l’ouvres pas et que ça ne s’affiche pas à l’écran.
+journal.window.notifications.placeholder.body = tu peux aussi marquer les notifications comme lues sans les ouvrir.
 
 journal.window.notifications.placeholder.title = sélectionne une notification
 
@@ -5499,10 +5499,10 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] marquer { $count } notification comme lue
+    [one] marquer la notification non lue comme lue
     [many] tout marquer comme lu ({ $count })
    *[other] tout marquer comme lu ({ $count })
-    }
+}
 
 journal.window.notifications.notice.unread = non lue
 
@@ -5867,3 +5867,5 @@ journal.window.transcripts.stretch.copy.waits.rest = une partie se trouve encore
 journal.window.transcripts.trash.copy.waits.erase = cet élément n’a pas été effacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
 
 journal.window.transcripts.trash.copy.waits.move = cet élément n’a pas été déplacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = tous les autres segments de cette période qui restent dans la corbeille jusqu’à leurs dates d’effacement

@@ -6366,7 +6366,7 @@ journal.window.support.report.automatic.disclosure = le journal n’envoie pas d
 
 journal.window.support.report.open = faire un signalement
 
-journal.window.support.report.review.disclosure = fais un signalement ici ou choisis "signaler le problème" à côté d’une erreur. tu vérifieras tout avant que le journal ouvre le site d’assistance.
+journal.window.support.report.review.disclosure = fais un signalement ici. tu vérifieras tout avant que le journal ouvre le site d’assistance.
 
 journal.window.support.requests.link = suivre les demandes
 

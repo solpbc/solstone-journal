@@ -4997,7 +4997,7 @@ journal.window.home.originals.group.stopped.owner = आपने इसे र�
 
 journal.window.home.originals.group.stopped.partial = यह रुक गया क्योंकि इनमें से किसी में काम तय तरीके से नहीं हुआ।
 
-journal.window.home.originals.group.stopped.refused = यह रुक गया क्योंकि अगली प्रतियों पर काम शुरू नहीं हो सका। हो सकता है कोई और चीज़, जैसे बैकअप या दूसरा टैब, इन मूल प्रतियों का इस्तेमाल कर रही हो।
+journal.window.home.originals.group.stopped.refused = मूल प्रतियों के अगले सेट पर काम शुरू नहीं हो सका। हो सकता है कोई और चीज़, जैसे बैकअप या किसी दूसरी विंडो में खुला आपका जर्नल, इन मूल प्रतियों का इस्तेमाल कर रही हो।
 
 journal.window.home.originals.group.stopped.unknown = यह रुक गया क्योंकि यह साफ़ नहीं है कि पिछली प्रतियों के साथ क्या हुआ।
 
@@ -5146,3 +5146,10 @@ journal.window.view.support.keywords = सहायता, मदद, रिप�
 journal.window.view.thinking.keywords = विश्लेषण, मॉडल, AI, प्रोसेसिंग, स्थानीय, Claude, Gemini, GPT, रन, ChatGPT, API कुंजी, निजता
 
 journal.window.view.year.keywords = साल, वर्ष, कैलेंडर, जगहें, लोग, नाम, हफ़्ते
+
+journal.window.shared.app.timeout.stalled = जवाब आना शुरू हुआ, फिर { $seconds } सेकंड तक आगे कुछ नहीं आया।
+journal.window.shared.app.timeout.waiting = { $seconds } सेकंड में कोई जवाब नहीं आया।
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = ट्रैश में मूल प्रतियों की जाँच जारी है…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ट्रैश में मूल प्रतियों की जाँच नहीं हो सकी, इसलिए इसे अभी मिटाया नहीं जा सकता।
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = आपके बैकअप से हटाने में उन खराब मूल प्रतियों की वे कॉपियाँ भी शामिल हैं जो ट्रैश में जाने से पहले की हैं। उन कॉपियों में आखिरी सही कॉपी भी हो सकती है।
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = खराब मूल प्रतियाँ पूरी तरह मिटने की तारीख तक ट्रैश में रहती हैं। उनका खंड पूरी तरह मिट जाने के बाद उन्हें वापस नहीं लाया जा सकता।

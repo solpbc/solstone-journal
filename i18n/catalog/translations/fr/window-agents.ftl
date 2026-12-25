@@ -2735,11 +2735,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = se déconnecter de ChatG
 
 journal.window.thinking.chatgpt.unlink.confirm.action = dissocier le compte
 
-journal.window.thinking.chatgpt.unlink.confirm.body = la réflexion est mise en pause et ton compte ChatGPT est dissocié immédiatement, même si tu fermes l’onglet de connexion qui s’ouvre ensuite. choisis plutôt "se déconnecter" pour garder le lien prêt pour la reconnexion.
+journal.window.thinking.chatgpt.unlink.confirm.body = la réflexion est mise en pause et ton compte ChatGPT est dissocié immédiatement, même si tu t’arrêtes avant de te reconnecter. choisis plutôt "se déconnecter" pour garder le lien prêt pour la reconnexion.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ton compte ChatGPT est dissocié immédiatement, même si tu fermes l’onglet de connexion qui s’ouvre ensuite. choisis plutôt "se déconnecter" pour garder le lien prêt pour la reconnexion.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ton compte ChatGPT est dissocié immédiatement, même si tu t’arrêtes avant de te reconnecter. choisis plutôt "se déconnecter" pour garder le lien prêt pour la reconnexion.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ton compte ChatGPT est dissocié immédiatement, même si tu fermes l’onglet de connexion qui s’ouvre ensuite.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ton compte ChatGPT est dissocié immédiatement, même si tu t’arrêtes avant de te reconnecter.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = garder le compte associé
 
@@ -2847,7 +2847,7 @@ journal.window.thinking.copy.changing = modification en cours
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT n’accepte plus la connexion de ce journal. recommence avec ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT s’est ouvert dans un nouvel onglet. connecte-toi là-bas. cette page continue toute seule.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = connecte-toi avec ChatGPT. cette page continue toute seule une fois la connexion terminée.
 
 journal.window.thinking.copy.check = Vérifier
 
@@ -3029,7 +3029,7 @@ journal.window.thinking.copy.on = activé
 
 journal.window.thinking.copy.on.needs.a.check = activé, à vérifier
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = rouvrir l’onglet ChatGPT
+journal.window.thinking.copy.open.the.chatgpt.tab.again = rouvrir ChatGPT
 
 journal.window.thinking.copy.open.the.services.portal = ouvrir le portail des services
 
@@ -3229,7 +3229,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = tu peux recommencer 
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = ton audio est transcrit sur le service : envoyé par le canal vérifié, traité, non conservé. actif pendant le traitement confidentiel.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ton navigateur a bloqué l’onglet ChatGPT. autorise les fenêtres contextuelles sur cette page et réessaie.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ton navigateur a bloqué la page de connexion ChatGPT. autorise les fenêtres contextuelles ici et réessaie.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = ton compte ChatGPT ne propose plus le modèle choisi. choisis-en un autre.
 

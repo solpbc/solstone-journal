@@ -1447,10 +1447,10 @@ journal.window.notifications.locked = questo diario è bloccato
 journal.window.notifications.mark.read = segna come letta
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] segna questa come letta
-    [many] segna queste { $count } come lette
-   *[other] segna queste { $count } come lette
-    }
+    [one] segna la notifica non letta mostrata qui come letta
+    [many] segna le { $count } mostrate qui come lette
+   *[other] segna le { $count } mostrate qui come lette
+}
 
 journal.window.notifications.mark.unread = segna come non letta
 
@@ -1486,7 +1486,7 @@ journal.window.notifications.permission.allowed = avvisi consentiti
 
 journal.window.notifications.permission.blocked = avvisi bloccati
 
-journal.window.notifications.placeholder.body = niente viene segnato come letto finché non lo apri e compare sullo schermo.
+journal.window.notifications.placeholder.body = puoi anche segnare le notifiche come lette senza aprirle.
 
 journal.window.notifications.placeholder.title = seleziona una notifica
 
@@ -5502,10 +5502,10 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] segna come letta
+    [one] segna la notifica non letta come letta
     [many] segna tutte le { $count } come lette
    *[other] segna tutte le { $count } come lette
-    }
+}
 
 journal.window.notifications.notice.unread = non letta
 
@@ -5942,3 +5942,5 @@ journal.window.transcripts.stretch.copy.waits.rest = una parte è ancora nel tuo
 journal.window.transcripts.trash.copy.waits.erase = questo non è stato cancellato perché è ancora in corso un'importazione o un'altra eliminazione. riprova quando finisce.
 
 journal.window.transcripts.trash.copy.waits.move = questo non è stato spostato perché è ancora in corso un'importazione o un'altra eliminazione. riprova quando finisce.
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = eventuali altri segmenti di quel periodo che restano nel cestino fino alle loro date di cancellazione

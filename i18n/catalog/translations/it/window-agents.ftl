@@ -2023,7 +2023,7 @@ journal.window.thinking.copy.changing = modifica in corso
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT non accetta più l'accesso di questo diario. ricomincia con ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT si è aperto in una nuova scheda. accedi lì, e questa pagina continua da sola.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = accedi con ChatGPT. questa pagina continua da sola una volta effettuato l'accesso.
 
 journal.window.thinking.copy.check = Controlla
 
@@ -2205,7 +2205,7 @@ journal.window.thinking.copy.on = attivo
 
 journal.window.thinking.copy.on.needs.a.check = attivo, serve un controllo
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = apri di nuovo la scheda di ChatGPT
+journal.window.thinking.copy.open.the.chatgpt.tab.again = apri di nuovo ChatGPT
 
 journal.window.thinking.copy.open.the.services.portal = apri il portale dei servizi
 
@@ -2405,7 +2405,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = puoi riprovare la co
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = il servizio riceve l'audio sul canale verificato, lo trascrive e non lo conserva. resta attivo mentre usi l'elaborazione confidenziale.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = il tuo browser ha bloccato la scheda di ChatGPT. consenti i pop-up per questa pagina, poi riprova.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = il tuo browser ha bloccato la pagina di accesso di ChatGPT. consenti i pop-up per questa pagina, poi riprova.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro.
 
@@ -3389,11 +3389,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = vuoi uscire da ChatGPT?
 
 journal.window.thinking.chatgpt.unlink.confirm.action = scollega l'account
 
-journal.window.thinking.chatgpt.unlink.confirm.body = mette in pausa il ragionamento e scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
+journal.window.thinking.chatgpt.unlink.confirm.body = mette in pausa il ragionamento e scollega subito il tuo account ChatGPT, anche se ti fermi prima di accedere di nuovo. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = scollega subito il tuo account ChatGPT, anche se ti fermi prima di accedere di nuovo. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = scollega subito il tuo account ChatGPT, anche se ti fermi prima di accedere di nuovo.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = lascia collegato
 

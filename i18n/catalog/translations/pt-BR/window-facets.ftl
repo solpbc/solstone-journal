@@ -828,7 +828,7 @@ journal.window.facets.activities.media.move.heading.screenshot = mover captura d
 
 journal.window.facets.activities.media.move.receipt = movida para "{ $activity_title }".
 
-journal.window.facets.activities.media.open.image = abrir imagem completa
+journal.window.facets.activities.media.open.image = mostrar em tamanho real
 
 journal.window.facets.activities.media.open.label.photo = abrir foto, { $time }
 
@@ -3697,3 +3697,13 @@ journal.window.facets.curation.ambiguity.yes = sim
 journal.window.facets.curation.review.lead = as sugestões mais fortes do seu diário aparecem primeiro. as outras podem esperar, e nada deixa de funcionar se você nunca responder a elas.
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão. para remover estes itens dos seus backups também, espere e apague depois.
+
+journal.window.facets.activities.media.fit = ajustar à janela
+journal.window.facets.curation.answered.choice = você escolheu: { $choice }
+journal.window.facets.curation.answered.merged = mesclado em { $name }.
+journal.window.shared.app.timeout.stalled = a resposta começou e depois nada mais chegou por { $seconds } segundos.
+journal.window.shared.app.timeout.waiting = nenhuma resposta chegou em { $seconds } segundos.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = verificando se há originais na lixeira…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = não foi possível verificar se há originais na lixeira, então você ainda não pode apagar isto.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = a remoção dos seus backups também inclui cópias dos originais danificados de antes de irem para a lixeira. essas cópias podem incluir a última cópia boa.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = os originais danificados permanecem na lixeira até a data em que serão apagados. depois que o segmento deles for apagado, você não poderá recuperá-los.

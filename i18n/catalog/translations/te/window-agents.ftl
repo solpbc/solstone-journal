@@ -2055,11 +2055,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT నుండి 
 
 journal.window.thinking.chatgpt.unlink.confirm.action = ఖాతా లింక్ తీసివేయండి
 
-journal.window.thinking.chatgpt.unlink.confirm.body = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా ఆలోచన పాజ్ అవుతుంది, మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
+journal.window.thinking.chatgpt.unlink.confirm.body = మళ్ళీ సైన్ ఇన్ చేయకముందే మీరు ఆపినా ఆలోచన పాజ్ అవుతుంది, మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = మళ్ళీ సైన్ ఇన్ చేయకముందే మీరు ఆపినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = మళ్ళీ సైన్ ఇన్ చేయకముందే మీరు ఆపినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = లింక్‌ను ఉంచండి
 
@@ -2167,7 +2167,7 @@ journal.window.thinking.copy.changing = మారుతోంది
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT ఈ జర్నల్ సైన్-ఇన్‌ను ఇక అంగీకరించదు. ChatGPT‌తో మొదటి నుండి మళ్ళీ స్టార్ట్ చేయండి.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT కొత్త ట్యాబ్‌లో తెరుచుకుంది. అక్కడ సైన్ ఇన్ చేయండి, ఈ పేజీ దానంతట అదే కొనసాగుతుంది.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPTతో సైన్ ఇన్ చేయండి. మీరు సైన్ ఇన్ చేయగానే ఈ పేజీ దానంతట అదే కొనసాగుతుంది.
 
 journal.window.thinking.copy.check = తనిఖీ చేయండి
 
@@ -2349,7 +2349,7 @@ journal.window.thinking.copy.on = ఆన్
 
 journal.window.thinking.copy.on.needs.a.check = ఆన్‌లో ఉంది, తనిఖీ అవసరం
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT ట్యాబ్‌ను మళ్ళీ తెరవండి
+journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPTను మళ్ళీ తెరవండి
 
 journal.window.thinking.copy.open.the.services.portal = సేవల పోర్టల్ తెరవండి
 
@@ -2549,7 +2549,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = మీరు సి�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = మీ ఆడియో ధృవీకరించిన ఛానెల్ ద్వారా సేవకు వెళ్తుంది. అక్కడ దాన్ని ట్రాన్స్క్రిప్ట్ చేస్తారు, ఉంచుకోరు. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడుతున్నంత సేపు ఇది ఆన్‌లో ఉంటుంది.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = మీ బ్రౌజర్ ChatGPT ట్యాబ్‌ను అడ్డుకుంది. ఈ పేజీకి పాప్-అప్‌లను అనుమతించండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = మీ బ్రౌజర్ ChatGPT సైన్-ఇన్ పేజీని అడ్డుకుంది. ఈ పేజీకి పాప్-అప్‌లను అనుమతించండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = మీ ChatGPT ఖాతా మీరు ఎంచుకున్న మోడల్‌ను ఇక అందించదు. వేరేది ఎంచుకోండి.
 

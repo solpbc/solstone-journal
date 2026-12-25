@@ -1676,7 +1676,7 @@ journal.window.notifications.permission.allowed = อนุญาตการแ
 
 journal.window.notifications.permission.blocked = การแจ้งเตือนถูกบล็อก
 
-journal.window.notifications.placeholder.body = จะไม่มีการทำเครื่องหมายรายการใดว่าอ่านแล้ว จนกว่าคุณจะเปิดและรายการนั้นแสดงบนหน้าจอ
+journal.window.notifications.placeholder.body = คุณยังทำเครื่องหมายการแจ้งเตือนว่าอ่านแล้วได้โดยไม่ต้องเปิด
 
 journal.window.notifications.placeholder.title = เลือกการแจ้งเตือน
 
@@ -4912,3 +4912,5 @@ journal.window.transcripts.stretch.copy.waits.rest = บางส่วนยั
 journal.window.transcripts.trash.copy.waits.erase = ยังไม่ได้ลบถาวรรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
 
 journal.window.transcripts.trash.copy.waits.move = ยังไม่ได้ย้ายรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ช่วงอื่น ๆ จากช่วงเวลานั้นที่ยังอยู่ในถังขยะจนถึงวันลบถาวร

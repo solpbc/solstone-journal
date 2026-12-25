@@ -5455,7 +5455,7 @@ journal.window.facets.activities.media.move.heading.screenshot = déplacer la ca
 
 journal.window.facets.activities.media.move.receipt = déplacée vers "{ $activity_title }".
 
-journal.window.facets.activities.media.open.image = ouvrir l’image complète
+journal.window.facets.activities.media.open.image = afficher en taille réelle
 
 journal.window.facets.activities.media.open.label.photo = ouvrir la photo, { $time }
 
@@ -5748,3 +5748,17 @@ journal.window.facets.curation.ambiguity.which.ticked = quelle proposition corre
 journal.window.facets.curation.ambiguity.yes = oui
 
 journal.window.facets.curation.review.lead = les suggestions les plus fortes de ton journal arrivent en premier. les autres peuvent attendre, et rien ne casse si tu n’y réponds jamais.
+
+journal.window.facets.activities.media.fit = adapter à la fenêtre
+journal.window.facets.curation.answered.choice = tu as choisi : { $choice }
+journal.window.facets.curation.answered.merged = fusionné dans { $name }.
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } photo
+    [many] { $count } de photos
+   *[other] { $count } photos
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } photo sur { $duration }
+    [many] { $count } de photos sur { $duration }
+   *[other] { $count } photos sur { $duration }
+}

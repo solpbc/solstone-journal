@@ -4699,7 +4699,7 @@ journal.window.facets.activities.media.move.heading.screenshot = 将截图（{ $
 
 journal.window.facets.activities.media.move.receipt = 已移动到“{ $activity_title }”。
 
-journal.window.facets.activities.media.open.image = 打开完整图像
+journal.window.facets.activities.media.open.image = 显示原始大小
 
 journal.window.facets.activities.media.open.label.photo = 打开照片，{ $time }
 
@@ -4928,3 +4928,13 @@ journal.window.facets.curation.ambiguity.which.ticked = 哪个与你勾选的名
 journal.window.facets.curation.ambiguity.yes = 是
 
 journal.window.facets.curation.review.lead = 你的 journal 最有把握的建议会排在最前面。其余的可以等一等，就算一直不回答也不会影响任何功能。
+
+journal.window.facets.activities.media.fit = 适应窗口
+journal.window.facets.curation.answered.choice = 你选择了：{ $choice }
+journal.window.facets.curation.answered.merged = 已合并到 { $name }。
+journal.window.map.count.photo = { $quantity ->
+   *[other] { $count } 张照片
+}
+journal.window.map.count.photo.over = { $quantity ->
+   *[other] { $count } 张照片（前后跨度 { $duration }）
+}

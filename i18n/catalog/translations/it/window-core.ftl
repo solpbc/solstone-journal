@@ -5527,7 +5527,7 @@ journal.window.home.originals.group.stopped.owner = l'hai fermata tu.
 
 journal.window.home.originals.group.stopped.partial = si è fermata perché uno di questi non è andato come previsto.
 
-journal.window.home.originals.group.stopped.refused = si è fermata perché non ha potuto iniziare sui prossimi. qualcos'altro potrebbe usare questi originali, come un backup o un'altra scheda.
+journal.window.home.originals.group.stopped.refused = non è stato possibile iniziare con il gruppo successivo di originali. qualcos'altro potrebbe usare questi originali, come un backup o il tuo diario aperto in un'altra finestra.
 
 journal.window.home.originals.group.stopped.unknown = si è fermata perché non è chiaro cosa sia successo agli ultimi.
 
@@ -5682,3 +5682,10 @@ journal.window.view.thinking.keywords = ragionamento, modello, ia, elaborazione,
 journal.window.view.tiles.keywords = riquadri, web tiles, viste, app, dasl
 
 journal.window.view.year.keywords = anno, anni, calendario, luoghi, persone, nomi, settimane
+
+journal.window.shared.app.timeout.stalled = la risposta è iniziata, poi non è arrivato più niente per { $seconds } secondi.
+journal.window.shared.app.timeout.waiting = non è arrivata nessuna risposta entro { $seconds } secondi.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = controllo della presenza di originali nel cestino in corso…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = non è stato possibile controllare la presenza di originali nel cestino, quindi non puoi ancora cancellare questo elemento.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = la rimozione dai tuoi backup include anche le copie degli originali danneggiati risalenti a prima che finissero nel cestino. quelle copie possono includere l'ultima integra.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = gli originali danneggiati restano nel cestino fino alla loro data di cancellazione. una volta cancellato il loro segmento, non puoi più recuperarli.

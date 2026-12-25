@@ -4712,7 +4712,7 @@ journal.window.home.originals.group.stopped.owner = คุณสั่งหย�
 
 journal.window.home.originals.group.stopped.partial = งานหยุดลงเพราะรายการใดรายการหนึ่งไม่เป็นไปตามที่คาดไว้
 
-journal.window.home.originals.group.stopped.refused = งานหยุดลงเพราะเริ่มดำเนินการกับรายการถัดไปไม่ได้ อาจมีงานอื่นกำลังใช้ไฟล์ต้นฉบับเหล่านี้อยู่ เช่น การสำรองข้อมูลหรือแท็บอื่น
+journal.window.home.originals.group.stopped.refused = เริ่มดำเนินการกับไฟล์ต้นฉบับชุดถัดไปไม่ได้ อาจมีสิ่งอื่นกำลังใช้ไฟล์ต้นฉบับเหล่านี้อยู่ เช่น การสำรองข้อมูลหรือ journal ของคุณที่เปิดอยู่ในหน้าต่างอื่น
 
 journal.window.home.originals.group.stopped.unknown = งานหยุดลงเพราะไม่ทราบแน่ชัดว่าเกิดอะไรขึ้นกับรายการล่าสุด
 
@@ -4859,3 +4859,10 @@ journal.window.view.support.keywords = ความช่วยเหลือ, 
 journal.window.view.thinking.keywords = การคิด, โมเดล, ai, การประมวลผล, บนเครื่อง, claude, gemini, gpt, รัน, chatgpt, คีย์ api, ความเป็นส่วนตัว
 
 journal.window.view.year.keywords = ปี, ปฏิทิน, สถานที่, ผู้คน, ชื่อ, สัปดาห์
+
+journal.window.shared.app.timeout.stalled = เริ่มได้รับคำตอบแล้ว แต่ไม่มีข้อมูลเพิ่มอีกนาน { $seconds } วินาที
+journal.window.shared.app.timeout.waiting = ไม่มีคำตอบกลับมาภายใน { $seconds } วินาที
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = กำลังตรวจสอบไฟล์ต้นฉบับในถังขยะ…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ตรวจสอบไฟล์ต้นฉบับในถังขยะไม่ได้ จึงยังลบถาวรรายการนี้ไม่ได้
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = การนำออกจากข้อมูลสำรองจะรวมสำเนาของไฟล์ต้นฉบับที่เสียหายจากช่วงก่อนย้ายไปถังขยะด้วย สำเนาเหล่านั้นอาจรวมถึงสำเนาสุดท้ายที่ใช้ได้
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = ไฟล์ต้นฉบับที่เสียหายจะอยู่ในถังขยะจนถึงวันลบถาวร เมื่อช่วงของไฟล์เหล่านั้นถูกลบถาวรแล้ว คุณจะกู้คืนไม่ได้

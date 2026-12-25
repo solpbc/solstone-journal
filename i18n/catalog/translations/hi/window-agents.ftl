@@ -2693,11 +2693,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT से साइ
 
 journal.window.thinking.chatgpt.unlink.confirm.action = खाते का लिंक हटाएँ
 
-journal.window.thinking.chatgpt.unlink.confirm.body = विश्लेषण तुरंत रुक जाता है और आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप अगला साइन-इन टैब बंद कर दें। दोबारा साइन इन के लिए लिंक तैयार रखना हो, तो "साइन आउट करें" इस्तेमाल करें।
+journal.window.thinking.chatgpt.unlink.confirm.body = विश्लेषण तुरंत रुक जाता है और आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप दोबारा साइन इन करने से पहले रुक जाएँ। दोबारा साइन इन के लिए लिंक तैयार रखना हो, तो "साइन आउट करें" इस्तेमाल करें।
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप अगला साइन-इन टैब बंद कर दें। दोबारा साइन इन के लिए लिंक तैयार रखना हो, तो "साइन आउट करें" इस्तेमाल करें।
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप दोबारा साइन इन करने से पहले रुक जाएँ। दोबारा साइन इन के लिए लिंक तैयार रखना हो, तो "साइन आउट करें" इस्तेमाल करें।
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप अगला साइन-इन टैब बंद कर दें।
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = आपके ChatGPT खाते का लिंक तुरंत हट जाता है, भले ही आप दोबारा साइन इन करने से पहले रुक जाएँ।
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = लिंक बनाए रखें
 
@@ -2805,7 +2805,7 @@ journal.window.thinking.copy.changing = बदलाव जारी है
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT अब इस जर्नल का साइन-इन स्वीकार नहीं करता। ChatGPT से फिर शुरू करें।
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT नए टैब में खुला है। वहाँ साइन इन करें, फिर यह पेज अपने आप आगे बढ़ेगा।
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT के साथ साइन इन करें। साइन इन करने के बाद यह पेज अपने आप आगे बढ़ेगा।
 
 journal.window.thinking.copy.check = जाँचें
 
@@ -2987,7 +2987,7 @@ journal.window.thinking.copy.on = चालू
 
 journal.window.thinking.copy.on.needs.a.check = चालू है, जाँच की ज़रूरत है
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT टैब फिर खोलें
+journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT फिर खोलें
 
 journal.window.thinking.copy.open.the.services.portal = सेवा पोर्टल खोलें
 
@@ -3187,7 +3187,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = तैयार ह�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = आपका ऑडियो सेवा पर टेक्स्ट में बदला जाता है। उसे सत्यापित चैनल से भेजा जाता है, प्रोसेस किया जाता है और सहेजकर नहीं रखा जाता। गोपनीय प्रोसेसिंग इस्तेमाल होने तक यह चालू रहता है।
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = आपके ब्राउज़र ने ChatGPT टैब रोक दिया। इस पेज के लिए पॉप-अप की अनुमति दें, फिर कोशिश करें।
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = आपके ब्राउज़र ने ChatGPT साइन-इन पेज रोक दिया। इस पेज के लिए पॉप-अप की अनुमति दें, फिर कोशिश करें।
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = आपका ChatGPT खाता अब आपका चुना हुआ मॉडल उपलब्ध नहीं कराता। दूसरा मॉडल चुनें।
 

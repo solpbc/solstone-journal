@@ -5030,7 +5030,7 @@ journal.window.home.originals.group.stopped.owner = మీరు దీన్న
 
 journal.window.home.originals.group.stopped.partial = వీటిలో ఒకటి అనుకున్నట్లు జరగనందున ఇది ఆగిపోయింది.
 
-journal.window.home.originals.group.stopped.refused = తదుపరి వాటిపై స్టార్ట్ చేయడం సాధ్యం కానందున ఇది ఆగిపోయింది. బ్యాకప్ లేదా మరో ట్యాబ్ వంటిది ఈ అసలు ప్రతులను వాడుతుండవచ్చు.
+journal.window.home.originals.group.stopped.refused = తదుపరి అసలు ప్రతుల సెట్‌పై స్టార్ట్ చేయడం సాధ్యం కాలేదు. బ్యాకప్ లేదా మరో విండోలో తెరిచి ఉన్న మీ జర్నల్ వంటిది ఈ అసలు ప్రతులను వాడుతుండవచ్చు.
 
 journal.window.home.originals.group.stopped.unknown = చివరి వాటికి ఏమి జరిగిందో స్పష్టంగా లేనందున ఇది ఆగిపోయింది.
 
@@ -5179,3 +5179,10 @@ journal.window.view.support.keywords = సపోర్ట్, సహాయం, �
 journal.window.view.thinking.keywords = ఆలోచన, మోడల్, ai, ప్రాసెసింగ్, లోకల్, claude, gemini, gpt, chatgpt, api key, గోప్యత
 
 journal.window.view.year.keywords = సంవత్సరం, సంవత్సరాలు, క్యాలెండర్, ప్రదేశాలు, వ్యక్తులు, పేర్లు, వారాలు
+
+journal.window.shared.app.timeout.stalled = సమాధానం మొదలైంది, తర్వాత { $seconds } సెకన్ల పాటు ఇంకేమీ రాలేదు.
+journal.window.shared.app.timeout.waiting = { $seconds } సెకన్లలో సమాధానం రాలేదు.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = అసలు ప్రతుల కోసం ట్రాష్‌ను తనిఖీ చేస్తోంది…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = అసలు ప్రతుల కోసం ట్రాష్‌ను తనిఖీ చేయలేకపోయింది, కాబట్టి దీన్ని ఇంకా తుడిచివేయలేరు.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = మీ బ్యాకప్‌ల నుండి తీసివేయడంలో, పాడైన అసలు ప్రతులు ట్రాష్‌కు వెళ్ళక ముందు ఉన్న వాటి కాపీలు కూడా చేరతాయి. ఆ కాపీలలో చివరి మంచి ప్రతి ఉండవచ్చు.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. వాటి సెగ్మెంట్‌ను తుడిచివేసిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.

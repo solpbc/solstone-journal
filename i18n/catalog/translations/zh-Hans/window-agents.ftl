@@ -2651,11 +2651,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = 退出 ChatGPT 登录？
 
 journal.window.thinking.chatgpt.unlink.confirm.action = 取消关联账户
 
-journal.window.thinking.chatgpt.unlink.confirm.body = 思考会暂停，你的 ChatGPT 账户也会立即取消关联，即使你关闭接下来打开的登录标签页。如果想保留关联，方便重新登录，选择“退出登录”。
+journal.window.thinking.chatgpt.unlink.confirm.body = 思考会暂停，你的 ChatGPT 账户也会立即取消关联，即使你在重新登录前就停止。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 你的 ChatGPT 账户会立即取消关联，即使你关闭接下来打开的登录标签页。如果想保留关联，方便重新登录，选择“退出登录”。
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 你的 ChatGPT 账户会立即取消关联，即使你在重新登录前就停止。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 你的 ChatGPT 账户会立即取消关联，即使你关闭接下来打开的登录标签页。
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 你的 ChatGPT 账户会立即取消关联，即使你在重新登录前就停止。
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = 保持关联
 
@@ -2763,7 +2763,7 @@ journal.window.thinking.copy.changing = 正在更改
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT 不再接受这个 journal 的登录。用 ChatGPT 重新开始。
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT 已在新标签页中打开。在那里登录，这个页面会自行继续。
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = 使用 ChatGPT 登录。登录后，此页面会自行继续。
 
 journal.window.thinking.copy.check = 检查
 
@@ -2945,7 +2945,7 @@ journal.window.thinking.copy.on = 开
 
 journal.window.thinking.copy.on.needs.a.check = 开，需要检查
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = 再次打开 ChatGPT 标签页
+journal.window.thinking.copy.open.the.chatgpt.tab.again = 再次打开 ChatGPT
 
 journal.window.thinking.copy.open.the.services.portal = 打开服务门户
 
@@ -3145,7 +3145,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = 准备好后，你�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = 你的音频在这项服务上转写：经由已验证的通道发送、处理，并且不保留。使用 confidential processing 时，此项为开启。
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = 你的浏览器拦截了 ChatGPT 标签页。允许此页面的弹出窗口，然后重试。
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = 你的浏览器拦截了 ChatGPT 登录页面。允许此页面的弹出窗口，然后重试。
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = 你的 ChatGPT 账户不再提供你选的模型。另选一个。
 

@@ -4031,18 +4031,18 @@ journal.window.notifications.loading = carregando notificações...
 journal.window.notifications.locked = este diário está bloqueado
 
 journal.window.notifications.mark.all = { $count ->
-        [one] marcar { $count } como lida
-        [many] marcar todas as { $count } como lidas
-       *[other] marcar todas as { $count } como lidas
-    }
+    [one] marcar a notificação não lida como lida
+    [many] marcar todas as { $count } como lidas
+   *[other] marcar todas as { $count } como lidas
+}
 
 journal.window.notifications.mark.read = marcar como lida
 
 journal.window.notifications.mark.shown = { $count ->
-        [one] marcar { $count } exibida como lida
-        [many] marcar estas { $count } como lidas
-       *[other] marcar estas { $count } como lidas
-    }
+    [one] marcar a notificação não lida exibida aqui como lida
+    [many] marcar as { $count } exibidas aqui como lidas
+   *[other] marcar as { $count } exibidas aqui como lidas
+}
 
 journal.window.notifications.mark.unread = marcar como não lida
 
@@ -4078,7 +4078,7 @@ journal.window.notifications.permission.allowed = alertas permitidos
 
 journal.window.notifications.permission.blocked = alertas bloqueados
 
-journal.window.notifications.placeholder.body = nada é marcado como lido até você abrir e o item aparecer na tela.
+journal.window.notifications.placeholder.body = você também pode marcar notificações como lidas sem abri-las.
 
 journal.window.notifications.placeholder.title = selecione uma notificação
 

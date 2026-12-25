@@ -4699,7 +4699,7 @@ journal.window.facets.activities.media.move.heading.screenshot = ย้ายภ
 
 journal.window.facets.activities.media.move.receipt = ย้ายไปที่ "{ $activity_title }" แล้ว
 
-journal.window.facets.activities.media.open.image = เปิดภาพขนาดเต็ม
+journal.window.facets.activities.media.open.image = แสดงขนาดเต็ม
 
 journal.window.facets.activities.media.open.label.photo = เปิดรูปภาพ { $time }
 
@@ -4928,3 +4928,13 @@ journal.window.facets.curation.ambiguity.which.ticked = รายการใด
 journal.window.facets.curation.ambiguity.yes = ใช่
 
 journal.window.facets.curation.review.lead = ข้อเสนอแนะที่ journal มั่นใจที่สุดจะแสดงก่อน ส่วนที่เหลือรอได้ และไม่มีอะไรเสียหายหากคุณไม่ตอบเลย
+
+journal.window.facets.activities.media.fit = พอดีหน้าต่าง
+journal.window.facets.curation.answered.choice = คุณเลือก: { $choice }
+journal.window.facets.curation.answered.merged = รวมเข้ากับ { $name } แล้ว
+journal.window.map.count.photo = { $quantity ->
+   *[other] รูปภาพ { $count } รูป
+}
+journal.window.map.count.photo.over = { $quantity ->
+   *[other] รูปภาพ { $count } รูปในช่วง { $duration }
+}

@@ -5026,7 +5026,7 @@ journal.window.home.originals.group.stopped.owner = du hast es gestoppt.
 
 journal.window.home.originals.group.stopped.partial = der Vorgang hat gestoppt, weil eines davon nicht wie geplant verlaufen ist.
 
-journal.window.home.originals.group.stopped.refused = der Vorgang hat gestoppt, weil er mit den nächsten nicht starten konnte. etwas anderes nutzt diese Originale möglicherweise gerade, etwa eine Sicherung oder ein anderer Tab.
+journal.window.home.originals.group.stopped.refused = mit der nächsten Gruppe von Originalen konnte nicht begonnen werden. etwas anderes nutzt diese Originale möglicherweise gerade, etwa eine Sicherung oder dein Journal in einem anderen Fenster.
 
 journal.window.home.originals.group.stopped.unknown = der Vorgang hat gestoppt, weil unklar ist, was mit den letzten passiert ist.
 
@@ -5175,3 +5175,10 @@ journal.window.view.support.keywords = Support, Hilfe, melden, Fehler, Bug, Prob
 journal.window.view.thinking.keywords = Denken, Modell, KI, Verarbeitung, lokal, Claude, Gemini, GPT, Läufe, ChatGPT, API-Schlüssel, Datenschutz
 
 journal.window.view.year.keywords = Jahr, Jahre, Kalender, Orte, Personen, Namen, Wochen
+
+journal.window.shared.app.timeout.stalled = die Antwort hat begonnen, dann kam { $seconds } Sekunden lang nichts mehr an.
+journal.window.shared.app.timeout.waiting = innerhalb von { $seconds } Sekunden kam keine Antwort zurück.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = Papierkorb wird auf Originale geprüft…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = der Papierkorb konnte nicht auf Originale geprüft werden, deshalb kannst du das noch nicht endgültig löschen.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = die Entfernung aus deinen Sicherungen umfasst auch Kopien der beschädigten Originale aus der Zeit, bevor sie in den Papierkorb verschoben wurden. diese Kopien können die letzte intakte Kopie enthalten.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = die beschädigten Originale bleiben bis zu ihrem Löschdatum im Papierkorb. sobald ihr Segment endgültig gelöscht ist, kannst du sie nicht mehr wiederherstellen.

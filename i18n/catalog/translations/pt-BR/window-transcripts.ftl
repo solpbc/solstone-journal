@@ -3842,3 +3842,15 @@ journal.window.transcripts.stretch.copy.waits.rest = parte disso ainda está no 
 journal.window.transcripts.trash.copy.waits.erase = isto não foi apagado porque uma importação ou outra exclusão ainda está em andamento. tente novamente quando ela terminar.
 
 journal.window.transcripts.trash.copy.waits.move = isto não foi movido porque uma importação ou outra exclusão ainda está em andamento. tente novamente quando ela terminar.
+
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } foto
+    [many] { $count } de fotos
+   *[other] { $count } fotos
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } foto ao longo de { $duration }
+    [many] { $count } de fotos ao longo de { $duration }
+   *[other] { $count } fotos ao longo de { $duration }
+}
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = quaisquer outros segmentos desse período que permanecem na lixeira até as datas em que serão apagados

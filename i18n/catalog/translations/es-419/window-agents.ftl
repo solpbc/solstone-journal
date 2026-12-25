@@ -1463,11 +1463,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = ¿cerrar sesión en Chat
 
 journal.window.thinking.chatgpt.unlink.confirm.action = desvincular cuenta
 
-journal.window.thinking.chatgpt.unlink.confirm.body = pausa el razonamiento y desvincula tu cuenta de ChatGPT de inmediato, aunque cierres la siguiente pestaña de inicio de sesión. usa "cerrar sesión" para conservar el vínculo y poder volver a iniciar sesión.
+journal.window.thinking.chatgpt.unlink.confirm.body = pausa el razonamiento y desvincula tu cuenta de ChatGPT de inmediato, aunque te detengas antes de volver a iniciar sesión. usa "cerrar sesión" para conservar el vínculo y poder volver a iniciar sesión.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = desvincula tu cuenta de ChatGPT de inmediato, aunque cierres la siguiente pestaña de inicio de sesión. usa "cerrar sesión" para conservar el vínculo y poder volver a iniciar sesión.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = desvincula tu cuenta de ChatGPT de inmediato, aunque te detengas antes de volver a iniciar sesión. usa "cerrar sesión" para conservar el vínculo y poder volver a iniciar sesión.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = desvincula tu cuenta de ChatGPT de inmediato, aunque cierres la siguiente pestaña de inicio de sesión.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = desvincula tu cuenta de ChatGPT de inmediato, aunque te detengas antes de volver a iniciar sesión.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = mantener la vinculación
 
@@ -1573,7 +1573,7 @@ journal.window.thinking.copy.changing = cambiando
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT ya no acepta el acceso de este diario. empieza de nuevo con ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT se abrió en una pestaña nueva. inicia sesión ahí, y esta página sigue por su cuenta.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = inicia sesión con ChatGPT. esta página sigue por su cuenta en cuanto inicies sesión.
 
 journal.window.thinking.copy.check = Revisar
 
@@ -1755,7 +1755,7 @@ journal.window.thinking.copy.on = activado
 
 journal.window.thinking.copy.on.needs.a.check = activado, necesita una revisión
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = volver a abrir la pestaña de ChatGPT
+journal.window.thinking.copy.open.the.chatgpt.tab.again = volver a abrir ChatGPT
 
 journal.window.thinking.copy.open.the.services.portal = abrir el portal de servicios
 
@@ -1955,7 +1955,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = puedes volver a inte
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = tu audio se transcribe en el servicio: se envía por el canal verificado, se procesa y no se conserva. activado mientras se usa el procesamiento confidencial.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = tu navegador bloqueó la pestaña de ChatGPT. permite ventanas emergentes en esta página y vuelve a intentarlo.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = tu navegador bloqueó la página de inicio de sesión de ChatGPT. permite ventanas emergentes aquí y reintenta.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = tu cuenta de ChatGPT ya no ofrece el modelo que elegiste. elige otro.
 

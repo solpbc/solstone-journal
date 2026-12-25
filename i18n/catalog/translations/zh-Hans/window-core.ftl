@@ -4889,7 +4889,7 @@ journal.window.home.originals.group.stopped.owner = 你停止了操作。
 
 journal.window.home.originals.group.stopped.partial = 操作已停止，因为其中一项没有按预期完成。
 
-journal.window.home.originals.group.stopped.refused = 操作已停止，因为无法开始处理下一批。可能有其他东西正在使用这些原始文件，例如备份或另一个标签页。
+journal.window.home.originals.group.stopped.refused = 无法开始处理下一批原始文件。可能有其他东西正在使用这些原始文件，例如备份，或你在另一个窗口中打开的 journal。
 
 journal.window.home.originals.group.stopped.unknown = 操作已停止，因为无法确定最后一批内容的结果。
 
@@ -5036,3 +5036,10 @@ journal.window.view.support.keywords = 支持, 帮助, 报告, 错误, bug, 问�
 journal.window.view.thinking.keywords = 思考, 模型, ai, 处理, 本机, claude, gemini, gpt, 运行, chatgpt, api 密钥, 隐私
 
 journal.window.view.year.keywords = 年, 全年, 日历, 地点, 人, 名称, 名字, 周
+
+journal.window.shared.app.timeout.stalled = 响应已开始，但连续 { $seconds } 秒没有再收到更多内容。
+journal.window.shared.app.timeout.waiting = { $seconds } 秒内没有收到响应。
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 正在检查回收站中是否有原始文件…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = 无法检查回收站中是否有原始文件，因此还不能抹掉这一项。
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = 从备份中移除时，也会一并移除这些已损坏的原始文件在移入回收站之前的副本。这些副本中可能包含最后一份完好的副本。
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = 这些已损坏的原始文件会留在回收站里，直到抹掉日期。一旦它们所属的段被抹掉，就无法恢复。

@@ -5101,7 +5101,7 @@ journal.window.facets.activities.media.move.heading.screenshot = స్క్ర
 
 journal.window.facets.activities.media.move.receipt = "{ $activity_title }" కార్యకలాపానికి తరలింది.
 
-journal.window.facets.activities.media.open.image = పూర్తి చిత్రాన్ని తెరవండి
+journal.window.facets.activities.media.open.image = పూర్తి పరిమాణంలో చూపండి
 
 journal.window.facets.activities.media.open.label.photo = ఫోటోను తెరవండి, { $time }
 
@@ -5358,3 +5358,15 @@ journal.window.facets.curation.ambiguity.which.ticked = మీరు టిక�
 journal.window.facets.curation.ambiguity.yes = అవును
 
 journal.window.facets.curation.review.lead = మీ జర్నల్ బలమైన సూచనలు ముందుగా వస్తాయి. మిగిలినవి వేచి ఉండవచ్చు, వాటికి మీరు ఎప్పటికీ జవాబివ్వకపోయినా ఏమీ పాడుకాదు.
+
+journal.window.facets.activities.media.fit = విండోకు సరిపోయేలా చూపండి
+journal.window.facets.curation.answered.choice = మీరు ఎంచుకున్నది: { $choice }
+journal.window.facets.curation.answered.merged = "{ $name }" పేరుతో జత అయింది.
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } ఫోటో
+   *[other] { $count } ఫోటోలు
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $duration } వ్యవధిలో { $count } ఫోటో
+   *[other] { $duration } వ్యవధిలో { $count } ఫోటోలు
+}

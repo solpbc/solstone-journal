@@ -5096,7 +5096,7 @@ journal.window.facets.activities.media.move.heading.screenshot = Bildschirmfoto 
 
 journal.window.facets.activities.media.move.receipt = zu "{ $activity_title }" verschoben.
 
-journal.window.facets.activities.media.open.image = vollständiges Bild öffnen
+journal.window.facets.activities.media.open.image = Originalgröße anzeigen
 
 journal.window.facets.activities.media.open.label.photo = Foto öffnen, { $time }
 
@@ -5353,3 +5353,15 @@ journal.window.facets.curation.ambiguity.which.ticked = welches passt zu den ang
 journal.window.facets.curation.ambiguity.yes = ja
 
 journal.window.facets.curation.review.lead = die stärksten Vorschläge deines Journals stehen zuerst. der Rest kann warten, und nichts geht kaputt, wenn du sie nie beantwortest.
+
+journal.window.facets.activities.media.fit = an Fenster anpassen
+journal.window.facets.curation.answered.choice = du hast gewählt: { $choice }
+journal.window.facets.curation.answered.merged = zu { $name } zusammengeführt.
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } Foto
+   *[other] { $count } Fotos
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } Foto über { $duration }
+   *[other] { $count } Fotos über { $duration }
+}

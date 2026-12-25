@@ -2651,11 +2651,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = ลงชื่อออ
 
 journal.window.thinking.chatgpt.unlink.confirm.action = ยกเลิกการเชื่อมโยงบัญชี
 
-journal.window.thinking.chatgpt.unlink.confirm.body = พักการคิดและยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะปิดแท็บลงชื่อเข้าใช้ถัดไป ใช้ "ลงชื่อออก" หากต้องการเก็บการเชื่อมโยงไว้สำหรับลงชื่อเข้าใช้อีกครั้ง
+journal.window.thinking.chatgpt.unlink.confirm.body = พักการคิดและยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะหยุดก่อนลงชื่อเข้าใช้อีกครั้ง ใช้ "ลงชื่อออก" หากต้องการเก็บการเชื่อมโยงไว้สำหรับลงชื่อเข้าใช้อีกครั้ง
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะปิดแท็บลงชื่อเข้าใช้ถัดไป ใช้ "ลงชื่อออก" หากต้องการเก็บการเชื่อมโยงไว้สำหรับลงชื่อเข้าใช้อีกครั้ง
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะหยุดก่อนลงชื่อเข้าใช้อีกครั้ง ใช้ "ลงชื่อออก" หากต้องการเก็บการเชื่อมโยงไว้สำหรับลงชื่อเข้าใช้อีกครั้ง
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะปิดแท็บลงชื่อเข้าใช้ถัดไป
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ยกเลิกการเชื่อมโยงบัญชี ChatGPT ทันที แม้คุณจะหยุดก่อนลงชื่อเข้าใช้อีกครั้ง
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = เชื่อมโยงไว้
 
@@ -2763,7 +2763,7 @@ journal.window.thinking.copy.changing = กำลังเปลี่ยน
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT ไม่ยอมรับการลงชื่อเข้าใช้จาก journal นี้แล้ว ให้เริ่มตั้งค่า ChatGPT ใหม่
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = เปิด ChatGPT ในแท็บใหม่แล้ว ลงชื่อเข้าใช้ที่นั่น แล้วหน้านี้จะทำงานต่อเอง
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ลงชื่อเข้าใช้ด้วย ChatGPT หน้านี้จะทำงานต่อเองเมื่อคุณลงชื่อเข้าใช้แล้ว
 
 journal.window.thinking.copy.check = ตรวจสอบ
 
@@ -2945,7 +2945,7 @@ journal.window.thinking.copy.on = เปิดอยู่
 
 journal.window.thinking.copy.on.needs.a.check = เปิดอยู่ ต้องตรวจสอบ
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = เปิดแท็บ ChatGPT อีกครั้ง
+journal.window.thinking.copy.open.the.chatgpt.tab.again = เปิด ChatGPT อีกครั้ง
 
 journal.window.thinking.copy.open.the.services.portal = เปิดหน้าบริการ
 
@@ -3145,7 +3145,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = คุณลอง�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = เสียงของคุณได้รับการถอดเสียงบนบริการ โดยส่งผ่านช่องทางที่ยืนยันแล้ว ประมวลผล และไม่เก็บเสียงไว้ ตัวเลือกนี้เปิดขณะใช้ confidential processing
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = เบราว์เซอร์บล็อกแท็บ ChatGPT อนุญาตป๊อปอัปสำหรับหน้านี้แล้วลองอีกครั้ง
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = เบราว์เซอร์บล็อกหน้าลงชื่อเข้าใช้ ChatGPT อนุญาตป๊อปอัปสำหรับหน้านี้แล้วลองอีกครั้ง
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = บัญชี ChatGPT ของคุณไม่มีโมเดลที่เลือกไว้แล้ว ให้เลือกโมเดลอื่น
 

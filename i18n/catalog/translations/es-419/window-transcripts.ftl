@@ -1507,10 +1507,10 @@ journal.window.notifications.locked = este diario está bloqueado
 journal.window.notifications.mark.read = marcar como leída
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marcar esta como leída
-    [many] marcar estas { $count } como leídas
-   *[other] marcar estas { $count } como leídas
-    }
+    [one] marcar como leída la notificación sin leer que se muestra aquí
+    [many] marcar como leídas las { $count } que se muestran aquí
+   *[other] marcar como leídas las { $count } que se muestran aquí
+}
 
 journal.window.notifications.mark.unread = marcar como no leída
 
@@ -1546,7 +1546,7 @@ journal.window.notifications.permission.allowed = alertas permitidas
 
 journal.window.notifications.permission.blocked = alertas bloqueadas
 
-journal.window.notifications.placeholder.body = nada se marca como leído hasta que lo abres y se muestra en pantalla.
+journal.window.notifications.placeholder.body = también puedes marcar las notificaciones como leídas sin abrirlas.
 
 journal.window.notifications.placeholder.title = selecciona una notificación
 
@@ -5622,10 +5622,10 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] marcar como leída
+    [one] marcar la notificación sin leer como leída
     [many] marcar las { $count } como leídas
    *[other] marcar las { $count } como leídas
-    }
+}
 
 journal.window.notifications.notice.unread = no leída
 
@@ -5990,3 +5990,5 @@ journal.window.transcripts.stretch.copy.waits.rest = una parte sigue en tu diari
 journal.window.transcripts.trash.copy.waits.erase = no se borró porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
 
 journal.window.transcripts.trash.copy.waits.move = no se movió porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = otros segmentos de ese tramo que se queden en la papelera hasta sus fechas de borrado

@@ -1845,9 +1845,9 @@ journal.window.notifications.locked = dieses Journal ist gesperrt
 journal.window.notifications.mark.read = als gelesen markieren
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] diese als gelesen markieren
-   *[other] diese { $count } als gelesen markieren
-    }
+    [one] die hier angezeigte ungelesene Benachrichtigung als gelesen markieren
+   *[other] die { $count } hier angezeigten als gelesen markieren
+}
 
 journal.window.notifications.mark.unread = als ungelesen markieren
 
@@ -1883,7 +1883,7 @@ journal.window.notifications.permission.allowed = Meldungen erlaubt
 
 journal.window.notifications.permission.blocked = Meldungen blockiert
 
-journal.window.notifications.placeholder.body = nichts wird als gelesen markiert, bis du es öffnest und es auf dem Bildschirm angezeigt wird.
+journal.window.notifications.placeholder.body = du kannst Benachrichtigungen auch als gelesen markieren, ohne sie zu öffnen.
 
 journal.window.notifications.placeholder.title = Benachrichtigung auswählen
 
@@ -5085,9 +5085,9 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] als gelesen markieren
+    [one] die ungelesene Benachrichtigung als gelesen markieren
    *[other] alle { $count } als gelesen markieren
-    }
+}
 
 journal.window.notifications.notice.unread = ungelesen
 
@@ -5392,3 +5392,5 @@ journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in 
 journal.window.transcripts.trash.copy.waits.erase = das wurde nicht endgültig gelöscht, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.
 
 journal.window.transcripts.trash.copy.waits.move = das wurde nicht verschoben, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = alle anderen Segmente aus dieser Zeitspanne, die bis zu ihrem jeweiligen Löschdatum im Papierkorb bleiben

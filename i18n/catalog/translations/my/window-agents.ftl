@@ -2652,11 +2652,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT မှ ထွက
 
 journal.window.thinking.chatgpt.unlink.confirm.action = အကောင့် ချိတ်ဆက်မှု ဖြတ်
 
-journal.window.thinking.chatgpt.unlink.confirm.body = စဉ်းစားမှုကို ရပ်ပြီး ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ နောက်ပေါ်လာသည့် လက်မှတ်ထိုးဝင်ရန် တဘ်ကို ပိတ်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ချိတ်ဆက်မှုကို ဆက်ထားလိုလျှင် "စနစ်မှ ထွက်" ကို သုံးပါ။
+journal.window.thinking.chatgpt.unlink.confirm.body = စဉ်းစားမှုကို ခဏရပ်ပြီး ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ခြင်း မပြုမီ ရပ်လိုက်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ချိတ်ဆက်မှုကို ဆက်ထားလိုလျှင် "စနစ်မှ ထွက်" ကို သုံးပါ။
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ နောက်ပေါ်လာသည့် လက်မှတ်ထိုးဝင်ရန် တဘ်ကို ပိတ်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ချိတ်ဆက်မှုကို ဆက်ထားလိုလျှင် "စနစ်မှ ထွက်" ကို သုံးပါ။
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ခြင်း မပြုမီ ရပ်လိုက်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ချိတ်ဆက်မှုကို ဆက်ထားလိုလျှင် "စနစ်မှ ထွက်" ကို သုံးပါ။
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ နောက်ပေါ်လာသည့် လက်မှတ်ထိုးဝင်ရန် တဘ်ကို ပိတ်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ခြင်း မပြုမီ ရပ်လိုက်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = ဆက်ချိတ်ထား
 
@@ -2764,7 +2764,7 @@ journal.window.thinking.copy.changing = ပြောင်းနေသည်
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT က ဤဂျာနယ်၏ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လက်မခံတော့ပါ။ ChatGPT ဖြင့် ပြန်စပါ။
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT ကို တဘ်အသစ်တွင် ဖွင့်ထားသည်။ ထိုနေရာတွင် လက်မှတ်ထိုးဝင်ပါ။ ဤစာမျက်နှာက အလိုအလျောက် ဆက်လုပ်မည်။
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ လက်မှတ်ထိုးဝင်ပြီးသည်နှင့် ဤစာမျက်နှာက အလိုအလျောက် ဆက်လုပ်မည်။
 
 journal.window.thinking.copy.check = စစ်ဆေး
 
@@ -2946,7 +2946,7 @@ journal.window.thinking.copy.on = ဖွင့်ထားသည်
 
 journal.window.thinking.copy.on.needs.a.check = ဖွင့်ထားသည်၊ စစ်ဆေးရန်လိုသည်
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT တဘ်ကို ပြန်ဖွင့်
+journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT ကို ပြန်ဖွင့်
 
 journal.window.thinking.copy.open.the.services.portal = ဝန်ဆောင်မှုစာမျက်နှာ ဖွင့်
 
@@ -3146,7 +3146,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = အဆင်သင�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = အသံကို အတည်ပြုထားသည့် လမ်းကြောင်းမှ ဝန်ဆောင်မှုထံ ပို့ပြီး စာသားပြောင်းသည်။ အသံကို သိမ်းမထားပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးနေစဉ် ဤလုပ်ဆောင်ချက် ဖွင့်ထားသည်။
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ဘရောက်ဇာက ChatGPT တဘ်ကို ပိတ်ထားသည်။ ဤစာမျက်နှာတွင် အလိုအလျောက် ပွင့်သည့် ဝင်းဒိုးများ ခွင့်ပြုပြီး ထပ်စမ်းပါ။
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ဘရောက်ဇာက ChatGPT ဝင်ရောက်စာမျက်နှာကို ပိတ်ထားသည်။ ဤစာမျက်နှာတွင် ပေါ်လာသည့်ဝင်းဒိုးများ ခွင့်ပြုပြီး ထပ်စမ်းပါ။
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = ChatGPT အကောင့်က ရွေးထားသည့် မော်ဒယ်ကို မပံ့ပိုးတော့ပါ။ အခြားမော်ဒယ် ရွေးပါ။
 

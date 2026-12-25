@@ -5289,7 +5289,7 @@ journal.window.home.originals.group.stopped.owner = lo detuviste.
 
 journal.window.home.originals.group.stopped.partial = se detuvo porque uno de estos no salió como estaba previsto.
 
-journal.window.home.originals.group.stopped.refused = se detuvo porque no pudo empezar con los siguientes. es posible que algo más esté usando estos originales, como una copia de seguridad u otra pestaña.
+journal.window.home.originals.group.stopped.refused = no se pudo empezar con el siguiente grupo de originales. es posible que algo más esté usando estos originales, como una copia de seguridad o tu diario abierto en otra ventana.
 
 journal.window.home.originals.group.stopped.unknown = se detuvo porque no queda claro qué pasó con los últimos.
 
@@ -5440,3 +5440,10 @@ journal.window.view.support.keywords = soporte, ayuda, informe, error, fallo, pr
 journal.window.view.thinking.keywords = razonamiento, modelo, ia, procesamiento, local, claude, gemini, gpt, ejecuciones, chatgpt, clave api, privacidad
 
 journal.window.view.year.keywords = año, años, calendario, lugares, personas, nombres, semanas
+
+journal.window.shared.app.timeout.stalled = la respuesta empezó, y luego no llegó nada más durante { $seconds } segundos.
+journal.window.shared.app.timeout.waiting = no llegó ninguna respuesta en { $seconds } segundos.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = revisando la papelera en busca de originales…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = no se pudo revisar la papelera en busca de originales, así que todavía no puedes borrar esto.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = quitar esto de tus copias de seguridad también incluye copias de los originales dañados previas a que fueran a la papelera. esas copias pueden incluir la última copia en buen estado.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = los originales dañados se quedan en la papelera hasta su fecha de borrado. una vez que se borre su segmento, no podrás recuperarlos.

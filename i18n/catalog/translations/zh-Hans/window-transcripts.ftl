@@ -1676,7 +1676,7 @@ journal.window.notifications.permission.allowed = 已允许提醒
 
 journal.window.notifications.permission.blocked = 已阻止提醒
 
-journal.window.notifications.placeholder.body = 在你打开并在屏幕上显示之前，没有任何通知会标记为已读。
+journal.window.notifications.placeholder.body = 你也可以不打开通知，直接标为已读。
 
 journal.window.notifications.placeholder.title = 选择通知
 
@@ -4912,3 +4912,5 @@ journal.window.transcripts.stretch.copy.waits.rest = 其中一部分仍在你的
 journal.window.transcripts.trash.copy.waits.erase = 这项没有抹掉，因为另一次导入或删除仍在运行。完成后重试。
 
 journal.window.transcripts.trash.copy.waits.move = 这项没有移走，因为另一次导入或删除仍在运行。完成后重试。
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = 那段时间里的其他段（会留在回收站里，直到抹掉日期）

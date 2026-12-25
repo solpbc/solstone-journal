@@ -5046,7 +5046,7 @@ journal.window.facets.activities.media.move.heading.screenshot = स्क्र
 
 journal.window.facets.activities.media.move.receipt = तस्वीर "{ $activity_title }" में ले जाई गई।
 
-journal.window.facets.activities.media.open.image = पूरी तस्वीर खोलें
+journal.window.facets.activities.media.open.image = पूरे आकार में दिखाएँ
 
 journal.window.facets.activities.media.open.label.photo = फ़ोटो खोलें, { $time }
 
@@ -5303,3 +5303,15 @@ journal.window.facets.curation.ambiguity.which.ticked = टिक लगाए �
 journal.window.facets.curation.ambiguity.yes = हाँ
 
 journal.window.facets.curation.review.lead = आपके जर्नल के सबसे मज़बूत सुझाव पहले आते हैं। बाकी इंतज़ार कर सकते हैं, और उनका कभी जवाब न देने से भी कुछ नहीं बिगड़ता।
+
+journal.window.facets.activities.media.fit = विंडो में फ़िट करें
+journal.window.facets.curation.answered.choice = आपने चुना: { $choice }
+journal.window.facets.curation.answered.merged = { $name } में मिला दिया गया।
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } फ़ोटो
+   *[other] { $count } फ़ोटो
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $duration } में { $count } फ़ोटो
+   *[other] { $duration } में { $count } फ़ोटो
+}

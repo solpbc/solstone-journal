@@ -1843,9 +1843,9 @@ journal.window.notifications.locked = ఈ జర్నల్ లాక్ అయ
 journal.window.notifications.mark.read = చదివినట్లు గుర్తించండి
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] దీన్ని చదివినట్లు గుర్తించండి
-   *[other] ఈ { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
-    }
+    [one] ఇక్కడ కనిపిస్తున్న చదవని నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
+   *[other] ఇక్కడ కనిపిస్తున్న { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
+}
 
 journal.window.notifications.mark.unread = చదవనట్లు గుర్తించండి
 
@@ -1881,7 +1881,7 @@ journal.window.notifications.permission.allowed = అలర్ట్‌లకు
 
 journal.window.notifications.permission.blocked = అలర్ట్‌లు బ్లాక్ అయి ఉన్నాయి
 
-journal.window.notifications.placeholder.body = మీరు తెరిచి, అది స్క్రీన్‌పై కనిపించే వరకు ఏదీ చదివినట్లు గుర్తించబడదు.
+journal.window.notifications.placeholder.body = మీరు నోటిఫికేషన్‌లను తెరవకుండా కూడా చదివినట్లు గుర్తించవచ్చు.
 
 journal.window.notifications.placeholder.title = నోటిఫికేషన్‌ను ఎంచుకోండి
 
@@ -5083,9 +5083,9 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] చదివినట్లు గుర్తించండి
-   *[other] మొత్తం { $count } చదివినట్లు గుర్తించండి
-    }
+    [one] చదవని నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
+   *[other] మొత్తం { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
+}
 
 journal.window.notifications.notice.unread = చదవనిది
 
@@ -5390,3 +5390,5 @@ journal.window.transcripts.stretch.copy.waits.rest = దిగుమతి ల�
 journal.window.transcripts.trash.copy.waits.erase = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తుడిచివేయలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.transcripts.trash.copy.waits.move = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తరలించలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ఆ కాలంలోని ఇతర సెగ్మెంట్‌లలో, వాటి తుడిచివేత తేదీల వరకు ట్రాష్‌లో ఉండేవి

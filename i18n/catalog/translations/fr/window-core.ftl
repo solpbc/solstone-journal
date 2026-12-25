@@ -5352,7 +5352,7 @@ journal.window.home.originals.group.stopped.owner = tu l’as arrêté.
 
 journal.window.home.originals.group.stopped.partial = cela s’est arrêté, car l’une de ces suppressions ne s’est pas déroulée comme prévu.
 
-journal.window.home.originals.group.stopped.refused = cela s’est arrêté, car il a été impossible de passer aux suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
+journal.window.home.originals.group.stopped.refused = impossible de passer au lot d’originaux suivant. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou ton journal ouvert dans une autre fenêtre.
 
 journal.window.home.originals.group.stopped.unknown = cela s’est arrêté, car on ne sait pas ce qui est arrivé aux derniers.
 
@@ -5499,3 +5499,10 @@ journal.window.view.thinking.keywords = réflexion, modèle, ia, traitement, loc
 journal.window.view.tiles.keywords = tuiles, web tiles, vues, apps, applications, dasl
 
 journal.window.view.year.keywords = année, années, calendrier, lieux, personnes, gens, noms, semaines
+
+journal.window.shared.app.timeout.stalled = la réponse a commencé, puis plus rien n’est arrivé pendant { $seconds } secondes.
+journal.window.shared.app.timeout.waiting = aucune réponse n’est revenue au bout de { $seconds } secondes.
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = recherche d’originaux dans la corbeille…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = impossible de vérifier si la corbeille contient des originaux ; tu ne peux donc pas encore effacer ceci.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = le retrait de tes sauvegardes inclut aussi les copies des originaux endommagés datant d’avant leur mise à la corbeille. ces copies peuvent inclure la dernière copie intacte.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = les originaux endommagés restent dans la corbeille jusqu’à leur date d’effacement. une fois leur segment effacé, tu ne peux plus les récupérer.

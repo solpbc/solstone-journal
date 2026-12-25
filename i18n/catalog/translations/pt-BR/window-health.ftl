@@ -3598,7 +3598,7 @@ journal.window.home.originals.group.stopped.owner = você mandou parar.
 
 journal.window.home.originals.group.stopped.partial = parou porque um destes não saiu como o planejado.
 
-journal.window.home.originals.group.stopped.refused = parou porque não conseguiu começar os próximos. outra coisa pode estar usando estes arquivos originais, como um backup ou outra aba.
+journal.window.home.originals.group.stopped.refused = não foi possível iniciar o próximo conjunto de originais. outra coisa pode estar usando estes arquivos originais, como um backup ou o seu diário aberto em outra janela.
 
 journal.window.home.originals.group.stopped.unknown = parou porque não está claro o que aconteceu com os últimos.
 
@@ -4322,7 +4322,7 @@ journal.window.support.report.automatic.disclosure = o diário não envia um rel
 
 journal.window.support.report.open = fazer um relato
 
-journal.window.support.report.review.disclosure = faça um relato aqui ou use "relatar isto" ao lado de qualquer erro. você vai revisar tudo antes de o diário abrir o site de suporte.
+journal.window.support.report.review.disclosure = faça um relato aqui. você vai revisar tudo antes de o diário abrir o site de suporte.
 
 journal.window.support.requests.link = acompanhar solicitações
 

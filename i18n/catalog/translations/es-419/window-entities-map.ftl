@@ -5612,7 +5612,7 @@ journal.window.facets.activities.media.move.heading.screenshot = mover captura d
 
 journal.window.facets.activities.media.move.receipt = se movió a "{ $activity_title }".
 
-journal.window.facets.activities.media.open.image = abrir imagen completa
+journal.window.facets.activities.media.open.image = mostrar a tamaño completo
 
 journal.window.facets.activities.media.open.label.photo = abrir foto, { $time }
 
@@ -5905,3 +5905,17 @@ journal.window.facets.curation.ambiguity.which.ticked = ¿cuál coincide con los
 journal.window.facets.curation.ambiguity.yes = sí
 
 journal.window.facets.curation.review.lead = primero aparecen las sugerencias más sólidas de tu diario. las demás pueden esperar, y no se rompe nada si nunca las respondes.
+
+journal.window.facets.activities.media.fit = ajustar a la ventana
+journal.window.facets.curation.answered.choice = elegiste: { $choice }
+journal.window.facets.curation.answered.merged = se fusionaron en { $name }.
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } foto
+    [many] { $count } de fotos
+   *[other] { $count } fotos
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } foto en un lapso de { $duration }
+    [many] { $count } de fotos en un lapso de { $duration }
+   *[other] { $count } fotos en un lapso de { $duration }
+}

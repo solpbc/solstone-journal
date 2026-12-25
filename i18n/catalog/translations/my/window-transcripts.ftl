@@ -1683,7 +1683,7 @@ journal.window.notifications.permission.allowed = အချက်ပေးချ
 
 journal.window.notifications.permission.blocked = အချက်ပေးချက်များ ပိတ်ပင်ထားသည်
 
-journal.window.notifications.placeholder.body = သင် ဖွင့်၍ မျက်နှာပြင်ပေါ်တွင် ပေါ်လာခြင်း မရှိမချင်း မည်သည့်အရာကိုမှ ဖတ်ပြီးအဖြစ် မမှတ်သားပါ။
+journal.window.notifications.placeholder.body = အသိပေးချက်များကို မဖွင့်ဘဲ ဖတ်ပြီးအဖြစ်လည်း မှတ်သားနိုင်သည်။
 
 journal.window.notifications.placeholder.title = အသိပေးချက် ရွေးပါ
 
@@ -4922,3 +4922,5 @@ journal.window.transcripts.stretch.copy.waits.rest = ထည့်သွင်း
 journal.window.transcripts.trash.copy.waits.erase = အခြားထည့်သွင်းမှု သို့မဟုတ် ဖျက်မှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သဖြင့် ဤအရာကို အပြီးမဖျက်ခဲ့ပါ။ ၎င်းပြီးဆုံးမှ ထပ်စမ်းပါ။
 
 journal.window.transcripts.trash.copy.waits.move = အခြားထည့်သွင်းမှု သို့မဟုတ် ဖျက်မှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သဖြင့် ဤအရာကို မရွှေ့ခဲ့ပါ။ ၎င်းပြီးဆုံးမှ ထပ်စမ်းပါ။
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = အပြီးဖျက်မည့်ရက်အထိ အမှိုက်ပုံးထဲတွင် ရှိနေမည့် ထိုအချိန်ပိုင်းမှ အခြားအပိုင်းများ

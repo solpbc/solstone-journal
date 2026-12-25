@@ -1877,8 +1877,8 @@ journal.window.notifications.locked = यह जर्नल लॉक है
 journal.window.notifications.mark.read = पढ़ी गई चिह्नित करें
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] इस { $count } को पढ़ी गई चिह्नित करें
-   *[other] इन { $count } को पढ़ी गई चिह्नित करें
+    [one] यहाँ दिख रही अपठित सूचना को पढ़ी गई चिह्नित करें
+   *[other] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
 }
 
 journal.window.notifications.mark.unread = अपठित चिह्नित करें
@@ -1915,7 +1915,7 @@ journal.window.notifications.permission.allowed = अलर्ट की अन�
 
 journal.window.notifications.permission.blocked = अलर्ट ब्लॉक हैं
 
-journal.window.notifications.placeholder.body = कुछ भी तब तक पढ़ा गया के रूप में चिह्नित नहीं होता, जब तक आप उसे न खोलें और वह स्क्रीन पर न दिखे।
+journal.window.notifications.placeholder.body = आप सूचनाओं को बिना खोले भी पढ़ी गई चिह्नित कर सकते हैं।
 
 journal.window.notifications.placeholder.title = सूचना चुनें
 
@@ -5198,9 +5198,9 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] { $count } को पढ़ी गई चिह्नित करें
+    [one] अपठित सूचना को पढ़ी गई चिह्नित करें
    *[other] सभी { $count } को पढ़ी गई चिह्नित करें
-    }
+}
 
 journal.window.notifications.notice.unread = बिना पढ़ी
 
@@ -5505,3 +5505,5 @@ journal.window.transcripts.stretch.copy.waits.rest = कोई इंपोर�
 journal.window.transcripts.trash.copy.waits.erase = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए यह नहीं मिटा। इसके पूरा होने पर फिर कोशिश करें।
 
 journal.window.transcripts.trash.copy.waits.move = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए इसे नहीं ले जाया गया। इसके पूरा होने पर फिर कोशिश करें।
+
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = उस समय के बाकी खंड जो पूरी तरह मिटने की तारीख तक ट्रैश में रहते हैं

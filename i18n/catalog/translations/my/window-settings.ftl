@@ -5748,7 +5748,7 @@ journal.window.support.report.automatic.disclosure = ဂျာနယ်က အ�
 
 journal.window.support.report.open = အစီရင်ခံစာ ပြုလုပ်
 
-journal.window.support.report.review.disclosure = ဤနေရာတွင် အစီရင်ခံစာ ပြုလုပ်ပါ သို့မဟုတ် အမှားတစ်ခု၏ ဘေးရှိ "ဤပြဿနာကို တင်ပြ" ကို သုံးပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ အားလုံးကို ပြန်စစ်ရမည်။
+journal.window.support.report.review.disclosure = ဤနေရာတွင် အစီရင်ခံစာ ပြုလုပ်ပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ အားလုံးကို ပြန်စစ်ရမည်။
 
 journal.window.support.requests.link = တောင်းဆိုချက်များ၏ အခြေအနေ ကြည့်
 

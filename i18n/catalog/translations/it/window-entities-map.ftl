@@ -5479,7 +5479,7 @@ journal.window.facets.activities.media.move.heading.screenshot = sposta lo scree
 
 journal.window.facets.activities.media.move.receipt = immagine spostata in "{ $activity_title }".
 
-journal.window.facets.activities.media.open.image = apri l'immagine intera
+journal.window.facets.activities.media.open.image = mostra a dimensioni reali
 
 journal.window.facets.activities.media.open.label.photo = apri la foto, { $time }
 
@@ -5772,3 +5772,17 @@ journal.window.facets.curation.ambiguity.which.ticked = quale corrisponde ai nom
 journal.window.facets.curation.ambiguity.yes = sì
 
 journal.window.facets.curation.review.lead = i suggerimenti più forti del tuo diario vengono per primi. il resto può aspettare e non si rompe niente se non rispondi mai.
+
+journal.window.facets.activities.media.fit = adatta alla finestra
+journal.window.facets.curation.answered.choice = hai scelto: { $choice }
+journal.window.facets.curation.answered.merged = uniti in { $name }.
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } foto
+    [many] { $count } di foto
+   *[other] { $count } foto
+}
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } foto nell'arco di { $duration }
+    [many] { $count } di foto nell'arco di { $duration }
+   *[other] { $count } foto nell'arco di { $duration }
+}

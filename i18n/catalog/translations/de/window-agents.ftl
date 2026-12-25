@@ -2055,11 +2055,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = bei ChatGPT abmelden?
 
 journal.window.thinking.chatgpt.unlink.confirm.action = Kontoverknüpfung aufheben
 
-journal.window.thinking.chatgpt.unlink.confirm.body = das Denken pausiert, und die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt. wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
+journal.window.thinking.chatgpt.unlink.confirm.body = das Denken pausiert, und die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du abbrichst, bevor du dich erneut anmeldest. wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt. wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du abbrichst, bevor du dich erneut anmeldest. wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du abbrichst, bevor du dich erneut anmeldest.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = Verknüpfung behalten
 
@@ -2167,7 +2167,7 @@ journal.window.thinking.copy.changing = wird geändert
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT akzeptiert die Anmeldung dieses Journals nicht mehr. fang mit ChatGPT von vorn an.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT wurde in einem neuen Tab geöffnet. melde dich dort an, und diese Seite macht von selbst weiter.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = melde dich mit ChatGPT an. diese Seite macht von selbst weiter, sobald du dich angemeldet hast.
 
 journal.window.thinking.copy.check = Prüfen
 
@@ -2349,7 +2349,7 @@ journal.window.thinking.copy.on = an
 
 journal.window.thinking.copy.on.needs.a.check = an, Prüfung nötig
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT-Tab erneut öffnen
+journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT erneut öffnen
 
 journal.window.thinking.copy.open.the.services.portal = Diensteportal öffnen
 
@@ -2549,7 +2549,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = du kannst die Einric
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = dein Audio wird über den überprüften Kanal zum Dienst gesendet, dort transkribiert und nicht gespeichert. an, solange die vertrauliche Verarbeitung läuft.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = dein Browser hat den ChatGPT-Tab blockiert. erlaube Pop-ups für diese Seite, dann versuch es noch einmal.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = dein Browser hat die ChatGPT-Anmeldeseite blockiert. erlaube Pop-ups für diese Seite und versuch es noch einmal.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = dein ChatGPT-Konto bietet das Modell, das du gewählt hast, nicht mehr an. wähl ein anderes.
 
