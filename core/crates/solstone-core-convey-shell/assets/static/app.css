@@ -323,6 +323,14 @@ body.has-managed-dialog .workspace {
   line-height: 1.65;
 }
 
+/* Korean is written with spaces, so a line ends at one and never inside a word.
+   Only a run too long for its line breaks. A rule that sets its own word-break,
+   for an id or a key, still wins. */
+:root:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 /* The panel a view sits on, so its title is never on the sky behind the page. */
 .page-frame {
   width: calc(100% - 32px);
@@ -2320,7 +2328,7 @@ a:focus-visible {
   font-size: 13px;
   color: var(--ink-soft);
   font-family: monospace;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .surface-state-detail {
@@ -2329,7 +2337,7 @@ a:focus-visible {
   line-height: 1.5;
   color: var(--ink-soft);
   text-align: left;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .surface-state-detail summary {

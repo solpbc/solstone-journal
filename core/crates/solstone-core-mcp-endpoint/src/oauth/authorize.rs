@@ -6,7 +6,7 @@
 use std::net::IpAddr;
 use std::path::Path;
 
-use solstone_core_window_catalog::{html, packaged_locale, text};
+use solstone_core_window_catalog::{html, language_tag, packaged_locale, text};
 use tokio::sync::watch;
 
 #[cfg(all(test, not(feature = "full-tests")))]
@@ -42,6 +42,7 @@ const TOKENS_DARK_CSS: &str =
     include_str!("../../../solstone-core-convey-shell/assets/static/tokens-dark.css");
 const AUTHORIZE_CSS: &str = r#"
 *,*::before,*::after{box-sizing:border-box}
+:root:lang(ko){word-break:keep-all;overflow-wrap:break-word}
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
 main{max-width:580px;margin:36px auto;background:var(--cream-bright);border:1px solid var(--hairline-2);border-radius:var(--radius);padding:26px 24px}
 h1{font:700 26px/1.18 var(--font-display);margin:0 0 8px;color:var(--ink)}
@@ -304,6 +305,7 @@ fn require_pairing_window(locale: &str, oauth: &OAuthRuntime) -> Result<(), Http
 /// about the journal behind it.
 fn pairing_window_closed(locale: &str) -> HttpResponse {
     html_status(
+        locale,
         403,
         "Forbidden",
         &format!(
@@ -964,6 +966,7 @@ fn pending_page(
 /// The code is locked after too many wrong guesses; only a new one helps.
 fn too_many_wrong_codes(locale: &str) -> HttpResponse {
     html_status(
+        locale,
         429,
         "Too Many Requests",
         &format!(
@@ -1086,8 +1089,8 @@ fn html_escape(value: &str) -> String {
     escaped
 }
 
-fn html_status(status: u16, reason: &'static str, body: &str) -> HttpResponse {
-    html_status_with_csp(status, reason, body, AUTHORIZE_CSP.to_owned())
+fn html_status(locale: &str, status: u16, reason: &'static str, body: &str) -> HttpResponse {
+    html_status_with_csp(locale, status, reason, body, AUTHORIZE_CSP.to_owned())
 }
 
 /// The consent page's policy also admits the origin its form finally lands on.
@@ -1109,16 +1112,18 @@ fn consent_csp(callback_origin: Option<&str>) -> String {
 }
 
 fn html_status_with_csp(
+    locale: &str,
     status: u16,
     reason: &'static str,
     body: &str,
     csp: String,
 ) -> HttpResponse {
+    let lang = language_tag(locale);
     HttpResponse::html(
         status,
         reason,
         format!(
-            "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css?v=3\"></head><body><main>{body}</main></body></html>"
+            "<!DOCTYPE html><html lang=\"{lang}\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css?v=4\"></head><body><main>{body}</main></body></html>"
         ),
     )
     .with_header("Cache-Control", "no-store".to_owned())
@@ -1129,6 +1134,7 @@ fn html_status_with_csp(
 
 fn local_error(locale: &str, id: &str) -> HttpResponse {
     html_status(
+        locale,
         400,
         "Bad Request",
         &format!("<p>{}</p>", html_escape(&text(locale, id))),
@@ -1430,7 +1436,7 @@ mod tests {
         assert!(!body.contains("name=\"category\""));
         assert!(!body.contains("name=\"facet\""));
         assert!(!body.contains("name=\"scope\""));
-        assert!(body.contains("/authorize/assets/design.css?v=3"));
+        assert!(body.contains("/authorize/assets/design.css?v=4"));
         assert!(body.contains("<meta name=\"viewport\""));
         assert!(body.contains("name=\"transaction_id\""));
         assert!(!body.contains("name=\"client_id\""));
@@ -1465,7 +1471,7 @@ mod tests {
             Some(super::AUTHORIZE_CSP)
         );
         let body = body_text(&response);
-        assert!(body.contains("/authorize/assets/design.css?v=3"), "{body}");
+        assert!(body.contains("/authorize/assets/design.css?v=4"), "{body}");
         assert!(
             body.contains("<a class=\"btn primary\" href=\"\">"),
             "{body}"

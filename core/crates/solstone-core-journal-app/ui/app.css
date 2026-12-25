@@ -17,6 +17,10 @@ html, body {
 
 [hidden] { display: none !important; }
 
+/* Korean is written with spaces, so a line ends at one and never inside a word.
+   Only a run too long for its line breaks. */
+:root:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+
 h1, h2 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);

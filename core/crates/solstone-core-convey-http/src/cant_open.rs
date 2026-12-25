@@ -4,7 +4,7 @@
 use axum::http::{StatusCode, header};
 use axum::response::Response;
 
-use crate::window_catalog::{ENGLISH, escape_html, html, language_tag};
+use crate::window_catalog::{ENGLISH, escape_html, html, language_tag, line_break_style};
 
 pub fn cant_open_response(status: StatusCode, reason: &str) -> Response {
     cant_open_response_for(ENGLISH, status, reason)
@@ -12,6 +12,7 @@ pub fn cant_open_response(status: StatusCode, reason: &str) -> Response {
 
 pub fn cant_open_response_for(locale: &str, status: StatusCode, reason: &str) -> Response {
     let lang = language_tag(locale);
+    let style = line_break_style(lang);
     let heading = html(locale, "journal.window.link.heading");
     let back = html(locale, "journal.window.link.back");
     let reason = escape_html(reason);
@@ -25,7 +26,7 @@ pub fn cant_open_response_for(locale: &str, status: StatusCode, reason: &str) ->
 <title>{heading}</title>
 <link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/tokens-dark.css">
-</head>
+{style}</head>
 <body>
 <h1>{heading}</h1>
 <p>{reason}</p>
@@ -67,6 +68,7 @@ pub fn link_cant_open_response(
     action: LinkPageAction<'_>,
 ) -> Response {
     let lang = language_tag(locale);
+    let style = line_break_style(lang);
     let reason = escape_html(reason);
     let supporting = supporting
         .map(|text| format!("<p>{}</p>\n", escape_html(text)))
@@ -92,7 +94,7 @@ pub fn link_cant_open_response(
 <title>{reason}</title>
 <link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/tokens-dark.css">
-</head>
+{style}</head>
 <body>
 <h1 id="reason" tabindex="-1" autofocus>{reason}</h1>
 {supporting}<p><a href="{href}" id="link-action">{label}</a></p>

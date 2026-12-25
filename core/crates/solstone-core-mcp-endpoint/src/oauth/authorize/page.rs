@@ -727,5 +727,5 @@ pub(super) fn consent_page(
             )
         }
     };
-    html_status_with_csp(200, "OK", &body, consent_csp(callback_origin))
+    html_status_with_csp(locale, 200, "OK", &body, consent_csp(callback_origin))
 }

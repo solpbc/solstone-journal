@@ -439,7 +439,7 @@ fn landing(link_refused: bool, locale: &str) -> Response {
 }
 
 const LANDING_HEAD: &str = "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"referrer\" content=\"no-referrer\">";
-const LANDING_STYLE: &str = "<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5;color:#222;background:#fafaf8}code{background:#eee;padding:.1rem .3rem;border-radius:.2rem}@media(prefers-color-scheme:dark){body{color:#ddd;background:#1b1b1a}code{background:#333}}</style>";
+const LANDING_STYLE: &str = "<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5;color:#222;background:#fafaf8}code{background:#eee;padding:.1rem .3rem;border-radius:.2rem}@media(prefers-color-scheme:dark){body{color:#ddd;background:#1b1b1a}code{background:#333}}:root:lang(ko){word-break:keep-all;overflow-wrap:break-word}</style>";
 #[cfg(windows)]
 const LANDING_DETAIL: &str = "journal.window.local.access.instruction.windows";
 #[cfg(not(windows))]

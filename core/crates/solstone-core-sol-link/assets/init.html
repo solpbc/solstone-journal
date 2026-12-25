@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/tokens-dark.css">
   <style>
+    /* Korean is written with spaces, so a line ends at one and never inside a word. */
+    :root:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     body {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       font-family: var(--font-body); margin: 0; padding: 1em; background: var(--paper); color: var(--ink);

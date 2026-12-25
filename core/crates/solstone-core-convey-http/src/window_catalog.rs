@@ -23,13 +23,24 @@ pub fn response_locale(locale: Option<Extension<ResponseLocale>>) -> &'static st
     locale.map_or(ENGLISH, |Extension(locale)| locale.0)
 }
 
+/// Ends Korean lines at a space, never inside a word, on a page that does not
+/// load app.css. Empty in every other language, so those pages do not change.
+pub(crate) fn line_break_style(language: &str) -> &'static str {
+    if language == "ko" {
+        "<style>:root{word-break:keep-all;overflow-wrap:break-word}</style>\n"
+    } else {
+        ""
+    }
+}
+
 pub fn not_found(locale: &str) -> String {
     let language = language_tag(locale);
     let title = html(locale, "journal.window.not.found.title");
     let heading = html(locale, "journal.window.not.found.heading");
     let detail = html(locale, "journal.window.not.found.detail");
+    let style = line_break_style(language);
     format!(
-        "<!doctype html>\n<html lang={language}>\n<title>{title}</title>\n<h1>{heading}</h1>\n<p>{detail}</p>\n"
+        "<!doctype html>\n<html lang={language}>\n<title>{title}</title>\n{style}<h1>{heading}</h1>\n<p>{detail}</p>\n"
     )
 }
 
@@ -54,8 +65,9 @@ pub fn redirect_body(location: &str, locale: &str) -> String {
     let lang = language_tag(locale);
     let title = html(locale, "journal.window.shell.redirect.title");
     let detail = redirect_instruction(location, locale);
+    let style = line_break_style(lang);
     format!(
-        "<!doctype html>\n<html lang={lang}>\n<title>{title}</title>\n<h1>{title}</h1>\n<p>{detail}\n"
+        "<!doctype html>\n<html lang={lang}>\n<title>{title}</title>\n{style}<h1>{title}</h1>\n<p>{detail}\n"
     )
 }
 

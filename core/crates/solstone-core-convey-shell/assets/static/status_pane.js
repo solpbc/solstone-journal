@@ -978,7 +978,7 @@ window.whenShellReady(() => {
         panel.id = panelId;
         panel.hidden = true;
         panel.setAttribute('data-quiet-notif-panel', 'true');
-        panel.style.cssText = 'padding: 4px 0 2px; color: var(--danger); font-size: 13px; white-space: pre-wrap; word-break: break-word;';
+        panel.style.cssText = 'padding: 4px 0 2px; color: var(--danger); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere;';
         row.appendChild(panel);
       } else {
         btn = row.querySelector('[data-action="toggle-quiet-notif"]');

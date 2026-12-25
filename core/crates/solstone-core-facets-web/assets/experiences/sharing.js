@@ -2797,6 +2797,7 @@
 .exp-share-join { width: min(520px, calc(100% - 2rem)); }
 .exp-share-join-title { overflow-wrap: anywhere; }
 .exp-share-join-from { overflow-wrap: anywhere; word-break: break-all; }
+.exp-share-join-from:lang(ko) { word-break: keep-all; }
 .exp-share-signin-wait { display: flex; flex-direction: column; gap: 0.5rem; max-width: 560px; }
 .exp-share-signin-wait p { margin: 0; }
 .exp-share-signin-wait .exp-inline-link { font-size: 0.88rem; }
