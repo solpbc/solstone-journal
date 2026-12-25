@@ -400,18 +400,31 @@ pub fn load_detected_link_days(
         return Ok(HashMap::new());
     }
 
+    // Any of the three names can refer to more than one relationship.
+    // Visit each name's matches only on its newest day.
+    let mut by_id: HashMap<&str, Vec<&str>> = HashMap::new();
+    for link in links {
+        for key in [link.relationship_dir, link.entity_dir, link.entity_id] {
+            by_id.entry(key).or_default().push(link.relationship_dir);
+        }
+    }
     let mut detected: HashMap<String, String> = HashMap::new();
-
+    let mut pending = links;
     for stem in days.iter().rev() {
         if stem.as_str() > today {
             continue;
         }
 
-        let all_resolved = links.iter().all(|link| {
-            detected.contains_key(link.relationship_dir)
-                || link.established_day.is_some_and(|est| est >= stem.as_str())
-        });
-        if all_resolved {
+        // A link settled for this day is settled for every older day too.
+        // This only stops the scan. A file opened for another link still
+        // contributes matches for links with an established day.
+        while let Some((link, rest)) = pending.split_first()
+            && (detected.contains_key(link.relationship_dir)
+                || link.established_day.is_some_and(|est| est >= stem.as_str()))
+        {
+            pending = rest;
+        }
+        if pending.is_empty() {
             break;
         }
 
@@ -429,13 +442,11 @@ pub fn load_detected_link_days(
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
             };
-            for link in links {
-                if !detected.contains_key(link.relationship_dir)
-                    && (id == link.relationship_dir
-                        || id == link.entity_dir
-                        || id == link.entity_id)
-                {
-                    detected.insert(link.relationship_dir.to_owned(), stem.clone());
+            if let Some(folders) = by_id.remove(id) {
+                for folder in folders {
+                    detected
+                        .entry(folder.to_owned())
+                        .or_insert_with(|| stem.clone());
                 }
             }
         }
@@ -581,6 +592,57 @@ mod suppression_tests {
     #[test]
     fn no_match_does_not_suppress() {
         assert!(!suppresses_detection(&EntityNameMatchOutcome::NoMatch));
+    }
+
+    #[test]
+    fn detections_reach_all_matching_links_until_the_whole_facet_is_resolved() {
+        use super::{DetectedLinkRef, load_detected_link_days};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("facets/team/entities");
+        std::fs::create_dir_all(&dir).unwrap();
+        let row = r#"{"id":"shared","type":"Person"}"#;
+        for day in ["20260101", "20260102", "20260103"] {
+            std::fs::write(dir.join(format!("{day}.jsonl")), row).unwrap();
+        }
+        let links = [
+            DetectedLinkRef {
+                relationship_dir: "shared",
+                entity_dir: "a",
+                entity_id: "a",
+                established_day: Some("20260102"),
+            },
+            DetectedLinkRef {
+                relationship_dir: "second",
+                entity_dir: "shared",
+                entity_id: "b",
+                established_day: None,
+            },
+            DetectedLinkRef {
+                relationship_dir: "third",
+                entity_dir: "c",
+                entity_id: "shared",
+                established_day: None,
+            },
+            DetectedLinkRef {
+                relationship_dir: "unseen",
+                entity_dir: "unseen",
+                entity_id: "unseen",
+                established_day: None,
+            },
+        ];
+        let read =
+            |n| load_detected_link_days(tmp.path(), "team", &links[..n], "20260102").unwrap();
+        assert!(read(1).is_empty());
+        for day in ["20260102", "20260101"] {
+            let days = read(4);
+            assert_eq!(days.len(), 3);
+            for key in ["shared", "second", "third"] {
+                assert_eq!(days[key], day);
+            }
+            std::fs::remove_file(dir.join(format!("{day}.jsonl"))).unwrap();
+        }
+        assert!(read(4).is_empty());
     }
 
     #[test]

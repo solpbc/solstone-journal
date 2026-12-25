@@ -1770,9 +1770,18 @@ mod tests {
         assert_eq!(stored["backend"], "parakeet");
         assert_eq!(sent, false);
         // A page that names both means the engine it names.
-        let (stored, _) =
-            save(json!({"backend": "parakeet-cpp", "confidential_audio": true})).await;
-        assert_eq!(stored["backend"], "parakeet-cpp");
+        let (stored, sent) = save(json!({"confidential_audio": true})).await;
+        assert!(stored.get("backend").is_none());
+        assert_eq!(sent, true);
+        // Backend validation uses the actual host even with a test speech catalog.
+        let engine = if cfg!(target_os = "macos") {
+            "parakeet"
+        } else {
+            "parakeet-cpp"
+        };
+        let (stored, sent) = save(json!({"backend": engine, "confidential_audio": true})).await;
+        assert_eq!(stored["backend"], engine);
+        assert_eq!(sent, false);
     }
 
     #[tokio::test]

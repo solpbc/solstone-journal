@@ -143,12 +143,12 @@ fn parse_detected_entity_rows(
         if line.trim().is_empty() {
             continue;
         }
-        let parsed = match serde_json::from_str::<Value>(line) {
+        let mut row = match serde_json::from_str::<Value>(line) {
             Ok(parsed) => parsed,
             Err(_) if matches!(mode, DetectedEntityReadMode::Tolerant) => continue,
             Err(error) => return Err(strict_row_error(index + 1, "invalid JSON", error)),
         };
-        let Some(object) = parsed.as_object() else {
+        let Some(object) = row.as_object_mut() else {
             if matches!(mode, DetectedEntityReadMode::Tolerant) {
                 continue;
             }
@@ -158,10 +158,6 @@ fn parse_detected_entity_rows(
                 std::io::Error::new(std::io::ErrorKind::InvalidData, "not an object"),
             ));
         };
-        let mut row = Value::Object(object.clone());
-        let object = row
-            .as_object_mut()
-            .expect("cloned object remains an object");
         let entity_type = object
             .get("type")
             .and_then(Value::as_str)
