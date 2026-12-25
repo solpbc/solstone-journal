@@ -5417,6 +5417,8 @@ async function runImportSetRefusalsStaySelected() {
   shared.byId.importDeleteModalConfirm.listeners.click[0]();
   for (let turn = 0; turn < 4; turn += 1) await flushDelete();
   const why = shared.notices[shared.notices.length - 1].message;
+  assert.strictEqual(shared.notices[shared.notices.length - 1].whole, true, 'what to do comes last, so none of it is cut');
+  assert.ok(!waits.notices[waits.notices.length - 1].whole, 'a short reason needs no more room');
   assert.ok(why.includes('d:20260401') && why.includes('t:091500_300'), why);
   assert.strictEqual(note(shared.tableRows[0]).textContent, why);
   const inSet = shared.api.importSetOutcome(false, ids.slice(0, 1), { done: [], failed: [{ id: ids[0], ...held }] }, new Set(ids));

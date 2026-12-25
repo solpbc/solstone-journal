@@ -1176,6 +1176,14 @@ async function main() {
     assert.ok(!up(p, id), 'then gone');
   });
 
+  await test('only a notice that asks for it shows its whole message', async () => {
+    const p = makePage({ notices: true });
+    const whole = (options) => p.card(p.notices().show({ title: 'saved', message: 'why', ...options }))
+      .classList.contains('notification-card--whole');
+    assert.ok(whole({ whole: true }), 'asked for');
+    assert.ok(!whole({}), 'not asked for');
+  });
+
   await test('a notice dismissed while a dialog is open is gone, with no timer left behind', async () => {
     const p = makePage({ notices: true });
     const id = receipt(p);

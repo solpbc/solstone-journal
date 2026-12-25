@@ -1305,6 +1305,10 @@ a.notification-card:active {
   overflow: hidden;
 }
 
+.notification-card--whole .notification-message {
+  -webkit-line-clamp: none;
+}
+
 .notification-badge {
   position: absolute;
   top: 0;

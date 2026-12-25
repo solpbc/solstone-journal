@@ -1407,7 +1407,8 @@ window.AppServices = {
 
     /**
      * Show a persistent notification card
-     * @param {object} options - {app, icon, title, message, action, dismissible, badge, autoDismiss, buttons, key, work_key}
+     * @param {object} options - {app, icon, title, message, action, dismissible, badge, autoDismiss, buttons, key, work_key, whole}
+     *   whole: the message is shown in full, not cut at two lines
      * @returns {number} Notification ID
      */
     show(options) {
@@ -1462,7 +1463,8 @@ window.AppServices = {
         timestamp,
         lastSeen: timestamp,
         autoDismiss,
-        buttons
+        buttons,
+        whole: options.whole === true
       };
 
       if (key) {
@@ -1924,7 +1926,7 @@ window.AppServices = {
     _createCard(n) {
       // Use anchor tag for semantic HTML when action exists
       const card = document.createElement(n.action ? 'a' : 'div');
-      card.className = 'notification-card';
+      card.className = n.whole ? 'notification-card notification-card--whole' : 'notification-card';
       card.setAttribute('data-id', n.id);
       card.setAttribute('data-app', n.app);
 

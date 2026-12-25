@@ -2229,6 +2229,7 @@
     if (message) notice.message = message;
     // A refused or failed card stays until the owner dismisses it.
     if (options.settled) notice.autoDismiss = IMPORT_RECEIPT_LIFE;
+    if (options.whole) notice.whole = true;
     window.AppServices.notifications.show(notice);
   }
 
@@ -4909,7 +4910,8 @@ function showImportOneReceipt(outcome, erase, reload) {
       return;
     case 'refused':
       importReceipt(erase ? R.eraseRefused : R.moveRefused, {}, [], ['importing', 'source_importing', 'note_unreadable'].includes(outcome.key)
-        ? { message: importNoteText(importNoteKey(outcome, erase)) } : {});
+        // On an import's own page this card is the only place that says what to do.
+        ? { message: importNoteText(importNoteKey(outcome, erase)), whole: outcome.key === 'note_unreadable' } : {});
       return;
     case 'dropped':
       return;
