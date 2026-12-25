@@ -216,27 +216,9 @@ fn left_by_run(
     let today = daily_coverage::local_day(journal, jiff::Timestamp::now());
     let mut left = BTreeSet::new();
     for unit in &coverage.units {
-        if !unit.state.is_owed()
-            || !matches!(
-                unit.owed_by.as_deref(),
-                Some("conflict" | "unconfirmed_write")
-            )
+        if daily_coverage::automatic_run_leaves(journal, unit, &today)
+            .map_err(|error| format!("{day}: {error}"))?
         {
-            continue;
-        }
-        let Some(record) =
-            solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
-                .map_err(|error| format!("{day}: {error}"))?
-        else {
-            continue;
-        };
-        if daily_coverage::left_by_automatic_run(
-            &record,
-            &unit.evidence_revision,
-            &unit.contract_digest,
-            &today,
-            journal,
-        ) {
             left.insert(unit.identity.clone());
         }
     }
@@ -7098,6 +7080,73 @@ mod tests {
                 .unwrap()
                 .held
         );
+    }
+
+    /// Discovery reads every owed step's record and names the day of one it
+    /// can't read. The check before a day starts stops at the first step the
+    /// run can take on. Neither reads the record of any other step.
+    #[test]
+    fn a_damaged_record_stops_only_a_check_that_reaches_it() {
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990101";
+        let unit = |facet: &str, owed_by: &str| daily_coverage::UnitCoverage {
+            identity: solstone_core_journal_io::DailyUnitIdentity::new(
+                day,
+                "entities:entities_review",
+                Some(facet.into()),
+            ),
+            evidence_revision: "E".into(),
+            contract_digest: "C".into(),
+            state: CoverageState::Outstanding,
+            reason_code: None,
+            earlier_version: None,
+            owed_by: Some(owed_by.into()),
+        };
+        let coverage = |units: &[&daily_coverage::UnitCoverage]| daily_coverage::DailyCoverage {
+            maintenance: None,
+            day: day.into(),
+            as_of_ms: 0,
+            state: CoverageState::Outstanding,
+            units: units.iter().map(|unit| (*unit).clone()).collect(),
+        };
+        let runnable = unit("runnable", "never_made");
+        let damaged = unit("damaged", "conflict");
+        // Another unit's record where this one's should be.
+        let path = solstone_core_journal_io::daily_unit_record_path(journal, &damaged.identity);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(
+            &path,
+            serde_json::to_vec(&solstone_core_journal_io::DailyUnitRecord::new(
+                runnable.identity.clone(),
+                "E",
+                "C",
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let names_the_day = |error: String| assert!(error.starts_with(day), "{error}");
+        let after = coverage(&[&runnable, &damaged]);
+        names_the_day(left_by_run(journal, day, &after).unwrap_err());
+        assert!(runnable_owed(journal, day, &after).unwrap());
+        let before = coverage(&[&damaged, &runnable]);
+        names_the_day(left_by_run(journal, day, &before).unwrap_err());
+        names_the_day(runnable_owed(journal, day, &before).unwrap_err());
+
+        let ordinary = daily_coverage::UnitCoverage {
+            owed_by: Some("evidence_changed".into()),
+            ..damaged.clone()
+        };
+        let made = daily_coverage::UnitCoverage {
+            state: CoverageState::Current,
+            ..damaged.clone()
+        };
+        for (unit, owes) in [(&ordinary, true), (&made, false)] {
+            let only = coverage(&[unit]);
+            assert!(left_by_run(journal, day, &only).unwrap().is_empty());
+            assert_eq!(runnable_owed(journal, day, &only).unwrap(), owes);
+        }
     }
 
     fn hold(day: &str, unit: Option<&str>, reason: &str) -> WorkHold {

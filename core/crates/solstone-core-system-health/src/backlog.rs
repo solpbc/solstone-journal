@@ -1051,6 +1051,79 @@ mod tests {
         }
     }
 
+    /// A day's catch-up wait stays while its automatic run has a step to take
+    /// on or one it can't judge, and goes once it would leave all that is owed.
+    #[test]
+    fn a_catch_up_wait_ends_only_when_the_run_would_leave_everything_owed() {
+        use solstone_core_journal_io::{
+            DailyUnitIdentity, DailyUnitRecord, DailyUnitStatus, daily_unit_record_path,
+            save_daily_unit_record,
+        };
+        use solstone_core_system::daily_coverage::{CoverageState, DailyCoverage, UnitCoverage};
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        for (path, text) in [
+            (
+                "chronicle/20990101/health/stream.updated",
+                "stream\n".to_owned(),
+            ),
+            (
+                "health/catchup-state.json",
+                serde_json::json!({"version":1,"entries":{"20990101:daily-catchup":{
+                    "entered_backoff_at":1,"attempts":9,"consecutive_non_completion":9,
+                    "last_outcome":"error","reason_code":"daily_catchup_failed","next_retry_at":2
+                }}})
+                .to_string(),
+            ),
+        ] {
+            fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+            fs::write(root.join(path), text).unwrap();
+        }
+        let unit = |facet: &str| UnitCoverage {
+            identity: DailyUnitIdentity::new(day, "entities:entities_review", Some(facet.into())),
+            evidence_revision: "E".into(),
+            contract_digest: "C".into(),
+            state: CoverageState::Outstanding,
+            reason_code: None,
+            earlier_version: None,
+            owed_by: Some("conflict".into()),
+        };
+        let mut spent = DailyUnitRecord::new(unit("spent").identity, "E", "C");
+        spent.status = DailyUnitStatus::Conflicting;
+        spent.reason_code = Some("daily_owner_conflict".into());
+        spent.owner_conflict_kind = Some("promotion_owner_state".into());
+        spent.failure_count = 2;
+        save_daily_unit_record(root, &spent).unwrap();
+        // Another unit's record where this one's should be can't be judged.
+        let damaged = daily_unit_record_path(root, &unit("damaged").identity);
+        fs::write(&damaged, serde_json::to_vec(&spent).unwrap()).unwrap();
+        for (facets, waits) in [
+            (&["spent"][..], false),
+            (&["spent", "unmade"], true),
+            (&["spent", "damaged"], true),
+        ] {
+            let view = super::read_backlog_view_using(
+                &crate::FilesystemHealthLogSource::new(root),
+                &crate::FilesystemSegmentSource,
+                root,
+                1,
+                Timestamp::from_millisecond(1_800_000_000_000).unwrap(),
+                &|_| {
+                    Ok(DailyCoverage {
+                        maintenance: None,
+                        day: day.into(),
+                        as_of_ms: 0,
+                        state: CoverageState::Outstanding,
+                        units: facets.iter().map(|facet| unit(facet)).collect(),
+                    })
+                },
+            )
+            .unwrap();
+            assert_eq!(view.days[0].backoff.is_some(), waits, "{facets:?}");
+        }
+    }
+
     #[test]
     fn absent_stream_marker_never_makes_a_failed_terminal_unit_stuck() {
         assert!(!is_stuck(&failed_terminal_state(), None));

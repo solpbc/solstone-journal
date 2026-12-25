@@ -1314,6 +1314,35 @@ pub fn left_by_automatic_run(
         || conflict_declined(record, evidence_revision, contract_digest, today, journal)
 }
 
+/// Whether the day's automatic run leaves this owed unit as it is. Only a unit
+/// owed by a conflict or an unconfirmed write can be left, so only then is its
+/// record read. One with no record is the run's to make.
+pub fn automatic_run_leaves(
+    journal: &Path,
+    unit: &UnitCoverage,
+    today: &str,
+) -> Result<bool, String> {
+    if !unit.state.is_owed()
+        || !matches!(
+            unit.owed_by.as_deref(),
+            Some("conflict" | "unconfirmed_write")
+        )
+    {
+        return Ok(false);
+    }
+    let record = solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
+        .map_err(|error| error.to_string())?;
+    Ok(record.is_some_and(|record| {
+        left_by_automatic_run(
+            &record,
+            &unit.evidence_revision,
+            &unit.contract_digest,
+            today,
+            journal,
+        )
+    }))
+}
+
 /// Whether the day's automatic run has owed daily work it can take on: an
 /// owed unit it would not leave as it is. Only then does the planner queue
 /// the day's catch-up.
@@ -1323,25 +1352,7 @@ pub fn automatic_run_owes(
     today: &str,
 ) -> Result<bool, String> {
     for unit in coverage.units.iter().filter(|unit| unit.state.is_owed()) {
-        if !matches!(
-            unit.owed_by.as_deref(),
-            Some("conflict" | "unconfirmed_write")
-        ) {
-            return Ok(true);
-        }
-        let Some(record) =
-            solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
-                .map_err(|error| error.to_string())?
-        else {
-            return Ok(true);
-        };
-        if !left_by_automatic_run(
-            &record,
-            &unit.evidence_revision,
-            &unit.contract_digest,
-            today,
-            journal,
-        ) {
+        if !automatic_run_leaves(journal, unit, today)? {
             return Ok(true);
         }
     }
@@ -1958,6 +1969,84 @@ mod tests {
             .rev()
             .map(|back| solstone_core_time::day_key(today - jiff::Span::new().days(back)))
             .collect()
+    }
+
+    /// The automatic run leaves a write that may have landed and a spent
+    /// conflict, puts a review off until the next day, and makes whatever has
+    /// no record. It looks at a record only when one of those is the cause.
+    #[test]
+    fn the_automatic_run_leaves_only_what_it_cannot_take_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        utc_journal(journal, serde_json::json!({}));
+        let unit = |facet: &str, state: CoverageState, owed_by: &str| UnitCoverage {
+            identity: DailyUnitIdentity::new(
+                "20260101",
+                "entities:entities_review",
+                Some(facet.into()),
+            ),
+            evidence_revision: "E".into(),
+            contract_digest: "C".into(),
+            state,
+            reason_code: None,
+            earlier_version: None,
+            owed_by: Some(owed_by.into()),
+        };
+        let conflict = |unit: &UnitCoverage, kind: &str| {
+            let mut record = DailyUnitRecord::new(unit.identity.clone(), "E", "C");
+            record.status = DailyUnitStatus::Conflicting;
+            record.reason_code = Some("daily_owner_conflict".into());
+            record.owner_conflict_kind = Some(kind.into());
+            record.failure_count = 2;
+            record.attempt_day = Some("20260105".into());
+            save_daily_unit_record(journal, &record).unwrap();
+        };
+        let leaves = |unit: &UnitCoverage, today: &str| {
+            let left = automatic_run_leaves(journal, unit, today).unwrap();
+            let only = DailyCoverage {
+                maintenance: None,
+                day: "20260101".into(),
+                as_of_ms: 0,
+                state: unit.state,
+                units: vec![unit.clone()],
+            };
+            assert_eq!(
+                automatic_run_owes(journal, &only, today).unwrap(),
+                unit.state.is_owed() && !left,
+                "{unit:?}"
+            );
+            left
+        };
+
+        let unmade = unit("unmade", CoverageState::Outstanding, "conflict");
+        assert!(!leaves(&unmade, "20260105"));
+
+        let spent = unit("spent", CoverageState::Outstanding, "conflict");
+        conflict(&spent, "promotion_owner_state");
+        assert!(leaves(&spent, "20260105"));
+        assert!(leaves(&spent, "20260106"));
+
+        let put_off = unit("put-off", CoverageState::Outstanding, "conflict");
+        conflict(&put_off, "merge_proposals_changed");
+        assert!(leaves(&put_off, "20260105"));
+        assert!(!leaves(&put_off, "20260106"));
+
+        let unsure = unit("unsure", CoverageState::Outstanding, "unconfirmed_write");
+        let mut record = DailyUnitRecord::new(unsure.identity.clone(), "E", "C");
+        record
+            .receipts
+            .push(serde_json::json!({"kind":"owner_action","state":"started","action_id":"0:abc"}));
+        save_daily_unit_record(journal, &record).unwrap();
+        assert!(leaves(&unsure, "20260105"));
+
+        // The same spent record, on a unit owed for another reason or not at all.
+        for (state, owed_by) in [
+            (CoverageState::Outstanding, "evidence_changed"),
+            (CoverageState::Current, "conflict"),
+        ] {
+            let other = unit("spent", state, owed_by);
+            assert!(!leaves(&other, "20260105"), "{state:?} {owed_by}");
+        }
     }
 
     fn utc_journal(journal: &Path, extra: Value) {
