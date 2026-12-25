@@ -2158,11 +2158,11 @@ journal.cli.journal.indexer.query.unreadable = ジャーナルの索引を読み
 
 journal.cli.journal.indexer.receipt.absent = 最終スキャン: 残っていません
 
-journal.cli.journal.indexer.receipt.full.finished = 最終スキャン: 完全 ({ $time })、索引済み{ $indexed }件、索引から除外{ $removed }件、失敗{ $failed }件
+journal.cli.journal.indexer.receipt.full.finished = 最終スキャン: 完全 ({ $time })、索引済み{ $indexed }個、索引から除外{ $removed }個、失敗{ $failed }個
 
 journal.cli.journal.indexer.receipt.full.stopped = 最終スキャン: 完全 ({ $time })で停止: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = 最終スキャン: 簡易 ({ $time })、索引済み{ $indexed }件、索引から除外{ $removed }件、失敗{ $failed }件
+journal.cli.journal.indexer.receipt.light.finished = 最終スキャン: 簡易 ({ $time })、索引済み{ $indexed }個、索引から除外{ $removed }個、失敗{ $failed }個
 
 journal.cli.journal.indexer.receipt.light.stopped = 最終スキャン: 簡易 ({ $time })で停止: { $error }
 
@@ -2212,7 +2212,7 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id }の話者エッ�
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id }の話者エッジの文字起こしを解決できません
 
-journal.cli.journal.indexer.status.check = 最終検索チェック: { $time }時点、索引済み{ $indexed }件、索引から除外{ $removed }件
+journal.cli.journal.indexer.status.check = 最終検索チェック: { $time }時点、索引済み{ $indexed }個、索引から除外{ $removed }個
 
 journal.cli.journal.indexer.status.check.absent = 最終検索チェック: 残っていません
 
