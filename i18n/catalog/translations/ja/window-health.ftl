@@ -1,4 +1,4 @@
-journal.setup.doctor.blocked = doctorのブロック要因の確認に失敗しました
+journal.setup.doctor.blocked = doctorの必須チェックに失敗しました
 
 journal.setup.doctor.failed.status = doctorがステータス{ $status }で完了しました
 
@@ -20,9 +20,9 @@ journal.setup.mark.title = ジャーナルのしるし
 
 journal.setup.mark.try.another = 別のしるしを試す
 
-journal.window.calendar.note.added = カレンダーの予定を追加
+journal.window.calendar.note.added = カレンダーに追加された予定
 
-journal.window.calendar.note.added.titled = カレンダーの予定を追加: { $title }
+journal.window.calendar.note.added.titled = カレンダーに追加された予定: { $title }
 
 journal.window.calendar.note.attendee.owner = { $name }（自分）
 
@@ -34,9 +34,9 @@ journal.window.calendar.note.calendar = カレンダー: { $calendar }
 
 journal.window.calendar.note.calendar.account = カレンダー: { $calendar }（{ $account }）
 
-journal.window.calendar.note.changed = カレンダーの予定を変更
+journal.window.calendar.note.changed = 変更されたカレンダーの予定
 
-journal.window.calendar.note.changed.titled = カレンダーの予定を変更: { $title }
+journal.window.calendar.note.changed.titled = 変更されたカレンダーの予定: { $title }
 
 journal.window.calendar.note.date = { $year }年{ $month }{ $day }日（{ $weekday }）
 
@@ -50,9 +50,9 @@ journal.window.calendar.note.notes = メモ: { $notes }
 
 journal.window.calendar.note.recorded = 残した日時: { $date } { $time }（{ $offset }）
 
-journal.window.calendar.note.removed = カレンダーの予定を削除
+journal.window.calendar.note.removed = カレンダーから削除された予定
 
-journal.window.calendar.note.removed.titled = カレンダーの予定を削除: { $title }
+journal.window.calendar.note.removed.titled = カレンダーから削除された予定: { $title }
 
 journal.window.calendar.note.repeats = 繰り返し: { $repeats }
 
@@ -88,21 +88,21 @@ journal.window.export.breakdown.col.status = このコピーに含めるか
 
 journal.window.export.breakdown.counting = 数えています…
 
-journal.window.export.breakdown.external.note = 元のファイルを残さない設定のソースには、ジャーナルが抽出した内容と参照だけが含まれます。
+journal.window.export.breakdown.external.note = 元のファイルを残さないことにしたソースには、ジャーナルが抽出した内容と参照が含まれます。
 
 journal.window.export.breakdown.intro = この内訳は、メディアのバックアップへの移動と同じ処理チェックを使っています。処理中、失敗、または確定した処理結果（文字起こし、説明、または空と確定した録音）がない項目はどれも除外されません。
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
-journal.window.export.breakdown.offloaded.note = このジャーナルには保存されていません。バックアップへの移動の控えとバックアップ設定はZIPに残ります
+journal.window.export.breakdown.offloaded.note = このジャーナルには保存されていません。バックアップへの移動の控えとバックアップ設定はZIPに残ります。
 
-journal.window.export.breakdown.offloaded.title = バックアップのみにあるデータ
+journal.window.export.breakdown.offloaded.title = すでにバックアップにのみあるデータ
 
 journal.window.export.breakdown.processed.note = { $files } · 文字起こしと説明は常に残ります
 
 journal.window.export.breakdown.processed.title = 処理済みの音声と動画（インポートした音声を含む）
 
-journal.window.export.breakdown.rest.note = { $files } · 除外されません
+journal.window.export.breakdown.rest.note = { $files } · 除外されることはありません
 
 journal.window.export.breakdown.rest.title = それ以外すべて: 文字起こし、要約、写真、残したインポートの元のファイル、設定、認証情報
 
@@ -148,11 +148,11 @@ journal.window.export.days.formatted = { $quantity ->
 
 journal.window.export.disambig.backup = バックアップ: スケジュールに沿って暗号化バックアップを継続的に作成します。設定と復元はバックアップページで行います。
 
-journal.window.export.disambig.export = エクスポート: 設定と認証情報を含む、このジャーナルの持ち運べるZIPを1回分作成します。
+journal.window.export.disambig.export = エクスポート: このジャーナルを持ち運べるZIPにまとめる、1回限りの操作です。設定と認証情報も含まれます。
 
-journal.window.export.disambig.merge = マージ: 別のジャーナルの日、エンティティ、分野、インポートを、このジャーナルの設定と接続を変更せずに統合します。インポート画面から始めてください。
+journal.window.export.disambig.merge = 統合: 別のジャーナルの日ごとのデータ、エンティティ、分野、インポートを、このジャーナルの設定と接続を変更せずに統合します。インポート画面から始めてください。
 
-journal.window.export.disambig.summary = エクスポート、バックアップ、マージの違い
+journal.window.export.disambig.summary = エクスポート、バックアップ、統合の違い
 
 journal.window.export.drive.journal = ジャーナルのドライブ
 
@@ -218,7 +218,7 @@ journal.window.export.err.revoked.title = このデバイスからジャーナ�
 
 journal.window.export.err.source.changed.action = もう一度準備
 
-journal.window.export.err.source.changed.body = まとめている途中でジャーナルの内容が変わったため、不完全なZIPは残していません。もう一度準備してください。
+journal.window.export.err.source.changed.body = 圧縮が終わる前にジャーナルの内容が変わったため、不完全なZIPは残していません。もう一度準備してください。
 
 journal.window.export.err.source.changed.title = 圧縮中にジャーナルが変わりました
 
@@ -230,13 +230,13 @@ journal.window.export.files.formatted = { $quantity ->
    *[other] { $count }個のファイル
 }
 
-journal.window.export.measuring.initial = ジャーナルを数えています。大きい場合は時間がかかることがあります。
+journal.window.export.measuring.initial = ジャーナルの中身を数えています。大きい場合は時間がかかることがあります。
 
 journal.window.export.mode.full.label = 完全なコピー
 
 journal.window.export.mode.full.restore = このコピーを復元すると、現在の状態のジャーナルが戻ります。このジャーナルにある録音の再生と再処理も含まれます。
 
-journal.window.export.mode.full.summary = このジャーナルにあるものすべて: 日、要約、エンティティ、分野、文字起こし、元の音声と動画、写真、インポート、設定、認証情報。
+journal.window.export.mode.full.summary = このジャーナルにあるものすべて: 日ごとのデータ、要約、エンティティ、分野、文字起こし、元の音声と動画、写真、インポート、設定、認証情報。
 
 journal.window.export.mode.group.label = コピーの形式
 
@@ -250,7 +250,7 @@ journal.window.export.mode.needs.space = 空き容量が足りません
 
 journal.window.export.mode.savings = 処理済みの音声と動画を{ $size }分含めません
 
-journal.window.export.move.step1 = このコピーを保存またはダウンロードし、完了したことを確認します（新しいsolstoneアプリで"コピーを保存…"を使うと自動検証されます。それ以外の場合はSHA-256チェックサムを確認してください）。
+journal.window.export.move.step1 = このコピーを保存またはダウンロードし、完了したことを確認します（最新のsolstoneアプリで"コピーを保存…"を使うと検証されます。それ以外の場合はSHA-256チェックサムを確認してください）。
 
 journal.window.export.move.step2 = 新しいジャーナルを起動する前に、古いジャーナルを停止します。両方を同時に実行しないでください。
 
@@ -260,25 +260,25 @@ journal.window.export.move.step4 = 新しいジャーナルが問題なく動作
 
 journal.window.export.move.summary = ジャーナルを新しいコンピューターへ移行する場合
 
-journal.window.export.offload.degraded.body = 一部の古い録音はバックアップにしかなく、このZIPには入っていない可能性があります。バックアップを残し、このジャーナルを終了する前にヘルプを参照してください。
+journal.window.export.offload.degraded.body = 一部の古い録音はバックアップにしかなく、このZIPには入っていない可能性があります。バックアップを残し、このジャーナルの利用を終了する前にヘルプを参照してください。
 
-journal.window.export.offload.degraded.title = バックアップへ移動したデータの控えをすべて読み取れませんでした
+journal.window.export.offload.degraded.title = バックアップへ移動したデータの控えを完全には読み取れませんでした
 
-journal.window.export.offload.healthy.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップ設定と移動の控えは含まれるため、バックアップと復旧キーがあれば、復元したジャーナルでそれらの日を戻せます。
+journal.window.export.offload.healthy.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップ設定と移動の控えは含まれるため、バックアップと復旧キーがあれば、復元したジャーナルでそれらの日のデータを取り戻せます。
 
-journal.window.export.offload.healthy.link = 先にバックアップから日を復元
+journal.window.export.offload.healthy.link = 先にバックアップから日ごとのデータを復元
 
 journal.window.export.offload.healthy.title = { $days }分の古い録音はバックアップにしかありません
 
-journal.window.export.offload.paused.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。現在バックアップは一時停止中のため、このジャーナルを終了する前にバックアップを再開するか確認してください。
+journal.window.export.offload.paused.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。現在バックアップは一時停止中のため、このジャーナルの利用を終了する前に、バックアップを再開するか、バックアップの状態を確認してください。
 
 journal.window.export.offload.paused.title = { $days }分の古い録音は一時停止中のバックアップにしかありません
 
-journal.window.export.offload.unconfirmed.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップから復元できるかジャーナルで確認できませんでした。このジャーナルを終了する前にバックアップを開き、復元を試してください。
+journal.window.export.offload.unconfirmed.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップから復元できるかを、ジャーナルでは確認できません。このジャーナルの利用を終了する前に、バックアップを開いて復元を試してください。
 
 journal.window.export.offload.unconfirmed.title = { $days }分の古い録音を復元できるか確認できませんでした
 
-journal.window.export.offload.unreachable.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。現在バックアップに接続できないため、このジャーナルを終了する前にバックアップを確認してください。
+journal.window.export.offload.unreachable.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。現在バックアップに接続できないため、このジャーナルの利用を終了する前にバックアップを確認してください。
 
 journal.window.export.offload.unreachable.title = { $days }分の古い録音は接続できないバックアップにしかありません
 
@@ -376,9 +376,9 @@ journal.window.export.space.tight.macos = 完全なコピーを準備するに�
 
 journal.window.export.space.tight.other = 完全なコピーを準備するには{ $drive }に約{ $needed }必要ですが、空き容量は{ $free }です。ここでは処理済みメディアを除いたコピー（{ $light }）を準備できます。または、ジャーナルがあるコンピューターのターミナルから完全なコピーを外付けドライブへ書き出せます。
 
-journal.window.export.space.tight.title = { $drive }に完全なコピー用の空き容量がありません
+journal.window.export.space.tight.title = { $drive }に完全なコピー用の十分な空き容量がありません
 
-journal.window.export.subtitle = 保管したり別のコンピューターへ移行したりするため、持ち運べるZIPを作成します。
+journal.window.export.subtitle = 手元に残したり別のコンピューターへ移行したりするための、ジャーナルの持ち運べるZIPを作成します。
 
 journal.window.export.title = エクスポート
 
@@ -426,7 +426,7 @@ journal.window.export.transfer.resume = 転送を再開
 
 journal.window.export.transfer.reveal.explorer = エクスプローラーで表示
 
-journal.window.export.transfer.reveal.files = ファイルで表示
+journal.window.export.transfer.reveal.files = "ファイル"で表示
 
 journal.window.export.transfer.reveal.finder = Finderで表示
 
@@ -452,7 +452,7 @@ journal.window.health.accessible.label.services.all.running = サービス: す�
 
 journal.window.health.accessible.label.services.need.attention = サービス: 要確認
 
-journal.window.health.accessible.label.services.status.unavailable = サービス: 状態を利用できません
+journal.window.health.accessible.label.services.status.unavailable = サービス: 状態は利用できません
 
 journal.window.health.accessible.label.services.warning = サービス: 警告
 
@@ -470,7 +470,7 @@ journal.window.health.accessible.name.schedules.loading = スケジュール: �
 
 journal.window.health.accessible.name.services.loading = サービス: 読み込み中
 
-journal.window.health.accessible.name.set.aside.work.pages = 別に取り分けた作業ページ
+journal.window.health.accessible.name.set.aside.work.pages = 別に取り分けた作業のページ
 
 journal.window.health.accessible.name.status.loading = 状態: 読み込み中
 
@@ -518,7 +518,7 @@ journal.window.health.action.the.retry.could.not.be.checked = 再試行を確認
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = 安全のための保留はそのままです。ジャーナルの状態をもう一度確認しています。
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = 元のファイルをまだ利用可能なメディアとして読み取れません。もう一度試す前に差し替えてください
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = 元のファイルをまだ利用可能なメディアとして読み取れません。もう一度試す前に差し替えてください。
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = ソースを確認したあとも、この作業は保留中です
 
@@ -544,7 +544,7 @@ journal.window.health.backlog.bucket.heading = 手助けが必要な日
 
 journal.window.health.backlog.catching.up.day = { $day }はまだ遅れを取り戻しています →
 
-journal.window.health.backlog.confirm.redo.scratch = この日を最初からやり直しますか？ すでに完了した部分もやり直すため、時間がかかります。
+journal.window.health.backlog.confirm.redo.scratch = この日を最初からやり直しますか？ すでに完了した部分もやり直すため、その分時間がかかります。
 
 journal.window.health.backlog.day.badge = 止まっています
 
@@ -554,7 +554,7 @@ journal.window.health.backlog.media.segments = { $quantity ->
    *[other] メディア処理待ちの区間が{ $count }個
 }
 
-journal.window.health.backlog.queued.feedback = 依頼を保存しました。今日の作業が先に処理されます
+journal.window.health.backlog.queued.feedback = 依頼を保存しました。今日の作業が先に処理されます。
 
 journal.window.health.backlog.scope = 最近の日
 
@@ -648,7 +648,7 @@ journal.window.health.device.processing.queued = { $queue_quantity ->
 
 journal.window.health.device.processing.running.and.queued = { $running_quantity ->
    *[other] 実行中（{ $running }件、+{ $queue_quantity ->
-       *[other] { $queued }件待機中
+       *[other] { $queued }件順番待ち
     }）
 }
 
@@ -657,7 +657,7 @@ journal.window.health.device.processing.running.count = { $running_quantity ->
 }
 
 journal.window.health.device.processing.running.with.queue = { $queue_quantity ->
-   *[other] 実行中（+{ $queued }件待機中）
+   *[other] 実行中（+{ $queued }件順番待ち）
 }
 
 journal.window.health.device.source.technical.details = 技術的な詳細: { $source }
@@ -760,9 +760,9 @@ journal.window.health.glance.glance.checking.checking.where.your.journal.stands 
 
 journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = デバイスの1台から最近、ジャーナルに連絡がありません。
 
-journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 一部のデバイスから届いたかどうかは、今わかっていません。
+journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 一部のデバイスからの配信状態は、今はわかりません。
 
-journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 今はデバイスの配信状態を利用できません。
+journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = デバイスの配信状態は、今は利用できません。
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ジャーナルのサービスに接続できませんでした。ジャーナルが実行中か確認してください。
 
@@ -773,7 +773,7 @@ journal.window.health.glance.glance.work.some.queued.work.is.on.hold = 順番待
 journal.window.health.glance.integrity.action = 整合性を確認
 
 journal.window.health.glance.integrity.attention = { $quantity ->
-   *[other] ジャーナルの整合性に関する問題が{ $count }件、確認が必要です。
+   *[other] ジャーナルの整合性に関する問題が{ $count }件あり、確認が必要です。
 }
 
 journal.window.health.glance.integrity.incomplete = 前回のジャーナルの整合性チェックは完了しませんでした。
@@ -796,7 +796,7 @@ journal.window.health.glance.work.retry = { $quantity ->
 
 journal.window.health.heading.checking.device.activity = デバイスのアクティビティを確認しています…
 
-journal.window.health.heading.device.activity.is.unavailable.right.now = 今はデバイスのアクティビティを利用できません。
+journal.window.health.heading.device.activity.is.unavailable.right.now = デバイスのアクティビティは、今は利用できません。
 
 journal.window.health.heading.health.state.couldn.t.be.loaded = システムの状態を読み込めませんでした
 
@@ -806,9 +806,9 @@ journal.window.health.heading.no.devices.are.linked.to.your = まだジャーナ
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = 状態を読み込めませんでした
 
-journal.window.health.history.caught.up.since = { $day }以降は履歴の遅れを取り戻しています
+journal.window.health.history.caught.up.since = { $day }以降の履歴はすべて最新です
 
-journal.window.health.history.cost.consent = それより前の区間{ $recordings }個、日ごとの出力{ $day_outputs }件、アクティビティ{ $activities }件を完了すると、選択したモデルが使われ、プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
+journal.window.health.history.cost.consent = それより前の区間{ $recordings }個、日ごとの出力{ $day_outputs }件、アクティビティ{ $activities }件を完了するには選択したモデルを使い、プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
 
 journal.window.health.history.left.excluded = この件数にはインポート、別に取り分けた項目、直近1週間は含まれていません。
 
@@ -870,7 +870,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
    *[other] アクティビティ{ $count }件
 }
 
-journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日までは復元できます。
+journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日までは復旧できます。
 
 journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count }個のファイル
@@ -881,10 +881,10 @@ journal.window.health.integrity.facets.fold = { $quantity ->
 }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-   *[other] いずれかの分野にアクティビティを分類できなかったときに、ジャーナルがこのフォルダを作りました。そのまま残すこともできます。ゴミ箱へ移動すると中身も一緒に移動しますが、消去日までは復元できます。
+   *[other] いずれかの分野にアクティビティを分類できなかったときに、ジャーナルがこのフォルダを作りました。そのまま残すこともできます。ゴミ箱へ移動すると中身も一緒に移動しますが、消去日までは復旧できます。
 }
 
-journal.window.health.integrity.facets.leftover.confirm.body = フォルダ"{ $facet }"とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復元できます。
+journal.window.health.integrity.facets.leftover.confirm.body = フォルダ"{ $facet }"とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復旧できます。
 
 journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
    *[other] { $count }件のアクティビティすべて
@@ -958,7 +958,7 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = この保存済みのインポートファイルは、受け取ったときに保存したチェックサムと一致しなくなりました。バックアップからコピーを復元するか、元のファイルをもう一度インポートしてください。
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = この元のファイルは、受け取ったときに保存したチェックサムと一致しなくなりました。バックアップがあればコピーを復元するか、保存済みの文字起こしやテキストを残したまま変更されたファイルをゴミ箱へ移動してください。
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = この元のファイルは、受け取ったときに保存したチェックサムと一致しなくなりました。バックアップがあればコピーを復元するか、保存済みの文字起こしとテキストを残したまま変更されたファイルをゴミ箱へ移動してください。
 
 journal.window.health.integrity.finding.checksum.mismatch.title = ディスク上の元のファイルが変更されました
 
@@ -1008,7 +1008,7 @@ journal.window.health.integrity.finding.damaged.transcript.title = { $quantity -
    *[other] 保存済みの文字起こしまたはログファイルに破損した行が{ $count }行あります
 }
 
-journal.window.health.integrity.finding.heal.recurrence.body = 修復が繰り返される場合、ジャーナルがあるドライブの故障や、別のプログラムによる同じフォルダの同期が原因の可能性があります。ドライブにエラーがないか確認し、ジャーナルのフォルダがクラウド同期フォルダ内にないか確認してください。
+journal.window.health.integrity.finding.heal.recurrence.body = 修復が繰り返される場合、ジャーナルがあるドライブの故障や、別のプログラムによる同じフォルダの同期が原因の可能性があります。ドライブにエラーがないか確認し、ジャーナルのフォルダがクラウド同期フォルダ内にないことを確認してください。
 
 journal.window.health.integrity.finding.heal.recurrence.title = 今週、ジャーナルの修復が2回以上必要になりました
 
@@ -1020,11 +1020,11 @@ journal.window.health.integrity.finding.low.disk.title = ジャーナルがあ�
 
 journal.window.health.integrity.finding.missing.original.action = 見つからないものとして残す
 
-journal.window.health.integrity.finding.missing.original.body = この元のファイルはディスク上になく、削除の控えもありません。保存済みの文字起こしやテキストはそのまま残ります。
+journal.window.health.integrity.finding.missing.original.body = この元のファイルはディスク上になく、削除の控えもありません。保存済みの文字起こしとテキストはそのまま残ります。
 
 journal.window.health.integrity.finding.missing.original.confirm.action = 見つからないものとして残す
 
-journal.window.health.integrity.finding.missing.original.confirm.body = この項目のアラートを消去し、元のファイルがディスク上で見つからないことを残します。保存済みの文字起こしやテキストはそのまま残り、ストレージでも削除の控えなしで不足として数えられます。
+journal.window.health.integrity.finding.missing.original.confirm.body = この項目のアラートを消去し、元のファイルがディスク上で見つからないことを残します。保存済みの文字起こしとテキストはそのまま残り、ストレージでは引き続き、削除の控えがない見つからないファイルとして数えられます。
 
 journal.window.health.integrity.finding.missing.original.confirm.title = この元のファイルを見つからないものとして残しますか？
 
@@ -1034,7 +1034,7 @@ journal.window.health.integrity.finding.missing.original.title = 削除の控え
 
 journal.window.health.integrity.finding.quarantined.ingest.body = 自動で配置できなかったため、ジャーナルがこの受信ファイルを別に取り分けました。コピーをダウンロードして調べるか、ゴミ箱へ移動してください。
 
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復元できます。
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復旧できます。
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.title = 取り分けたファイルをゴミ箱へ移動しますか？
 
@@ -1052,7 +1052,7 @@ journal.window.health.integrity.finding.search.action.rebuild = 検索を再構�
 
 journal.window.health.integrity.finding.search.action.update = 今すぐ検索を更新
 
-journal.window.health.integrity.finding.search.body.check.overdue = 最近の変更と削除を最新に保つため、検索の更新を実行してください。
+journal.window.health.integrity.finding.search.body.check.overdue = 最近の変更と削除が検索に反映されるように、検索の更新を実行してください。
 
 journal.window.health.integrity.finding.search.body.edges.failed = 全文検索は引き続き動作しますが、つながり情報の更新に繰り返し失敗しました。
 
@@ -1062,7 +1062,7 @@ journal.window.health.integrity.finding.search.body.prune.guarded = 多くの日
 
 journal.window.health.integrity.finding.search.body.rebuild = バックグラウンドでジャーナルから検索を再構築します。完了するまで検索は不完全になりますが、ジャーナルの中身は何も変わりません。
 
-journal.window.health.integrity.finding.search.body.repeated.rebuild = 再構築が繰り返される場合、ジャーナルがあるドライブの故障や、別のプログラムによる同じフォルダの同期が原因の可能性があります。ドライブにエラーがないか確認し、ジャーナルのフォルダがクラウド同期フォルダ内にないか確認してください。
+journal.window.health.integrity.finding.search.body.repeated.rebuild = 再構築が繰り返される場合、ジャーナルがあるドライブの故障や、別のプログラムによる同じフォルダの同期が原因の可能性があります。ドライブにエラーがないか確認し、ジャーナルのフォルダがクラウド同期フォルダ内にないことを確認してください。
 
 journal.window.health.integrity.finding.search.queued = 検索の更新をバックグラウンドで順番待ちに入れました。この画面を離れても構いません。
 
@@ -1084,7 +1084,7 @@ journal.window.health.integrity.finding.trash.original.action = 元のファイ�
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ゴミ箱へ移動
 
-journal.window.health.integrity.finding.trash.original.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復元できます。保存済みの文字起こしやテキストはそのまま残ります。
+journal.window.health.integrity.finding.trash.original.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復旧できます。保存済みの文字起こしとテキストはそのまま残ります。
 
 journal.window.health.integrity.finding.trash.original.confirm.title = 元のファイルをゴミ箱へ移動しますか？
 
@@ -1100,13 +1100,13 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ゴミ�
 
 journal.window.health.integrity.finding.undeclared.facet.added = 分野"{ $facet }"を設定に追加しました。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野"{ $facet }"と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復元できます。
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野"{ $facet }"と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復旧できます。
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }"をゴミ箱へ移動しますか？
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }"をゴミ箱へ移動しました。
 
-journal.window.health.integrity.finding.zero.byte.body = この元のファイルはディスク上で0バイトのため、開ける中身がありません。バックアップがあればコピーを復元するか、ゴミ箱へ移動してください。保存済みの文字起こしやテキストはそのまま残ります。
+journal.window.health.integrity.finding.zero.byte.body = この元のファイルはディスク上で0バイトのため、開ける中身がありません。バックアップがあればコピーを復元するか、ゴミ箱へ移動してください。保存済みの文字起こしとテキストはそのまま残ります。
 
 journal.window.health.integrity.finding.zero.byte.body.stays = このファイルはディスク上で0バイトのため、開ける中身がありません。この区間用にジャーナルが残している元のファイルではないため、ここからはゴミ箱へ移動できません。バックアップがあればコピーを復元してください。
 
@@ -1126,7 +1126,7 @@ journal.window.health.integrity.headline.needs.attention = { $quantity ->
 
 journal.window.health.integrity.headline.needs.attention.incomplete = { $quantity ->
    *[other] これまでに整合性に関する問題が{ $count }件見つかりました。{ $total_quantity ->
-       *[other] { $total }日のうち{ $checked }日で確認が停止しました。
+       *[other] { $total }日のうち{ $checked }日を確認した時点で停止しました。
     }
 }
 
@@ -1192,21 +1192,21 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = すべて見つからないものとして残す
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = これら古い見つからない元のファイルを残し、このリストに表示されないようにします。保存済みの文字起こしやテキストはそのまま残り、ストレージでも削除の控えなしで不足として数えられます。
+journal.window.health.integrity.older.missing.bulk.confirm.body = これらの古い元のファイルを見つからないものとして残し、このリストに表示されないようにします。保存済みの文字起こしとテキストはそのまま残り、ストレージでは引き続き、削除の控えがない見つからないファイルとして数えられます。
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
    *[other] 古い元のファイル{ $count }件をすべて見つからないものとして残しますか？
 }
 
-journal.window.health.integrity.older.missing.bulk.done = 古い見つからない元のファイルを残しました。
+journal.window.health.integrity.older.missing.bulk.done = 古い元のファイルを見つからないものとして残しました。
 
-journal.window.health.integrity.older.missing.one.confirm.body = この古い見つからない元のファイルを残し、このリストに表示されないようにします。保存済みの文字起こしやテキストはそのまま残り、ストレージでも削除の控えなしで不足として数えられます。
+journal.window.health.integrity.older.missing.one.confirm.body = この古い元のファイルを見つからないものとして残し、このリストに表示されないようにします。保存済みの文字起こしとテキストはそのまま残り、ストレージでは引き続き、削除の控えがない見つからないファイルとして数えられます。
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
    *[other] 削除の控えを残すようになる前の古い項目{ $count }件で、元のファイルが見つかりません。
 }
 
-journal.window.health.integrity.older.missing.trigger = 古いリストを確認
+journal.window.health.integrity.older.missing.trigger = 古い項目の一覧を確認
 
 journal.window.health.integrity.scope.checksums.full = { $quantity ->
    *[other] 残している元のファイル{ $verified }件の保存済みチェックサムを検証しました · { $when }。
@@ -1322,7 +1322,7 @@ journal.window.health.ocr.packs.explanation.offline.zero.saved = ジャーナル
 
 journal.window.health.ocr.packs.explanation.unknown = 今は{ $language }のローカル状態を読み取れませんでした。
 
-journal.window.health.ocr.packs.explanation.waiting.metered = ジャーナルのコンピューターが従量制課金接続にある間、自動ダウンロードは一時停止します。定額制のネットワークに接続してプロフィール設定からダウンロードを開始するか、そこで"それでもダウンロード"を選んでください。
+journal.window.health.ocr.packs.explanation.waiting.metered = ジャーナルのコンピューターが従量制課金接続を使用している間、自動ダウンロードは一時停止します。定額制のネットワークに接続してプロフィール設定からダウンロードを開始するか、そこで"それでもダウンロード"を選んでください。
 
 journal.window.health.ocr.packs.open.settings = プロフィール設定を開く
 
@@ -1360,7 +1360,7 @@ journal.window.health.report.failed = システムの状態レポートの作成
 
 journal.window.health.report.invalid = リクエストの値が無効です
 
-journal.window.health.report.missing = 必須の入力欄がありません
+journal.window.health.report.missing = 必須の入力欄が未入力です
 
 journal.window.health.report.unavailable = システムの状態レポートを利用できません
 
@@ -1384,11 +1384,11 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = ログの整理
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = 音声削除の未処理分を処理
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = 音声削除の未処理分の処理
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = 話者名の未処理分を処理
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = 話者名の未処理分の処理
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 声の一覧の未処理分を処理
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 声の一覧の未処理分の処理
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = 話者の候補
 
@@ -1398,7 +1398,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = 話者名の候補
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = 期限切れのゴミ箱の項目を消去
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ゴミ箱の期限切れ項目の消去
 
 journal.window.health.schedule.next.duration = { $duration }後
 
@@ -1409,7 +1409,7 @@ journal.window.health.schedule.next.unnamed = 次回の実行予定: { $when }
 journal.window.health.schedule.summary.due = { $due_quantity ->
    *[other] { $scheduled_quantity ->
        *[other] 予定{ $count }件
-    } · { $due }件が実行時刻です
+    } · { $due }件が実行時刻になりました
 }
 
 journal.window.health.schedule.summary.idle = { $quantity ->
@@ -1424,7 +1424,7 @@ journal.window.health.search.checked.elapsed = { $quantity ->
    *[other] 最終確認: { $count }時間前
 }
 
-journal.window.health.search.checked.recent = 最終確認: 1時間未満前
+journal.window.health.search.checked.recent = 最終確認: 1時間以内
 
 journal.window.health.search.checked.removed = { $quantity ->
    *[other] 検索から{ $count }件を外しました
@@ -1439,7 +1439,7 @@ journal.window.health.search.queued = { $quantity ->
 }
 
 journal.window.health.search.removals = { $quantity ->
-   *[other] 削除待ち{ $count }件
+   *[other] 検索から外すのを待っている項目{ $count }件
 }
 
 journal.window.health.search.summary.details = { $status } { $details }。
@@ -1486,7 +1486,7 @@ journal.window.health.service.names.think.background.analysis = バックグラ�
 
 journal.window.health.speech.packs.explanation.failed = 文字起こし設定を開いて再試行してください。
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。ローカルの{ $language }試験を使うには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。{ $language }のローカル試験を使うには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 待機中の音声はジャーナルに残り、外へ送信されません。
 
@@ -1494,7 +1494,7 @@ journal.window.health.speech.packs.explanation.low.disk = ジャーナルのコ�
 
 journal.window.health.speech.packs.explanation.manual = このジャーナルでは音声認識パックの自動ダウンロードがオフです。文字起こし設定で{ $language }をインストールしてください。
 
-journal.window.health.speech.packs.explanation.metered = 従量制課金接続の間、自動ダウンロードは一時停止します。定額制のネットワークに接続すると、{ $language }に設定された待機中や新しい録音用に{ $language }の音声認識ファイルがダウンロードされます。文字起こし設定からダウンロードを開始することもできます。
+journal.window.health.speech.packs.explanation.metered = 従量制課金接続を使用している間、自動ダウンロードは一時停止します。ジャーナルのコンピューターが定額制のネットワークに接続すると、{ $language }に設定された待機中や新しい録音用に{ $language }の音声認識ファイルがダウンロードされます。文字起こし設定からダウンロードを開始することもできます。
 
 journal.window.health.speech.packs.explanation.offline = ジャーナルのコンピューターからupdates.solstone.appに接続できませんでした。これまでに{ $saved }を保存しています。自動で再試行します。
 
@@ -1510,7 +1510,7 @@ journal.window.health.speech.packs.explanation.unsupported.language = このリ�
 
 journal.window.health.speech.packs.explanation.update.failed = インストール済みの{ $language }の音声認識ファイルは通常どおり文字起こしを続けます。文字起こし設定を開いてアップデートを再試行してください。
 
-journal.window.health.speech.packs.explanation.update.metered = インストール済みの{ $language }の音声認識ファイルは通常どおり文字起こしを続けます。従量制課金接続でアップデートをダウンロードするには文字起こし設定を開いてください。または定額制のネットワークを待ってください。
+journal.window.health.speech.packs.explanation.update.metered = インストール済みの{ $language }の音声認識ファイルは通常どおり文字起こしを続けます。文字起こし設定を開いて従量制課金接続でアップデートをダウンロードするか、定額制のネットワークに接続するまでお待ちください。
 
 journal.window.health.speech.packs.open.settings = 文字起こし設定を開く
 
@@ -1558,7 +1558,7 @@ journal.window.health.speech.packs.waiting = { $count ->
 
 journal.window.health.speech.setup.copy.explanation.automatic.setup.is.waiting.to.try = 自動セットアップは再試行を待っています。
 
-journal.window.health.speech.setup.copy.explanation.local.speech.recognition.isn.t.ready = ローカル音声認識の準備がまだできていません。
+journal.window.health.speech.setup.copy.explanation.local.speech.recognition.isn.t.ready = ローカル音声認識の準備ができていません。
 
 journal.window.health.speech.setup.copy.explanation.setup.hasn.t.started.yet = セットアップはまだ始まっていません。
 
@@ -1574,7 +1574,7 @@ journal.window.health.speech.setup.copy.state.installing = インストール中
 
 journal.window.health.speech.setup.copy.state.setup.couldn.t.finish = セットアップを完了できませんでした
 
-journal.window.health.speech.setup.copy.state.setup.needs.attention = セットアップで要確認
+journal.window.health.speech.setup.copy.state.setup.needs.attention = セットアップの確認が必要です
 
 journal.window.health.speech.setup.copy.state.setup.paused = セットアップ一時停止中
 
@@ -1614,7 +1614,7 @@ journal.window.health.status.delivery.unknown = 配信状態不明
 
 journal.window.health.status.didn.t.finish = 完了しませんでした
 
-journal.window.health.status.didn.t.finish.importing = インポートを完了しませんでした
+journal.window.health.status.didn.t.finish.importing = インポートが完了しませんでした
 
 journal.window.health.status.due.now = 実行時刻です
 
@@ -1642,7 +1642,7 @@ journal.window.health.status.never.reported = まだ報告なし
 
 journal.window.health.status.no.devices = デバイスなし
 
-journal.window.health.status.no.recorded.days = まだ日がありません
+journal.window.health.status.no.recorded.days = まだ記録のある日はありません
 
 journal.window.health.status.not.adding = 追加なし
 
@@ -2749,7 +2749,7 @@ journal.window.home.originals.confirm.bulk.trash.third = ゴミ箱で待機し�
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = 元のファイル{ $original_count }件をゴミ箱へ移動します。
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = それまでは復元できます。
+journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = それまでは復旧できます。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
    *[other] { $retention_days }日後にゴミ箱から消去され、その分の空き容量が戻ります。
@@ -2812,7 +2812,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
-   *[other] それまでは復元できます。
+   *[other] それまでは復旧できます。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
