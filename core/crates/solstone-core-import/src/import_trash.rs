@@ -32,11 +32,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use solstone_core_removals::{Action, Surface, Unit};
-use solstone_core_retention::door::{SegmentHold, place_tombstone};
+use solstone_core_retention::door::SegmentHold;
 use solstone_core_retention::layout::{parse_segment_rel, segment_rel};
 use solstone_core_retention::notify::IndexNotify;
 use solstone_core_retention::receipt::{RemovedPath, Target};
-use solstone_core_retention::recording_trash::put_back_in_stream;
+use solstone_core_retention::recording_trash::{put_back_in_stream, queue_days, recording_left};
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 
 use crate::metadata::{AttemptHolder, attempt_holder};
@@ -1298,21 +1298,13 @@ impl Kind for Imports<'_> {
                 let Some((day, stream, dir)) = parse_segment_rel(path) else {
                     continue;
                 };
-                solstone_core_entity::faceprints::remove_segment_rows(journal, path)?;
                 let prefix = format!("{path}/");
-                let manifest: Vec<String> = files
+                let own: Vec<String> = files
                     .iter()
                     .filter(|file| file.starts_with(&prefix))
                     .cloned()
                     .collect();
-                place_tombstone(
-                    journal,
-                    &Target { day, stream, dir },
-                    manifest,
-                    &item.trashed_at,
-                    &item.id,
-                )
-                .map_err(|error| format!("no tombstone was left: {error}"))?;
+                recording_left(journal, &Target { day, stream, dir }, own, item)?;
             }
         }
         // The windows a body import's rows were split out of, or merged back
@@ -1423,23 +1415,7 @@ impl Kind for Imports<'_> {
             }
         }
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
-        // Connections come and go without changing what their day holds to think
-        // about, so they leave a finished day finished.
-        let days: BTreeSet<String> = targets
-            .iter()
-            .filter(|target| {
-                !solstone_core_segment::is_connections_dir(&journal.join(segment_rel(
-                    &target.day,
-                    &target.stream,
-                    &target.dir,
-                )))
-            })
-            .map(|target| target.day.clone())
-            .collect();
-        for day in days {
-            solstone_core_journal_io::bump_stream_marker(journal, &day)
-                .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
-        }
+        queue_days(journal, &targets)?;
         self.made
             .recordings_changed(journal, item, change, &targets)
     }

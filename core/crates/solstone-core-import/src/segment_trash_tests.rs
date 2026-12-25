@@ -18,6 +18,9 @@ use tempfile::TempDir;
 #[path = "set_aside_copies_tests.rs"]
 mod set_aside_copies;
 
+#[path = "removal_steps_tests.rs"]
+mod removal_steps;
+
 const ID: &str = "20260801_090000";
 const OTHER: &str = "20260801_100000";
 const FIRST: &str = "chronicle/20260801/import.audio/090000_300";

@@ -693,7 +693,7 @@ impl SegmentHold {
 /// keeps seeing a removed recording rather than a missing one (a stream's
 /// chain, backup teardown, memory reads). Nothing is written when something
 /// already sits there: a recording that arrived again stands.
-pub fn place_tombstone(
+pub(crate) fn place_tombstone(
     journal: &Path,
     target: &Target,
     manifest: Vec<String>,

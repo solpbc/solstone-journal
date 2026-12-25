@@ -281,18 +281,7 @@ impl Kind for Recordings<'_> {
         let target = target_of(item)
             .ok_or_else(|| "this isn't a recording your journal can place".to_owned())?;
         if change == Change::Detached {
-            solstone_core_entity::faceprints::remove_segment_rows(
-                journal,
-                &crate::layout::segment_rel(&target.day, &target.stream, &target.dir),
-            )?;
-            crate::door::place_tombstone(
-                journal,
-                &target,
-                files.to_vec(),
-                &item.trashed_at,
-                &item.id,
-            )
-            .map_err(|error| format!("no tombstone was left: {error}"))?;
+            recording_left(journal, &target, files.to_vec(), item)?;
         } else {
             put_back_in_stream(journal, item, &target)?;
         }
@@ -305,19 +294,44 @@ impl Kind for Recordings<'_> {
             Change::Attached => self.index.paths_returned(files),
         }
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
-        // A list of connections comes and goes without changing what its day
-        // holds to think about, so it leaves a finished day finished.
-        if !solstone_core_segment::is_connections_dir(&journal.join(crate::layout::segment_rel(
-            &target.day,
-            &target.stream,
-            &target.dir,
-        ))) {
-            solstone_core_journal_io::bump_stream_marker(journal, &target.day)
-                .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
-        }
+        queue_days(journal, std::slice::from_ref(&target))?;
         self.made
             .recordings_changed(journal, item, change, std::slice::from_ref(&target))
     }
+}
+
+/// What a whole recording that just left with `item` leaves behind: no face found in it, and a
+/// tombstone where it was, naming `files`, the ones it held. Only for a recording that left whole:
+/// one that stays, and lost a file or is only named by the item, gets neither.
+pub fn recording_left(
+    journal: &Path,
+    target: &Target,
+    files: Vec<String>,
+    item: &Item,
+) -> Result<(), String> {
+    let place = crate::layout::segment_rel(&target.day, &target.stream, &target.dir);
+    solstone_core_entity::faceprints::remove_segment_rows(journal, &place)?;
+    crate::door::place_tombstone(journal, target, files, &item.trashed_at, &item.id)
+        .map_err(|error| format!("no tombstone was left: {error}"))
+}
+
+/// Queue the follow-up of each day `targets` are on, once a day: they left, came back, or changed.
+/// A list of connections comes and goes without changing what its day holds to think about, so it
+/// leaves a finished day finished.
+pub fn queue_days(journal: &Path, targets: &[Target]) -> Result<(), String> {
+    let days: std::collections::BTreeSet<&str> = targets
+        .iter()
+        .filter(|target| {
+            let place = crate::layout::segment_rel(&target.day, &target.stream, &target.dir);
+            !solstone_core_segment::is_connections_dir(&journal.join(place))
+        })
+        .map(|target| target.day.as_str())
+        .collect();
+    for day in days {
+        solstone_core_journal_io::bump_stream_marker(journal, day)
+            .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
+    }
+    Ok(())
 }
 
 /// Every source that keeps a private record of each note or entry it brought in. A record names
