@@ -5223,7 +5223,7 @@ journal.window.view.tiles.description = vedi, aggiungi e gestisci i riquadri nel
 journal.window.view.tiles.label = riquadri
 
 journal.window.view.tiles.source = basato su Web Tiles, uno standard aperto
-journal.window.chrome.portal.english.notice = i termini e i passaggi del contratto nel portale dei servizi sono in inglese. se hai domande, chiedi su support.solstone.app.
+journal.window.chrome.portal.english.notice = i passaggi del contratto nel portale dei servizi sono in inglese. se hai domande, chiedi su support.solstone.app.
 
 
 journal.window.home.languages.pilot.local.heading = il parlato in { $language } è pronto da provare sul computer del tuo diario

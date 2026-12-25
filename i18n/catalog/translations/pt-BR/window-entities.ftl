@@ -128,7 +128,7 @@ journal.window.chrome.day.zones.part = alguns horários deste dia estão no { $z
 
 journal.window.chrome.log.read.failed = não foi possível ler esse registro. recarregue para tentar novamente.
 
-journal.window.chrome.portal.english.notice = os termos e as etapas do contrato no portal de serviços estão em inglês. se tiver dúvidas, pergunte em support.solstone.app.
+journal.window.chrome.portal.english.notice = as etapas do contrato no portal de serviços estão em inglês. se tiver dúvidas, pergunte em support.solstone.app.
 
 journal.window.chrome.reload.hint = recarregue para tentar novamente.
 

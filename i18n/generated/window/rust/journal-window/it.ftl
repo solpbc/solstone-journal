@@ -4898,7 +4898,7 @@ m6a6f75726e616c2e77696e646f772e6368726f6d652e6461792e7a6f6e65732e70617274 = alcu
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e6c6f672e726561642e6661696c6564 = non è stato possibile leggere quel registro. ricarica per riprovare.
 
-m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = i termini e i passaggi del contratto nel portale dei servizi sono in inglese. se hai domande, chiedi su support.solstone.app.
+m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = i passaggi del contratto nel portale dei servizi sono in inglese. se hai domande, chiedi su support.solstone.app.
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e72656c6f61642e68696e74 = ricarica per riprovare.
 

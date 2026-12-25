@@ -4754,7 +4754,7 @@ m6a6f75726e616c2e77696e646f772e6368726f6d652e6461792e7a6f6e65732e70617274 = eini
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e6c6f672e726561642e6661696c6564 = dieses Protokoll konnte nicht gelesen werden. lade neu und versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = die Nutzungsbedingungen und die Vertragsschritte im Diensteportal sind auf Englisch. wenn du Fragen hast, frag unter support.solstone.app.
+m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = die Vertragsschritte im Diensteportal sind auf Englisch. wenn du Fragen hast, frag unter support.solstone.app.
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e72656c6f61642e68696e74 = neu laden, um es erneut zu versuchen.
 

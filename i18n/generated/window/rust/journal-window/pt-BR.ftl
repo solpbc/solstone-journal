@@ -4898,7 +4898,7 @@ m6a6f75726e616c2e77696e646f772e6368726f6d652e6461792e7a6f6e65732e70617274 = algu
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e6c6f672e726561642e6661696c6564 = não foi possível ler esse registro. recarregue para tentar novamente.
 
-m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = os termos e as etapas do contrato no portal de serviços estão em inglês. se tiver dúvidas, pergunte em support.solstone.app.
+m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = as etapas do contrato no portal de serviços estão em inglês. se tiver dúvidas, pergunte em support.solstone.app.
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e72656c6f61642e68696e74 = recarregue para tentar novamente.
 

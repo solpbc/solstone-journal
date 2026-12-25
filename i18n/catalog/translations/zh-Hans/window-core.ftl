@@ -4612,7 +4612,7 @@ journal.window.year.view.empty = { $year } 年没有可在这里显示的内容�
 journal.window.year.year.invalid = 无法使用这个年份。
 
 journal.window.year.year.invalid.detail = 无效的年份，应为 YYYY
-journal.window.chrome.portal.english.notice = 服务门户中的条款和合同步骤为英语。如果你有问题，在 support.solstone.app 提问。
+journal.window.chrome.portal.english.notice = 服务门户中的合同步骤为英语。如果你有问题，在 support.solstone.app 提问。
 
 
 journal.window.home.languages.pilot.local.heading = { $language }语音已准备好在你的 journal 所在的电脑上试用

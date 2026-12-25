@@ -4898,7 +4898,7 @@ m6a6f75726e616c2e77696e646f772e6368726f6d652e6461792e7a6f6e65732e70617274 = cert
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e6c6f672e726561642e6661696c6564 = impossible de lire ce log. recharge pour réessayer.
 
-m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = les conditions et les étapes du contrat dans le portail des services sont en anglais. si tu as des questions, pose-les sur support.solstone.app.
+m6a6f75726e616c2e77696e646f772e6368726f6d652e706f7274616c2e656e676c6973682e6e6f74696365 = les étapes du contrat dans le portail des services sont en anglais. si tu as des questions, pose-les sur support.solstone.app.
 
 m6a6f75726e616c2e77696e646f772e6368726f6d652e72656c6f61642e68696e74 = recharge pour réessayer.
 
