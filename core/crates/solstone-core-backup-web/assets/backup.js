@@ -7,7 +7,8 @@
 // goes on without it. Its changes are the page's own, and tell of their end
 // wherever the owner is by then.
 (function () {
-  window.SolViews.register('backup', { mount: mountBackup, rereadsOnReconnect: true });
+  const STATUS = '/app/backup/status';
+  window.SolViews.register('backup', { needs: (_route, read) => read(STATUS), mount: mountBackup, rereadsOnReconnect: true });
 
   function mountBackup(ctx) {
   const page = window.SolWrites.page();
@@ -2223,7 +2224,7 @@
 
   // Answered also when the page has moved on, so what waits for it can end.
   function readSavedStatus() {
-    return page.read('/app/backup/status', { fresh: true, scope: 'shell' });
+    return page.read(STATUS, { fresh: true, scope: 'shell' });
   }
 
   // A POST that may be made again freely, and has no saved state to look for.
