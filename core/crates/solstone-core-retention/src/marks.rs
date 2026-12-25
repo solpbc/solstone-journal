@@ -407,61 +407,84 @@ pub fn reconcile(
     proposals: &[(Target, Proposal)],
     at: Timestamp,
 ) -> Result<Register, StoreError> {
-    reconcile_checked(journal, class, proposals, at, &|| Ok(()))
+    reconcile_checked(journal, class, proposals, &[], at, &|| Ok(()))
 }
 
-pub fn reconcile_checked(
+pub(crate) fn reconcile_checked(
     journal: &Path,
     class: RemovalClass,
     proposals: &[(Target, Proposal)],
+    unreadable_days: &[String],
     at: Timestamp,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Register, StoreError> {
     let proposals = index_proposals(class, proposals)?;
     mutate_checked(journal, checkpoint, |register| {
-        let stale: Vec<MarkId> = register
-            .marks
-            .iter()
-            .filter(|(id, mark)| {
-                mark.class == class
-                    && matches!(&mark.state, MarkState::Marked)
-                    && !proposals.contains_key(*id)
-            })
-            .map(|(id, _)| id.clone())
-            .collect();
-        let mut changed = false;
-        for id in stale {
-            register.marks.remove(&id);
-            changed = true;
-        }
+        Ok(apply_proposals(
+            register,
+            class,
+            proposals,
+            unreadable_days,
+            at,
+        ))
+    })
+}
 
-        for (id, (target, proposal)) in proposals {
-            match register.marks.get_mut(&id) {
-                Some(mark) => {
-                    if mark.proposal != proposal {
-                        mark.proposal = proposal;
-                        changed = true;
-                    }
-                }
-                None => {
-                    register.marks.insert(
-                        id.clone(),
-                        Mark {
-                            id,
-                            class,
-                            target,
-                            marked_at: format_marked_at(at),
-                            proposal,
-                            state: MarkState::Marked,
-                            offload: None,
-                        },
-                    );
+/// Apply [`reconcile`]'s table to a register the caller holds the lock for, and
+/// say whether anything changed.
+///
+/// No proposal for a day that couldn't be read says nothing about that day, so
+/// its marks stay as they are.
+pub(crate) fn apply_proposals(
+    register: &mut Register,
+    class: RemovalClass,
+    proposals: BTreeMap<MarkId, (Target, Proposal)>,
+    unreadable_days: &[String],
+    at: Timestamp,
+) -> bool {
+    let stale: Vec<MarkId> = register
+        .marks
+        .iter()
+        .filter(|(id, mark)| {
+            mark.class == class
+                && matches!(&mark.state, MarkState::Marked)
+                && !proposals.contains_key(*id)
+                && !unreadable_days.contains(&mark.target.day)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    let mut changed = false;
+    for id in stale {
+        register.marks.remove(&id);
+        changed = true;
+    }
+
+    for (id, (target, proposal)) in proposals {
+        match register.marks.get_mut(&id) {
+            Some(mark) => {
+                if mark.proposal != proposal {
+                    mark.proposal = proposal;
                     changed = true;
                 }
             }
+            None => {
+                register.marks.insert(
+                    id.clone(),
+                    Mark {
+                        id,
+                        class,
+                        target,
+                        marked_at: format_marked_at(at),
+                        proposal,
+                        state: MarkState::Marked,
+                        offload: None,
+                    },
+                );
+                changed = true;
+            }
         }
-        Ok(changed)
-    })
+    }
+    changed
 }
 
 /// Insert or update a single mark's proposal without touching any other mark.
@@ -580,7 +603,7 @@ pub fn reconcile_recovered(journal: &Path) -> Result<Register, StoreError> {
     })
 }
 
-fn index_proposals(
+pub(crate) fn index_proposals(
     class: RemovalClass,
     proposals: &[(Target, Proposal)],
 ) -> Result<BTreeMap<MarkId, (Target, Proposal)>, StoreError> {

@@ -17,7 +17,8 @@ use solstone_core_retention::door::{
 use solstone_core_retention::logs::{
     Compaction, EntryKind, Kept, LogPlan, LogPolicy, day_key, plan as plan_logs, plan_compactions,
 };
-use solstone_core_retention::marks::{MarkId, MarkState, RemovalClass, load, reconcile_checked};
+use solstone_core_retention::mark_mutation::reconcile_policy;
+use solstone_core_retention::marks::{MarkId, MarkState, RemovalClass, StoreError, load};
 use solstone_core_retention::oplog_retention::{OplogRetentionPlan, plan_oplog_retention};
 use solstone_core_retention::policy::{policy_from_journal_config, policy_would_release};
 use solstone_core_retention::receipt::Outcome;
@@ -104,22 +105,15 @@ fn mark_raw(
     if !policy_would_release(&policy) {
         let register = match load(journal) {
             Ok(register) => register,
-            Err(_) => return mark_refused(copy),
+            Err(error) => return mark_store_refused(copy, &error),
         };
         let has_marked_policy_raw_release = register.marks.values().any(|mark| {
             matches!(mark.state, MarkState::Marked) && mark.class == RemovalClass::PolicyRawRelease
         });
         if has_marked_policy_raw_release
-            && reconcile_checked(
-                journal,
-                RemovalClass::PolicyRawRelease,
-                &[],
-                services.now,
-                checkpoint,
-            )
-            .is_err()
+            && let Err(error) = reconcile_policy(journal, &[], &[], services.now, checkpoint)
         {
-            return mark_refused(copy);
+            return mark_store_refused(copy, &error);
         }
         return success(copy.message("journal.cli.maintenance.health.keep", []));
     }
@@ -128,7 +122,7 @@ fn mark_raw(
     let today = services.now.to_zoned_datetime(services.zone.clone()).date();
     let before = match load(journal) {
         Ok(register) => register,
-        Err(_) => return mark_refused(copy),
+        Err(error) => return mark_store_refused(copy, &error),
     };
     let plan = plan_sweep(
         journal,
@@ -141,7 +135,7 @@ fn mark_raw(
     if plan.chronicle_unavailable {
         return mark_refused(copy);
     }
-    let mut proposals = plan
+    let proposals = plan
         .candidates
         .iter()
         .map(solstone_core_retention::sweep::Candidate::proposal)
@@ -163,27 +157,15 @@ fn mark_raw(
             })
             .collect()
     };
-    if !plan.unreadable_days.is_empty() {
-        proposals.extend(
-            before
-                .marks
-                .values()
-                .filter(|mark| {
-                    mark.class == RemovalClass::PolicyRawRelease
-                        && plan.unreadable_days.contains(&mark.target.day)
-                })
-                .map(|mark| (mark.target.clone(), mark.proposal.clone())),
-        );
-    }
-    let after = match reconcile_checked(
+    let after = match reconcile_policy(
         journal,
-        RemovalClass::PolicyRawRelease,
         &proposals,
+        &plan.unreadable_days,
         services.now,
         checkpoint,
     ) {
         Ok(register) => register,
-        Err(_) => return mark_refused(copy),
+        Err(error) => return mark_store_refused(copy, &error),
     };
     let before_ids = policy_mark_ids(&before);
     let after_ids = policy_mark_ids(&after);
@@ -512,6 +494,13 @@ fn human_bytes(bytes: u64) -> String {
     format!("{value:.1} PB")
 }
 
+/// The owner's line names no cause, so the log has to. Its `Debug` form: the
+/// written one says nothing was changed, which isn't so once a write has landed.
+fn mark_store_refused(copy: Output<'_>, error: &StoreError) -> CliRun {
+    log::warn!("mark-raw stopped at the removal register: {error:?}");
+    mark_refused(copy)
+}
+
 fn mark_refused(copy: Output<'_>) -> CliRun {
     CliRun {
         stdout: String::new(),
@@ -625,8 +614,14 @@ mod tests {
     use serde_json::{Map, Value, json};
     use solstone_core_journal_io::JournalRoot;
     use solstone_core_journal_io::operational_log::{OplogFormat, create_oplog_at};
+    use solstone_core_journal_io::paths::SegmentLayout;
     use solstone_core_retention::Target;
-    use solstone_core_retention::marks::{Failure, RemovalClass, load};
+    use solstone_core_retention::archive_proof::{
+        AcceptedProcessingObservation, ArchiveFileProof, OffloadOffer, OffloadProof,
+    };
+    use solstone_core_retention::marks::{
+        Failure, Mark, MarkId, MarkState, Proposal, Register, RemovalClass, load,
+    };
     use solstone_core_retention::policy::{policy_from_journal_config, policy_would_release};
     use solstone_core_retention::receipt::{NotRemoved, Outcome, RunHalt, TargetOutcome};
 
@@ -1142,6 +1137,170 @@ mod tests {
         );
         let after = load(journal.path()).unwrap();
         assert!(after.marks.is_empty());
+    }
+
+    /// The register moves to version 2 with its first offload offer and stays
+    /// there, also once no offer is left in it.
+    fn save_register(journal: &std::path::Path, version: u32, marks: &[&Mark]) {
+        let register = Register {
+            version,
+            marks: marks
+                .iter()
+                .map(|mark| (mark.id.clone(), (*mark).clone()))
+                .collect(),
+        };
+        std::fs::create_dir_all(journal.join("health")).unwrap();
+        std::fs::write(
+            journal.join("health/retention-marks.json"),
+            serde_json::to_vec(&register).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(load(journal).unwrap(), register);
+    }
+
+    fn standing_mark(class: RemovalClass, dir: &str) -> Mark {
+        let target = Target {
+            day: "20260130".to_owned(),
+            stream: "field.audio".to_owned(),
+            dir: dir.to_owned(),
+        };
+        let proposal = Proposal {
+            bytes: 3,
+            reason: "initial mark".to_owned(),
+            names: vec!["audio.flac".to_owned()],
+        };
+        let offload = (class == RemovalClass::OffloadRawRelease).then(|| {
+            OffloadOffer::new(OffloadProof {
+                journal_id: "native-root-v1:unix:0000000000000001:0000000000000002".to_owned(),
+                manifest_id: "manifest".to_owned(),
+                target: target.clone(),
+                layout: SegmentLayout::Named,
+                repository_id: "a".repeat(64),
+                snapshot_id: "b".repeat(64),
+                files: vec![ArchiveFileProof {
+                    witness_id: "witness".to_owned(),
+                    name: "audio.flac".to_owned(),
+                    bytes: 3,
+                    sha256: "c".repeat(64),
+                    archive_path: "/stage/audio.flac".to_owned(),
+                    processing: AcceptedProcessingObservation {
+                        record: None,
+                        has_analysis_row: true,
+                    },
+                }],
+            })
+            .unwrap()
+        });
+        Mark {
+            id: MarkId::derive(class, &target, &proposal.names),
+            class,
+            target,
+            marked_at: "2026-02-01T00:00:00Z".to_owned(),
+            proposal,
+            state: MarkState::Marked,
+            offload,
+        }
+    }
+
+    #[test]
+    fn mark_raw_proposes_originals_beside_offload_offers() {
+        // The ordinary case: a file with a backup copy that the policy also proposes.
+        let offer = standing_mark(RemovalClass::OffloadRawRelease, "070000_17");
+        for (case, version, standing) in [
+            ("version 1", 1, None),
+            ("version 2 with no offer left", 2, None),
+            ("version 2 with a live offer", 2, Some(&offer)),
+        ] {
+            let journal = tempfile::tempdir().unwrap();
+            write_config(
+                journal.path(),
+                json!({"retention": {"raw_media": "days", "raw_media_days": 7}}),
+            );
+            write_proven_segment(journal.path(), "20260130", "field.audio", "070000_17");
+            save_register(journal.path(), version, standing.as_slice());
+
+            let result = run(
+                "health:mark-raw",
+                &[],
+                journal.path(),
+                &HealthServices {
+                    now: utc(2026, 3, 2, 1, 0, 0),
+                    zone: TimeZone::UTC,
+                },
+            );
+
+            assert_eq!(result.exit_code, 0, "{case}: {}", result.stderr);
+            let register = load(journal.path()).unwrap();
+            assert_eq!(register.version, version, "{case}");
+            assert_eq!(register.marks.get(&offer.id), standing, "{case}");
+            let proposed = register
+                .marks
+                .values()
+                .filter(|mark| mark.class == RemovalClass::PolicyRawRelease)
+                .map(|mark| mark.target.dir.as_str())
+                .collect::<Vec<_>>();
+            assert_eq!(proposed, ["070000_17"], "{case}");
+        }
+    }
+
+    /// Nothing proposed for a day that can't be read is no reason to withdraw
+    /// what was proposed there before.
+    #[cfg(unix)]
+    #[test]
+    fn mark_raw_keeps_marks_on_a_day_it_cannot_read() {
+        use std::os::unix::fs::PermissionsExt;
+        let journal = tempfile::tempdir().unwrap();
+        write_config(
+            journal.path(),
+            json!({"retention": {"raw_media": "days", "raw_media_days": 7}}),
+        );
+        write_proven_segment(journal.path(), "20260130", "field.audio", "070000_17");
+        let standing = standing_mark(RemovalClass::PolicyRawRelease, "070000_17");
+        save_register(journal.path(), 2, &[&standing]);
+        let day = journal.path().join("chronicle/20260130");
+        std::fs::set_permissions(&day, std::fs::Permissions::from_mode(0o000)).unwrap();
+
+        let result = run(
+            "health:mark-raw",
+            &[],
+            journal.path(),
+            &HealthServices {
+                now: utc(2026, 3, 2, 1, 0, 0),
+                zone: TimeZone::UTC,
+            },
+        );
+        std::fs::set_permissions(&day, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+        let register = load(journal.path()).unwrap();
+        assert_eq!(register.marks.values().collect::<Vec<_>>(), [&standing]);
+    }
+
+    #[test]
+    fn keep_all_withdraws_policy_marks_beside_offload_offers() {
+        let journal = tempfile::tempdir().unwrap();
+        write_config(
+            journal.path(),
+            json!({"retention": {"raw_media": "keep", "empty_audio": "keep"}}),
+        );
+        let offer = standing_mark(RemovalClass::OffloadRawRelease, "080000_17");
+        let policy = standing_mark(RemovalClass::PolicyRawRelease, "070000_17");
+        save_register(journal.path(), 2, &[&offer, &policy]);
+
+        let result = run(
+            "health:mark-raw",
+            &[],
+            journal.path(),
+            &HealthServices {
+                now: utc(2026, 3, 2, 1, 0, 0),
+                zone: TimeZone::UTC,
+            },
+        );
+
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+        let register = load(journal.path()).unwrap();
+        assert_eq!(register.version, 2);
+        assert_eq!(register.marks.values().collect::<Vec<_>>(), [&offer]);
     }
 
     #[test]

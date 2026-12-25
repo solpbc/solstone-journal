@@ -10,8 +10,8 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use solstone_core_journal_io::{
-    BoundParentLock, ExistingParentLockError, JournalRoot, JsonWriteOptions,
-    acquire_existing_parent_lock_bound, hold_lock, write_json,
+    AtomicWriteError, BoundParentLock, ExistingParentLockError, JournalRoot, JsonWriteOptions,
+    LockError, acquire_existing_parent_lock_bound, hold_lock, write_json,
 };
 #[cfg(unix)]
 use solstone_core_journal_io::{
@@ -24,9 +24,10 @@ use solstone_core_journal_io::{
 
 use crate::archive_proof::OffloadOffer;
 use crate::marks::{
-    Failure, Mark, MarkState, Register, StoreError, load_path, register_lock_options,
-    register_path, validate,
+    Failure, Mark, MarkState, Proposal, Register, RemovalClass, StoreError, apply_proposals,
+    index_proposals, load_path, reconcile_checked, register_lock_options, register_path, validate,
 };
+use crate::receipt::Target;
 #[cfg(any(unix, windows))]
 use crate::review_context::MAX_REGISTER_BYTES;
 use crate::review_context::{
@@ -637,6 +638,104 @@ fn publish_bound(
             uncertainty,
         }
     })
+}
+
+/// Make the policy's proposals the register's policy rows, whichever version the
+/// register is at. Rows of other classes are never touched.
+///
+/// A version 1 register is written by its own writer and stays at version 1. The
+/// first offload offer moves a register to version 2 for good, and that writer
+/// refuses it: only then is this the checked writer's job.
+///
+/// `unreadable_days` are days the policy couldn't look at. Their rows stay.
+pub fn reconcile_policy(
+    journal: &Path,
+    proposals: &[(Target, Proposal)],
+    unreadable_days: &[String],
+    at: jiff::Timestamp,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<Register, StoreError> {
+    let class = RemovalClass::PolicyRawRelease;
+    match reconcile_checked(journal, class, proposals, unreadable_days, at, checkpoint) {
+        Err(StoreError::WriterHeld) => {}
+        settled => return settled,
+    }
+    let proposals = index_proposals(class, proposals)?;
+    mutate_bound(journal, checkpoint, |register| {
+        apply_proposals(register, class, proposals, unreadable_days, at)
+    })
+}
+
+/// Change the register as it is under its lock, and publish it when `change`
+/// says something did.
+fn mutate_bound(
+    journal: &Path,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    change: impl FnOnce(&mut Register) -> bool,
+) -> Result<Register, StoreError> {
+    let unread = |error: String| StoreError::Read(io::Error::other(error));
+    let root = JournalRoot::open(journal).map_err(|error| unread(error.to_string()))?;
+    let health = open_health(&root, OsStr::new("health"), root.canonical_path())
+        .map_err(|error| unread(error.to_string()))?
+        .ok_or_else(|| unread("the health directory disappeared".to_owned()))?;
+    let (lock, mut register) =
+        begin_bound_read(&root, &health).map_err(|error| store_error(journal, error))?;
+    if !change(&mut register) {
+        return Ok(register);
+    }
+    checkpoint().map_err(StoreError::Stopped)?;
+    let result = ConditionalResult {
+        status: MutationStatus::Applied,
+        register,
+    };
+    match publish_bound(&root, &health, &lock, result)
+        .map_err(|error| store_error(journal, error))?
+    {
+        BoundMutationOutcome::Unchanged(result) | BoundMutationOutcome::Published(result) => {
+            Ok(result.register)
+        }
+        BoundMutationOutcome::PublishedUncertain {
+            candidate,
+            uncertainty,
+        } => {
+            // The register was replaced either way, which no `StoreError` says.
+            log::warn!("the removal register was replaced but not confirmed: {uncertainty:?}");
+            if uncertainty.observation.is_none()
+                && uncertainty.bindings.is_empty()
+                && uncertainty.lock.is_none()
+            {
+                // Only the flush is in doubt, which the version 1 writer accepts too.
+                return Ok(candidate.register);
+            }
+            Err(StoreError::Write(AtomicWriteError::Io {
+                path: register_path(journal),
+                source: io::Error::other("the replaced removal register could not be confirmed"),
+            }))
+        }
+    }
+}
+
+fn store_error(journal: &Path, refusal: BoundMutationRefusal) -> StoreError {
+    let path = register_path(journal);
+    match refusal {
+        BoundMutationRefusal::Review(ReviewRefusal::Register(error)) => error,
+        BoundMutationRefusal::Lock(ExistingParentLockError::Timeout(timeout)) => {
+            StoreError::Lock(LockError::Timeout(timeout))
+        }
+        BoundMutationRefusal::Lock(error) => StoreError::Lock(LockError::Io {
+            path,
+            source: io::Error::other(error),
+        }),
+        BoundMutationRefusal::Write(error) => StoreError::Write(AtomicWriteError::Io {
+            path,
+            source: io::Error::other(error),
+        }),
+        refusal @ (BoundMutationRefusal::Unsupported
+        | BoundMutationRefusal::Review(_)
+        | BoundMutationRefusal::Serialize(_)) => {
+            StoreError::Read(io::Error::other(format!("{refusal:?}")))
+        }
+    }
 }
 
 /// Compare the complete expected row and publish beneath this retained journal.
@@ -1366,6 +1465,135 @@ mod tests {
             .status,
             MutationStatus::Missing
         );
+    }
+
+    fn policy_row(day: &str) -> Mark {
+        let mut row = mark();
+        row.target.day = day.into();
+        row.id = MarkId::derive(row.class, &row.target, &row.proposal.names);
+        row
+    }
+
+    fn failed(mut row: Mark, staged: Option<&str>) -> Mark {
+        row.state = MarkState::Failed(Failure {
+            at: "2026-10-11T00:00:00Z".into(),
+            reason: "stopped".into(),
+            staged: staged.map(Into::into),
+        });
+        row
+    }
+
+    /// Not the writers' own formatting, so any write changes the bytes.
+    fn save(journal: &Path, version: u32, rows: &[&Mark]) -> Vec<u8> {
+        let register = Register {
+            version,
+            marks: rows
+                .iter()
+                .map(|row| (row.id.clone(), (*row).clone()))
+                .collect(),
+        };
+        validate(&register).unwrap();
+        let bytes = serde_json::to_vec(&register).unwrap();
+        std::fs::create_dir_all(journal.join("health")).unwrap();
+        std::fs::write(register_path(journal), &bytes).unwrap();
+        bytes
+    }
+
+    const NOW: jiff::Timestamp = jiff::Timestamp::UNIX_EPOCH;
+
+    #[test]
+    fn policy_update_decides_on_the_register_it_locks() {
+        use solstone_core_journal_io::LockOptions;
+        let offer = bound();
+        let unreadable = policy_row("20261001");
+        let withdrawn = policy_row("20261002");
+        let refreshed = policy_row("20261003");
+        let stopped = failed(policy_row("20261004"), Some("stage"));
+        let proposed = policy_row("20261005");
+        let mut fresh = refreshed.proposal.clone();
+        fresh.reason = "fresh reason".into();
+        let proposals = [
+            (refreshed.target.clone(), fresh.clone()),
+            (proposed.target.clone(), proposed.proposal.clone()),
+        ];
+        for version in [1, 2] {
+            let journal = tempfile::tempdir().unwrap();
+            let path = register_path(journal.path());
+            let mut standing = vec![&unreadable, &withdrawn, &refreshed, &stopped];
+            if version == 2 {
+                standing.push(&offer);
+            }
+            save(journal.path(), version, &standing);
+            let checks = std::cell::Cell::new(0);
+            // Between the decision and the write, nobody else can have the register.
+            let checkpoint = || {
+                checks.set(checks.get() + 1);
+                let options = LockOptions {
+                    timeout: std::time::Duration::ZERO,
+                    ..LockOptions::default()
+                };
+                assert!(hold_lock(&path, options).is_err(), "version {version}");
+                Ok(())
+            };
+
+            let after = reconcile_policy(
+                journal.path(),
+                &proposals,
+                std::slice::from_ref(&unreadable.target.day),
+                NOW,
+                &checkpoint,
+            )
+            .unwrap();
+
+            assert_eq!(checks.get(), 1, "version {version}");
+            let mut refreshed = refreshed.clone();
+            refreshed.proposal = fresh.clone();
+            let mut proposed = proposed.clone();
+            proposed.marked_at = "1970-01-01T00:00:00Z".into();
+            let mut expected = Register::empty();
+            expected.version = version;
+            for row in [&unreadable, &refreshed, &stopped, &proposed]
+                .into_iter()
+                .chain((version == 2).then_some(&offer))
+            {
+                expected.marks.insert(row.id.clone(), row.clone());
+            }
+            assert_eq!(after, expected, "version {version}");
+            assert_eq!(load_path(&path).unwrap(), expected, "version {version}");
+        }
+    }
+
+    #[test]
+    fn a_stopped_policy_update_writes_nothing() {
+        let journal = tempfile::tempdir().unwrap();
+        let bytes = save(journal.path(), 2, &[&bound()]);
+        let proposed = policy_row("20261005");
+        let stopped = reconcile_policy(
+            journal.path(),
+            &[(proposed.target, proposed.proposal)],
+            &[],
+            NOW,
+            &|| Err("stop".into()),
+        );
+        assert!(matches!(stopped, Err(StoreError::Stopped(_))));
+        assert_eq!(std::fs::read(register_path(journal.path())).unwrap(), bytes);
+    }
+
+    #[test]
+    fn a_policy_update_with_nothing_to_change_writes_nothing() {
+        let journal = tempfile::tempdir().unwrap();
+        let standing = policy_row("20261005");
+        for (rows, proposals) in [
+            (vec![], vec![]),
+            (
+                vec![&standing],
+                vec![(standing.target.clone(), standing.proposal.clone())],
+            ),
+        ] {
+            let bytes = save(journal.path(), 2, &rows);
+            reconcile_policy(journal.path(), &proposals, &[], NOW, &|| Ok(())).unwrap();
+            assert_eq!(std::fs::read(register_path(journal.path())).unwrap(), bytes);
+        }
     }
 
     #[test]
