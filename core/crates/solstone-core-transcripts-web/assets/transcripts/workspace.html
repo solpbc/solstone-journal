@@ -4698,6 +4698,8 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-browsing #trContent > * { flex: none; }
 .tr-browsing #trPanel { padding: 6px 0; overflow-wrap: anywhere; }
 .tr-browsing #trPanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A terminal draws with its columns, so its lines stay whole and its box scrolls. */
+#trPanel .tr-entry-terminal .tr-screen-text pre { white-space: pre; overflow-wrap: normal; }
 .tr-browsing .tr-tabs.visible { flex-wrap: wrap; overflow-x: visible; padding: 0; gap: 0 2px; }
 .tr-browsing .tr-tab { flex-shrink: 0; }
 .tr-browsing .tr-entry-time { min-width: 8ch; }
@@ -4761,8 +4763,10 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-b-top .tr-b-filter[aria-pressed=true] { color: var(--orange-ink); }
 .tr-b-count { flex: none; white-space: nowrap; }
 #trBrowse .tr-b-count { color: var(--ink-soft); font-weight: 450; }
-.tr-b-views { gap: 2px; margin-inline-start: auto; }
-#trBrowse .tr-b-sources { min-width: 0; flex: 1; padding-inline: 6px; text-align: start; justify-content: start; color: var(--ink-soft); font-size: .83rem; }
+/* One line at every width: the count gives way before the views do. */
+#trBrowse > .tr-b-bar:has(.tr-b-views) { flex-wrap: nowrap; }
+.tr-b-views { gap: 2px; flex: none; }
+#trBrowse .tr-b-sources { min-width: 0; flex: 0 1 auto; margin-inline-start: auto; padding-inline: 6px; text-align: start; justify-content: start; color: var(--ink-soft); font-size: .83rem; }
 #trBrowse .tr-b-sources .tr-b-source { font-size: inherit; color: inherit; text-overflow: ellipsis; display: block; white-space: nowrap; }
 #trBrowse .tr-b-sources .tr-b-count::after { content: ' ·'; }
 #trBrowse .tr-b-views button { padding-inline: 9px; border-radius: 0; color: var(--ink-soft); font-size: .86rem; }

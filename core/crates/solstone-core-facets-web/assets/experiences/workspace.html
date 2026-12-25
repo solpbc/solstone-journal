@@ -781,6 +781,7 @@
 }
 
 .exp-prov-card {
+  scroll-margin-top: 1rem;
   padding: 0.75rem 0.85rem;
   background: var(--cream-bright);
   border: 1px solid var(--hairline);
@@ -909,6 +910,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.75rem;
+}
+
+/* One line each: an activity's title can be a whole sentence. */
+.exp-moment-from .exp-link-btn {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A long run of one source's activities, folded in the new experience picker */
@@ -2034,7 +2044,8 @@
       const act = hydratedActs[idx];
       const title = act.title || act.description || act.activity || '';
       if (!title) return;
-      links += `<button type="button" class="exp-link-btn" data-exp-goto-act="${idx}">${esc(t('moment.from', [['activity', title]]))}</button>`;
+      const from = [clockLabel(extractHHMM(act.started_at)), title].filter(Boolean).join(' · ');
+      links += `<button type="button" class="exp-link-btn" data-exp-goto-act="${idx}">${esc(t('moment.from', [['activity', from]]))}</button>`;
     });
     return links ? `<p class="exp-moment-from">${links}</p>` : '';
   }
@@ -2046,7 +2057,7 @@
     renderDetail();
     const card = document.querySelector(`[data-exp-prov-card="${idx}"]`);
     if (!card) return;
-    card.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     card.focus?.({ preventScroll: true });
   }
 

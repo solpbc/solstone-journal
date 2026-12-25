@@ -933,12 +933,16 @@ struct BoundedPrefix {
     invalid_utf8_in_body: bool,
 }
 
-/// Read at most `MAX_PREVIEW_READ_BYTES` (32 KiB) from `path`.
+/// Read at most `limit` bytes from `path`.
 ///
-/// When a file exceeds 32 KiB, any partial multi-byte UTF-8 sequence at the cut
+/// When a file exceeds the limit, any partial multi-byte UTF-8 sequence at the cut
 /// boundary is trimmed cleanly and `truncated` is set to `true` so JSONL readers
 /// drop the partial trailing line rather than flagging a healthy file as damaged.
 fn read_bounded_prefix(path: &Path) -> Option<BoundedPrefix> {
+    read_prefix(path, MAX_PREVIEW_READ_BYTES)
+}
+
+fn read_prefix(path: &Path, limit: usize) -> Option<BoundedPrefix> {
     if !fs::symlink_metadata(path)
         .ok()
         .is_some_and(|m| m.file_type().is_file())
@@ -946,13 +950,11 @@ fn read_bounded_prefix(path: &Path) -> Option<BoundedPrefix> {
         return None;
     }
     let file = fs::File::open(path).ok()?;
-    let mut buf = Vec::with_capacity(MAX_PREVIEW_READ_BYTES.min(8192));
-    file.take((MAX_PREVIEW_READ_BYTES as u64) + 1)
-        .read_to_end(&mut buf)
-        .ok()?;
-    let truncated = buf.len() > MAX_PREVIEW_READ_BYTES;
+    let mut buf = Vec::with_capacity(limit.min(8192));
+    file.take((limit as u64) + 1).read_to_end(&mut buf).ok()?;
+    let truncated = buf.len() > limit;
     if truncated {
-        buf.truncate(MAX_PREVIEW_READ_BYTES);
+        buf.truncate(limit);
     }
 
     match std::str::from_utf8(&buf) {
@@ -983,15 +985,20 @@ fn read_bounded_prefix(path: &Path) -> Option<BoundedPrefix> {
     }
 }
 
-/// Parse complete JSONL lines from a bounded 32 KiB read without treating a
-/// mid-line cut at byte 32,768 as file damage.
+/// Parse complete JSONL lines from a bounded read without treating a mid-line
+/// cut at its end as file damage.
 fn parse_bounded_jsonl(path: &Path) -> Option<(Vec<Map<String, Value>>, bool)> {
-    let prefix = read_bounded_prefix(path)?;
+    let limit = if is_terminal_analysis(path) {
+        MAX_TERMINAL_READ_BYTES
+    } else {
+        MAX_PREVIEW_READ_BYTES
+    };
+    let prefix = read_prefix(path, limit)?;
     let mut damaged = prefix.invalid_utf8_in_body;
     let body = if prefix.truncated {
         match prefix.text.rfind('\n') {
             Some(pos) => &prefix.text[..pos],
-            // Single line longer than 32 KiB — cannot be parsed completely, not necessarily corrupt.
+            // Single line longer than the read — cannot be parsed completely, not necessarily corrupt.
             None => return Some((Vec::new(), damaged)),
         }
     } else {
@@ -1331,6 +1338,18 @@ fn is_screen_analysis(path: &Path) -> bool {
         .is_some_and(|name| name == "screen.jsonl" || name.ends_with("_screen.jsonl"))
 }
 
+/// One terminal screen, with the codes that color and place its text, can fill
+/// tens of kilobytes. This reads a few of them, so they can be told apart.
+const MAX_TERMINAL_READ_BYTES: usize = 256 * 1024;
+
+fn is_terminal_analysis(path: &Path) -> bool {
+    is_screen_analysis(path)
+        && path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("tmux_"))
+}
+
 /// Whether `analysis` is the only screen analysis in the segment.
 pub(super) fn only_screen_analysis(dir: &Path, analysis: &Path) -> bool {
     !list_segment_files(dir)
@@ -1353,30 +1372,61 @@ pub(super) fn extract_screen_preview<'p>(
     // if `screen.jsonl` yields no extracted text, or collect extracted screen lines first.
     let mut described_fallbacks = Vec::<PreviewLine>::new();
 
-    for path in analyses {
+    // What a terminal printed says more than the line it always opens with, so
+    // that comes first, from every terminal session here.
+    let analyses = analyses.into_iter().collect::<Vec<_>>();
+    let mut sessions = BTreeMap::new();
+    for path in &analyses {
         if lines.len() >= max_lines {
             break;
+        }
+        if !is_terminal_analysis(path) {
+            continue;
         }
         let Some((rows, file_damaged)) = parse_bounded_jsonl(path) else {
             continue;
         };
-        if file_damaged {
-            *damaged = true;
+        *damaged |= file_damaged;
+        for (row, text) in new_terminal_lines(&rows, max_lines) {
+            let Some((offset_sec, clock)) = screen_moment(row, seg_start_sec) else {
+                continue;
+            };
+            push_unique_line(
+                lines,
+                max_lines,
+                PreviewLine {
+                    text,
+                    provenance: "extracted",
+                    modality: "screen".to_owned(),
+                    offset_sec,
+                    clock,
+                    tab: Some("screen"),
+                },
+            );
         }
+        sessions.insert(*path, rows);
+    }
+
+    for path in analyses {
+        if lines.len() >= max_lines {
+            break;
+        }
+        let rows = if let Some(rows) = sessions.remove(path) {
+            rows
+        } else {
+            let Some((rows, file_damaged)) = parse_bounded_jsonl(path) else {
+                continue;
+            };
+            *damaged |= file_damaged;
+            rows
+        };
         for row in &rows {
             if lines.len() >= max_lines {
                 break;
             }
-            let Some(ts_val) = row.get("timestamp") else {
+            let Some((offset_sec, clock)) = screen_moment(row, seg_start_sec) else {
                 continue;
             };
-            let offset_f = ts_val
-                .as_f64()
-                .or_else(|| ts_val.as_str().and_then(|s| s.parse::<f64>().ok()));
-            let offset_sec = offset_f
-                .filter(|v| v.is_finite() && *v >= 0.0)
-                .map(|v| v.floor() as u32);
-            let clock = offset_sec.map(|off| format_hhmmss(seg_start_sec.saturating_add(off)));
 
             if let Some(extracted) = extract_screen_content_line(row) {
                 push_unique_line(
@@ -1581,14 +1631,36 @@ fn sanitize_terminal_plain(content: &str) -> String {
     solstone_core_format::content::screen_text::redact_text_preserving_lines(&output)
 }
 
-fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
-    let content = row.get("content")?.as_object()?;
-    if content.is_empty() {
-        return None;
-    }
-    // Tmux pane / window name — strip ANSI escapes, conceal spans, and credentials.
-    if let Some(tmux) = content.get("tmux").and_then(Value::as_object) {
-        let win_name = tmux
+/// When a screen was seen: seconds into its segment, and the clock time. None
+/// for a row that doesn't say.
+fn screen_moment(
+    row: &Map<String, Value>,
+    seg_start_sec: u32,
+) -> Option<(Option<u32>, Option<String>)> {
+    let ts_val = row.get("timestamp")?;
+    let offset_sec = ts_val
+        .as_f64()
+        .or_else(|| ts_val.as_str().and_then(|s| s.parse::<f64>().ok()))
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .map(|v| v.floor() as u32);
+    let clock = offset_sec.map(|off| format_hhmmss(seg_start_sec.saturating_add(off)));
+    Some((offset_sec, clock))
+}
+
+/// The active pane of a terminal screen: its window's name, and its lines that
+/// hold words. Escape codes, concealed text and credentials are left out.
+struct TerminalScreen {
+    /// Which pane of which window this is. A window's name can change, and two
+    /// windows can share one, so this is by their ids.
+    place: [Option<String>; 2],
+    window: Option<String>,
+    lines: Vec<String>,
+}
+
+impl TerminalScreen {
+    fn read(content: &Map<String, Value>) -> Option<Self> {
+        let tmux = content.get("tmux")?.as_object()?;
+        let window = tmux
             .get("window")
             .and_then(Value::as_object)
             .and_then(|w| w.get("name"))
@@ -1596,30 +1668,102 @@ fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
             .map(sanitize_terminal_plain)
             .map(|s| clean_line(&without_screen_marks(&s)))
             .filter(|s| !s.is_empty());
-        if let Some(panes) = tmux.get("panes").and_then(Value::as_array) {
-            let active = panes
-                .iter()
-                .find(|p| p.get("active").and_then(Value::as_bool) == Some(true))
-                .or_else(|| panes.first());
-            if let Some(pane_text) = active
-                .and_then(|p| p.get("content"))
-                .and_then(Value::as_str)
-                .map(sanitize_terminal_plain)
-                .and_then(|sanitized| {
-                    sanitized
-                        .lines()
-                        .map(|line| clean_line(&without_screen_marks(line)))
-                        .find(|line| line.chars().any(char::is_alphanumeric))
-                })
-            {
-                return Some(match win_name {
-                    Some(w) if !pane_text.contains(&w) => clean_line(&format!("{w}: {pane_text}")),
-                    _ => pane_text,
-                });
+        let pane = tmux
+            .get("panes")
+            .and_then(Value::as_array)
+            .and_then(|panes| {
+                panes
+                    .iter()
+                    .find(|p| p.get("active").and_then(Value::as_bool) == Some(true))
+                    .or_else(|| panes.first())
+            });
+        let place =
+            [tmux.get("window"), pane].map(|part| Some(part?.get("id")?.as_str()?.to_owned()));
+        let lines = pane
+            .and_then(|pane| pane.get("content"))
+            .and_then(Value::as_str)
+            .map(sanitize_terminal_plain)
+            .map(|text| {
+                text.lines()
+                    .map(|line| clean_line(&without_screen_marks(line)))
+                    .filter(|line| line.chars().any(char::is_alphanumeric))
+                    .collect()
+            })
+            .unwrap_or_default();
+        Some(Self {
+            place,
+            window,
+            lines,
+        })
+    }
+
+    /// `line` with the window it is in, unless it already says so.
+    fn named(&self, line: &str) -> String {
+        match &self.window {
+            Some(window) if !line.contains(window.as_str()) => {
+                clean_line(&format!("{window}: {line}"))
             }
+            _ => line.to_owned(),
         }
-        if let Some(w) = win_name {
-            return Some(w);
+    }
+}
+
+/// The words of a terminal line, without the mark a credential leaves.
+fn terminal_words(line: &str) -> impl Iterator<Item = &str> {
+    line.split("[REDACTED]")
+        .flat_map(|kept| kept.split(|ch: char| !ch.is_alphabetic()))
+        .filter(|word| !word.is_empty())
+}
+
+/// For up to `max_lines` terminal screens, the first line with a word that the
+/// screen before it in the same pane didn't have. Most of a terminal stays as
+/// it was, and what it opens with can be the same all day.
+fn new_terminal_lines(
+    rows: &[Map<String, Value>],
+    max_lines: usize,
+) -> Vec<(&Map<String, Value>, String)> {
+    let mut before = BTreeMap::<[Option<String>; 2], BTreeSet<String>>::new();
+    let mut found = Vec::new();
+    for row in rows {
+        if found.len() >= max_lines {
+            break;
+        }
+        let Some(screen) = row
+            .get("content")
+            .and_then(Value::as_object)
+            .and_then(TerminalScreen::read)
+        else {
+            continue;
+        };
+        let words = screen
+            .lines
+            .iter()
+            .flat_map(|line| terminal_words(line))
+            .map(str::to_owned)
+            .collect();
+        if let Some(seen) = before.insert(screen.place.clone(), words)
+            && let Some(line) = screen
+                .lines
+                .iter()
+                .find(|line| terminal_words(line).any(|word| !seen.contains(word)))
+        {
+            found.push((row, screen.named(line)));
+        }
+    }
+    found
+}
+
+fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
+    let content = row.get("content")?.as_object()?;
+    if content.is_empty() {
+        return None;
+    }
+    if let Some(screen) = TerminalScreen::read(content) {
+        if let Some(line) = screen.lines.first() {
+            return Some(screen.named(line));
+        }
+        if screen.window.is_some() {
+            return screen.window;
         }
     }
     // Generic extracted fields inside content categories (also redacted inline).

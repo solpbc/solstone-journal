@@ -889,6 +889,16 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.errors.length === 0, 'no error logged');
   });
 
+  await test('a facet is drawn in its own color, and one without a color still gets one', async () => {
+    const answer = statsAnswer({ facets: { counts_by_day: { [TODAY]: { home: 1, work: 3 } } } });
+    Object.assign(answer, { facet_titles: { home: 'Home', work: 'Work' }, facet_colors: { work: 'rebeccapurple' } });
+    const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+    const color = (name) => p.byId('facetsChart').querySelectorAll('.legend-item')
+      .find((item) => item.textContent.includes(name)).querySelector('.legend-color').style.background;
+    assert.strictEqual(color('Work'), 'rebeccapurple');
+    assert.ok(color('Home') && color('Home') !== 'rebeccapurple');
+  });
+
   await test('an unreadable selected day hides prior details and another selection recovers', async () => {
     const p = await boot(env);
     const yesterday = p.q(`[data-tokens-day="${YESTERDAY}"]`);

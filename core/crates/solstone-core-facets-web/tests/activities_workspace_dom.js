@@ -1498,6 +1498,61 @@ test('back to another activity closes a correction of the last one', async () =>
   assert.ok(env.panel().querySelector('.act-panel-title').textContent.includes('Review'));
 });
 
+test('an activity opened from the keyboard takes focus, and Escape gives it back', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)] });
+  const review = () => env.doc.querySelector('button.act-block[data-id="review"]');
+  const press = async (detail) => {
+    review().focus();
+    review().dispatchEvent({ type: 'click', bubbles: true, detail });
+    await settle();
+    assert.ok(env.panel().querySelector('.act-panel-title').textContent.includes('Review'));
+  };
+  await press(0);
+  same(env.doc.activeElement, env.panel());
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
+  same(env.doc.activeElement, review());
+  await press(1);
+  same(env.doc.activeElement, review(), 'the mouse leaves it on what was pressed');
+});
+
+test('Escape goes back to the activity in the facet it was opened from', async () => {
+  const env = await createPage({ items: [activity(), activity({ facet: 'home' })] });
+  const inHome = () => env.doc.querySelector('button.act-block[data-id="standup"][data-facet="home"]');
+  assert.ok(inHome());
+  inHome().focus();
+  inHome().dispatchEvent({ type: 'click', bubbles: true, detail: 0 });
+  await settle();
+  same(env.doc.activeElement, env.panel());
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
+  same(env.doc.activeElement, inHome());
+});
+
+test('on a phone, Escape gives focus back once the page behind the sheet can take it', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)], narrow: true });
+  const review = () => env.doc.querySelector('button.act-block[data-id="review"]');
+  let behindIsOff = false;
+  env.win.ConveyModalLayer = { reconcile() { behindIsOff = false; } };
+  const elements = Object.getPrototypeOf(env.panel());
+  const { focus } = elements;
+  elements.focus = function focusUnlessOff(...args) {
+    if (!behindIsOff || env.panel().contains(this)) focus.apply(this, args);
+  };
+  try {
+    review().focus();
+    review().dispatchEvent({ type: 'click', bubbles: true, detail: 0 });
+    await settle();
+    same(env.doc.activeElement, env.panel());
+    behindIsOff = true;
+    env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+    await settle();
+    same(env.doc.activeElement, review());
+  } finally {
+    elements.focus = focus;
+  }
+});
+
 test('an answer doesn\'t take focus from where the owner has gone since', async () => {
   const env = await readyTo(CHANGES.hide);
   await CHANGES.hide.press(env);

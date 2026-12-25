@@ -972,6 +972,7 @@
     // by (G2-35). Falls back to the raw slug per-category when a facet
     // isn't in this map.
     const facetTitles = data.facet_titles || {};
+    const facetColors = data.facet_colors || {};
 
     // Clear loading state and notices
     document.getElementById('loading').style.display = 'none';
@@ -1091,7 +1092,7 @@
       ariaLabel: window.JournalI18n.render('journal.window.stats.facets.accessible')
     };
     Object.entries(facetTitles).forEach(([slug, title]) => {
-      facetMeta[slug] = {title};
+      facetMeta[slug] = {title, color: facetColors[slug]};
     });
     facetMeta[UNASSIGNED_FACET_KEY] = {title: window.JournalI18n.render('journal.window.stats.facets.unassigned')};
     buildStackedCategoryChart(

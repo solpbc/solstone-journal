@@ -137,6 +137,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - once media offload had asked you about its first recordings, your journal stopped adding originals marked by your retention settings to the originals view, and "list originals to review" on the settings view failed. if you then changed those settings to keep everything, the ones already listed stayed there. now both work again, and if you choose to keep everything, the next daily check takes the marked ones off.
 - if a deletion stopped partway and you chose "finish them", your journal could finish it but keep saying it didn't finish. for a whole recording, it could also leave the deletion out of the removal history and still show the recording in search. this could happen once you'd used media offload. now "finish them" clears the line, adds the deletion to the history and takes the recording out of search, but a deletion that's already missing from the history isn't added.
 - on the export view, if the connection to your journal was lost while a copy was saving, the page said the transfer would resume by itself. it didn't. now it tells you to choose "resume transfer" when the connection is back.
+- on the activities view, opening an activity from the keyboard now takes you into it, and escape takes you back to the one you came from. before, tab started again at the first activity of the day.
+- on the memories view, a terminal entry's preview now shows the first line that's new in that entry. before, many of them showed the same line, such as a row of tabs.
+- on the memories view, wide terminal output now keeps its lines whole and scrolls sideways, so its columns stay lined up. "list", "previews" and "hours" also stay where they are when you switch between them.
+- on the experiences view, the link from a moment to its activity now fits on one line, starting with the time, and opens at the activity's title.
+- on the stats view, the facets chart now uses your facets' own colors, and a large disk usage number stays inside its card.
+- in "your week", "activities on this day" now has an arrow to show that it opens.
 
 ## [2.0.120] - 2026-12-24
 

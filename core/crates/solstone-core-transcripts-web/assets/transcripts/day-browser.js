@@ -1174,8 +1174,10 @@
       const { name } = sourcePresentation(lane, pool());
       source.append(glyph('filter'), element('span', 'count', entryCount(counted(pool()).length)), element('span', 'source', name));
       pressed(filter, !!lane);
-      const toolbar = box('bar', pressed(source, !!lane));
+      // The views come first, so they stay put when the page under them widens.
+      const toolbar = box('bar');
       if (!onlyDates) toolbar.append(views);
+      toolbar.append(pressed(source, !!lane));
       root.append(toolbar);
       if (!onlyDates) root.append(coverage(data));
 
