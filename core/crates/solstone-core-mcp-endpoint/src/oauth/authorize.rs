@@ -149,6 +149,7 @@ enum ConsentPreset {
     Custom,
 }
 
+#[derive(Clone, PartialEq, Eq)]
 struct ConsentSelection {
     preset: ConsentPreset,
     scope: &'static str,
@@ -193,7 +194,8 @@ enum ConsentStage {
         short_key: String,
         memory_count: usize,
         live_holder: bool,
-        edit_open: bool,
+        /// What the agent can get now, as opposed to what the form holds.
+        saved: Option<ConsentSelection>,
         incomplete: bool,
     },
 }
@@ -698,14 +700,14 @@ struct ConfirmTargetInfo {
     short_key: String,
     memory_count: usize,
     live_holder: bool,
-    has_existing_read: bool,
+    saved: Option<ConsentSelection>,
 }
 
 fn resolve_confirm_target(
     locale: &str,
     root: &Path,
     target: &str,
-) -> Result<(ConfirmTargetInfo, ConsentSelection), HttpResponse> {
+) -> Result<ConfirmTargetInfo, HttpResponse> {
     let (hex, target_grant_id) = if let Some(id) = target.strip_prefix("oauth:") {
         let src = memory_source(root, target)
             .map_err(|_| local_error(locale, "journal.window.oauth.error.unavailable"))?;
@@ -763,7 +765,7 @@ fn resolve_confirm_target(
         )
     });
 
-    let (selection, has_existing_access) = if let Some(id) = target_grant_id {
+    let saved = if let Some(id) = target_grant_id {
         let perm_store = PermissionStore::open(root);
         let key = format!("oauth:{id}");
         let existing_tiles = if cfg!(feature = "tiles-dev") {
@@ -816,45 +818,44 @@ fn resolve_confirm_target(
                         &read_perm.categories,
                     )
                     .unwrap_or(solstone_core_format::content::kinds::PlacesPrecision::Full);
-                (
-                    ConsentSelection {
-                        preset: ConsentPreset::Custom,
-                        scope,
-                        facets,
-                        categories: read_perm.categories,
-                        places_precision,
-                        tiles: existing_tiles,
-                    },
-                    true,
-                )
-            }
-            None if existing_tiles => (
-                ConsentSelection {
+                let mut categories = read_perm.categories;
+                // A grant from before the profile pics choice reads them without
+                // the word. Name it, so an untouched form keeps them.
+                if solstone_core_format::content::kinds::profile_pics_admitted(&categories)
+                    && !categories.iter().any(|word| word == "profile_pics")
+                {
+                    categories.push("profile_pics".to_owned());
+                }
+                Some(ConsentSelection {
                     preset: ConsentPreset::Custom,
-                    scope: "whole_journal",
-                    facets: Vec::new(),
-                    categories: Vec::new(),
-                    places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
-                    tiles: true,
-                },
-                true,
-            ),
-            None => (ConsentSelection::initial(), false),
+                    scope,
+                    facets,
+                    categories,
+                    places_precision,
+                    tiles: existing_tiles,
+                })
+            }
+            None if existing_tiles => Some(ConsentSelection {
+                preset: ConsentPreset::Custom,
+                scope: "whole_journal",
+                facets: Vec::new(),
+                categories: Vec::new(),
+                places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
+                tiles: true,
+            }),
+            None => None,
         }
     } else {
-        (ConsentSelection::initial(), false)
+        None
     };
 
-    Ok((
-        ConfirmTargetInfo {
-            name,
-            short_key,
-            memory_count,
-            live_holder,
-            has_existing_read: has_existing_access,
-        },
-        selection,
-    ))
+    Ok(ConfirmTargetInfo {
+        name,
+        short_key,
+        memory_count,
+        live_holder,
+        saved,
+    })
 }
 
 fn render_confirm_page(
@@ -862,16 +863,18 @@ fn render_confirm_page(
     transaction_id: &str,
     target: &str,
     oauth: &OAuthRuntime,
-    override_selection: Option<&ConsentSelection>,
+    attempted: Option<&ConsentSelection>,
     incomplete: bool,
 ) -> HttpResponse {
     let _ = crate::agent_state::ensure_tile_permission_migrated(&oauth.journal_root, false);
-    let (info, default_selection) =
-        match resolve_confirm_target(locale, &oauth.journal_root, target) {
-            Ok(res) => res,
-            Err(resp) => return resp,
-        };
-    let selection = override_selection.unwrap_or(&default_selection);
+    let info = match resolve_confirm_target(locale, &oauth.journal_root, target) {
+        Ok(info) => info,
+        Err(resp) => return resp,
+    };
+    let selection = attempted
+        .cloned()
+        .or_else(|| info.saved.clone())
+        .unwrap_or_else(ConsentSelection::initial);
     pending_page(
         locale,
         transaction_id,
@@ -881,10 +884,10 @@ fn render_confirm_page(
             short_key: info.short_key,
             memory_count: info.memory_count,
             live_holder: info.live_holder,
-            edit_open: !info.has_existing_read || incomplete,
+            saved: info.saved,
             incomplete,
         },
-        selection,
+        &selection,
     )
 }
 
@@ -3927,5 +3930,332 @@ mod tests {
             );
             assert_ne!(rejected.status, 302);
         }
+    }
+
+    /// An agent whose saved grant holds exactly `words`, ready to be reconnected.
+    struct SavedAgent {
+        _journal: tempfile::TempDir,
+        oauth: OAuthRuntime,
+        client_id: String,
+        key: String,
+    }
+
+    impl SavedAgent {
+        fn new(words: Option<&[&str]>, scope: crate::permissions::ReadScope) -> Self {
+            let journal = journal_root();
+            let oauth = runtime(&journal);
+            let client = oauth
+                .store
+                .register_client(
+                    CIMD_URL,
+                    vec![REDIRECT.to_owned()],
+                    Some("Agent".to_owned()),
+                    &oauth.source_cohort(SOURCE),
+                )
+                .unwrap();
+            let pairing = oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let transaction = oauth
+                .store
+                .create_transaction(
+                    &client.id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    ORIGIN,
+                    &pkce_challenge(),
+                    "S256",
+                    None,
+                    "192.0.2.1",
+                )
+                .unwrap();
+            let permission = words.map(|words| crate::permissions::ReadPermission {
+                categories: words.iter().map(|word| (*word).to_owned()).collect(),
+                scope,
+            });
+            let issued = oauth
+                .store
+                .complete_pairing_with_permission(
+                    &transaction,
+                    &pairing.code,
+                    permission,
+                    &oauth.binding(),
+                )
+                .unwrap();
+            let mut agent = Self {
+                _journal: journal,
+                oauth,
+                client_id: client.client_id,
+                key: String::new(),
+            };
+            agent.key = agent.redeem(&issued.code);
+            agent
+        }
+
+        fn whole(words: &[&str]) -> Self {
+            Self::new(Some(words), crate::permissions::ReadScope::WholeJournal)
+        }
+
+        fn redeem(&self, code: &str) -> String {
+            let tokens = self
+                .oauth
+                .store
+                .redeem_authorization_code(
+                    code,
+                    &self.client_id,
+                    REDIRECT,
+                    self.oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &self.oauth.binding(),
+                )
+                .unwrap();
+            format!("oauth:{}", tokens.token_id)
+        }
+
+        /// The page the owner gets once the code for this agent matches.
+        async fn confirm_page(&self) -> String {
+            let pairing = self
+                .oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect("relay", Some(self.key.clone()))
+                .unwrap();
+            let get = get_with(&self.oauth, FakeIo::ok("Agent"), &authorize_query(&[])).await;
+            let page = self.post(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&hidden_transaction_id(&body_text(&get))),
+                query_value_encode(&pairing.code),
+            ));
+            assert_eq!(page.status, 200);
+            body_text(&page)
+        }
+
+        fn post(&self, body: &str) -> HttpResponse {
+            post_authorize(&post_request(body), SOURCE, &self.oauth)
+        }
+
+        /// The words stored when `form` is sent and the agent connects again.
+        fn stored_after(&self, form: &str) -> std::collections::BTreeSet<String> {
+            let response = self.post(form);
+            assert_eq!(response.status, 302);
+            let location = header(&response, "Location").unwrap();
+            let pairs = super::parse_urlencoded_pairs(super::query_from_target(location)).unwrap();
+            let key = self.redeem(super::field(&pairs, "code").unwrap());
+            crate::permissions::PermissionStore::open(&self.oauth.journal_root)
+                .get_permission(&key)
+                .unwrap()
+                .unwrap()
+                .read
+                .unwrap()
+                .categories
+                .into_iter()
+                .collect()
+        }
+    }
+
+    /// The summary above the form. The editor below it names every kind, so a
+    /// search of the whole page would pass on a summary that says nothing.
+    fn receipt(page: &str) -> &str {
+        let form = page.find("<form").expect("the form");
+        page[..form]
+            .find(r#"<div class="receipt-box">"#)
+            .map_or("", |start| &page[start..form])
+    }
+
+    fn receipt_value(receipt: &str, heading: &str) -> Option<String> {
+        let row = format!(
+            r#"<span class="receipt-k">{}</span><span class="receipt-v">"#,
+            words(heading)
+        );
+        let start = receipt.find(&row)? + row.len();
+        let end = receipt[start..].find("</span>").unwrap() + start;
+        Some(receipt[start..end].to_owned())
+    }
+
+    fn current_access(page: &str) -> Option<String> {
+        receipt_value(
+            receipt(page),
+            "journal.window.oauth.reconnect.current.access",
+        )
+    }
+
+    fn words(id: &str) -> String {
+        solstone_core_window_catalog::html(solstone_core_window_catalog::ENGLISH, id)
+    }
+
+    fn label(word: &str) -> String {
+        match word {
+            "audio_media" => words("journal.window.oauth.receipt.extra.audio"),
+            "screenshots" => words("journal.window.oauth.receipt.extra.screenshots"),
+            "womens_health" => words("journal.window.oauth.receipt.extra.cycle"),
+            _ => {
+                let spec = solstone_core_format::content::kinds::permission_kinds()
+                    .find(|spec| spec.stored_word == word)
+                    .unwrap();
+                words(spec.permission_copy.unwrap().label_id)
+            }
+        }
+    }
+
+    /// The form as the browser would send it with nothing touched.
+    fn untouched_form(page: &str) -> String {
+        let form = &page[page.find("<form").unwrap()..];
+        let mut fields = Vec::new();
+        for input in form.split("<input ").skip(1) {
+            let tag = &input[..input.find('>').unwrap()];
+            let value_of = |name: &str| {
+                let marker = format!(r#"{name}=""#);
+                let start = tag.find(&marker)? + marker.len();
+                Some(&tag[start..start + tag[start..].find('"')?])
+            };
+            if value_of("type") == Some("hidden") || tag.ends_with(" checked") {
+                fields.push(format!(
+                    "{}={}",
+                    value_of("name").unwrap(),
+                    query_value_encode(value_of("value").unwrap())
+                ));
+            }
+        }
+        fields.join("&")
+    }
+
+    #[tokio::test]
+    async fn current_access_names_the_options_that_are_on() {
+        let options: Vec<_> = solstone_core_format::content::kinds::permission_kinds()
+            .filter_map(|spec| Some((spec.option_of()?, spec.stored_word)))
+            .collect();
+        for wanted in [
+            ("transcripts", "audio_media"),
+            ("screen_text", "screenshots"),
+            ("body", "womens_health"),
+            ("transactions", "transaction_rows"),
+            ("entities", "profile_pics"),
+        ] {
+            assert!(options.contains(&wanted), "{wanted:?} in {options:?}");
+        }
+
+        for (kind, option) in options {
+            let on = SavedAgent::whole(&[kind, option]).confirm_page().await;
+            assert_eq!(
+                current_access(&on),
+                Some(format!("{}, {}", label(kind), label(option)))
+            );
+            let off = SavedAgent::whole(&[kind, "no_profile_pics"])
+                .confirm_page()
+                .await;
+            assert_eq!(current_access(&off), Some(label(kind)));
+            // An option is nothing without its kind, so it isn't named.
+            let alone = SavedAgent::whole(&["notes", option]).confirm_page().await;
+            assert_eq!(current_access(&alone), Some(label("notes")));
+        }
+    }
+
+    #[tokio::test]
+    async fn current_access_names_everything_once_and_leaves_the_editor_folded() {
+        let everything = solstone_core_format::content::kinds::everything_permission_words();
+        let everything: Vec<&str> = everything.iter().map(String::as_str).collect();
+        let page = SavedAgent::whole(&everything).confirm_page().await;
+        let access = current_access(&page).unwrap();
+        for spec in solstone_core_format::content::kinds::permission_kinds() {
+            if let Some(kind) = spec.option_of() {
+                let pair = format!("{}, {}", label(kind), label(spec.stored_word));
+                assert_eq!(access.matches(&pair).count(), 1, "{pair} in {access}");
+            }
+        }
+        assert!(page.contains(r#"<details class="edit-fold"><summary>"#));
+    }
+
+    #[tokio::test]
+    async fn an_untouched_reconnect_keeps_the_profile_pics_choice() {
+        for (saved, on) in [
+            // From before the choice: entities alone reads them.
+            (vec!["entities"], true),
+            (vec!["entities", "profile_pics"], true),
+            (vec!["entities", "no_profile_pics"], false),
+        ] {
+            let agent = SavedAgent::whole(&saved);
+            let page = agent.confirm_page().await;
+            let access = current_access(&page).unwrap();
+            assert_eq!(access.contains(&label("profile_pics")), on, "{saved:?}");
+            let stored = agent.stored_after(&untouched_form(&page));
+            assert_eq!(stored.contains("profile_pics"), on, "{saved:?}: {stored:?}");
+            assert_eq!(stored.contains("no_profile_pics"), !on, "{saved:?}");
+        }
+
+        let agent = SavedAgent::whole(&["entities"]);
+        let form = untouched_form(&agent.confirm_page().await);
+        let unticked = form.replace("&category=profile_pics", "");
+        assert_ne!(form, unticked);
+        assert!(agent.stored_after(&unticked).contains("no_profile_pics"));
+
+        // Without people there is nothing to tick.
+        let page = SavedAgent::whole(&["transcripts"]).confirm_page().await;
+        assert!(page.contains(r#"value="profile_pics">"#));
+    }
+
+    #[tokio::test]
+    async fn an_incomplete_edit_leaves_current_access_as_saved() {
+        let agent = SavedAgent::whole(&["entities", "transcripts", "audio_media"]);
+        let page = agent.confirm_page().await;
+        let saved = receipt(&page).to_owned();
+        assert!(!saved.is_empty());
+
+        // Two kinds and no facets, with the photos and audio unticked.
+        let again = agent.post(&format!(
+            "transaction_id={}&category=entities&category=notes",
+            query_value_encode(&hidden_transaction_id(&page)),
+        ));
+        assert_eq!(again.status, 200);
+        let again = body_text(&again);
+        assert_eq!(receipt(&again), saved);
+        assert!(again.contains(r#"<details class="edit-fold" open>"#));
+        assert!(again.contains(r#"value="entities" checked>"#));
+        assert!(again.contains(r#"value="notes" checked>"#));
+        assert!(again.contains(r#"value="profile_pics">"#));
+        assert!(again.contains(r#"value="transcripts">"#));
+        assert!(again.contains(r#"value="audio_media">"#));
+    }
+
+    #[tokio::test]
+    async fn an_agent_with_nothing_saved_has_no_current_access() {
+        let page = SavedAgent::new(None, crate::permissions::ReadScope::WholeJournal)
+            .confirm_page()
+            .await;
+        assert_eq!(receipt(&page), "");
+        // The form still starts from the everyday choice, open.
+        assert!(page.contains(r#"<details class="edit-fold" open>"#));
+        assert!(page.contains(r#"value="transcripts" checked>"#));
+    }
+
+    #[tokio::test]
+    async fn current_access_shows_tiles_only_while_they_are_saved() {
+        let heading = "journal.window.agents.tiles.permission.heading";
+        let agent = SavedAgent::whole(&["notes"]);
+        crate::agent_state::set_tile_suggestions_enabled(
+            &agent.oauth.journal_root,
+            &agent.key,
+            true,
+        )
+        .unwrap();
+        let page = agent.confirm_page().await;
+        assert_eq!(
+            receipt_value(receipt(&page), heading).is_some(),
+            cfg!(feature = "tiles-dev")
+        );
+        assert_eq!(current_access(&page), Some(label("notes")));
+        if cfg!(feature = "tiles-dev") {
+            // Sent with tiles unticked and no facets.
+            let again = agent.post(&format!(
+                "transaction_id={}&grant_version=tiles&category=notes",
+                query_value_encode(&hidden_transaction_id(&page)),
+            ));
+            assert_eq!(again.status, 200);
+            let again = body_text(&again);
+            assert_eq!(receipt(&again), receipt(&page));
+            assert!(again.contains(r#"name="tiles" value="1">"#));
+        }
+
+        let page = SavedAgent::whole(&["notes"]).confirm_page().await;
+        assert_eq!(receipt_value(receipt(&page), heading), None);
     }
 }

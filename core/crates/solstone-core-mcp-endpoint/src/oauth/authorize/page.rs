@@ -55,6 +55,12 @@ fn kind_by_word(word: &str) -> Option<&'static KindSpec> {
     solstone_core_format::content::kinds::permission_kinds().find(|spec| spec.stored_word == word)
 }
 
+fn options_of(spec: &KindSpec) -> impl Iterator<Item = &'static KindSpec> {
+    let parent = spec.stored_word;
+    solstone_core_format::content::kinds::permission_kinds()
+        .filter(move |child| child.option_of() == Some(parent))
+}
+
 fn kind_label(locale: &str, spec: &KindSpec) -> String {
     let copy = spec
         .permission_copy
@@ -262,12 +268,9 @@ fn render_tiles_checkbox(locale: &str, selection: &ConsentSelection) -> String {
 
 fn render_kind_item(locale: &str, spec: &KindSpec, selection: &ConsentSelection) -> String {
     let mut sub = String::new();
-    let children: Vec<&'static KindSpec> = solstone_core_format::content::kinds::permission_kinds()
-        .filter(|child| child.option_of() == Some(spec.stored_word))
-        .collect();
-    if !children.is_empty() {
+    let mut children = options_of(spec).peekable();
+    if children.peek().is_some() {
         let rows = children
-            .into_iter()
             .map(|child| {
                 format!(
                     r#"<label class="check-row"><input type="checkbox" name="category" value="{word}"{chk}><span class="check-main"><span class="check-label">{label}</span><span class="check-desc">{desc}</span></span></label>"#,
@@ -456,13 +459,12 @@ fn reconnect_kinds_summary(locale: &str, selection: &ConsentSelection) -> String
                 parts.push(format!("{label} ({})", html(locale, prec_id)));
             } else {
                 parts.push(label);
-                if spec.stored_word == "transactions"
-                    && selection.categories.iter().any(|w| w == "transaction_rows")
-                    && let Some(child) = kind_by_word("transaction_rows")
-                {
-                    parts.push(kind_label(locale, child));
-                }
             }
+            parts.extend(
+                options_of(spec)
+                    .filter(|option| selection.categories.iter().any(|w| w == option.stored_word))
+                    .map(|option| extra_label(locale, option)),
+            );
         }
     }
     parts.join(", ")
@@ -615,7 +617,7 @@ pub(super) fn consent_page(
             short_key,
             memory_count,
             live_holder,
-            edit_open,
+            saved,
             incomplete,
         } => {
             let agent = format!("{} · {}", html_escape(&name), html_escape(&short_key));
@@ -660,22 +662,24 @@ pub(super) fn consent_page(
             } else {
                 String::new()
             };
-            let current_facets = reconnect_facets_summary(locale, oauth, selection);
-            let current_kinds = reconnect_kinds_summary(locale, selection);
             let mut receipt_rows = String::new();
-            if !current_kinds.is_empty() {
-                receipt_rows.push_str(&format!(
-                    r#"<div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{current_facets}</span></div><div class="receipt-row"><span class="receipt-k">{access_k}</span><span class="receipt-v">{current_kinds}</span></div>"#,
-                    facets_k = html(locale, "journal.window.agents.visible.text.facets"),
-                    access_k = html(locale, "journal.window.oauth.reconnect.current.access"),
-                ));
-            }
-            if cfg!(feature = "tiles-dev") && selection.tiles {
-                receipt_rows.push_str(&format!(
-                    r#"<div class="receipt-row"><span class="receipt-k">{tiles_k}</span><span class="receipt-v">{tiles_v}</span></div>"#,
-                    tiles_k = html(locale, "journal.window.agents.tiles.permission.heading"),
-                    tiles_v = html(locale, "journal.window.agents.tiles.permission.summary"),
-                ));
+            if let Some(saved) = &saved {
+                let current_kinds = reconnect_kinds_summary(locale, saved);
+                if !current_kinds.is_empty() {
+                    receipt_rows.push_str(&format!(
+                        r#"<div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{current_facets}</span></div><div class="receipt-row"><span class="receipt-k">{access_k}</span><span class="receipt-v">{current_kinds}</span></div>"#,
+                        facets_k = html(locale, "journal.window.agents.visible.text.facets"),
+                        current_facets = reconnect_facets_summary(locale, oauth, saved),
+                        access_k = html(locale, "journal.window.oauth.reconnect.current.access"),
+                    ));
+                }
+                if cfg!(feature = "tiles-dev") && saved.tiles {
+                    receipt_rows.push_str(&format!(
+                        r#"<div class="receipt-row"><span class="receipt-k">{tiles_k}</span><span class="receipt-v">{tiles_v}</span></div>"#,
+                        tiles_k = html(locale, "journal.window.agents.tiles.permission.heading"),
+                        tiles_v = html(locale, "journal.window.agents.tiles.permission.summary"),
+                    ));
+                }
             }
             let receipt = if receipt_rows.is_empty() {
                 String::new()
@@ -695,7 +699,11 @@ pub(super) fn consent_page(
             } else {
                 "journal.window.oauth.reconnect.edit.heading"
             };
-            let open_attr = if edit_open || incomplete { " open" } else { "" };
+            let open_attr = if saved.is_none() || incomplete {
+                " open"
+            } else {
+                ""
+            };
             format!(
                 r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_reconnect}</span></div><h1>{heading}</h1><p class="sub">{effect}</p>{notice}{receipt}<form method="post" action="/authorize">{confirm_grant_version}<input type="hidden" name="transaction_id" value="{transaction}"><div class="cta-row"><button type="submit" class="btn primary">{again}</button></div><details class="edit-fold"{open_attr}><summary><span>{edit_heading}</span><span class="sum-link">{edit_action}</span></summary><div class="edit-body">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}{tiles_block}</div></details><p class="muted foot-note">{cancel}</p></form>"#,
                 matched = html(locale, "journal.window.oauth.code.matched"),
