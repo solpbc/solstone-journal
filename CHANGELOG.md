@@ -6,9 +6,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.121] - 2026-12-25
+
 ### Added
 
-- on the memories view, you can now delete entries. open one to delete it, or choose "select" under the list to delete several at once. to delete everything in a stretch of time, press the time above the list and choose "delete a stretch of time".
+- on the memories view, you can now delete entries. open one to delete it, or choose "select" under the list to delete several at once. to delete a stretch of time, press the time above the list and choose "delete a stretch of time". when you delete, "move to trash" keeps what you deleted recoverable until it's erased, and "erase now" doesn't.
 
 ### Changed
 
@@ -17,12 +19,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the switch between "everything", "transcripts" and "messages" isn't on the memories view, and neither is the one between "writing only" and "reactions" for Bluesky. choose a source at the top of the memories view to see only what came from it.
 - on the memories view, a day you pick from the calendar now opens on its hours, so you see the whole day first. today opens on the current hour, and a line marks the time now.
 - if there's nothing in your journal yet, the memories view now says so, and links to the sources view if no device is paired.
-- on the items view, closing a photo, a screenshot or a file now returns you to it in the list, with everything you'd loaded still there, and so does going back. before, close could leave you at the top, and going back left the view.
+- on the items view, closing a photo, a screenshot or a file now returns you to it in the list, with everything you'd loaded still there, and so does going back. before, closing could leave you at the top, and going back left the view.
 - on the items view, a photo or screenshot now shows up to two lines of its title, and says where it's from only when the list mixes sources. the text found in a screenshot is in a section you can open, called "text in this screenshot".
 - on the tiles view, the message after you press a button now shows at the bottom of the window, wherever you've scrolled. before, it appeared above your tiles and pushed them down.
-- on the suggestions view, a name with one possible match is now a yes or no question, and several names are a list you tick. the days they came up are in a section you can open.
+- on the suggestions view, a name with one possible match is now a yes or no question.
 - on the suggestions view, each group of your journal's own suggestions now shows its 20 strongest first, with "show more" for the rest. the total at the top of the view is gone. nothing breaks if you never answer them.
-- on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and returns if it comes up again. each moment behind it now shows the title of its activity, when there is one.
+- on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and can return if it comes up again. each moment behind it now shows the title of its activity, when there is one.
 - on the imports view on a phone, each app or export is now one row, and a line at the top shows how many imports you have and takes you to them.
 - on the imports view, opening an import now starts with its file and how much came in. the rest is under "details".
 - on the status view, facet folders that aren't in your settings are now behind one line you can open. if a folder is named like a facet you use, apart from capitals, spaces or punctuation, you can move its activities there.
@@ -30,13 +32,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, "log retention" is now called "erase older logs automatically". the switch does the same as before.
 - the filter on the more view now finds views by more everyday words, such as "wifi", "password" and "language".
 - on the entities view, the arrows that turn the page are now under the list as well as above it.
-- on the entities view, the two cards above the list, about names that look like an ID and possible duplicates, are gone. they appeared a few seconds late and pushed the list down. both are still in the links beside the list, as "look like an ID" and "possible duplicates".
+- on the entities view, the two cards above the list, about names that look like an ID and possible duplicates, are gone. they appeared a few seconds late and pushed the list down. both are still in the links, as "look like an ID" and "possible duplicates".
 - on the search view, only the whole words you searched for are now highlighted. before, searching for "art" also highlighted part of "start". if your word has four or more letters and an entry has only longer words that begin with it, their beginnings are highlighted.
 - on the today view, "how this was written" now shows the words your journal wrote. before, it could say nothing was saved when your journal had kept them. the run log and the instructions are under "technical details".
-- on the map view, each stop in a day now shows the place, its times and how long you were there. if more than one device reported that day, it says which ones were there. the rest is under "details".
-- a week now starts on sunday everywhere, including the requests "this week" on the agents view and searches for "this week" or "last week".
-- a stretch of time is now written the same way on the today, memories, activities, experiences, speakers and map views and in "your week", like "7:06–7:11 AM".
-- in "your week", pressing a day in the row at the top now takes you down to that day on the page, if it has anything to show.
+- on the map view, each stop in a day now shows the place, its times and, when both ends are known, how long you were there. if more than one device reported that day, it says which ones were there. the rest is under "details".
+- a week now starts on sunday everywhere, including the "requests this week" count on the agents view and searches for "this week" or "last week".
+- a stretch of time is now written the same way on the memories, activities, experiences, speakers and map views and in "your week", like "7:06–7:11 AM".
+- in "your week", pressing a day in the row at the top now takes you down to that day on the page, if it has activities or experiences listed further down.
 - on the experiences view on a phone, opening an experience or starting a new one now shows only "back to list" above it.
 - on the memories view, opening an entry that only holds a location now shows the name of the place.
 
@@ -44,6 +46,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - security fix: if a line in your body data was damaged, an agent with the body permission could get everything on that line, including things you hadn't let it see: a workout's exact coordinates, cycle and pregnancy details, or part of a night or workout from a day you'd hidden. your journal can't tell whether that happened. now agents don't get damaged lines at all. the lines stay in your journal.
 - security fix: two facets in your journal could have the same id, for example if you'd copied a facet's folder by hand. an agent you'd let see only one of them could then also get things from the other, such as its people and activities. that agent's activity on the agents view may show whether it did. now it gets nothing from either until their ids are different.
+- on the originals view, if you selected several items and the same original was in more than one of them, the message before you delete counted it more than once. it could say the original would move to the trash, where you could recover it, when it would be deleted without going there, leaving only the copy in your backup. now it counts each original once, and says how many move to the trash and how many are deleted.
 - your journal could ask your iphone or ipad for a photo it already had. that's fixed.
 - on windows, speaker names could be missing from a transcript when a recording had more than one audio source. that's fixed.
 - some links to Obsidian notes opened in the memories view without showing the text. now you can read the note there.
@@ -75,7 +78,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - an import of photos you chose from Google Takeout had a "browse by kind" link that opened an empty list. now the link isn't there. it's still on your other Takeout imports.
 - each time Plaud didn't have a recording ready, your journal kept an empty import for it, and after enough tries that recording couldn't come in at all. a recording you'd already imported yourself could be downloaded again on every sync. now neither happens.
 - importing the same text file again for the same time could leave a second copy, and deleting the import removed only one of them. now importing it again doesn't add a copy, unless a version before 2.0.85 brought it in.
-- when you imported a recording again in the terminal with `--force`, or tried one again after part of it couldn't be read, deleting that import moved only the newest copy to the trash. when you import one again from now on, deleting the import moves every copy it made. if you'd already imported one again, deleting that import still leaves the earlier copy. to remove it too, delete it on the transcripts view.
+- when you imported a recording again in the terminal with `--force`, or tried one again after part of it couldn't be read, deleting that import moved only the newest copy to the trash. when you import one again from now on, deleting the import moves every copy it made. if you'd already imported one again, deleting that import still leaves the earlier copy. to remove it too, delete it on the memories view.
 - in French, Italian and Spanish, some lines about the trash said voice data you'd cleared had been erased, when you could still recover it. they now say it was removed.
 - if you added two rules quickly on the settings view, under "what to leave out of screen descriptions", one of them could go missing. in 2.0.120, the second could run into the first in the box and stay unsaved, or be saved with it as one rule. your journal may not have left out what you meant it to. now each rule is saved by itself. if you've ever added rules one right after another, check your list for any that are missing or ran together.
 - on the settings view, under "what to leave out of screen descriptions", saving a rule could remove another one you'd just added, or undo a change you'd just made to one. this could happen if the connection to your journal was slow or dropped while the first change was being saved, or if you'd made it on another device while the view was open here. now saving a rule leaves the others alone. check that your list has every rule you added, in the words you meant.
@@ -86,7 +89,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, if you changed the instruction for a kind of screen on another device while the view was open here, going into its box and out again could put the old one back. now that saves nothing unless you change it.
 - when Oura said your membership wasn't active, or that you had to sign in again, the sources view could go back to "connected" after a sync that couldn't reach Oura. now it says "needs attention" until Oura lets your journal back in.
 - if you moved a Granola meeting to the trash in your journal, changed it in Granola and later recovered it, your journal could stop picking up changes to that meeting. now it catches up at the next check.
-- in rare cases, a change you made to a person on the entities view, including hiding, merging or deleting them, could go to someone else instead, or not go through. now it goes to the person you chose, and if your journal can't be sure who that is, nothing changes.
+- in rare cases, hiding, merging or deleting a person on the entities view could act on someone else instead, or not go through. now it acts on the person you chose, and if your journal can't be sure who that is, nothing changes.
 - a recording you deleted could come back as a moment behind a connection on the entities view, if your journal was still working on it when you deleted it. now it stays out.
 - if your journal couldn't tell which facet a screen belonged to, because a facet's settings couldn't be read or two facets had the same id, search could miss what was new or changed. now search keeps up. those screens still stay out of connected agents' reach until the facet is fixed.
 - on windows, after you left something out of your week, that week's page could still come up in search with it. now the page leaves search, as it does on mac and linux, and comes back if you undo. for a week you changed before this update, undo and leave it out again.
@@ -95,14 +98,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in rare cases, something you'd edited or deleted could still come up in search by its old words. this could happen if you'd imported a calendar again after one of its events was cancelled. now the old words leave search when you edit or delete something. to clear old words from before this update, run `solstone journal indexer --reset --rescan-full`. it builds search again from your journal.
 - when a connected agent looked back over a long stretch of a large journal, asking for one result per day with no search words, the search could stop before it reached the older months, and the same day could come back twice. now it reaches the oldest day, with each day once.
 - if a file in your journal changed but kept its old date and time, the status view could say search was up to date when search still had the old version. now it checks the file's size too, and says search is catching up if that's different.
-- media offload could stop, saying "offload couldn't prepare its proposals", when many originals were already waiting for your answer on the originals view. this happened most often on a mac, and trying again didn't help until you had answered some. now it carries on while they wait.
+- media offload could stop when many originals were already waiting for your answer on the originals view. this happened most often on a mac, and trying again didn't help until you had answered some. now it carries on while they wait.
 - on the agents view, when an agent looks for a person or topic by name, its activity now shows the name it asked for. before, the name was left out.
-- when an agent that can see your places searched for one you'd been to very recently, it could get the place and still be told nothing matched, and the agents view said the same. now neither does when it gets a place.
+- when an agent that can see your places searched for one you'd been to very recently, it could get the place and still be told nothing matched, and the agents view said the same. now, when it gets a place, neither says nothing matched.
 - on windows, when S3 storage refuses your storage key, your journal now says the destination rejected the credentials. before, it said the destination took too long to respond.
 - on windows, if a check of your backup finds damage and then runs out of time, your journal now tells you about the damage, not only that the check couldn't finish.
 - on the backup view, if restoring offloaded recordings stopped partway, for example because the disk was full, your journal could keep saying it was restoring. it then refused to delete, restore or offload anything until you restarted it. now it says what stopped the restore and what to do next, and you can usually go on without a restart.
 - your journal could refuse to restore or offload recordings just because it was updating one of its own files at that moment. now it tries again before it refuses.
-- if your journal was cut off while restoring or deleting a recording, for example because the power went out, you could no longer turn off and delete your backup until another restore, delete or offload had run. now a journal on a computer first clears what was left behind.
+- if your journal was cut off while restoring or deleting a recording, for example because the power went out, you could no longer turn off and delete your backup until another restore, delete or offload had run. now, on a computer, your journal first clears what was left behind.
 - on the settings view, "list originals to review" now goes by the date in your home time zone. before, it went by the date on your journal's computer, so when that computer wasn't set to your home time zone, the list could include an original a day early or leave out one that was due.
 - on the originals view, if you chose "keep for now" for an original you had just deleted in another window, your journal said it stays and that nothing was deleted. now it says the original isn't on the list anymore.
 - a screenshot could be titled with bits of the phone's status bar or a button, such as "ll". it's now titled with the first full phrase on the screen, or "screenshot" when there isn't one.
@@ -111,27 +114,25 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if one facet's name began with another's, such as work and work-home, the status and stats views could keep saying a day was still catching up after your journal had finished it. now both views count that day as finished.
 - on the imports view, an import waiting for your review now keeps saying it's ready to review. before, it could change to "stalled" after ten minutes, and then look as if it were running.
 - on the imports view, the number of imports waiting for your review now counts all of them, and the list at the top links to them. before, an older import could be missing from both.
-- on the imports view, an import with no news for ten minutes now stays marked "stalled", with a button to check on it. before, that disappeared at once.
+- on the imports view, the "stalled" mark on an import with no news for ten minutes, and the button to check on it, no longer disappear at once.
 - in French, German and Spanish, some sentences in your journal that ended in a short date or a time showed two periods at the end. now they show one.
 - in search, a result from a saved Claude Code or Codex session now opens at the message that matched. before, it showed the matched text on the search page, with no link to the session.
 - in search, when you filter Bluesky results, the "showing the top…" line under a day now counts only the results you see.
-- in languages other than English, a daily briefing written from part of your day is now translated in search, with the note that something was left out. before, it stayed in English.
+- in languages other than English, when some of the input for a daily briefing didn't fit, search now shows its headings and the note saying so in your language. before, they stayed in English.
 - `solstone call journal agents` and `solstone call journal read` now find what was written about a segment when you name it with `--segment`. before, they said there was nothing for most segments. if more than one segment matches, they list the folders. choose one with `--stream`, or read a file in one with `solstone call journal read --path`.
 - in 2.0.120, if your journal got thousands of photos from your iphone or ipad before you updated it to 2.0.104, the sources view could say "couldn't load status" for your photos. your journal could also keep its computer busy, and new photos could be slow to arrive. this is fixed.
 - on the status view, a single day your journal couldn't read could replace the line that says how everything is. now that day is named under it. that could happen when work was set aside for a recording that's no longer in your journal. that work is now dropped.
 - some lines said "this device" or "this computer" when they meant the computer your journal is on, which was wrong if you read them on your phone. now they say "your journal's computer".
 - on a phone, the message that a view is opening covered the bar at the bottom. now it shows above it.
 - on a phone, "apply" and "no icon (dot only)" could be out of sight below the icons when you picked a facet's icon. now they stay at the bottom of the window.
-- on the items view, filtering a large journal by words could take many seconds for each word you tried. now it's much faster after the first word you try, until your journal restarts. the list also dims as soon as you type, so you can tell it doesn't match your new words yet.
+- on the items view, filtering a large journal by words could take many seconds for each word you tried. now it's much faster after the first word you try. the list also dims as soon as you type, so you can tell it doesn't match your new words yet.
 - on the imports view, a long file name could push the other columns off the side of the table. now it wraps, and every column fits.
 - in a large journal, the list on the entities view could take so long to open that it timed out. it now opens faster. entries with the same name also stay in the same order when you turn the page, so you don't see one twice and miss another.
-- on the entities view, a facet you'd muted still had a dot in the list. now it doesn't, the same as on the entity's own page.
 - on the entities view, the year could be cut off when something was last mentioned in an earlier year. now it fits.
-- on the year view of a large journal, the "threads" list could take up to half a minute to show, and sometimes didn't. now the page waits until the list is ready. when you come back the same day, it shows at once, and updates in the background when something has changed.
+- on the year view of a large journal, the "threads" list could take up to half a minute to show, and sometimes didn't. now the page keeps waiting for it instead of giving up. when you come back later the same day, it usually shows at once, and updates in the background when something has changed.
 - on the map view, town names on a day's map could print over each other. now the towns nearest to where you were keep their names, and the rest are dots until you zoom in.
 - on the activities view, the total next to "all facets" could be lower than the number of activities shown. now it counts them all.
 - on the network view, a device's page could keep an old time at the top, such as "last added 6 minutes ago", while its card in the list moved on. now both show the same time. a card that says "security update needed" keeps its time current too. and a warning that arrived while you were renaming a device could stay off its page after you cancelled. now it shows once you cancel.
-- on the originals view, if you selected several items and the same original was in more than one of them, the message before you delete counted it more than once. it could say the original would move to the trash, where you could recover it, when it would be deleted without going there, leaving only the copy in your backup. now it counts each original once, and says how many move to the trash and how many are deleted.
 - on the originals view, if you pressed "delete selected" and then changed which items were selected, confirming still deleted the ones you'd selected before. now the message asking you to confirm closes when your selection changes, and pressing "delete selected" again asks about what's selected now.
 - once media offload had asked you about its first recordings, your journal stopped adding originals marked by your retention settings to the originals view, and "list originals to review" on the settings view failed. if you then changed those settings to keep everything, the ones already listed stayed there. now both work again, and if you choose to keep everything, the next daily check takes the marked ones off.
 - if a deletion stopped partway and you chose "finish them", your journal could finish it but keep saying it didn't finish. for a whole recording, it could also leave the deletion out of the removal history and still show the recording in search. this could happen once you'd used media offload. now "finish them" clears the line, adds the deletion to the history and takes the recording out of search, but a deletion that's already missing from the history isn't added.
