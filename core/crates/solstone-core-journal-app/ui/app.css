@@ -529,7 +529,8 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
   gap: 40px;
   padding: 28px 32px;
   align-items: center;
-  align-content: center;
+  /* "safe" starts a page taller than the window at its top, where scrolling can reach it. */
+  align-content: safe center;
 }
 @container (max-width: 760px) {
   #firstrun[data-phase] .setup-columns { grid-template-columns: 1fr; align-content: start; gap: 20px; }
