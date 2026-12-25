@@ -1532,7 +1532,7 @@ journal.cli.sol.entities.attach.entity.attached = エンティティ'{ $entity }
 
 journal.cli.sol.entities.busy = そのエンティティは処理中のため、今は更新できませんでした。少し待ってからもう一度お試しください。
 
-journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱に移動します。{ $option_erase }を指定すると、消去され、この先ずっと戻せません。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
+journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱に移動します。{ $option_erase }を指定すると、消去され、この先戻ることはありません。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
 
 journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }'を消去しました。
 
