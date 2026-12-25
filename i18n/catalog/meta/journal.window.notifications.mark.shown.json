@@ -1,6 +1,6 @@
 {
-  "description": "Button: mark the unread notifications on screen as read, when older ones are still unread.",
-  "context": "Notification history, /app/notifications/. Shown when more unread notifications are waiting on older pages.",
+  "description": "Mark only the unread notifications shown in the list as read.",
+  "context": "Notification list button. Count excludes older unread notifications on pages not loaded yet. It does not refer to the open detail.",
   "bundles": [
     "journal-window"
   ],
@@ -12,7 +12,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "adc120897503a6dde2793ae27ed488e39b7856c5a9342bbd2064556bb363af50",
+  "source_revision": "1b6cb254f051742981153a3ec3e6b666758e150746964ebd8178159e44c72f23",
   "max_length": 240,
   "risk": "routine",
   "auto_merge": true,

@@ -1,12 +1,12 @@
 {
-  "description": "Wide layout note that opening a notification is what marks it read.",
-  "context": "Notification history. Wide layout note that opening a notification is what marks it read.",
+  "description": "Explain the alternative to opening each notification.",
+  "context": "Notification history, wide layout. Below the prompt to select a notification when no detail is open.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "68c8700b978d5c17acc914d8d2e2785e8b73542616825f2449592a6b8fda408e",
+  "source_revision": "03ca45629c1604279d5fe7843525c241fd11eb4277936715bd8081b80644f6d7",
   "max_length": 240,
   "risk": "routine",
   "auto_merge": true,

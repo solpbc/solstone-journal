@@ -14916,7 +14916,7 @@ journal.window.support.report.automatic.disclosure = the journal does not send a
 
 journal.window.support.report.open = make a report
 
-journal.window.support.report.review.disclosure = make a report here, or use "report this" beside any error. you'll review everything before the journal opens the support website.
+journal.window.support.report.review.disclosure = make a report here. you'll review everything before the journal opens the support website.
 
 journal.window.support.requests.link = track requests
 
@@ -32797,16 +32797,16 @@ journal.window.notifications.group.earlier = earlier
 
 journal.window.notifications.placeholder.title = select a notification
 
-journal.window.notifications.placeholder.body = nothing is marked read until you open it and it shows on screen.
+journal.window.notifications.placeholder.body = you can also mark notifications as read without opening them.
 
 journal.window.notifications.mark.all = { $count ->
-    [one] mark as read
+    [one] mark the unread notification as read
    *[other] mark all { $count } as read
 }
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] mark this one as read
-   *[other] mark these { $count } as read
+    [one] mark the unread notification shown here as read
+   *[other] mark the { $count } shown here as read
 }
 
 journal.window.notifications.settled = nothing left to do here.

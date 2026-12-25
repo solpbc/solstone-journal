@@ -19775,17 +19775,15 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6c6f6164696e67 = carr
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6c6f636b6564 = este diário está bloqueado
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e616c6c = { $i18nCategory ->
-    [one] marcar { NUMBER($count, useGrouping: 0) } como lida
-    [many] marcar todas as { NUMBER($count, useGrouping: 0) } como lidas
-   *[other] marcar todas as { NUMBER($count, useGrouping: 0) } como lidas
+    [one] mark the unread notification as read
+   *[other] mark all { NUMBER($count, useGrouping: 0) } as read
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e72656164 = marcar como lida
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e73686f776e = { $i18nCategory ->
-    [one] marcar { NUMBER($count, useGrouping: 0) } exibida como lida
-    [many] marcar estas { NUMBER($count, useGrouping: 0) } como lidas
-   *[other] marcar estas { NUMBER($count, useGrouping: 0) } como lidas
+    [one] mark the unread notification shown here as read
+   *[other] mark the { NUMBER($count, useGrouping: 0) } shown here as read
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e756e72656164 = marcar como não lida
@@ -19824,7 +19822,7 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7065726d697373696f6e2
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7065726d697373696f6e2e626c6f636b6564 = alertas bloqueados
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e626f6479 = nada é marcado como lido até você abrir e o item aparecer na tela.
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e626f6479 = you can also mark notifications as read without opening them.
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e7469746c65 = selecione uma notificação
 
@@ -32318,7 +32316,7 @@ m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e6175746f6d617469632
 
 m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e6f70656e = fazer um relato
 
-m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e7265766965772e646973636c6f73757265 = faça um relato aqui ou use "relatar isto" ao lado de qualquer erro. você vai revisar tudo antes de o diário abrir o site de suporte.
+m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e7265766965772e646973636c6f73757265 = make a report here. you'll review everything before the journal opens the support website.
 
 m6a6f75726e616c2e77696e646f772e737570706f72742e72657175657374732e6c696e6b = acompanhar solicitações
 

@@ -18600,15 +18600,15 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6c6f6164696e67 = स�
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6c6f636b6564 = यह जर्नल लॉक है
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e616c6c = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } को पढ़ी गई चिह्नित करें
-   *[other] सभी { NUMBER($count, useGrouping: 0) } को पढ़ी गई चिह्नित करें
+    [one] mark the unread notification as read
+   *[other] mark all { NUMBER($count, useGrouping: 0) } as read
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e72656164 = पढ़ी गई चिह्नित करें
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e73686f776e = { $i18nCategory ->
-    [one] इस { NUMBER($count, useGrouping: 0) } को पढ़ी गई चिह्नित करें
-   *[other] इन { NUMBER($count, useGrouping: 0) } को पढ़ी गई चिह्नित करें
+    [one] mark the unread notification shown here as read
+   *[other] mark the { NUMBER($count, useGrouping: 0) } shown here as read
 }
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6d61726b2e756e72656164 = अपठित चिह्नित करें
@@ -18647,7 +18647,7 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7065726d697373696f6e2
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7065726d697373696f6e2e626c6f636b6564 = अलर्ट ब्लॉक हैं
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e626f6479 = कुछ भी तब तक पढ़ा गया के रूप में चिह्नित नहीं होता, जब तक आप उसे न खोलें और वह स्क्रीन पर न दिखे।
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e626f6479 = you can also mark notifications as read without opening them.
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e706c616365686f6c6465722e7469746c65 = सूचना चुनें
 
@@ -30556,7 +30556,7 @@ m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e6175746f6d617469632
 
 m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e6f70656e = रिपोर्ट तैयार करें
 
-m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e7265766965772e646973636c6f73757265 = यहाँ रिपोर्ट तैयार करें या किसी भी त्रुटि के पास "इसकी रिपोर्ट करें" चुनें। जर्नल सहायता वेबसाइट खोले, उससे पहले आप सब कुछ देख सकेंगे।
+m6a6f75726e616c2e77696e646f772e737570706f72742e7265706f72742e7265766965772e646973636c6f73757265 = make a report here. you'll review everything before the journal opens the support website.
 
 m6a6f75726e616c2e77696e646f772e737570706f72742e72657175657374732e6c696e6b = अनुरोधों की स्थिति देखें
 
