@@ -412,6 +412,16 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "kept_answer",
+        include_str!("../../../solstone-core-convey-shell/src/kept_answer.rs"),
+    ),
+    (
+        "convey",
+        "last_change",
+        include_str!("../../../solstone-core-convey-shell/src/last_change.rs"),
+    ),
+    (
+        "convey",
         "link_health_cache",
         include_str!("../../../solstone-core-convey-shell/src/link_health_cache.rs"),
     ),
@@ -744,6 +754,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
         "convey",
         "year",
         include_str!("../../../solstone-core-convey-shell/src/year.rs"),
+    ),
+    (
+        "convey",
+        "year_threads",
+        include_str!("../../../solstone-core-convey-shell/src/year_threads.rs"),
     ),
     (
         "convey",
