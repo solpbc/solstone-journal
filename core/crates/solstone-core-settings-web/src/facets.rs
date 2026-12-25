@@ -150,6 +150,12 @@ pub async fn get_one(
         return facet_not_found(locale);
     };
     let config = config.as_object_mut().expect("facet config object");
+    // Whether a new facet given this title would be stored under this name, and
+    // so hold what the journal has sorted into it.
+    let title_gives_name = config
+        .get("title")
+        .and_then(Value::as_str)
+        .is_some_and(|title| solstone_core_facets::facet_slug(title) == facet_name);
     config
         .entry("muted".to_owned())
         .or_insert(Value::Bool(false));
@@ -163,7 +169,9 @@ pub async fn get_one(
                 .to_string(),
         ),
     );
-    json_response(json!({"facet": facet_name, "config": config}))
+    json_response(
+        json!({"facet": facet_name, "title_gives_name": title_gives_name, "config": config}),
+    )
 }
 
 pub async fn create(locale: &str, journal_root: PathBuf, body: Bytes) -> Response {
@@ -183,62 +191,6 @@ pub async fn create(locale: &str, journal_root: PathBuf, body: Bytes) -> Respons
                 "journal.window.settings.facets.detail.title.is.required",
             ),
         );
-    };
-    let slug = title
-        .to_ascii_lowercase()
-        .chars()
-        .map(|value| {
-            if value.is_ascii_lowercase() || value.is_ascii_digit() {
-                value
-            } else {
-                '-'
-            }
-        })
-        .collect::<String>()
-        .trim_matches('-')
-        .to_owned();
-    if slug.is_empty()
-        || !slug
-            .chars()
-            .next()
-            .is_some_and(|value| value.is_ascii_lowercase())
-    {
-        return invalid_request_value(
-            locale,
-            text(
-                locale,
-                "journal.window.settings.facets.detail.title.must.start.with.a.letter",
-            ),
-        );
-    }
-    // Any declaration at that name, readable or damaged, blocks a new facet
-    // there: a damaged one is the owner's to repair, never a cue to add a
-    // facet over it.
-    if !matches!(
-        solstone_core_facets::observe_facet_destination(&journal_root, &slug),
-        Ok(solstone_core_facets::DestinationObservation::Absent)
-    ) {
-        return invalid_config_value(
-            locale,
-            text(
-                locale,
-                "journal.window.settings.facets.detail.invalid.or.existing.facet.title",
-            ),
-        );
-    }
-    // A name that leads to a facet it was merged or renamed into is never
-    // given to a new facet: the new one takes the next free name. The title is
-    // what the owner sees, and it stays as asked. A deleted facet's name is
-    // free.
-    let slug = match solstone_core_facets::retired_facet_entry(&journal_root, &slug)
-        .map(|entry| entry.filter(|entry| entry.redirects()))
-    {
-        Ok(None) => slug,
-        Ok(Some(_)) => match solstone_core_facets::first_free_facet_name(&journal_root, &slug) {
-            Ok(name) => name,
-            Err(_) => return settings_operation_failed(locale),
-        },
-        Err(_) => return retired_facet_names_unreadable(locale),
     };
     let emoji = data.get("emoji").and_then(Value::as_str).unwrap_or("📦");
     let color = data
@@ -266,16 +218,40 @@ pub async fn create(locale: &str, journal_root: PathBuf, body: Bytes) -> Respons
     let consent = data
         .get("consent")
         .is_some_and(|value| value.as_bool() == Some(true));
-    match solstone_core_facets::create_facet(
+    // The title is what the owner sees, and it stays as typed, in any script.
+    // A facet already by that name blocks a new one, and so does a damaged
+    // declaration where the new one would go: that is the owner's to repair,
+    // never a cue to add a facet over it.
+    use solstone_core_facets::{FacetWriteError, TitledFacet};
+    match solstone_core_facets::create_titled_facet(
         &journal_root,
-        &slug,
         title,
         description,
         color,
         emoji,
         icon,
     ) {
-        Ok(()) => {
+        Ok(TitledFacet::Unusable(_)) => invalid_request_value(
+            locale,
+            text(
+                locale,
+                "journal.window.settings.facets.detail.title.must.start.with.a.letter",
+            ),
+        ),
+        Ok(TitledFacet::Exists(_))
+        | Err(
+            FacetWriteError::Read(_)
+            | FacetWriteError::DeclarationDamaged { .. }
+            | FacetWriteError::DeclarationUnreadable { .. },
+        ) => invalid_config_value(
+            locale,
+            text(
+                locale,
+                "journal.window.settings.facets.detail.invalid.or.existing.facet.title",
+            ),
+        ),
+        Err(FacetWriteError::RetiredFileDamaged { .. }) => retired_facet_names_unreadable(locale),
+        Ok(TitledFacet::Created(slug)) => {
             let mut params = [
                 ("title".to_owned(), json!(title)),
                 ("emoji".to_owned(), json!(emoji)),
@@ -985,6 +961,102 @@ mod tests {
             )
             .expect("JSON");
             assert_eq!(body["reason_code"], "facet_not_found");
+        }
+    }
+
+    async fn create_titled(root: &std::path::Path, title: &str) -> (u16, Value) {
+        let response = shell_router(root)
+            .oneshot(
+                Request::post("/app/settings/api/facet")
+                    .header("content-type", "application/json")
+                    .body(Body::from(json!({"title": title}).to_string()))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        let status = response.status().as_u16();
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        (status, serde_json::from_slice(&body).expect("JSON"))
+    }
+
+    #[tokio::test]
+    async fn a_facet_can_be_named_in_any_script_and_each_name_gets_its_own_facet() {
+        let root = populated_root();
+        let mut made = std::collections::BTreeSet::new();
+        // The last two pairs are different names that are written alike in
+        // Latin letters: 事业 with 失业, and the A of 会议A with that of 授课A.
+        for title in [
+            "仕事",
+            "직장",
+            "工作",
+            "Работа",
+            "งาน",
+            "事业",
+            "失业",
+            "会议A",
+            "授课A",
+        ] {
+            let (status, body) = create_titled(root.path(), title).await;
+            assert_eq!(status, 201, "{title}: {body}");
+            let facet = body["facet"].as_str().expect("facet").to_owned();
+            assert!(
+                solstone_core_format::folder::is_valid_facet_slug(&facet),
+                "{title}: {facet}"
+            );
+            assert_eq!(body["config"]["title"], title);
+            let declared: Value = serde_json::from_slice(
+                &fs::read(root.path().join(format!("facets/{facet}/facet.json"))).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(declared["title"], title);
+            assert!(made.insert(facet.clone()), "{title} shares {facet}");
+        }
+        // The same name again is the facet that is already there.
+        for title in ["工作", " 工作 ", "会议a"] {
+            assert_eq!(create_titled(root.path(), title).await.0, 400, "{title}");
+        }
+    }
+
+    // Deleting a facet promises its segments to a new one of the same name only
+    // when the name gives the folder they were sorted into.
+    #[tokio::test]
+    async fn a_facet_says_whether_its_title_gives_its_folder_name() {
+        let root = populated_root();
+        let (_, made) = create_titled(root.path(), "工作").await;
+        let made = made["facet"].as_str().expect("facet").to_owned();
+        for (folder, title) in [
+            // A folder name an earlier version gave this title, and a facet
+            // the owner has renamed.
+            ("caf", "Café"),
+            ("job", "Office"),
+            ("home", "Home"),
+        ] {
+            solstone_core_facets::create_facet(root.path(), folder, title, "", "", "", None)
+                .expect("facet");
+        }
+        for (folder, gives) in [
+            (made.as_str(), true),
+            ("caf", false),
+            ("job", false),
+            ("home", true),
+        ] {
+            let response = shell_router(root.path())
+                .oneshot(
+                    Request::get(format!("/app/settings/api/facet/{folder}"))
+                        .body(Body::empty())
+                        .expect("request"),
+                )
+                .await
+                .expect("response");
+            let body: Value = serde_json::from_slice(
+                &to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .expect("body"),
+            )
+            .expect("JSON");
+            assert_eq!(body["title_gives_name"], gives, "{folder}: {body}");
         }
     }
 

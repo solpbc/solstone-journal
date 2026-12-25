@@ -267,13 +267,15 @@ const TURNED_AWAY = [403, {}, { 'X-SPL-Loopback-Refused': '1' }];
 // The status arrives and the body behind it doesn't.
 const cutReply = () => new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 });
 const noAnswer = () => { throw new TypeError('Failed to fetch'); };
+// As the journal does, suggestions that name one facet share a group.
+const nameGroup = (name) => name.toLowerCase().replace(/[\x00-\x2f\x3a-\x60\x7b-\x7f]+/g, '-').replace(/^-+|-+$/g, '');
 
 // A journal over one state payload: it keeps what is asked of it and serves
 // the lists the page reads. `mode` is what becomes of the next changes.
 function journalOf(payload, cards) {
   const kept = {
     state: clone(payload),
-    facets: (payload.facet_items || []).map((item) => ({ name_key: item.key, name: item.name, status: 'open', item })),
+    facets: (payload.facet_items || []).map((item) => ({ name_key: item.key, name: item.name, status: 'open', item: { ...item, name_group: nameGroup(item.name) } })),
     ambiguities: (payload.ambiguity_groups || []).flatMap((group) => group.members)
       .map((member) => ({ ambiguity_id: member.ambiguity_id, status: 'open', resolved_entity_id: null })),
     history: {},
@@ -301,7 +303,7 @@ function journalOf(payload, cards) {
   const commits = [
     [/facet\/accept$/, ({ name_key: key }) => {
       facet(key, 'accepted');
-      state.facet_titles[key.replace(/_/g, '-')] = key;
+      state.facet_titles[key.replace(/_/g, '-')] = facetRow(key).name.replace(/[_-]+/g, ' ').trim();
     }],
     [/facet\/dismiss$/, ({ name_key: key }) => facet(key, 'dismissed')],
     [/facet\/restore$/, ({ name_key: key }) => facet(key, 'open')],
@@ -2241,6 +2243,22 @@ asyncTest('facet suggestions that are one facet count together, and that decides
     facet_items: [row('a', 'Garden', 9), row('b', 'Boat', 6), row('c', 'boat', 5), row('d', 'Choir', 4), row('e', 'Attic', 4)],
   });
   assert.deepStrictEqual(cardsIn(root, 'facet').map((card) => card.dataset.nameKey), ['b', 'a', 'd', 'e']);
+});
+
+asyncTest('suggestions in any script stand apart unless the journal says they are one, and a facet made without an answer is found by its title', async () => {
+  const [one] = populatedState.facet_items;
+  const row = (key, count) => ({ ...one, key, name: key, evidence: { count, samples: [] } });
+  const root = await renderWorkspace({
+    ...populatedState,
+    // A facet an earlier version named for the only Latin letter in its title.
+    facet_titles: { ...populatedState.facet_titles, a: '周会A' },
+    facet_items: [row('会议A', 9), row('授课A', 6), row('工作', 5)],
+  });
+  assert.deepStrictEqual(cardsIn(root, 'facet').map((card) => card.dataset.nameKey), ['会议A', '授课A', '工作']);
+  root.journal.mode = ['commit-no-answer'];
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-accept'));
+  assert.deepStrictEqual(root.journal.sent.map(({ body }) => body.name_key), ['会议A']);
+  assert.deepStrictEqual(cardsIn(root, 'facet').map((card) => card.dataset.nameKey), ['授课A', '工作']);
 });
 
 asyncTest('with nothing left to review the page says so, also beside what was set aside, and the keyboard is not lost', async () => {

@@ -22,7 +22,6 @@ social-memory-dev = ["dep:solstone-core-social-memory"]
 axum = { workspace = true, features = ["tokio"] }
 jiff.workspace = true
 log.workspace = true
-regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 solstone-core-convey-http.workspace = true

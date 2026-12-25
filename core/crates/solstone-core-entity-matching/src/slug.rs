@@ -15,6 +15,11 @@ use crate::normalize_resolution_query;
 
 pub const MAX_ENTITY_SLUG_LENGTH: usize = 200;
 
+/// A name as an id in Latin letters.
+///
+/// A facet's folder name comes from a title in another script through this, and
+/// folder names never change. A test in `solstone-core-facets` holds one in
+/// each script.
 pub fn entity_slug(name: &str) -> String {
     if name.trim().is_empty() {
         return String::new();

@@ -5,6 +5,9 @@ use caseless::default_case_fold_str;
 use unicode_normalization::UnicodeNormalization;
 
 /// Normalize a query for deterministic ambiguity identity.
+///
+/// A facet's folder name comes from its title through this, and folder names
+/// never change. A test in `solstone-core-facets` holds one in each script.
 pub fn normalize_resolution_query(query: &str) -> String {
     let normalized: String = query.nfkc().collect();
     let collapsed = collapse_python_whitespace(&normalized);

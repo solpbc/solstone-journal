@@ -6548,6 +6548,48 @@ async fn accept_facet_candidate_humanizes_a_slug_style_suggested_name() {
 }
 
 #[tokio::test]
+async fn accept_facet_candidate_takes_a_name_in_any_script() {
+    let j = Journal::new();
+    let mut made = std::collections::BTreeSet::new();
+    for name in ["仕事", "工作", "事业", "失业", "会议A", "授课A"] {
+        seed_facet_candidate(j.path(), name, name, "open");
+        let (status, response) = post(
+            j.path(),
+            "/app/curation/api/facet/accept",
+            json!({"name_key":name}),
+        )
+        .await;
+        assert_eq!(status, 200, "{name}: {response}");
+        let facet = response["facet_slug"].as_str().unwrap().to_owned();
+        let declaration = j.path().join(format!("facets/{facet}/facet.json"));
+        let saved: Value = serde_json::from_slice(&fs::read(declaration).unwrap()).unwrap();
+        assert_eq!(saved["title"], name);
+        assert!(made.insert(facet.clone()), "{name} shares {facet}");
+    }
+}
+
+#[tokio::test]
+async fn accept_facet_candidate_never_writes_over_a_damaged_facet() {
+    let j = Journal::new();
+    seed_facet_candidate(j.path(), "工作", "工作", "open");
+    let folder = j
+        .path()
+        .join("facets")
+        .join(solstone_core_facets::facet_slug("工作"));
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join("facet.json"), b"{broken").unwrap();
+    let (status, response) = post(
+        j.path(),
+        "/app/curation/api/facet/accept",
+        json!({"name_key":"工作"}),
+    )
+    .await;
+    assert_eq!(status, 400, "{response}");
+    assert_eq!(fs::read(folder.join("facet.json")).unwrap(), b"{broken");
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+}
+
+#[tokio::test]
 async fn accept_facet_candidate_refuses_existing_facet_without_overwriting_it() {
     let j = Journal::new();
     write(

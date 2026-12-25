@@ -26,7 +26,9 @@ use solstone_core_entity::{
     commit_entity_merge, dismiss_merge_candidate, load_merge_candidates, preview_entity_merge,
     read_ambiguities, read_entity_identity, read_identity_map, standing_merge_for_suggestion,
 };
-use solstone_core_facets::{list_declared_facet_names, read_facet_declaration};
+use solstone_core_facets::{
+    FacetNames, facet_name_key, list_declared_facet_names, read_facet_declaration,
+};
 use solstone_core_speaker_resolve::{
     candidate_tracker::CandidateTracker, keep_separate,
     speaker_candidate_pair_review_candidates as pair_store,
@@ -188,32 +190,13 @@ async fn summary(State(root): State<PathBuf>, State(clock): State<Clock>) -> Res
     }
 }
 
-static HUMAN_RE: std::sync::LazyLock<regex::Regex> =
-    std::sync::LazyLock::new(|| regex::Regex::new(r"[_-]+").expect("humanize regex"));
-
-fn humanize_facet_name(name: &str) -> String {
-    if name.is_empty() {
-        return String::new();
-    }
-    HUMAN_RE.replace_all(name, " ").trim().to_owned()
-}
-
-fn facet_group_key(name: &str) -> String {
-    let slug = solstone_core_facets::facet_slug(name);
-    if !slug.is_empty() {
-        slug
-    } else {
-        humanize_facet_name(name)
-    }
-}
-
 #[cfg(test)]
 fn suggestions_to_review(state: &Value) -> usize {
     let mut facet_groups = std::collections::BTreeSet::new();
     if let Some(items) = state.get("facet_items").and_then(Value::as_array) {
         for item in items {
             let name = item.get("name").and_then(Value::as_str).unwrap_or_default();
-            facet_groups.insert(facet_group_key(name));
+            facet_groups.insert(facet_name_key(name));
         }
     }
     let ambiguity_count = state
@@ -235,20 +218,11 @@ fn suggestions_to_review(state: &Value) -> usize {
     facet_groups.len() + ambiguity_count + speaker_count + pair_count
 }
 
-fn declared_facet_slugs(root: &Path) -> std::collections::HashSet<String> {
-    list_declared_facet_names(root)
-        .unwrap_or_default()
-        .into_iter()
-        .map(|name| facet_group_key(&name))
-        .filter(|slug| !slug.is_empty())
-        .collect()
-}
-
 /// Fast read-only count of open suggestions to review for shell badges,
 /// skipping entity-merge candidate loading and display copy hydration. `today`
 /// is the owner's own day.
 pub fn to_review_count(root: &Path, today: Date) -> usize {
-    let existing_facets = declared_facet_slugs(root);
+    let existing_facets = FacetNames::read(root).unwrap_or_default();
     let mut facet_groups = std::collections::BTreeSet::new();
     if let Ok(rows) = solstone_core_facets::load_listed_candidates(root, today) {
         for row in rows {
@@ -257,11 +231,10 @@ pub fn to_review_count(root: &Path, today: Date) -> usize {
             }
             let key = string(&row, "name_key");
             let name = string_or(&row, "name", &key);
-            let slug = facet_group_key(&name);
-            if existing_facets.contains(&slug) {
+            if existing_facets.facet(&name).is_some() {
                 continue;
             }
-            facet_groups.insert(slug);
+            facet_groups.insert(facet_name_key(&name));
         }
     }
     let mut ambiguity_groups = std::collections::BTreeSet::new();
@@ -423,7 +396,7 @@ fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Res
         return Ok(json!({"group":"pair", "items":items, "total":total,"offset":offset}));
     }
     let owner_view = query.owner_view;
-    let existing_facets = declared_facet_slugs(root);
+    let existing_facets = FacetNames::read(root).unwrap_or_default();
     let facet_items = solstone_core_facets::load_listed_candidates(root, today)
         .map_err(|error| error.to_string())?
         .into_iter()
@@ -431,7 +404,7 @@ fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Res
         .filter(|row| {
             let key = string(row, "name_key");
             let name = string_or(row, "name", &key);
-            !existing_facets.contains(&facet_group_key(&name))
+            existing_facets.facet(&name).is_none()
         })
         .map(facet_item)
         .collect::<Vec<_>>();
@@ -745,10 +718,12 @@ fn facet_item(row: Value) -> Value {
         row.get("window_days").cloned().unwrap_or(Value::Null),
     );
     let key = string(&row, "name_key");
-    item(
+    let name = string_or(&row, "name", &key);
+    let group = facet_name_key(&name);
+    let mut item = item(
         "facet_candidate",
-        key.clone(),
-        Some(string_or(&row, "name", &key)),
+        key,
+        Some(name),
         None,
         None,
         None,
@@ -756,7 +731,10 @@ fn facet_item(row: Value) -> Value {
         None,
         Value::Object(evidence),
         strength,
-    )
+    );
+    // Suggestions with one group name one facet, however each is written.
+    item["name_group"] = Value::String(group);
+    item
 }
 
 fn entity_item(row: Value) -> Value {
@@ -3731,5 +3709,43 @@ mod tests {
             .collect();
         assert_eq!(keys, vec!["garden"]);
         assert_eq!(to_review_count(root), 1);
+    }
+
+    #[test]
+    fn suggestions_are_one_facet_by_name_and_hidden_by_title() {
+        let temp = tempfile::tempdir().expect("temp journal");
+        let root = temp.path();
+        // A folder name an earlier version gave this title.
+        solstone_core_facets::create_facet(root, "cole", "École", "", "", "", None)
+            .expect("create facet");
+        let candidate = |name: &str| solstone_core_facets::SpeculativeFacetCandidate {
+            name: name.to_owned(),
+            name_key: name.to_lowercase(),
+            count: 3,
+            window_days: 14,
+            last_backed: "20261213".to_owned(),
+            samples: Vec::new(),
+        };
+        let names = ["École", "会议A", "会议_a", "授课A", "Mom's", "Mom’s"];
+        solstone_core_facets::record_facet_candidates(root, "20261213", &names.map(candidate))
+            .expect("record candidates");
+        let state = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery {
+                owner_view: true,
+                ..Default::default()
+            },
+        )
+        .expect("load_state");
+        let mut groups: Vec<&str> = state["facet_items"]
+            .as_array()
+            .expect("facet_items")
+            .iter()
+            .map(|item| item["name_group"].as_str().expect("name_group"))
+            .collect();
+        groups.sort_unstable();
+        assert_eq!(groups, ["mom-s", "mom-s", "会议a", "会议a", "授课a"]);
+        assert_eq!(to_review_count(root), 3);
     }
 }

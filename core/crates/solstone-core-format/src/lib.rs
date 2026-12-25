@@ -23,6 +23,7 @@ pub mod segment;
 pub mod stored_markdown;
 pub mod structured_display;
 pub mod talent_display;
+pub mod unspaced;
 
 #[cfg(test)]
 pub(crate) mod test_support;

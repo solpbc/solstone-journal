@@ -15,6 +15,7 @@
 
 use std::collections::HashSet;
 
+use solstone_core_format::unspaced::{ScriptClass, script_class};
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_normalization::UnicodeNormalization;
 
@@ -308,36 +309,6 @@ pub(crate) fn is_combining_mark(c: char) -> bool {
             | GeneralCategory::SpacingMark
             | GeneralCategory::EnclosingMark
     )
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum ScriptClass {
-    Spaced,
-    Cjk,
-    ThaiLao,
-    MyanmarKhmer,
-}
-
-/// Classify alphabetic characters belonging to scripts that do not separate words
-/// with spaces. Digits in those Unicode blocks stay `Spaced` so localized numbers
-/// and clocks are never inflated as unspaced text.
-fn script_class(c: char) -> ScriptClass {
-    if !c.is_alphabetic() {
-        return ScriptClass::Spaced;
-    }
-    match c as u32 {
-        0x3040..=0x30FF
-        | 0x31F0..=0x31FF
-        | 0x3400..=0x4DBF
-        | 0x4E00..=0x9FFF
-        | 0xF900..=0xFAFF
-        | 0x20000..=0x2EBEF => ScriptClass::Cjk,
-        0x0E00..=0x0EFF => ScriptClass::ThaiLao, // Thai + Lao
-        0x1000..=0x109F | 0x1780..=0x17FF | 0xA9E0..=0xA9FF | 0xAA60..=0xAA7F => {
-            ScriptClass::MyanmarKhmer
-        }
-        _ => ScriptClass::Spaced,
-    }
 }
 
 /// Effective `(word_units, equivalent_length)` for a normalized `comparable` line.

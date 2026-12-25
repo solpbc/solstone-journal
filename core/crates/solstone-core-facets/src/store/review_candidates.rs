@@ -269,24 +269,6 @@ pub fn humanize_facet_title(name: &str) -> String {
         .join(" ")
 }
 
-/// Derive the facet directory slug used by the Python facet creator.
-pub fn facet_slug(title: &str) -> String {
-    let mut slug = String::new();
-    let mut separator = false;
-    for character in title.trim().chars() {
-        if character.is_ascii_alphanumeric() {
-            if separator && !slug.is_empty() {
-                slug.push('-');
-            }
-            slug.push(character.to_ascii_lowercase());
-            separator = false;
-        } else if !slug.is_empty() {
-            separator = true;
-        }
-    }
-    slug
-}
-
 fn modify_candidates<T>(
     journal_root: &Path,
     checkpoint: &dyn Fn() -> Result<(), String>,

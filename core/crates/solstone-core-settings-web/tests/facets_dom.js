@@ -468,7 +468,7 @@ function createHarness() {
       const facet = decodeURIComponent(match[1]);
       const config = facets.get(facet);
       if (!config) return response({ error: 'facet not found' }, 404);
-      if (method === 'GET') return response({ facet, config: { ...config } });
+      if (method === 'GET') return response({ facet, title_gives_name: config.title_gives_name !== false, config: { ...config } });
       if (method === 'PUT') {
         const { expected_id, ...fields } = body;
         if (expected_id && expected_id !== config.id) return response({ error: 'facet not found' }, 404);
@@ -1384,6 +1384,12 @@ async function testCase(name, fn) {
     // would hold none of its segments: the line isn't said.
     const renamed = await run(harness, "facetDeleteBody('move', 'Renamed Since').map((node) => node.textContent)");
     assert.ok(renamed.includes(C.move.stays), 'a title that is not its folder says only what stays');
+    // The journal says whether the name leads back: 工作 does, and the page
+    // couldn't tell from its letters. An older folder name may not.
+    for (const [gives, line] of [[true, `${C.move.stays} ${C.move.newName}`], [false, C.move.stays]]) {
+      const told = await run(harness, `facetDetailTitleRead = '工作'; facetDetailTitleGivesName = ${gives}; facetDeleteBody('move', '工作').map((node) => node.textContent)`);
+      assert.ok(told.includes(line), `${gives}`);
+    }
     assert.strictEqual(harness.document.activeElement, byId('facetDeleteModalBack'));
     await click(byId('facetDeleteModalBack'));
     await click(byId('facetDeleteModalConfirm'));

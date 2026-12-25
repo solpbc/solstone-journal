@@ -82,12 +82,29 @@ pub async fn add(
     if data.is_empty() {
         return missing_request_body(locale);
     }
-    let id = data
-        .get("id")
-        .and_then(Value::as_str)
-        .map(ToOwned::to_owned)
-        .or_else(|| data.get("name").and_then(Value::as_str).map(slug))
-        .unwrap_or_default();
+    let is_default = |id: &str| {
+        raw_default_records()
+            .iter()
+            .any(|record| record["id"].as_str() == Some(id))
+    };
+    let field = |key: &str| data.get(key).and_then(Value::as_str);
+    // Held until the activity is stored, so that two added at once can't be
+    // given one id.
+    let Ok(_trust) = solstone_core_facets::hold_facet_trust_lock(&journal_root) else {
+        return settings_operation_failed(locale);
+    };
+    let id = match (field("id"), field("name")) {
+        (Some(id), _) => id.to_owned(),
+        // A name's own id: the activity of that name, never one that only
+        // shares its spelling in Latin letters.
+        (None, Some(name)) => {
+            match solstone_core_facets::read_activity_definitions(&journal_root, &facet_name) {
+                Ok(rows) => solstone_core_facets::activity_id_for_name(&rows, name, is_default),
+                Err(_) => return settings_operation_failed(locale),
+            }
+        }
+        (None, None) => String::new(),
+    };
     if id.is_empty() {
         return missing_required_field(
             locale,
@@ -97,9 +114,7 @@ pub async fn add(
             ),
         );
     }
-    let known = raw_default_records()
-        .into_iter()
-        .any(|record| record["id"].as_str() == Some(&id));
+    let known = is_default(&id);
     if !known && data.get("name").and_then(Value::as_str).is_none() {
         return missing_required_field(
             locale,
@@ -339,27 +354,6 @@ pub async fn remove(
     }
 }
 
-fn slug(value: &str) -> String {
-    let slug = value
-        .to_ascii_lowercase()
-        .chars()
-        .map(|value| {
-            if value.is_ascii_alphanumeric() {
-                value
-            } else {
-                '_'
-            }
-        })
-        .collect::<String>()
-        .trim_matches('_')
-        .to_owned();
-    if slug.is_empty() {
-        "activity".to_owned()
-    } else {
-        slug
-    }
-}
-
 /// The rows a facet stores before a write to `id`, which it doesn't store, so
 /// that it shows the same activities in the same order afterwards: the one
 /// rule every activity write takes. With no rows it shows every default: all
@@ -535,6 +529,59 @@ mod tests {
         assert!(by_id("standup")["icon_svg"].is_null());
         for id in ["meeting", "email", "messaging"] {
             let _ = by_id(id);
+        }
+    }
+
+    #[tokio::test]
+    async fn activities_named_in_any_script_are_each_saved_under_their_own_name() {
+        let root = populated_root();
+        let router = shell_router(root.path());
+        let url = "/app/settings/api/facet/work-life/activities";
+        let mut ids = std::collections::BTreeSet::new();
+        let names = [
+            "钢琴", "游泳", "事业", "失业", "会议A", "授课A", "C++", "C#", "???",
+        ];
+        for name in names {
+            let response = router
+                .clone()
+                .oneshot(
+                    Request::post(url)
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({"name": name}).to_string()))
+                        .expect("request"),
+                )
+                .await
+                .expect("response");
+            assert_eq!(response.status(), 201, "{name}");
+            let body: Value = serde_json::from_slice(
+                &to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .expect("body"),
+            )
+            .expect("JSON");
+            assert_eq!(body["activity"]["name"], name);
+            let id = body["activity"]["id"].as_str().expect("id").to_owned();
+            assert!(ids.insert(id.clone()), "{name} shares {id}");
+        }
+        let response = router
+            .oneshot(Request::get(url).body(Body::empty()).expect("request"))
+            .await
+            .expect("response");
+        let body: Value = serde_json::from_slice(
+            &to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body"),
+        )
+        .expect("JSON");
+        for name in names {
+            assert!(
+                body["activities"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|activity| activity["name"] == name),
+                "{name} was not saved"
+            );
         }
     }
 

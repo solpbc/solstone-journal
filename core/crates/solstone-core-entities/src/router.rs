@@ -2241,16 +2241,6 @@ fn facet_write_error_is_busy(error: &solstone_core_facets::FacetWriteError) -> b
     )
 }
 
-fn is_valid_facet_slug(slug: &str) -> bool {
-    let mut characters = slug.chars();
-    matches!(characters.next(), Some(character) if character.is_ascii_lowercase())
-        && characters.all(|character| {
-            character.is_ascii_lowercase()
-                || character.is_ascii_digit()
-                || matches!(character, '-' | '_')
-        })
-}
-
 async fn accept_facet_candidate_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
@@ -2351,60 +2341,52 @@ async fn accept_facet_candidate_route(
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_owned();
-    let facet_slug = solstone_core_facets::facet_slug(&raw_name);
     let title = solstone_core_facets::humanize_facet_title(&raw_name);
-    if !is_valid_facet_slug(&facet_slug) {
-        return facet_candidate_error(
-            &name_key,
-            strings(
-                locale,
-                "journal.window.entities.response.candidate.facet.slug.invalid",
-                [("facet", &facet_slug)],
-            ),
-        );
-    }
-    match solstone_core_serving::seam::run_blocking({
+    let facet_slug = match solstone_core_serving::seam::run_blocking({
         let root = Arc::clone(&root);
-        let facet_slug = facet_slug.clone();
-        move || solstone_core_facets::read_facet_declaration(&root, &facet_slug)
+        move || solstone_core_facets::create_titled_facet(&root, &title, "", "", "", None)
     })
     .await
     {
-        Ok(Ok(Some(_))) => {
+        Ok(Ok(solstone_core_facets::TitledFacet::Created(name))) => name,
+        Ok(Ok(solstone_core_facets::TitledFacet::Unusable(name))) => {
+            return facet_candidate_error(
+                &name_key,
+                strings(
+                    locale,
+                    "journal.window.entities.response.candidate.facet.slug.invalid",
+                    [("facet", &name)],
+                ),
+            );
+        }
+        Ok(Ok(solstone_core_facets::TitledFacet::Exists(name))) => {
             return facet_candidate_error(
                 &name_key,
                 strings(
                     locale,
                     "journal.window.entities.response.candidate.facet.already.exists",
-                    [("facet", &facet_slug)],
+                    [("facet", &name)],
                 ),
             );
         }
-        Ok(Ok(None)) => {}
-        _ => {
-            return facet_candidate_error(
-                &name_key,
-                text(
-                    locale,
-                    "journal.window.entities.response.candidate.facet.facet.lookup.failed",
-                ),
-            );
-        }
-    }
-    match solstone_core_serving::seam::run_blocking({
-        let root = Arc::clone(&root);
-        let facet_slug = facet_slug.clone();
-        let title = title.clone();
-        move || solstone_core_facets::create_facet(&root, &facet_slug, &title, "", "", "", None)
-    })
-    .await
-    {
-        Ok(Ok(())) => {}
         Ok(Err(error)) if facet_write_error_is_busy(&error) => {
             return refusal(
                 ReasonCode::EntityBusy,
                 RefusalDetail::Catalog(
                     "journal.window.entities.response.detail.suggestions.are.busy.try.again",
+                ),
+            );
+        }
+        Ok(Err(
+            solstone_core_facets::FacetWriteError::Read(_)
+            | solstone_core_facets::FacetWriteError::DeclarationDamaged { .. }
+            | solstone_core_facets::FacetWriteError::DeclarationUnreadable { .. },
+        )) => {
+            return facet_candidate_error(
+                &name_key,
+                text(
+                    locale,
+                    "journal.window.entities.response.candidate.facet.facet.lookup.failed",
                 ),
             );
         }
@@ -2418,7 +2400,7 @@ async fn accept_facet_candidate_route(
                 ),
             );
         }
-    }
+    };
     let response_key = name_key.clone();
     match solstone_core_serving::seam::run_blocking(move || {
         solstone_core_facets::accept_candidate(&root, &name_key)

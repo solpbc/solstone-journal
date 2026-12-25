@@ -6462,7 +6462,6 @@ dependencies = [
  "axum",
  "jiff 1.0.0",
  "log",
- "regex",
  "serde",
  "serde_json",
  "solstone-core-convey-http",

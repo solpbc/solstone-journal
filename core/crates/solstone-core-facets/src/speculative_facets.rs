@@ -188,17 +188,7 @@ pub fn aggregate_speculative_facets_with_backfill_until(
     for c in &recent {
         excluded_keys.insert(c.name_key.clone());
     }
-    if let Ok(declared) = crate::list_declared_facet_names(journal_root) {
-        for slug in declared {
-            excluded_keys.insert(caseless::default_case_fold_str(&slug));
-            excluded_keys.insert(caseless::default_case_fold_str(
-                &crate::humanize_facet_title(&slug),
-            ));
-            if let Ok(Some(decl)) = crate::observe_facet_declaration(journal_root, &slug) {
-                excluded_keys.insert(caseless::default_case_fold_str(&decl.title));
-            }
-        }
-    }
+    let facets = crate::FacetNames::read(journal_root).unwrap_or_default();
     let mut first_surfaced = BTreeMap::<String, Date>::new();
     if let Ok(existing) = crate::load_candidates(journal_root) {
         for row in existing {
@@ -252,7 +242,7 @@ pub fn aggregate_speculative_facets_with_backfill_until(
                 continue;
             }
             let name_key = caseless::default_case_fold_str(&display);
-            if excluded_keys.contains(&name_key) {
+            if excluded_keys.contains(&name_key) || facets.facet(&display).is_some() {
                 continue;
             }
             let group = groups.entry(name_key.clone()).or_insert_with(|| SpanGroup {

@@ -118,7 +118,7 @@ pub use store::{
     delete_journal_entity, detections_naming, dismiss_candidate, edit_observation_by_owner,
     edit_removable, edit_removed, enrich_relationship_with_journal, ensure_daily_facet_id,
     ensure_default_facet, extract_spoken_names, facet_declaration_entry, facet_declaration_file,
-    facet_name_is_free, facet_slug, facet_write_identity, first_free_facet_name,
+    facet_name_is_free, facet_name_key, facet_slug, facet_write_identity, first_free_facet_name,
     get_activity_record, hold_activity_enrichment, humanize_facet_title, is_body_record,
     is_retired_plan, is_speakable, is_well_formed_facet_id, list_activity_day_stems,
     list_admissible_activity_facets, list_declared_facet_names, list_facet_directories,
@@ -186,6 +186,7 @@ pub use store::{
     reconcile_faceprints_for_segments, reconcile_faceprints_for_segments_classified,
     sync_photo_segment_facets,
 };
+pub use store::{FacetNames, TitledFacet, activity_id_for_name, create_titled_facet};
 pub use store::{
     HiddenNameWrite, HiddenNamesError, check_hidden_names_readable, hide_detected_name,
     hide_detected_name_at, merge_hidden_names_locked, queue_every_facet_detections,

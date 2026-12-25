@@ -155,7 +155,8 @@ fn row_id(row: &Value) -> Option<&str> {
 }
 
 /// Every write to a facet's activities, so that a facet that shows rows it
-/// doesn't store keeps showing them. One read and at most one write.
+/// doesn't store keeps showing them. One read and at most one write, under one
+/// hold of the facet lock, so that two changes at once are both stored.
 ///
 /// When no row has `id`, the rows `attach` returns for the stored rows are
 /// added first, in its order, skipping ids already stored. Then `change` edits
@@ -173,6 +174,7 @@ fn change_activities_attaching<T>(
     change: impl FnOnce(&mut Vec<Value>, bool) -> Option<(T, bool)>,
     collapse: impl FnOnce(&[Value], bool) -> bool,
 ) -> Result<Option<T>, FacetWriteError> {
+    let _trust = hold_facet_trust_lock(journal_root)?;
     let mut rows = read_activity_definitions(journal_root, facet_dir)?;
     let stored = !rows.is_empty();
     let was_stored = rows.iter().any(|row| row_id(row) == Some(id));
@@ -357,6 +359,7 @@ mod tests {
     use std::fs;
 
     use super::*;
+    use serde_json::json;
     use tempfile::tempdir;
 
     fn declared_root() -> tempfile::TempDir {
@@ -667,6 +670,32 @@ mod tests {
             .into_iter()
             .map(|id| serde_json::json!({ "id": id }))
             .collect()
+    }
+
+    #[test]
+    fn changes_at_once_are_all_stored() {
+        let root = tempfile::tempdir().unwrap();
+        crate::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let row = |id: &str| json!({"id": id, "custom": true, "name": id});
+        add_activity(root.path(), "work", row("first")).unwrap();
+        std::thread::scope(|scope| {
+            for n in 0..6 {
+                let id = format!("added_{n}");
+                let row = &row;
+                let root = root.path();
+                scope.spawn(move || add_activity(root, "work", row(&id)).unwrap());
+                scope.spawn(move || {
+                    let mut updates = serde_json::Map::new();
+                    updates.insert(format!("note_{n}"), json!(n));
+                    update_activity(root, "work", "first", &updates).unwrap()
+                });
+            }
+        });
+        let rows = read_activity_definitions(root.path(), "work").unwrap();
+        assert_eq!(rows.len(), 7);
+        for n in 0..6 {
+            assert_eq!(rows[0][format!("note_{n}")], json!(n));
+        }
     }
 
     #[test]

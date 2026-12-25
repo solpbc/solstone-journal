@@ -144,7 +144,7 @@ fn facet_review_candidates_skip_bad_rows_and_update_matching_keys() {
 fn facet_slug_matches_python_create_facet_normalization() {
     assert_eq!(facet_slug("  Work & Home!  "), "work-home");
     assert_eq!(facet_slug("123 start"), "123-start");
-    assert_eq!(facet_slug("équipe"), "quipe");
+    assert!(facet_slug("équipe").starts_with("equipe-"));
 }
 
 #[test]

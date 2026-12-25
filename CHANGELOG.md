@@ -146,6 +146,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the journal app on windows, with your PC's text size at its largest, you can now reach every button in setup. before, when downloads failed, the last button could be out of reach.
 - in the terminal, `solstone journal grab` now finds older screen recordings, from before your journal kept a folder for each source. they're listed under `_default`. before, it left them out. and it no longer says a folder isn't there when it can't open it.
 - on your computer, the built-in model now stays asleep, and out of your computer's memory, while there's nothing new to think about. before, a check your journal makes every five minutes could wake it, or keep it from going to sleep.
+- you can now give a facet a name in any script, such as 仕事, 직장 or 工作, when you add it or when you accept one your journal suggests. before, your journal said names like these didn't start with a letter.
+- when you add an activity to a facet, it's now saved whatever script its name is in. before, once a facet had one activity named only in a script such as Chinese, Korean or Thai, the next one named that way wasn't saved, and nothing said so. if one is missing, add it again.
 
 ## [2.0.121] - 2026-12-25
 

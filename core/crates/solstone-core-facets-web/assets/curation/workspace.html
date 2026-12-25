@@ -528,25 +528,12 @@ window.CUR_COPY = CUR_COPY;
   // word-for-word identical question twice with only an unlabelled evidence
   // fraction between them, and creating the facet on one row would leave the
   // twin asking again (its accept then fails: the facet already exists).
-  // The server folds a candidate name to this slug when it creates the facet
-  // (`facet_slug` in solstone-core-facets/src/store/review_candidates.rs), so
-  // two candidates that share a slug are one facet however differently they are
-  // spelled. Grouping on anything finer offers the owner two rows that create
-  // the same thing, and the second one is dead the moment the first is taken.
-  // ASCII-only is deliberate on both sides, and so is the order: the server
-  // tests each character for ASCII alphanumeric and only then lowercases it.
-  // Lowercasing first is not the same walk -- JS folds 'I' to 'i' plus a
-  // combining dot, so a Turkish title kept a letter the server dropped and the
-  // two sides named different facets.
-  function facetSlug(name) {
-    return String(name ?? '')
-      .trim()
-      .replace(/[^A-Za-z0-9]+/g, '-')
-      .toLowerCase()
-      .replace(/^-+|-+$/g, '');
-  }
+  // The journal says which suggestions name one facet (`name_group`), by the
+  // same comparison it makes when a facet is created, so the page never works
+  // it out for itself. Grouping on anything finer offers the owner two rows for
+  // one facet, and the second one is dead the moment the first is taken.
 
-  // Group by the slug the server will create, sum the evidence, and carry
+  // Group by that value, sum the evidence, and carry
   // every stored key on the one row so an answer retires all of them. When the
   // members are spelled differently the row names each spelling, so a merge is
   // never silent: the prompt's one name slot takes the first spelling and the
@@ -556,12 +543,12 @@ window.CUR_COPY = CUR_COPY;
 
   function groupFacetItems(items) {
     const groups = [];
-    const bySlug = new Map();
+    const byGroup = new Map();
     items.forEach((item) => {
       facetItems.set(item.key, item);
       const display = humanizeFacetName(item.name);
-      const slug = facetSlug(item.name) || display;
-      let group = bySlug.get(slug);
+      const same = item.name_group || display;
+      let group = byGroup.get(same);
       if (!group) {
         group = {
           kind: 'facet_candidate',
@@ -571,7 +558,7 @@ window.CUR_COPY = CUR_COPY;
           display,
           evidence: {samples: [], count: 0}
         };
-        bySlug.set(slug, group);
+        byGroup.set(same, group);
         groups.push(group);
       }
       if (display && !group.names.includes(display)) {
@@ -1340,7 +1327,7 @@ window.CUR_COPY = CUR_COPY;
   // come with the facet already there. No facet is made of a suggestion that an
   // earlier press turns out to have dismissed.
   const createFacet = (key) => {
-    const slug = facetSlug(facetItems.get(key)?.name);
+    const title = humanizeFacetName(facetItems.get(key)?.name);
     let read = null;
     return {
       subject: `facet-suggestion:${key}`,
@@ -1352,7 +1339,7 @@ window.CUR_COPY = CUR_COPY;
         if (read && dismissFacet(key).shown(read)) end({state: 'saved', value: {dismissed: true}});
       },
       check: async () => (read = await readSuggested()),
-      shown: (read) => Object.prototype.hasOwnProperty.call(read.titles, slug)
+      shown: (read) => Object.values(read.titles).includes(title)
     };
   };
   const clarified = (ids, answer) => (read) => ids.every((id) => read.items

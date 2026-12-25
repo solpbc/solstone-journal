@@ -339,6 +339,19 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
                 );
             }
         }
+        for item in value
+            .get_mut("facet_items")
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            if let Some(group) = item
+                .as_object_mut()
+                .and_then(|obj| obj.remove("name_group"))
+            {
+                assert!(group.is_string());
+            }
+        }
         if let Some(set_aside) = value
             .as_object_mut()
             .and_then(|obj| obj.remove("set_aside_items"))
