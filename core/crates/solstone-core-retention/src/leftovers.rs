@@ -65,6 +65,60 @@ pub(crate) fn clear_any_leftovers(
     Ok(false)
 }
 
+/// What a recovery answers when it can't look: a computer has cleared nothing,
+/// and a phone refuses. A step that must report the failure itself, such as
+/// [`clear_any_leftovers`], doesn't use this.
+pub(crate) fn platform_miss<T>(error: Option<io::Error>) -> io::Result<Vec<T>> {
+    #[cfg(any(target_os = "ios", target_os = "android"))]
+    {
+        Err(error.unwrap_or_else(unsupported_storage))
+    }
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    {
+        let _reason = error;
+        Ok(Vec::new())
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+pub(crate) fn unsupported_storage() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "the activity lease does not exclude every writer here",
+    )
+}
+
+/// The answer when the lease doesn't keep every other writer out, or can't say.
+/// `None` when it does.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "ios",
+    target_os = "android"
+))]
+pub(crate) fn storage_miss<T>(qualified: io::Result<bool>) -> Option<io::Result<Vec<T>>> {
+    match qualified {
+        Ok(true) => None,
+        Ok(false) => Some(platform_miss(None)),
+        Err(error) => Some(platform_miss(Some(error))),
+    }
+}
+
+/// The answer when the journal can't be inspected. Every job looks for itself
+/// afterwards, and refuses there. This only says why nothing was cleared.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "ios",
+    target_os = "android"
+))]
+pub(crate) fn census_miss<T>(error: impl std::fmt::Display) -> io::Result<Vec<T>> {
+    log::warn!("nothing cut off was cleared: {error}");
+    platform_miss(Some(io::Error::other(error.to_string())))
+}
+
 #[cfg(all(test, any(unix, windows)))]
 #[allow(
     clippy::unwrap_used,
