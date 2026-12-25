@@ -117,6 +117,7 @@ fn current_key_names_release_and_head_owners() {
                 PinOwner::Release("2.0.118".to_owned()),
                 PinOwner::Release("2.0.119".to_owned()),
                 PinOwner::Release("2.0.12".to_owned()),
+                PinOwner::Release("2.0.120".to_owned()),
                 PinOwner::Release("2.0.13".to_owned()),
                 PinOwner::Release("2.0.14".to_owned()),
                 PinOwner::Release("2.0.15".to_owned()),
