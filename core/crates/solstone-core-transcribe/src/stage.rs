@@ -152,10 +152,19 @@ type TestSpeakersHook = Box<
     >,
 >;
 
+/// What sound tagging returned: the tags, and why there are none.
+#[cfg(all(test, feature = "full-tests"))]
+type TestSoundTags = (
+    Option<Value>,
+    Option<solstone_core_local::install::capability_status::CapabilityStatus>,
+);
+
 #[cfg(all(test, feature = "full-tests"))]
 thread_local! {
     static BEFORE_PROCESSING_COMMIT: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
     static PROCESSING_TEST_VAD: std::cell::RefCell<Option<solstone_core_observe_audio::VadResult>> = const { std::cell::RefCell::new(None) };
+    static PROCESSING_TEST_MASKED_VAD: std::cell::RefCell<Option<solstone_core_observe_audio::VadResult>> = const { std::cell::RefCell::new(None) };
+    static PROCESSING_TEST_SOUND_TAGS: std::cell::RefCell<Option<TestSoundTags>> = const { std::cell::RefCell::new(None) };
     static PROCESSING_TEST_SPEAKERS: std::cell::RefCell<Option<TestSpeakersHook>> = const { std::cell::RefCell::new(None) };
     static INPUT_CAPTURE_REACHED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BEFORE_INPUT_CAPTURE: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
@@ -1112,13 +1121,28 @@ pub(crate) fn process_one_with_speech_runtime(
             (step.audio, masked_vad)
         }
     };
-    let (sound_tags, sound_tag_status) = tag_audio(&full_audio, journal_path, locale);
+    let compute_tags = || tag_audio(&full_audio, journal_path, locale);
+    #[cfg(all(test, feature = "full-tests"))]
+    let (sound_tags, sound_tag_status) = PROCESSING_TEST_SOUND_TAGS
+        .with(|result| result.borrow_mut().take())
+        .unwrap_or_else(compute_tags);
+    #[cfg(not(all(test, feature = "full-tests")))]
+    let (sound_tags, sound_tag_status) = compute_tags();
 
-    if !vad.has_speech {
+    // An empty transcript ends here for both reasons. The order matters: nothing before
+    // the write may remove the original, and everything after it stands even if this
+    // process stops, because a voice-only deletion left undone stays owed.
+    let finish_empty = |guard: &SpeechPublicationGuard,
+                        observation: InputObservation,
+                        mut timings: Timings,
+                        reason: EmptyReason,
+                        reduced_seconds: Option<f64>,
+                        engine: Option<(&str, &crate::speech::ModelInfo)>|
+     -> Result<ProcessOutcome, TranscribeError> {
         let write_at = Instant::now();
         let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
         let (commit, intent_lock) = lock_speech_for_commit(
-            speech_route.guard(),
+            guard,
             journal_path,
             &output,
             audio_path,
@@ -1127,20 +1151,19 @@ pub(crate) fn process_one_with_speech_runtime(
             &checkpoint,
             &timings,
             Some(audio_seconds),
-            None,
+            reduced_seconds,
             Some(&vad),
             commit,
         )?;
-        let terminal = vad_no_speech(
+        write_empty(
             &facts,
+            reason,
             redo,
             sound_tags.as_ref(),
             sound_tag_status.as_ref(),
             context_attempt.as_ref(),
         )?;
-        speech_route
-            .guard()
-            .remove_intent_after_publish(journal_path, intent_lock);
+        guard.remove_intent_after_publish(journal_path, intent_lock);
         drop(observation);
         finish_voice_only_deletion(
             locale,
@@ -1152,40 +1175,43 @@ pub(crate) fn process_one_with_speech_runtime(
             None,
         );
         drop(commit);
-        speech_route
-            .guard()
-            .withdraw_demand_after_publish(journal_path, speech_runtime);
+        guard.withdraw_demand_after_publish(journal_path, speech_runtime);
         finish_context_output(
             journal_path,
-            &solstone_core_segment::glow::output(&facts.path),
+            &output,
             context_attempt.as_ref(),
             audio_path,
             &checkpoint,
         )?;
         timings.add_ms("write", elapsed_ms(write_at));
-        let outcome = match terminal {
-            TerminalOutcome::Preserved => {
-                (ProcessOutcome::Preserved, TranscribedOutcome::Preserved)
-            }
-            TerminalOutcome::Failed => (ProcessOutcome::Failed, TranscribedOutcome::Failed),
-        };
         emit_event(
             audio_path,
             journal_path,
-            outcome.1,
+            TranscribedOutcome::Preserved,
             None,
             None,
             None,
-            None,
-            None,
-            None,
+            engine.map(|(backend, _)| backend),
+            engine.map(|(_, info)| info.device.as_str()),
+            engine.map(|(_, info)| info.model.as_str()),
             Some(audio_seconds),
-            None,
+            reduced_seconds,
             None,
             &timings,
             Some(&vad),
         );
-        return Ok(outcome.0);
+        Ok(ProcessOutcome::Preserved)
+    };
+
+    if !vad.has_speech {
+        return finish_empty(
+            speech_route.guard(),
+            observation,
+            timings,
+            EmptyReason::NoSpeech,
+            None,
+            None,
+        );
     }
 
     let backend = match &speech_route {
@@ -1498,77 +1524,14 @@ pub(crate) fn process_one_with_speech_runtime(
     };
 
     if transcription.spans.is_empty() {
-        let write_at = Instant::now();
-        let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
-        let (commit, intent_lock) = lock_speech_for_commit(
+        return finish_empty(
             speech_route.guard(),
-            journal_path,
-            &output,
-            audio_path,
-            admitted_retry,
-            context_attempt.as_ref(),
-            &checkpoint,
-            &timings,
-            Some(audio_seconds),
+            observation,
+            timings,
+            EmptyReason::NoTranscript,
             reduced_seconds,
-            Some(&vad),
-            commit,
-        )?;
-        let terminal = stt_zero_statements(
-            &facts,
-            redo,
-            sound_tags.as_ref(),
-            sound_tag_status.as_ref(),
-            context_attempt.as_ref(),
-        )?;
-        speech_route
-            .guard()
-            .remove_intent_after_publish(journal_path, intent_lock);
-        drop(observation);
-        finish_voice_only_deletion(
-            locale,
-            journal_path,
-            &facts,
-            &claim,
-            &commit,
-            #[cfg(all(feature = "embedded", unix))]
-            None,
+            Some((&backend, &model_info)),
         );
-        drop(commit);
-        speech_route
-            .guard()
-            .withdraw_demand_after_publish(journal_path, speech_runtime);
-        finish_context_output(
-            journal_path,
-            &solstone_core_segment::glow::output(&facts.path),
-            context_attempt.as_ref(),
-            audio_path,
-            &checkpoint,
-        )?;
-        timings.add_ms("write", elapsed_ms(write_at));
-        let outcome = match terminal {
-            TerminalOutcome::Preserved => {
-                (ProcessOutcome::Preserved, TranscribedOutcome::Preserved)
-            }
-            TerminalOutcome::Failed => (ProcessOutcome::Failed, TranscribedOutcome::Failed),
-        };
-        emit_event(
-            audio_path,
-            journal_path,
-            outcome.1,
-            None,
-            None,
-            None,
-            Some(&backend),
-            Some(&model_info.device),
-            Some(&model_info.model),
-            Some(audio_seconds),
-            reduced_seconds,
-            None,
-            &timings,
-            Some(&vad),
-        );
-        return Ok(outcome.0);
     }
 
     let statements = statements_from_spans(&transcription.spans, reduction.as_ref());
@@ -2404,6 +2367,10 @@ pub(crate) fn masked_audio_vad(
     config: &JournalConfigRead,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<solstone_core_observe_audio::VadResult, TranscribeError> {
+    #[cfg(all(test, feature = "full-tests"))]
+    if let Some(vad) = PROCESSING_TEST_MASKED_VAD.with(|result| result.borrow_mut().take()) {
+        return Ok(vad);
+    }
     run_vad(
         audio,
         min_speech_seconds(config),
@@ -2942,38 +2909,18 @@ pub(crate) fn peak_rss_mib() -> u64 {
         .unwrap_or(0)
 }
 
-/// Handle VAD's no-speech terminal branch.
-pub(crate) fn vad_no_speech(
+/// Publish an empty transcript that names its reason. The original is not touched.
+pub(crate) fn write_empty(
     facts: &InputFacts,
+    reason: EmptyReason,
     redo: bool,
     sound_tags: Option<&Value>,
     sound_tag_status: Option<&solstone_core_local::install::capability_status::CapabilityStatus>,
     attempt: Option<&solstone_core_system::work_retry::Attempt>,
 ) -> Result<TerminalOutcome, TranscribeError> {
-    vad_no_speech_with(
+    terminal_empty(
         facts,
-        redo,
-        sound_tags,
-        sound_tag_status,
-        attempt,
-        |bytes| {
-            solstone_core_speaker_id::writer::write_request(bytes)
-                .map_err(TerminalWriteFailure::Typed)
-        },
-        remove_orphan_npz,
-    )
-}
-
-/// Handle STT's zero-statement terminal branch.
-pub(crate) fn stt_zero_statements(
-    facts: &InputFacts,
-    redo: bool,
-    sound_tags: Option<&Value>,
-    sound_tag_status: Option<&solstone_core_local::install::capability_status::CapabilityStatus>,
-    attempt: Option<&solstone_core_system::work_retry::Attempt>,
-) -> Result<TerminalOutcome, TranscribeError> {
-    stt_zero_statements_with(
-        facts,
+        reason,
         redo,
         sound_tags,
         sound_tag_status,
@@ -3009,18 +2956,13 @@ pub(crate) fn decode_failure(
 ) -> Result<TerminalOutcome, TranscribeError> {
     if is_empty_audio_decode_error(error) {
         let (jsonl_path, _) = transcript_paths(&facts.path);
-        return terminal_empty(
+        return write_empty(
             facts,
             EmptyReason::NoDecodableAudio,
             redo || jsonl_path.exists(),
             None,
             None,
             attempt,
-            |bytes| {
-                solstone_core_speaker_id::writer::write_request(bytes)
-                    .map_err(TerminalWriteFailure::Typed)
-            },
-            remove_orphan_npz,
         );
     }
     let mut processing = match error {
@@ -3142,56 +3084,6 @@ pub(crate) fn transcript_paths(audio_path: &Path) -> (PathBuf, PathBuf) {
     )
 }
 
-fn vad_no_speech_with<W, O>(
-    facts: &InputFacts,
-    redo: bool,
-    sound_tags: Option<&Value>,
-    sound_tag_status: Option<&solstone_core_local::install::capability_status::CapabilityStatus>,
-    attempt: Option<&solstone_core_system::work_retry::Attempt>,
-    writer: W,
-    orphan_remover: O,
-) -> Result<TerminalOutcome, TranscribeError>
-where
-    W: FnOnce(&[u8]) -> Result<WriteResponse, TerminalWriteFailure>,
-    O: FnOnce(&Path, &Path) -> Result<(), TranscribeError>,
-{
-    terminal_empty(
-        facts,
-        EmptyReason::NoSpeech,
-        redo,
-        sound_tags,
-        sound_tag_status,
-        attempt,
-        writer,
-        orphan_remover,
-    )
-}
-
-fn stt_zero_statements_with<W, O>(
-    facts: &InputFacts,
-    redo: bool,
-    sound_tags: Option<&Value>,
-    sound_tag_status: Option<&solstone_core_local::install::capability_status::CapabilityStatus>,
-    attempt: Option<&solstone_core_system::work_retry::Attempt>,
-    writer: W,
-    orphan_remover: O,
-) -> Result<TerminalOutcome, TranscribeError>
-where
-    W: FnOnce(&[u8]) -> Result<WriteResponse, TerminalWriteFailure>,
-    O: FnOnce(&Path, &Path) -> Result<(), TranscribeError>,
-{
-    terminal_empty(
-        facts,
-        EmptyReason::NoTranscript,
-        redo,
-        sound_tags,
-        sound_tag_status,
-        attempt,
-        writer,
-        orphan_remover,
-    )
-}
-
 #[allow(clippy::too_many_arguments)]
 fn terminal_empty<W, O>(
     facts: &InputFacts,
@@ -3294,10 +3186,9 @@ mod tests {
     use solstone_core_speaker_id::writer::SpeakerTranscriptWriteError;
 
     use super::{
-        BackendErrorContext, InputFacts, TerminalOutcome, capture_input_facts, decode_failure,
-        emit_backend_error, merge_record_extra, remove_orphan_npz, stt_zero_statements,
-        stt_zero_statements_with, transcript_paths, vad_no_speech, vad_no_speech_with,
-        write_failed_record,
+        BackendErrorContext, EmptyReason, InputFacts, TerminalOutcome, capture_input_facts,
+        decode_failure, emit_backend_error, merge_record_extra, remove_orphan_npz, terminal_empty,
+        transcript_paths, write_empty, write_failed_record,
     };
     use crate::TranscribeError;
     use crate::event::Timings;
@@ -3528,7 +3419,8 @@ mod tests {
                     assert!(raw::finish_output(root.path(), &evidence.unit, &attempt).is_err());
                     let _commit = input.commit(&claims).unwrap();
                     if empty {
-                        vad_no_speech(&facts, admitted, None, None, None).unwrap();
+                        write_empty(&facts, EmptyReason::NoSpeech, admitted, None, None, None)
+                            .unwrap();
                     } else {
                         let result = crate::speakers::SpeakerAnalyzeResult {
                             statements: vec![
@@ -3682,10 +3574,17 @@ mod tests {
                     })?;
                     match kind {
                         "vad" => {
-                            vad_no_speech(&facts, false, None, None, None)?;
+                            write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None)?;
                         }
                         "stt" => {
-                            stt_zero_statements(&facts, false, None, None, None)?;
+                            write_empty(
+                                &facts,
+                                EmptyReason::NoTranscript,
+                                false,
+                                None,
+                                None,
+                                None,
+                            )?;
                         }
                         "decode" => {
                             decode_failure(
@@ -3811,7 +3710,8 @@ mod tests {
                 let _commit = commit.unwrap();
                 match state {
                     "empty" => {
-                        vad_no_speech(&facts, false, None, None, None).unwrap();
+                        write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None)
+                            .unwrap();
                     }
                     "failed" => {
                         decode_failure(
@@ -3947,8 +3847,9 @@ mod tests {
         let facts = input(temporary.path());
         let (jsonl_path, npz_path) = transcript_paths(&facts.path);
 
-        let error = vad_no_speech_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoSpeech,
             false,
             None,
             None,
@@ -3970,8 +3871,9 @@ mod tests {
         let facts = input(temporary.path());
         let (jsonl_path, npz_path) = transcript_paths(&facts.path);
 
-        let error = vad_no_speech_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoSpeech,
             false,
             None,
             None,
@@ -3993,8 +3895,9 @@ mod tests {
         let facts = input(temporary.path());
         let (jsonl_path, npz_path) = transcript_paths(&facts.path);
 
-        let error = stt_zero_statements_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoTranscript,
             false,
             None,
             None,
@@ -4016,8 +3919,9 @@ mod tests {
         let facts = input(temporary.path());
         let (jsonl_path, npz_path) = transcript_paths(&facts.path);
 
-        let error = stt_zero_statements_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoTranscript,
             false,
             None,
             None,
@@ -4039,7 +3943,7 @@ mod tests {
         let facts = input(temporary.path());
 
         assert_eq!(
-            vad_no_speech(&facts, false, None, None, None).unwrap(),
+            write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None).unwrap(),
             TerminalOutcome::Preserved
         );
         assert!(facts.path.exists());
@@ -4058,7 +3962,7 @@ mod tests {
         let facts = input(temporary.path());
 
         assert_eq!(
-            stt_zero_statements(&facts, false, None, None, None).unwrap(),
+            write_empty(&facts, EmptyReason::NoTranscript, false, None, None, None).unwrap(),
             TerminalOutcome::Preserved
         );
         assert!(facts.path.exists());
@@ -4078,8 +3982,9 @@ mod tests {
         let (jsonl_path, npz_path) = transcript_paths(&facts.path);
         let payload_path = std::cell::RefCell::new(None);
 
-        let error = vad_no_speech_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoSpeech,
             false,
             None,
             None,
@@ -4121,7 +4026,7 @@ mod tests {
         let (jsonl_path, _) = transcript_paths(&facts.path);
 
         assert_eq!(
-            vad_no_speech(&facts, false, None, None, None).unwrap(),
+            write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None).unwrap(),
             TerminalOutcome::Preserved
         );
         let header = read_header(&jsonl_path);
@@ -4151,7 +4056,15 @@ mod tests {
         let sound_tags = json!({"tags": {"Music": 0.9}});
 
         assert_eq!(
-            vad_no_speech(&facts, false, Some(&sound_tags), None, None).unwrap(),
+            write_empty(
+                &facts,
+                EmptyReason::NoSpeech,
+                false,
+                Some(&sound_tags),
+                None,
+                None
+            )
+            .unwrap(),
             TerminalOutcome::Preserved
         );
 
@@ -4174,7 +4087,15 @@ mod tests {
             detail: format!("{}: member missing", code::MEMBER_MISSING).into(),
         };
         assert_eq!(
-            vad_no_speech(&facts, false, None, Some(&status_missing), None).unwrap(),
+            write_empty(
+                &facts,
+                EmptyReason::NoSpeech,
+                false,
+                None,
+                Some(&status_missing),
+                None
+            )
+            .unwrap(),
             TerminalOutcome::Preserved
         );
         let header = read_header(&jsonl_path);
@@ -4193,7 +4114,15 @@ mod tests {
             detail: format!("{}: member changed", code::MEMBER_CHANGED).into(),
         };
         assert_eq!(
-            vad_no_speech(&facts, true, None, Some(&status_changed), None).unwrap(),
+            write_empty(
+                &facts,
+                EmptyReason::NoSpeech,
+                true,
+                None,
+                Some(&status_changed),
+                None
+            )
+            .unwrap(),
             TerminalOutcome::Preserved
         );
         let header2 = read_header(&jsonl_path);
@@ -4882,7 +4811,15 @@ mod tests {
             assert!(replaces);
             let _commit = observed.commit(&claims).unwrap();
             if empty {
-                stt_zero_statements(&facts, replaces, None, None, None).unwrap();
+                write_empty(
+                    &facts,
+                    EmptyReason::NoTranscript,
+                    replaces,
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap();
             } else {
                 write_recovered_speech(&facts, &jsonl, &npz, replaces);
             }
@@ -5071,7 +5008,15 @@ mod tests {
             match outcome {
                 "analyzed" => write_recovered_speech(&facts, &jsonl, &npz, replaces),
                 "empty" => {
-                    stt_zero_statements(&facts, replaces, None, None, None).unwrap();
+                    write_empty(
+                        &facts,
+                        EmptyReason::NoTranscript,
+                        replaces,
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap();
                 }
                 _ => {
                     let error = AudioError::CorruptInput {
@@ -5219,7 +5164,7 @@ mod tests {
         };
         super::backend_failure(&facts, false, &error, None).unwrap();
         assert!(crate::embedded::embedded_retryable_failure(&facts.path));
-        stt_zero_statements(&facts, true, None, None, None).unwrap();
+        write_empty(&facts, EmptyReason::NoTranscript, true, None, None, None).unwrap();
         assert!(!crate::embedded::embedded_retryable_failure(&facts.path));
         assert!(crate::args::should_skip_process_one_processed(
             &facts.path,
@@ -5340,7 +5285,7 @@ mod tests {
         fs::write(&npz_path, b"orphan").unwrap();
 
         assert_eq!(
-            vad_no_speech(&facts, false, None, None, None).unwrap(),
+            write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None).unwrap(),
             TerminalOutcome::Preserved
         );
         assert!(!npz_path.exists());
@@ -5354,8 +5299,9 @@ mod tests {
         fs::write(&npz_path, b"orphan").unwrap();
         let orphan_path = npz_path.clone();
 
-        let error = vad_no_speech_with(
+        let error = terminal_empty(
             &facts,
+            EmptyReason::NoSpeech,
             false,
             None,
             None,
@@ -5382,7 +5328,7 @@ mod tests {
         let facts = input(temporary.path());
         let (jsonl_path, _) = transcript_paths(&facts.path);
 
-        vad_no_speech(&facts, false, None, None, None).unwrap();
+        write_empty(&facts, EmptyReason::NoSpeech, false, None, None, None).unwrap();
         let record = read_header(&jsonl_path)["_solstone_processing"].clone();
 
         assert!(record.get("attempts").is_none());
@@ -6516,8 +6462,9 @@ mod tests {
         };
         use crate::speech::{ModelInfo, Precision, Recognition, SpeechSpan};
         use crate::stage::{
-            PROCESSING_TEST_SPEAKERS, PROCESSING_TEST_VAD, ProcessOutcome,
-            process_one_with_speech_runtime, set_before_processing_commit,
+            PROCESSING_TEST_MASKED_VAD, PROCESSING_TEST_SOUND_TAGS, PROCESSING_TEST_SPEAKERS,
+            PROCESSING_TEST_VAD, ProcessOutcome, process_one_with_speech_runtime,
+            set_before_processing_commit,
         };
 
         fn read_jsonl_lines(path: &Path) -> Vec<Value> {
@@ -6706,6 +6653,7 @@ mod tests {
         #[derive(Clone, Copy)]
         enum FakeRecognizerMode {
             TokenStarts,
+            NoWords,
             PrecisionMismatch,
             PrerequisiteUnavailable,
         }
@@ -6763,6 +6711,10 @@ mod tests {
                                 probability: None,
                             },
                         ],
+                    }),
+                    FakeRecognizerMode::NoWords => Ok(Recognition {
+                        text: String::new(),
+                        spans: Vec::new(),
                     }),
                     FakeRecognizerMode::PrecisionMismatch => Ok(Recognition {
                         text: "mismatched".to_owned(),
@@ -7240,6 +7192,369 @@ mod tests {
                 unit_for_segment_raw("20260812", "field", "130000_60", "zero_audio.wav", false)
                     .unwrap();
             assert!(!intent_path(root, &zero_unit.id().unwrap()).exists());
+        }
+
+        /// Two short voices with a long gap, or none at all.
+        fn vad_with(has_speech: bool) -> VadResult {
+            VadResult {
+                duration_s: 10.0,
+                speech_duration_s: if has_speech { 1.0 } else { 0.0 },
+                speech_segments: if has_speech {
+                    vec![(0.0, 0.5), (9.0, 9.5)]
+                } else {
+                    Vec::new()
+                },
+                has_speech,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            }
+        }
+
+        /// Turn "keep only my voice" on or off, and set up the voices one run will hear.
+        fn keep_only_the_owner(root: &Path, on: bool, no_words: bool) -> JournalConfigRead {
+            fs::create_dir_all(root.join("entities/owner")).unwrap();
+            fs::create_dir_all(root.join("config")).unwrap();
+            fs::write(
+                root.join("entities/owner/entity.json"),
+                json!({"id":"owner","name":"Owner","type":"Person","is_principal":true})
+                    .to_string(),
+            )
+            .unwrap();
+            let mut centroid = vec![
+                0.0;
+                solstone_core_speaker_resolve::owner_centroid::OWNER_VOICE_PRINT_DIMENSIONS
+            ];
+            centroid[0] = 1.0;
+            solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
+                root,
+                "owner",
+                &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
+                    centroid,
+                    cluster_size: 5,
+                    timestamp: "2026-08-08T00:00:00Z".to_owned(),
+                    evidence_tier: "standard".to_owned(),
+                },
+            )
+            .unwrap();
+            let settings = json!({"transcribe": {"language": "te", "owner_voice_only": on}});
+            fs::write(root.join("config/journal.json"), settings.to_string()).unwrap();
+            // With the setting on, the first pass hears nobody and the second decides.
+            install_vad(vad_with(no_words && !on));
+            PROCESSING_TEST_MASKED_VAD.with(|cell| {
+                *cell.borrow_mut() = on.then(|| vad_with(no_words));
+            });
+            config_read(settings)
+        }
+
+        /// Run one recording to an empty ending: no voice found, or no words recognized.
+        fn run_to_empty(
+            wav: &Path,
+            root: &Path,
+            no_words: bool,
+            config: &JournalConfigRead,
+            retry: Option<&work_retry::RetryContext>,
+        ) -> Result<ProcessOutcome, TranscribeError> {
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-empty"));
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::NoWords,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let result = run_stage(wav, root, Some("parakeet"), config, retry, &runtime);
+            assert_eq!(
+                recognizer.open_calls.load(Ordering::SeqCst),
+                usize::from(no_words),
+                "a recording with no voice never reaches an engine"
+            );
+            result
+        }
+
+        /// A held recording whose owner asked for another try.
+        fn held_retry(
+            root: &Path,
+            segment: &str,
+        ) -> (
+            PathBuf,
+            String,
+            work_retry::raw::Evidence,
+            work_retry::RetryContext,
+        ) {
+            let (facts, jsonl, ..) =
+                super::setup_retry_fixture(root, segment, "mic_audio.wav", 3, "analysis_failed");
+            write_wav(&facts.path, 10);
+            let held = format!(
+                "{}\n",
+                json!({"raw": "mic_audio.wav", "_solstone_processing": {
+                    "schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_FAILED, "reason_code": "analysis_failed",
+                    "attempts": 3, "input_size": fs::metadata(&facts.path).unwrap().len(),
+                    "attempted_at": "2026-01-01T14:00:05Z"
+                }})
+            );
+            fs::write(&jsonl, &held).unwrap();
+            let evidence = work_retry::raw::inspect_output(root, &jsonl)
+                .unwrap()
+                .expect("exhausted failed evidence");
+            work_retry::raw::observe(root, &evidence).unwrap();
+            let _ = work_retry::request(root, &evidence.unit).unwrap();
+            let context =
+                work_retry::raw::context_for_output(root, &jsonl, vocab::HANDLER_TRANSCRIBE)
+                    .unwrap()
+                    .expect("retry context");
+            (facts.path, held, evidence, context)
+        }
+
+        #[test]
+        fn an_empty_ending_keeps_the_original_when_the_file_or_language_changes_first() {
+            for no_words in [false, true] {
+                // With only the owner's voice kept, an ending nothing interrupts deletes the original.
+                for change in ["nothing", "file", "language"] {
+                    let case = format!("no_words={no_words} change={change}");
+                    let tmp = tempfile::tempdir().unwrap();
+                    let root = tmp.path().to_path_buf();
+                    let (wav, held, evidence, context) = held_retry(&root, "140000_60");
+                    let jsonl = wav.with_extension("jsonl");
+                    let unit = evidence.unit.clone();
+                    let (hook_root, hook_wav) = (root.clone(), wav.clone());
+                    set_before_processing_commit(Some(Box::new(move || {
+                        if change == "nothing" {
+                            return;
+                        }
+                        if change == "file" {
+                            write_wav(&hook_wav, 11);
+                            return;
+                        }
+                        // The page that corrects a language runs on another thread.
+                        std::thread::spawn(move || {
+                            let work_retry::Unit::Raw {
+                                day,
+                                stream,
+                                segment,
+                                direct,
+                                ..
+                            } = &unit
+                            else {
+                                panic!("expected a recording unit");
+                            };
+                            let revision =
+                                solstone_core_system::speech_routing::format_cas_revision(
+                                    &unit.id().unwrap(),
+                                    0,
+                                    &hash_raw_file(&hook_wav).unwrap().sha256,
+                                );
+                            fs::remove_file(hook_wav.with_extension("jsonl")).unwrap();
+                            retarget_pending_source(
+                                &hook_root,
+                                &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                                RetargetRequest {
+                                    day,
+                                    stream,
+                                    segment,
+                                    raw_name: "mic_audio.wav",
+                                    direct: *direct,
+                                    requested_language: "en-US",
+                                    expected_revision: &revision,
+                                    os: "linux",
+                                    arch: "x86_64",
+                                    active_lane: ActiveSpeechLane::Local,
+                                    hosted_admits_language: true,
+                                },
+                            )
+                            .expect("a correction during the final step is accepted");
+                        })
+                        .join()
+                        .unwrap();
+                    })));
+                    let config = keep_only_the_owner(&root, true, no_words);
+                    let result = run_to_empty(&wav, &root, no_words, &config, Some(&context));
+                    if change == "nothing" {
+                        assert_eq!(result.unwrap(), ProcessOutcome::Preserved, "{case}");
+                        assert!(!wav.exists(), "{case}");
+                        continue;
+                    }
+                    let error = result.unwrap_err();
+                    assert!(wav.exists(), "{case}: {error}");
+                    if change == "file" {
+                        assert!(
+                            matches!(error, TranscribeError::ProcessingClaim { .. }),
+                            "{case}: {error:?}"
+                        );
+                        assert_eq!(fs::read_to_string(&jsonl).unwrap(), held, "{case}");
+                        // The spent permission stays on this attempt, so it can still finish.
+                        let retry = work_retry::read(&root, &context.unit_id).unwrap().unwrap();
+                        assert_eq!(retry.attempt.as_ref(), Some(&context.attempt), "{case}");
+                    } else {
+                        assert!(
+                            matches!(
+                                error,
+                                TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                                    if reason == "speech_intent_superseded"
+                            ),
+                            "{case}: {error:?}"
+                        );
+                        assert!(!jsonl.exists(), "{case}: a stale ending was published");
+                        let retry = work_retry::read(&root, &context.unit_id).unwrap().unwrap();
+                        assert_eq!(retry.attempt, None, "{case}");
+                        assert!(retry.permission(&evidence.input, &[]).is_some(), "{case}");
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn an_empty_ending_reports_its_reason_and_the_engine_it_used() {
+            use solstone_core_local::install::capability_status::CapabilityStatus;
+            for (no_words, tagged) in [(false, false), (false, true), (true, false), (true, true)] {
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let (wav, _, evidence, context) = held_retry(root, "150000_60");
+                install_vad(vad_with(no_words));
+                let tags = json!({"tags": {"Music": 0.9}});
+                PROCESSING_TEST_SOUND_TAGS.with(|cell| {
+                    *cell.borrow_mut() = Some(if tagged {
+                        (Some(tags.clone()), None)
+                    } else {
+                        let status = CapabilityStatus::Absent {
+                            capability: "ced".to_owned(),
+                            detail: "stand-in".into(),
+                        };
+                        (None, Some(status))
+                    });
+                });
+                let config = config_read(json!({"transcribe": {"language": "te"}}));
+                let outcome = run_to_empty(&wav, root, no_words, &config, Some(&context)).unwrap();
+                assert_eq!(outcome, ProcessOutcome::Preserved);
+                assert!(wav.exists());
+
+                let header = read_jsonl_lines(&wav.with_extension("jsonl")).remove(0);
+                let record = &header["_solstone_processing"];
+                assert_eq!(record["state"], vocab::STATE_EMPTY);
+                assert_eq!(
+                    record["reason_code"],
+                    if no_words {
+                        vocab::REASON_NO_TRANSCRIPT
+                    } else {
+                        vocab::REASON_NO_SPEECH
+                    }
+                );
+                assert_eq!(
+                    record["retry_attempt"],
+                    serde_json::to_value(&context.attempt).unwrap()
+                );
+                if tagged {
+                    assert_eq!(header["sound_tags"], tags, "{header}");
+                } else {
+                    assert_eq!(header["sound_tag_status"]["detail"], "stand-in", "{header}");
+                }
+                assert!(!intent_path(root, &evidence.unit.id().unwrap()).exists());
+                let retry = work_retry::read(root, &context.unit_id).unwrap().unwrap();
+                assert!(!retry.held, "the accepted result finishes the owner's ask");
+
+                let event = read_jsonl_lines(&wav.with_file_name("events.jsonl"))
+                    .into_iter()
+                    .rfind(|event| event["event"] == "transcribed")
+                    .expect("one transcribed event");
+                assert_eq!(event["outcome"], "preserved");
+                assert_eq!(event["audio_seconds"], 10.0);
+                assert!(event["timings"]["write_ms"].is_u64());
+                if no_words {
+                    assert!(
+                        event["backend"]
+                            .as_str()
+                            .is_some_and(|backend| backend.starts_with("additional-local:")),
+                        "{event}"
+                    );
+                    assert_eq!(event["device"], "cpu");
+                    assert_eq!(event["model"], "indic-conformer-600m");
+                    assert!(event["reduced_seconds"].as_f64().unwrap() < 10.0);
+                } else {
+                    for field in ["backend", "device", "model", "reduced_seconds"] {
+                        assert!(event.get(field).is_none(), "{field}: {event}");
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn an_empty_voice_only_recording_loses_its_original_only_while_the_setting_is_on() {
+            for no_words in [false, true] {
+                for voice_only in [false, true] {
+                    let case = format!("no_words={no_words} voice_only={voice_only}");
+                    let tmp = tempfile::tempdir().unwrap();
+                    let root = tmp.path();
+                    let segment = root
+                        .join("chronicle")
+                        .join("20260812")
+                        .join("field")
+                        .join("160000_60");
+                    fs::create_dir_all(&segment).unwrap();
+                    let wav = segment.join("mic_audio.wav");
+                    write_wav(&wav, 10);
+
+                    let config = keep_only_the_owner(root, voice_only, no_words);
+                    let outcome = run_to_empty(&wav, root, no_words, &config, None).unwrap();
+                    assert_eq!(outcome, ProcessOutcome::Preserved, "{case}");
+                    assert_eq!(wav.exists(), !voice_only, "{case}");
+                    let record = read_jsonl_lines(&wav.with_extension("jsonl")).remove(0)
+                        ["_solstone_processing"]
+                        .clone();
+                    assert_eq!(record["state"], vocab::STATE_EMPTY, "{case}");
+                    assert_eq!(
+                        solstone_core_processing_record::owner_voice_filtered(&record),
+                        voice_only,
+                        "{case}"
+                    );
+                }
+            }
+        }
+
+        #[test]
+        fn an_empty_ending_whose_deletion_cannot_finish_leaves_it_owed() {
+            use solstone_core_journal_io::{JournalRoot, activity::ActivityLease};
+            use solstone_core_retention::owner_voice::owner_voice_deletion_owed;
+            for no_words in [false, true] {
+                let case = format!("no_words={no_words}");
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let segment = root
+                    .join("chronicle")
+                    .join("20260812")
+                    .join("field")
+                    .join("170000_60");
+                fs::create_dir_all(&segment).unwrap();
+                let wav = segment.join("mic_audio.wav");
+                let jsonl = wav.with_extension("jsonl");
+                write_wav(&wav, 10);
+                let config = keep_only_the_owner(root, true, no_words);
+                // Other work holds the journal, so no original can be deleted yet.
+                let busy =
+                    ActivityLease::try_acquire(Arc::new(JournalRoot::open(root).unwrap())).unwrap();
+                let outcome = run_to_empty(&wav, root, no_words, &config, None).unwrap();
+                drop(busy);
+                assert_eq!(outcome, ProcessOutcome::Preserved, "{case}");
+                let header = read_jsonl_lines(&jsonl).remove(0);
+                assert_eq!(
+                    header["_solstone_processing"]["state"],
+                    vocab::STATE_EMPTY,
+                    "{case}"
+                );
+                assert!(wav.exists(), "{case}");
+                assert!(owner_voice_deletion_owed(&segment, &jsonl), "{case}");
+            }
         }
 
         #[test]

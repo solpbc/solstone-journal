@@ -41,6 +41,7 @@ use solstone_core_spp_ratls::AttestationStateStore;
 use crate::embedded::{EMBEDDED_AUDIO_MAX_SAMPLES, EmbeddedContext};
 use crate::embedded_spool::DraftSpool;
 use crate::event::Timings;
+use crate::processing::EmptyReason;
 #[cfg(test)]
 use crate::speakers::SpeakerEmbeddingPayload;
 use crate::speakers::{SpeakerAnalyzeResult, UnitStatementEmbedding};
@@ -50,8 +51,8 @@ use crate::stage::{
     commit_input, decode_failure, dispatch_backend, dispatch_confidential_with_cap,
     emit_backend_error, emit_event, finish_context_output, finish_context_output_admitted,
     finish_voice_only_deletion, first_pass_analysis, merge_record_extra, segment_meta,
-    source_from_path, statements_from_spans, stt_zero_statements, transcribe_retained_intervals,
-    transcript_paths, vad_no_speech, write_failed_record,
+    source_from_path, statements_from_spans, transcribe_retained_intervals, transcript_paths,
+    write_empty, write_failed_record,
 };
 use crate::transcript::{
     FullTranscriptWrite, build_header, remove_orphan_npz, restore_statement_timestamps,
@@ -1622,10 +1623,10 @@ fn publish(
     mut draft: TranscriptDraft,
 ) -> Result<ProcessOutcome, TranscribeError> {
     if !draft.summary.any_speech {
-        return publish_empty(job, EmptyKind::NoSpeech, draft);
+        return publish_empty(job, EmptyReason::NoSpeech, draft);
     }
     if draft.word_count() == 0 {
-        return publish_empty(job, EmptyKind::NoTranscript, draft);
+        return publish_empty(job, EmptyReason::NoTranscript, draft);
     }
     let mut job = job;
     let (sound_tags, sound_tag_status) =
@@ -1654,14 +1655,9 @@ fn publish(
     publish_transcript(job, draft, staged)
 }
 
-enum EmptyKind {
-    NoSpeech,
-    NoTranscript,
-}
-
 fn publish_empty(
     job: EmbeddedJob<'_>,
-    kind: EmptyKind,
+    reason: EmptyReason,
     draft: TranscriptDraft,
 ) -> Result<ProcessOutcome, TranscribeError> {
     let EmbeddedJob {
@@ -1689,22 +1685,14 @@ fn publish_empty(
         return Err(error);
     }
     let (sound_tags, sound_tag_status) = sound_tags.publication();
-    let terminal = match kind {
-        EmptyKind::NoSpeech => vad_no_speech(
-            &facts,
-            redo,
-            sound_tags.as_ref(),
-            sound_tag_status.as_ref(),
-            context_attempt.as_ref(),
-        )?,
-        EmptyKind::NoTranscript => stt_zero_statements(
-            &facts,
-            redo,
-            sound_tags.as_ref(),
-            sound_tag_status.as_ref(),
-            context_attempt.as_ref(),
-        )?,
-    };
+    write_empty(
+        &facts,
+        reason,
+        redo,
+        sound_tags.as_ref(),
+        sound_tag_status.as_ref(),
+        context_attempt.as_ref(),
+    )?;
     drop(observation);
     let jsonl_path = solstone_core_segment::glow::output(&facts.path);
     finish_context_output_admitted(
@@ -1724,19 +1712,15 @@ fn publish_empty(
         );
     }
     drop(commit);
-    let outcome = match terminal {
-        TerminalOutcome::Preserved => (ProcessOutcome::Preserved, TranscribedOutcome::Preserved),
-        TerminalOutcome::Failed => (ProcessOutcome::Failed, TranscribedOutcome::Failed),
-    };
     let model = draft.model.as_ref();
     emit_event(
         audio_path,
         journal_path,
-        outcome.1,
+        TranscribedOutcome::Preserved,
         None,
         None,
         None,
-        matches!(kind, EmptyKind::NoTranscript).then_some(backend.as_str()),
+        matches!(reason, EmptyReason::NoTranscript).then_some(backend.as_str()),
         model.map(|info| info.device.as_str()),
         model.map(|info| info.model.as_str()),
         Some(audio_seconds),
@@ -1745,7 +1729,7 @@ fn publish_empty(
         &timings,
         Some(&vad),
     );
-    Ok(outcome.0)
+    Ok(ProcessOutcome::Preserved)
 }
 
 struct StagedTranscript {
@@ -5480,6 +5464,160 @@ mod tests {
         assert!(!audio.with_extension("jsonl").exists());
         assert!(!audio.with_extension("npz").exists());
         assert!(!deleted.get());
+    }
+
+    /// Keep only the owner's voice, and set up a recording that ends empty: nobody
+    /// was heard, or the owner was heard and no words came back.
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    fn arm_empty_owner_voice(root: &Path, no_words: bool) {
+        fn outcome(len: usize, segments: Vec<(f64, f64)>) -> crate::audio::VadOutcome {
+            crate::audio::VadOutcome {
+                vad: timed_vad(len, segments),
+                boundary_clamped_pad_s: 0.0,
+                speech_pad_s: crate::audio::DEFAULT_SPEECH_PAD_SECONDS,
+            }
+        }
+        // The second look at the audio decides what was heard.
+        fn nobody(len: usize, masked: bool) -> crate::audio::VadOutcome {
+            outcome(len, if masked { Vec::new() } else { vec![(0.0, 2.0)] })
+        }
+        fn somebody(len: usize, _masked: bool) -> crate::audio::VadOutcome {
+            outcome(len, vec![(0.0, 2.0)])
+        }
+        write_config(root, r#"{"transcribe":{"owner_voice_only":true}}"#);
+        let entity = root.join("entities/owner");
+        std::fs::create_dir_all(&entity).unwrap();
+        std::fs::write(
+            entity.join("entity.json"),
+            r#"{"id":"owner","name":"Owner","type":"Person","is_principal":true}"#,
+        )
+        .unwrap();
+        solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
+            root,
+            "owner",
+            &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
+                centroid: axis(0),
+                cluster_size: 1,
+                timestamp: "2026-10-12T00:00:00Z".to_owned(),
+                evidence_tier: "test".to_owned(),
+            },
+        )
+        .unwrap();
+        let owner_heard: fn(usize, f64) -> bool = if no_words { |_, _| true } else { |_, _| false };
+        crate::speakers::set_embedded_first_pass_keep(Some(owner_heard));
+        let hook: VadOutcomeHook = if no_words { somebody } else { nobody };
+        set_embedded_vad_outcome_sticky(Some(hook));
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn stop_before_an_empty_ending_is_saved_leaves_the_original() {
+        use solstone_core_system::work_retry::{self, RetryContext, raw};
+        thread_local! {
+            static ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+        }
+        struct ClearCommitHook;
+        impl Drop for ClearCommitHook {
+            fn drop(&mut self) {
+                crate::stage::set_before_processing_commit(None);
+                ARMED.with(|cell| cell.set(false));
+            }
+        }
+        for no_words in [false, true] {
+            let _clear = ClearCommitHook;
+            ARMED.with(|cell| cell.set(false));
+            let _hooks = ClearEmbeddedHooks::arm();
+            let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+            arm_empty_owner_voice(root.path(), no_words);
+            let (audio, bytes) = write_level_wav(root.path(), "120000_262", 32_000, 0.25);
+            // A held recording whose owner asked for another try.
+            let jsonl = audio.with_extension("jsonl");
+            let held = format!(
+                "{}\n",
+                json!({"raw": "audio.wav", "_solstone_processing": {
+                    "schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_FAILED, "reason_code": "analysis_failed", "attempts": 3,
+                }})
+            );
+            std::fs::write(&jsonl, &held).unwrap();
+            let evidence = raw::inspect_output(root.path(), &jsonl).unwrap().unwrap();
+            raw::observe(root.path(), &evidence).unwrap();
+            work_retry::request(root.path(), &evidence.unit).unwrap();
+            let unit_id = evidence.unit.id().unwrap();
+            let attempt = work_retry::read(root.path(), &unit_id)
+                .unwrap()
+                .unwrap()
+                .permission(&evidence.input, &[])
+                .unwrap();
+            let context = RetryContext { unit_id, attempt };
+            let asr = ScriptAsr {
+                seen: std::cell::RefCell::new(Vec::new()),
+                script: |_| json!({"text": "", "words": []}),
+            };
+            crate::stage::set_before_processing_commit(Some(Box::new(|| {
+                ARMED.with(|cell| cell.set(true));
+            })));
+            let deleted = std::cell::Cell::new(false);
+            let error = crate::embedded::process_embedded(
+                &audio,
+                root.path(),
+                Path::new("missing-models"),
+                &root.path().join("scratch"),
+                &asr,
+                crate::embedded::EmbeddedControl {
+                    observation: None,
+                    owner_original_deleted: &|| deleted.set(true),
+                    cancelled: &|| ARMED.with(|cell| cell.get()),
+                    service_io: &|_| {},
+                },
+                Some(&context),
+            )
+            .expect_err("a stop at the final step");
+            assert!(ARMED.with(|cell| cell.get()), "the final step was reached");
+            assert!(matches!(error, TranscribeError::Cancelled), "{error:?}");
+            assert_eq!(asr.seen.borrow().len(), usize::from(no_words));
+            assert!(!deleted.get());
+            assert_eq!(std::fs::read(&audio).unwrap(), bytes);
+            assert_eq!(std::fs::read_to_string(&jsonl).unwrap(), held);
+            let retry = work_retry::read(root.path(), &context.unit_id)
+                .unwrap()
+                .unwrap();
+            assert!(retry.held);
+            assert_eq!(retry.attempt.as_ref(), Some(&context.attempt));
+        }
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn stop_after_an_empty_ending_is_saved_leaves_its_deletion_owed() {
+        for no_words in [false, true] {
+            for stopped in [false, true] {
+                let case = format!("no_words={no_words} stopped={stopped}");
+                let _hooks = ClearEmbeddedHooks::arm();
+                let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+                arm_empty_owner_voice(root.path(), no_words);
+                let (audio, _) = write_level_wav(root.path(), "120000_264", 32_000, 0.25);
+                let jsonl = audio.with_extension("jsonl");
+                let asr = ScriptAsr {
+                    seen: std::cell::RefCell::new(Vec::new()),
+                    script: |_| json!({"text": "", "words": []}),
+                };
+                // The stop arrives as soon as the ending is on disk.
+                let file = run_file(&audio, root.path(), &asr, &|| stopped && jsonl.exists())
+                    .unwrap_or_else(|error| panic!("{case}: {error:?}"));
+                assert_eq!(file.outcome, crate::TranscribeOutcome::Preserved, "{case}");
+                assert_eq!(asr.seen.borrow().len(), usize::from(no_words), "{case}");
+                assert_eq!(audio.exists(), stopped, "{case}");
+                assert_eq!(
+                    solstone_core_retention::owner_voice::owner_voice_deletion_owed(
+                        audio.parent().unwrap(),
+                        &jsonl,
+                    ),
+                    stopped,
+                    "{case}"
+                );
+            }
+        }
     }
 
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
