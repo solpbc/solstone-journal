@@ -75,14 +75,24 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   const watching = new Set();
   class MutationObserver {
     constructor(callback) { this.callback = callback; this.records = []; }
-    observe() { watching.add(this); }
+    observe(on, options) { this.options = options; watching.add(this); }
     disconnect() { watching.delete(this); this.records = []; }
     takeRecords() { return this.records.splice(0); }
   }
+  // Changes happen deep in the page, and what an attribute was is told only to
+  // an observer that asked.
   const change = ({ was, is } = {}) => {
-    const record = was === undefined ? { type: 'childList' }
-      : { type: 'attributes', attributeNamespace: null, attributeName: 'hidden', oldValue: was, target: { getAttributeNS: () => is } };
-    for (const each of watching) each.records.push(record);
+    for (const { options, records } of watching) {
+      if (!options.subtree) continue;
+      if (was === undefined) {
+        if (options.childList) records.push({ type: 'childList' });
+      } else if (options.attributes) {
+        records.push({
+          type: 'attributes', attributeNamespace: null, attributeName: 'hidden',
+          oldValue: options.attributeOldValue ? was : null, target: { getAttributeNS: () => is }
+        });
+      }
+    }
   };
   const deliver = () => {
     for (const each of watching) if (each.records.length) each.callback(each.takeRecords(), each);
@@ -198,6 +208,7 @@ const cases = {
     p.press({ changes: true });
     p.press({ changes: 'last' });
     p.press({ changes: { was: null, is: '' } });
+    p.press({ changes: { was: '', is: null } });
     p.press({ page: event => { event.defaultPrevented = true; } });
     p.press({ stopped: true });
     p.press({ field: true });
