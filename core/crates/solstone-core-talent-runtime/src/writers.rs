@@ -95,9 +95,8 @@ pub enum WriteIntent {
         experiences: Vec<crate::experiences::detect::DetectedExperienceCommit>,
     },
     ExperienceCompose {
-        facet: String,
-        anchor_day: String,
-        experience_id: String,
+        /// The row the words were composed from.
+        loaded: Box<solstone_core_facets::ExperienceRecord>,
         composed: Box<solstone_core_facets::ComposedExperienceUpdate>,
     },
 }
@@ -635,21 +634,14 @@ fn apply_with_sources(
                 CommitDisposition::Written
             })
         }
-        CommitPlan::Write(WriteIntent::ExperienceCompose {
-            facet,
-            anchor_day,
-            experience_id,
-            composed,
-        }) => {
+        CommitPlan::Write(WriteIntent::ExperienceCompose { loaded, composed }) => {
             let now_iso = solstone_core_time::utc_z(
                 jiff::Timestamp::now(),
                 solstone_core_time::Precision::Secs,
             );
-            solstone_core_facets::apply_composed_experience(
+            let written = solstone_core_facets::apply_composed_experience(
                 &context.journal,
-                &facet,
-                &anchor_day,
-                &experience_id,
+                &loaded,
                 *composed,
                 &now_iso,
             )
@@ -661,7 +653,13 @@ fn apply_with_sources(
                     e.to_string(),
                 )
             })?;
-            Ok(CommitDisposition::Written)
+            Ok(if written.is_some() {
+                CommitDisposition::Written
+            } else {
+                // It changed while it was being composed: still owed, from
+                // what it holds now.
+                CommitDisposition::RejectedNoMutation
+            })
         }
     }
 }
@@ -800,6 +798,51 @@ mod tests {
     use solstone_core_journal_io::{MalformedPolicy, read_jsonl};
 
     use super::*;
+
+    #[test]
+    fn words_for_an_experience_that_has_changed_since_are_not_written() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        write_row(journal, "Draft");
+        let loaded =
+            solstone_core_facets::get_experience(journal, "work", "20261214", "exp_20261214_one")
+                .unwrap()
+                .unwrap();
+        let compose = || {
+            apply(
+                CommitPlan::Write(WriteIntent::ExperienceCompose {
+                    loaded: Box::new(loaded.clone()),
+                    composed: Box::new(solstone_core_facets::ComposedExperienceUpdate {
+                        title: "Morning walk".into(),
+                        summary: "Alex walked around the park.".into(),
+                        locations: vec![],
+                        entity_refs: vec![],
+                        moments: vec![],
+                        started_at: None,
+                        ended_at: None,
+                    }),
+                }),
+                &ExecutionContext {
+                    journal: journal.into(),
+                },
+            )
+            .unwrap()
+        };
+        write_row(journal, "Changed since");
+        assert_eq!(compose(), CommitDisposition::RejectedNoMutation);
+        write_row(journal, "Draft");
+        assert_eq!(compose(), CommitDisposition::Written);
+    }
+
+    fn write_row(journal: &Path, title: &str) {
+        let row = json!({"id": "exp_20261214_one", "primary_facet": "work",
+            "anchor_day": "20261214", "started_at": "2026-12-14T09:00:00Z",
+            "ended_at": "2026-12-14T09:30:00Z", "title": title});
+        let days = journal.join("facets/work/experiences");
+        fs::create_dir_all(&days).unwrap();
+        fs::write(days.join("20261214.jsonl"), format!("{row}\n")).unwrap();
+    }
 
     #[test]
     fn segment_runtime_replaces_whatever_its_output_file_holds() {

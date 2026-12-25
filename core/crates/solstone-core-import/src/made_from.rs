@@ -32,6 +32,10 @@ use solstone_core_system::activity_state::{Rederived, rederive_with_facet};
 use solstone_core_system::owner_ask::{self, AskedActivity, AskedExperience};
 use solstone_core_trash::{Change, Item};
 
+use crate::experience_sources::{
+    Earlier, Places, Recovering, Sources, capture, losses, read_sources,
+};
+
 /// What the trash keeps with an item: the activities over its recordings as
 /// they were when they left.
 const KEPT: &str = "made-from.json";
@@ -52,10 +56,14 @@ const KEPT_DETECTIONS: &str = "detections.json";
 /// What the trash keeps of facet Experiences touched by removed recordings.
 const KEPT_EXPERIENCES: &str = "experiences.json";
 
+/// What each was made from is read on its own ([`read_sources`]): an earlier
+/// release kept none, and damage there must never cost the copies beside it.
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct KeptExperiences {
     version: u32,
     records: Vec<solstone_core_facets::ExperienceRecord>,
+    #[serde(default, skip_deserializing, skip_serializing_if = "Vec::is_empty")]
+    sources: Vec<Sources>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -91,6 +99,10 @@ pub struct MadeFromIt {
     touched: RefCell<BTreeSet<String>>,
     /// Facets whose activities on a day couldn't be re-made, by day.
     skipped: RefCell<BTreeSet<String>>,
+    /// What the items in the trash took from each Experience.
+    earlier: RefCell<Earlier>,
+    /// Items found on their way back.
+    recovering: Recovering,
 }
 
 impl MadeFromIt {
@@ -647,6 +659,63 @@ impl MadeFromIt {
                 .insert(format!("voices/{homeless}"));
         }
         Ok(())
+    }
+
+    /// The Experiences a delete cut, as they were, kept once with the item: a
+    /// re-run after a stop finds them already cut, and keeps the first copy.
+    fn keep_experiences(
+        &self,
+        journal: &Path,
+        item: &Item,
+        segments: &[Target],
+        records: Vec<solstone_core_facets::ExperienceRecord>,
+    ) -> Result<(), String> {
+        if solstone_core_trash::kept(journal, &item.id, KEPT_EXPERIENCES)
+            .is_ok_and(|kept| kept.is_some())
+        {
+            return Ok(());
+        }
+        // The deleted recordings' own activities are re-made by now: the copy
+        // kept before that says what they were over.
+        let before: Kept = solstone_core_trash::kept(journal, &item.id, KEPT)
+            .ok()
+            .flatten()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default();
+        let live = RefCell::new(BTreeMap::<(String, String), Vec<Map<String, Value>>>::new());
+        let row = |day: &str, facet: &str, id: &str| {
+            if let Some(kept) = before.records.iter().find(|kept| {
+                kept.day == day && kept.facet == facet && record_id(&kept.record) == id
+            }) {
+                return Some(kept.record.clone());
+            }
+            live.borrow_mut()
+                .entry((day.to_owned(), facet.to_owned()))
+                .or_insert_with(|| {
+                    solstone_core_facets::read_activity_records_strict(journal, facet, day)
+                        .unwrap_or_default()
+                })
+                .iter()
+                .find(|row| record_id(row) == id)
+                .cloned()
+        };
+        let sources = capture(
+            journal,
+            &item.id,
+            KEPT_EXPERIENCES,
+            segments,
+            &records,
+            &row,
+            &mut self.earlier.borrow_mut(),
+        );
+        let bytes = serde_json::to_vec(&KeptExperiences {
+            version: 1,
+            records,
+            sources,
+        })
+        .map_err(|error| error.to_string())?;
+        solstone_core_trash::keep(journal, &item.id, KEPT_EXPERIENCES, &bytes)
+            .map_err(|error| error.to_string())
     }
 
     fn ask(
@@ -1253,6 +1322,7 @@ impl MadeFrom for MadeFromIt {
             self.touch(journal, segment);
         }
         let operation = operation(item, change);
+        let places = Places::new(journal, Some(&item.id), &self.recovering);
         let mut by_place =
             BTreeMap::<(String, String), (BTreeSet<String>, Vec<Map<String, Value>>)>::new();
         match change {
@@ -1306,7 +1376,12 @@ impl MadeFrom for MadeFromIt {
                 if let Some(bytes) = kept {
                     let kept: Kept = serde_json::from_slice(&bytes)
                         .map_err(|error| format!("what was kept is unreadable: {error}"))?;
-                    for record in kept.records {
+                    for mut record in kept.records {
+                        // The row was over every recording it names when it was
+                        // kept, so each of its old values can be from any.
+                        if places.row_lost_one(&record.day, &record.record) {
+                            drop_old_words(&mut record.record, jiff::Timestamp::MAX);
+                        }
                         let place = by_place.entry((record.day, record.facet)).or_default();
                         place.0.insert(record_id(&record.record).to_owned());
                         place.1.push(record.record);
@@ -1380,20 +1455,8 @@ impl MadeFrom for MadeFromIt {
                 ) {
                     Ok(cascade) => {
                         if !cascade.snapshots.is_empty()
-                            && solstone_core_trash::kept(journal, &item.id, KEPT_EXPERIENCES)
-                                .ok()
-                                .flatten()
-                                .is_none()
-                            && let Ok(bytes) = serde_json::to_vec(&KeptExperiences {
-                                version: 1,
-                                records: cascade.snapshots,
-                            })
-                            && let Err(error) = solstone_core_trash::keep(
-                                journal,
-                                &item.id,
-                                KEPT_EXPERIENCES,
-                                &bytes,
-                            )
+                            && let Err(error) =
+                                self.keep_experiences(journal, item, &segments, cascade.snapshots)
                         {
                             log::warn!("trash: experiences snapshot wasn't kept: {error}");
                         }
@@ -1440,10 +1503,17 @@ impl MadeFrom for MadeFromIt {
                     solstone_core_trash::kept(journal, &item.id, KEPT_EXPERIENCES)
                     && let Ok(kept_exps) = serde_json::from_slice::<KeptExperiences>(&bytes)
                 {
-                    match solstone_core_facets::restore_experiences_snapshot(
-                        journal,
-                        &kept_exps.records,
-                    ) {
+                    let sources = read_sources(&bytes);
+                    if sources.damaged {
+                        log::warn!(
+                            "trash item {}: what its experiences were made from can't all be read",
+                            item.id
+                        );
+                        self.skipped.borrow_mut().insert("experiences".to_owned());
+                    }
+                    // Looked up before the Experiences are held: it reads folders.
+                    let returning = losses(&places, kept_exps.records, &sources);
+                    match solstone_core_facets::restore_experiences_snapshot(journal, &returning) {
                         Ok((recompose, changed_files)) => {
                             for path in changed_files {
                                 self.touch(journal, path);
@@ -1481,6 +1551,10 @@ impl MadeFrom for MadeFromIt {
                     }
                 }
             }
+        }
+        for place in places.damaged_markers() {
+            log::warn!("trash: whether {place} was deleted can't be read; what it said stays");
+            self.skipped.borrow_mut().insert(place);
         }
         Ok(())
     }

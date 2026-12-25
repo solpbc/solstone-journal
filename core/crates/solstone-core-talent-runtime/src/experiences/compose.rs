@@ -396,6 +396,8 @@ pub struct ComposePacket {
 /// Pre-state for `experience_compose` hook stage.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ComposePreState {
+    /// The row the packet was built from, as it was then.
+    pub loaded: solstone_core_facets::ExperienceRecord,
     pub packet: ComposePacket,
 }
 
@@ -1946,6 +1948,7 @@ pub fn build_compose(
         });
     }
     Ok(PrePostState::ExperienceCompose(Box::new(ComposePreState {
+        loaded: experience,
         packet,
     })))
 }
@@ -2035,9 +2038,7 @@ pub fn commit_compose(
         );
     }
     Ok(CommitPlan::Write(WriteIntent::ExperienceCompose {
-        facet: st.packet.primary_facet.clone(),
-        anchor_day: st.packet.anchor_day.clone(),
-        experience_id: st.packet.experience_id.clone(),
+        loaded: Box::new(st.loaded.clone()),
         composed: Box::new(composed),
     }))
 }

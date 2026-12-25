@@ -494,9 +494,9 @@ mod tests {
 
         let composed = apply_composed_experience(
             dir.path(),
-            "personal",
-            "20260304",
-            &created.id,
+            &solstone_core_facets::get_experience(dir.path(), "personal", "20260304", &created.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Dinner at Riverside".to_owned(),
                 summary: "Alex had dinner with Maya at Riverside Cafe.".to_owned(),
@@ -532,6 +532,7 @@ mod tests {
             },
             "2026-03-04T20:05:00Z",
         )
+        .unwrap()
         .unwrap();
 
         let principal = DispatchPrincipal {
@@ -695,9 +696,9 @@ mod tests {
         .unwrap();
         apply_composed_experience(
             root,
-            "personal",
-            day,
-            &created.id,
+            &solstone_core_facets::get_experience(root, "personal", day, &created.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: format!("Dinner {segment}"),
                 summary: "Alex had dinner.".to_owned(),
@@ -717,6 +718,7 @@ mod tests {
             },
             "2026-03-04T20:05:00Z",
         )
+        .unwrap()
         .unwrap();
     }
 

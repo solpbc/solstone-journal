@@ -478,8 +478,9 @@ pub fn run_compose_experience(
 
     let now_iso =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
-    let updated = apply_composed_experience(journal, facet, anchor_day, exp_id, composed, &now_iso)
-        .map_err(|e| e.to_string())?;
+    let updated = apply_composed_experience(journal, &experience, composed, &now_iso)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| format!("experience changed while it was being composed: {exp_id}"))?;
 
     // Emit JSON summary metadata cleanly when callers serialize.
     let _ = json!({
@@ -894,5 +895,95 @@ mod tests {
             1,
             "destructive empty-moments retry must not overwrite valid pass 1"
         );
+    }
+
+    /// Answers as the script it wraps, records what each call was given to read,
+    /// and lets something else happen while it answers.
+    struct Meanwhile<'a, F> {
+        script: &'a Script,
+        given: std::sync::Mutex<Vec<String>>,
+        happens: F,
+    }
+
+    impl<F: Fn() + Send + Sync> GenerateExecutor for Meanwhile<'_, F> {
+        fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            self.given
+                .lock()
+                .unwrap()
+                .push(format!("{:?}", req.contents));
+            (self.happens)();
+            self.script.execute(req)
+        }
+    }
+
+    #[test]
+    fn an_experience_that_changes_while_it_is_composed_is_still_owed_and_composed_as_it_is_next() {
+        const WORDS: &str = r#"{"title":"Quarterly planning","summary":"Alex went over the quarterly plan in several calls.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-07-04T12:00:00Z","ended_at":"2026-07-04T12:01:00Z","summary":"Alex opened the plan.","activity_handles":["ACT1"],"segment_refs":[],"media_refs":[]}]}"#;
+        let (dir, exp_id) = journal_with_whole_day();
+        let root = dir.path();
+        let read = || {
+            solstone_core_facets::get_experience(root, "work", DAY, &exp_id)
+                .unwrap()
+                .unwrap()
+        };
+        let owed = || {
+            solstone_core_facets::experience_needs_composition(root, "work", DAY, &exp_id, 1)
+                .unwrap()
+        };
+        let compose = |generate: &dyn GenerateExecutor| {
+            run_compose_experience(
+                root,
+                "work",
+                DAY,
+                &exp_id,
+                generate,
+                &payload("talent"),
+                &payload("apps"),
+            )
+        };
+        assert!(owed());
+
+        let script = Script(Default::default(), &[WORDS, WORDS]);
+        let first = Meanwhile {
+            script: &script,
+            given: Default::default(),
+            happens: || {
+                let mut activities = read().activities;
+                if activities.len() < 4 {
+                    return;
+                }
+                solstone_core_facets::mutate_experience_activities(
+                    root,
+                    "work",
+                    DAY,
+                    &exp_id,
+                    solstone_core_facets::ExperienceActivitiesMutation {
+                        remove: activities.pop().into_iter().collect(),
+                        ..Default::default()
+                    },
+                    "owner",
+                    "2026-07-05T08:00:00Z",
+                )
+                .unwrap();
+            },
+        };
+        assert!(compose(&first).is_err());
+        assert!(first.given.lock().unwrap()[0].contains("ACT4"));
+        let changed = read();
+        assert_eq!(changed.activities.len(), 3);
+        assert_eq!(changed.title, "Whole day", "none of it was written");
+        assert_eq!(changed.composed_at, None);
+        assert!(owed());
+
+        let script = Script(Default::default(), &[WORDS, WORDS]);
+        let next = Meanwhile {
+            script: &script,
+            given: Default::default(),
+            happens: || {},
+        };
+        compose(&next).unwrap();
+        assert!(!next.given.lock().unwrap()[0].contains("ACT4"));
+        assert_eq!(read().title, "Quarterly planning");
+        assert!(!owed());
     }
 }

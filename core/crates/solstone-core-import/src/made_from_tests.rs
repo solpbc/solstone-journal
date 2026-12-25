@@ -863,9 +863,7 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
     .unwrap();
     apply_composed_experience(
         root_path,
-        "work",
-        DAY,
-        &exp_two.id,
+        &experience(root_path, &exp_two.id).unwrap(),
         ComposedExperienceUpdate {
             title: "Launch day".to_owned(),
             summary: "Planning and follow-up.".to_owned(),
@@ -906,6 +904,7 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
         },
         "2026-11-10T12:05:00Z",
     )
+    .unwrap()
     .unwrap();
     // Stamp an owner edit so `edits[].before` carries previous summary text (exercising erase scrub).
     update_experience_direct(
@@ -2379,4 +2378,991 @@ fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
     assert_eq!(after.summary, "");
     assert!(after.moments.is_empty(), "{:?}", after.moments);
     assert!(asked_to_compose(rp, &seeded.id));
+}
+
+/// Three activities over their own recordings: `alpha` over A, `bravo` over D and
+/// `charlie` over C. Every word marked "heron" could only have come from `bravo`.
+fn separate_activities() -> TempDir {
+    let root = journal();
+    let rows = [
+        activity("alpha", &[A], "planning the launch"),
+        activity("bravo", &[D], "heron talk"),
+        activity("charlie", &[C], "reviewing the launch"),
+    ];
+    let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+    write(
+        root.path(),
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    root
+}
+
+fn at(key: &str) -> String {
+    format!("{DAY}/laptop/{key}")
+}
+
+/// An Experience over `alpha` and `bravo`: a moment of each, `m3` drawn from both,
+/// and a name, places, people and old values that `bravo` had a part in.
+fn seed_over_two(rp: &Path) -> solstone_core_facets::ExperienceRecord {
+    seed_over(rp, &["alpha", "bravo"], |_| {})
+}
+
+fn seed_over(
+    rp: &Path,
+    over: &[&str],
+    shape: impl FnOnce(&mut solstone_core_facets::ExperienceRecord),
+) -> solstone_core_facets::ExperienceRecord {
+    let alpha = || exp_ref("laptop", "alpha");
+    let bravo = || exp_ref("laptop", "bravo");
+    seed_experience(
+        rp,
+        over.iter().map(|id| exp_ref("laptop", id)).collect(),
+        "Planning, then heron-summary.",
+        vec![
+            exp_moment("m1", "Planning.", vec![alpha()], &[at(A)]),
+            exp_moment("m2", "heron-moment", vec![bravo()], &[at(D)]),
+            exp_moment(
+                "m3",
+                "heron-shared",
+                vec![alpha(), bravo()],
+                &[at(A), at(D)],
+            ),
+        ],
+        &[],
+        |row| {
+            row.title = "Planning and heron-title".to_owned();
+            row.owner_holds.title = false;
+            row.locations = vec!["heron-place".to_owned()];
+            row.entity_refs = vec!["heron-person".to_owned()];
+            row.revision = 5;
+            row.composed_at = Some("2026-11-10T12:00:00Z".to_owned());
+            row.edits
+                .push(json!({"actor": "owner:web", "fields": ["summary"],
+                "timestamp": "2026-11-10T11:30:00Z", "before": {"summary": "heron-before"}}));
+            row.edits.push(
+                json!({"actor": "experience_compose", "timestamp": "2026-11-10T12:00:00Z",
+                "fields": ["title", "summary", "locations", "entity_refs", "moments"]}),
+            );
+            let mut prior = solstone_core_facets::ExperienceWordsSnapshot::from_record(row);
+            prior.title = "heron-prior-title".to_owned();
+            prior.summary = "heron-prior-summary".to_owned();
+            row.journal_additions
+                .push(solstone_core_facets::JournalAddition {
+                    revision: 4,
+                    timestamp: "2026-11-10T11:00:00Z".to_owned(),
+                    activities: vec![bravo()],
+                    moment_ids: vec!["m2".to_owned()],
+                    media_refs: vec![],
+                    rewrote_words: true,
+                    prior: Some(prior),
+                });
+            shape(row);
+        },
+    )
+}
+
+fn erase(root: &Path, item: &solstone_core_trash::Item) {
+    crate::trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::erase(root, kinds, &item.id, Action::Erase, surface())
+    })
+    .unwrap();
+}
+
+/// Which of `bravo`'s words the stored Experiences hold.
+fn heron_words(rp: &Path) -> Vec<String> {
+    let stored = fs::read_to_string(rp.join(format!("facets/work/experiences/{DAY}.jsonl")))
+        .unwrap_or_default();
+    let mut found: Vec<String> = stored
+        .match_indices("heron-")
+        .map(|(at, _)| {
+            stored[at..]
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic() || *c == '-')
+                .collect()
+        })
+        .collect();
+    found.sort();
+    found.dedup();
+    found
+}
+
+fn links(row: &solstone_core_facets::ExperienceRecord) -> Vec<&str> {
+    row.activities.iter().map(|act| act.id.as_str()).collect()
+}
+
+fn moment_ids(row: &solstone_core_facets::ExperienceRecord) -> Vec<&str> {
+    let mut ids: Vec<&str> = row.moments.iter().map(|m| m.id.as_str()).collect();
+    ids.sort_unstable();
+    ids
+}
+
+/// The Experience holds what `alpha` gave it, and nothing `bravo` had a part in.
+fn assert_only_alpha(rp: &Path, id: &str) {
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+    let row = experience(rp, id).expect("alpha keeps the experience");
+    assert_eq!(links(&row), ["alpha"]);
+    assert_eq!(moment_ids(&row), ["m1"]);
+    assert_eq!(row.ended_at, "2026-11-10T09:05:00");
+    assert!(asked_to_compose(rp, id));
+}
+
+/// Both recordings in the trash, `first` deleted first.
+fn both_deleted(
+    first: &str,
+    second: &str,
+) -> (
+    TempDir,
+    solstone_core_facets::ExperienceRecord,
+    solstone_core_trash::Item,
+    solstone_core_trash::Item,
+) {
+    let root = separate_activities();
+    let seeded = seed_over_two(root.path());
+    let made = MadeFromIt::new();
+    let one = delete(root.path(), first, &made);
+    let two = delete(root.path(), second, &made);
+    assert!(made.skipped().is_empty(), "{:?}", made.skipped());
+    assert!(experience(root.path(), &seeded.id).is_none());
+    (root, seeded, one, two)
+}
+
+/// The Experience is as `was`, under whatever number its changes have reached.
+fn assert_as_it_was(rp: &Path, was: &solstone_core_facets::ExperienceRecord, case: &str) {
+    let mut now = experience(rp, &was.id).expect(case);
+    now.revision = was.revision;
+    assert_eq!(now, *was, "{case}");
+}
+
+/// As [`assert_as_it_was`], but nothing says its words are up to date.
+fn assert_as_it_was_and_owed(rp: &Path, was: &solstone_core_facets::ExperienceRecord, case: &str) {
+    let mut was = was.clone();
+    was.composed_at = None;
+    assert_as_it_was(rp, &was, case);
+    assert!(asked_to_compose(rp, &was.id), "{case}");
+}
+
+fn recover_with(rp: &Path, item: &solstone_core_trash::Item, made: &MadeFromIt) {
+    let kind = solstone_core_retention::recording_trash::Recordings::new(&NoIndex, made);
+    solstone_core_trash::attach(rp, &[&kind], &item.id, Action::Recover, surface()).unwrap();
+}
+
+/// What an item keeps of the Experiences its delete cut, changed on disk.
+fn change_kept(
+    rp: &Path,
+    item: &solstone_core_trash::Item,
+    change: impl FnOnce(&mut Map<String, Value>),
+) {
+    let kept = rp.join(format!(".trash/{}/kept/experiences.json", item.id));
+    let mut copy: Value = serde_json::from_slice(&fs::read(&kept).unwrap()).unwrap();
+    change(copy.as_object_mut().unwrap());
+    fs::write(&kept, copy.to_string()).unwrap();
+}
+
+fn owner_edits(
+    rp: &Path,
+    id: &str,
+    patch: solstone_core_facets::ExperienceDirectPatch,
+) -> solstone_core_facets::ExperienceRecord {
+    solstone_core_facets::update_experience_direct(
+        rp,
+        "work",
+        DAY,
+        id,
+        patch,
+        "owner:web",
+        "2026-11-10T13:00:00Z",
+    )
+    .unwrap()
+}
+
+// What a recover leaves out.
+
+#[test]
+fn an_experience_that_comes_back_leaves_out_a_recording_erased_since() {
+    let (root, seeded, a, b) = both_deleted(A, D);
+    erase(root.path(), &b);
+    recover(root.path(), &a);
+    // Nothing has composed it again: this is what is stored and shown.
+    assert_only_alpha(root.path(), &seeded.id);
+}
+
+#[test]
+fn an_experience_that_comes_back_leaves_out_a_recording_erased_since_and_deleted_first() {
+    // A's copy no longer links `bravo`, and still has its words.
+    let (root, seeded, b, a) = both_deleted(D, A);
+    erase(root.path(), &b);
+    recover(root.path(), &a);
+    assert_only_alpha(root.path(), &seeded.id);
+}
+
+#[test]
+fn an_experience_that_comes_back_leaves_out_a_recording_still_in_the_trash() {
+    for (first, second) in [(A, D), (D, A)] {
+        let (root, seeded, one, two) = both_deleted(first, second);
+        let (a, b) = if first == A { (one, two) } else { (two, one) };
+        let rp = root.path();
+        recover(rp, &a);
+        assert_only_alpha(rp, &seeded.id);
+        erase(rp, &b);
+        assert_only_alpha(rp, &seeded.id);
+        assert_eq!(files_holding(rp, "heron-moment"), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn an_erased_recording_stays_out_when_the_erase_could_not_clean_up() {
+    let (root, seeded, a, b) = both_deleted(A, D);
+    let rp = root.path();
+    // The erase reads this to find old words, and goes on when it can't.
+    write(
+        rp,
+        &format!(".trash/{}/kept/made-from.json", b.id),
+        b"{not json",
+    );
+    erase(rp, &b);
+    recover(rp, &a);
+    assert_only_alpha(rp, &seeded.id);
+}
+
+#[test]
+fn a_copy_that_does_not_say_what_its_activities_came_from_still_drops_what_its_moments_cite() {
+    let (root, seeded, a, b) = both_deleted(A, D);
+    let rp = root.path();
+    change_kept(rp, &a, |kept| {
+        assert!(kept.remove("sources").is_some());
+    });
+    erase(rp, &b);
+    recover(rp, &a);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(moment_ids(&row), ["m1"]);
+    // Nothing says `bravo` was the erased recording's alone.
+    assert_eq!(links(&row), ["alpha", "bravo"]);
+}
+
+/// One activity over A and D, the moment citing only A, and an old value of the
+/// activity's own title.
+fn one_activity_over_both() -> (TempDir, solstone_core_facets::ExperienceRecord) {
+    let root = journal();
+    let rp = root.path();
+    let mut mixed = activity("mixed", &[A, D], "heron talk");
+    mixed["edits"] = json!([{"timestamp": "2026-11-01T00:00:00Z", "actor": "owner:update",
+        "fields": ["title"], "note": "", "set": {"title": "my own title"},
+        "before": {"title": "heron-activity-before"}}]);
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        format!("{mixed}\n").as_bytes(),
+    );
+    let mixed = || exp_ref("laptop", "mixed");
+    let seeded = seed_experience(
+        rp,
+        vec![mixed()],
+        "heron-summary",
+        vec![exp_moment("m1", "heron-moment", vec![mixed()], &[at(A)])],
+        &[],
+        |_| {},
+    );
+    (root, seeded)
+}
+
+fn activity_words(rp: &Path) -> String {
+    fs::read_to_string(rp.join(format!("facets/work/activities/{DAY}.jsonl"))).unwrap()
+}
+
+#[test]
+fn an_activity_over_both_recordings_comes_back_without_the_erased_ones_words() {
+    let (root, seeded) = one_activity_over_both();
+    let rp = root.path();
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    let b = delete(rp, D, &made);
+    erase(rp, &b);
+    recover(rp, &a);
+    assert_eq!(records(rp)[0]["segments"], json!([A]));
+    let row = experience(rp, &seeded.id).expect("mixed is back over A");
+    assert_eq!(links(&row), ["mixed"]);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+    assert!(!activity_words(rp).contains("heron-activity-before"));
+}
+
+#[test]
+fn an_activity_keeps_its_link_while_any_of_its_recordings_is_back() {
+    // `shared` is over D, which is erased, and C, which comes back.
+    for c_first in [false, true] {
+        let root = journal();
+        let rp = root.path();
+        let rows = [
+            activity("alpha", &[A], "planning the launch"),
+            activity("shared", &[C, D], "heron talk"),
+        ];
+        let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+        write(
+            rp,
+            &format!("facets/work/activities/{DAY}.jsonl"),
+            text.as_bytes(),
+        );
+        let seeded = seed_experience(
+            rp,
+            vec![exp_ref("laptop", "alpha"), exp_ref("laptop", "shared")],
+            "heron-summary",
+            vec![exp_moment(
+                "m1",
+                "heron-moment",
+                vec![exp_ref("laptop", "shared")],
+                &[at(C), at(D)],
+            )],
+            &[],
+            |_| {},
+        );
+        let made = MadeFromIt::new();
+        let a = delete(rp, A, &made);
+        let d = delete(rp, D, &made);
+        let c = delete(rp, C, &made);
+        erase(rp, &d);
+        let order = if c_first { [&c, &a] } else { [&a, &c] };
+        for item in order {
+            recover(rp, item);
+        }
+        let row = experience(rp, &seeded.id).unwrap();
+        assert!(links(&row).contains(&"shared"), "c first: {c_first}");
+        assert_eq!(heron_words(rp), Vec::<String>::new(), "c first: {c_first}");
+    }
+}
+
+#[test]
+fn a_damaged_day_of_activities_does_not_keep_an_erased_recordings_link() {
+    let (root, seeded, a, b) = both_deleted(A, D);
+    let rp = root.path();
+    erase(rp, &b);
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        b"{not a record\n",
+    );
+    recover(rp, &a);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&row), ["alpha"]);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+#[test]
+fn what_the_owner_wrote_stays_when_an_erased_recording_is_left_out() {
+    for typed_before in [true, false] {
+        let root = separate_activities();
+        let rp = root.path();
+        // `charlie` keeps the Experience live throughout.
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+            row.moments[1].summary = "My own words for it.".to_owned();
+            row.owner_holds.moment_ids.insert("m2".to_owned());
+        });
+        let made = MadeFromIt::new();
+        let mine = || solstone_core_facets::ExperienceDirectPatch {
+            title: Some("My own name for it".to_owned()),
+            locations: Some(vec!["My own place".to_owned()]),
+            ..Default::default()
+        };
+        if typed_before {
+            owner_edits(rp, &seeded.id, mine());
+        }
+        let a = delete(rp, A, &made);
+        if !typed_before {
+            owner_edits(rp, &seeded.id, mine());
+        }
+        let b = delete(rp, D, &made);
+        erase(rp, &b);
+        recover(rp, &a);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(row.title, "My own name for it", "before: {typed_before}");
+        assert!(row.owner_holds.title);
+        assert_eq!(row.locations, ["My own place"], "before: {typed_before}");
+        let held = row.moments.iter().find(|m| m.id == "m2").unwrap();
+        assert_eq!(held.summary, "My own words for it.");
+        assert_eq!(held.segment_refs, Vec::<String>::new());
+        assert_eq!(links(&row), ["alpha", "charlie"], "before: {typed_before}");
+        assert_eq!(
+            heron_words(rp),
+            Vec::<String>::new(),
+            "before: {typed_before}"
+        );
+    }
+}
+
+#[test]
+fn an_erased_recordings_words_leave_the_history_of_an_owners_edits() {
+    // Rewording one moment records every moment as it was, and as it is.
+    for d_first in [false, true] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let made = MadeFromIt::new();
+        let mut moments = seeded.moments.clone();
+        moments[0].summary = "My planning.".to_owned();
+        let first = d_first.then(|| delete(rp, D, &made));
+        if d_first {
+            moments = experience(rp, &seeded.id).unwrap().moments;
+            moments[0].summary = "My planning.".to_owned();
+        }
+        owner_edits(
+            rp,
+            &seeded.id,
+            solstone_core_facets::ExperienceDirectPatch {
+                title: Some("My own name for it".to_owned()),
+                moments: Some(moments),
+                ..Default::default()
+            },
+        );
+        let a = delete(rp, A, &made);
+        let b = first.unwrap_or_else(|| delete(rp, D, &made));
+        erase(rp, &b);
+        recover(rp, &a);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(heron_words(rp), Vec::<String>::new(), "d first: {d_first}");
+        assert_eq!(row.title, "My own name for it");
+        assert_eq!(row.moments.len(), 1);
+        assert_eq!(row.moments[0].summary, "My planning.");
+        // What the owner wrote is still in it.
+        let set = &row.edits.last().unwrap()["set"];
+        assert_eq!(set["title"], "My own name for it");
+        assert_eq!(set["moments"][0]["summary"], "My planning.");
+    }
+}
+
+#[test]
+fn words_composed_before_a_delete_are_not_written_after_it() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let loaded = experience(rp, &seeded.id).unwrap();
+    let made = MadeFromIt::new();
+    let b = delete(rp, D, &made);
+    let after_delete = experience(rp, &seeded.id).unwrap();
+    let mut composed = composed_from(&[("alpha", A), ("bravo", D)]);
+    composed.title = "heron-composed".to_owned();
+    composed.summary = "heron-composed".to_owned();
+    let written =
+        solstone_core_facets::apply_composed_experience(rp, &loaded, composed, &after_the_delete())
+            .unwrap();
+    assert!(written.is_none());
+    assert_eq!(experience(rp, &seeded.id).unwrap(), after_delete);
+    assert!(asked_to_compose(rp, &seeded.id));
+    // Nor is what is there taken for words composed since the delete.
+    let a = delete(rp, A, &made);
+    erase(rp, &b);
+    recover(rp, &a);
+    assert_only_alpha(rp, &seeded.id);
+}
+
+#[test]
+fn a_name_the_composer_did_not_write_is_not_taken_for_a_new_one() {
+    for named in [true, false] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let made = MadeFromIt::new();
+        let b = delete(rp, D, &made);
+        let mut composed = composed_from(&[("alpha", A)]);
+        if !named {
+            composed.title.clear();
+        }
+        let loaded = experience(rp, &seeded.id).unwrap();
+        solstone_core_facets::apply_composed_experience(rp, &loaded, composed, &after_the_delete())
+            .unwrap()
+            .unwrap();
+        let a = delete(rp, A, &made);
+        erase(rp, &b);
+        recover(rp, &a);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(row.title, if named { "Composed again" } else { "" });
+        assert_eq!(row.summary, "Composed again from what was left.");
+        assert_eq!(heron_words(rp), Vec::<String>::new(), "named: {named}");
+    }
+}
+
+#[test]
+fn a_recording_back_before_the_next_delete_is_not_counted_as_out() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+    let made = MadeFromIt::new();
+    let c = delete(rp, C, &made);
+    let _waiting = delete(rp, D, &made);
+    recover(rp, &c);
+    let mut composed = composed_from(&[("alpha", A), ("charlie", C)]);
+    composed.moments.push(exp_moment(
+        "m3",
+        "Planning, then reviewing.",
+        vec![exp_ref("laptop", "alpha"), exp_ref("laptop", "charlie")],
+        &[at(A), at(C)],
+    ));
+    let loaded = experience(rp, &seeded.id).unwrap();
+    let composed =
+        solstone_core_facets::apply_composed_experience(rp, &loaded, composed, &after_the_delete())
+            .unwrap()
+            .unwrap();
+    let a = delete(rp, A, &made);
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "charlie"]);
+    assert_eq!(back.title, composed.title);
+    assert_eq!(back.summary, composed.summary);
+    assert_eq!(back.moments, composed.moments);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+#[test]
+fn an_import_of_two_recordings_that_was_erased_leaves_both_out() {
+    const ID: &str = "20261111_120000";
+    let root = separate_activities();
+    let rp = root.path();
+    let segments: Vec<Value> = [C, D]
+        .iter()
+        .map(|key| {
+            json!({"day": DAY, "segment": key, "stream": "laptop",
+                "outcome": {"status": "bound", "prev_day": null, "prev_segment": null, "seq": 1}})
+        })
+        .collect();
+    for (name, body) in [
+        (
+            "imported.json",
+            json!({"schema": "solstone.import.publication.v2", "status": "success",
+                "segments": segments, "indexing": {"queued": [], "declined": [], "errored": []},
+                "day_markers": []}),
+        ),
+        (
+            "import.json",
+            json!({"import_id": ID, "original_filename": "talk.m4a"}),
+        ),
+        ("manifest.json", json!({"source_type": "audio"})),
+    ] {
+        write(
+            rp,
+            &format!("imports/{ID}/{name}"),
+            body.to_string().as_bytes(),
+        );
+    }
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+        row.moments[0].summary = "Planning.".to_owned();
+        row.moments.push(exp_moment(
+            "m4",
+            "heron-review",
+            vec![exp_ref("laptop", "charlie")],
+            &[at(C)],
+        ));
+    });
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    let imports = crate::import_trash::Imports::new(&NoIndex, &made);
+    let both = imports
+        .trash(rp, ID, Action::ImportDelete, surface())
+        .unwrap();
+    assert!(experience(rp, &seeded.id).is_none(), "both were in it");
+    erase(rp, &both);
+    recover(rp, &a);
+    assert_only_alpha(rp, &seeded.id);
+}
+
+#[test]
+fn a_recording_is_known_by_its_whole_folder_name() {
+    // D's folder carries more than its time, as one an import had to rename does.
+    const LONG: &str = "100000_300_talk";
+    for live_beside in [false, true] {
+        let root = separate_activities();
+        let rp = root.path();
+        let day = rp.join(format!("chronicle/{DAY}/laptop"));
+        fs::rename(day.join(D), day.join(LONG)).unwrap();
+        let seeded = seed_over_two(rp);
+        let made = MadeFromIt::new();
+        let a = delete(rp, A, &made);
+        let b = delete_in(rp, "laptop", LONG, &made);
+        erase(rp, &b);
+        assert!(day.join(LONG).join("tombstone.json").is_file());
+        if live_beside {
+            // Another recording of that time, which could be the one meant.
+            write(
+                rp,
+                &format!("chronicle/{DAY}/laptop/{D}/audio.flac"),
+                b"sound",
+            );
+        }
+        recover(rp, &a);
+        if live_beside {
+            assert_as_it_was(rp, &seeded, "one still here");
+        } else {
+            assert_only_alpha(rp, &seeded.id);
+        }
+    }
+}
+
+#[test]
+fn damage_in_what_an_experience_was_made_from_never_costs_the_experience() {
+    for (damage, told) in [
+        (json!("not a list"), true),
+        (json!([{"facet": 3}]), true),
+        (
+            json!([{"facet": "work", "anchor_day": DAY, "id": "x", "over": [], "left": 4}]),
+            true,
+        ),
+        (Value::Null, false),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let a = delete(rp, A, &MadeFromIt::new());
+        change_kept(rp, &a, |kept| {
+            assert!(kept.insert("sources".to_owned(), damage.clone()).is_some());
+        });
+        let made = MadeFromIt::new();
+        recover_with(rp, &a, &made);
+        assert_as_it_was_and_owed(rp, &seeded, &damage.to_string());
+        assert_eq!(
+            made.skipped().contains(&"experiences".to_owned()),
+            told,
+            "{damage}"
+        );
+    }
+}
+
+// What is not evidence that a recording is gone.
+
+#[test]
+fn an_activity_that_is_only_missing_stays_in_an_experience_that_comes_back() {
+    for damaged in [None, Some("{not a record\n")] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let a = delete(rp, A, &MadeFromIt::new());
+        // `bravo`'s row goes without its recording being deleted.
+        write(
+            rp,
+            &format!("facets/work/activities/{DAY}.jsonl"),
+            damaged.unwrap_or_default().as_bytes(),
+        );
+        recover(rp, &a);
+        assert_as_it_was(rp, &seeded, "damaged or missing");
+    }
+}
+
+/// An activity that names no stream is cited under `audio`, wherever its
+/// recording is: here, in the day's own folder.
+#[test]
+fn a_recording_in_the_days_own_folder_takes_its_words_with_it() {
+    let root = separate_activities();
+    let rp = root.path();
+    let named = rp.join(format!("chronicle/{DAY}/laptop/{D}"));
+    fs::rename(named, rp.join(format!("chronicle/{DAY}/{D}"))).unwrap();
+    let mut bravo = activity("bravo", &[D], "heron talk");
+    bravo.as_object_mut().unwrap().remove("stream");
+    let rows = [activity("alpha", &[A], "planning the launch"), bravo];
+    let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    let bravo = || exp_ref("", "bravo");
+    let cited = format!("{DAY}/{}/{D}", solstone_core_facets::STREAMLESS_REF_STREAM);
+    let seeded = seed_experience(
+        rp,
+        vec![exp_ref("laptop", "alpha"), bravo()],
+        "Planning, then heron-summary.",
+        vec![
+            exp_moment(
+                "m1",
+                "Planning.",
+                vec![exp_ref("laptop", "alpha")],
+                &[at(A)],
+            ),
+            exp_moment(
+                "m3",
+                "heron-shared",
+                vec![exp_ref("laptop", "alpha"), bravo()],
+                &[at(A), cited],
+            ),
+        ],
+        &[],
+        |_| {},
+    );
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    let (d, _) = crate::segment_trash::trash_segment(
+        rp,
+        &NoIndex,
+        &made,
+        Unit::Segment {
+            day: DAY.into(),
+            stream: solstone_core_journal_io::DEFAULT_STREAM.into(),
+            segment: D.into(),
+        },
+        format!("chronicle/{DAY}/{D}"),
+        Action::SegmentDelete,
+        surface(),
+    )
+    .unwrap();
+    erase(rp, &d);
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha"]);
+    assert_eq!(moment_ids(&back), ["m1"]);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+#[test]
+fn a_place_that_is_empty_unreadable_or_filled_again_is_not_a_removal() {
+    for case in [
+        "empty",
+        "unreadable marker",
+        "marker says no time",
+        "marker is a folder",
+        "back",
+    ] {
+        let (root, seeded, a, b) = both_deleted(A, D);
+        let rp = root.path();
+        erase(rp, &b);
+        let place = rp.join(format!("chronicle/{DAY}/laptop/{D}"));
+        let marker = place.join("tombstone.json");
+        assert!(marker.is_file(), "the marker outlives the erase");
+        fs::remove_file(&marker).unwrap();
+        match case {
+            "empty" => fs::remove_dir(&place).unwrap(),
+            "unreadable marker" => fs::write(&marker, b"{not json").unwrap(),
+            "marker says no time" => fs::write(&marker, b"{\"reason\": \"owner\"}").unwrap(),
+            "marker is a folder" => fs::create_dir(&marker).unwrap(),
+            _ => fs::write(place.join("audio.flac"), b"sound").unwrap(),
+        }
+        let made = MadeFromIt::new();
+        recover_with(rp, &a, &made);
+        if case == "back" {
+            assert_as_it_was(rp, &seeded, case);
+        } else {
+            assert_as_it_was_and_owed(rp, &seeded, case);
+        }
+        let told = made.skipped().contains(&format!("{DAY}/laptop/{D}"));
+        assert_eq!(
+            told,
+            case.starts_with("marker") || case.starts_with("unreadable"),
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn a_streamless_activity_whose_time_two_streams_share_stays() {
+    let root = streamless_journal();
+    let rp = root.path();
+    // `watch` recorded at the same time as `phone`, so the time alone names either.
+    write(
+        rp,
+        &format!("chronicle/{DAY}/watch/{A}/audio.flac"),
+        b"sound",
+    );
+    write(
+        rp,
+        &format!("chronicle/{DAY}/watch/{A}/talents/sense.json"),
+        sense("watch talk", "Cat").to_string().as_bytes(),
+    );
+    let single = || exp_ref("", "meeting_single");
+    let seeded = seed_experience(
+        rp,
+        vec![single(), exp_ref("laptop", "meeting_laptop")],
+        "Talking, then planning.",
+        vec![exp_moment(
+            "m1",
+            "Talking.",
+            vec![single()],
+            &[format!("{DAY}/audio/{A}")],
+        )],
+        &[],
+        |_| {},
+    );
+    let made = MadeFromIt::new();
+    let laptop = delete(rp, D, &made);
+    let phone = delete_in(rp, "phone", A, &made);
+    erase(rp, &phone);
+    recover(rp, &laptop);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&row), ["meeting_single", "meeting_laptop"]);
+    assert_eq!(moment_ids(&row), ["m1"]);
+}
+
+fn composed_from(ids: &[(&str, &str)]) -> solstone_core_facets::ComposedExperienceUpdate {
+    solstone_core_facets::ComposedExperienceUpdate {
+        title: "Composed again".to_owned(),
+        summary: "Composed again from what was left.".to_owned(),
+        locations: vec![],
+        entity_refs: vec![],
+        moments: ids
+            .iter()
+            .enumerate()
+            .map(|(at_index, (id, key))| {
+                exp_moment(
+                    &format!("m{}", at_index + 1),
+                    &format!("Composed again from {id}."),
+                    vec![exp_ref("laptop", id)],
+                    &[at(key)],
+                )
+            })
+            .collect(),
+        started_at: None,
+        ended_at: None,
+    }
+}
+
+fn compose(rp: &Path, id: &str, from: &[(&str, &str)], now: &str) {
+    let loaded = experience(rp, id).unwrap();
+    solstone_core_facets::apply_composed_experience(rp, &loaded, composed_from(from), now)
+        .unwrap()
+        .expect("nothing changed it meanwhile");
+}
+
+/// Later than any delete the test has made.
+fn after_the_delete() -> String {
+    solstone_core_time::utc_z(
+        jiff::Timestamp::now() + jiff::SignedDuration::from_secs(5),
+        solstone_core_time::Precision::Secs,
+    )
+}
+
+#[test]
+fn words_composed_after_an_earlier_delete_come_back_as_they_were() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+        row.edits.clear();
+        row.journal_additions.clear();
+    });
+    let made = MadeFromIt::new();
+    let _waiting = delete(rp, D, &made);
+    compose(rp, &seeded.id, &[("alpha", A)], &after_the_delete());
+    let composed = experience(rp, &seeded.id).unwrap();
+    let a = delete(rp, A, &made);
+    recover(rp, &a);
+    assert_as_it_was(rp, &composed, "composed since");
+}
+
+#[test]
+fn one_recording_deleted_and_recovered_brings_its_experience_back_as_it_was() {
+    for composed_meanwhile in [false, true] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let a = delete(rp, A, &MadeFromIt::new());
+        if composed_meanwhile {
+            compose(rp, &seeded.id, &[("bravo", D)], &after_the_delete());
+        }
+        recover(rp, &a);
+        assert_as_it_was(rp, &seeded, "one recording");
+    }
+}
+
+// Every recording back: nothing is lost, whatever the order.
+
+#[test]
+fn an_experience_is_exactly_as_it_was_when_the_first_deleted_comes_back_last() {
+    for (first, second) in [(A, D), (D, A)] {
+        let (root, seeded, one, two) = both_deleted(first, second);
+        recover(root.path(), &two);
+        recover(root.path(), &one);
+        assert_as_it_was(root.path(), &seeded, first);
+    }
+}
+
+/// What an earlier release kept, written by it: it doesn't say which recordings
+/// an Experience was made from.
+macro_rules! kept_by_an_earlier_release {
+    ($name:literal) => {
+        include_str!(concat!(
+            "../tests/fixtures/kept-experiences/",
+            $name,
+            ".json"
+        ))
+    };
+}
+
+fn keep_instead(rp: &Path, item: &solstone_core_trash::Item, kept: &str) {
+    write(
+        rp,
+        &format!(".trash/{}/kept/experiences.json", item.id),
+        kept.as_bytes(),
+    );
+}
+
+#[test]
+fn what_an_earlier_release_kept_comes_back_as_it_was() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let a = delete(rp, A, &MadeFromIt::new());
+    keep_instead(rp, &a, kept_by_an_earlier_release!("apart-first"));
+    let made = MadeFromIt::new();
+    recover_with(rp, &a, &made);
+    assert_as_it_was_and_owed(rp, &seeded, "kept by an earlier release");
+    assert!(made.skipped().is_empty(), "{:?}", made.skipped());
+}
+
+/// A stretch of A and D, deleted, with every item marked as on its way back: what
+/// a recover leaves when it stops before it moves one.
+fn stretch_marked_recovering(rp: &Path) -> Vec<solstone_core_trash::Item> {
+    let gone = delete_stretch(rp);
+    let mut members = solstone_core_trash::stretch_members(rp, &gone).unwrap();
+    members.sort_by(|a, b| a.paths.cmp(&b.paths));
+    for item in &mut members {
+        item.state = solstone_core_trash::State::Attaching;
+        item.pending = Some(solstone_core_trash::Pending {
+            action: Action::Recover,
+            surface: surface(),
+            at: after_the_delete(),
+            operation: None,
+            backups: false,
+            rest: Vec::new(),
+        });
+        write(
+            rp,
+            &format!(".trash/{}/item.json", item.id),
+            &serde_json::to_vec(item).unwrap(),
+        );
+    }
+    members
+}
+
+fn delete_stretch(rp: &Path) -> String {
+    let wall = |at: &str| crate::stretch_trash::parse_wall(at).unwrap();
+    crate::stretch_trash::trash(
+        rp,
+        wall("2026-11-10T08:00"),
+        wall("2026-11-10T11:00"),
+        surface(),
+        false,
+    )
+    .unwrap()
+    .unwrap()
+    .stretch
+    .id
+}
+
+#[test]
+fn a_stretch_that_stops_part_way_back_keeps_its_words_and_calls_none_of_them_new() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let members = stretch_marked_recovering(rp);
+    let [a, b] = [A, D].map(|key| {
+        members
+            .iter()
+            .find(|item| item.paths.iter().any(|path| path.ends_with(key)))
+            .unwrap()
+            .clone()
+    });
+    recover(rp, &a);
+    // D is still to come: nothing it gave is left out, and nothing vouches for it.
+    assert_as_it_was_and_owed(rp, &seeded, "stopped after the first");
+    assert!(solstone_core_trash::item(rp, &b.id).unwrap().is_some());
+    assert!(
+        rp.join(format!("chronicle/{DAY}/laptop/{D}/tombstone.json"))
+            .is_file()
+    );
+    crate::trash_kinds::sweep(rp, jiff::Timestamp::now());
+    assert!(solstone_core_trash::ids(rp).unwrap().is_empty());
+    assert!(experience(rp, &seeded.id).is_some());
 }

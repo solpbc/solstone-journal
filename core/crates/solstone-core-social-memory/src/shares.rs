@@ -1080,9 +1080,9 @@ mod tests {
         .unwrap();
         let composed0 = apply_composed_experience(
             root,
-            "personal",
-            "20261120",
-            &initial.id,
+            &solstone_core_facets::get_experience(root, "personal", "20261120", &initial.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Morning coffee".into(),
                 summary: "Coffee at the cafe.".into(),
@@ -1102,6 +1102,7 @@ mod tests {
             },
             "2026-11-20T10:01:00Z",
         )
+        .unwrap()
         .unwrap();
         let base_rev = composed0.revision;
         let addr = Address {
@@ -1158,9 +1159,9 @@ mod tests {
         .unwrap();
         let after_detect_compose = apply_composed_experience(
             root,
-            "personal",
-            "20261120",
-            &initial.id,
+            &solstone_core_facets::get_experience(root, "personal", "20261120", &initial.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Coffee and Doctor Visit".into(),
                 summary: "Coffee followed by a doctor visit.".into(),
@@ -1191,6 +1192,7 @@ mod tests {
             },
             "2026-11-20T12:01:00Z",
         )
+        .unwrap()
         .unwrap();
         let rev_after_a2 = after_detect_compose.revision;
 
@@ -1264,9 +1266,9 @@ mod tests {
         .unwrap();
         let after_a3 = apply_composed_experience(
             root,
-            "personal",
-            "20261120",
-            &initial.id,
+            &solstone_core_facets::get_experience(root, "personal", "20261120", &initial.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Ignored because owner holds title".into(),
                 summary: "Coffee, doctor visit, and secret pharmacy stop.".into(),
@@ -1306,6 +1308,7 @@ mod tests {
             },
             "2026-11-20T13:41:00Z",
         )
+        .unwrap()
         .unwrap();
         let rev_after_a3 = after_a3.revision;
 
@@ -1631,9 +1634,9 @@ mod tests {
         .unwrap();
         apply_composed_experience(
             root,
-            "personal",
-            "20261120",
-            &initial.id,
+            &solstone_core_facets::get_experience(root, "personal", "20261120", &initial.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Morning coffee and appointment".into(),
                 summary: "Ignored because owner holds summary".into(),
@@ -1653,6 +1656,7 @@ mod tests {
             },
             "2026-11-20T11:31:00Z",
         )
+        .unwrap()
         .unwrap();
         let h_now = hydrate(root, &addr).unwrap().unwrap();
         let share = list(root).unwrap().remove(0);

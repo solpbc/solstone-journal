@@ -22,6 +22,7 @@ pub mod dedupe;
 pub mod detect;
 pub mod email_delete;
 pub mod events;
+mod experience_sources;
 pub mod folder_admit;
 pub mod folder_erasure;
 pub mod force_notice;

@@ -907,9 +907,9 @@ mod tests {
         .unwrap();
         apply_composed_experience(
             root,
-            "personal",
-            "20261120",
-            &exp.id,
+            &solstone_core_facets::get_experience(root, "personal", "20261120", &exp.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Coffee and Errand".into(),
                 summary: "Went for coffee and ran an errand.".into(),
@@ -929,6 +929,7 @@ mod tests {
             },
             "2026-11-20T12:01:00Z",
         )
+        .unwrap()
         .unwrap();
 
         let (status, _, body) = call(

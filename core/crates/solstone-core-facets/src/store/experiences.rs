@@ -30,6 +30,10 @@ use super::error::FacetStoreError;
 use super::paths::{FacetContentKind, content_file_path, experiences_dir};
 use super::publication;
 
+mod restore;
+
+pub use restore::{ExperienceLosses, restore_experiences_snapshot};
+
 /// Errors returned by Experience store reads and mutations.
 #[derive(Debug)]
 pub enum ExperienceStoreError {
@@ -1328,23 +1332,30 @@ fn span_hours(started_at: &str, ended_at: &str) -> Option<i64> {
 
 /// Apply Talent 2 (`experience_compose`) output onto a stored Experience while preserving
 /// every owner-held field and every owner-held moment whose backing activities still live.
+///
+/// `loaded` is the row the words were composed from. When the stored row is no
+/// longer exactly that, nothing is written and the answer is `None`: a recording
+/// may have been deleted since, and the words could still tell what it said. The
+/// row's `composed_at` stays as it was, so what asked for the words still does.
 pub fn apply_composed_experience(
     root: &Path,
-    facet: &str,
-    anchor_day: &str,
-    exp_id: &str,
+    loaded: &ExperienceRecord,
     composed: ComposedExperienceUpdate,
     now_iso: &str,
-) -> Result<ExperienceRecord, ExperienceStoreError> {
+) -> Result<Option<ExperienceRecord>, ExperienceStoreError> {
+    let (facet, anchor_day, exp_id) = (&loaded.primary_facet, &loaded.anchor_day, &loaded.id);
     validate_exp_id(exp_id)?;
     locked_modify_experiences(root, facet, anchor_day, false, true, |mut rows, _| {
-        let Some(existing) = rows.iter_mut().find(|row| row.id == exp_id) else {
+        let Some(existing) = rows.iter_mut().find(|row| row.id == *exp_id) else {
             return Err(ExperienceStoreError::MissingExperience {
-                facet: facet.to_owned(),
-                anchor_day: anchor_day.to_owned(),
-                id: exp_id.to_owned(),
+                facet: facet.clone(),
+                anchor_day: anchor_day.clone(),
+                id: exp_id.clone(),
             });
         };
+        if existing != loaded {
+            return Ok((rows, false, None));
+        }
         let prior = ExperienceWordsSnapshot::from_record(existing);
         let prev_moments = existing.moments.clone();
         let prev_media: BTreeSet<String> = existing
@@ -1358,12 +1369,18 @@ pub fn apply_composed_experience(
             .map(|act| owned_key(&existing.primary_facet, act))
             .collect();
 
+        // The history names only what was written, so a title the composer gave
+        // no answer for is never taken for one it made.
+        let mut fields = Vec::new();
         if !existing.owner_holds.title && !composed.title.trim().is_empty() {
             existing.title = composed.title.trim().to_owned();
+            fields.push("title");
         }
         if !existing.owner_holds.summary && !composed.summary.trim().is_empty() {
             existing.summary = composed.summary.trim().to_owned();
+            fields.push("summary");
         }
+        fields.extend(["locations", "entity_refs", "moments"]);
         existing.locations = composed.locations;
         existing.entity_refs = composed.entity_refs;
 
@@ -1452,11 +1469,11 @@ pub fn apply_composed_experience(
         existing.updated_at = Some(now_iso.to_owned());
         existing.edits.push(json!({
             "timestamp": now_iso,
-            "actor": "experience_compose",
-            "fields": ["title", "summary", "locations", "entity_refs", "moments"]
+            "actor": COMPOSE_ACTOR,
+            "fields": fields
         }));
         let out = existing.clone();
-        Ok((rows, true, out))
+        Ok((rows, true, Some(out)))
     })
 }
 
@@ -1789,6 +1806,9 @@ pub fn set_experience_hidden(
     })
 }
 
+/// The actor an Experience's history names for what its composer wrote.
+const COMPOSE_ACTOR: &str = "experience_compose";
+
 /// The stream the Experience composer writes into `segment_refs`/`media_refs`
 /// for an activity that names no stream.
 pub const STREAMLESS_REF_STREAM: &str = "audio";
@@ -1896,90 +1916,13 @@ pub fn cascade_experiences_for_removed_segments(
                         let pfacet = exp.primary_facet.clone();
 
                         // Prune activities that were explicitly removed or are no longer live on disk.
-                        exp.activities.retain(|act| {
-                            let key = owned_key(&pfacet, act);
-                            if removed_act_set.contains(&key) {
-                                return false;
-                            }
-                            activity_still_live(root, &pfacet, act)
+                        let still_backed = cut_recordings(&mut exp, &seg_keys, &touched, |act| {
+                            !removed_act_set.contains(&owned_key(&pfacet, act))
+                                && activity_still_live(root, &pfacet, act)
                         });
-
-                        if exp.activities.is_empty() {
+                        if !still_backed {
                             retired.push(exp.id.clone());
                             continue;
-                        }
-
-                        let live_keys: BTreeSet<(String, String, String, String)> = exp
-                            .activities
-                            .iter()
-                            .map(|act| owned_key(&pfacet, act))
-                            .collect();
-                        let held_moments = exp.owner_holds.moment_ids.clone();
-
-                        exp.moments.retain_mut(|moment| {
-                            let touched_seg = moment
-                                .segment_refs
-                                .iter()
-                                .any(|sref| seg_keys.contains(sref))
-                                || moment.media_refs.iter().any(|mref| seg_keys.contains(mref))
-                                || moment
-                                    .activity_refs
-                                    .iter()
-                                    .any(|act| touched.contains(&touched_key(&pfacet, act)));
-                            moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
-                            moment.media_refs.retain(|mref| !seg_keys.contains(mref));
-                            let had_act_refs = !moment.activity_refs.is_empty();
-                            moment
-                                .activity_refs
-                                .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
-                            let lost_backing = had_act_refs && moment.activity_refs.is_empty();
-                            if (touched_seg || lost_backing) && !held_moments.contains(&moment.id) {
-                                return false;
-                            }
-                            true
-                        });
-
-                        // Strip unheld derived prose so removed recording details never linger
-                        // while experience_compose rebuilds via OwnerAsk.
-                        if !exp.owner_holds.summary {
-                            exp.summary.clear();
-                        }
-                        for addition in &mut exp.journal_additions {
-                            addition
-                                .activities
-                                .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
-                            addition.media_refs.retain(|mref| !seg_keys.contains(mref));
-                            if let Some(prior) = addition.prior.as_mut() {
-                                prior
-                                    .activities
-                                    .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
-                                prior.moments.retain_mut(|moment| {
-                                    let touched_seg = moment
-                                        .segment_refs
-                                        .iter()
-                                        .any(|sref| seg_keys.contains(sref))
-                                        || moment
-                                            .media_refs
-                                            .iter()
-                                            .any(|mref| seg_keys.contains(mref))
-                                        || moment.activity_refs.iter().any(|act| {
-                                            touched.contains(&touched_key(&pfacet, act))
-                                        });
-                                    moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
-                                    moment.media_refs.retain(|mref| !seg_keys.contains(mref));
-                                    let had_act_refs = !moment.activity_refs.is_empty();
-                                    moment
-                                        .activity_refs
-                                        .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
-                                    let lost_backing =
-                                        had_act_refs && moment.activity_refs.is_empty();
-                                    !(touched_seg || lost_backing)
-                                        || held_moments.contains(&moment.id)
-                                });
-                                if !exp.owner_holds.summary {
-                                    prior.summary.clear();
-                                }
-                            }
                         }
                         let (started_at, ended_at) =
                             compute_activities_span(root, &pfacet, &exp.activities);
@@ -2007,111 +1950,69 @@ pub fn cascade_experiences_for_removed_segments(
     Ok(result)
 }
 
-/// `(primary_facet, anchor_day, experience_id)` identifier tuple.
-pub type ExperienceTriple = (String, String, String);
+/// Take what `seg_keys` and the activities `keep` refuses gave an Experience out
+/// of it: its links, the moments resting on them, and the overview unless the
+/// owner holds it. `touched` names activities that lost some of their recordings.
+/// `false` when no activity is left, and then only the links are cut.
+fn cut_recordings(
+    exp: &mut ExperienceRecord,
+    seg_keys: &BTreeSet<String>,
+    touched: &BTreeSet<(String, String, String)>,
+    keep: impl Fn(&ActivityRef) -> bool,
+) -> bool {
+    exp.activities.retain(|act| keep(act));
+    if exp.activities.is_empty() {
+        return false;
+    }
+    let pfacet = exp.primary_facet.clone();
+    let live_keys: BTreeSet<(String, String, String, String)> = exp
+        .activities
+        .iter()
+        .map(|act| owned_key(&pfacet, act))
+        .collect();
+    let held_moments = exp.owner_holds.moment_ids.clone();
+    let cut_moment = |moment: &mut ExperienceMoment| {
+        let touched_seg = moment
+            .segment_refs
+            .iter()
+            .any(|sref| seg_keys.contains(sref))
+            || moment.media_refs.iter().any(|mref| seg_keys.contains(mref))
+            || moment
+                .activity_refs
+                .iter()
+                .any(|act| touched.contains(&touched_key(&pfacet, act)));
+        moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
+        moment.media_refs.retain(|mref| !seg_keys.contains(mref));
+        let had_act_refs = !moment.activity_refs.is_empty();
+        moment
+            .activity_refs
+            .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+        let lost_backing = had_act_refs && moment.activity_refs.is_empty();
+        !(touched_seg || lost_backing) || held_moments.contains(&moment.id)
+    };
+    exp.moments.retain_mut(cut_moment);
 
-fn add_missing<T: Clone + PartialEq>(have: &mut Vec<T>, more: &[T]) {
-    for item in more {
-        if !have.contains(item) {
-            have.push(item.clone());
-        }
+    // Strip unheld derived prose so removed recording details never linger
+    // while experience_compose rebuilds via OwnerAsk.
+    if !exp.owner_holds.summary {
+        exp.summary.clear();
     }
-}
-
-/// A kept Experience as it comes back over the one `now` in its place: as it
-/// was, with what the owner changed since.
-fn with_later_owner_edits(kept: &ExperienceRecord, now: &ExperienceRecord) -> ExperienceRecord {
-    let mut back = kept.clone();
-    let edited = &now.owner_edit_revisions;
-    let since = |revision: u64| revision > kept.revision;
-    if since(edited.title) {
-        back.title.clone_from(&now.title);
-        back.owner_holds.title = now.owner_holds.title;
-        back.owner_edit_revisions.title = edited.title;
-    }
-    if since(edited.summary) {
-        back.summary.clone_from(&now.summary);
-        back.owner_holds.summary = now.owner_holds.summary;
-        back.owner_edit_revisions.summary = edited.summary;
-    }
-    if since(edited.locations) {
-        back.locations.clone_from(&now.locations);
-        back.owner_edit_revisions.locations = edited.locations;
-    }
-    if since(edited.activities) {
-        add_missing(&mut back.activities, &now.activities);
-        if back.activities != kept.activities {
-            back.activities.sort();
-            back.started_at = kept.started_at.clone().min(now.started_at.clone());
-            back.ended_at = kept.ended_at.clone().max(now.ended_at.clone());
-            back.membership_source = now.membership_source;
-            back.owner_holds.activities = now.owner_holds.activities;
-            back.owner_edit_revisions.activities = edited.activities;
-        }
-    }
-    for moment in &now.moments {
-        let Some(&revision) = edited.moment_ids.get(&moment.id).filter(|at| since(**at)) else {
-            continue;
-        };
-        match back.moments.iter_mut().find(|had| had.id == moment.id) {
-            Some(had) => {
-                // The delete took its links to the recording, which is back.
-                let kept = std::mem::replace(had, moment.clone());
-                add_missing(&mut had.activity_refs, &kept.activity_refs);
-                add_missing(&mut had.segment_refs, &kept.segment_refs);
-                add_missing(&mut had.media_refs, &kept.media_refs);
+    for addition in &mut exp.journal_additions {
+        addition
+            .activities
+            .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+        addition.media_refs.retain(|mref| !seg_keys.contains(mref));
+        if let Some(prior) = addition.prior.as_mut() {
+            prior
+                .activities
+                .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+            prior.moments.retain_mut(cut_moment);
+            if !exp.owner_holds.summary {
+                prior.summary.clear();
             }
-            None => back.moments.push(moment.clone()),
         }
-        back.owner_holds.moment_ids.insert(moment.id.clone());
-        back.owner_edit_revisions
-            .moment_ids
-            .insert(moment.id.clone(), revision);
-        back.owner_edit_revisions.moments = edited.moments;
     }
-    back.hidden = now.hidden;
-    if back != *kept {
-        back.moments.sort_by(|a, b| a.started_at.cmp(&b.started_at));
-        back.edits
-            .extend(now.edits.iter().skip(kept.edits.len()).cloned());
-        back.revision = now.revision.saturating_add(1);
-        back.updated_at.clone_from(&now.updated_at);
-    }
-    back
-}
-
-/// Restore snapshotted Experiences when a trashed recording is recovered. What
-/// the owner changed in one meanwhile stays.
-pub fn restore_experiences_snapshot(
-    root: &Path,
-    snapshots: &[ExperienceRecord],
-) -> Result<(Vec<ExperienceTriple>, Vec<String>), ExperienceStoreError> {
-    let mut by_day: BTreeMap<(String, String), Vec<ExperienceRecord>> = BTreeMap::new();
-    for snap in snapshots {
-        by_day
-            .entry((snap.primary_facet.clone(), snap.anchor_day.clone()))
-            .or_default()
-            .push(snap.clone());
-    }
-    let mut recompose = Vec::new();
-    let mut changed_files = Vec::new();
-    for ((facet, anchor_day), group) in by_day {
-        locked_modify_experiences(root, &facet, &anchor_day, true, true, |mut rows, _| {
-            for snap in &group {
-                if let Some(existing) = rows.iter_mut().find(|row| row.id == snap.id) {
-                    *existing = with_later_owner_edits(snap, existing);
-                } else {
-                    rows.push(snap.clone());
-                }
-            }
-            Ok((rows, true, ()))
-        })?;
-        for snap in &group {
-            recompose.push((facet.clone(), anchor_day.clone(), snap.id.clone()));
-        }
-        changed_files.push(format!("facets/{facet}/experiences/{anchor_day}.jsonl"));
-    }
-    Ok((recompose, changed_files))
+    true
 }
 
 /// On trash erase, scrub `before` edit values recorded at or before `before_iso`.
@@ -2328,6 +2229,7 @@ pub(crate) fn next_day_key(day: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use super::restore::with_later_owner_edits;
     use super::*;
     use crate::create_facet;
     use tempfile::TempDir;
@@ -2483,9 +2385,9 @@ mod tests {
         // Re-composition must preserve owner-held title and held moment m1 while writing unheld summary + m2.
         let composed = apply_composed_experience(
             dir.path(),
-            "personal",
-            "20260304",
-            &created.id,
+            &get_experience(dir.path(), "personal", "20260304", &created.id)
+                .unwrap()
+                .unwrap(),
             ComposedExperienceUpdate {
                 title: "Model replacement title".to_owned(),
                 summary: "Alex had dinner and took notes.".to_owned(),
@@ -2516,7 +2418,8 @@ mod tests {
             },
             "2026-03-04T21:07:00Z",
         )
-        .expect("compose");
+        .expect("compose")
+        .expect("the row it was composed from");
         assert_eq!(composed.title, "Dinner downtown");
         assert_eq!(composed.summary, "Alex had dinner and took notes.");
         assert_eq!(composed.moments.len(), 2);
@@ -2711,6 +2614,56 @@ mod tests {
         )
         .expect("upsert")
         .expect("written")
+    }
+
+    #[test]
+    fn a_compose_writes_over_the_row_it_was_given_and_no_other() {
+        let dir = test_journal();
+        let given = detect(
+            &dir,
+            &["a1", "a2"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T09:00:00",
+        );
+        let words = |title: &str| ComposedExperienceUpdate {
+            title: title.to_owned(),
+            summary: "Two walks.".to_owned(),
+            locations: vec![],
+            entity_refs: vec![],
+            moments: vec![],
+            started_at: None,
+            ended_at: None,
+        };
+        let compose = |from: &ExperienceRecord, title: &str| {
+            apply_composed_experience(dir.path(), from, words(title), "2026-03-04T23:10:00Z")
+                .unwrap()
+        };
+        let stored = || {
+            get_experience(dir.path(), "personal", "20260304", &given.id)
+                .unwrap()
+                .unwrap()
+        };
+
+        // A history that says which words are new: this answer had no title.
+        let first = compose(&stored(), "").unwrap();
+        assert_eq!(first.title, "Detected");
+        assert!(!names(&first, "title"));
+        assert!(names(&first, "summary"));
+        assert!(names(&first, "moments"));
+
+        assert_eq!(compose(&given, "Late"), None, "it has changed since");
+        assert_eq!(stored(), first);
+
+        let next = compose(&first, "Walks").unwrap();
+        assert_eq!(next.title, "Walks");
+        assert!(names(&next, "title"));
+    }
+
+    fn names(row: &ExperienceRecord, field: &str) -> bool {
+        row.edits.last().unwrap()["fields"]
+            .as_array()
+            .unwrap()
+            .contains(&json!(field))
     }
 
     fn ids(dir: &TempDir) -> BTreeSet<String> {

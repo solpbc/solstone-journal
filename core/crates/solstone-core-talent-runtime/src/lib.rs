@@ -7195,6 +7195,11 @@ mod entity_detection_trust_retry_tests {
             };
             let state =
                 PrePostState::ExperienceCompose(Box::new(crate::experiences::ComposePreState {
+                    loaded: solstone_core_facets::get_experience(
+                        journal, "personal", "20261214", exp_id,
+                    )
+                    .unwrap()
+                    .unwrap(),
                     packet,
                 }));
             let mut prepared = PreparedTalent::new(
