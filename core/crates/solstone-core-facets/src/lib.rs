@@ -166,7 +166,7 @@ pub use store::{
 pub use store::{
     ComposedExperienceUpdate, DetectedUpsert, ExperienceActivitiesMutation,
     ExperienceCascadeResult, ExperienceCompositionInputs, ExperienceDirectPatch, ExperienceLosses,
-    ExperienceStoreError, STREAMLESS_REF_STREAM, adopt_moved_experience_rows,
+    ExperienceStoreError, ReturningActivities, STREAMLESS_REF_STREAM, adopt_moved_experience_rows,
     apply_composed_experience, cascade_experiences_for_removed_segments, compute_activities_span,
     create_owner_experience, day_holds_oversized_auto_experience, deterministic_experience_id,
     experience_composition_inputs, experience_needs_composition, get_experience,

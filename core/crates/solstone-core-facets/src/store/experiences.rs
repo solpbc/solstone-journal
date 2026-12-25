@@ -30,8 +30,10 @@ use super::error::FacetStoreError;
 use super::paths::{FacetContentKind, content_file_path, experiences_dir};
 use super::publication;
 
+mod merge;
 mod restore;
 
+pub use merge::ReturningActivities;
 pub use restore::{ExperienceLosses, restore_experiences_snapshot};
 
 /// Errors returned by Experience store reads and mutations.
@@ -2037,10 +2039,7 @@ pub fn scrub_experience_edit_befores(
                     for edit in &mut row.edits {
                         if let Some(obj) = edit.as_object_mut() {
                             let ts = obj.get("timestamp").and_then(Value::as_str).unwrap_or("");
-                            if !ts.is_empty()
-                                && ts <= before_iso
-                                && obj.remove(EDIT_BEFORE).is_some()
-                            {
+                            if !ts.is_empty() && ts <= before_iso && restore::drop_before(obj) {
                                 modified = true;
                             }
                         }
@@ -2229,7 +2228,7 @@ pub(crate) fn next_day_key(day: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::restore::with_later_owner_edits;
+    use super::merge::merged;
     use super::*;
     use crate::create_facet;
     use tempfile::TempDir;
@@ -2286,9 +2285,26 @@ mod tests {
             summary: "By the creek.".to_owned(),
             activity_refs: vec![walk],
             segment_refs: vec![recording.clone()],
-            media_refs: vec![recording],
+            media_refs: vec![recording.clone()],
         }];
-        assert_eq!(with_later_owner_edits(&kept, &kept), kept);
+        let back_over = |live: &ExperienceRecord| {
+            merged(
+                dir.path(),
+                &kept,
+                &kept,
+                live,
+                &ExperienceLosses {
+                    back: BTreeSet::from([recording.clone()]),
+                    ..Default::default()
+                },
+                &BTreeSet::from([(
+                    "20260304".to_owned(),
+                    "personal".to_owned(),
+                    "walk_180000_300".to_owned(),
+                )]),
+            )
+        };
+        assert_eq!(back_over(&kept), kept);
 
         // The delete takes the links, then the owner rewords what is left.
         let mut now = kept.clone();
@@ -2296,14 +2312,25 @@ mod tests {
         now.owner_edit_revisions
             .moment_ids
             .insert("m1".to_owned(), now.revision);
-        now.moments[0] = ExperienceMoment {
-            summary: "By the creek, at dusk.".to_owned(),
+        now.owner_holds.moment_ids.insert("m1".to_owned());
+        let cut = ExperienceMoment {
             activity_refs: vec![],
             segment_refs: vec![],
             media_refs: vec![],
             ..now.moments[0].clone()
         };
-        let back = with_later_owner_edits(&kept, &now);
+        now.moments[0] = ExperienceMoment {
+            summary: "By the creek, at dusk.".to_owned(),
+            ..cut.clone()
+        };
+        now.edits.push(json!({
+            "timestamp": "2026-03-04T22:00:00Z",
+            "actor": "owner:web",
+            "fields": ["moments"],
+            "before": {"moments": [cut]},
+            "set": {"moments": now.moments},
+        }));
+        let back = back_over(&now);
         let mut expected = kept.moments[0].clone();
         expected.summary = "By the creek, at dusk.".to_owned();
         assert_eq!(back.moments, [expected]);

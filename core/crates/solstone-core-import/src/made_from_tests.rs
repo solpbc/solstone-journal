@@ -8,6 +8,7 @@
     reason = "test code"
 )]
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -954,7 +955,13 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
     };
     let before = rows();
     recover(&delete(root_path, D, &made));
-    assert_eq!(rows(), before);
+    // The one still showing changed in between, and its number never goes back.
+    let mut after = rows();
+    for (row, was) in after.iter_mut().zip(&before) {
+        assert!(row.revision >= was.revision);
+        row.revision = was.revision;
+    }
+    assert_eq!(after, before);
 
     let d_item = delete(root_path, D, &made);
 
@@ -2141,11 +2148,7 @@ fn a_narrowed_streamless_activity_clears_its_experience_words_and_recovers_exact
         solstone_core_trash::attach(rp, kinds, &item.id, Action::Recover, surface())
     })
     .unwrap();
-    assert_eq!(
-        experience(rp, &seeded.id).unwrap(),
-        seeded,
-        "recover restores it exactly"
-    );
+    assert_as_it_was(rp, &seeded, "recover restores it exactly");
 
     let again = delete_in(rp, "phone", A, &made);
     crate::trash_kinds::with_kinds(rp, |kinds| {
@@ -2238,7 +2241,7 @@ fn a_narrowed_activity_clears_moments_that_cite_only_its_surviving_recordings() 
         solstone_core_trash::attach(rp, kinds, &item.id, Action::Recover, surface())
     })
     .unwrap();
-    assert_eq!(experience(rp, &seeded.id).unwrap(), seeded);
+    assert_as_it_was(rp, &seeded, "recover restores it exactly");
 }
 
 #[test]
@@ -2576,6 +2579,13 @@ fn owner_edits(
     .unwrap()
 }
 
+fn titled(title: &str) -> solstone_core_facets::ExperienceDirectPatch {
+    solstone_core_facets::ExperienceDirectPatch {
+        title: Some(title.to_owned()),
+        ..Default::default()
+    }
+}
+
 // What a recover leaves out.
 
 #[test]
@@ -2685,6 +2695,31 @@ fn an_activity_over_both_recordings_comes_back_without_the_erased_ones_words() {
     assert_eq!(links(&row), ["mixed"]);
     assert_eq!(heron_words(rp), Vec::<String>::new());
     assert!(!activity_words(rp).contains("heron-activity-before"));
+}
+
+#[test]
+fn an_experience_over_one_activity_lasts_as_long_as_it_did() {
+    for (first, second) in [(A, D), (D, A)] {
+        for first_back_first in [true, false] {
+            let (root, seeded) = one_activity_over_both();
+            let rp = root.path();
+            let made = MadeFromIt::new();
+            let one = delete(rp, first, &made);
+            let two = delete(rp, second, &made);
+            let order = if first_back_first {
+                [&one, &two]
+            } else {
+                [&two, &one]
+            };
+            for item in order {
+                recover(rp, item);
+            }
+            let back = experience(rp, &seeded.id).unwrap();
+            let case = format!("{first} deleted first, back first: {first_back_first}");
+            assert_eq!(back.started_at, seeded.started_at, "{case}");
+            assert_eq!(back.ended_at, seeded.ended_at, "{case}");
+        }
+    }
 }
 
 #[test]
@@ -2830,6 +2865,29 @@ fn an_erased_recordings_words_leave_the_history_of_an_owners_edits() {
 }
 
 #[test]
+fn an_owners_earlier_words_for_an_erased_recordings_moment_leave_with_it() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    reworded(
+        rp,
+        &seeded.id,
+        "m2",
+        "heron-reworded",
+        "2026-11-10T12:30:00Z",
+    );
+    reworded(rp, &seeded.id, "m2", "My second.", "2026-11-10T12:40:00Z");
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    let b = delete(rp, D, &made);
+    erase(rp, &b);
+    recover(rp, &a);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(words_of(&row, "m2"), ["My second."]);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+#[test]
 fn words_composed_before_a_delete_are_not_written_after_it() {
     let root = separate_activities();
     let rp = root.path();
@@ -2909,6 +2967,29 @@ fn a_recording_back_before_the_next_delete_is_not_counted_as_out() {
     assert_eq!(back.summary, composed.summary);
     assert_eq!(back.moments, composed.moments);
     assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+#[test]
+fn a_recording_deleted_once_is_not_counted_as_out_once_its_activity_is_taken_out() {
+    // It is still here, or it is the one deleted now.
+    for (once, activity) in [(C, "charlie"), (A, "alpha")] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+        let made = MadeFromIt::new();
+        let there_and_back = delete(rp, once, &made);
+        recover(rp, &there_and_back);
+        members(rp, &seeded.id, &[], &[activity], "2026-11-10T13:00:00Z");
+        // A moment can cite a recording none of its activities is over.
+        let from = [("bravo", D), ("bravo", A)];
+        compose(rp, &seeded.id, &from, &after_the_delete());
+        let composed = experience(rp, &seeded.id).unwrap();
+        assert!(composed.composed_at.is_some());
+        let a = delete(rp, A, &made);
+        assert_ne!(experience(rp, &seeded.id).unwrap(), composed);
+        recover(rp, &a);
+        assert_as_it_was(rp, &composed, activity);
+    }
 }
 
 #[test]
@@ -3364,5 +3445,1165 @@ fn a_stretch_that_stops_part_way_back_keeps_its_words_and_calls_none_of_them_new
     );
     crate::trash_kinds::sweep(rp, jiff::Timestamp::now());
     assert!(solstone_core_trash::ids(rp).unwrap().is_empty());
-    assert!(experience(rp, &seeded.id).is_some());
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "bravo"]);
+    assert_eq!(back.moments, seeded.moments);
+    assert_eq!(back.title, seeded.title);
+}
+
+// Every activity comes back, whichever recording does first.
+
+#[test]
+fn an_experience_keeps_every_activity_when_the_first_deleted_comes_back_first() {
+    for (first, second) in [(A, D), (D, A)] {
+        let (root, seeded, one, two) = both_deleted(first, second);
+        recover(root.path(), &one);
+        recover(root.path(), &two);
+        let back = experience(root.path(), &seeded.id).unwrap();
+        assert_eq!(links(&back), ["alpha", "bravo"], "{first} deleted first");
+        assert_eq!(back.title, seeded.title);
+        assert_eq!(back.locations, seeded.locations);
+        assert_eq!(back.entity_refs, seeded.entity_refs);
+        assert_eq!(back.started_at, seeded.started_at);
+        assert_eq!(back.ended_at, seeded.ended_at);
+        // `m3` and the overview drew on both, so they wait to be composed again.
+        assert_eq!(moment_ids(&back), ["m1", "m2"], "{first} deleted first");
+        assert_eq!(back.moments[0], seeded.moments[0]);
+        assert_eq!(back.moments[1], seeded.moments[1]);
+        assert_eq!(back.summary, "");
+        assert!(asked_to_compose(root.path(), &seeded.id));
+    }
+}
+
+#[test]
+fn a_recover_that_stopped_and_ran_again_gives_the_same_experience() {
+    for newest_first in [true, false] {
+        let (root, seeded, one, two) = both_deleted(A, D);
+        let rp = root.path();
+        let order = if newest_first {
+            [&two, &one]
+        } else {
+            [&one, &two]
+        };
+        for item in order {
+            let folder = rp.join(format!(".trash/{}", item.id));
+            let held: Vec<(std::path::PathBuf, Vec<u8>)> = ["item.json", "kept/experiences.json"]
+                .into_iter()
+                .chain(["kept/made-from.json"])
+                .map(|name| (folder.join(name), fs::read(folder.join(name)).unwrap()))
+                .collect();
+            recover(rp, item);
+            let once = experience(rp, &seeded.id).unwrap();
+            // As a stop between the last write and the item going leaves it.
+            for (path, bytes) in held {
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, bytes).unwrap();
+            }
+            recover(rp, item);
+            let mut again = experience(rp, &seeded.id).unwrap();
+            again.updated_at.clone_from(&once.updated_at);
+            assert_eq!(again, once, "newest first: {newest_first}");
+        }
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(
+            links(&back),
+            ["alpha", "bravo"],
+            "newest first: {newest_first}"
+        );
+    }
+}
+
+fn stretch_there_and_back(rp: &Path, id: &str) {
+    let gone = delete_stretch(rp);
+    assert!(experience(rp, id).is_none());
+    recover_stretch(rp, &gone);
+}
+
+fn recover_stretch(rp: &Path, gone: &str) {
+    crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::recover_stretch(
+            rp,
+            kinds,
+            gone,
+            Action::Recover,
+            surface(),
+            &solstone_core_removals::OperationId::fresh(jiff::Timestamp::now()),
+        )
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_stretch_that_comes_back_brings_its_experience_back_whole() {
+    let root = separate_activities();
+    let seeded = seed_over_two(root.path());
+    stretch_there_and_back(root.path(), &seeded.id);
+    assert_as_it_was_and_owed(root.path(), &seeded, "stretch");
+}
+
+#[test]
+fn a_stretch_inside_one_activity_brings_its_experience_back_whole() {
+    let (root, seeded) = one_activity_over_both();
+    stretch_there_and_back(root.path(), &seeded.id);
+    assert_as_it_was_and_owed(root.path(), &seeded, "stretch");
+}
+
+#[test]
+fn what_the_owner_wrote_between_two_recovers_stays() {
+    let (root, seeded, one, two) = both_deleted(A, D);
+    let rp = root.path();
+    recover(rp, &one);
+    owner_edits(rp, &seeded.id, titled("My own name for it"));
+    recover(rp, &two);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(back.title, "My own name for it");
+    assert!(back.owner_holds.title);
+    assert_eq!(links(&back), ["alpha", "bravo"]);
+}
+
+#[test]
+fn what_the_owner_wrote_between_two_deletes_comes_back_with_the_second() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let made = MadeFromIt::new();
+    let one = delete(rp, A, &made);
+    owner_edits(rp, &seeded.id, titled("My own name for it"));
+    let two = delete(rp, D, &made);
+    recover(rp, &one);
+    recover(rp, &two);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(back.title, "My own name for it");
+    assert!(back.owner_holds.title);
+    assert_eq!(links(&back), ["alpha", "bravo"]);
+}
+
+#[test]
+fn an_activity_the_owner_took_out_while_a_recording_waited_stays_out() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+    let a = delete(rp, A, &MadeFromIt::new());
+    solstone_core_facets::mutate_experience_activities(
+        rp,
+        "work",
+        DAY,
+        &seeded.id,
+        solstone_core_facets::ExperienceActivitiesMutation {
+            add: vec![],
+            remove: vec![exp_ref("laptop", "charlie")],
+            note: None,
+        },
+        "owner:web",
+        "2026-11-10T13:00:00Z",
+    )
+    .unwrap();
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "bravo"]);
+    assert_eq!(
+        back.owner_holds.excluded_activities,
+        [exp_ref("laptop", "charlie")]
+    );
+}
+
+#[test]
+fn a_moment_that_cites_one_of_its_activitys_recordings_comes_back_once() {
+    let root = journal();
+    let rp = root.path();
+    let rows = [
+        activity("alpha", &[A], "planning the launch"),
+        activity("bravo", &[C, D], "heron talk"),
+    ];
+    let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    let seeded = seed_over_two(rp);
+    stretch_there_and_back(rp, &seeded.id);
+    assert_as_it_was_and_owed(rp, &seeded, "stretch");
+}
+
+fn edited_at(
+    rp: &Path,
+    id: &str,
+    patch: solstone_core_facets::ExperienceDirectPatch,
+    at: &str,
+) -> solstone_core_facets::ExperienceRecord {
+    solstone_core_facets::update_experience_direct(rp, "work", DAY, id, patch, "owner:web", at)
+        .unwrap()
+}
+
+/// The live row's moments as the page sends them back, with one changed.
+fn moments_with(
+    rp: &Path,
+    id: &str,
+    change: impl FnOnce(&mut Vec<solstone_core_facets::ExperienceMoment>),
+) -> solstone_core_facets::ExperienceDirectPatch {
+    let mut moments = experience(rp, id).unwrap().moments;
+    change(&mut moments);
+    solstone_core_facets::ExperienceDirectPatch {
+        moments: Some(moments),
+        ..Default::default()
+    }
+}
+
+fn reworded(rp: &Path, id: &str, moment: &str, words: &str, at: &str) {
+    let patch = moments_with(rp, id, |moments| {
+        let one = moments.iter_mut().find(|m| m.id == moment).unwrap();
+        one.summary = words.to_owned();
+    });
+    edited_at(rp, id, patch, at);
+}
+
+fn without_moment(rp: &Path, id: &str, moment: &str, at: &str) {
+    let patch = moments_with(rp, id, |moments| moments.retain(|m| m.id != moment));
+    edited_at(rp, id, patch, at);
+}
+
+fn words_of(row: &solstone_core_facets::ExperienceRecord, id: &str) -> Vec<String> {
+    row.moments
+        .iter()
+        .filter(|m| m.id == id)
+        .map(|m| m.summary.clone())
+        .collect()
+}
+
+fn members(
+    rp: &Path,
+    id: &str,
+    add: &[&str],
+    remove: &[&str],
+    at: &str,
+) -> solstone_core_facets::ExperienceRecord {
+    let refs = |ids: &[&str]| ids.iter().map(|id| exp_ref("laptop", id)).collect();
+    solstone_core_facets::mutate_experience_activities(
+        rp,
+        "work",
+        DAY,
+        id,
+        solstone_core_facets::ExperienceActivitiesMutation {
+            add: refs(add),
+            remove: refs(remove),
+            note: None,
+        },
+        "owner:web",
+        at,
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_moment_the_owner_took_out_between_two_deletes_stays_out() {
+    // `m3` is drawn from both, so each copy has it with its own links.
+    for (gone, held) in [("m2", true), ("m2", false), ("m3", true)] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+            if held {
+                row.owner_holds.moment_ids.insert(gone.to_owned());
+            }
+        });
+        let made = MadeFromIt::new();
+        let one = delete(rp, A, &made);
+        without_moment(rp, &seeded.id, gone, "2026-11-10T13:00:00Z");
+        let two = delete(rp, D, &made);
+        recover(rp, &one);
+        recover(rp, &two);
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(links(&back), ["alpha", "bravo"]);
+        assert!(!moment_ids(&back).contains(&gone), "{gone} held: {held}");
+        assert!(moment_ids(&back).contains(&"m1"), "{gone} held: {held}");
+    }
+}
+
+#[test]
+fn a_moment_written_again_after_the_owner_took_it_out_stays() {
+    let root = separate_activities();
+    let rp = root.path();
+    let words = "Composed again from bravo.";
+    let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+        row.moments[1] = exp_moment("m2", words, vec![], &[]);
+        row.owner_holds.moment_ids.insert("m2".to_owned());
+    });
+    let made = MadeFromIt::new();
+    let one = delete(rp, A, &made);
+    without_moment(rp, &seeded.id, "m2", "2026-11-10T13:00:00Z");
+    compose(rp, &seeded.id, &[("bravo", D)], &after_the_delete());
+    let two = delete(rp, D, &made);
+    recover(rp, &one);
+    recover(rp, &two);
+    let back = experience(rp, &seeded.id).unwrap();
+    let written = back.moments.iter().filter(|m| m.summary == words).count();
+    assert_eq!(written, 1);
+}
+
+#[test]
+fn a_moment_the_owner_took_out_while_a_recording_waited_stays_out() {
+    for (held, added) in [(true, false), (false, false), (true, true), (false, true)] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+            if held {
+                row.owner_holds.moment_ids.insert("m3".to_owned());
+            }
+            row.moments[2].activity_refs = vec![exp_ref("laptop", "bravo")];
+            row.moments[2].segment_refs = vec![at(D)];
+        });
+        let a = delete(rp, A, &MadeFromIt::new());
+        without_moment(rp, &seeded.id, "m3", "2026-11-10T13:00:00Z");
+        if added {
+            // A copy that doesn't say what left before it, and an activity it lacks.
+            change_kept(rp, &a, |kept| drop(kept.remove("sources")));
+            members(rp, &seeded.id, &["charlie"], &[], "2026-11-10T13:10:00Z");
+        }
+        recover(rp, &a);
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(moment_ids(&back), ["m1", "m2"], "{held} {added}");
+    }
+}
+
+#[test]
+fn what_the_owner_wrote_in_two_moments_at_two_times_all_stays() {
+    for linked in ["to its activity", "to its recording", "to nothing"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+            if linked != "to its activity" {
+                row.moments[1].activity_refs.clear();
+            }
+            if linked == "to nothing" {
+                row.moments[1].segment_refs.clear();
+                row.owner_holds.moment_ids.insert("m2".to_owned());
+            }
+        });
+        let made = MadeFromIt::new();
+        let one = delete(rp, A, &made);
+        reworded(rp, &seeded.id, "m2", "My second.", "2026-11-10T13:00:00Z");
+        let two = delete(rp, D, &made);
+        recover(rp, &one);
+        reworded(rp, &seeded.id, "m1", "My first.", "2026-11-10T14:00:00Z");
+        recover(rp, &two);
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(words_of(&back, "m1"), ["My first."], "linked: {linked}");
+        assert_eq!(words_of(&back, "m2"), ["My second."], "linked: {linked}");
+        for id in ["m1", "m2"] {
+            assert!(back.owner_holds.moment_ids.contains(id));
+            assert!(back.owner_edit_revisions.moment_ids.contains_key(id));
+        }
+        // Each edit is told once, in the order they were made.
+        let times: Vec<&str> = back
+            .edits
+            .iter()
+            .filter(|edit| edit["fields"] == json!(["moments"]))
+            .map(|edit| edit["timestamp"].as_str().unwrap())
+            .collect();
+        assert_eq!(times, ["2026-11-10T13:00:00Z", "2026-11-10T14:00:00Z"]);
+    }
+}
+
+/// What an edit replaced goes when a recording that may have given it is out. The
+/// others it listed weren't changed by it, and an earlier edit of one still counts.
+#[test]
+fn an_edit_that_lost_what_it_replaced_counts_only_for_the_moment_it_changed() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+        row.owner_holds.moment_ids.insert("m2".to_owned());
+    });
+    let made = MadeFromIt::new();
+    let c = delete(rp, C, &made);
+    let a = delete(rp, A, &made);
+    reworded(rp, &seeded.id, "m2", "My second.", "2026-11-10T13:00:00Z");
+    let d = delete(rp, D, &made);
+    recover(rp, &a);
+    reworded(rp, &seeded.id, "m1", "My first.", "2026-11-10T14:00:00Z");
+    recover(rp, &c);
+    let last = |rp: &Path| experience(rp, &seeded.id).unwrap().edits.pop().unwrap();
+    assert_eq!(last(rp)["timestamp"], "2026-11-10T14:00:00Z");
+    assert!(last(rp).get("before").is_none(), "{}", last(rp));
+    recover(rp, &d);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "bravo", "charlie"]);
+    assert_eq!(words_of(&back, "m1"), ["My first."]);
+    assert_eq!(words_of(&back, "m2"), ["My second."]);
+}
+
+#[test]
+fn a_moment_the_owner_reworded_after_taking_it_out_elsewhere_stays() {
+    // It came back with the first recording. The later of the two edits counts.
+    for (reworded_at, stays) in [
+        ("2026-11-10T14:00:00Z", true),
+        ("2026-11-10T12:30:00Z", false),
+    ] {
+        for linked in [true, false] {
+            let root = separate_activities();
+            let rp = root.path();
+            let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+                if !linked {
+                    row.moments[1].activity_refs.clear();
+                    row.moments[1].segment_refs.clear();
+                }
+                row.owner_holds.moment_ids.insert("m2".to_owned());
+            });
+            let made = MadeFromIt::new();
+            let one = delete(rp, A, &made);
+            without_moment(rp, &seeded.id, "m2", "2026-11-10T13:00:00Z");
+            let two = delete(rp, D, &made);
+            recover(rp, &one);
+            reworded(rp, &seeded.id, "m2", "My second.", reworded_at);
+            recover(rp, &two);
+            let back = experience(rp, &seeded.id).unwrap();
+            let wanted: &[&str] = if stays { &["My second."] } else { &[] };
+            assert_eq!(words_of(&back, "m2"), wanted, "{reworded_at} {linked}");
+            assert_eq!(
+                back.owner_holds.moment_ids.contains("m2"),
+                stays,
+                "{reworded_at} {linked}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_moment_that_took_anothers_number_is_not_taken_for_it() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let a = delete(rp, A, &MadeFromIt::new());
+    compose(rp, &seeded.id, &[("bravo", D)], &after_the_delete());
+    reworded(rp, &seeded.id, "m1", "My talk.", &after_the_delete());
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    let find = |words: &str| {
+        let mut found = back.moments.iter().filter(|m| m.summary == words);
+        let one = found.next().expect(words);
+        assert!(found.next().is_none(), "{words}");
+        one
+    };
+    let mine = find("My talk.");
+    assert_eq!(mine.id, "m1");
+    assert_eq!(mine.activity_refs, [exp_ref("laptop", "bravo")]);
+    assert_eq!(mine.segment_refs, [at(D)]);
+    assert!(back.owner_holds.moment_ids.contains("m1"));
+    let planning = find("Planning.");
+    assert_eq!(planning.activity_refs, [exp_ref("laptop", "alpha")]);
+    assert_eq!(planning.segment_refs, [at(A)]);
+    assert!(!back.owner_holds.moment_ids.contains(&planning.id));
+    let ids: std::collections::BTreeSet<&str> = moment_ids(&back).into_iter().collect();
+    assert_eq!(ids.len(), back.moments.len(), "no number twice");
+    // The compose wrote `bravo`'s own moment again, so its older words stay out.
+    let older = |m: &solstone_core_facets::ExperienceMoment| m.summary == "heron-moment";
+    assert!(!back.moments.iter().any(older));
+}
+
+#[test]
+fn an_older_copy_brings_back_what_rests_on_an_activity_that_was_only_narrowed() {
+    let root = journal();
+    let rp = root.path();
+    let rows = [
+        activity("alpha", &[A, C], "planning the launch"),
+        activity("delta", &[D], "a walk"),
+    ];
+    let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    let alpha = || exp_ref("laptop", "alpha");
+    let seeded = seed_experience(
+        rp,
+        vec![alpha()],
+        "Planning.",
+        vec![
+            exp_moment("m1", "Planning.", vec![alpha()], &[at(A)]),
+            exp_moment("m2", "Reviewing.", vec![alpha()], &[at(C)]),
+        ],
+        &[],
+        |_| {},
+    );
+    let a = delete(rp, A, &MadeFromIt::new());
+    change_kept(rp, &a, |kept| drop(kept.remove("sources")));
+    assert_eq!(moment_ids(&experience(rp, &seeded.id).unwrap()).len(), 0);
+    members(rp, &seeded.id, &["delta"], &[], "2026-11-10T13:00:00Z");
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "delta"]);
+    assert_eq!(back.moments, seeded.moments);
+    assert_eq!(back.summary, "Planning.");
+}
+
+#[test]
+fn a_copy_does_not_count_its_own_recording_as_taken_out_before_it() {
+    let (root, seeded, _a, b) = both_deleted(A, D);
+    let rp = root.path();
+    let bytes = solstone_core_trash::kept(rp, &b.id, super::KEPT_EXPERIENCES)
+        .unwrap()
+        .unwrap();
+    let kept: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(
+        kept["sources"][0]["left"],
+        json!([format!("{DAY}/laptop/{A}")])
+    );
+    let copy: solstone_core_facets::ExperienceRecord =
+        serde_json::from_value(kept["records"][0].clone()).unwrap();
+    recover(rp, &b);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(back.moments, copy.moments);
+    assert_eq!(back.activities, copy.activities);
+    // What the first delete took a part in is all that is left out.
+    assert_eq!(back.title, "");
+}
+
+#[test]
+fn a_moment_drawn_from_both_recordings_that_the_owner_reworded_comes_back_once() {
+    for (first, second) in [(A, D), (D, A)] {
+        for first_back_first in [true, false] {
+            let root = separate_activities();
+            let rp = root.path();
+            let seeded = seed_over_two(rp);
+            reworded(rp, &seeded.id, "m3", "My own.", "2026-11-10T12:30:00Z");
+            let made = MadeFromIt::new();
+            let one = delete(rp, first, &made);
+            let two = delete(rp, second, &made);
+            let order = if first_back_first {
+                [&one, &two]
+            } else {
+                [&two, &one]
+            };
+            for item in order {
+                recover(rp, item);
+            }
+            let case = format!("{first} deleted first, back first: {first_back_first}");
+            let back = experience(rp, &seeded.id).unwrap();
+            assert_eq!(moment_ids(&back), ["m1", "m2", "m3"], "{case}");
+            let one = the_shared_moment(&back, &case);
+            assert_eq!(one.activity_refs, seeded.moments[2].activity_refs, "{case}");
+            assert_eq!(one.segment_refs, seeded.moments[2].segment_refs, "{case}");
+        }
+    }
+}
+
+/// The one of `m3` there is, with its links in order.
+fn the_shared_moment(
+    row: &solstone_core_facets::ExperienceRecord,
+    case: &str,
+) -> solstone_core_facets::ExperienceMoment {
+    let all: Vec<_> = row
+        .moments
+        .iter()
+        .filter(|m| m.summary == "My own.")
+        .collect();
+    assert_eq!(all.len(), 1, "{case}");
+    let mut one = all[0].clone();
+    assert_eq!(one.id, "m3", "{case}");
+    assert!(row.owner_holds.moment_ids.contains("m3"), "{case}");
+    one.activity_refs.sort();
+    one.segment_refs.sort();
+    one
+}
+
+#[test]
+fn a_moment_drawn_from_both_recordings_has_no_link_to_the_one_that_was_erased() {
+    for (first, second) in [(A, D), (D, A)] {
+        for erase_first in [true, false] {
+            let root = separate_activities();
+            let rp = root.path();
+            let seeded = seed_over_two(rp);
+            reworded(rp, &seeded.id, "m3", "My own.", "2026-11-10T12:30:00Z");
+            let made = MadeFromIt::new();
+            let one = delete(rp, first, &made);
+            let two = delete(rp, second, &made);
+            let (gone, back, key) = if erase_first {
+                (&one, &two, second)
+            } else {
+                (&two, &one, first)
+            };
+            erase(rp, gone);
+            recover(rp, back);
+            let case = format!("{first} deleted first, erased: {erase_first}");
+            let row = experience(rp, &seeded.id).unwrap();
+            let shared = the_shared_moment(&row, &case);
+            let left = if key == A { "alpha" } else { "bravo" };
+            assert_eq!(shared.activity_refs, [exp_ref("laptop", left)], "{case}");
+            assert_eq!(shared.segment_refs, [at(key)], "{case}");
+        }
+    }
+}
+
+#[test]
+fn a_moment_gets_no_link_to_a_recording_that_may_still_be_out() {
+    for case in ["a damaged marker", "another recording of that time"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let all = ["alpha", "bravo", "charlie"];
+        let seeded = seed_over(rp, &all, |row| {
+            row.moments[2].activity_refs = all.map(|id| exp_ref("laptop", id)).to_vec();
+            row.moments[2].segment_refs = vec![at(A), at(D), at(C)];
+        });
+        reworded(rp, &seeded.id, "m3", "My own.", "2026-11-10T12:30:00Z");
+        let made = MadeFromIt::new();
+        let [a, d, _c] = [A, D, C].map(|key| delete(rp, key, &made));
+        recover(rp, &a);
+        let place = format!("chronicle/{DAY}/laptop/{C}");
+        if case == "a damaged marker" {
+            fs::write(rp.join(&place).join("tombstone.json"), b"{not json").unwrap();
+        } else {
+            write(rp, &format!("{place}_again/audio.flac"), b"sound");
+        }
+        recover(rp, &d);
+        let shared = the_shared_moment(&experience(rp, &seeded.id).unwrap(), case);
+        let both = [exp_ref("laptop", "alpha"), exp_ref("laptop", "bravo")];
+        assert_eq!(shared.activity_refs, both, "{case}");
+        assert_eq!(shared.segment_refs, [at(A), at(D)], "{case}");
+    }
+}
+
+#[test]
+fn earlier_words_stay_out_while_a_recording_may_still_be_out() {
+    let damage = |rp: &Path| {
+        let marker = format!("chronicle/{DAY}/laptop/{C}/tombstone.json");
+        fs::write(rp.join(marker), b"{not json").unwrap();
+    };
+    let edit_at = |row: &solstone_core_facets::ExperienceRecord, at: &str| {
+        let made = row.edits.iter().find(|edit| edit["timestamp"] == at);
+        made.unwrap().clone()
+    };
+    let all = ["alpha", "bravo", "charlie"];
+
+    // The row in its place lost them, and the copy that comes back has them.
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &all, |_| {});
+    let made = MadeFromIt::new();
+    let [a, d, _c] = [A, D, C].map(|key| delete(rp, key, &made));
+    recover(rp, &a);
+    damage(rp);
+    recover(rp, &d);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), all);
+    let edit = edit_at(&back, "2026-11-10T11:30:00Z");
+    assert!(edit.get("before").is_none(), "{edit}");
+    assert_eq!(back.journal_additions[0].prior, None);
+
+    // The copy has them, and the row in its place lost them to an erase. What
+    // the edit didn't change goes too.
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &all, |_| {});
+    reworded(rp, &seeded.id, "m1", "My first.", "2026-11-10T12:30:00Z");
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    erase(rp, &delete(rp, C, &made));
+    damage(rp);
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    let edit = edit_at(&back, "2026-11-10T12:30:00Z");
+    assert!(edit.get("before").is_none(), "{edit}");
+    let set = edit["set"]["moments"].as_array().unwrap();
+    let words: Vec<&Value> = set.iter().map(|moment| &moment["summary"]).collect();
+    assert_eq!(words, ["My first."]);
+}
+
+#[test]
+fn two_moments_in_the_same_words_at_two_times_stay_two() {
+    for held in [true, false] {
+        for first_back_first in [true, false] {
+            let root = separate_activities();
+            let rp = root.path();
+            let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+                row.moments.truncate(2);
+                for moment in &mut row.moments {
+                    moment.summary = "Stand-up.".to_owned();
+                    if held {
+                        row.owner_holds.moment_ids.insert(moment.id.clone());
+                    }
+                }
+                row.moments[1].started_at = "2026-11-10 10:00".to_owned();
+                row.moments[1].ended_at = "2026-11-10 10:10".to_owned();
+            });
+            let made = MadeFromIt::new();
+            let one = delete(rp, A, &made);
+            let two = delete(rp, D, &made);
+            let order = if first_back_first {
+                [&one, &two]
+            } else {
+                [&two, &one]
+            };
+            for item in order {
+                recover(rp, item);
+            }
+            let back = experience(rp, &seeded.id).unwrap();
+            assert_eq!(back.moments, seeded.moments, "{held} {first_back_first}");
+        }
+    }
+}
+
+#[test]
+fn an_experience_muted_while_a_recording_waited_stays_muted() {
+    let mute = |rp: &Path, id: &str, hidden: bool, at: &str| {
+        solstone_core_facets::set_experience_hidden(
+            rp,
+            "work",
+            DAY,
+            id,
+            hidden,
+            "owner:web",
+            None,
+            at,
+        )
+        .unwrap();
+    };
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let made = MadeFromIt::new();
+    let one = delete(rp, A, &made);
+    mute(rp, &seeded.id, true, "2026-11-10T13:00:00Z");
+    recover(rp, &one);
+    assert!(experience(rp, &seeded.id).unwrap().hidden);
+
+    // Muted between two deletes, and the first deleted comes back first.
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let one = delete(rp, A, &made);
+    mute(rp, &seeded.id, true, "2026-11-10T13:00:00Z");
+    let two = delete(rp, D, &made);
+    recover(rp, &one);
+    recover(rp, &two);
+    assert!(experience(rp, &seeded.id).unwrap().hidden);
+
+    // Unless the owner has shown it again since.
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let one = delete(rp, A, &made);
+    mute(rp, &seeded.id, true, "2026-11-10T13:00:00Z");
+    let two = delete(rp, D, &made);
+    recover(rp, &one);
+    mute(rp, &seeded.id, true, "2026-11-10T14:00:00Z");
+    mute(rp, &seeded.id, false, "2026-11-10T14:10:00Z");
+    recover(rp, &two);
+    assert!(!experience(rp, &seeded.id).unwrap().hidden);
+}
+
+#[test]
+fn an_activity_the_owner_added_while_a_recording_waited_joins_what_comes_back() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let a = delete(rp, A, &MadeFromIt::new());
+    members(rp, &seeded.id, &["charlie"], &[], "2026-11-10T13:00:00Z");
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "bravo", "charlie"]);
+    assert_eq!(back.moments, seeded.moments);
+    assert_eq!(back.title, seeded.title);
+    assert_eq!(back.summary, seeded.summary);
+    assert!(back.owner_holds.activities);
+    assert_eq!(back.composed_at, None, "none of it is from `charlie`");
+    assert!(asked_to_compose(rp, &seeded.id));
+}
+
+#[test]
+fn an_activity_taken_out_on_one_side_and_put_back_on_the_other_follows_the_later() {
+    let taken_out = "2026-11-10T13:00:00Z";
+    for (then, listed) in [
+        // Put back after it was taken out, or before; or only listed by an edit
+        // of another activity.
+        (Some(("charlie", "2026-11-10T14:00:00Z")), true),
+        (Some(("charlie", "2026-11-10T12:30:00Z")), false),
+        (Some(("golf", "2026-11-10T14:00:00Z")), false),
+        (None, false),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        with_golf(rp);
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+        let made = MadeFromIt::new();
+        let one = delete(rp, A, &made);
+        members(rp, &seeded.id, &[], &["charlie"], taken_out);
+        let two = delete(rp, D, &made);
+        recover(rp, &one);
+        if let Some((activity, at)) = then {
+            if activity == "charlie" {
+                members(rp, &seeded.id, &[], &["charlie"], "2026-11-10T12:20:00Z");
+            }
+            members(rp, &seeded.id, &[activity], &[], at);
+        }
+        recover(rp, &two);
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(links(&back).contains(&"charlie"), listed, "{then:?}");
+        assert_eq!(
+            back.owner_holds.excluded_activities.is_empty(),
+            listed,
+            "{then:?}"
+        );
+        assert!(links(&back).starts_with(&["alpha", "bravo"]), "{then:?}");
+    }
+}
+
+/// A journal where `golf` is over one more recording.
+fn with_golf(rp: &Path) {
+    let day = format!("facets/work/activities/{DAY}.jsonl");
+    let mut rows = fs::read_to_string(rp.join(&day)).unwrap();
+    rows.push_str(&format!("{}\n", activity("golf", &[B], "a walk")));
+    write(rp, &day, rows.as_bytes());
+}
+
+/// An erase drops what earlier edits replaced. One that added `golf` still lists
+/// `charlie`, and that doesn't put it back. One that did put it back still does.
+/// The one that took it out can have lost what it replaced too.
+#[test]
+fn an_activity_only_listed_by_an_edit_that_lost_what_it_replaced_stays_out() {
+    for (out_at_first, both_lost) in [(false, false), (false, true), (true, false)] {
+        let root = separate_activities();
+        let rp = root.path();
+        with_golf(rp);
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+        let made = MadeFromIt::new();
+        let charlie: &[&str] = &["charlie"];
+        if out_at_first {
+            members(rp, &seeded.id, &[], charlie, "2026-11-10T12:30:00Z");
+        }
+        let one = delete(rp, A, &made);
+        if !out_at_first {
+            members(rp, &seeded.id, &[], charlie, "2026-11-10T13:00:00Z");
+        }
+        let two = delete(rp, D, &made);
+        if both_lost {
+            change_kept(rp, &two, |kept| {
+                let edits = kept["records"][0]["edits"].as_array_mut().unwrap();
+                let took_out = edits.last_mut().unwrap().as_object_mut().unwrap();
+                assert_eq!(took_out["timestamp"], "2026-11-10T13:00:00Z");
+                took_out.remove("before").unwrap();
+            });
+        }
+        recover(rp, &one);
+        let add: &[&str] = if out_at_first {
+            &["charlie", "golf"]
+        } else {
+            &["golf"]
+        };
+        members(rp, &seeded.id, add, &[], "2026-11-10T14:00:00Z");
+        let walk = delete(rp, B, &made);
+        erase(rp, &walk);
+        let last = experience(rp, &seeded.id).unwrap().edits.pop().unwrap();
+        assert_eq!(last["timestamp"], "2026-11-10T14:00:00Z");
+        assert!(last.get("before").is_none(), "{last}");
+        recover(rp, &two);
+        let back = experience(rp, &seeded.id).unwrap();
+        let wanted: &[&str] = if out_at_first {
+            &["alpha", "bravo", "charlie"]
+        } else {
+            &["alpha", "bravo"]
+        };
+        assert_eq!(links(&back), wanted);
+        let excluded = &back.owner_holds.excluded_activities;
+        assert_eq!(
+            excluded.contains(&exp_ref("laptop", "charlie")),
+            !out_at_first
+        );
+    }
+}
+
+#[test]
+fn the_later_of_two_edits_of_one_thing_wins() {
+    for (between_deletes, between_recovers, wins) in [
+        ("2026-11-10T13:00:00Z", "2026-11-10T14:00:00Z", "Second"),
+        ("2026-11-10T14:00:00+00:00", "2026-11-10T13:59:00Z", "First"),
+        // Two offsets of one instant, and a time that says nothing.
+        (
+            "2026-11-10T14:00:00Z",
+            "2026-11-10T07:00:00-07:00",
+            "Second",
+        ),
+        ("2026-11-10T14:00:00Z", "yesterday", "Second"),
+        ("yesterday", "2026-11-10T14:00:00Z", "Second"),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let patch = |words: &str| solstone_core_facets::ExperienceDirectPatch {
+            title: Some(words.to_owned()),
+            summary: Some(words.to_owned()),
+            locations: Some(vec![words.to_owned()]),
+            ..Default::default()
+        };
+        let made = MadeFromIt::new();
+        let one = delete(rp, A, &made);
+        edited_at(rp, &seeded.id, patch("First"), between_deletes);
+        let two = delete(rp, D, &made);
+        recover(rp, &one);
+        edited_at(rp, &seeded.id, patch("Second"), between_recovers);
+        recover(rp, &two);
+        let back = experience(rp, &seeded.id).unwrap();
+        let case = format!("{between_deletes} {between_recovers}");
+        assert_eq!(back.title, wins, "{case}");
+        assert_eq!(back.summary, wins, "{case}");
+        assert_eq!(back.locations, [wins], "{case}");
+        assert!(back.owner_holds.title && back.owner_holds.summary);
+    }
+}
+
+#[test]
+fn three_recordings_come_back_in_any_order() {
+    for order in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+            row.moments.push(exp_moment(
+                "m4",
+                "Reviewing.",
+                vec![exp_ref("laptop", "charlie")],
+                &[at(C)],
+            ));
+        });
+        edited_at(
+            rp,
+            &seeded.id,
+            titled("My own name for it"),
+            "2026-11-10T12:30:00Z",
+        );
+        reworded(rp, &seeded.id, "m4", "My review.", "2026-11-10T12:40:00Z");
+        let made = MadeFromIt::new();
+        let items = [A, D, C].map(|key| delete(rp, key, &made));
+        assert!(experience(rp, &seeded.id).is_none());
+        let mut number = 0;
+        for at in order {
+            recover(rp, &items[at]);
+            let now = experience(rp, &seeded.id).unwrap().revision;
+            assert!(now >= number, "{order:?}");
+            number = now;
+        }
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(links(&back), ["alpha", "bravo", "charlie"], "{order:?}");
+        assert_eq!(back.title, "My own name for it", "{order:?}");
+        assert_eq!(back.started_at, seeded.started_at, "{order:?}");
+        assert_eq!(back.ended_at, seeded.ended_at, "{order:?}");
+        let ids = moment_ids(&back);
+        assert_eq!(words_of(&back, "m4"), ["My review."], "{order:?}");
+        for id in ["m1", "m2", "m4"] {
+            assert!(ids.contains(&id), "{order:?} {ids:?}");
+        }
+        assert_eq!(back.edits.len(), seeded.edits.len() + 2, "{order:?}");
+    }
+}
+
+/// The owner edits it between the deletes, and again after each recording that
+/// comes back. The last edit of each thing is what it says in the end.
+#[test]
+fn edits_between_three_deletes_and_recovers_all_stay_in_any_order() {
+    for order in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+            row.moments.push(exp_moment(
+                "m4",
+                "Reviewing.",
+                vec![exp_ref("laptop", "charlie")],
+                &[at(C)],
+            ));
+        });
+        let id = &seeded.id;
+        let made = MadeFromIt::new();
+        let mut says = BTreeMap::from([
+            ("m1", "Planning.".to_owned()),
+            ("m2", "heron-moment".to_owned()),
+            ("m4", "Reviewing.".to_owned()),
+        ]);
+        let moments = ["m1", "m2", "m4"];
+        let mut items = vec![delete(rp, A, &made)];
+        for (key, moment, time) in [(D, "m2", "13:00"), (C, "m4", "13:10")] {
+            let words = format!("{moment} at {time}");
+            reworded(rp, id, moment, &words, &format!("2026-11-10T{time}:00Z"));
+            says.insert(moment, words);
+            items.push(delete(rp, key, &made));
+        }
+        for (at, time) in order.into_iter().zip(["14:00", "14:10", "14:20"]) {
+            recover(rp, &items[at]);
+            let words = format!("{} at {time}", moments[at]);
+            let when = format!("2026-11-10T{time}:00Z");
+            reworded(rp, id, moments[at], &words, &when);
+            says.insert(moments[at], words);
+            edited_at(rp, id, titled(&format!("Named at {time}")), &when);
+        }
+        let back = experience(rp, id).unwrap();
+        assert_eq!(links(&back), ["alpha", "bravo", "charlie"], "{order:?}");
+        assert_eq!(back.title, "Named at 14:20", "{order:?}");
+        for (moment, words) in says {
+            assert_eq!(words_of(&back, moment), [words], "{order:?} {moment}");
+            assert!(back.owner_holds.moment_ids.contains(moment), "{order:?}");
+        }
+    }
+}
+
+#[test]
+fn an_experiences_number_goes_up_with_what_it_says_and_never_down() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    let made = MadeFromIt::new();
+    let number = || experience(rp, &seeded.id).unwrap().revision;
+    let a = delete(rp, A, &made);
+    let cut = number();
+    assert!(cut > seeded.revision);
+    let held: Vec<(std::path::PathBuf, Vec<u8>)> =
+        ["item.json", "kept/experiences.json", "kept/made-from.json"]
+            .into_iter()
+            .map(|name| {
+                let path = rp.join(format!(".trash/{}/{name}", a.id));
+                let bytes = fs::read(&path).unwrap();
+                (path, bytes)
+            })
+            .collect();
+    recover(rp, &a);
+    let back = number();
+    assert!(back > cut);
+    // Run again after a stop, it says nothing new.
+    for (path, bytes) in held {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+    recover(rp, &a);
+    assert_eq!(number(), back);
+}
+
+#[test]
+fn what_a_share_waits_for_still_waits_when_a_recording_comes_back() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+        row.journal_additions[0].activities =
+            vec![exp_ref("laptop", "alpha"), exp_ref("laptop", "bravo")];
+        row.journal_additions[0].media_refs = vec![at(A), at(D)];
+    });
+    for first_back_first in [true, false] {
+        let made = MadeFromIt::new();
+        let one = delete(rp, A, &made);
+        let two = delete(rp, D, &made);
+        let order = if first_back_first {
+            [&one, &two]
+        } else {
+            [&two, &one]
+        };
+        for item in order {
+            recover(rp, item);
+        }
+        let back = experience(rp, &seeded.id).unwrap();
+        assert_eq!(back.journal_additions.len(), 1);
+        let mut waits = back.journal_additions[0].clone();
+        waits.activities.sort();
+        waits.media_refs.sort();
+        assert_eq!(waits.revision, seeded.journal_additions[0].revision);
+        assert_eq!(waits.activities, seeded.journal_additions[0].activities);
+        assert_eq!(waits.media_refs, seeded.journal_additions[0].media_refs);
+    }
+}
+
+#[test]
+fn words_composed_from_what_is_left_fill_what_an_erased_recording_took() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+    let made = MadeFromIt::new();
+    let a = delete(rp, A, &made);
+    let b = delete(rp, D, &made);
+    erase(rp, &b);
+    compose(rp, &seeded.id, &[("charlie", C)], &after_the_delete());
+    recover(rp, &a);
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), ["alpha", "charlie"]);
+    assert_eq!(back.title, "Composed again");
+    assert_eq!(back.summary, "Composed again from what was left.");
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+    assert_eq!(back.composed_at, None, "none of it is from `alpha`");
+}
+
+#[test]
+fn places_the_owner_wrote_outlast_two_recovers_and_a_compose_between() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+    let made = MadeFromIt::new();
+    let mine = solstone_core_facets::ExperienceDirectPatch {
+        locations: Some(vec!["My own place".to_owned()]),
+        ..Default::default()
+    };
+    edited_at(rp, &seeded.id, mine, "2026-11-10T12:30:00Z");
+    let a = delete(rp, A, &made);
+    compose(rp, &seeded.id, &[("bravo", D)], &after_the_delete());
+    recover(rp, &a);
+    assert_eq!(
+        experience(rp, &seeded.id).unwrap().locations,
+        ["My own place"]
+    );
+    let a = delete(rp, A, &made);
+    let b = delete(rp, D, &made);
+    erase(rp, &b);
+    recover(rp, &a);
+    assert_eq!(
+        experience(rp, &seeded.id).unwrap().locations,
+        ["My own place"]
+    );
+}
+
+/// A stretch of A and D whose items hold what an earlier release kept, back.
+fn earlier_stretch_there_and_back(rp: &Path, first: &str, last: &str) {
+    let gone = delete_stretch(rp);
+    for item in solstone_core_trash::stretch_members(rp, &gone).unwrap() {
+        let holds = |key: &str| item.paths.iter().any(|path| path.ends_with(key));
+        if holds(A) {
+            keep_instead(rp, &item, first);
+        } else if holds(D) {
+            keep_instead(rp, &item, last);
+        }
+    }
+    recover_stretch(rp, &gone);
+}
+
+#[test]
+fn a_stretch_an_earlier_release_kept_comes_back_with_what_it_can() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    earlier_stretch_there_and_back(
+        rp,
+        kept_by_an_earlier_release!("apart-first"),
+        kept_by_an_earlier_release!("apart-last"),
+    );
+    assert_as_it_was_and_owed(rp, &seeded, "two activities");
+
+    // Nothing in the last copy says that it lacks what the first delete took, so
+    // the moments wait to be composed again.
+    let (root, seeded) = one_activity_over_both();
+    let rp = root.path();
+    earlier_stretch_there_and_back(
+        rp,
+        kept_by_an_earlier_release!("within-first"),
+        kept_by_an_earlier_release!("within-last"),
+    );
+    let back = experience(rp, &seeded.id).unwrap();
+    assert_eq!(links(&back), links(&seeded));
+    assert_eq!(back.title, seeded.title);
+    assert_eq!(back.summary, seeded.summary);
+    assert!(asked_to_compose(rp, &seeded.id));
 }

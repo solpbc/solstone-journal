@@ -7,9 +7,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use solstone_core_format::content::experiences::{ActivityRef, ExperienceMoment, ExperienceRecord};
 
+use super::merge::{ReturningActivities, merged};
 use super::{
     COMPOSE_ACTOR, EDIT_BEFORE, EDIT_SET, ExperienceStoreError, compute_activities_span,
     cut_recordings, locked_modify_experiences, touched_key,
@@ -22,6 +23,8 @@ use super::{
 pub struct ExperienceLosses {
     /// `day/stream/key` of each recording that is gone, as moments name them.
     pub refs: BTreeSet<String>,
+    /// What it cites that is surely in the journal, as it cites it.
+    pub back: BTreeSet<String>,
     /// Activities with every recording gone.
     pub activities_gone: BTreeSet<ActivityRef>,
     /// Activities with some of their recordings gone.
@@ -32,6 +35,11 @@ pub struct ExperienceLosses {
     pub taken_out_before: bool,
     /// Every recording it was made from is known, and in the journal.
     pub all_here: bool,
+    /// Whether a recording taken out of it before it was kept is back in the
+    /// journal. `None` when the copy doesn't say which were.
+    pub earlier_is_back: Option<bool>,
+    /// As `all_here`, and so is every recording taken out of it before.
+    pub nothing_out: bool,
 }
 
 /// Leave out of a kept Experience what recordings that are gone gave it.
@@ -109,8 +117,7 @@ fn drop_old_values(
         let Some(edit) = edit.as_object_mut() else {
             continue;
         };
-        edit.remove(EDIT_BEFORE);
-        // Rewording one moment recorded them all.
+        drop_before(edit);
         if let Some(set) = edit
             .get_mut(EDIT_SET)
             .and_then(|set| set.get_mut("moments"))
@@ -121,6 +128,24 @@ fn drop_old_values(
     for addition in &mut back.journal_additions {
         addition.prior = None;
     }
+}
+
+/// Drop what an edit replaced, and say whether there was anything. Rewording one
+/// moment recorded them all, and nothing else tells which it was, so only those
+/// it changed stay in what it set.
+pub(super) fn drop_before(edit: &mut Map<String, Value>) -> bool {
+    let Some(before) = edit.remove(EDIT_BEFORE) else {
+        return false;
+    };
+    let had = before.get("moments").and_then(Value::as_array);
+    let set = edit
+        .get_mut(EDIT_SET)
+        .and_then(|set| set.get_mut("moments"))
+        .and_then(Value::as_array_mut);
+    if let (Some(had), Some(set)) = (had, set) {
+        set.retain(|moment| !had.contains(moment));
+    }
+    true
 }
 
 /// The moments an edit recorded that the Experience still has, in the same
@@ -139,24 +164,24 @@ fn still_there<'a>(set: &Value, moments: &'a [ExperienceMoment]) -> Vec<&'a Expe
         .collect()
 }
 
-fn names_field(edit: &Value, field: &str) -> bool {
+pub(super) fn names_field(edit: &Value, field: &str) -> bool {
     edit.get("fields")
         .and_then(Value::as_array)
         .is_some_and(|fields| fields.iter().any(|name| name.as_str() == Some(field)))
 }
 
-fn is_compose(edit: &Value) -> bool {
+pub(super) fn is_compose(edit: &Value) -> bool {
     edit.get("actor").and_then(Value::as_str) == Some(COMPOSE_ACTOR)
 }
 
 /// Where the last compose is in an Experience's history, if it wrote the title.
-fn title_composed_at(edits: &[Value]) -> Option<usize> {
+pub(super) fn title_composed_at(edits: &[Value]) -> Option<usize> {
     let last = edits.iter().rposition(is_compose)?;
     names_field(edits.get(last)?, "title").then_some(last)
 }
 
 /// Whether the owner, not a compose, was the last to write `field`.
-fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
+pub(super) fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
     edits
         .iter()
         .rev()
@@ -167,93 +192,30 @@ fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
 /// `(primary_facet, anchor_day, experience_id)` identifier tuple.
 pub type ExperienceTriple = (String, String, String);
 
-fn add_missing<T: Clone + PartialEq>(have: &mut Vec<T>, more: &[T]) {
-    for item in more {
-        if !have.contains(item) {
-            have.push(item.clone());
-        }
+/// Give `back` its number. It goes up when the Experience says anything else than
+/// the row in its place, or than the copy where there is none: a share or a
+/// reader has seen that one under the number it has.
+fn renumber(back: &mut ExperienceRecord, kept: &ExperienceRecord, shown: &ExperienceRecord) {
+    let mut same = back.clone();
+    same.composed_at.clone_from(&shown.composed_at);
+    same.updated_at.clone_from(&shown.updated_at);
+    same.revision = shown.revision;
+    if same == *shown {
+        back.updated_at.clone_from(&shown.updated_at);
+        back.revision = shown.revision;
+    } else {
+        back.revision = kept.revision.max(shown.revision).saturating_add(1);
     }
 }
 
-/// A kept Experience as it comes back over the one `now` in its place: as it
-/// was, with what the owner changed since.
-pub(super) fn with_later_owner_edits(
-    kept: &ExperienceRecord,
-    now: &ExperienceRecord,
-) -> ExperienceRecord {
-    let mut back = kept.clone();
-    let edited = &now.owner_edit_revisions;
-    let since = |revision: u64| revision > kept.revision;
-    if since(edited.title) {
-        back.title.clone_from(&now.title);
-        back.owner_holds.title = now.owner_holds.title;
-        back.owner_edit_revisions.title = edited.title;
-    }
-    if since(edited.summary) {
-        back.summary.clone_from(&now.summary);
-        back.owner_holds.summary = now.owner_holds.summary;
-        back.owner_edit_revisions.summary = edited.summary;
-    }
-    if since(edited.locations) {
-        back.locations.clone_from(&now.locations);
-        back.owner_edit_revisions.locations = edited.locations;
-    }
-    if since(edited.activities) {
-        add_missing(&mut back.activities, &now.activities);
-        if back.activities != kept.activities {
-            back.activities.sort();
-            back.started_at = kept.started_at.clone().min(now.started_at.clone());
-            back.ended_at = kept.ended_at.clone().max(now.ended_at.clone());
-            back.membership_source = now.membership_source;
-            back.owner_holds.activities = now.owner_holds.activities;
-            back.owner_edit_revisions.activities = edited.activities;
-        }
-    }
-    for moment in &now.moments {
-        let Some(&revision) = edited.moment_ids.get(&moment.id).filter(|at| since(**at)) else {
-            continue;
-        };
-        match back.moments.iter_mut().find(|had| had.id == moment.id) {
-            Some(had) => {
-                // The delete took its links to the recording, which is back.
-                let kept = std::mem::replace(had, moment.clone());
-                add_missing(&mut had.activity_refs, &kept.activity_refs);
-                add_missing(&mut had.segment_refs, &kept.segment_refs);
-                add_missing(&mut had.media_refs, &kept.media_refs);
-            }
-            None => back.moments.push(moment.clone()),
-        }
-        back.owner_holds.moment_ids.insert(moment.id.clone());
-        back.owner_edit_revisions
-            .moment_ids
-            .insert(moment.id.clone(), revision);
-        back.owner_edit_revisions.moments = edited.moments;
-    }
-    back.hidden = now.hidden;
-    if back != *kept {
-        back.moments.sort_by(|a, b| a.started_at.cmp(&b.started_at));
-        back.edits
-            .extend(now.edits.iter().skip(kept.edits.len()).cloned());
-        back.revision = now.revision.saturating_add(1);
-        back.updated_at.clone_from(&now.updated_at);
-    }
-    back
-}
-
-/// Whether an Experience says anything else than the copy it came from, however
-/// recently it was composed.
-fn changed(copy: &ExperienceRecord, back: &ExperienceRecord) -> bool {
-    let mut back = back.clone();
-    back.composed_at.clone_from(&copy.composed_at);
-    back != *copy
-}
-
-/// Restore snapshotted Experiences when a trashed recording is recovered. What
-/// the owner changed in one meanwhile stays, and what recordings that are gone
-/// gave it stays out.
+/// Put back the Experiences a recovered item kept. What the owner changed in one
+/// meanwhile stays, what another recovered recording gave it stays, and what
+/// recordings that are gone gave it stays out. `returning` names the activities
+/// over the recordings that are back.
 pub fn restore_experiences_snapshot(
     root: &Path,
     snapshots: &[(ExperienceRecord, ExperienceLosses)],
+    returning: &ReturningActivities,
 ) -> Result<(Vec<ExperienceTriple>, Vec<String>), ExperienceStoreError> {
     let mut by_day: BTreeMap<(String, String), Vec<&(ExperienceRecord, ExperienceLosses)>> =
         BTreeMap::new();
@@ -267,35 +229,30 @@ pub fn restore_experiences_snapshot(
     let mut recompose = Vec::new();
     let mut changed_files = Vec::new();
     for ((facet, anchor_day), group) in by_day {
-        // Read before the day's hold is taken: it reads activity days.
-        let returning: Vec<_> = group
+        let copies: Vec<_> = group
             .into_iter()
             .filter_map(|(snap, losses)| Some((snap, losses, without_losses(root, snap, losses)?)))
             .collect();
-        if returning.is_empty() {
+        if copies.is_empty() {
             continue;
         }
         locked_modify_experiences(root, &facet, &anchor_day, true, true, |mut rows, _| {
-            for (snap, losses, returned) in &returning {
-                let existing = rows.iter_mut().find(|row| row.id == snap.id);
-                let live_revision = existing.as_ref().map_or(0, |row| row.revision);
-                let mut back = match &existing {
-                    Some(existing) => with_later_owner_edits(returned, existing),
-                    None => returned.clone(),
+            for (snap, losses, copy) in &copies {
+                let live = rows.iter_mut().find(|row| row.id == snap.id);
+                let mut back = match &live {
+                    Some(live) => merged(root, snap, copy, live, losses, returning),
+                    None => copy.clone(),
                 };
                 drop_old_values(&mut back, snap, losses);
-                if changed(snap, returned) {
-                    // Not the row a share or a reader saw under that number.
-                    back.revision = back.revision.max(live_revision).saturating_add(1);
-                }
-                match existing {
-                    Some(existing) => *existing = back,
+                renumber(&mut back, snap, live.as_deref().unwrap_or(snap));
+                match live {
+                    Some(live) => *live = back,
                     None => rows.push(back),
                 }
             }
             Ok((rows, true, ()))
         })?;
-        for (snap, _, _) in &returning {
+        for (snap, _, _) in &copies {
             recompose.push((facet.clone(), anchor_day.clone(), snap.id.clone()));
         }
         changed_files.push(format!("facets/{facet}/experiences/{anchor_day}.jsonl"));

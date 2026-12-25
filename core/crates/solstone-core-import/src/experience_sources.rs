@@ -317,6 +317,25 @@ impl<'a> Places<'a> {
         found
     }
 
+    /// Whether what a moment cites is surely in the journal: every recording its
+    /// name can mean is, and no stream has two of that time.
+    fn is_back(&self, name: &str) -> bool {
+        let Some((day, streams, key)) = self.named(name) else {
+            return false;
+        };
+        let mut found = false;
+        for stream in &streams {
+            let folders = self.folders(&day, stream);
+            match folders.by_key.get(&key).map(Vec::as_slice) {
+                _ if folders.unreadable => return false,
+                None => {}
+                Some([_]) if self.live_at(&day, stream, &key) => found = true,
+                Some(_) => return false,
+            }
+        }
+        found
+    }
+
     /// Whether a recording an activity row names is gone.
     pub(crate) fn row_lost_one(&self, day: &str, row: &Map<String, Value>) -> bool {
         let stream = solstone_core_segment::effective_activity_stream(self.journal, day, row)
@@ -614,6 +633,8 @@ pub(crate) fn losses(
             if places.cited(cited) == Place::Gone {
                 losses.refs.insert(cited.to_owned());
                 losses.had_a_part = true;
+            } else if places.is_back(cited) {
+                losses.back.insert(cited.to_owned());
             }
         }
         if let Some(sources) = read.sources.get(&key_of(&record)) {
@@ -636,9 +657,15 @@ pub(crate) fn losses(
                     losses.activities_narrowed.insert(over.activity.clone());
                 }
             }
+            losses.nothing_out = losses.all_here;
+            let mut one_is_back = false;
             for name in &sources.left {
-                losses.taken_out_before |= place_named(places, name, &mut losses) == Place::Gone;
+                let place = place_named(places, name, &mut losses);
+                losses.taken_out_before |= place == Place::Gone;
+                losses.nothing_out &= place == Place::Here;
+                one_is_back |= place == Place::Here;
             }
+            losses.earlier_is_back = Some(one_is_back);
         }
         out.push((record, losses));
     }

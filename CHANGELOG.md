@@ -168,6 +168,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if something new had taken the place of a thing in the trash since you opened the list, recovering that thing replaced it without asking. now your journal asks first.
 - if something moved to the trash while your journal was asking you to confirm "empty trash", it was erased too, even though it wasn't on your list. now only what was on the list is erased.
 - if you deleted something that came in from an app or device, something new came in for the same few minutes, and you then recovered the deleted one, your journal could refuse anything more from that app or device. now new things keep coming in. if this already happened to you, this update doesn't repair it.
+- if you deleted several recordings one experience drew on and then recovered them, the experience could end up with only part of its activities. now, when you recover them, every activity comes back, and your own changes stay. if an experience is already missing some, you can add them on the experiences view.
 
 ## [2.0.120] - 2026-12-24
 

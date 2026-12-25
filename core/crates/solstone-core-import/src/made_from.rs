@@ -1512,8 +1512,17 @@ impl MadeFrom for MadeFromIt {
                         self.skipped.borrow_mut().insert("experiences".to_owned());
                     }
                     // Looked up before the Experiences are held: it reads folders.
-                    let returning = losses(&places, kept_exps.records, &sources);
-                    match solstone_core_facets::restore_experiences_snapshot(journal, &returning) {
+                    let copies = losses(&places, kept_exps.records, &sources);
+                    let returning = by_place
+                        .iter()
+                        .flat_map(|((day, facet), (ids, _))| {
+                            ids.iter()
+                                .map(|id| (day.clone(), facet.clone(), id.clone()))
+                        })
+                        .collect();
+                    match solstone_core_facets::restore_experiences_snapshot(
+                        journal, &copies, &returning,
+                    ) {
                         Ok((recompose, changed_files)) => {
                             for path in changed_files {
                                 self.touch(journal, path);
