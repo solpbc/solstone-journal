@@ -1435,3 +1435,60 @@ fn instagram_does_not_reuse_facebook_receipts_or_equate_different_pictures() {
     assert_eq!(next["entries"], 1, "{next}");
     assert_eq!(segments(j, "import.instagram").len(), 2);
 }
+
+#[test]
+fn instagram_matches_caption_only_receipts_before_pairing_edits_in_either_order() {
+    let tmp = tempfile::tempdir().unwrap();
+    let j = tmp.path();
+    let make = |path: &Path, later: Option<bool>| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        let stored = zip::write::SimpleFileOptions::default();
+        zip.start_file("your_instagram_activity/content/posts_1.json", stored)
+            .unwrap();
+        let mut rows = vec![json!({"creation_timestamp": T, "title": "first"})];
+        if let Some(reverse) = later {
+            rows[0]["uri"] = json!("old/a.jpg");
+            rows.push(json!({"creation_timestamp": T, "title": "neighbor"}));
+            if reverse {
+                rows.reverse();
+            }
+        }
+        zip.write_all(&serde_json::to_vec(&rows).unwrap()).unwrap();
+        if later.is_some() {
+            zip.start_file("your_instagram_activity/media/posts.json", stored)
+                .unwrap();
+            let rows = json!([{"timestamp":T,"title":"first","uri":"media/a.jpg"}]);
+            zip.write_all(rows.to_string().as_bytes()).unwrap();
+            zip.start_file("media/a.jpg", stored).unwrap();
+            zip.write_all(PIXEL).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    let first = bring_social("instagram", run_ig, j, FIRST, &[], |p| make(p, None));
+    assert_eq!(first["entries"], 1);
+    for reverse in [false, true] {
+        let journal = tempfile::tempdir().unwrap();
+        let path = j.join("next.zip");
+        make(&path, Some(reverse));
+        let size = review_with(run_ig, j, &path, SECOND, &[]);
+        assert_eq!(size["entries"], 1, "{size}");
+        let both = bring_social("instagram", run_ig, journal.path(), FIRST, &[], |p| {
+            make(p, Some(reverse))
+        });
+        assert_eq!(both["entries"], 2);
+        let dirs = segments(journal.path(), "import.instagram");
+        assert_eq!(fs::read(&raw_pictures(&dirs[0])[0]).unwrap(), PIXEL);
+    }
+    let next = bring_social("instagram", run_ig, j, SECOND, &[], |p| make(p, Some(true)));
+    assert_eq!(next["entries"], 1);
+    let content = fs::read_to_string(
+        j.join("imports")
+            .join(SECOND)
+            .join("content_manifest.jsonl"),
+    )
+    .unwrap();
+    assert!(
+        content.contains("neighbor") && !content.contains("first"),
+        "{content}"
+    );
+}

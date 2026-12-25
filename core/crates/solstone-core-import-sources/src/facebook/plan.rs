@@ -193,6 +193,9 @@ fn instagram_new(records: Vec<Record>, journal: &Path) -> io::Result<Sorted> {
             rest.push((key, record, anchor, says));
         }
     }
+    // An unanchored edit must not consume a receipt that a later row
+    // matches by caption. Finish all such matches before pairing edits.
+    let mut unmatched = Vec::new();
     for (key, record, anchor, says) in rest {
         let before = held.entry(key).or_default();
         if let Some(i) = before.iter().position(|row| {
@@ -202,7 +205,13 @@ fn instagram_new(records: Vec<Record>, journal: &Path) -> io::Result<Sorted> {
         }) {
             before.swap_remove(i);
             sorted.already += 1;
-        } else if let Some(i) = before
+        } else {
+            unmatched.push((key, record, anchor));
+        }
+    }
+    for (key, record, anchor) in unmatched {
+        let before = held.entry(key).or_default();
+        if let Some(i) = before
             .iter()
             .position(|row| anchor.is_none() && row.media_key.is_none())
         {

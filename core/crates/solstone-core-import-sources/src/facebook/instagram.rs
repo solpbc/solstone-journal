@@ -256,7 +256,12 @@ pub(super) fn anchor(record: &Record) -> Option<&str> {
 /// At one instant on one surface, keep as many occurrences as the fullest
 /// listing. Pair file names first. A caption alone can stand for a pictured
 /// post only when those words match and one listing lacks a file name.
-fn reconcile(records: &mut Vec<Record>, seen: &mut Vec<usize>, rows: Vec<Record>) {
+fn reconcile(
+    export: &mut Export,
+    records: &mut Vec<Record>,
+    seen: &mut Vec<usize>,
+    rows: Vec<Record>,
+) {
     let mut available = seen.clone();
     let mut matches = vec![None; rows.len()];
     for exact in [true, false] {
@@ -281,7 +286,7 @@ fn reconcile(records: &mut Vec<Record>, seen: &mut Vec<usize>, rows: Vec<Record>
             *matched = Some(available.swap_remove(index));
         }
     }
-    for (row, index) in rows.into_iter().zip(matches) {
+    for (mut row, index) in rows.into_iter().zip(matches) {
         let Some(index) = index else {
             seen.push(records.len());
             records.push(row);
@@ -295,8 +300,20 @@ fn reconcile(records: &mut Vec<Record>, seen: &mut Vec<usize>, rows: Vec<Record>
             kept.surface = Surface::Reel;
         }
         if row.media.len() > kept.media.len() {
-            kept.media = row.media;
+            std::mem::swap(&mut kept.media, &mut row.media);
             kept.pictures = kept.media.len();
+        }
+        // The two listings can name the same file in different folders.
+        // Keep the order of the longer carousel, fixing only missing paths.
+        for uri in &mut kept.media {
+            if export.member(uri).is_none()
+                && let Some(found) = row.media.iter().find(|other| {
+                    uri.rsplit('/').next() == other.rsplit('/').next()
+                        && export.member(other).is_some()
+                })
+            {
+                uri.clone_from(found);
+            }
         }
         if kept.links.is_empty() {
             kept.links = row.links;
@@ -347,7 +364,7 @@ pub(super) fn read(
             }
         }
         for (key, rows) in groups {
-            reconcile(&mut out.records, seen.entry(key).or_default(), rows);
+            reconcile(export, &mut out.records, seen.entry(key).or_default(), rows);
         }
     }
     let videos = out
