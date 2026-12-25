@@ -570,7 +570,7 @@ journal.window.sources.catalog.device.glow.name = glow
 
 journal.window.sources.catalog.device.location.desc = 訪れた場所
 
-journal.window.sources.catalog.device.obsidian.desc = Obsidianの保管庫 (Vault)のメモ
+journal.window.sources.catalog.device.obsidian.desc = Obsidianの保管庫（Vault）のメモ
 
 journal.window.sources.catalog.device.safari.desc = Safariで選んだサイトのページ
 
