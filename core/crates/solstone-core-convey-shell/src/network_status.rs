@@ -24,8 +24,9 @@ use solstone_core_sol_link::committed::{
 use solstone_core_sol_link::mark::mark_from_jid;
 use solstone_core_sol_link::pairing::addresses::{
     AddressError, EndpointScope, PairingSnapshot, SystemInterfaceSource, SystemRouteIpv4Source,
-    is_allowed_direct_ipv4, is_usable_ipv4, resolve_pair_link_candidates, snapshot_from_sources,
+    resolve_pair_link_candidates, snapshot_from_sources,
 };
+use solstone_core_sol_link::pairing::check_home_address;
 use solstone_core_spl::{
     LinkServiceTokenRead, LinkStateRead, OFFLINE_TUNNEL_REASONS, RenewalHealthStatus,
     RenewalStatusSnapshot, RenewalStatusStore, SERVICES_CREDENTIAL_ISSUER, TokenKind,
@@ -214,20 +215,6 @@ pub(crate) struct StatusInputs<'a> {
     pub(crate) snapshot: Result<PairingSnapshot, AddressError>,
     pub(crate) now_ms: i64,
     pub(crate) direct_port: u16,
-}
-
-fn parse_usable_home_address(value: &str, direct_port: u16) -> Option<Ipv4Addr> {
-    let (host, port) = value.rsplit_once(':')?;
-    let parsed_port = port.parse::<u16>().ok()?;
-    if parsed_port != direct_port {
-        return None;
-    }
-    let ipv4 = host.parse::<Ipv4Addr>().ok()?;
-    if is_usable_ipv4(ipv4) && is_allowed_direct_ipv4(ipv4) {
-        Some(ipv4)
-    } else {
-        None
-    }
 }
 
 #[derive(Serialize)]
@@ -626,7 +613,7 @@ pub(crate) fn device_direct_endpoints(
         })
         .collect::<Vec<_>>();
     if let Some(home) = configured_home_address(read_config(journal_root).as_ref())
-        .and_then(|address| parse_usable_home_address(&address, port))
+        .and_then(|address| check_home_address(&address, port).address)
     {
         let scope = endpoints
             .iter()
@@ -792,7 +779,7 @@ pub(crate) fn build_status_body(inputs: StatusInputs<'_>) -> Result<StatusBody, 
     };
     let usable_home = home_address
         .as_deref()
-        .and_then(|addr| parse_usable_home_address(addr, direct_port));
+        .and_then(|addr| check_home_address(addr, direct_port).address);
     let home_address_unusable = if home_address.is_some() && usable_home.is_none() {
         Some("REACH_HOME_ADDRESS_UNUSABLE")
     } else {
@@ -1786,74 +1773,183 @@ mod tests {
         );
     }
 
-    #[test]
-    fn unusable_saved_address_mint_and_status_agree() {
+    #[tokio::test]
+    async fn save_status_and_mint_judge_a_saved_home_address_by_one_rule() {
+        use solstone_core_sol_link::pairing::{
+            ConfiguredHomeState, MintRequest, mint_pairing_from_snapshot, read_configured_home,
+        };
+
+        async fn call(app: Router, request: Request<Body>) -> (StatusCode, Value) {
+            let response = app.oneshot(request).await.expect("response");
+            let status = response.status();
+            let bytes = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body");
+            (status, serde_json::from_slice(&bytes).expect("JSON"))
+        }
+
         let temporary = TempDir::new();
         solstone_core_sol_link::establish::current_candidate(temporary.path()).expect("candidate");
         solstone_core_sol_link::establish::lock_in(temporary.path()).expect("lock in");
-        fs::create_dir_all(temporary.path().join("config")).expect("config");
-        fs::write(
-            temporary.path().join("config/journal.json"),
-            br#"{"pairing":{"home_address":"169.254.1.1:7657"}}"#,
-        )
-        .expect("config write");
+        let home = Ipv4Addr::new(10, 0, 0, 2);
+        let found = Ipv4Addr::new(192, 168, 1, 20);
+        // What the config holds, whether save and status take it, and how mint
+        // reads it. Mint alone reads the text as it stands, so padding is a
+        // malformed address there. A value that fails twice keeps the first
+        // reason: syntax, then port, then address.
+        let malformed = ConfiguredHomeState::NotIpv4HostPort;
+        let cases = [
+            (json!("10.0.0.2:7657"), true, ConfiguredHomeState::None),
+            (json!(" 10.0.0.2:7657 "), true, malformed),
+            (json!("home.example:7657"), false, malformed),
+            (json!("home.example:9000"), false, malformed),
+            (json!("10.0.0.2"), false, malformed),
+            (
+                json!("10.0.0.2:9000"),
+                false,
+                ConfiguredHomeState::WrongPort,
+            ),
+            (
+                json!("169.254.1.1:9000"),
+                false,
+                ConfiguredHomeState::WrongPort,
+            ),
+            (
+                json!("169.254.1.1:7657"),
+                false,
+                ConfiguredHomeState::NotAllowedDirect,
+            ),
+            // Nothing saved: a new journal's config holds null.
+            (Value::Null, false, malformed),
+            (json!("  "), false, malformed),
+        ];
+        for (saved, usable, state) in cases {
+            let shown = saved
+                .as_str()
+                .map(str::trim)
+                .filter(|text| !text.is_empty());
+            for discovered in [true, false] {
+                let label = format!("{saved}, discovered={discovered}");
+                write_pairing_config(
+                    temporary.path(),
+                    json!({"local_network": true, "home_address": saved}),
+                );
+                let snapshot = snapshot(if discovered {
+                    vec![(found, EndpointScope::Lan)]
+                } else {
+                    Vec::new()
+                });
+                let app =
+                    crate::router(temporary.path().to_owned()).layer(Extension(snapshot.clone()));
 
-        let configured = solstone_core_sol_link::pairing::read_configured_home(temporary.path());
-        assert_eq!(
-            configured.state,
-            solstone_core_sol_link::pairing::ConfiguredHomeState::NotAllowedDirect
-        );
-        assert_eq!(configured.address, None);
+                let (code, body) = call(
+                    app.clone(),
+                    Request::get("/app/network/api/status")
+                        .body(Body::empty())
+                        .expect("request"),
+                )
+                .await;
+                assert_eq!(code, StatusCode::OK, "{label}");
+                assert_eq!(body["home_address"], json!(shown), "{label}");
+                assert_eq!(
+                    body["home_address_unusable"],
+                    if usable || shown.is_none() {
+                        Value::Null
+                    } else {
+                        json!("REACH_HOME_ADDRESS_UNUSABLE")
+                    },
+                    "{label}"
+                );
+                assert_eq!(body["lan_accessible"], usable || discovered, "{label}");
+                assert_eq!(
+                    body["reachability"],
+                    if usable || discovered {
+                        "online"
+                    } else {
+                        "lan-unreachable"
+                    },
+                    "{label}"
+                );
+                let mut candidates = Vec::new();
+                if discovered {
+                    candidates.push(json!({
+                        "address": "192.168.1.20:7657", "selected": !usable, "source": "detected"
+                    }));
+                }
+                if let Some(shown) = shown {
+                    candidates.push(json!({
+                        "address": shown, "selected": usable, "source": "override"
+                    }));
+                }
+                assert_eq!(body["home_candidates"], json!(candidates), "{label}");
 
-        let mint_req = solstone_core_sol_link::pairing::MintRequest {
-            device_label: "phone".to_string(),
-            configured_home: configured,
-            same_machine: Some(false),
-            role: "phone".to_string(),
-            hardened_loopback: false,
-        };
-        let empty_snapshot = PairingSnapshot::default();
-        let mint_result = solstone_core_sol_link::pairing::mint_pairing_from_snapshot(
-            temporary.path(),
-            &mint_req,
-            1,
-            &empty_snapshot,
-        );
-        assert!(
-            mint_result.is_err(),
-            "mint refuses when saved address is unusable and no candidates"
-        );
+                let learned = device_direct_endpoints(temporary.path(), &snapshot, 7657)
+                    .into_iter()
+                    .map(|(ip, _)| ip)
+                    .collect::<Vec<_>>();
+                let expected = usable
+                    .then_some(home)
+                    .into_iter()
+                    .chain(discovered.then_some(found))
+                    .collect::<Vec<_>>();
+                assert_eq!(learned, expected, "{label}");
 
-        let config_val: Value =
-            serde_json::from_str(r#"{"pairing":{"home_address":"169.254.1.1:7657"}}"#)
-                .expect("json");
-        let raw_home = configured_home_address(Some(&config_val));
-        assert_eq!(raw_home.as_deref(), Some("169.254.1.1:7657"));
+                let configured_home = read_configured_home(temporary.path());
+                let read = (state == ConfiguredHomeState::None).then_some(home);
+                assert_eq!(configured_home.state, state, "{label}");
+                assert_eq!(configured_home.address, read, "{label}");
+                let minted = mint_pairing_from_snapshot(
+                    temporary.path(),
+                    &MintRequest {
+                        device_label: "phone".to_string(),
+                        configured_home,
+                        same_machine: Some(false),
+                        role: "phone".to_string(),
+                        hardened_loopback: false,
+                    },
+                    1,
+                    &snapshot,
+                );
+                match read.or(discovered.then_some(found)) {
+                    Some(address) => {
+                        let link = minted.expect(&label).pair_link;
+                        let spl_core::pairlink::ParsedPairLink::Direct(link) =
+                            spl_core::pairlink::parse(&link).expect("pair link parses")
+                        else {
+                            panic!("{label}: direct link");
+                        };
+                        let encoded = link
+                            .candidates
+                            .iter()
+                            .map(|candidate| format!("{}:{}", candidate.host, candidate.port))
+                            .collect::<Vec<_>>();
+                        assert_eq!(encoded, [format!("{address}:7657")], "{label}");
+                    }
+                    None => assert_eq!(
+                        minted.expect_err(&label).reason(),
+                        "pairing_request_invalid",
+                        "{label}"
+                    ),
+                }
 
-        let status_body = build_status_body(StatusInputs {
-            locale: window_catalog::ENGLISH,
-            link_state: LinkStateRead::Missing,
-            token_present: false,
-            posture: LinkPosture::Direct,
-            relay_url: DEFAULT_RELAY_URL.to_string(),
-            ca_fingerprint: None,
-            health: None,
-            home_address: raw_home,
-            snapshot: Ok(empty_snapshot),
-            now_ms: 1_000_000,
-            direct_port: 7657,
-        })
-        .expect("status succeeds");
-
-        assert_eq!(
-            status_body.home_address_unusable,
-            Some("REACH_HOME_ADDRESS_UNUSABLE")
-        );
-        assert!(!status_body.lan_accessible);
-        assert_eq!(status_body.reachability, "lan-unreachable");
-        assert_eq!(status_body.home_candidates.len(), 1);
-        assert!(!status_body.home_candidates[0].selected);
-        assert_eq!(status_body.home_candidates[0].source, "override");
+                let (code, body) = call(
+                    app,
+                    Request::post("/app/network/host-address")
+                        .header(header::CONTENT_TYPE, "application/json")
+                        .body(Body::from(json!({"home_address": saved}).to_string()))
+                        .expect("request"),
+                )
+                .await;
+                if usable || shown.is_none() {
+                    assert_eq!(code, StatusCode::OK, "{label}");
+                    let kept = usable.then_some("10.0.0.2:7657");
+                    assert_eq!(body["home_address"], json!(kept), "{label}");
+                } else {
+                    assert_eq!(code, StatusCode::BAD_REQUEST, "{label}");
+                    assert_eq!(body["reason_code"], "invalid_config_value", "{label}");
+                }
+            }
+        }
     }
 
     #[test]

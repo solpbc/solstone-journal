@@ -1127,7 +1127,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e6164647265737365732e6f6
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = qualcos'altro sul computer del tuo diario sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e6164647265737365732e7761726e696e67 = { $i18nCategory ->
-    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
     [many] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
    *[other] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
 }
@@ -1750,7 +1750,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e7468652e73616d652e6465766963652e6173 = agenti sullo stesso dispositivo del tuo diario
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = gli agenti sul computer del diario non possono connettersi al tuo diario. quelli che hai connesso sono tenuti, con ciò che ciascuno può vedere, per quando riattivi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = gli agenti sul computer del diario non possono connettersi al tuo diario. quelli che hai connesso sono tenuti, con ciò che ciascuno può vedere, per quando riattivi l'accesso.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = gli agenti sul computer del tuo diario smettono di connettersi al diario entro pochi secondi.
 
@@ -3154,7 +3154,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e68656c64 = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi il backup non è stato modificato. ripristina prima tutto, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = il backup contiene l'unica copia di alcuni contenuti meno recenti non associabili a una registrazione del diario, quindi non si possono ripristinare e il backup non è stato modificato. se il diario è stato spostato o copiato, riporta i giorni mancanti e riprova.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = il backup contiene l'unica copia di alcuni contenuti multimediali meno recenti non associabili a una registrazione del diario, quindi non si possono ripristinare e il backup non è stato modificato. se il diario è stato spostato o copiato, riporta i giorni mancanti e riprova.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = non è stato possibile completare l'operazione. riprova e, se succede di nuovo, chiedi aiuto.
 
@@ -3162,7 +3162,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67 = un compito di backup è in esecuzione, quindi nulla è stato disattivato né eliminato. attendi che finisca, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituirla di nuovo non può finirla. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituire di nuovo la chiave non può completare l'operazione. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = non è stato possibile connettersi al servizio di backup. avvialo, poi riprova.
 
@@ -3176,9 +3176,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e636c65616e75702e70656e64696e67 = non è stato possibile confermare che l'attività di backup si è fermata. le altre azioni di backup sono in attesa.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = le impostazioni del backup sono cambiate mentre era in corso, quindi si è fermato. riprova.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = le impostazioni del backup sono cambiate mentre l'operazione era in corso, quindi si è fermata. riprova.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = le impostazioni del backup sono incomplete, quindi il diario non può connettersi e il backup non è stato modificato. chiedi aiuto per questo.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = le impostazioni del backup sono incomplete, quindi il diario non può connettersi a esso e il backup non è stato modificato. chiedi aiuto per questo.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e65787069726564 = l'approvazione ha impiegato troppo tempo. riprova.
 
@@ -3236,11 +3236,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = non è stato possibile avviare la disattivazione e l'eliminazione del backup. il backup non è stato modificato. riprova e, se ancora non parte, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = la disattivazione e l'eliminazione del backup si sono fermate a metà, quindi parte o tutto potrebbe essere eliminato. se il backup è ancora attivo, riprova per finire. se si ferma ancora, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = la disattivazione e l'eliminazione del backup si sono fermate a metà, quindi parte o tutto il backup potrebbe essere stato eliminato. se il backup è ancora attivo, riprova per finire. se si ferma ancora, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = non è possibile usare il programma di backup incluso nel diario, quindi il backup non è stato modificato. riavvia il computer del diario e riprova. se non aiuta, reinstalla il diario.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = il tuo diario non sa a che punto sia arrivata la disattivazione, quindi parte o tutto il backup potrebbe essere eliminato. riavvia il diario, poi apri di nuovo backup. se il backup è ancora attivo, riprova per finire.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = il tuo diario non sa a che punto sia arrivata la disattivazione, quindi parte o tutto il backup potrebbe essere stato eliminato. riavvia il diario, poi apri di nuovo backup. se il backup è ancora attivo, riprova per finire.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74696d656f7574 = la destinazione ha impiegato troppo tempo a rispondere. riprova tra poco.
 
@@ -3382,7 +3382,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = non è stato rimosso nulla dal tuo backup. controlla che il computer del diario sia in linea, poi riprova. se succede di nuovo, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = attivalo lì, poi riprova. 30 giorni dopo la disattivazione del backup cifrato, sol pbc elimina il backup che conserva.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = attivalo lì, poi riprova. 30 giorni dopo l'interruzione del backup cifrato, sol pbc elimina il backup che conserva.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e72657374617274 = non è stato rimosso nulla dal tuo backup. riavvia il diario, poi riprova. se succede di nuovo, chiedi aiuto.
 
@@ -3400,7 +3400,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = scegli "ripristina questo giorno" per riprovare. se non torna tutto, chiedi aiuto. finché non è tornato tutto, lascia il backup com'è: non disattivarlo e non cambiare la destinazione. potrebbe contenere l'unica copia di ciò che non è tornato.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. riprova ogni giorno. se persiste, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. ci riprova ogni giorno. se persiste, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. chiedi aiuto se succede di nuovo.
 
@@ -3545,20 +3545,20 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746f726564 = { $i18nCategory ->
-    [one] lo spazio di archiviazione del tuo backup potrebbe ancora conservarlo.
-    [many] lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
-   *[other] lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
+    [one] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarlo.
+    [many] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
+   *[other] anche lo spazio di archiviazione del tuo backup potrebbe ancora conservarli.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = nascondi
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai: potrebbe essere ancora lì.
-    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
-   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
+    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbe essere ancora lì.
+    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
+   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configurazione del backup: in corso
 
@@ -12020,7 +12020,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e736
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e756e617661696c61626c65 = non è stato possibile controllare la privacy della cartella del tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = altri account sul computer del diario potrebbero leggerlo. non è stato possibile rendere privata la sua cartella su questo disco. puoi tenerlo qui o spostarlo su un disco che mantiene private le cartelle.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = altri account sul computer del diario potrebbero leggere il tuo diario. non è stato possibile rendere privata la sua cartella su questo disco. puoi tenerlo qui o spostarlo su un disco che mantiene private le cartelle.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e74616c656e742e6e616d65732e656e7469746965732e646574656374696f6e2e656e746974792e646574656374696f6e = rilevamento delle entità
 
@@ -12551,14 +12551,14 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6461792e7374657
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e66696c65732e6173696465 = { $i18nCategory ->
     [one] { $count } file non può essere elaborato e riprovare non aiuterà.
     [many] { $i18nCategory-days_quantity ->
-        [one] { $count } di file di { $days } giorno non possono essere elaborati e riprovare non aiuterà.
-        [many] { $count } di file di { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
-       *[other] { $count } di file di { $days } giorni non possono essere elaborati e riprovare non aiuterà.
+        [one] { $count } di file relativi a { $days } giorno non possono essere elaborati e riprovare non aiuterà.
+        [many] { $count } di file distribuiti su { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
+       *[other] { $count } di file distribuiti su { $days } giorni non possono essere elaborati e riprovare non aiuterà.
     }
    *[other] { $i18nCategory-days_quantity ->
-        [one] { $count } file di { $days } giorno non possono essere elaborati e riprovare non aiuterà.
-        [many] { $count } file di { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
-       *[other] { $count } file di { $days } giorni non possono essere elaborati e riprovare non aiuterà.
+        [one] { $count } file relativi a { $days } giorno non possono essere elaborati e riprovare non aiuterà.
+        [many] { $count } file distribuiti su { $days } di giorni non possono essere elaborati e riprovare non aiuterà.
+       *[other] { $count } file distribuiti su { $days } giorni non possono essere elaborati e riprovare non aiuterà.
     }
 }
 
@@ -25025,7 +25025,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e746
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e74696d652e77696e646f77732e706172616b6565742e637070 = { "Windows" } { "parakeet.cpp" }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e636f756e74 = { $i18nCategory ->
-    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
+    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e quel file potrebbe essere una copia di qualcosa che hai cancellato.
     [many] il ripristino del tuo diario ha messo da parte { $count } di file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
    *[other] il ripristino del tuo diario ha messo da parte { $count } file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
 }
@@ -25068,7 +25068,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746
    *[other] nessun backup può ripristinare { $remaining } elementi cancellati, ma le loro copie restano nel tuo bucket.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = il tuo spazio di archiviazione ha detto di no, o ha detto sì e li ha tenuti. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = il tuo spazio di archiviazione ha detto di no, o ha detto sì e le ha tenute. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
     [one] nessun backup può ripristinare 1 elemento cancellato. il tuo diario non ha potuto confermare che le sue copie non sono più nel tuo bucket.
@@ -26046,7 +26046,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = il tuo diario non ha potuto controllare i backup proprio ora, quindi li lascia come sono. per rimuoverlo anche dai backup, aspetta e cancellalo più tardi.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = il tuo diario non ha potuto controllare i backup proprio ora, quindi li lascia come sono. per rimuoverli anche dai backup, aspetta e cancellali più tardi.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = il tuo diario non ha potuto controllare i backup proprio ora, quindi li lascia come sono. per rimuovere questi elementi anche dai backup, aspetta e cancellali più tardi.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = non è andato a buon fine. rifallo quando il tuo diario sarà connesso.
 
@@ -28030,7 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] questa operazione sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = quando il tuo diario rimuove un'email a cui hai risposto, la tua risposta resta senza il messaggio originale. gli allegati che appartenevano solo all'email rimossa vanno via con essa. il tuo diario non può recuperare né riprovare a recuperare gli allegati per le email salvate prima della versione 2.0.120.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = quando elimini un'email sul tuo server di posta, il tuo diario la rimuove mentre la casella si sincronizza, senza passare dal cestino del diario. le email salvate dal tuo diario prima della versione 2.0.120 restano nel tuo diario. per riportare un'email rimossa, ripristinala sul tuo server finché è ancora lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = controllo della casella per cercare nuovi messaggi.
 

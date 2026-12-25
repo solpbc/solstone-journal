@@ -3219,7 +3219,7 @@ async function runTests(manifestDir, setupCopy) {
       };
     };
 
-    const bootHostedPicker = async (env) => {
+    const bootHostedPicker = async (env, listed = 2) => {
       await env.boot();
       env.doc.getElementById('restore-door').click();
       env.doc.querySelector('input[value="operated"]').click();
@@ -3232,10 +3232,10 @@ async function runTests(manifestDir, setupCopy) {
         false,
         `expected restore-choose visible (error=${JSON.stringify(env.doc.getElementById('restore-error').textContent)}, status=${JSON.stringify(env.doc.getElementById('restore-status').textContent)})`
       );
-      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, 2);
+      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, listed);
     };
 
-    const bootByoPicker = async (env) => {
+    const bootByoPicker = async (env, listed = 2) => {
       await env.boot();
       env.doc.getElementById('restore-door').click();
       env.doc.getElementById('restore-repository').value = 's3:example-bucket/journal';
@@ -3250,7 +3250,7 @@ async function runTests(manifestDir, setupCopy) {
         false,
         `expected restore-choose visible (error=${JSON.stringify(env.doc.getElementById('restore-error').textContent)}, status=${JSON.stringify(env.doc.getElementById('restore-status').textContent)})`
       );
-      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, 2);
+      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, listed);
     };
 
     const pickerKeys = {
@@ -3667,6 +3667,85 @@ async function runTests(manifestDir, setupCopy) {
       await env.flush();
       assert.deepStrictEqual(chooseBodies, [{ snapshot_id: 'snap-1' }, { snapshot_id: 'snap-2' }]);
       assert.strictEqual(env.getReloadCount(), 1, `${code}: second choice reloads on success`);
+    }
+
+    // The backup the owner picked is the one restored, however many more they list first. A new
+    // search starts again on its own latest backup, even when it lists the earlier pick.
+    for (const lane of ['operated', 'byo']) {
+      const backups = Array.from({ length: 45 }, (_, index) => ({
+        id: `snap-${index + 1}`,
+        time: new Date(Date.UTC(2026, 10, 30) - index * 86400000).toISOString(),
+        subtree: `/journal-${index + 1}`,
+      }));
+      let found = backups;
+      const sent = [];
+      const env = createRealHeadRestoreEnv(async (url, opts, resp) => {
+        if (url === '/init/api/state') return resp(200, readyState(), url);
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups' || url === '/init/api/restore/find') return resp(200, { backups: found }, url);
+        if (url === '/init/api/restore/hosted/choose' || url === '/init/api/restore/start') {
+          const { snapshot_id, subtree } = JSON.parse(opts.body);
+          sent.push(lane === 'operated' ? { snapshot_id } : { snapshot_id, subtree });
+          return resp(500, { reason_code: 'restore_failed' }, url);
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      const wanted = number => (lane === 'operated'
+        ? { snapshot_id: `snap-${number}` }
+        : { snapshot_id: `snap-${number}`, subtree: `/journal-${number}` });
+      const boot = lane === 'operated' ? bootHostedPicker : bootByoPicker;
+      const again = lane === 'operated' ? 'restore-sign-in' : 'restore-find-button';
+      const radios = () => env.doc.querySelectorAll('input[name="restore-backup"]');
+      const checked = () => radios().filter(radio => radio.checked).map(radio => radio.value);
+      const older = env.doc.getElementById('restore-older');
+      const start = async () => {
+        env.doc.getElementById('restore-start').click();
+        await env.flush();
+      };
+      const searchAgain = async () => {
+        env.doc.getElementById(again).click();
+        await env.flush();
+        await env.advance(1000);
+        assert.strictEqual(env.doc.getElementById('restore-choose').hidden, false, lane);
+      };
+
+      await boot(env, 20);
+      assert.deepStrictEqual(checked(), ['snap-1'], lane);
+      radios()[1].click();
+      older.click();
+      assert.strictEqual(radios().length, 40, lane);
+      assert.strictEqual(older.hidden, false, lane);
+      older.click();
+      assert.strictEqual(older.hidden, true, lane);
+      assert.deepStrictEqual(radios().map(radio => radio.value), backups.map(backup => backup.id), lane);
+      assert.deepStrictEqual(checked(), ['snap-2'], lane);
+      const latest = radios().filter(radio => radio.parent.textContent.includes(stubCopy.restore.latest));
+      assert.deepStrictEqual(latest.map(radio => radio.value), ['snap-1'], lane);
+      await start();
+      assert.deepStrictEqual(sent, [wanted(2)], lane);
+
+      // The same list found again, with the earlier pick still in it.
+      await searchAgain();
+      assert.strictEqual(radios().length, 20, lane);
+      assert.deepStrictEqual(checked(), ['snap-1'], lane);
+      older.click();
+      radios()[24].click();
+      older.click();
+      assert.deepStrictEqual(checked(), ['snap-25'], lane);
+      await start();
+      assert.deepStrictEqual(sent, [wanted(2), wanted(25)], lane);
+
+      // A search that finds fewer than a page.
+      found = backups.slice(20, 26);
+      await searchAgain();
+      assert.deepStrictEqual(radios().map(radio => radio.value), found.map(backup => backup.id), lane);
+      assert.deepStrictEqual(checked(), ['snap-21'], lane);
+      assert.strictEqual(older.hidden, true, lane);
     }
 
     // 2. Negative twin: hosted choose and BYO start returning restore_failed both collapse the

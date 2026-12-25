@@ -4745,7 +4745,7 @@ journal.window.health.device.capture.offline.last.added = { $device } က သင
 
 journal.window.health.disclosure.label.review.items.on.hold = သီးသန့်ထားသည့် အရာများ ပြန်စစ်
 
-journal.window.health.history.left.excluded = ဤအရေအတွက်များတွင် ထည့်သွင်းမှုများ၊ ဘေးဖယ်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် အပတ်တို့ မပါဝင်ပါ။
+journal.window.health.history.left.excluded = ဤအရေအတွက်များတွင် ထည့်သွင်းမှုများ၊ ဘေးဖယ်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် ရက် 7 တို့ မပါဝင်ပါ။
 
 journal.window.health.history.left.outputs = { $quantity ->
     *[other] နေ့စဉ် ရလဒ် { $count } ခု ကျန်သည်

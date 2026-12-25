@@ -6,7 +6,6 @@
 (function (global) {
   'use strict';
 
-  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
   const NOT_SOURCE_ROWS = { '': true, mobile: true, 'mobile-segment': true, share: true };
   const OWN_CAPTURE_KEYS = ['', 'mobile', 'mobile-segment'];
 
@@ -445,6 +444,20 @@
     return la.localeCompare(lb);
   }
 
+  // A Network card's bottom line. Where the pill says an update is needed, how the
+  // device's deliveries stand is said here instead.
+  function networkFootText(client, nowMs, timeZone) {
+    const parts = [];
+    if (hasSecurityAdvisory(client) && !deviceNeedsAttention(client)) {
+      parts.push(deliveryStatusText(client, nowMs));
+    }
+    const pairedDate = formatExplicitDate(client && client.paired_at, timeZone);
+    if (pairedDate) {
+      parts.push(t('journal.window.network.paired.day', [['date', pairedDate]]));
+    }
+    return parts.join(' \u00b7 ');
+  }
+
   function makeEl(doc, tag, className, textValue) {
     const node = doc.createElement(tag);
     if (className) node.className = className;
@@ -574,24 +587,14 @@
         : t('journal.window.sources.devices.scope.generic');
       card.appendChild(makeEl(doc, 'p', 'sol-device-card-foot sources-device-scope', scopeNote));
     } else {
-      const pairedDate = formatExplicitDate(client && client.paired_at, timeZone);
-      const footParts = [];
-      if (hasSec && !isAttn) {
-        footParts.push(deliveryStatusText(client, nowMs));
-      }
-      if (pairedDate) {
-        footParts.push(t('journal.window.network.paired.day', [['date', pairedDate]]));
-      }
-      if (footParts.length > 0) {
-        card.appendChild(makeEl(doc, 'p', 'sol-device-card-foot client-paired', footParts.join(' \u00b7 ')));
-      }
+      const foot = networkFootText(client, nowMs, timeZone);
+      if (foot) card.appendChild(makeEl(doc, 'p', 'sol-device-card-foot client-paired', foot));
     }
 
     return card;
   }
 
   const SolDeviceCard = {
-    DEVICE_QUIET_GRACE_MS,
     cidShort,
     deviceHref,
     resolveDeviceBySlug,
@@ -613,6 +616,7 @@
     deliveryStatusText,
     deliveryTone,
     securityVersionText,
+    networkFootText,
     compareDevices,
     renderCard,
   };

@@ -35,7 +35,7 @@
 use serde::Serialize;
 
 /// The standard whose vocabulary the level below is quoted from.
-pub(crate) const SANITIZATION_STANDARD: &str = "NIST SP 800-88r1";
+const SANITIZATION_STANDARD: &str = "NIST SP 800-88r1";
 
 /// What this removal achieved on that standard's scale.
 ///
@@ -51,10 +51,7 @@ const SANITIZATION_LEVEL: Option<&str> = None;
 /// The published data-privacy vocabulary separates *delete* — removal with the
 /// possibility of retrieval — from *erase*, removal from existence. This is the
 /// former, and saying so in a term someone else defined is more honest than prose.
-pub(crate) const OPERATION: &str = "dpv:Delete";
-
-/// The default executor package name.
-pub(crate) const EXECUTOR_NAME: &str = env!("CARGO_PKG_NAME");
+const OPERATION: &str = "dpv:Delete";
 
 /// Why a segment was removed.
 ///
@@ -73,8 +70,7 @@ pub enum RemovalReason {
     RetentionPolicy,
     /// The owner deleted the whole import run these segments came from. Importing
     /// that run's download again may place the same content beside them, so this
-    /// reason is not an owner's lasting delete, and the owner-delete receipt check
-    /// doesn't accept it.
+    /// reason is not an owner's lasting delete.
     ImportRunRelease,
 }
 
@@ -107,9 +103,8 @@ pub struct TombstoneBody {
     pub reason: RemovalReason,
     /// Every journal-relative path removed from this segment.
     ///
-    /// The owner-delete receipt checks that each path named here is gone, and
-    /// the segment readers tell from it what kind of segment was removed. It
-    /// is a record, not a block: a segment that arrives again later comes back
+    /// The segment readers tell from it what kind of segment was removed. It is
+    /// a record, not a block: a segment that arrives again later comes back
     /// (`reclaim_for_arrival` in the segment crate).
     pub manifest: Vec<String>,
 }

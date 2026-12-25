@@ -3460,6 +3460,6 @@ journal.cli.doctor.durability.action.restored = 获取帮助以放回或移除�
 
 journal.cli.doctor.durability.heading.restored = 恢复时无法匹配到录制文件的文件（{ $count }）：
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 { $literal_1 } 登录。稍后重试。如果问题仍在，检查这台电脑上的密钥存储（例如 Linux 上的密钥环）是否正在运行且已解锁。
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 { $literal_1 } 登录。稍后重试。如果问题仍在，检查这台电脑上的密钥存储（例如 linux 上的密钥环）是否正在运行且已解锁。
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 更改已保存，但你的 journal 无法确认是否已写入日志条目。

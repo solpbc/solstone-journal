@@ -438,7 +438,7 @@ fn direct_reserved_and_parent_requests_preserve_every_kind() {
 }
 
 #[test]
-fn wrapped_reservations_refuse_direct_and_both_recovery_entries() {
+fn wrapped_reservations_refuse_direct_removal_and_recovery() {
     for wraps in [1, 2, 3] {
         let fixture = Fixture::new();
         let name = format!("{}.tmp-offload-hidden", ".removing_".repeat(wraps));
@@ -449,25 +449,17 @@ fn wrapped_reservations_refuse_direct_and_both_recovery_entries() {
             fs::read(path.join("audio.flac")).unwrap(),
             b"sole raw bytes"
         );
-        let original =
-            Fixture::target("field.audio", crate::staging::original_name(&name).unwrap());
-        let row = recover_segment(
-            &fixture.root,
-            &original,
-            "now",
-            RemovalReason::OwnerSegmentDelete,
-            "fixture",
-        )
-        .unwrap();
-        assert!(row.removed.is_empty());
-        assert!(!row.not_removed.is_empty());
+        // Recovery reads this name as one it staged, and still refuses it.
+        assert!(crate::staging::original_name(&name).is_some());
         let all = recover(
             &fixture.root,
             "now",
             RemovalReason::OwnerSegmentDelete,
             "fixture",
         );
-        assert!(all.targets.iter().all(|row| row.removed.is_empty()));
+        assert_eq!(all.targets.len(), 1, "{all:?}");
+        assert!(all.targets[0].removed.is_empty(), "{all:?}");
+        assert!(!all.targets[0].not_removed.is_empty(), "{all:?}");
         assert_eq!(
             fs::read(path.join("audio.flac")).unwrap(),
             b"sole raw bytes"
@@ -483,7 +475,7 @@ fn wrapped_reservations_refuse_direct_and_both_recovery_entries() {
 }
 
 #[test]
-fn actual_named_staged_parent_is_seen_by_sole_walk_and_both_recoveries_hold() {
+fn actual_named_staged_parent_is_seen_by_sole_walk_and_recovery_holds() {
     let fixture = Fixture::new();
     fs::create_dir_all(fixture.root.join("chronicle/20261011/field.audio")).unwrap();
     let activity = fixture.activity();
@@ -503,18 +495,6 @@ fn actual_named_staged_parent_is_seen_by_sole_walk_and_both_recoveries_hold() {
     assert!(census.entries().iter().any(|item| matches!(item,
         solstone_core_journal_io::activity_obligations::NativeObligation::Stage { relative, .. } if relative == &expected
     )));
-    let target = Fixture::target("_default", "field.audio");
-    let row = recover_segment_with_activity(
-        &activity,
-        None,
-        &target,
-        "now",
-        RemovalReason::OwnerSegmentDelete,
-        "fixture",
-    )
-    .unwrap();
-    assert!(row.removed.is_empty());
-    assert!(!row.not_removed.is_empty());
     let all = recover_with_activity(
         &activity,
         None,
@@ -764,39 +744,6 @@ fn marker_guard_retains_removal_facts_and_never_writes_replacement_root() {
     fs::remove_file(fixture.root.join("replacement")).unwrap();
     fs::remove_dir(&fixture.root).unwrap();
     fs::rename(moved, &fixture.root).unwrap();
-}
-
-#[test]
-fn absent_recovery_is_none_but_uncertain_parent_is_a_refusal_without_phantom_day() {
-    let fixture = Fixture::new();
-    let target = Fixture::target("field.audio", "070000_17");
-    assert!(
-        recover_segment(
-            &fixture.root,
-            &target,
-            "now",
-            RemovalReason::OwnerSegmentDelete,
-            "fixture"
-        )
-        .is_none()
-    );
-    assert!(!fixture.root.join("chronicle").exists());
-    fs::create_dir_all(fixture.root.join("chronicle/20261011")).unwrap();
-    fs::write(
-        fixture.root.join("chronicle/20261011/field.audio"),
-        b"not a parent",
-    )
-    .unwrap();
-    let row = recover_segment(
-        &fixture.root,
-        &target,
-        "now",
-        RemovalReason::OwnerSegmentDelete,
-        "fixture",
-    )
-    .unwrap();
-    assert!(!row.not_removed.is_empty());
-    assert!(row.removed.is_empty());
 }
 
 #[cfg(target_os = "linux")]

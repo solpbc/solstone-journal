@@ -940,6 +940,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       h.root.textContent.includes(imapCopy.render('journal.window.sources.email.imap.steady.boundary1')),
       'de-Gmailed boundary note',
     );
+    assert.ok(h.root.textContent.includes(imapCopy.render('journal.window.sources.email.imap.steady.boundary.fold.body')));
     assert.strictEqual(h.root.textContent.includes('Gmail'), false, 'steady IMAP view never mentions Gmail');
 
     // Inline password rotation on IMAP uses { password } and omits Google link

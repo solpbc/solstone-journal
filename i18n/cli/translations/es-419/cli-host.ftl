@@ -3679,6 +3679,6 @@ journal.cli.doctor.durability.action.restored = pide ayuda para devolver o quita
 
 journal.cli.doctor.durability.heading.restored = archivos que una restauración no pudo asociar con una grabación ({ $count }):
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = tu diario no puede abrir su inicio de sesión de { $literal_1 } ahora. vuelve a intentarlo en un momento. si sigue pasando, revisa que el almacén de claves en esta computadora, como el llavero en linux, esté en ejecución y desbloqueado.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = tu diario no puede abrir su acceso de { $literal_1 } ahora. vuelve a intentarlo en un momento. si sigue pasando, revisa que el almacén de claves en esta computadora, como el llavero en linux, esté en ejecución y desbloqueado.
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = se guardó tu cambio, pero tu diario no pudo confirmar su entrada en el registro.

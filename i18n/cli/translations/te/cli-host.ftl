@@ -3526,7 +3526,7 @@ journal.cli.doctor.backup.status.taken.over = బ్యాకప్ ఆఫ్‌
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } తనిఖీ విఫలమైంది: మాట మోడల్ ఇన్‌స్టాలేషన్ నమోదు లేదు, చదవలేకపోయింది లేదా { $path } ఫైల్‌తో సరిపోలడం లేదు. బాగుచేయడానికి `{ $install_command }` రన్ చేయండి.
 
-journal.cli.doctor.durability.action.restored = ఒక రికార్డింగ్‌తో రీస్టోర్ సరిపోల్చలేని ఫైల్‌లను తిరిగి ఉంచడానికి లేదా తీసివేయడానికి సహాయం పొందండి
+journal.cli.doctor.durability.action.restored = ఏ రికార్డింగ్‌తోనూ రీస్టోర్ సరిపోల్చలేని ఫైల్‌లను తిరిగి ఉంచడానికి లేదా తీసివేయడానికి సహాయం పొందండి
 
 journal.cli.doctor.durability.heading.restored = ఏ రికార్డింగ్‌తోనూ రీస్టోర్ సరిపోల్చలేని ఫైల్‌లు ({ $count }):
 

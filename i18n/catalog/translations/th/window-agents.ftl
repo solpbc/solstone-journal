@@ -536,7 +536,7 @@ journal.window.agents.local.address.taken = เปิดอยู่ แต่�
 
 journal.window.agents.local.addresses.one.taken = เปิดอยู่ แต่มีอย่างอื่นใช้ที่อยู่หนึ่งของ journal ของคุณอยู่
 
-journal.window.agents.local.taken.address.warning = มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ { $address } อยู่ เอเจนต์ที่ใช้ที่อยู่นั้นจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $address } และปิดหน้าที่เปิดอยู่ทั้งหมด
+journal.window.agents.local.taken.address.warning = มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ { $address } อยู่ เอเจนต์ที่ใช้ที่อยู่นั้นจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $address } หากมีหน้าเช่นนั้นเปิดอยู่ ให้ปิด
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
    *[other] มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ที่อยู่ที่ระบุอยู่ เอเจนต์ที่ใช้ที่อยู่ใดจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $addresses } หากมีหน้าเปิดอยู่ ให้ปิด
@@ -1029,7 +1029,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = เอเ�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = เอเจนต์บนอุปกรณ์เดียวกับ journal ของคุณ
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ยังคงอยู่สำหรับตอนที่คุณเปิดกลับ
+journal.window.agents.visible.text.agents.on.this.device.can.t = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ยังคงอยู่สำหรับตอนที่คุณเปิดใช้อีกครั้ง
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = ภายในไม่กี่วินาที เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจะเลิกเชื่อมต่อกับ journal ของคุณ
 
@@ -1233,7 +1233,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = ใบ
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = ไฟล์การตั้งค่าของ journal มีค่าที่อ่านความหมายไม่ได้ จึงปิดตัวเลือกนี้ไว้ หากเปิดใช้ ค่านั้นจะถูกแทนที่
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = ไฟล์การตั้งค่าของ journal มีค่าที่ไม่เข้าใจสำหรับรายการนี้ เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจึงเชื่อมต่อไม่ได้ การเปิดรายการนี้จะแทนที่ค่านั้น
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = ไฟล์การตั้งค่าของ journal มีค่าที่อ่านความหมายไม่ได้สำหรับรายการนี้ เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจึงเชื่อมต่อไม่ได้ การเปิดรายการนี้จะแทนที่ค่านั้น
 
 journal.window.agents.visible.text.your.server = เซิร์ฟเวอร์ของคุณ
 

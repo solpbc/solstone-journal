@@ -1182,7 +1182,7 @@ journal.window.health.storage.privacy.save.failed = deine Auswahl konnte nicht g
 
 journal.window.health.storage.privacy.unavailable = der Datenschutz des Ordners deines Journals konnte nicht geprüft werden.
 
-journal.window.health.storage.privacy.warning = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gehalten werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
+journal.window.health.storage.privacy.warning = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gemacht werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
 
 journal.window.health.talent.names.entities.detection.entity.detection = Entitätserkennung
 
@@ -5387,8 +5387,8 @@ journal.window.transcripts.browse.start.waiting = die solstone-App ist gekoppelt
 
 journal.window.transcripts.consent.trash.copy.imported.content = importierte Inhalte
 
-journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderes Löschen läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
+journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderer Löschvorgang läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
 
-journal.window.transcripts.trash.copy.waits.erase = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+journal.window.transcripts.trash.copy.waits.erase = das wurde nicht endgültig gelöscht, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.
 
-journal.window.transcripts.trash.copy.waits.move = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+journal.window.transcripts.trash.copy.waits.move = das wurde nicht verschoben, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.

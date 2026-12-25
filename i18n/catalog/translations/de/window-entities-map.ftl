@@ -4835,7 +4835,7 @@ journal.window.map.visible.text.days.with.a.stop = Tage mit einem Halt
 
 journal.window.map.visible.text.each.area.is.about.km.across = jeder Bereich ist etwa 1 km breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Kartenansicht und der Suche.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Ansicht Karte und der Suche.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat. jeder Messwert steht auf der Seite des jeweiligen Tages.
 

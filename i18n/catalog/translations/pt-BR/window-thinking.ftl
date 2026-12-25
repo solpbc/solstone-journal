@@ -3836,4 +3836,4 @@ journal.window.speakers.who.voice.changed = a lista de vozes mudou desde que voc
 
 journal.window.thinking.lane.switch.local.from.endpoint = o processamento vai ser executado direto no computador do seu diário. seu endpoint continua salvo. você pode voltar quando quiser.
 
-journal.window.thinking.chatgpt.store.unavailable = seu diário não consegue abrir o acesso do ChatGPT dele agora. recarregue esta página para tentar novamente. se continuar acontecendo, verifique se o armazenamento de chaves no computador do seu diário, como o chaveiro no linux, está em execução e desbloqueado.
+journal.window.thinking.chatgpt.store.unavailable = seu diário não consegue abrir o acesso dele ao ChatGPT agora. recarregue esta página para tentar novamente. se continuar acontecendo, verifique se o armazenamento de chaves no computador do seu diário, como o chaveiro no linux, está em execução e desbloqueado.

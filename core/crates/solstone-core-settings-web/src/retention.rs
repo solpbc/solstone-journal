@@ -3,7 +3,10 @@
 
 use solstone_core_convey_http::window_catalog::{strings, text};
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use axum::{body::Bytes, response::Response};
 use jiff::{Span, Timestamp, ZonedDateTime};
@@ -641,6 +644,14 @@ pub async fn update(
     }
 }
 
+/// The journal's day at `now`, as the retention tool takes it: the day
+/// maintenance lists originals on, and the one an approval checks again.
+pub(crate) fn listing_day(journal_root: &Path, now: Timestamp) -> String {
+    now.to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
+        .strftime("%Y-%m-%d")
+        .to_string()
+}
+
 pub async fn purge(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
     let request = match json_body(body) {
         JsonBody::Value(Value::Object(value)) => value,
@@ -687,7 +698,7 @@ pub async fn purge(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
     match retention_executor::mark(
         locale,
         journal_root.clone(),
-        ZonedDateTime::now().strftime("%Y-%m-%d").to_string(),
+        listing_day(&journal_root, now),
         solstone_core_time::utc_z(now, solstone_core_time::Precision::Secs),
         policy,
     )

@@ -1210,7 +1210,7 @@ prerequisites = ["cargo-cache"]
 timeout = "slow"
 default_full = true
 runtime = "none"
-features = ["full-tests", "glow-dev", "test-hooks"]
+features = ["full-tests", "glow-dev", "social-memory-dev", "test-hooks"]
 
 [[package_suites]]
 id = "package::solstone-core-mcp-audit"

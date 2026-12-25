@@ -1025,7 +1025,7 @@ journal.window.agents.visible.text.this.address.goes.into.public.certificate = e
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = este código ya no está activo. si lo ingresaste, termina en la página de tu diario en tu navegador.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = la computadora de tu diario no tiene ahora una dirección de red local o VPN que tu diario pueda usar. tu diario solo usa esas direcciones, no públicas ni un cable directo entre dos dispositivos. abre sus direcciones por sí solo cuando esa computadora se conecta a una red compatible.
+journal.window.agents.visible.text.this.device.has.no.local.network = la computadora de tu diario no tiene ahora una dirección de red local o VPN que tu diario pueda usar. tu diario solo usa esas direcciones, no las públicas ni un cable directo entre dos dispositivos. abre sus direcciones por sí solo cuando esa computadora se conecta a una red compatible.
 
 journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = la computadora de tu diario no conecta con solstone.me ahora, así que los agentes no pueden conectar con tu diario por esa vía. tu diario sigue intentándolo solo.
 
@@ -1041,7 +1041,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = dos registros 
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = hasta que pueda, estas direcciones siguen cerradas. tus agentes conectados y lo que cada uno puede ver no cambian.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = hasta que pueda, esto sigue igual y los agentes en la computadora de tu diario no pueden conectar con tu diario. tus agentes conectados y lo que cada uno puede ver no cambian.
+journal.window.agents.visible.text.until.it.can.this.stays.as = hasta que pueda, esto sigue igual y ahora los agentes en la computadora de tu diario no pueden conectar con tu diario. tus agentes conectados y lo que cada uno puede ver no cambian.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = hasta que se resuelva, no ingreses códigos de vinculación en páginas que abras desde esta dirección. cierra las que ya estén abiertas.
 

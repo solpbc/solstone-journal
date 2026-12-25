@@ -4840,7 +4840,7 @@ journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉ
 
 journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం దాదాపు 1 km వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న ప్రతి నమోదును జ్ఞాపకాల వ్యూలో తెరవవచ్చు, అక్కడ దాని సెగ్మెంట్‌లను మిగతా వాటిలాగే తొలగించండి. తొలగించిన సెగ్మెంట్ మ్యాప్ వ్యూలో, వెతుకులాటలో ఇక కనిపించదు.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న ప్రతి నమోదును జ్ఞాపకాల వ్యూలో తెరవవచ్చు, అక్కడ దాని సెగ్మెంట్‌లను మిగతా వాటిలాగే తొలగించవచ్చు. తొలగించిన సెగ్మెంట్ మ్యాప్ వ్యూలో, వెతుకులాటలో ఇక కనిపించదు.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత అది నమోదైన రోజు పేజీలో ఉంటుంది.
 

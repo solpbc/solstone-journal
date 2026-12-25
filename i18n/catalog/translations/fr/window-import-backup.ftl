@@ -5308,7 +5308,7 @@ journal.window.backup.copy.operation.reason.labels.journal.busy = une autre modi
 
 journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = impossible de remplacer ta clé de récupération, car le serveur de données personnelles de ton journal en dépend.
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de la remplacer ici. demande de l’aide pour ce problème.
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = la clé de récupération de ton journal n’ouvre pas cette sauvegarde ; impossible de remplacer la clé ici. demande de l’aide pour ce problème.
 
 journal.window.backup.copy.operation.reason.labels.teardown.unknown = ton journal ne peut pas savoir où en est la désactivation ; une partie ou la totalité de ta sauvegarde a peut-être été supprimée. redémarre ton journal, puis ouvre à nouveau la sauvegarde. si la sauvegarde est encore activée, réessaie pour terminer.
 
@@ -5353,12 +5353,12 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = masquer ceci
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu l’aies : il s’y trouve peut-être encore.
-    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
-   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
+    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu l’aies cherché : il s’y trouve peut-être encore.
+    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
+   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
 }
 
-journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
+journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que ce soit fait : ils s’y trouvent peut-être encore.
 
 journal.window.export.err.busy.body = une autre copie est déjà en cours de préparation ou de téléchargement. réessaie une fois qu’elle est terminée.
 

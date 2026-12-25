@@ -1093,20 +1093,8 @@ solstone-linux setup &lt; pairing-link.txt
   letter-spacing: 0.01em;
 }
 
-.client-group-header {
-  margin: 0 0 0.75em;
-  color: var(--ink-soft);
-  font-size: 0.85em;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-.client-group-header:not(:first-child) {
-  margin-top: 2em;
-}
-/* The never-delivered group folds behind this <details>; count lives in the
-   summary text (see collapsedGroupHTML), styling matches the plain group
-   header plus the same disclosure chevron as .client-details summary. */
+/* Devices that never added anything fold behind this <details>, with their count
+   in the summary and the same disclosure chevron as .client-details summary. */
 .client-group-collapsed {
   margin: 0;
 }
@@ -3090,7 +3078,6 @@ solstone-linux setup &lt; pairing-link.txt
           fold.dataset.clientDetails = 'group-never';
           if (openUnused) fold.open = true;
           const summary = document.createElement('summary');
-          summary.dataset.group = 'never';
           summary.textContent = window.JournalI18n.render('journal.window.sources.devices.unused.summary', [
             ['quantity', window.JournalI18n.cardinalQuantity(unused.length)],
             ['count', String(unused.length)],
@@ -3103,6 +3090,15 @@ solstone-linux setup &lt; pairing-link.txt
         frag.appendChild(renderGrid(unused));
       }
       clientsList.replaceChildren(frag);
+    }
+
+    // What an open device's heading says. The shared card's status already puts
+    // uploads turned away before any time.
+    function detailStatus(dc, client, nowMs) {
+      if (dc.hasSecurityAdvisory(client)) {
+        return { text: window.JournalI18n.render('journal.window.devices.security.update.needed'), tone: 'danger' };
+      }
+      return { text: dc.deliveryStatusText(client, nowMs), tone: dc.deliveryTone(client, nowMs) };
     }
 
     function renderDeviceDetailView(slug, highlightOpts = {}) {
@@ -3167,23 +3163,17 @@ solstone-linux setup &lt; pairing-link.txt
       let html = '';
 
       // Header
-      const statusText = hasSec
-        ? window.JournalI18n.render('journal.window.devices.security.update.needed')
-        : isAttn
-          ? window.JournalI18n.render('journal.window.network.delivery.failing')
-          : dc.deliveryStatusText(client, nowMs);
-      const statusToneClass = (hasSec || isAttn)
-        ? 'sol-device-pill--danger'
-        : dc.deliveryTone(client, nowMs) === 'active'
-          ? 'sol-device-pill--active'
-          : 'sol-device-pill--neutral';
+      const status = detailStatus(dc, client, nowMs);
+      // As on the list card, only a status that isn't a warning is marked to be kept
+      // current in place. A warning is drawn, and goes, with its card below.
+      const keptCurrent = hasSec || isAttn ? '' : ' data-device-status-pill="true"';
       html += `
         <header class="device-detail-header" data-device-cid="${escapeHtml(client.cid)}">
           <div class="device-detail-title-wrap">
             <h1 class="page-title device-detail-title" tabindex="-1">${escapeHtml(name)}</h1>
             ${kindText ? `<span class="sol-device-card-kind">${escapeHtml(kindText)}</span>` : ''}
           </div>
-          <span class="sol-device-pill ${statusToneClass}">${escapeHtml(statusText)}</span>
+          <span class="sol-device-pill sol-device-pill--${status.tone}"${keptCurrent}>${escapeHtml(status.text)}</span>
         </header>
       `;
 
@@ -3506,9 +3496,12 @@ solstone-linux setup &lt; pairing-link.txt
 
     function refreshSourceTimesInPlace(dc, root, client, nowMs) {
       if (!dc) return;
-      const times = root.querySelectorAll('.sol-device-source-time');
-      dc.sourceBadges(client).filter((b) => b.lastMs !== null)
-        .forEach((b, i) => setText(times[i], dc.formatRelativeAgo(b.lastMs, nowMs)));
+      // By name: the rows drawn may not be the sources the device has now.
+      const lastMs = new Map(dc.sourceBadges(client).map((b) => [b.label, b.lastMs]));
+      root.querySelectorAll('.sol-device-source-row').forEach((row) => {
+        const ms = lastMs.get(row.dataset.source) ?? null;
+        if (ms !== null) setText(row.querySelector('.sol-device-source-time'), dc.formatRelativeAgo(ms, nowMs));
+      });
     }
 
     function refreshListTimesInPlace(clients) {
@@ -3522,6 +3515,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (statusPill) {
           setText(statusPill, dc.deliveryStatusText(client, nowMs));
         }
+        setText(card.querySelector('.client-paired'), dc.networkFootText(client, nowMs));
         refreshSourceTimesInPlace(dc, card, client, nowMs);
       }
     }
@@ -3530,7 +3524,15 @@ solstone-linux setup &lt; pairing-link.txt
       if (!detailBody || !client) return;
       const checkIn = detailBody.querySelector('[data-check-in]');
       if (checkIn) setText(checkIn, window.NetworkRender.checkInLabel(client));
-      refreshSourceTimesInPlace(deviceCardApi(), detailBody, client, Date.now());
+      const dc = deviceCardApi();
+      const nowMs = Date.now();
+      const statusPill = detailBody.querySelector('[data-device-status-pill]');
+      if (dc && statusPill) {
+        const status = detailStatus(dc, client, nowMs);
+        setText(statusPill, status.text);
+        setAttr(statusPill, 'class', `sol-device-pill sol-device-pill--${status.tone}`);
+      }
+      refreshSourceTimesInPlace(dc, detailBody, client, nowMs);
     }
 
     // Reads the devices and answers with what the journal lists, drawn unless
@@ -3626,26 +3628,31 @@ solstone-linux setup &lt; pairing-link.txt
         const editorDirty = Boolean(currentClient && clientLabels.editor(currentClient.cid)?.dirty);
         const detailActive = detailBody && detailBody.contains(document.activeElement) ? document.activeElement : null;
         const activeInInput = Boolean(detailActive && detailActive.matches?.('[data-label-action="input"]'));
-        if (!(activeInInput && editorDirty)) {
-          const inputSelection = activeInInput
-            ? [detailActive.selectionStart, detailActive.selectionEnd, detailActive.selectionDirection]
-            : null;
-          let restoreSelector = null;
-          if (detailActive) {
-            if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
-            else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
-            else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
-            else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
-            else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
-            else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
-          }
-          renderDeviceDetailView(detailSlug, activeDetailHighlight || {});
-          if (restoreSelector) {
-            const restored = detailBody.querySelector(restoreSelector);
-            refocus(true, restored, detailBody.querySelector('.device-detail-title'));
-            if (inputSelection && restored?.setSelectionRange) {
-              try { restored.setSelectionRange(...inputSelection); } catch (_) { /* ignore */ }
-            }
+        if (activeInInput && editorDirty) {
+          // The name being typed stays, so the open device isn't drawn again and what this
+          // read changed isn't all on the page. Nothing counts as drawn until a read draws it.
+          drawnClientsKey = null;
+          refreshDetailTimesInPlace(currentClient);
+          return;
+        }
+        const inputSelection = activeInInput
+          ? [detailActive.selectionStart, detailActive.selectionEnd, detailActive.selectionDirection]
+          : null;
+        let restoreSelector = null;
+        if (detailActive) {
+          if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
+          else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
+          else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
+          else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
+          else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
+          else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
+        }
+        renderDeviceDetailView(detailSlug, activeDetailHighlight || {});
+        if (restoreSelector) {
+          const restored = detailBody.querySelector(restoreSelector);
+          refocus(true, restored, detailBody.querySelector('.device-detail-title'));
+          if (inputSelection && restored?.setSelectionRange) {
+            try { restored.setSelectionRange(...inputSelection); } catch (_) { /* ignore */ }
           }
         }
       }

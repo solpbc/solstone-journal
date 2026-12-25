@@ -565,7 +565,7 @@ journal.cli.client.erase.backups.next = अब इसे आपके बैक�
 
 journal.cli.client.erase.backups.resume = आपके बैकअप फिर चालू करने पर इसे उनसे हटाया जाएगा।
 
-journal.cli.client.erase.backups.unchecked = त्रुटि: आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका। फिर कोशिश करें या अपने बैकअप से हटाए बिना मिटाने के लिए { $skip_backups } दें।
+journal.cli.client.erase.backups.unchecked = त्रुटि: आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका। फिर कोशिश करें या अपने बैकअप से हटाए बिना पूरी तरह मिटाने के लिए { $skip_backups } दें।
 
 journal.cli.client.error.detail = त्रुटि: { $detail }
 
@@ -3831,7 +3831,7 @@ journal.cli.backup.restore.failure.repo.missing = रीस्टोर वि�
 
 journal.cli.backup.restore.failure.timeout = रीस्टोर विफल रहा: यह बहुत देर तक चला और रुक गया; { $counters }।
 
-journal.cli.backup.rotation.failure.backup.setup.changed = नई रिकवरी कुंजी में बदलाव पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
+journal.cli.backup.rotation.failure.backup.setup.changed = रिकवरी कुंजी को नई कुंजी से बदलने का काम पूरा होने से पहले आपके बैकअप का सेटअप बदल गया, इसलिए कुंजी फिर बदलने से यह पूरा नहीं हो सकता। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। फिर मदद लें।
 
 journal.cli.backup.rotation.failure.credentials.refused = कुंजी बदली नहीं जा सकी: गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
 
@@ -3843,7 +3843,7 @@ journal.cli.backup.rotation.failure.pds.recovery.bound = आपकी रिक�
 
 journal.cli.backup.rotation.failure.recovery.key.refused = आपके जर्नल के पास मौजूद रिकवरी कुंजी इस बैकअप को नहीं खोलती, इसलिए यहाँ कुंजी नहीं बदली जा सकती। इसके लिए मदद लें।
 
-journal.cli.backup.rotation.keys.changing = नई रिकवरी कुंजी में बदलाव पूरा नहीं हुआ। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
+journal.cli.backup.rotation.keys.changing = रिकवरी कुंजी को नई कुंजी से बदलने का काम पूरा नहीं हुआ। `{ $command_show }` चलाकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
 
 journal.cli.backup.rotation.keys.replaced = `{ $command_show }` चलाएँ और दिखने वाली कुंजी सहेजें। अब यही कुंजी आपका बैकअप खोलती है।
 
@@ -3851,4 +3851,4 @@ journal.cli.backup.rotation.keys.unchanged = आपकी रिकवरी क
 
 journal.cli.backup.teardown.already.off = बैकअप पहले से बंद है, इसलिए बंद करने के लिए कुछ नहीं है।
 
-journal.cli.client.erase.backups.unavailable.here = त्रुटि: आपका जर्नल आपके बैकअप से चीज़ें नहीं हटा सकता। सिर्फ़ अपने जर्नल से मिटाने के लिए { $skip_backups } दें।
+journal.cli.client.erase.backups.unavailable.here = त्रुटि: आपका जर्नल आपके बैकअप से चीज़ें नहीं हटा सकता। सिर्फ़ अपने जर्नल से पूरी तरह मिटाने के लिए { $skip_backups } दें।

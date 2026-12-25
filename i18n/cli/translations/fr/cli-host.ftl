@@ -3679,6 +3679,6 @@ journal.cli.doctor.durability.action.restored = demande de l’aide pour remettr
 
 journal.cli.doctor.durability.heading.restored = fichiers qu’une restauration n’a pas pu rattacher à un enregistrement ({ $count }) :
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion { $literal_1 } pour l’instant. réessaie dans un moment. si cela se reproduit, vérifie que le magasin de clés sur cet ordinateur, comme le trousseau sous Linux, est en cours d’exécution et déverrouillé.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion { $literal_1 } pour l’instant. réessaie dans un moment. si cela se reproduit, vérifie que le service de stockage des clés sur cet ordinateur, comme le trousseau sous linux, est en cours d’exécution et déverrouillé.
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = ta modification a été enregistrée, mais ton journal n’a pas pu confirmer son entrée dans le log.

@@ -259,7 +259,10 @@ pub static BYO_TEST_SEAM: ByoTestSeam = ByoTestSeam {
     ingress_dial_connected: std::sync::atomic::AtomicUsize::new(0),
 };
 
-/// Real DNS resolution with 5s timeout using hickory-resolver.
+/// The longest one lookup may run.
+pub(crate) const LOOKUP_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Real DNS resolution, bounded by [`LOOKUP_TIMEOUT`], using hickory-resolver.
 pub async fn resolve_byo_dns(
     hostname: &str,
     account_uri: &str,
@@ -323,7 +326,7 @@ pub async fn resolve_byo_dns(
         Ok::<_, String>((map, addresses))
     };
 
-    match tokio::time::timeout(Duration::from_secs(5), lookup_future).await {
+    match tokio::time::timeout(LOOKUP_TIMEOUT, lookup_future).await {
         Ok(Ok((records, addresses))) => {
             let verdict = evaluate_byo_dns_policy(hostname, account_uri, &records, now);
             (verdict, addresses)

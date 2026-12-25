@@ -1727,6 +1727,172 @@ fn release_raw_leaves_a_busy_segment_alone_and_says_so() {
     assert_eq!(body["detail"]["trash"]["items"], json!([]));
 }
 
+/// Two originals on a busy segment and one on a free one. The busy segment
+/// keeps both, each refused. The free one's original waits in the trash and
+/// comes back with the same bytes.
+fn a_busy_segment_keeps_its_originals_while_a_free_one_is_released(
+    verb: &str,
+    at: &str,
+    args: &[&str],
+) {
+    use solstone_core_removals::{Action, Surface};
+    const STAMP: &str = "2026-07-01T00:00:00Z";
+    let bed = Bed::new(verb);
+    let busy = bed.proven_segment("20260701", "field.audio", "070000_17", STAMP);
+    bed.add_proven_raw(&busy, "070000_17", "system.flac", STAMP);
+    let free = bed.proven_segment("20260701", "field.audio", "080000_17", STAMP);
+    let original = fs::read(free.join("audio.flac")).unwrap();
+    let held = [
+        fs::read(busy.join("audio.flac")).unwrap(),
+        fs::read(busy.join("system.flac")).unwrap(),
+    ];
+
+    let lock = hold_lock(&busy);
+    let mut all = vec!["--journal", bed.journal().to_str().unwrap()];
+    all.extend_from_slice(args);
+    let output = bed.run(verb, &all);
+    drop(lock);
+    let body = receipt(&output);
+    assert_eq!(output.status.code(), Some(3), "{body}");
+    assert_eq!(body["ok"], false);
+
+    assert_eq!(fs::read(busy.join("audio.flac")).unwrap(), held[0]);
+    assert_eq!(fs::read(busy.join("system.flac")).unwrap(), held[1]);
+    assert!(!busy.join("events.jsonl").exists());
+    let rows = body["outcome"]["targets"].as_array().unwrap();
+    assert_eq!(rows.len(), 2, "{body}");
+    let row = |dir: &str| rows.iter().find(|row| row["target"]["dir"] == dir).unwrap();
+    assert_eq!(row("070000_17")["removed"], json!([]));
+    let refused: BTreeSet<&str> = row("070000_17")["not_removed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["entry"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        refused,
+        BTreeSet::from([
+            "chronicle/20260701/field.audio/070000_17/audio.flac",
+            "chronicle/20260701/field.audio/070000_17/system.flac",
+        ])
+    );
+    assert_eq!(row("080000_17")["not_removed"], json!([]));
+
+    assert!(!free.join("audio.flac").exists());
+    let items = solstone_core_trash::list(bed.journal()).unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].action, Action::RetentionTool);
+    assert_eq!(items[0].surface, Surface::Cli);
+    assert_eq!(body["detail"]["trash"]["items"][0]["id"], items[0].id);
+    let event: Value =
+        serde_json::from_str(&fs::read_to_string(free.join("events.jsonl")).unwrap()).unwrap();
+    assert_eq!(event["class"], "owner_raw_release");
+    // The command's own instant, not the clock's.
+    let at: jiff::Timestamp = at.parse().unwrap();
+    assert_eq!(event["ts"], at.as_millisecond());
+    solstone_core_trash::attach(
+        bed.journal(),
+        &[&solstone_core_retention::original_trash::Originals],
+        &items[0].id,
+        Action::Recover,
+        Surface::Cli,
+    )
+    .unwrap();
+    assert_eq!(fs::read(free.join("audio.flac")).unwrap(), original);
+}
+
+#[test]
+fn release_raw_passes_over_a_busy_segment_and_releases_the_rest() {
+    a_busy_segment_keeps_its_originals_while_a_free_one_is_released(
+        "release-raw",
+        "2026-08-06T12:00:00Z",
+        &[
+            "--segment",
+            "20260701/field.audio/070000_17",
+            "--segment",
+            "20260701/field.audio/080000_17",
+            "--at",
+            "2026-08-06T12:00:00Z",
+        ],
+    );
+}
+
+#[test]
+fn sweep_passes_over_a_busy_segment_and_releases_the_rest() {
+    a_busy_segment_keeps_its_originals_while_a_free_one_is_released(
+        "sweep",
+        "2026-08-06T00:00:00Z",
+        &[
+            "--today",
+            "2026-08-06",
+            "--now",
+            "2026-08-06T00:00:00Z",
+            "--policy",
+            &armed_policy(),
+            "--force",
+            "true",
+        ],
+    );
+}
+
+/// With no trash to keep an original in, neither command releases one.
+#[test]
+fn a_release_the_trash_cannot_hold_removes_nothing() {
+    let policy = armed_policy();
+    let commands: [(&str, &[&str]); 2] = [
+        (
+            "release-raw",
+            &[
+                "--segment",
+                "20260701/field.audio/070000_17",
+                "--at",
+                "2026-08-06T12:00:00Z",
+            ],
+        ),
+        (
+            "sweep",
+            &[
+                "--today",
+                "2026-08-06",
+                "--now",
+                "2026-08-06T00:00:00Z",
+                "--policy",
+                &policy,
+                "--force",
+                "true",
+            ],
+        ),
+    ];
+    for (verb, args) in commands {
+        let bed = Bed::new(&format!("{verb}-no-trash"));
+        let segment = bed.proven_segment(
+            "20260701",
+            "field.audio",
+            "070000_17",
+            "2026-07-01T00:00:00Z",
+        );
+        let original = fs::read(segment.join("audio.flac")).unwrap();
+        fs::write(bed.journal().join(".trash"), b"in the way").unwrap();
+        let mut all = vec!["--journal", bed.journal().to_str().unwrap()];
+        all.extend_from_slice(args);
+        let output = bed.run(verb, &all);
+        assert_eq!(output.status.code(), Some(2), "{verb}");
+        assert_eq!(
+            fs::read(segment.join("audio.flac")).unwrap(),
+            original,
+            "{verb}"
+        );
+        assert!(!segment.join("events.jsonl").exists(), "{verb}");
+
+        // The trash was all that stopped it: the same command goes ahead once
+        // there is one.
+        fs::remove_file(bed.journal().join(".trash")).unwrap();
+        let output = bed.run(verb, &all);
+        assert_eq!(output.status.code(), Some(0), "{verb}");
+        assert!(!segment.join("audio.flac").exists(), "{verb}");
+    }
+}
+
 #[test]
 fn sweep_without_force_plans_only() {
     let bed = Bed::new("sweep-plan-only");

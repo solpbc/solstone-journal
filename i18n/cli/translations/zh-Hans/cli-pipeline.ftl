@@ -3756,7 +3756,7 @@ journal.cli.backup.rotation.failure.pds.recovery.bound = 无法替换你的恢�
 
 journal.cli.backup.rotation.failure.recovery.key.refused = 你的 journal 现有的恢复密钥无法打开这份备份，因此无法在这里替换密钥。针对此问题获取帮助。
 
-journal.cli.backup.rotation.keys.changing = 更换为新恢复密钥未能完成。运行 `{ $command_show }` 并保存新密钥，同时保留旧密钥。再次替换密钥，以完成更换为同一新密钥。如果仍不行，获取帮助。
+journal.cli.backup.rotation.keys.changing = 更换为新恢复密钥未能完成。运行 `{ $command_show }` 并保存新密钥，同时保留旧密钥。再次替换密钥，用同一个新密钥完成更换。如果仍不行，获取帮助。
 
 journal.cli.backup.rotation.keys.replaced = 运行 `{ $command_show }` 并保存显示的密钥。现在打开备份使用的是这个密钥。
 

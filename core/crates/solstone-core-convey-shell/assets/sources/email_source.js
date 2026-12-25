@@ -5080,7 +5080,9 @@
         null,
         'ss-boundary-fold',
       );
-      fold.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.steady.boundary.fold.body')));
+      fold.appendChild(frame.text(doc, 'p', null, t(imapMode
+        ? 'journal.window.sources.email.imap.steady.boundary.fold.body'
+        : 'journal.window.sources.email.steady.boundary.fold.body')));
       notes.appendChild(fold);
       body.appendChild(notes);
 

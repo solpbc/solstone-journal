@@ -58,10 +58,7 @@ use crate::receipt::{
     NotRemoved, Outcome, PostCommitFailure, RemovedPath, RunHalt, Target, TargetOutcome,
 };
 use crate::staging::staged_name;
-use crate::tombstone::{
-    EXECUTOR_NAME, OPERATION, RemovalReason, SANITIZATION_STANDARD, TOMBSTONE_NAME, TombstoneBody,
-    tombstone_bytes,
-};
+use crate::tombstone::{RemovalReason, TOMBSTONE_NAME, TombstoneBody, tombstone_bytes};
 
 /// How many files a run released on pre-record evidence rather than on a record.
 ///
@@ -1756,228 +1753,6 @@ fn recover_guarded(
     outcome
 }
 
-/// Finish the removal of one named segment that a previous run staged and did
-/// not complete.
-///
-/// The per-segment half of [`recover`], for a caller that already knows which
-/// segment the owner asked to remove and is resuming exactly that request. Like
-/// [`recover`] it acts only on a staged directory and ⛔ never inspects a live
-/// segment. `None` means nothing is staged under that name.
-pub fn recover_segment(
-    journal: &Path,
-    target: &Target,
-    deleted_at: &str,
-    reason: RemovalReason,
-    cid: &str,
-) -> Option<TargetOutcome> {
-    match admit_whole_segment_activity(journal) {
-        Ok(admitted) => recover_segment_guarded(
-            &WholeSegmentActivity::admitted(&admitted),
-            target,
-            deleted_at,
-            reason,
-            cid,
-        ),
-        Err(reason) => Some(refused_staged(
-            target,
-            format!("{}/{}", parent_rel(target), staged_name(&target.dir)),
-            reason,
-        )),
-    }
-}
-
-/// Resume one staged removal without reacquiring the original activity.
-/// The caller must not already hold the target's whole-segment lock.
-pub fn recover_segment_with_activity(
-    activity: &Arc<ActivityLease>,
-    carrier: Option<&RootActivityCarrier>,
-    target: &Target,
-    deleted_at: &str,
-    reason: RemovalReason,
-    cid: &str,
-) -> Option<TargetOutcome> {
-    recover_segment_guarded(
-        &WholeSegmentActivity::borrowed(activity, carrier),
-        target,
-        deleted_at,
-        reason,
-        cid,
-    )
-}
-
-fn recover_segment_guarded(
-    guard: &WholeSegmentActivity<'_>,
-    target: &Target,
-    deleted_at: &str,
-    reason: RemovalReason,
-    cid: &str,
-) -> Option<TargetOutcome> {
-    let journal = guard.journal();
-    let staged = format!("{}/{}", parent_rel(target), staged_name(&target.dir));
-    if let Err(reason) = guard.target(target) {
-        return Some(refused_staged(target, staged, reason));
-    }
-    match path_lexists(&journal.join(&staged)) {
-        Ok(false) => return None,
-        Ok(true) => {}
-        Err(error) => return Some(refused_staged(target, staged, owner_reason(&error))),
-    }
-    if let Err(reason) = guard.before_phase(target) {
-        return Some(refused_staged(target, staged, reason));
-    }
-    // Same key as the door's, derived from the LIVE name.
-    let live = segment_rel(target);
-    let Ok(_lock) = hold_lock(journal.join(&live), LockOptions::default()) else {
-        return Some(refused_staged(
-            target,
-            staged,
-            stored_reason("journal.cli.retention.recovery.segment.busy"),
-        ));
-    };
-    if let Err(reason) = guard.revalidate() {
-        return Some(refused_staged(target, staged, reason));
-    }
-    match path_lexists(&journal.join(&staged)) {
-        Ok(false) => return None,
-        Ok(true) => {}
-        Err(error) => return Some(refused_staged(target, staged, owner_reason(&error))),
-    }
-    let mut row = finish_staged(guard, target, &staged, deleted_at, reason, cid);
-    dirty_whole_segment_day(guard, &mut row);
-    Some(row)
-}
-
-#[derive(serde::Deserialize)]
-struct ReceiptManifestOnly {
-    deleted_at: String,
-    cid: String,
-    reason: String,
-    manifest: Vec<String>,
-    manifest_count: usize,
-    sanitization_standard: String,
-    sanitization_level: Value,
-    operation: String,
-    executor: ReceiptExecutor,
-}
-
-#[derive(serde::Deserialize)]
-struct ReceiptExecutor {
-    name: String,
-    version: String,
-}
-
-/// Read and validate a tombstone manifest written by the removal door.
-pub fn receipt_manifest(journal: &Path, target: &Target, holding: &Path) -> Option<Vec<String>> {
-    let rel_holding = if holding.is_absolute() {
-        holding.strip_prefix(journal).ok()?
-    } else {
-        holding
-    };
-    for comp in rel_holding.components() {
-        match comp {
-            std::path::Component::ParentDir
-            | std::path::Component::RootDir
-            | std::path::Component::Prefix(_) => return None,
-            _ => {}
-        }
-    }
-    let rel_tombstone = rel_holding.join(TOMBSTONE_NAME);
-    // Admission consumes a logical journal coordinate, not native separators.
-    let coordinate = rel_tombstone
-        .iter()
-        .map(|part| part.to_str())
-        .collect::<Option<Vec<_>>>()?
-        .join("/");
-    let path = contained_path(journal, &coordinate).ok()?;
-    let bytes = std::fs::read(&path).ok()?;
-    let parsed: ReceiptManifestOnly = serde_json::from_slice(&bytes).ok()?;
-
-    if parsed.deleted_at.is_empty() || parsed.cid.is_empty() {
-        return None;
-    }
-    if !matches!(
-        parsed.reason.as_str(),
-        "owner_segment_delete" | "retention_policy"
-    ) {
-        return None;
-    }
-    if parsed.manifest_count != parsed.manifest.len() {
-        return None;
-    }
-    if parsed.sanitization_standard != SANITIZATION_STANDARD {
-        return None;
-    }
-    if !parsed.sanitization_level.is_null() {
-        return None;
-    }
-    if parsed.operation != OPERATION {
-        return None;
-    }
-    if parsed.executor.name != EXECUTOR_NAME {
-        return None;
-    }
-    if parsed.executor.version.is_empty() {
-        return None;
-    }
-
-    let live = segment_rel(target);
-    let prefix = format!("{live}/");
-    for entry in &parsed.manifest {
-        let rest = entry.strip_prefix(&prefix)?;
-        if rest.is_empty()
-            || rest.contains('/')
-            || rest.contains('\\')
-            || rest == "."
-            || rest == ".."
-        {
-            return None;
-        }
-    }
-    Some(parsed.manifest)
-}
-
-/// Verify which paths named in an existing segment tombstone are absent on disk.
-pub fn confirmed_absent(journal: &Path, target: &Target) -> Outcome {
-    let live_dir = journal.join(segment_rel(target));
-    let manifest = match receipt_manifest(journal, target, &live_dir) {
-        Some(manifest) => manifest,
-        None => {
-            return Outcome {
-                targets: vec![TargetOutcome {
-                    target: target.clone(),
-                    removed: Vec::new(),
-                    not_removed: Vec::new(),
-                    post_commit_failure: None,
-                }],
-                halted: None,
-            };
-        }
-    };
-
-    let mut removed = Vec::new();
-    let mut not_removed = Vec::new();
-    for rel in manifest {
-        match contained_path(journal, &rel).and_then(|path| path_lexists(&path)) {
-            Ok(false) => removed.push(RemovedPath::confirmed(rel)),
-            _ => not_removed.push(NotRemoved {
-                entry: rel,
-                reason: stored_reason("journal.cli.retention.recovery.segment.unconfirmed"),
-                staged: None,
-            }),
-        }
-    }
-
-    Outcome {
-        targets: vec![TargetOutcome {
-            target: target.clone(),
-            removed,
-            not_removed,
-            post_commit_failure: None,
-        }],
-        halted: None,
-    }
-}
-
 #[cfg(all(test, unix, feature = "full-tests"))]
 #[path = "door/cooperation_tests.rs"]
 pub(crate) mod cooperation_tests;
@@ -2195,52 +1970,6 @@ mod tests {
         });
         assert!(outcome2.halted.is_none(), "{outcome2:?}");
         assert!(trace2.walks >= 1);
-    }
-
-    #[test]
-    fn recover_segment_finishes_only_the_named_staged_segment() {
-        let bed = Bed::new();
-        let mine = bed.segment("20260805", "field.audio", "070000_17");
-        fs::write(mine.join("a.flac"), b"bytes").unwrap();
-        let other = bed.segment("20260805", "field.audio", "080000_17");
-        fs::write(other.join("b.flac"), b"bytes").unwrap();
-        let stream = bed.root.join("chronicle/20260805/field.audio");
-        fs::rename(&mine, stream.join(staged_name("070000_17"))).unwrap();
-        fs::rename(&other, stream.join(staged_name("080000_17"))).unwrap();
-        let target = Target {
-            day: "20260805".into(),
-            stream: "field.audio".into(),
-            dir: "070000_17".into(),
-        };
-        let row = recover_segment(
-            &bed.root,
-            &target,
-            "2026-08-05T00:00:00Z",
-            RemovalReason::OwnerSegmentDelete,
-            "cid",
-        )
-        .expect("a staged segment is finished");
-        assert!(row.not_removed.is_empty(), "{row:?}");
-        assert!(stream.join("070000_17").join(TOMBSTONE_NAME).is_file());
-        assert!(!stream.join(staged_name("070000_17")).exists());
-        assert!(
-            stream.join(staged_name("080000_17")).exists(),
-            "another staged segment is left for its own caller"
-        );
-        let untouched = Target {
-            dir: "090000_17".into(),
-            ..target
-        };
-        assert!(
-            recover_segment(
-                &bed.root,
-                &untouched,
-                "2026-08-05T00:00:00Z",
-                RemovalReason::OwnerSegmentDelete,
-                "cid",
-            )
-            .is_none()
-        );
     }
 
     #[test]
@@ -3190,6 +2919,18 @@ mod tests {
         let outcome = recover_all(&bed);
         assert_eq!(outcome.targets.len(), 1);
         assert_eq!(listing(&stream.join("070000_17")), vec![TOMBSTONE_NAME]);
+        // A folder counts as one entry, and a journal path is `/`-separated on
+        // every platform.
+        let removed: Vec<_> = outcome.targets[0]
+            .removed
+            .iter()
+            .map(RemovedPath::as_str)
+            .collect();
+        assert_eq!(
+            removed,
+            ["audio.flac", "audio.jsonl", "stream.json", "talents"]
+                .map(|name| format!("chronicle/20260805/field.audio/070000_17/{name}"))
+        );
 
         // only the tombstone -> restore
         let bed = Bed::new();
@@ -3235,6 +2976,74 @@ mod tests {
         );
     }
 
+    /// A staged segment something else holds keeps everything it has, and the
+    /// others finish. A later pass finishes it.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn recover_passes_over_a_busy_segment_and_finishes_the_rest() {
+        let bed = Bed::new();
+        let stream = bed.root.join("chronicle/20260805/field.audio");
+        for dir in ["070000_17", "080000_17"] {
+            populated(&bed, dir);
+            fs::rename(stream.join(dir), stream.join(staged_name(dir))).unwrap();
+        }
+        let busy = stream.join(staged_name("070000_17"));
+        let before = listing(&busy);
+
+        let outcome = {
+            let _held = hold_lock(stream.join("070000_17"), LockOptions::default()).unwrap();
+            recover_all(&bed)
+        };
+        assert!(outcome.halted.is_none(), "{outcome:?}");
+        let (free, held_back): (Vec<_>, Vec<_>) = outcome
+            .targets
+            .iter()
+            .partition(|row| row.target.dir == "080000_17");
+        assert_eq!(free.len(), 1, "{outcome:?}");
+        assert!(free[0].not_removed.is_empty(), "{outcome:?}");
+        assert!(
+            held_back.iter().all(|row| row.removed.is_empty()),
+            "{outcome:?}"
+        );
+        assert_eq!(listing(&stream.join("080000_17")), vec![TOMBSTONE_NAME]);
+        assert_eq!(listing(&busy), before);
+        assert_eq!(fs::read(busy.join("audio.flac")).unwrap(), b"raw");
+        assert!(!stream.join("070000_17").exists());
+
+        let outcome = recover_all(&bed);
+        assert_eq!(outcome.targets.len(), 1, "{outcome:?}");
+        assert!(outcome.targets[0].not_removed.is_empty(), "{outcome:?}");
+        assert_eq!(listing(&stream.join("070000_17")), vec![TOMBSTONE_NAME]);
+        assert!(!busy.exists());
+    }
+
+    /// A journal with nothing recorded gains nothing. A file where a stream
+    /// belongs is left as it is, and the rest of its day still finishes.
+    #[test]
+    fn recover_makes_no_day_and_reads_past_a_stream_that_is_a_file() {
+        let bed = Bed::new();
+        let outcome = recover_all(&bed);
+        assert!(outcome.halted.is_none(), "{outcome:?}");
+        assert!(outcome.targets.is_empty(), "{outcome:?}");
+        assert!(!bed.root.join("chronicle").exists());
+
+        populated(&bed, "070000_17");
+        let day = bed.root.join("chronicle/20260805");
+        let stream = day.join("field.audio");
+        fs::rename(
+            stream.join("070000_17"),
+            stream.join(staged_name("070000_17")),
+        )
+        .unwrap();
+        fs::write(day.join("import.audio"), b"not a stream").unwrap();
+        let outcome = recover_all(&bed);
+        assert!(outcome.halted.is_none(), "{outcome:?}");
+        assert_eq!(outcome.targets.len(), 1, "{outcome:?}");
+        assert!(outcome.targets[0].not_removed.is_empty(), "{outcome:?}");
+        assert_eq!(listing(&stream.join("070000_17")), vec![TOMBSTONE_NAME]);
+        assert_eq!(fs::read(day.join("import.audio")).unwrap(), b"not a stream");
+    }
+
     /// A directory this crate could not have staged is left alone.
     #[test]
     fn recover_ignores_a_directory_it_could_not_have_staged() {
@@ -3247,7 +3056,7 @@ mod tests {
     }
 
     #[test]
-    fn direct_layout_remove_and_confirmed_absent() {
+    fn a_direct_layout_removal_leaves_its_named_twin_alone() {
         let bed = Bed::new();
         let day = "20260805";
         let key = "070000_17";
@@ -3280,7 +3089,19 @@ mod tests {
             "cid-test",
         );
         assert_eq!(outcome.targets.len(), 1);
-        assert_eq!(outcome.targets[0].removed.len(), 2);
+        assert!(outcome.targets[0].not_removed.is_empty(), "{outcome:?}");
+        let removed: Vec<_> = outcome.targets[0]
+            .removed
+            .iter()
+            .map(|path| path.as_str())
+            .collect();
+        assert_eq!(
+            removed,
+            vec![
+                &format!("chronicle/{day}/{key}/audio.flac")[..],
+                &format!("chronicle/{day}/{key}/events.jsonl")[..],
+            ]
+        );
 
         // Tombstone written at chronicle/<day>/<key>/tombstone.json
         let tombstone_path = direct_dir.join(TOMBSTONE_NAME);
@@ -3288,234 +3109,5 @@ mod tests {
 
         // Named sibling untouched
         assert!(named_dir.join("audio.flac").is_file());
-
-        // confirmed_absent returns exactly the direct manifest paths
-        let confirmed = confirmed_absent(&bed.root, &direct_target);
-        assert_eq!(confirmed.targets.len(), 1);
-        let confirmed_paths: Vec<_> = confirmed.targets[0]
-            .removed
-            .iter()
-            .map(|r| r.as_str())
-            .collect();
-        assert_eq!(
-            confirmed_paths,
-            vec![
-                &format!("chronicle/{day}/{key}/audio.flac")[..],
-                &format!("chronicle/{day}/{key}/events.jsonl")[..],
-            ]
-        );
-        assert!(confirmed.targets[0].not_removed.is_empty());
-    }
-
-    #[test]
-    fn confirmed_absent_foreign_manifest_yields_no_removed() {
-        let bed = Bed::new();
-        let day = "20260805";
-        let key = "070000_17";
-        let direct_dir = bed.root.join(format!("chronicle/{day}/{key}"));
-        fs::create_dir_all(&direct_dir).unwrap();
-
-        let target = Target {
-            day: day.to_owned(),
-            stream: solstone_core_journal_io::paths::DEFAULT_STREAM.to_owned(),
-            dir: key.to_owned(),
-        };
-
-        // Write a tombstone that names a different segment
-        let foreign_body = TombstoneBody {
-            deleted_at: "2026-08-05T12:00:00Z".to_owned(),
-            cid: "cid-test".to_owned(),
-            reason: RemovalReason::OwnerSegmentDelete,
-            manifest: vec![format!("chronicle/{day}/other_segment/audio.flac")],
-        };
-        let bytes = tombstone_bytes(&foreign_body).unwrap();
-        fs::write(direct_dir.join(TOMBSTONE_NAME), bytes).unwrap();
-
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert_eq!(outcome.targets.len(), 1);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-    }
-
-    #[test]
-    fn confirmed_absent_manifest_path_still_existing_is_not_minted() {
-        let bed = Bed::new();
-        let day = "20260805";
-        let key = "070000_17";
-        let direct_dir = bed.root.join(format!("chronicle/{day}/{key}"));
-        fs::create_dir_all(&direct_dir).unwrap();
-
-        // Write a file that still exists
-        fs::write(direct_dir.join("audio.flac"), b"still here").unwrap();
-
-        let target = Target {
-            day: day.to_owned(),
-            stream: solstone_core_journal_io::paths::DEFAULT_STREAM.to_owned(),
-            dir: key.to_owned(),
-        };
-
-        let body = TombstoneBody {
-            deleted_at: "2026-08-05T12:00:00Z".to_owned(),
-            cid: "cid-test".to_owned(),
-            reason: RemovalReason::OwnerSegmentDelete,
-            manifest: vec![
-                format!("chronicle/{day}/{key}/audio.flac"),
-                format!("chronicle/{day}/{key}/gone.flac"),
-            ],
-        };
-        let bytes = tombstone_bytes(&body).unwrap();
-        fs::write(direct_dir.join(TOMBSTONE_NAME), bytes).unwrap();
-
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert_eq!(outcome.targets.len(), 1);
-        assert_eq!(outcome.targets[0].removed.len(), 1);
-        assert_eq!(
-            outcome.targets[0].removed[0].as_str(),
-            format!("chronicle/{day}/{key}/gone.flac")
-        );
-        assert_eq!(outcome.targets[0].not_removed.len(), 1);
-        assert_eq!(
-            outcome.targets[0].not_removed[0].entry,
-            format!("chronicle/{day}/{key}/audio.flac")
-        );
-    }
-
-    #[test]
-    fn confirmed_absent_no_tombstone_yields_no_removed() {
-        let bed = Bed::new();
-        let target = Target {
-            day: "20260805".to_owned(),
-            stream: solstone_core_journal_io::paths::DEFAULT_STREAM.to_owned(),
-            dir: "070000_17".to_owned(),
-        };
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert_eq!(outcome.targets.len(), 1);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-    }
-
-    #[test]
-    fn confirmed_absent_refuses_invalid_tombstone_variants() {
-        let bed = Bed::new();
-        let day = "20260805";
-        let key = "070000_17";
-        let direct_dir = bed.root.join(format!("chronicle/{day}/{key}"));
-        fs::create_dir_all(&direct_dir).unwrap();
-
-        let target = Target {
-            day: day.to_owned(),
-            stream: solstone_core_journal_io::paths::DEFAULT_STREAM.to_owned(),
-            dir: key.to_owned(),
-        };
-
-        // 1. Manifest-only object
-        fs::write(
-            direct_dir.join(TOMBSTONE_NAME),
-            format!(r#"{{"manifest":["chronicle/{day}/{key}/audio.flac"]}}"#),
-        )
-        .unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-
-        // 2. Empty JSON object {}
-        fs::write(direct_dir.join(TOMBSTONE_NAME), b"{}").unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-
-        // 3. Empty file
-        fs::write(direct_dir.join(TOMBSTONE_NAME), b"").unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-
-        // 4. Malformed JSON
-        fs::write(direct_dir.join(TOMBSTONE_NAME), b"not json").unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-
-        // Canonical base body for modifications
-        let base_body = TombstoneBody {
-            deleted_at: "2026-08-05T12:00:00Z".to_owned(),
-            cid: "cid-test".to_owned(),
-            reason: RemovalReason::OwnerSegmentDelete,
-            manifest: vec![format!("chronicle/{day}/{key}/audio.flac")],
-        };
-        let canonical_bytes = tombstone_bytes(&base_body).unwrap();
-
-        // 5. manifest_count one off from manifest.len()
-        let mut json: Value = serde_json::from_slice(&canonical_bytes).unwrap();
-        json["manifest_count"] = Value::from(2);
-        fs::write(
-            direct_dir.join(TOMBSTONE_NAME),
-            serde_json::to_vec(&json).unwrap(),
-        )
-        .unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-
-        // 6. Required field absent (drop cid)
-        let mut json: Value = serde_json::from_slice(&canonical_bytes).unwrap();
-        json.as_object_mut().unwrap().remove("cid");
-        fs::write(
-            direct_dir.join(TOMBSTONE_NAME),
-            serde_json::to_vec(&json).unwrap(),
-        )
-        .unwrap();
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert!(outcome.targets[0].removed.is_empty());
-        assert!(outcome.targets[0].not_removed.is_empty());
-    }
-
-    #[test]
-    fn confirmed_absent_admits_older_executor_version() {
-        let bed = Bed::new();
-        let day = "20260805";
-        let key = "070000_17";
-        let direct_dir = bed.root.join(format!("chronicle/{day}/{key}"));
-        fs::create_dir_all(&direct_dir).unwrap();
-
-        let target = Target {
-            day: day.to_owned(),
-            stream: solstone_core_journal_io::paths::DEFAULT_STREAM.to_owned(),
-            dir: key.to_owned(),
-        };
-
-        // Write one present file and one absent file
-        fs::write(direct_dir.join("present.flac"), b"present bytes").unwrap();
-
-        let base_body = TombstoneBody {
-            deleted_at: "2026-08-05T12:00:00Z".to_owned(),
-            cid: "cid-test".to_owned(),
-            reason: RemovalReason::OwnerSegmentDelete,
-            manifest: vec![
-                format!("chronicle/{day}/{key}/gone.flac"),
-                format!("chronicle/{day}/{key}/present.flac"),
-            ],
-        };
-        let canonical_bytes = tombstone_bytes(&base_body).unwrap();
-        let mut json: Value = serde_json::from_slice(&canonical_bytes).unwrap();
-        json["executor"]["version"] = Value::from("0.0.0-older");
-        fs::write(
-            direct_dir.join(TOMBSTONE_NAME),
-            serde_json::to_vec(&json).unwrap(),
-        )
-        .unwrap();
-
-        let outcome = confirmed_absent(&bed.root, &target);
-        assert_eq!(outcome.targets.len(), 1);
-        assert_eq!(outcome.targets[0].removed.len(), 1);
-        assert_eq!(
-            outcome.targets[0].removed[0].as_str(),
-            format!("chronicle/{day}/{key}/gone.flac")
-        );
-        assert_eq!(outcome.targets[0].not_removed.len(), 1);
-        assert_eq!(
-            outcome.targets[0].not_removed[0].entry,
-            format!("chronicle/{day}/{key}/present.flac")
-        );
     }
 }

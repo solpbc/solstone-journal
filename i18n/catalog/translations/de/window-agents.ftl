@@ -555,7 +555,7 @@ journal.window.agents.local.addresses.one.taken = an, aber eine Adresse deines J
 journal.window.agents.local.taken.address.warning = etwas anderes auf dem Computer deines Journals nutzt { $address }. ein Agent, der diese Adresse nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $address } geöffnet ist, und schließe jede, die offen ist.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] etwas anderes auf dem Computer deines Journals nutzt diese Adresse. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
+    [one] etwas anderes auf dem Computer deines Journals nutzt diese Adresse. ein Agent, der sie nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
    *[other] etwas anderes auf dem Computer deines Journals nutzt diese Adressen. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
 }
 
@@ -1257,7 +1257,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = das Ze
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = in der Einstellungsdatei steht ein Wert, den dein Journal nicht erkennt. deshalb bleibt die Funktion aus. wenn du sie einschaltest, ersetzt du den Wert.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = in der Einstellungsdatei deines Journals steht ein Wert, den es nicht versteht; Agenten auf dem Computer deines Journals bleiben außen vor. Einschalten ersetzt diesen Wert.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = in der Einstellungsdatei deines Journals steht dafür ein Wert, den es nicht versteht; Agenten auf dem Computer deines Journals bleiben außen vor. Einschalten ersetzt diesen Wert.
 
 journal.window.agents.visible.text.your.server = dein Server
 

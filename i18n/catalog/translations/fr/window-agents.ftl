@@ -1077,9 +1077,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = les agents 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agents sur le même appareil que ton journal
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. ceux que tu as connectés, et ce à quoi chacun peut accéder, sont conservés jusqu’à la réactivation.
+journal.window.agents.visible.text.agents.on.this.device.can.t = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal. ceux que tu as connectés, et ce à quoi chacun peut accéder, sont conservés pour la réactivation.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = les agents sur l’ordinateur de ton journal ne joignent plus ton journal en quelques secondes.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = au bout de quelques secondes, les agents sur l’ordinateur de ton journal ne joignent plus ton journal.
 
 journal.window.agents.visible.text.agents.on.your.network = agents sur ton réseau
 
@@ -4899,4 +4899,4 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 
 journal.window.thinking.lane.switch.local.from.endpoint = le traitement s’exécutera directement sur l’ordinateur de ton journal. ton point de terminaison reste enregistré. tu peux revenir en arrière à tout moment.
 
-journal.window.thinking.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le stockage des clés sur l’ordinateur de ton journal, comme le trousseau de clés sous linux, est en cours d’exécution et déverrouillé.
+journal.window.thinking.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le service de stockage des clés sur l’ordinateur de ton journal, comme le trousseau de clés sous linux, est en cours d’exécution et déverrouillé.

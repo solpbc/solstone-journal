@@ -1101,7 +1101,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e6164647265737365732e6f6
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = etwas anderes auf dem Computer deines Journals nutzt { $address }. ein Agent, der diese Adresse nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $address } geöffnet ist, und schließe jede, die offen ist.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e6164647265737365732e7761726e696e67 = { $i18nCategory ->
-    [one] etwas anderes auf dem Computer deines Journals nutzt diese Adresse. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
+    [one] etwas anderes auf dem Computer deines Journals nutzt diese Adresse. ein Agent, der sie nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
    *[other] etwas anderes auf dem Computer deines Journals nutzt diese Adressen. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
 }
 
@@ -1918,7 +1918,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e686173 = in der Einstellungsdatei steht ein Wert, den dein Journal nicht erkennt. deshalb bleibt die Funktion aus. wenn du sie einschaltest, ersetzt du den Wert.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = in der Einstellungsdatei deines Journals steht ein Wert, den es nicht versteht; Agenten auf dem Computer deines Journals bleiben außen vor. Einschalten ersetzt diesen Wert.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = in der Einstellungsdatei deines Journals steht dafür ein Wert, den es nicht versteht; Agenten auf dem Computer deines Journals bleiben außen vor. Einschalten ersetzt diesen Wert.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e736572766572 = dein Server
 
@@ -2845,11 +2845,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = deinen Wiederherstellungsschlüssel ersetzen?
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle den Schlüssel erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = wähle "Wiederherstellungsschlüssel anzeigen" und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = dein alter Schlüssel funktioniert sofort nicht mehr. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine vorhandenen Sicherungen bleiben intakt und lassen sich mit dem neuen Schlüssel öffnen, ohne alles erneut zu sichern.
 
@@ -3111,7 +3111,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67 = eine Sicherungsaufgabe läuft gerade, daher wurde nichts ausgeschaltet oder gelöscht. warte, bis sie fertig ist, und versuch es dann noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. wähle "Wiederherstellungsschlüssel anzeigen", speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; daher lässt sich der Wechsel auch durch erneutes Auswechseln nicht abschließen. wähle "Wiederherstellungsschlüssel anzeigen", speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = der Sicherungsdienst war nicht erreichbar. starte ihn, dann versuch es noch einmal.
 
@@ -3125,7 +3125,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e636c65616e75702e70656e64696e67 = es ließ sich nicht bestätigen, dass die Sicherungsaufgabe gestoppt ist. andere Sicherungsaktionen warten.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = die Sicherungseinstellungen haben sich währenddessen geändert, daher wurde gestoppt. versuch es noch einmal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = die Sicherungseinstellungen haben sich währenddessen geändert, daher wurde der Vorgang gestoppt. versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = die Einstellungen deiner Sicherung sind unvollständig, daher kann dein Journal die Sicherung nicht erreichen, und an der Sicherung wurde nichts geändert. hol dir dabei Hilfe.
 
@@ -3494,11 +3494,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = ausblenden
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegt möglicherweise noch dort.
-   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
+    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte bis dahin den Speicher deiner Sicherung: die Datei liegt möglicherweise noch dort.
+   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = Ersteinrichtung der Sicherung: läuft
 
@@ -3838,7 +3838,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e6261636b75702e7374617475732e69732e756e617661696c61626c652e72696768742e6e6f77 = der Status der Sicherung ist gerade nicht verfügbar.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = die verschlüsselte Sicherung erreicht den Speicher nicht vom Computer deines Journals.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = die verschlüsselte Sicherung erreicht den Speicher vom Computer deines Journals nicht.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72756e2e6f6e = die verschlüsselte Sicherung kann auf dem Computer deines Journals nicht laufen.
 
@@ -11351,7 +11351,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e736
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e756e617661696c61626c65 = der Datenschutz des Ordners deines Journals konnte nicht geprüft werden.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gehalten werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gemacht werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e74616c656e742e6e616d65732e656e7469746965732e646574656374696f6e2e656e746974792e646574656374696f6e = Entitätserkennung
 
@@ -14595,9 +14595,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7469746c652e796f75722e6a6f75726e616c2e6469646e2e742e616e73776572 = dein Journal hat nicht geantwortet
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderer Löschvorgang läuft. versuch es noch einmal, sobald das fertig ist.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil noch ein Import oder ein anderer Löschvorgang läuft. versuch es noch einmal, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e776f726b6f757473756e6b6e6f776e2e7468652e776f726b6f7574732e69742e62726f756768742e696e = die Trainings, die er hereingeholt hat
 
@@ -17383,7 +17383,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e77697
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = jeder Bereich ist etwa 1 km breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Kartenansicht und der Suche.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Ansicht Karte und der Suche.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e66696c6c65642e626172732e6172652e7669736974732e796f75722e70686f6e65 = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat. jeder Messwert steht auf der Seite des jeweiligen Tages.
 
@@ -24645,7 +24645,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um es auch aus deinen Sicherungen zu entfernen, warte und lösche es später endgültig.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um sie auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um diese Elemente auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 
@@ -26549,7 +26549,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = wenn dein Journal eine E-Mail entfernt, auf die du geantwortet hast, bleibt deine Antwort ohne die ursprüngliche Nachricht erhalten. Anhänge, die nur zu der entfernten E-Mail gehörten, werden mit ihr entfernt. für E-Mails, die dein Journal vor Version 2.0.120 gespeichert hat, kann es Anhänge weder abrufen noch erneut versuchen.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, entfernt dein Journal sie beim Abgleich deines Postfachs, ohne sie in den Papierkorb des Journals zu legen. E-Mails, die dein Journal vor Version 2.0.120 gespeichert hat, bleiben in deinem Journal. um eine entfernte E-Mail zurückzuholen, stelle sie auf deinem Server wieder her, solange sie dort noch vorhanden ist.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = dein Postfach wird auf neue Nachrichten geprüft.
 
@@ -34553,7 +34555,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e746f6f6c6f6e672e63686f6f73652e646179732e6f722e6c657373 = wähle 31 Tage oder weniger.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderes Löschen läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderer Löschvorgang läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c6574652e73746172742e6c6162656c = Zeitspanne löschen, ab { $day }
 
@@ -34702,9 +34704,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e746
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e7469746c652e796f75722e6a6f75726e616c2e6469646e2e742e616e73776572 = dein Journal hat nicht geantwortet
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil ein Import oder ein anderer Löschvorgang noch läuft. versuch es noch einmal, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e65726173652e6e6f6e652e68656c70 = { $i18nCategory ->
     [one] such es unten oder im Papierkorb.

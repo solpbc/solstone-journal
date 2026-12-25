@@ -5122,7 +5122,7 @@ journal.window.search.response.segment.several.streams = mehr als ein Segment pa
 
 journal.window.search.response.stream.misplaced = { $slot1 } erfordert { $slot2 } und lässt sich nicht mit { $slot3 } kombinieren
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um sie auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um diese Elemente auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
 
 journal.window.view.activities.keywords = Aktivitäten, Tag, Kalender, Facetten, gemacht, getan, Treffen, Besprechungen, Termine
 

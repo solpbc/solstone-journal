@@ -328,6 +328,29 @@ async fn host_address_admits_the_journal_selected_direct_port() {
 }
 
 #[tokio::test]
+async fn host_address_refuses_when_the_direct_port_cannot_be_read() {
+    let root = journal();
+    let path = root.join("config/journal.json");
+    let unreadable_port = br#"{"setup":{"completed_at":1},"pairing":{"direct_port":"x"}}"#;
+    fs::write(&path, unreadable_port).expect("config writes");
+    // Refused before the address is looked at, and even when clearing it.
+    for body in [
+        r#"{"home_address":"10.0.0.2:7657"}"#,
+        r#"{"home_address":"home.example"}"#,
+        "{}",
+    ] {
+        let (status, rejected) = post(&root, "/app/network/host-address", Body::from(body)).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+        assert_eq!(
+            rejected["reason_code"], "service_operation_failed",
+            "{body}"
+        );
+        assert_eq!(fs::read(&path).expect("config reads"), unreadable_port);
+    }
+    let _ = fs::remove_dir_all(root);
+}
+
+#[tokio::test]
 async fn host_address_refusals_and_identical_write_are_exact() {
     let root = journal();
     let (status, hostname) = post(
@@ -346,7 +369,18 @@ async fn host_address_refusals_and_identical_write_are_exact() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(hostname["reason_code"], "invalid_config_value");
     assert_eq!(invalid["reason_code"], "invalid_config_value");
+    assert_ne!(hostname["detail"], "");
     assert_ne!(hostname["detail"], invalid["detail"]);
+    for named in ["home.example", "home.example:http", "home.example:9000"] {
+        let (status, body) = post(
+            &root,
+            "/app/network/host-address",
+            Body::from(json!({"home_address": named}).to_string()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{named}");
+        assert_eq!(body["detail"], hostname["detail"], "{named}");
+    }
     let _ = post(
         &root,
         "/app/network/host-address",
@@ -398,6 +432,9 @@ async fn host_address_rejects_malformed_input_and_substitutes_port_copy() {
         "10.0.0.2:99999",
         "10.0.0.2:7658",
         "127.0.0.1:7657",
+        "home.example:",
+        "home.example:7657/pair",
+        "http://home.example:7657",
     ] {
         let (status, rejected) = post(
             &root,

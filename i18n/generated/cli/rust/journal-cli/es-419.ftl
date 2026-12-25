@@ -108,7 +108,7 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e617574682e6661696c6564 = el destino rechazó las credenciales. no se guardó nada.
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6261636b75702e6b65792e72656675736564 = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia ahí, así que no se guardó nada. pide ayuda con esto.
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6261636b75702e6b65792e72656675736564 = tu almacenamiento aceptó estas credenciales, pero la clave propia de tu diario no pudo abrir la copia de seguridad de ahí, así que no se guardó nada. pide ayuda con esto.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6275636b65742e6e6f742e666f756e64 = estas credenciales no pueden abrir un bucket con ese nombre. revisa el nombre del bucket en el repositorio. no se guardó nada.
 
@@ -542,7 +542,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6163636
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = La rotación falló: la clave de la copia de seguridad no pudo abrir el destino.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazarla no puede terminarlo. ejecuta `{ "solstone journal backup recovery-key show" }` y guarda la nueva, y conserva también la anterior. después pide ayuda.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = la configuración de tu copia de seguridad cambió antes de que terminara el cambio a una clave de recuperación nueva, así que volver a reemplazar la clave no puede terminarlo. ejecuta `{ "solstone journal backup recovery-key show" }` y guarda la nueva, y conserva también la anterior. después pide ayuda.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = La rotación falló: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
 
@@ -4924,7 +4924,7 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e63686
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f61642e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f6164 = el servidor de { "ChatGPT" } devolvió una carga útil malformada
 
-m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = tu diario no puede abrir su inicio de sesión de { "ChatGPT" } ahora. vuelve a intentarlo en un momento. si sigue pasando, revisa que el almacén de claves en esta computadora, como el llavero en linux, esté en ejecución y desbloqueado.
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = tu diario no puede abrir su acceso de { "ChatGPT" } ahora. vuelve a intentarlo en un momento. si sigue pasando, revisa que el almacén de claves en esta computadora, como el llavero en linux, esté en ejecución y desbloqueado.
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564 = se recibió la concesión del token de { "ChatGPT" } desde el servidor, pero no se pudo guardar en el disco
 

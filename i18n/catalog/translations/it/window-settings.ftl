@@ -3235,7 +3235,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
    *[other] nessun backup può ripristinare { $remaining } elementi cancellati, ma le loro copie restano nel tuo bucket.
     }
 
-journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha detto di no, o ha detto sì e li ha tenuti. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
+journal.window.settings.trash.backup.storage.refused = il tuo spazio di archiviazione ha detto di no, o ha detto sì e le ha tenute. se la chiave di archiviazione usata dal tuo diario non può eliminare file, concedile quel permesso.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     [one] nessun backup può ripristinare 1 elemento cancellato. il tuo diario non ha potuto confermare che le sue copie non sono più nel tuo bucket.
@@ -5636,7 +5636,8 @@ journal.window.sources.email.error.sync.incomplete = le ultime sincronizzazioni 
 
 journal.window.sources.email.error.invalid.input = controlla ciò che hai inserito e riprova.
 
-journal.window.sources.email.imap.steady.boundary1 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
+journal.window.sources.email.imap.steady.boundary1 = quando elimini un'email sul tuo server di posta, il tuo diario la rimuove mentre la casella si sincronizza, senza passare dal cestino del diario. le email salvate dal tuo diario prima della versione 2.0.120 restano nel tuo diario. per riportare un'email rimossa, ripristinala sul tuo server finché è ancora lì.
+journal.window.sources.email.imap.steady.boundary.fold.body = quando il tuo diario rimuove un'email a cui hai risposto, la tua risposta resta senza il messaggio originale. gli allegati che appartenevano solo all'email rimossa vanno via con essa. il tuo diario non può recuperare né riprovare a recuperare gli allegati per le email salvate prima della versione 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = controllo della casella per cercare nuovi messaggi.
 
@@ -8804,7 +8805,7 @@ journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = il tuo diario non può usare il backup ora. apri backup per controllarlo.
 
 journal.window.settings.trash.aside.count = { $quantity ->
-    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
+    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e quel file potrebbe essere una copia di qualcosa che hai cancellato.
     [many] il ripristino del tuo diario ha messo da parte { $count } di file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
    *[other] il ripristino del tuo diario ha messo da parte { $count } file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
 }

@@ -1755,6 +1755,209 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(checkIn.textContent === p.window.NetworkRender.checkInLabel(p.state.clients[1]) && checkIn.textContent !== firstCheckIn, `check-in updated in place (${checkIn.textContent})`);
   });
 
+  // One device as the journal lists it: idle, last added something `min` minutes ago by the
+  // journal's own count. Its timestamp is older, so an age taken from the page's clock is wrong.
+  const FLAG = { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/security/linux' };
+  const TURNED_AWAY = { capture_state: 'degraded', failing: true, ingest_rejection: { reason_code: 'quota' } };
+  const idleFor = (min, more) => Object.assign({}, SECOND, {
+    capture_state: 'offline', capture_elapsed_ms: min * 60000, last_accepted_ingest_at: '2026-01-01T00:00:00Z',
+  }, more);
+  const rowOf = (p, cid = SECOND.cid) => p.q(`.client-card[data-cid="${cid}"]`);
+  const heading = (p) => p.q('#network-device-detail .device-detail-header .sol-device-pill');
+  const dangerous = (el) => el.classList.contains('sol-device-pill--danger');
+  const warned = (p) => [Boolean(p.q('#network-device-detail [data-device-security-card]')), Boolean(p.q('#network-device-detail [data-device-delivery-card]'))];
+  const words = (p) => ({
+    flagged: p.window.JournalI18n.render('journal.window.devices.security.update.needed'),
+    turnedAway: p.window.JournalI18n.render('journal.window.network.delivery.failing'),
+  });
+  async function openDevice(device) {
+    const p = await listPage([DELIVERED, device, NEVER]);
+    p.window.relativeTime = (ms) => `${Math.floor(ms / 60000)} minutes`;
+    await openDeviceDetail(p, SECOND.cid);
+    return p;
+  }
+  async function nextRead(p, device) {
+    if (device) p.state.clients = [DELIVERED, device, NEVER];
+    p.clock.advance(30000);
+    await settle();
+  }
+  function typeName(p, text = 'pixel 9') {
+    const input = p.q('#network-device-detail [data-label-action="input"]');
+    input.focus();
+    input.value = text;
+    p.doc.dispatch(input, { type: 'input' });
+    return () => {
+      assert.ok(p.q('#network-device-detail [data-label-action="input"]') === input, 'the field being typed in is the same one');
+      assert.ok(p.doc.activeElement === input && input.value === text, `with its text and focus (${input.value}, on ${focusOn(p)})`);
+    };
+  }
+  function cancelName(p) {
+    keyPress(p, p.q('#network-device-detail [data-label-action="cancel"]'));
+  }
+
+  await test('the open device\'s heading says what its list card says as time passes, and nothing on the page is replaced', async () => {
+    const since = new Date(Date.now() - 40 * 60000).toISOString();
+    const seen = { last_seen_at: new Date(Date.now() - 5 * 60000).toISOString() };
+    const kinds = {
+      'the journal\'s count': (min) => idleFor(min, seen),
+      'the page\'s clock': () => idleFor(0, { ...seen, capture_elapsed_ms: null, last_accepted_ingest_at: since }),
+    };
+    for (const [kind, device] of Object.entries(kinds)) {
+      const p = await openDevice(device(40));
+      const typing = typeName(p);
+      const said = heading(p).textContent;
+      const checkIn = p.q('#network-device-detail [data-check-in]');
+      const checkedIn = checkIn.textContent;
+      const listed = rowOf(p).querySelector('[data-device-status-pill]');
+      assert.strictEqual(said, listed.textContent, `${kind}: both start the same`);
+      const before = pageNodes(p).filter((node) => node.nodeType === 1);
+      await nextRead(p, device(41));
+      await nextRead(p, device(41));
+      const after = pageNodes(p).filter((node) => node.nodeType === 1);
+      assert.ok(after.length === before.length && after.every((node, i) => node === before[i]), `${kind}: no element was replaced`);
+      assert.notStrictEqual(listed.textContent, said, `${kind}: the list moved`);
+      assert.strictEqual(heading(p).textContent, listed.textContent, `${kind}: and the heading with it`);
+      assert.notStrictEqual(checkIn.textContent, checkedIn, `${kind}: the check-in moved too`);
+      typing();
+    }
+  });
+
+  await test('a heading that warns keeps its warning while only time passes, and an update that is needed comes before uploads turned away', async () => {
+    const kinds = [
+      [{ security_advisory: FLAG }, 'flagged'],
+      [TURNED_AWAY, 'turnedAway'],
+      [{ ...TURNED_AWAY, security_advisory: FLAG }, 'flagged'],
+    ];
+    for (const [more, word] of kinds) {
+      const p = await openDevice(idleFor(40, more));
+      for (const min of [40, 45]) {
+        await nextRead(p, idleFor(min, more));
+        assert.strictEqual(heading(p).textContent, words(p)[word]);
+        assert.ok(dangerous(heading(p)), `${word} at ${min} minutes`);
+      }
+    }
+  });
+
+  await test('the bottom line of a card that needs an update keeps its time current beside the day it was paired', async () => {
+    const lineOf = async (more) => {
+      const p = await listPage([DELIVERED, idleFor(40, more), NEVER]);
+      const line = rowOf(p).querySelector('.client-paired');
+      const lines = [line.textContent];
+      await nextRead(p, idleFor(45, more));
+      assert.ok(rowOf(p).querySelector('.client-paired') === line, 'the same line');
+      lines.push(line.textContent);
+      const card = p.window.SolDeviceCard;
+      const paired = p.window.JournalI18n.render('journal.window.network.paired.day', [['date', card.formatExplicitDate(SECOND.paired_at)]]);
+      return { lines, paired, status: [40, 45].map((min) => card.deliveryStatusText(idleFor(min), Date.now())) };
+    };
+    const flagged = await lineOf({ security_advisory: FLAG });
+    assert.notStrictEqual(flagged.status[0], flagged.status[1]);
+    flagged.lines.forEach((line, i) => assert.ok(line.startsWith(flagged.status[i]) && line.endsWith(flagged.paired), line));
+    const plain = await lineOf();
+    assert.deepStrictEqual(plain.lines, [plain.paired, plain.paired]);
+  });
+
+  await test('a warning that arrives while a name is typed reaches the heading at once, and its card once the name is cancelled', async () => {
+    const p = await openDevice(idleFor(40));
+    const typing = typeName(p);
+    const now = idleFor(40, { ...TURNED_AWAY, security_advisory: FLAG });
+    for (let read = 0; read < 2; read += 1) {
+      await nextRead(p, now);
+      typing();
+      assert.strictEqual(heading(p).textContent, words(p).flagged);
+      assert.ok(dangerous(heading(p)));
+    }
+    cancelName(p);
+    await settle();
+    assert.deepStrictEqual(warned(p), [true, true], 'both warnings are drawn');
+  });
+
+  await test('a warning that comes and goes while a name is typed doesn\'t stay on the list card', async () => {
+    const p = await openDevice(idleFor(40));
+    const typing = typeName(p);
+    await nextRead(p, idleFor(40, { security_advisory: FLAG }));
+    assert.ok(rowOf(p).querySelector('[data-device-security-pill]'), 'the card warns while it holds');
+    await nextRead(p, idleFor(40));
+    typing();
+    assert.ok(!rowOf(p).querySelector('[data-device-security-pill]'), 'and not once it is over');
+    assert.ok(rowOf(p).querySelector('[data-device-status-pill]'));
+    assert.strictEqual(heading(p).textContent, rowOf(p).querySelector('[data-device-status-pill]').textContent);
+    assert.ok(!dangerous(heading(p)));
+  });
+
+  await test('a heading drawn as a warning stays with its warning card until both are drawn again', async () => {
+    const p = await openDevice(idleFor(40, TURNED_AWAY));
+    const typing = typeName(p);
+    await nextRead(p, idleFor(40));
+    typing();
+    assert.strictEqual(heading(p).textContent, words(p).turnedAway);
+    assert.deepStrictEqual(warned(p), [false, true]);
+    cancelName(p);
+    await settle();
+    assert.deepStrictEqual(warned(p), [false, false]);
+    assert.ok(!dangerous(heading(p)), heading(p).textContent);
+  });
+
+  await test('a source first heard from while a name is typed doesn\'t lend its time to another', async () => {
+    const at = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const source = (min) => ({ state: 'current', elapsed_ms: min * 60000, last_accepted_ingest_at: at(min), ingest_rejection: null });
+    const screen = source(50);
+    const p = await openDevice(idleFor(40, { source_delivery: { screen } }));
+    const row = p.q('#network-device-detail .sol-device-source-row');
+    const name = row.dataset.source;
+    const typing = typeName(p);
+    const withAudio = idleFor(2, { source_delivery: { audio: source(2), screen } });
+    await nextRead(p, withAudio);
+    await nextRead(p, withAudio);
+    typing();
+    const card = p.window.SolDeviceCard;
+    assert.strictEqual(card.sourceBadges(withAudio).findIndex((b) => b.label === name), 1, 'the new source is listed first');
+    assert.strictEqual(row.querySelector('.sol-device-source-time').textContent, card.formatRelativeAgo(screen.last_accepted_ingest_at, Date.now() + p.clock.now()));
+  });
+
+  await test('a device opened from an access notice keeps the name being typed when the device changes', async () => {
+    const occ = 'cccccccccccccccccccccccccccccccc';
+    const state = { clients: [DELIVERED, idleFor(40)] };
+    const p = await boot(env, `/app/network/?highlight=${occ}`, {
+      answers: journal(copy, {
+        'GET /app/network/api/clients': () => ({ clients: state.clients }),
+        [`GET /app/network/api/access-highlight/${occ}`]: { card: SECOND.cid, cid_short: SECOND.cid_short, label: 'pixel' },
+      }),
+    });
+    p.state = state;
+    const notices = () => p.doc.querySelectorAll(`[data-notice-highlight="${occ}"]`).length;
+    assert.strictEqual(notices(), 1);
+    // The notice takes the focus first, as it does for an owner who hasn't touched the page.
+    p.clock.advance(1000);
+    await settle();
+    const typing = typeName(p);
+    for (let read = 0; read < 2; read += 1) {
+      await nextRead(p, idleFor(40, { security_advisory: FLAG }));
+      typing();
+    }
+    cancelName(p);
+    await settle();
+    assert.deepStrictEqual(warned(p), [true, false]);
+    assert.strictEqual(notices(), 1, 'the notice is still marked once');
+  });
+
+  await test('a check-in never made, and a last segment whose key names no time, say so and keep the key', async () => {
+    const p = await listPage([DELIVERED]);
+    const { checkInLabel, segmentDisplay, firstSourceAttentionReason } = p.window.NetworkRender;
+    assert.strictEqual(checkInLabel(NEVER), p.window.JournalI18n.render('journal.window.network.delivery.checkin.never'));
+    p.window.relativeTime = (ms) => `${ms} ms`;
+    assert.strictEqual(checkInLabel({ last_seen_at: '2026-09-06T03:12:58Z' }, Date.parse('2026-09-06T03:13:58Z')), '60000 ms');
+    const named = segmentDisplay({ day: '20260901', name: '235249_304' });
+    assert.strictEqual(named.key, '20260901/235249_304');
+    assert.ok(named.readable && !named.readable.includes('20260901') && named.readable.includes('52'), named.readable);
+    assert.strictEqual(segmentDisplay(null), null);
+    for (const [segment, key] of [[{ day: 'nope', name: 'x' }, 'nope/x'], [{ day: '20260901', name: '995249' }, '20260901/995249']]) {
+      assert.deepStrictEqual({ ...segmentDisplay(segment) }, { readable: '', key });
+    }
+    assert.strictEqual(firstSourceAttentionReason({ source_delivery: { audio: { state: 'current' }, obsidian: { state: 'needs_attention', ingest_rejection: { reason_code: 'obsidian_invalid' } } } }), 'obsidian_invalid');
+    assert.strictEqual(firstSourceAttentionReason({ source_delivery: { audio: { state: 'current' } } }), null);
+  });
+
   await test('a device lists each kind it sent lately, the page says that looks back only so far, and the times move in place', async () => {
     const now = Date.now();
     const at = (min) => new Date(now - min * 60000).toISOString();
