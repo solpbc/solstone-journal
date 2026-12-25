@@ -1080,7 +1080,7 @@ journal.cli.journal.archive.metadata.reason.second.must.be.in.seconds = 초는 0
 
 journal.cli.journal.archive.metadata.reason.year.must.be.in.years = 연도는 1980..=2107 범위여야 합니다
 
-journal.cli.journal.archive.negative.identity = 원본 파일의 신원 값이 음수입니다
+journal.cli.journal.archive.negative.identity = 원본 신원이 음수입니다
 
 journal.cli.journal.archive.negative.size = 일반 파일 크기가 음수입니다
 
@@ -1550,7 +1550,7 @@ journal.cli.journal.facet.link.not.file = { $path } 경로가 파일이 아니�
 
 journal.cli.journal.facet.link.observation.corrupt = { $source }의 손상된 관찰값: { $detail }
 
-journal.cli.journal.facet.link.observation.malformed = { $source }의 { $line }행에 형식이 잘못된 관찰값이 있습니다: { $reason }
+journal.cli.journal.facet.link.observation.malformed = { $source }의 { $line }번째 줄에 형식이 잘못된 관찰값이 있습니다: { $reason }
 
 journal.cli.journal.facet.link.occupied = '{ $id }' 폴더에 다른 개체가 있거나 폴더를 읽을 수 없습니다
 
@@ -1660,9 +1660,9 @@ journal.cli.journal.facet.record.id.exhausted = 고유한 패싯 식별자를 �
 
 journal.cli.journal.facet.record.link.invalid = 패싯의 개체 연결이 객체가 아닙니다: { $path }
 
-journal.cli.journal.facet.record.malformed.activity = { $path } 경로의 { $line }행에서 활동 정의를 읽을 수 없습니다: { $reason }
+journal.cli.journal.facet.record.malformed.activity = { $path } 경로의 { $line }번째 줄에서 활동 정의를 읽을 수 없습니다: { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = 형식이 잘못된 관찰값 { $source } { $line }행: { $reason }
+journal.cli.journal.facet.record.malformed.observation = 형식이 잘못된 관찰값 { $source } { $line }번째 줄: { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = 패싯 개체 연결 복구 완료 표시가 비어 있거나 형식이 잘못되었습니다: { $path }
 
@@ -1820,13 +1820,13 @@ journal.cli.journal.indexer.build.complete = 빌드: 완료
 
 journal.cli.journal.indexer.build.unknown = 빌드: 알 수 없음
 
-journal.cli.journal.indexer.calendar.at = { $line }행: { $reason }
+journal.cli.journal.indexer.calendar.at = { $line }번째 줄: { $reason }
 
 journal.cli.journal.indexer.calendar.import = { $rel } 파일의 캘린더 메모를 건너뛰었습니다: { $error }
 
-journal.cli.journal.indexer.calendar.line.repeat = 캘린더 메모 { $line }행이 앞에 나온 일정을 반복합니다
+journal.cli.journal.indexer.calendar.line.repeat = 캘린더 메모 { $line }번째 줄이 앞에 나온 일정을 반복합니다
 
-journal.cli.journal.indexer.calendar.line.skip = 캘린더 메모 { $line }행을 건너뛰었습니다: { $reason }
+journal.cli.journal.indexer.calendar.line.skip = 캘린더 메모 { $line }번째 줄을 건너뛰었습니다: { $reason }
 
 journal.cli.journal.indexer.calendar.segment = 캘린더 메모를 건너뛰었습니다: { $rel } 파일이 구간 안에 있지 않습니다
 
@@ -1856,11 +1856,11 @@ journal.cli.journal.indexer.calendar.validation.each.attendee.must.be.an.object 
 
 journal.cli.journal.indexer.calendar.validation.end.cannot.be.read.as.a.date.or.time = { $end_field } 필드를 날짜 또는 시각으로 읽을 수 없습니다
 
-journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_field } 값이 시작보다 앞섭니다
+journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_field } 값이 start 값보다 앞섭니다
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } 필드는 문자열 또는 { $null_key } 값이어야 합니다
 
-journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } 값과 반복 회차가 앞의 행과 중복됩니다
+journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } 값과 occurrence 값이 앞의 줄과 중복됩니다
 
 journal.cli.journal.indexer.calendar.validation.event.must.be.a.non.empty.string = { $event_field } 필드는 비어 있지 않은 문자열이어야 합니다
 
@@ -1884,9 +1884,9 @@ journal.cli.journal.indexer.calendar.validation.import.must.be.a.non.empty.strin
 
 journal.cli.journal.indexer.calendar.validation.imported.at.must.be.a.time.with.an.offset = { $imported_at_key } 필드는 오프셋이 있는 시각이어야 합니다
 
-journal.cli.journal.indexer.calendar.validation.line.is.empty = 행이 비어 있습니다
+journal.cli.journal.indexer.calendar.validation.line.is.empty = 줄이 비어 있습니다
 
-journal.cli.journal.indexer.calendar.validation.line.is.not.a.json.object = 행이 { $json_key } 객체가 아닙니다
+journal.cli.journal.indexer.calendar.validation.line.is.not.a.json.object = 줄이 { $json_key } 객체가 아닙니다
 
 journal.cli.journal.indexer.calendar.validation.occurrence.cannot.be.read.as.a.date.or.time = { $occurrence_field } 필드를 날짜 또는 시각으로 읽을 수 없습니다
 
@@ -1896,7 +1896,7 @@ journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.n
 
 journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key } 필드는 문자열 또는 { $null_input } 값이어야 합니다
 
-journal.cli.journal.indexer.calendar.validation.segment.grid = 구간은 저널의 시간 격자에 있는 300초 범위 하나를 가리켜야 합니다
+journal.cli.journal.indexer.calendar.validation.segment.grid = 구간은 저널의 시간 그리드에 있는 300초 범위 하나를 가리켜야 합니다
 
 journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = 구간은 그 날짜에 속하는 시간 범위를 가리켜야 합니다
 
@@ -1915,7 +1915,7 @@ journal.cli.journal.indexer.chunker.activity = 지원하지 않는 데스크톱 
 journal.cli.journal.indexer.chunker.calendar = 캘린더 메모를 건너뛰었습니다: { $reason }
 
 journal.cli.journal.indexer.chunker.lines = { $collapsed ->
-   *[other] 색인 중 공백을 줄인 너무 긴 Markdown 행: { $collapsed }개
+   *[other] 색인 중 공백을 줄인 너무 긴 Markdown 줄: { $collapsed }개
 }
 
 journal.cli.journal.indexer.classification.absent = 분류: 데이터베이스 없음
@@ -1948,7 +1948,7 @@ journal.cli.journal.indexer.database.sqlite = { $sqlite } 데이터베이스가 
 
 journal.cli.journal.indexer.database.unreadable = 색인: 읽을 수 없음 ({ $reason })
 
-journal.cli.journal.indexer.discovery.listing = glob 탐색 실패: `{ $path }` 경로를 읽는 중 오류가 발생했습니다: { $error }
+journal.cli.journal.indexer.discovery.listing = glob 순회 실패: `{ $path }` 경로를 읽는 중 오류가 발생했습니다: { $error }
 
 journal.cli.journal.indexer.discovery.pattern = 잘못된 glob 패턴: { $error }
 
@@ -2006,7 +2006,7 @@ journal.cli.journal.indexer.error.file = rescan-file 실패: { $detail }
 
 journal.cli.journal.indexer.error.rebuild = 연결선 다시 만들기 실패: { $detail }
 
-journal.cli.journal.indexer.error.reset = 재설정 실패: { $detail }
+journal.cli.journal.indexer.error.reset = 초기화 실패: { $detail }
 
 journal.cli.journal.indexer.error.scan = 스캔 실패: { $detail }
 
@@ -2060,7 +2060,7 @@ journal.cli.journal.indexer.help.status = 사용법: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = 이 활동을 숨겼는지 알 수 없습니다: { $rel } 파일을 읽을 수 없습니다: { $error }
 
-journal.cli.journal.indexer.hidden.damaged = 이 활동을 숨겼는지 알 수 없습니다: { $path } 파일에 항목이 아닌 행이 있습니다
+journal.cli.journal.indexer.hidden.damaged = 이 활동을 숨겼는지 알 수 없습니다: { $path } 파일에 항목이 아닌 줄이 있습니다
 
 journal.cli.journal.indexer.hidden.days = 신체 데이터를 숨긴 날이 언제인지 알 수 없습니다: { $path } 파일을 읽을 수 없습니다
 
@@ -2100,7 +2100,7 @@ journal.cli.journal.indexer.original.state.deleted = 삭제됨
 
 journal.cli.journal.indexer.original.state.ready = 준비됨
 
-journal.cli.journal.indexer.original.state.staged = 임시 저장됨
+journal.cli.journal.indexer.original.state.staged = 처리 대기 중
 
 journal.cli.journal.indexer.original.state.unavailable = 사용할 수 없음 ({ $detail })
 
@@ -2180,7 +2180,7 @@ journal.cli.journal.indexer.scan.calendar.invites = 캘린더 초대를 아직 �
 
 journal.cli.journal.indexer.scan.connections = 이번 다시 스캔에서 추가된 새 연결이 없습니다. 아직 대기 중인 연결을 지금 최신 상태로 만들려면 { $rebuild_command } 명령을 실행하세요.
 
-journal.cli.journal.indexer.scan.connections.failed = 개체 변경 사항에 맞춰 연결을 확인하지 못했습니다: { $error }
+journal.cli.journal.indexer.scan.connections.failed = 연결을 개체 변경 사항과 대조하지 못했습니다: { $error }
 
 journal.cli.journal.indexer.scan.deferred = 전체 검색 작업이 이미 이 변경 사항을 처리하고 있어 이번 확인은 그 작업에 맡겼습니다. 자세한 내용은 { $status_command } 명령을 실행하세요.
 
@@ -2234,7 +2234,7 @@ journal.cli.journal.indexer.status.wait.minutes = 가장 오래된 대기 항목
 
 journal.cli.journal.indexer.status.wait.seconds = 가장 오래된 대기 항목: { $seconds }초 대기 중
 
-journal.cli.journal.indexer.store.admission = { $operation } 작업의 색인 쓰기를 시작하지 못했습니다: { $cause }
+journal.cli.journal.indexer.store.admission = { $operation } 작업의 색인 쓰기 진입 심사 실패: { $cause }
 
 journal.cli.journal.indexer.store.busy = { $operation } 작업에 필요한 색인 쓰기가 이미 사용 중입니다: { $cause }
 
@@ -2260,17 +2260,17 @@ journal.cli.journal.indexer.warning = 경고: { $warning }
 
 journal.cli.journal.init.already.done = 내 저널은 이미 설정되어 있습니다. 확인하려면 { $cmd } 명령을 실행하세요.
 
-journal.cli.journal.init.cancelled = 설정을 취소했습니다.
+journal.cli.journal.init.cancelled = 초기 설정을 취소했습니다.
 
-journal.cli.journal.init.error.request = 설정 요청 실패: { $message }
+journal.cli.journal.init.error.request = 초기 설정 요청 실패: { $message }
 
 journal.cli.journal.init.error.utf8 = { $cmd } 명령의 인수는 올바른 UTF-8 형식이어야 합니다.
 
-journal.cli.journal.init.finalized = 설정이 완료되었습니다.
+journal.cli.journal.init.finalized = 초기 설정이 완료되었습니다.
 
-journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }브라우저를 열지 않고 터미널에서 새 저널을 설정합니다.{ $line_break }{ $line_break }하위 명령:{ $line_break }  { $sub_status }    현재 설정 진행 상황과 표식 표시{ $line_break }  { $sub_mark }      표식 제안 표시 또는 다시 생성{ $line_break }  { $sub_lock }      제안된 표식을 영구적으로 잠금{ $line_break }  { $sub_thinking }  생각 선택 저장({ $choices }){ $line_break }  { $sub_finalize }  설정 마치기({ $flag_tz } 선택 사항){ $line_break }{ $line_break }생각 선택지:{ $line_break }  { $tok_local }         이 컴퓨터에서 모델 실행{ $line_break }  { $tok_byo }           내 모델 사용{ $line_break }  { $tok_conf }  기밀 컴퓨팅 사용{ $line_break }  { $tok_later }         나중에 선택{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_accept }      현재 표식 제안 또는 새로 생성한 표식 제안을 잠금{ $line_break }  { $flag_prop }  특정 제안 ID를 잠금{ $line_break }  { $flag_think }     생각 선택({ $choices }){ $line_break }  { $flag_tz }     IANA 시간대 이름 설정{ $line_break }  { $flag_json }             컴퓨터가 읽을 수 있는 출력
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }브라우저를 열지 않고 터미널에서 새 저널을 설정합니다.{ $line_break }{ $line_break }하위 명령:{ $line_break }  { $sub_status }    현재 초기 설정 진행 상황과 표식 표시{ $line_break }  { $sub_mark }      표식 제안 표시 또는 다시 생성{ $line_break }  { $sub_lock }      제안된 표식을 영구적으로 잠금{ $line_break }  { $sub_thinking }  생각 선택 저장({ $choices }){ $line_break }  { $sub_finalize }  초기 설정 마치기({ $flag_tz } 선택 사항){ $line_break }{ $line_break }생각 선택지:{ $line_break }  { $tok_local }         이 컴퓨터에서 모델 실행{ $line_break }  { $tok_byo }           내 모델 사용{ $line_break }  { $tok_conf }  기밀 컴퓨팅 사용{ $line_break }  { $tok_later }         나중에 선택{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_accept }      현재 표식 제안 또는 새로 생성한 표식 제안을 잠금{ $line_break }  { $flag_prop }  특정 제안 ID를 잠금{ $line_break }  { $flag_think }     생각 선택({ $choices }){ $line_break }  { $flag_tz }     IANA 시간대 이름 설정{ $line_break }  { $flag_json }             컴퓨터가 읽을 수 있는 출력
 
-journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }브라우저를 열지 않고 터미널에서 새 저널을 설정합니다.{ $line_break }{ $line_break }하위 명령:{ $line_break }  { $sub_status }    현재 설정 진행 상황, 이름, 표식 표시{ $line_break }  { $sub_name }      저널이 나를 부르는 이름 저장{ $line_break }  { $sub_mark }      표식 제안 표시 또는 다시 생성{ $line_break }  { $sub_lock }      제안된 표식을 영구적으로 잠금{ $line_break }  { $sub_thinking }  생각 선택 저장({ $choices }){ $line_break }  { $sub_finalize }  설정 마치기({ $flag_name }, { $flag_tz } 선택 사항){ $line_break }{ $line_break }생각 선택지:{ $line_break }  { $tok_local }         이 컴퓨터에서 모델 실행{ $line_break }  { $tok_byo }           내 모델 사용{ $line_break }  { $tok_conf }  기밀 컴퓨팅 사용{ $line_break }  { $tok_later }         나중에 선택{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_name }          저널이 나를 부르는 이름 설정{ $line_break }  { $flag_accept }      현재 표식 제안 또는 새로 생성한 표식 제안을 잠금{ $line_break }  { $flag_prop }  특정 제안 ID를 잠금{ $line_break }  { $flag_think }     생각 선택({ $choices }){ $line_break }  { $flag_tz }     IANA 시간대 이름 설정{ $line_break }  { $flag_json }             컴퓨터가 읽을 수 있는 출력
+journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }브라우저를 열지 않고 터미널에서 새 저널을 설정합니다.{ $line_break }{ $line_break }하위 명령:{ $line_break }  { $sub_status }    현재 초기 설정 진행 상황, 이름, 표식 표시{ $line_break }  { $sub_name }      저널이 나를 부르는 이름 저장{ $line_break }  { $sub_mark }      표식 제안 표시 또는 다시 생성{ $line_break }  { $sub_lock }      제안된 표식을 영구적으로 잠금{ $line_break }  { $sub_thinking }  생각 선택 저장({ $choices }){ $line_break }  { $sub_finalize }  초기 설정 마치기({ $flag_name }, { $flag_tz } 선택 사항){ $line_break }{ $line_break }생각 선택지:{ $line_break }  { $tok_local }         이 컴퓨터에서 모델 실행{ $line_break }  { $tok_byo }           내 모델 사용{ $line_break }  { $tok_conf }  기밀 컴퓨팅 사용{ $line_break }  { $tok_later }         나중에 선택{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_name }          저널이 나를 부르는 이름 설정{ $line_break }  { $flag_accept }      현재 표식 제안 또는 새로 생성한 표식 제안을 잠금{ $line_break }  { $flag_prop }  특정 제안 ID를 잠금{ $line_break }  { $flag_think }     생각 선택({ $choices }){ $line_break }  { $flag_tz }     IANA 시간대 이름 설정{ $line_break }  { $flag_json }             컴퓨터가 읽을 수 있는 출력
 
 journal.cli.journal.init.mark.already.locked = 내 저널의 표식은 이미 잠겨 있어 다시 생성할 수 없습니다.
 
@@ -2312,7 +2312,7 @@ journal.cli.journal.init.prompt.timezone = 시간대(IANA 이름, 현재 값을 
 
 journal.cli.journal.init.recovery.paused = 내 저널이 복구 중 일시 중지되었습니다. 확인하려면 { $cmd } 명령을 실행하세요.
 
-journal.cli.journal.init.status.done = 설정: 완료
+journal.cli.journal.init.status.done = 초기 설정: 완료
 
 journal.cli.journal.init.status.mark.locked = 표식(잠김): { $mark }
 
@@ -2328,11 +2328,11 @@ journal.cli.journal.init.status.name.suggested = 이름: 아직 확인되지 않
 
 journal.cli.journal.init.status.name.unset = 이름: 아직 설정되지 않음
 
-journal.cli.journal.init.status.pending = 설정: 완료되지 않음
+journal.cli.journal.init.status.pending = 초기 설정: 완료되지 않음
 
 journal.cli.journal.init.status.proposal = 제안 ID: { $id }
 
-journal.cli.journal.init.status.recovery = 설정: 복구 중 일시 중지됨({ $state })
+journal.cli.journal.init.status.recovery = 초기 설정: 복구 중 일시 중지됨({ $state })
 
 journal.cli.journal.init.status.thinking.saved = 생각: { $choice }
 
@@ -2382,7 +2382,7 @@ journal.cli.journal.lock.off = 대시보드 PIN이 꺼져 있습니다.
 
 journal.cli.journal.notify.error.facet = { $invocation }: 오류: { $option } 옵션은 더 이상 지원하지 않습니다. 패싯 선택은 { $action_flag } 값에 넣으세요. 예: { $action_flag } { $example }
 
-journal.cli.journal.notify.error.integer = { $invocation }: 오류: 인수 { $auto_dismiss_flag }: 잘못된 정숫값: '{ $value }'
+journal.cli.journal.notify.error.integer = { $invocation }: 오류: 인수 { $auto_dismiss_flag }: 잘못된 정수 값: '{ $value }'
 
 journal.cli.journal.notify.error.message = { $invocation }: 오류: 다음 인수가 필요합니다: { $positional }
 
@@ -2398,7 +2398,7 @@ journal.cli.journal.notify.sent = 알림을 보냈습니다
 
 journal.cli.journal.notify.utf8 = 네이티브 저널 알림 실패: 소유자가 입력한 인수가 올바른 UTF-8 형식이 아닙니다
 
-journal.cli.journal.process.admission = 저널 프로세스를 시작하도록 허용받지 못했습니다: { $detail }
+journal.cli.journal.process.admission = 저널 프로세스 진입 심사 실패: { $detail }
 
 journal.cli.journal.process.body = 네이티브 저널 프로세스 실행 실패: { $token } 명령의 네이티브 본문이 없습니다
 
@@ -2854,11 +2854,11 @@ journal.cli.transcribe.error.process.command = 빈 명령은 실행할 수 없�
 
 journal.cli.transcribe.error.process.confirm = 실행 후 pid { $pid } 확인 실패: { $error }
 
-journal.cli.transcribe.error.process.explicit = 이 권한은 소유자 없음으로 명시되어 있지 않습니다
+journal.cli.transcribe.error.process.explicit = 이 권한 주체는 소유자 없음으로 명시되어 있지 않습니다
 
 journal.cli.transcribe.error.process.identity = 실행된 pid { $pid } 프로세스의 시작 시점 신원을 얻지 못했습니다
 
-journal.cli.transcribe.error.process.log = 작업 로그를 준비하지 못했습니다: { $error }
+journal.cli.transcribe.error.process.log = 운영 로그를 준비하지 못했습니다: { $error }
 
 journal.cli.transcribe.error.process.output = 하위 프로세스의 출력을 사용할 수 없습니다
 
@@ -2932,7 +2932,7 @@ journal.cli.transcribe.error.vad.vad.helper.terminated.without.an.exit.code = { 
 
 journal.cli.transcribe.error.vad.vad.response.has.an.unknown.schema = { $code_vad } 응답의 스키마를 알 수 없습니다
 
-journal.cli.transcribe.error.vad.vad.response.has.no.boolean.has.speech = { $code_vad } 응답에 불리언 { $code_has_speech } 값이 없습니다
+journal.cli.transcribe.error.vad.vad.response.has.no.boolean.has.speech = { $code_vad } 응답에 불린 { $code_has_speech } 값이 없습니다
 
 journal.cli.transcribe.error.vad.vad.response.has.no.non.empty.field = { $code_vad } 응답에 비어 있지 않은 { $field } 필드가 없습니다
 
@@ -3026,7 +3026,7 @@ journal.cli.transcribe.error.writer.destination = 대상 위치가 이미 존재
 
 journal.cli.transcribe.error.writer.dtype.must.be.float32.le = { $code_dtype } 값은 { $code_float32_le } 형식이어야 합니다
 
-journal.cli.transcribe.error.writer.duration.and.noisy.must.be.provided.together = 길이와 잡음 값은 함께 제공해야 합니다
+journal.cli.transcribe.error.writer.duration.and.noisy.must.be.provided.together = duration 값과 noisy 값은 함께 제공해야 합니다
 
 journal.cli.transcribe.error.writer.durations.s.count.does.not.match.shape = { $code_durations_s } 개수가 배열 형태와 일치하지 않습니다
 
@@ -3034,7 +3034,7 @@ journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $c
 
 journal.cli.transcribe.error.writer.encoder.must.be.nonempty = 인코더는 비워 둘 수 없습니다
 
-journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } 필드는 불리언이어야 합니다
+journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } 필드는 불린이어야 합니다
 
 journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } 필드는 유한한 숫자여야 합니다
 
@@ -3348,7 +3348,7 @@ journal.cli.transcribe.stage.confidential.verification.clear = { $path } 파일�
 
 journal.cli.transcribe.stage.confidential.verification.record = { $path } 파일의 기밀 컴퓨팅 전사 검증 결과를 저장하지 못했습니다: { $error }
 
-journal.cli.transcribe.stage.embedded.missing.draft = 인식 처리에 초안 스풀이 없습니다
+journal.cli.transcribe.stage.embedded.missing.draft = 인식 처리에 초안 디스크 대기열이 없습니다
 
 journal.cli.transcribe.stage.embedded.range.missing = 합쳐진 차례의 범위가 없습니다
 
