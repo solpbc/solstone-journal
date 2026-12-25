@@ -7897,7 +7897,9 @@ fn list_transcripts(
                 continue;
             };
 
-            if let Some(ref filter) = speaker_filter {
+            // Each way of listing decides what it lists and starts its own row. `span`
+            // is the clock when it says how long the segment lasted.
+            let (mut row, span, more_lines, has_audio) = if let Some(filter) = &speaker_filter {
                 if !solstone_core_transcripts::segment_has_spoken_transcript_files(
                     &segment,
                     &snapshot.categories,
@@ -7981,7 +7983,7 @@ fn list_transcripts(
                 )?;
                 targets.push(format!("{day}/{stream}/{name}"));
                 let time_str = clock.as_ref().map(|c| c.label.as_str()).unwrap_or("");
-                let mut seg_val = json!({
+                let seg_val = json!({
                     "title": segment_title(&["transcripts"], false, day),
                     "date": day,
                     "time": time_str,
@@ -7991,161 +7993,151 @@ fn list_transcripts(
                     "reference": reference,
                     "lines": matched_lines,
                 });
-                attach_source_facets(&mut seg_val, facet_ids, &listable_facets);
-                owner_links.attach(journal_root, &mut seg_val, day, &stream, &name);
-                if let Some(clock) = &clock {
-                    seg_val["seconds"] = json!(
-                        clock
-                            .exclusive_end_seconds
-                            .saturating_sub(clock.start_seconds)
-                    );
-                }
-                if segment_has_audio {
-                    seg_val["has_audio"] = Value::Bool(true);
-                }
-                if let Some(zone) =
-                    differing_capture_zone(journal_root, &owner_zone, day, &name, &segment)
-                {
-                    seg_val["capture_zone"] = zone;
-                }
-                segments.push(seg_val);
-                continue;
-            }
-
-            #[cfg(feature = "test-hooks")]
-            crate::source_freeze_barrier::checkpoint(
-                crate::source_freeze_barrier::FreezePoint::Before,
-            );
-            let allowed = crate::source_release::check_segment_transcript_release(
-                journal_root,
-                day,
-                &stream,
-                &name,
-            );
-            let page = if allowed {
-                // Read as get_transcript serves it, so `lines` counts nothing
-                // the owner hid.
-                Some(crate::body_source::read_body_aware_page(
-                    &segment,
-                    None,
-                    speakers.as_ref(),
-                    possible_names.labels(segment.path()).as_ref(),
-                    &left_out,
-                    &snapshot.categories,
-                    snapshot.places_precision(),
-                ))
+                (seg_val, clock.as_ref(), false, segment_has_audio)
             } else {
-                None
-            };
-            let segment_has_audio = allowed
-                && segments.len() < request.limit
-                && snapshot.categories.contains(&AdmittedCategory::AudioMedia)
-                && page.as_ref().is_some_and(Result::is_ok)
-                && crate::audio_media::has_audio(journal_root, segment.path());
-            // Freeze the page before the last deletion observation. A removal
-            // can replace the directory while its initial live marker is read.
-            let allowed = allowed
-                && crate::source_release::check_segment_transcript_release(
+                #[cfg(feature = "test-hooks")]
+                crate::source_freeze_barrier::checkpoint(
+                    crate::source_freeze_barrier::FreezePoint::Before,
+                );
+                let allowed = crate::source_release::check_segment_transcript_release(
                     journal_root,
                     day,
                     &stream,
                     &name,
                 );
-            #[cfg(feature = "test-hooks")]
-            crate::source_freeze_barrier::checkpoint(
-                crate::source_freeze_barrier::FreezePoint::After,
-            );
+                let page = if allowed {
+                    // Read as get_transcript serves it, so `lines` counts nothing
+                    // the owner hid.
+                    Some(crate::body_source::read_body_aware_page(
+                        &segment,
+                        None,
+                        speakers.as_ref(),
+                        possible_names.labels(segment.path()).as_ref(),
+                        &left_out,
+                        &snapshot.categories,
+                        snapshot.places_precision(),
+                    ))
+                } else {
+                    None
+                };
+                let segment_has_audio = allowed
+                    && segments.len() < request.limit
+                    && snapshot.categories.contains(&AdmittedCategory::AudioMedia)
+                    && page.as_ref().is_some_and(Result::is_ok)
+                    && crate::audio_media::has_audio(journal_root, segment.path());
+                // Freeze the page before the last deletion observation. A removal
+                // can replace the directory while its initial live marker is read.
+                let allowed = allowed
+                    && crate::source_release::check_segment_transcript_release(
+                        journal_root,
+                        day,
+                        &stream,
+                        &name,
+                    );
+                #[cfg(feature = "test-hooks")]
+                crate::source_freeze_barrier::checkpoint(
+                    crate::source_freeze_barrier::FreezePoint::After,
+                );
 
-            if !allowed {
-                continue;
-            }
-            // What this segment holds of a kind the connection lacks is said,
-            // not silently left out. Body says so in its own words.
-            withheld_kinds.extend(
-                solstone_core_transcripts::segment_withheld_kinds(&segment, &snapshot.categories)
+                if !allowed {
+                    continue;
+                }
+                // What this segment holds of a kind the connection lacks is said,
+                // not silently left out. Body says so in its own words.
+                withheld_kinds.extend(
+                    solstone_core_transcripts::segment_withheld_kinds(
+                        &segment,
+                        &snapshot.categories,
+                    )
                     .into_iter()
                     .filter(|kind| *kind != AdmittedCategory::Body),
-            );
+                );
 
-            let page = match page.expect("allowed reads page") {
-                Ok(page) => page,
-                Err(solstone_core_transcripts::SegmentTranscriptReadError::NoPermittedFiles) => {
+                let page = match page.expect("allowed reads page") {
+                    Ok(page) => page,
+                    Err(
+                        solstone_core_transcripts::SegmentTranscriptReadError::NoPermittedFiles,
+                    ) => {
+                        continue;
+                    }
+                    Err(_) => {
+                        unreadable += 1;
+                        continue;
+                    }
+                };
+
+                if page.content_kinds.is_empty() && !page.unresolved_conversation {
                     continue;
                 }
-                Err(_) => {
-                    unreadable += 1;
-                    continue;
+
+                if segments.len() == request.limit {
+                    has_more = true;
+                    break 'outer;
                 }
+                last_examined = Some((day.clone(), stream.clone(), name.clone()));
+
+                let reference = segment_reference(
+                    journal_root,
+                    principal,
+                    snapshot,
+                    SegmentReference {
+                        day: day.clone(),
+                        stream: stream.clone(),
+                        segment: name.clone(),
+                        version: page.version.fingerprint(),
+                        source_index: None,
+                        byte_offset: None,
+                        statement_ordinal: None,
+                        message: None,
+                    },
+                )?;
+
+                targets.push(format!("{day}/{stream}/{name}"));
+                let time_str = clock.as_ref().map(|c| c.label.as_str()).unwrap_or("");
+                let mut seg_val = json!({
+                    "title": segment_title(&page.content_kinds, page.unresolved_conversation, day),
+                    "date": day,
+                    "time": time_str,
+                    "source": source_label(&sources, &stream),
+                    "content_kinds": page.content_kinds,
+                    "reference": reference,
+                    // How much was said, so a segment can be chosen without reading it.
+                    "lines": page.entries.len(),
+                });
+                if page.untimed && page.content_kinds.contains(&"transactions") {
+                    seg_val["untimed"] = json!(true);
+                    seg_val["time"] = json!("");
+                }
+                if page.unresolved_conversation {
+                    seg_val["conversation_state"] = json!("unresolved");
+                }
+                let span = clock
+                    .as_ref()
+                    .filter(|_| !page.content_kinds.contains(&"transactions"));
+                (seg_val, span, page.next.is_some(), segment_has_audio)
             };
 
-            if page.content_kinds.is_empty() && !page.unresolved_conversation {
-                continue;
-            }
-
-            if segments.len() == request.limit {
-                has_more = true;
-                break 'outer;
-            }
-            last_examined = Some((day.clone(), stream.clone(), name.clone()));
-
-            let reference = segment_reference(
-                journal_root,
-                principal,
-                snapshot,
-                SegmentReference {
-                    day: day.clone(),
-                    stream: stream.clone(),
-                    segment: name.clone(),
-                    version: page.version.fingerprint(),
-                    source_index: None,
-                    byte_offset: None,
-                    statement_ordinal: None,
-                    message: None,
-                },
-            )?;
-
-            targets.push(format!("{day}/{stream}/{name}"));
-            let time_str = clock.as_ref().map(|c| c.label.as_str()).unwrap_or("");
-            let mut seg_val = json!({
-                "title": segment_title(&page.content_kinds, page.unresolved_conversation, day),
-                "date": day,
-                "time": time_str,
-                "source": source_label(&sources, &stream),
-                "content_kinds": page.content_kinds,
-                "reference": reference,
-                // How much was said, so a segment can be chosen without reading it.
-                "lines": page.entries.len(),
-            });
-            if page.untimed && page.content_kinds.contains(&"transactions") {
-                seg_val["untimed"] = json!(true);
-                seg_val["time"] = json!("");
-            }
-            if page.unresolved_conversation {
-                seg_val["conversation_state"] = json!("unresolved");
-            }
-            attach_source_facets(&mut seg_val, facet_ids, &listable_facets);
-            owner_links.attach(journal_root, &mut seg_val, day, &stream, &name);
-            if let Some(clock) = &clock
-                && !page.content_kinds.contains(&"transactions")
-            {
-                seg_val["seconds"] = json!(
+            attach_source_facets(&mut row, facet_ids, &listable_facets);
+            owner_links.attach(journal_root, &mut row, day, &stream, &name);
+            if let Some(clock) = span {
+                row["seconds"] = json!(
                     clock
                         .exclusive_end_seconds
                         .saturating_sub(clock.start_seconds)
                 );
             }
-            if page.next.is_some() {
-                seg_val["more_lines"] = Value::Bool(true);
+            if more_lines {
+                row["more_lines"] = Value::Bool(true);
             }
-            if segment_has_audio {
-                seg_val["has_audio"] = Value::Bool(true);
+            if has_audio {
+                row["has_audio"] = Value::Bool(true);
             }
             if let Some(zone) =
                 differing_capture_zone(journal_root, &owner_zone, day, &name, &segment)
             {
-                seg_val["capture_zone"] = zone;
+                row["capture_zone"] = zone;
             }
-            segments.push(seg_val);
+            segments.push(row);
         }
     }
 
