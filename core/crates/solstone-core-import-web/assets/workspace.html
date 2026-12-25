@@ -836,6 +836,7 @@
 }
 
 .import-history-filters {
+  max-width: 100%;
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -843,6 +844,7 @@
 }
 
 .import-history-filters select {
+  max-width: 100%;
   min-height: 44px;
   padding: 0.45rem 0.65rem;
   border-radius: 8px;
@@ -893,8 +895,8 @@
 .import-list { margin-top: 2em; }
 /* Fixed shares, so a long file name wraps and every column stays on the page.
    The file takes what the others leave. */
-.import-table-wrap { overflow-x: auto; }
-@media (min-width: 901px) {
+.import-table-wrap { overflow-x: auto; container-type: inline-size; }
+@container (width >= 52rem) {
   .import-table { table-layout: fixed; }
   .import-table .import-day-cell { width: 14%; }
   .import-table .source-cell { width: 15%; }
@@ -1324,7 +1326,8 @@
   }
 }
 
-@media (max-width: 900px) {
+/* Stack the fields when six columns no longer fit at the chosen text size. */
+@container (width < 52rem) {
   .import-table thead { display: none; }
   .import-table, .import-table tbody { display: block; }
   .import-table tbody tr {
@@ -1348,14 +1351,15 @@
   .import-table tr[data-no-stats="1"] td.stats-cell { display: none; }
   .import-table tr[data-no-file="1"]:not([data-no-source="1"]) td.source-cell { grid-column: 1 / -1; grid-row: 1; }
   .import-table tr[data-no-file="1"]:not([data-no-source="1"]) td.source-cell .import-source-label { font-weight: 600; }
-  .import-table--picking tbody tr { position: relative; padding-left: 2.5em; grid-template-columns: minmax(min-content, 1fr) auto; }
-  .import-table--picking td.source-cell { overflow-wrap: normal; }
+  .import-table--picking tbody tr { position: relative; padding-left: 40px; }
   .import-table--picking td.import-pick-col { position: absolute; left: 4px; top: 12px; width: auto; }
   .import-pick-col input { width: 20px; height: 20px; }
   .import-pick-bar button { min-height: 44px; }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 40rem) {
+  .import-table td { overflow-wrap: anywhere; }
+  .import-table .import-status { white-space: normal; }
   .import-table tbody tr {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1381,7 +1385,7 @@
 .trash-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: .5em .75em; }
 .trash-count, .trash-all { color: var(--ink-soft); font-weight: 600; font-size: .9em; }
 .trash-all { display: inline-flex; align-items: center; gap: .5em; cursor: pointer; }
-.trash-bar-actions { margin-left: auto; display: flex; gap: .5em; }
+.trash-bar-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5em; }
 .import-pick-bar { position: sticky; top: var(--window-top, 0px); z-index: 1; border: 1px solid var(--hairline); border-bottom: 0; border-radius: 8px 8px 0 0; }
 .import-pick-bar .import-secondary-btn { padding: .35em .9em; }
 .import-pick-col { width: 2.25em; text-align: center; }
@@ -1545,13 +1549,13 @@
 }
 .import-dropzone-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ink);
 }
 .import-dropzone-sub {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-soft);
   line-height: 1.45;
 }
@@ -1705,7 +1709,7 @@
 }
 .import-catalog-heading {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -1713,8 +1717,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 280px;
-  max-width: 420px;
+  flex: 1 1 17.5rem;
+  min-width: 0;
+  max-width: 26.25rem;
 }
 .import-catalog-search-icon {
   position: absolute;
@@ -1731,6 +1736,7 @@
   stroke-width: 1.75;
 }
 .import-catalog-search {
+  min-width: 0;
   width: 100%;
   min-height: 44px;
   padding: 8px 46px 8px 36px;
@@ -1739,7 +1745,7 @@
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .import-catalog-search::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -1813,10 +1819,25 @@
   background: var(--paper);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+/* Keep the scrolling strip on phones. On larger screens let categories
+   wrap and leave the focus ring visible at both ends of each line. */
+@media (min-width: 721px) {
+  #importCatalogFacets {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-right: 0;
+    mask-image: none;
+  }
+  .import-facet-pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .import-facet-pill:hover {
   border-color: var(--hairline-2);
@@ -1876,7 +1897,7 @@
 .import-catalog-empty p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .import-catalog-empty button {
   min-height: 44px;
