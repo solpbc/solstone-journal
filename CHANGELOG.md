@@ -132,6 +132,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when your journal finished recognizing the text in a screenshot, search could lose the folder activity from the same few minutes. now it finds both. if this already happened to you, this update doesn't repair it.
 - on a mac, if you type with an input method, such as pinyin for Chinese, pressing enter while a word is still being typed no longer saves or sends the field. before, a name or a rule you were changing on the settings view could be saved half-typed. pressing escape to drop a word no longer closes the field either.
 - on the backup view, on the share screen and in setup, headings and buttons now keep the capital letters your language needs, such as German nouns. a person's name in a heading keeps its capitals too.
+- in the journal app on windows, you can now see all of the setup page with your journal's mark. before, the top of the page was cut off at the size the window opens at, and scrolling couldn't reach it.
+- in the journal app on windows, in a narrow window, "continue" now stays on the right while downloads run. before, it moved to the left.
+- in the journal app on windows, sizes now use your language's decimal mark, such as 2,0 GB in German.
+- in the journal app on windows, with your PC's text size at its largest, you can now reach every button in setup. before, when downloads failed, the last button could be out of reach.
 
 ## [2.0.121] - 2026-12-25
 
