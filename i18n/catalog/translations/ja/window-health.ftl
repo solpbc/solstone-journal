@@ -482,7 +482,7 @@ journal.window.health.accessible.name.thinking.loading = 思考: 読み込み中
 
 journal.window.health.action.a.required.field.is.missing = 必須の入力欄が未入力です。
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = 段階{ $slot1 }{ $stage }{ $slot2 }からのインポート再試行は、今後のアップデートで利用できるようになります
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = { $slot1 }{ $slot2 }段階{ $stage }からのインポート再試行は、今後のアップデートで利用できるようになります
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = インポートの再試行は、今後のアップデートで利用できるようになります
 
@@ -784,10 +784,10 @@ journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = ジ�
 
 journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = ジャーナルのコンピューターをまだ特定できません。
 
-journal.window.health.glance.service.attention = 1件のサービスで確認が必要です: { $services }。
+journal.window.health.glance.service.attention = 1件のサービスの確認が必要です: { $services }。
 
 journal.window.health.glance.services.attention = { $quantity ->
-   *[other] { $count }件のサービスで確認が必要です: { $services }。
+   *[other] { $count }件のサービスの確認が必要です: { $services }。
 }
 
 journal.window.health.glance.work.retry = { $quantity ->
@@ -1195,7 +1195,7 @@ journal.window.health.integrity.older.missing.bulk.action = すべて見つか�
 journal.window.health.integrity.older.missing.bulk.confirm.body = これらの古い元のファイルを見つからないものとして残し、このリストに表示されないようにします。保存済みの文字起こしとテキストはそのまま残り、ストレージでは引き続き、削除の控えがない見つからないファイルとして数えられます。
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
-   *[other] 古い元のファイル{ $count }件をすべて見つからないものとして残しますか？
+   *[other] 古い元のファイル{ $count }個をすべて見つからないものとして残しますか？
 }
 
 journal.window.health.integrity.older.missing.bulk.done = 古い元のファイルを見つからないものとして残しました。
@@ -1209,21 +1209,21 @@ journal.window.health.integrity.older.missing.summary = { $quantity ->
 journal.window.health.integrity.older.missing.trigger = 古い項目の一覧を確認
 
 journal.window.health.integrity.scope.checksums.full = { $quantity ->
-   *[other] 残している元のファイル{ $verified }件の保存済みチェックサムを検証しました · { $when }。
+   *[other] 残している元のファイル{ $verified }個の保存済みチェックサムを検証しました · { $when }。
 }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-   *[other] 停止するまでに、残している元のファイル{ $total }件のうち{ $verified }件を検証しました · { $when }。1回ですべての検証を完了できませんでした。
+   *[other] 停止するまでに、残している元のファイル{ $total }個のうち{ $verified }個を検証しました · { $when }。1回ですべての検証を完了できませんでした。
 }
 
 journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
-   *[other] 残している元のファイル{ $total }件のうち{ $verified }件が保存済みチェックサムと一致しました · { $when }。
+   *[other] 残している元のファイル{ $total }個のうち{ $verified }個が保存済みチェックサムと一致しました · { $when }。
 }
 
 journal.window.health.integrity.scope.checksums.none = 検証する元のファイルはありません · { $when }。
 
 journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
-   *[other] 残している元のファイル{ $total }件のうち{ $verified }件を検証しました · { $when }。{ $quantity ->
+   *[other] 残している元のファイル{ $total }個のうち{ $verified }個を検証しました · { $when }。{ $quantity ->
        *[other] 古いファイル{ $older }個には保存済みチェックサムがないため、検証していません。
     }
 }
@@ -1362,7 +1362,7 @@ journal.window.health.report.invalid = リクエストの値が無効です
 
 journal.window.health.report.missing = 必須の入力欄が未入力です
 
-journal.window.health.report.unavailable = システムの状態レポートを利用できません
+journal.window.health.report.unavailable = システムの状態レポートは利用できません
 
 journal.window.health.schedule.names.brain.processing.check = 処理チェック
 
@@ -1690,7 +1690,7 @@ journal.window.health.status.unnamed = 名前なし
 
 journal.window.health.status.updating.older.days = それより前の日を更新中
 
-journal.window.health.status.uploads.rejected = アップロードを拒否
+journal.window.health.status.uploads.rejected = アップロード拒否
 
 journal.window.health.status.warning.services.retrying = 警告、サービスが再試行中
 
@@ -1700,7 +1700,7 @@ journal.window.health.status.working = 処理中…
 
 journal.window.health.storage.privacy.accept = このドライブに残す
 
-journal.window.health.storage.privacy.accepted = このドライブにジャーナルを残すことを選びました。ジャーナルがあるコンピューターのほかのアカウントから読める可能性があります。
+journal.window.health.storage.privacy.accepted = このドライブにジャーナルを残すことを選びました。ジャーナルのコンピューターのほかのアカウントから読める可能性があります。
 
 journal.window.health.storage.privacy.changed = ジャーナルの保存先が変わりました。選択する前にこのページを再読み込みしてください。
 
@@ -1712,7 +1712,7 @@ journal.window.health.storage.privacy.save.failed = 選択を保存できませ�
 
 journal.window.health.storage.privacy.unavailable = ジャーナルフォルダのプライバシーを確認できませんでした。
 
-journal.window.health.storage.privacy.warning = ジャーナルがあるコンピューターのほかのアカウントからジャーナルを読める可能性があります。このドライブではフォルダを非公開にできませんでした。このままこのドライブに残すか、フォルダを非公開にできるドライブへ移動できます。
+journal.window.health.storage.privacy.warning = ジャーナルのコンピューターのほかのアカウントからジャーナルを読める可能性があります。このドライブではフォルダを非公開にできませんでした。このドライブに残すか、フォルダを非公開にできるドライブへ移動するかを選べます。
 
 journal.window.health.talent.names.entities.detection.entity.detection = エンティティの検出
 
@@ -1786,7 +1786,7 @@ journal.window.health.visible.text.errors.today = 今日のエラー
 
 journal.window.health.visible.text.everything.is.idle = すべて待機中
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = それより前の区間と日ごとの更新を完了すると、選択したモデルが使われ、プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = それより前の区間と日ごとの更新を完了するには選択したモデルを使い、プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
 
 journal.window.health.visible.text.health = システムの状態
 
@@ -1812,13 +1812,13 @@ journal.window.health.visible.text.none.since.this.journal.started = このジ�
 
 journal.window.health.visible.text.ok = OK
 
-journal.window.health.visible.text.older.work.is.allowed.to.use = 以前の作業で選択したモデルを使うことが許可されており、プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
+journal.window.health.visible.text.older.work.is.allowed.to.use = 以前の作業には、選択したモデルを使うことが許可されています。プロバイダーから追加料金がかかる場合があります。今日の作業が先に処理されます。
 
 journal.window.health.visible.text.on.the.computer.running.your.journal = ジャーナルを実行しているコンピューター上:
 
 journal.window.health.visible.text.processing.details = 処理の詳細
 
-journal.window.health.visible.text.processing.status.unavailable = 処理の状態を利用できません。
+journal.window.health.visible.text.processing.status.unavailable = 処理の状態は利用できません。
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = ジャーナル起動後にブラウザなしでジャーナルへ接続したプログラムです。この一覧はジャーナルのコンピューター上に残ります。
 
@@ -1850,11 +1850,11 @@ journal.window.health.visible.text.screen = 画面
 
 journal.window.health.visible.text.service.logs = サービスのログ
 
-journal.window.health.visible.text.service.status.unavailable = サービスの状態を利用できません
+journal.window.health.visible.text.service.status.unavailable = サービスの状態は利用できません
 
 journal.window.health.visible.text.services = サービス
 
-journal.window.health.visible.text.services.need.attention = サービスで要確認
+journal.window.health.visible.text.services.need.attention = サービスの確認が必要です
 
 journal.window.health.visible.text.services.retrying = サービスが再試行中
 
@@ -1980,13 +1980,13 @@ journal.window.health.window.explanation.analysis.has.failed.repeatedly = 分析
 
 journal.window.health.window.explanation.choose.a.model.in.thinking.before = この作業を実行する前に、思考ページでモデルを選んでください。
 
-journal.window.health.window.explanation.error.services.need.attention = エラー、サービスで要確認
+journal.window.health.window.explanation.error.services.need.attention = エラー、サービスの確認が必要です
 
-journal.window.health.window.explanation.in.under.a.minute = 1分未満
+journal.window.health.window.explanation.in.under.a.minute = 1分以内
 
-journal.window.health.window.explanation.last.added.from.future = 未来の時刻の最終追加
+journal.window.health.window.explanation.last.added.from.future = 最後にデータを追加: 日時が未来になっています
 
-journal.window.health.window.explanation.last.seen.from.future = 未来の時刻の最終確認
+journal.window.health.window.explanation.last.seen.from.future = 最後の連絡: 日時が未来になっています
 
 journal.window.health.window.explanation.network.error.loading.log.file = ログファイルの読み込み中にネットワークエラーが発生しました
 
@@ -2075,7 +2075,7 @@ journal.window.health.work.band.activities = { $quantity ->
 }
 
 journal.window.health.work.band.owner.requests = { $quantity ->
-   *[other] 日の再処理の依頼{ $count }件
+   *[other] 日を再処理する依頼{ $count }件
 }
 
 journal.window.health.work.band.paused = 一時停止中
@@ -2187,7 +2187,7 @@ journal.window.health.work.hold.summary.aside = { $quantity ->
 }
 
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] ジャーナル全体で別に取り分けた項目が{ $total }件 · { $retryable }件は再試行できます。
+   *[other] ジャーナル全体で別に取り分けた項目{ $total }件 · うち{ $retryable }件は再試行できます。
 }
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
@@ -2302,7 +2302,7 @@ journal.window.home.activity.source.phone.named = スマートフォン（{ $dev
 
 journal.window.home.activity.source.phrase = { $slot1 }{ $kind }から
 
-journal.window.home.activity.source.phrase.named = { $slot1 }{ $kind }{ $slot2 }（{ $device }）から
+journal.window.home.activity.source.phrase.named = { $slot1 }{ $slot2 }{ $kind }（{ $device }）から
 
 journal.window.home.activity.source.tablet = タブレットから
 
@@ -2433,9 +2433,9 @@ journal.window.home.device.last.added.week = { $quantity ->
    *[other] { $name }のsolstoneアプリが最後にジャーナルへデータを追加したのは{ $count }週間前です。
 }
 
-journal.window.home.device.paired = { $slot1 }{ $name }{ $slot2 }のsolstoneアプリはペアリング済みです。
+journal.window.home.device.paired = { $slot1 }{ $slot2 }{ $name }のsolstoneアプリはペアリング済みです。
 
-journal.window.home.device.paired.awaiting = { $slot1 }{ $name }{ $slot2 }のsolstoneアプリはペアリング済みです。アプリに共有したものは、およそ5分ごとにジャーナルへ入ります。
+journal.window.home.device.paired.awaiting = { $slot1 }{ $slot2 }{ $name }のsolstoneアプリはペアリング済みです。アプリに共有したものは、およそ5分ごとにジャーナルへ入ります。
 
 journal.window.home.disclosure.label.what.this.summary.covers = この要約の対象範囲
 
@@ -2443,11 +2443,11 @@ journal.window.home.download.speech.progress = 音声認識モデルをダウン
 
 journal.window.home.download.thinking.progress = ローカルモデルをダウンロード中 · { $downloaded_gb } GB / { $total_gb } GB
 
-journal.window.home.first.segment.arrived = 最初の区間（{ $slot1 }{ $time }）が入りました。
+journal.window.home.first.segment.arrived = { $slot1 }{ $time }の最初の区間が入りました。
 
-journal.window.home.first.segment.pending = 最初の区間（{ $slot1 }{ $time }）が入りました。思考はまだそこまで追いついていません。
+journal.window.home.first.segment.pending = { $slot1 }{ $time }の最初の区間が入りました。思考はまだそこまで追いついていません。
 
-journal.window.home.first.segment.read = 最初の区間（{ $slot1 }{ $time }）が入り、思考で読み取り済みです。
+journal.window.home.first.segment.read = { $slot1 }{ $time }の最初の区間が入り、思考で読み取り済みです。
 
 journal.window.home.health.age.just.now = たった今
 
@@ -2457,7 +2457,7 @@ journal.window.home.health.attention.count = { $quantity ->
 
 journal.window.home.health.awaiting.first.headline = いずれかのデバイスのsolstoneアプリから、まだジャーナルに何も追加されていません。
 
-journal.window.home.health.backlog.day.needs.help = ジャーナルのある日で手助けが必要です。
+journal.window.home.health.backlog.day.needs.help = ジャーナルの1日分で手助けが必要です。
 
 journal.window.home.health.device.age = { $device }（{ $age }）
 
@@ -2503,7 +2503,7 @@ journal.window.home.health.quiet.elapsed.week = { $quantity ->
    *[other] { $device }から{ $count }週間、ジャーナルにデータが追加されていません。
 }
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }から最近、ジャーナルにデータが追加されていません。
+journal.window.home.health.quiet.one.unknown = { $slot1 }{ $device }から最近、ジャーナルにデータが追加されていません。
 
 journal.window.home.health.ready = すべて正常に動作しています
 
@@ -2534,7 +2534,7 @@ journal.window.home.held.segment.safety.check = 区間の処理は安全チェ�
 journal.window.home.held.weekly.safety.check = 週の振り返りは安全チェックのため保留中です。
 
 journal.window.home.integrity.incomplete.days = { $quantity ->
-   *[other] { $total }日のうち{ $checked }日で整合性チェックが停止しました。
+   *[other] { $total }日のうち{ $checked }日を確認した時点で、整合性チェックが停止しました。
 }
 
 journal.window.home.integrity.incomplete.unreadable = { $quantity ->
@@ -2587,7 +2587,7 @@ journal.window.home.integrity.unavailable = 前回の整合性チェックを読
 
 journal.window.home.languages.pilot.hosted.unavailable.action = 思考ページを開く
 
-journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルのコンピューターでローカルの{ $language }試験が利用できます。{ $language }に設定された音声はジャーナル内で待機し、外へ送信されません。ローカル試験を試すには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
+journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルのコンピューターで{ $language }のローカル試験を利用できます。{ $language }に設定された音声はジャーナル内で待機し、外へ送信されません。ローカル試験を試すには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = { $language }の音声はコンフィデンシャル処理では使えません
 
@@ -2607,7 +2607,7 @@ journal.window.home.languages.pilot.local.heading = ジャーナルのコンピ�
 
 journal.window.home.languages.pilot.local.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの"レポートを作成"からお知らせください。
 
-journal.window.home.languages.unsupported.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで"solstone journal open"を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、文字起こしは読み取れません。
+journal.window.home.languages.unsupported.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで"solstone journal open"を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、その文字起こしは読める内容になりません。
 
 journal.window.home.languages.unsupported.heading = solstoneが{ $language }でも使えるようになりました
 
@@ -2632,7 +2632,7 @@ journal.window.home.link.label.pair.a.device = デバイスをペアリング �
 journal.window.home.link.label.try.again.on.the.thinking.page = 思考ページで再試行 →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   *[other] この更新で処理した項目{ $batch_segments }件中{ $processed_segments }件と、{ $activity_quantity ->
+   *[other] この更新分の項目{ $batch_segments }件中{ $processed_segments }件と、{ $activity_quantity ->
        *[other] アクティビティ{ $batch_activities }件中{ $processed_activities }件
     }が対象です。
 }
@@ -2647,13 +2647,13 @@ journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
    *[other] 今日のアクティビティ{ $count }件と、{ $start_time }以降にジャーナルが処理した内容から作成しました。
 }
 
-journal.window.home.narrative.coverage.overlap = 項目は重なっている場合があり、1日全体の要約ではありません。
+journal.window.home.narrative.coverage.overlap = 項目は重なっている場合があります。これは1日全体の要約ではありません。
 
 journal.window.home.narrative.coverage.started = { $start_time }以降に処理された項目を含みます。
 
 journal.window.home.narrative.updated.timestamp = 更新: { $updated_at }
 
-journal.window.home.needs.device.one = { $name }{ $slot1 }からジャーナルに接続できません。
+journal.window.home.needs.device.one = { $slot1 }{ $name }からジャーナルに接続できません。
 
 journal.window.home.needs.devices.named = { $quantity ->
    *[other] { $count }台のデバイスからジャーナルに接続できません: { $names }。
@@ -2667,17 +2667,17 @@ journal.window.home.needs.devices.unnamed.count = { $quantity ->
    *[other] 名前のないデバイス{ $count }台
 }
 
-journal.window.home.needs.sources.failing = いずれかのデバイスのsolstoneアプリで、{ $slot1 }{ $sources }{ $slot2 }をジャーナルに追加できていません。
+journal.window.home.needs.sources.failing = { $slot1 }{ $slot2 }いずれかのデバイスのsolstoneアプリで、{ $sources }をジャーナルに追加できていません。
 
-journal.window.home.needs.voice.candidate.ready = ジャーナルが自分の声を見つけた可能性があります。サンプルをいくつか再生して、自分の声かどうか選んでください。
+journal.window.home.needs.voice.candidate.ready = ジャーナルで自分の声が見つかった可能性があります。サンプルをいくつか再生して、自分の声かどうか選んでください。
 
 journal.window.home.needs.voice.damaged = 保存された声を読み取れません。話者ページで外してから、もう一度教えてください。
 
-journal.window.home.needs.voice.declined.template = 声はまだセットアップされていません。{ $slot1 }{ $date }以降にジャーナルがもう一度探します。今すぐ教えることもできます。
+journal.window.home.needs.voice.declined.template = { $slot1 }声はまだセットアップされていません。{ $date }以降にジャーナルがもう一度探します。今すぐ教えることもできます。
 
 journal.window.home.needs.voice.needs.more.audio = 声はまだセットアップされていません。ジャーナルは毎日探しますが、今すぐ教えることもできます。
 
-journal.window.home.needs.voice.next.look.date = { $month }{ $slot1 }{ $day }日（{ $weekday }{ $slot2 }）
+journal.window.home.needs.voice.next.look.date = { $month }{ $day }日{ $slot1 }{ $slot2 }{ $weekday }曜日
 
 journal.window.home.needs.voice.too.short.or.mixed = 声はまだセットアップされていません。これまでの発言は短いかほかの人の声が混ざっているものが多いため、教えるのがいちばん確実です。
 
@@ -2719,7 +2719,7 @@ journal.window.home.night.processing.did.not.finish = 夜間の処理の一部�
 
 journal.window.home.night.review.did.not.finish = 夜間の見直しが完了しませんでした。
 
-journal.window.home.night.status.unavailable = 昨日の処理状態を利用できません。
+journal.window.home.night.status.unavailable = 昨日の処理状態は利用できません。
 
 journal.window.home.night.work.did.not.finish = 夜間の作業の一部が完了しませんでした。
 
@@ -2738,16 +2738,16 @@ journal.window.home.originals.card.items.total = { $quantity ->
 }
 
 journal.window.home.originals.card.page.total = { $quantity ->
-   *[other] このページ: 元のファイル{ $original_count }件 · { $size }
+   *[other] このページ: 元のファイル{ $original_count }個 · { $size }
 }
 
-journal.window.home.originals.confirm.bulk.delete.first = 元のファイル{ $original_count }件を削除します。
+journal.window.home.originals.confirm.bulk.delete.first = 元のファイル{ $original_count }個を削除します。
 
 journal.window.home.originals.confirm.bulk.delete.third = それ以外のものは一緒に削除されません。
 
 journal.window.home.originals.confirm.bulk.trash.third = ゴミ箱で待機したあと、ゴミ箱から消去され、その分の空き容量が戻ります。
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.first = 元のファイル{ $original_count }件をゴミ箱へ移動します。
+journal.window.home.originals.confirm.bulk.trash.until.erase.first = 元のファイル{ $original_count }個をゴミ箱へ移動します。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = それまでは復旧できます。
 
@@ -2760,7 +2760,7 @@ journal.window.home.originals.confirm.delete.action = { $quantity ->
 }
 
 journal.window.home.originals.confirm.delete.default.stream.first = { $quantity ->
-   *[other] { $date_and_time }の元のファイル{ $original_count }件を削除します。
+   *[other] { $date_and_time }の元のファイル{ $original_count }個を削除します。
 }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
@@ -2768,7 +2768,7 @@ journal.window.home.originals.confirm.delete.heading = { $quantity ->
 }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
-   *[other] { $date_and_time } · { $stream_name }の元のファイル{ $original_count }件を削除します。
+   *[other] { $date_and_time } · { $stream_name }の元のファイル{ $original_count }個を削除します。
 }
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = 元に戻すことはできません。
@@ -2787,7 +2787,7 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
    *[other] 削除すると元に戻すことはできません。
 }
 
-journal.window.home.originals.confirm.mixed.summary = これらの元のファイルのうち{ $deleted_count }件を削除し、{ $trashed_count }件をゴミ箱へ移動します。それ以外のものは一緒に削除されません。
+journal.window.home.originals.confirm.mixed.summary = これらの元のファイルのうち{ $deleted_count }個を削除し、{ $trashed_count }個をゴミ箱へ移動します。それ以外のものは一緒に削除されません。
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
    *[other] ゴミ箱へ移動される項目はそこで待機したあと、ゴミ箱から消去され、その分の空き容量が戻ります。
@@ -2804,11 +2804,11 @@ journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
-   *[other] { $date_and_time }の元のファイル{ $original_count }件をゴミ箱へ移動します。
+   *[other] { $date_and_time }の元のファイル{ $original_count }個をゴミ箱へ移動します。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $quantity ->
-   *[other] { $date_and_time } · { $stream_name }の元のファイル{ $original_count }件をゴミ箱へ移動します。
+   *[other] { $date_and_time } · { $stream_name }の元のファイル{ $original_count }個をゴミ箱へ移動します。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
@@ -2845,7 +2845,7 @@ journal.window.home.originals.copy.confirm.cancel = キャンセル
 
 journal.window.home.originals.copy.confirm.go.trash = ゴミ箱へ移動
 
-journal.window.home.originals.copy.confirm.recover.body = 途中で止まった削除をすべて完了します。まだ削除されていない元のファイルは元の区間へ戻ります。残りは削除されたままになり、保持設定で印が付いたものはゴミ箱に入ります。
+journal.window.home.originals.copy.confirm.recover.body = 途中で止まった削除をすべて完了します。まだ削除されていない元のファイルは元の区間へ戻ります。残りは削除されたままになり、保持設定で印が付いたものはゴミ箱にあります。
 
 journal.window.home.originals.copy.confirm.recover.go = 完了
 
@@ -2863,9 +2863,9 @@ journal.window.home.originals.copy.done.declined.gone.some = 選んだ項目の�
 
 journal.window.home.originals.copy.done.declined.unknown = 何も削除されませんでした。まだリストにあるかどうかは不明です。
 
-journal.window.home.originals.copy.done.kept.offload = 当面残します。次回のバックアップ後にまた表示されます。
+journal.window.home.originals.copy.done.kept.offload = 当面残しました。次回のバックアップ後にまた表示されます。
 
-journal.window.home.originals.copy.done.kept.policy = 当面残します。次にリストのこの部分が再構築されるときにまた表示されます。
+journal.window.home.originals.copy.done.kept.policy = 当面残しました。次にリストのこの部分が再構築されるときにまた表示されます。
 
 journal.window.home.originals.copy.done.open.trash = ゴミ箱を開く
 
@@ -2875,7 +2875,7 @@ journal.window.home.originals.copy.done.recover.unknown = 結果を確認でき�
 
 journal.window.home.originals.copy.done.recovered = 止まっていた削除が完了しました。
 
-journal.window.home.originals.copy.done.recovered.leftover = 一部は完了しましたが、止まっていた削除がまだ1件以上待っています。
+journal.window.home.originals.copy.done.recovered.leftover = 一部は完了しましたが、止まっていた削除がまだ1件以上残っています。
 
 journal.window.home.originals.copy.done.recovered.none = 完了すべき残りの作業はありませんでした。
 
@@ -2891,7 +2891,7 @@ journal.window.home.originals.copy.operation.completed = 削除が完了しま�
 
 journal.window.home.originals.copy.operation.held = 削除はまだ完全には終わっていません。
 
-journal.window.home.originals.copy.operation.record.unavailable = 削除の記録は利用できません。
+journal.window.home.originals.copy.operation.record.unavailable = 削除の控えは利用できません。
 
 journal.window.home.originals.copy.operation.refused = 削除は始まりませんでした。
 
@@ -2918,13 +2918,13 @@ journal.window.home.originals.copy.row.keep = 当面残す
 journal.window.home.originals.group.delete.heading = { $group_name }の元のファイルを削除しますか？
 
 journal.window.home.originals.group.delete.permanent = { $quantity ->
-   *[other] 元のファイル{ $original_count }件（{ $size }）が、ゴミ箱を通らずに今すぐ削除されます。
+   *[other] 元のファイル{ $original_count }個（{ $size }）が、ゴミ箱を通らずに今すぐ削除されます。
 }
 
 journal.window.home.originals.group.delete.rest = テキスト、メモ、そのほかすべては残ります。
 
 journal.window.home.originals.group.delete.trash = { $quantity ->
-   *[other] 元のファイル{ $original_count }件（{ $size }）がゴミ箱へ移動します。
+   *[other] 元のファイル{ $original_count }個（{ $size }）がゴミ箱へ移動します。
 }
 
 journal.window.home.originals.group.heading = 月とデバイス別
@@ -2932,7 +2932,7 @@ journal.window.home.originals.group.heading = 月とデバイス別
 journal.window.home.originals.group.keep.backup = バックアップでコピーされたものは、次回のバックアップ後にまたこのリストに表示されます。
 
 journal.window.home.originals.group.keep.count = { $quantity ->
-   *[other] 元のファイル{ $original_count }件（{ $size }）が元の場所に残ります。
+   *[other] 元のファイル{ $original_count }個（{ $size }）が元の場所に残ります。
 }
 
 journal.window.home.originals.group.keep.heading = { $group_name }の元のファイルを当面残しますか？
@@ -2940,7 +2940,7 @@ journal.window.home.originals.group.keep.heading = { $group_name }の元のフ�
 journal.window.home.originals.group.keep.retention = 保持設定で印が付いたものは、次にこのリストが再構築されるとき（毎日）にまた表示されます。
 
 journal.window.home.originals.group.left.count = { $quantity ->
-   *[other] 元のファイルが{ $original_count }件残っています。
+   *[other] 元のファイルが{ $original_count }個残っています。
 }
 
 journal.window.home.originals.group.left.none = ここで判断すべき項目は残っていません。
@@ -2956,18 +2956,18 @@ journal.window.home.originals.group.one.by.one = 1件ずつ
 journal.window.home.originals.group.open = これらだけ表示
 
 journal.window.home.originals.group.progress.delete = { $quantity ->
-   *[other] 削除中: これまでに元のファイル{ $original_count }件中{ $done_count }件。
+   *[other] 削除中: これまでに元のファイル{ $original_count }個中{ $done_count }個。
 }
 
 journal.window.home.originals.group.progress.keep = { $quantity ->
-   *[other] 保持中: これまでに元のファイル{ $original_count }件中{ $done_count }件。
+   *[other] 残す処理中: これまでに元のファイル{ $original_count }個中{ $done_count }個。
 }
 
 journal.window.home.originals.group.show.all = 元のファイルをすべて表示
 
 journal.window.home.originals.group.show.more = さらに{ $group_count }件を表示
 
-journal.window.home.originals.group.stay.open = 完了するまでこのページを開いたままにしてください。離れるか切り替えると停止します。
+journal.window.home.originals.group.stay.open = 完了するまでこのページを表示したままにしてください。離れるか切り替えると停止します。
 
 journal.window.home.originals.group.stop = 停止
 
@@ -2983,11 +2983,11 @@ journal.window.home.originals.group.stopped.look = この項目を個別に確�
 
 journal.window.home.originals.group.stopped.notkept = この中の一部をリストから外せなかったため停止しました。
 
-journal.window.home.originals.group.stopped.owner = 停止しました。
+journal.window.home.originals.group.stopped.owner = 停止の操作により停止しました。
 
 journal.window.home.originals.group.stopped.partial = この中の1件が予定どおりに進まなかったため停止しました。
 
-journal.window.home.originals.group.stopped.refused = 次の元のファイルの処理を開始できませんでした。バックアップ中や別のウィンドウでジャーナルを開いているなど、ほかの処理が使っている可能性があります。
+journal.window.home.originals.group.stopped.refused = 次の元のファイルの処理を開始できませんでした。バックアップ中や別のウィンドウでジャーナルを開いているなど、ほかの処理がこれらの元のファイルを使っている可能性があります。
 
 journal.window.home.originals.group.stopped.unknown = 直前の項目に何が起きたか不明なため停止しました。
 
@@ -3001,26 +3001,26 @@ journal.window.home.originals.group.unfinished = { $quantity ->
 
 journal.window.home.originals.group.unread = これらの元のファイルを読み取れませんでした。何も削除されませんでした。
 
-journal.window.home.originals.group.wait = 削除を実行中です。完了すると、さらに削除または残す操作ができます。
+journal.window.home.originals.group.wait = 削除を実行中です。完了すると、さらに削除したり残したりできます。
 
 journal.window.home.originals.heading.count = { $quantity ->
    *[other] 元のファイル · { $count }件
 }
 
-journal.window.home.originals.page.item.range = { $total_items }件中{ $first_item }～{ $last_item }
+journal.window.home.originals.page.item.range = { $total_items }件中{ $first_item }～{ $last_item }件目
 
 journal.window.home.originals.page.title = 確認する元のファイル
 
 journal.window.home.originals.receipt.deleted = { $quantity ->
-   *[other] 元のファイル{ $original_count }件を削除しました。
+   *[other] 元のファイル{ $original_count }個を削除しました。
 }
 
 journal.window.home.originals.receipt.kept = { $quantity ->
-   *[other] { $original_count }件を当面残しました。
+   *[other] { $original_count }個を当面残しました。
 }
 
 journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
-   *[other] 元のファイル{ $original_count }件をゴミ箱へ移動しました。
+   *[other] 元のファイル{ $original_count }個をゴミ箱へ移動しました。
 }
 
 journal.window.home.originals.receipt.none.deleted = { $quantity ->
@@ -3028,15 +3028,15 @@ journal.window.home.originals.receipt.none.deleted = { $quantity ->
 }
 
 journal.window.home.originals.receipt.not.kept = { $quantity ->
-   *[other] ほか{ $remaining_count }件はリストから外せなかったため、残っています。
+   *[other] ほか{ $remaining_count }個はリストから外せなかったため、残っています。
 }
 
 journal.window.home.originals.receipt.not.removed = { $quantity ->
-   *[other] ほか{ $remaining_count }件は削除できませんでした。
+   *[other] ほか{ $remaining_count }個は削除できませんでした。
 }
 
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
-   *[other] 元のファイル{ $original_count }件は削除されたかゴミ箱へ移動されましたが、ゴミ箱を読み取れないためどちらか不明です。
+   *[other] 元のファイル{ $original_count }個は削除されたかゴミ箱へ移動されましたが、ゴミ箱を読み取れないためどちらか不明です。
 }
 
 journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
@@ -3052,11 +3052,11 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
 }
 
 journal.window.home.originals.row.contents.count = { $quantity ->
-   *[other] 元のファイル{ $original_count }件 · { $size }
+   *[other] 元のファイル{ $original_count }個 · { $size }
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-   *[other] バックアップによってデバイスの外へコピーされた元のファイル{ $original_count }件。
+   *[other] バックアップによってデバイスの外へコピーされた元のファイル{ $original_count }個。
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
@@ -3066,7 +3066,7 @@ journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
 
 journal.window.home.originals.row.marked.by.retention = { $quantity ->
-   *[other] 保持設定で印が付いた元のファイル{ $original_count }件。
+   *[other] 保持設定で印が付いた元のファイル{ $original_count }個。
 }
 
 journal.window.home.originals.row.marked.by.retention.detail = リストのこの部分は毎日再構築されます。
@@ -3101,19 +3101,19 @@ journal.window.home.response.pulse.failed = pulseを読み込めませんでし�
 
 journal.window.home.response.pulse.invalid = pulseの応答の形式が正しくありません
 
-journal.window.home.response.yesterday.failed = 昨日を読み込めませんでした。
+journal.window.home.response.yesterday.failed = 昨日の分を読み込めませんでした。
 
 journal.window.home.section.heading.connections = つながり
 
-journal.window.home.section.heading.getting.started = はじめる
+journal.window.home.section.heading.getting.started = はじめに
 
-journal.window.home.section.heading.next = 次へ
+journal.window.home.section.heading.next = 次にやること
 
 journal.window.home.section.heading.your.week = 週
 
-journal.window.home.security.device = { $slot1 }{ $device }{ $slot2 }上のsolstoneアプリにセキュリティ修正が適用されていません。{ $slot3 }{ $version }{ $slot4 }以降へアップデートしてください。
+journal.window.home.security.device = { $slot1 }{ $slot2 }{ $slot3 }{ $slot4 }{ $device }上のsolstoneアプリにセキュリティ修正が適用されていません。{ $version }以降へアップデートしてください。
 
-journal.window.home.security.journal = ジャーナルにセキュリティ修正が適用されていません。{ $slot1 }{ $version }{ $slot2 }以降へアップデートしてください。
+journal.window.home.security.journal = { $slot1 }{ $slot2 }ジャーナルにセキュリティ修正が適用されていません。{ $version }以降へアップデートしてください。
 
 journal.window.home.security.unnamed.device = いずれかのデバイス上のsolstoneアプリにセキュリティ修正が適用されていません。{ $version }以降へアップデートしてください。
 
@@ -3121,9 +3121,9 @@ journal.window.home.setup.action.choose = 選択 →
 
 journal.window.home.setup.action.finish = 完了 →
 
-journal.window.home.setup.agent.choose.connector = { $slot1 }{ $agent }で選択
+journal.window.home.setup.agent.choose.connector = { $slot1 }と入力し、{ $agent }で
 
-journal.window.home.setup.agent.description = { $slot1 }{ $agent }{ $slot2 }または別のエージェントがジャーナルを読めるようにします。
+journal.window.home.setup.agent.description = { $slot1 }{ $slot2 }{ $agent }または別のエージェントがジャーナルを読めるようにします。
 
 journal.window.home.setup.phone.download = { $slot1 }{ $site }でスマートフォンにsolstoneを入手し、ジャーナルとペアリングしてください。
 
@@ -3136,7 +3136,7 @@ journal.window.home.shape.duplicates.count = { $quantity ->
 journal.window.home.shape.heading = 整える準備ができました
 
 journal.window.home.shape.originals.count = { $quantity ->
-   *[other] 確認する元のファイル{ $count }件
+   *[other] 確認する元のファイル{ $count }個
 }
 
 journal.window.home.shape.suggestions.count = { $quantity ->
@@ -3147,7 +3147,7 @@ journal.window.home.shape.voice.candidate = この声が自分の声か確認
 
 journal.window.home.shape.voice.teach = 自分の声を教える
 
-journal.window.home.status.backup.attention = 暗号化バックアップで確認が必要です。
+journal.window.home.status.backup.attention = 暗号化バックアップの確認が必要です。
 
 journal.window.home.status.backup.auth.failed = バックアップキーでバックアップ先を開けませんでした。状態画面でバックアップを確認してください。
 
@@ -3171,7 +3171,7 @@ journal.window.home.status.headline.quiet = 今はすべて静かです
 
 journal.window.home.status.headline.ready.empty = ジャーナルの準備ができました
 
-journal.window.home.status.headline.uncertain = 今、すべてを確認できません
+journal.window.home.status.headline.uncertain = 今は確認できない項目があります
 
 journal.window.home.status.import.action = 確認して確定
 
@@ -3185,7 +3185,7 @@ journal.window.home.status.import.swept.note = 受け取った1時間後に、�
 
 journal.window.home.status.import.waiting.note = 開始前に確認できます。
 
-journal.window.home.status.search.attention = 検索で確認が必要です。
+journal.window.home.status.search.attention = 検索の確認が必要です。
 
 journal.window.home.status.service.restarting = { $service }が停止と再起動を繰り返しています。
 
@@ -3257,33 +3257,33 @@ journal.window.home.today.facets.measured.count = { $quantity ->
    *[other] 分野ごとの時間 · アクティビティ{ $activity_count }件中{ $measured_count }件で測定
 }
 
-journal.window.home.today.nothing.written.yet = 今日のまとめの文章はまだありません。1日が進むにつれて、ジャーナルに追加されます。
+journal.window.home.today.nothing.written.yet = 今日のまとめの文章はまだありません。1日が進むにつれて、ジャーナルがここに書き足していきます。
 
 journal.window.home.today.summary.not.written.yet = 今日の要約はまだ作成されていません。
 
 journal.window.home.visible.text.add.your.phone = スマートフォンを追加
 
-journal.window.home.visible.text.and.authenticate = して認証してください。
+journal.window.home.visible.text.and.authenticate = を選んで認証してください。
 
 journal.window.home.visible.text.choose.another.way.when.you.re = 準備ができたら別の方法を選べます。それまではジャーナルがすべて残します。
 
 journal.window.home.visible.text.connect.an.agent = エージェントを接続
 
-journal.window.home.visible.text.connections.are.unavailable.right.now = 今はつながりを利用できません。
+journal.window.home.visible.text.connections.are.unavailable.right.now = つながりは、今は利用できません。
 
 journal.window.home.visible.text.connections.found.in.your.journal = ジャーナルで見つかったつながり
 
-journal.window.home.visible.text.couldn.t.be.written.out = 書き出せませんでした。
+journal.window.home.visible.text.couldn.t.be.written.out = の区間は書き出せませんでした。
 
 journal.window.home.visible.text.downloading.the.local.model = ローカルモデルをダウンロード中
 
 journal.window.home.visible.text.downloading.the.speech.model = 音声認識モデルをダウンロード中
 
-journal.window.home.visible.text.from = から
+journal.window.home.visible.text.from = 開始時刻
 
 journal.window.home.visible.text.from.your.devices.and.apps = デバイスとアプリから
 
-journal.window.home.visible.text.hasn.t.been.written.out.yet = まだ書き出されていません。
+journal.window.home.visible.text.hasn.t.been.written.out.yet = の区間はまだ書き出されていません。
 
 journal.window.home.visible.text.it.appears.here.as.text = ここにテキストとして表示されます。
 
@@ -3299,7 +3299,7 @@ journal.window.home.visible.text.no.direct.connections.yet = 直接接続はま�
 
 journal.window.home.visible.text.no.named.connections.yet = 名前の付いた接続はまだありません。
 
-journal.window.home.visible.text.no.speech.was.found.in.the = 発話が見つかりませんでした（区間:
+journal.window.home.visible.text.no.speech.was.found.in.the = 開始時刻が
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨日はまとめるものがありません。
 
@@ -3321,19 +3321,19 @@ journal.window.home.visible.text.previous = 前へ
 
 journal.window.home.visible.text.say.a.sentence.out.loud = 声に出して1文話してください
 
-journal.window.home.visible.text.say.something.next = 。何か話すと、次の区間に表示されます。
+journal.window.home.visible.text.say.something.next = の区間では発話が見つかりませんでした。何か話すと、次の区間に表示されます。
 
 journal.window.home.visible.text.some.source.material.was.unavailable = 一部の元の資料は利用できませんでした:
 
-journal.window.home.visible.text.speech.from = 発話（
+journal.window.home.visible.text.speech.from = 開始時刻が
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = ローカルモデルのダウンロードが完了しませんでした。
 
-journal.window.home.visible.text.the.segment.from = 区間（
+journal.window.home.visible.text.the.segment.from = 開始時刻が
 
 journal.window.home.visible.text.the.speech.model.didn.t.finish = 音声認識モデルのダウンロードが完了しませんでした。
 
-journal.window.home.visible.text.then.type = 次に入力:
+journal.window.home.visible.text.then.type = 次に
 
 journal.window.home.visible.text.this.isn.t.right = これは違います
 
@@ -3341,11 +3341,11 @@ journal.window.home.visible.text.try.again = 再試行
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = 次の区間を待っています。数分かかることがあります。
 
-journal.window.home.visible.text.was.written.out = を書き出しました。
+journal.window.home.visible.text.was.written.out = の区間の発話を書き出しました。
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = この要約の対象範囲は一緒に保存されませんでした。
 
-journal.window.home.visible.text.yesterday.is.being.written.up = 昨日をまとめています…
+journal.window.home.visible.text.yesterday.is.being.written.up = 昨日の分をまとめています…
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = その操作をするまで、ジャーナルがすべて残します。
 
@@ -3447,7 +3447,7 @@ journal.window.home.week.days.no.memory = { $days }の記憶はここにはあ�
 
 journal.window.home.week.days.nothing.shared = { $days }のものはジャーナルに何もありません。
 
-journal.window.home.week.days.unreadable = { $slot1 }{ $days }{ $slot2 }の一部を読み取れませんでした。
+journal.window.home.week.days.unreadable = { $slot1 }{ $slot2 }{ $days }の一部を読み取れませんでした。
 
 journal.window.home.week.days.unready = { $quantity ->
    *[other] { $days }は時間までに準備できませんでした。
@@ -3517,13 +3517,13 @@ journal.window.home.week.said.unreadable = "自分の発言"の一覧を読み�
 
 journal.window.home.week.source.link = ソース
 
-journal.window.home.week.title.current = { $slot1 }{ $month }{ $slot2 }{ $day }日の週
+journal.window.home.week.title.current = { $slot1 }{ $slot2 }{ $month }{ $day }日の週
 
-journal.window.home.week.title.with.year = { $slot3 }{ $year }年{ $slot1 }{ $month }{ $slot2 }{ $day }日の週
+journal.window.home.week.title.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ $year }年{ $month }{ $day }日の週
 
-journal.window.home.week.unreadable.current = { $slot1 }{ $month }{ $slot2 }{ $day }日{ $slot3 }の週を読み取れませんでした。
+journal.window.home.week.unreadable.current = { $slot1 }{ $slot2 }{ $slot3 }{ $month }{ $day }日の週を読み取れませんでした。
 
-journal.window.home.week.unreadable.with.year = { $slot3 }{ $year }年{ $slot1 }{ $month }{ $slot2 }{ $day }日の週を読み取れませんでした。
+journal.window.home.week.unreadable.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ $year }年{ $month }{ $day }日の週を読み取れませんでした。
 
 journal.window.home.welcome.first.week.framing = ジャーナルに残すものの多くは、約1週間たち、傾向を示せるだけの日がたまったころに役立ち始めます。今の時点で動いているものは次のとおりです:
 
@@ -3555,17 +3555,17 @@ journal.window.home.window.explanation.this.is.where.your.day.comes = 1日の出
 
 journal.window.home.window.explanation.time.in.each.facet = 分野ごとの時間
 
-journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = コンフィデンシャル処理のセットアップを終えると、昨日がここに表示されます。
+journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = コンフィデンシャル処理のセットアップを終えると、昨日の分がここに表示されます。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = ローカル思考のセットアップを終えると、昨日がここに表示されます。
+journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = ローカル思考のセットアップを終えると、昨日の分がここに表示されます。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = 思考を行う場所を選ぶと、昨日がここに表示されます。
+journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = 思考を行う場所を選ぶと、昨日の分がここに表示されます。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 自分のモデルのセットアップを終えると、昨日がここに表示されます。
+journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 自分のモデルのセットアップを終えると、昨日の分がここに表示されます。
 
-journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ジャーナルに何かが入った翌朝に、昨日がここに表示されます。
+journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ジャーナルに何かが入った翌朝に、昨日の分がここに表示されます。
 
-journal.window.home.window.explanation.your.first.day.shows.here.by = 最初の1日は、ジャーナルの最初の夜のあと10:00までにここに表示されます。
+journal.window.home.window.explanation.your.first.day.shows.here.by = 最初の1日の分は、ジャーナルの最初の夜のあと10:00までにここに表示されます。
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = ジャーナルのコンピューターでは、ローカル思考を実行できません
 
@@ -3655,7 +3655,7 @@ journal.window.view.body.date.other = 測定値
 
 journal.window.view.body.description = 睡眠、ワークアウト、心拍数の測定値
 
-journal.window.view.body.keywords = からだ, 睡眠, ワークアウト, strava, oura, apple, 心拍数, 歩数, 体重, フィットネス
+journal.window.view.body.keywords = からだ, 健康, 睡眠, ワークアウト, strava, oura, apple, 心拍数, 歩数, 体重, フィットネス
 
 journal.window.view.body.label = からだのデータ
 
@@ -3689,7 +3689,7 @@ journal.window.view.experiences.label = 体験
 
 journal.window.view.experiences.source = アクティビティからジャーナルがまとめたもの、または自分で始めたもの
 
-journal.window.view.export.description = 保管したり別のコンピューターへ移行したりするため、持ち運べるZIPを準備
+journal.window.view.export.description = 保管したり別のコンピューターへ移行したりできる、ジャーナルの持ち運び用ZIPを準備
 
 journal.window.view.export.keywords = エクスポート, zip, ダウンロード, 移行, 持ち運び, コピー, export
 
@@ -3711,7 +3711,7 @@ journal.window.view.home.keywords = 今日, ホーム, 昨日, まとめ, 週, t
 
 journal.window.view.home.label = 今日
 
-journal.window.view.home.source = ジャーナル内のすべてから作成
+journal.window.view.home.source = ジャーナル内のすべてをもとに、ジャーナルが作成
 
 journal.window.view.import.description = チャット、カレンダー、メモ、音声、ワークアウトをインポート
 
@@ -3739,7 +3739,7 @@ journal.window.view.map.date.one = 項目
 
 journal.window.view.map.date.other = 項目
 
-journal.window.view.map.description = 日ごとの移動先と、名前を付けた場所
+journal.window.view.map.description = 日ごとの居場所と、名前を付けた場所
 
 journal.window.view.map.keywords = 位置情報, 場所, どこ, gps, 旅行, 移動, 地図
 
@@ -3825,7 +3825,7 @@ journal.window.view.stats.source = ジャーナル自身の件数
 
 journal.window.view.status.label = 状態
 
-journal.window.view.support.description = レポートの作成、または作成した依頼の状況を確認
+journal.window.view.support.description = レポートの作成、または作成したレポートの状況を確認
 
 journal.window.view.support.keywords = ヘルプ, レポート, バグ, 問題, お問い合わせ, 質問, サポート
 
@@ -3837,11 +3837,11 @@ journal.window.view.thinking.keywords = モデル, ai, 処理, ローカル, cla
 
 journal.window.view.thinking.label = 思考
 
-journal.window.view.thinking.source = ジャーナルのコンピューター上、{ $slot1 }が運営するコンフィデンシャル処理上、または自分のモデル
+journal.window.view.thinking.source = ジャーナルのコンピューター、{ $slot1 }が運営するコンフィデンシャル処理、または自分のモデルで
 
 journal.window.view.tiles.description = ジャーナルのタイルの表示、追加、管理
 
-journal.window.view.tiles.keywords = タイル, web tiles, 表示, アプリ, dasl
+journal.window.view.tiles.keywords = タイル, ウェブタイル, web tiles, 表示, アプリ, dasl
 
 journal.window.view.tiles.label = タイル
 
