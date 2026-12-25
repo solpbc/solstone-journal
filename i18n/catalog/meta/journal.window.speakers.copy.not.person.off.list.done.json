@@ -1,0 +1,16 @@
+{
+  "description": "Said once a voice the owner says is not a person is off the list.",
+  "context": "Speakers view, the sheet that asks who a voice is, after \"not a person\". \"it\" is the voice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d632df10ddcc532308d0f6799b3950f96c605a5f0c785c0bd569c841c3b2cfb2",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

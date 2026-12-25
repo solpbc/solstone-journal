@@ -2015,6 +2015,8 @@ journal.window.speakers.accessible.name.apply.correction = Korrektur anwenden
 
 journal.window.speakers.accessible.name.assign.speaker = Sprecher zuweisen
 
+journal.window.speakers.accessible.name.close = schließen
+
 journal.window.speakers.accessible.name.correct.attribution = Zuordnung korrigieren
 
 journal.window.speakers.accessible.name.dismiss = schließen
@@ -2172,8 +2174,6 @@ journal.window.speakers.copy.correct.scope = diese Zeile ist korrigiert.
 
 journal.window.speakers.copy.discovery.error = nach unbenannten Stimmen konnte gerade nicht gesucht werden.
 
-journal.window.speakers.copy.exit.not.now = nicht jetzt
-
 journal.window.speakers.copy.exit.not.person = keine Person
 
 journal.window.speakers.copy.filter.by.prefix = gefiltert nach:
@@ -2200,9 +2200,6 @@ journal.window.speakers.copy.load.error = diese Stimme konnte nicht geladen werd
 
 journal.window.speakers.copy.near.match.band = schon in deinem Journal?
 
-journal.window.speakers.copy.not.now.done = keine Eile. sie steht nicht mehr auf der Liste und kommt zurück, wenn sie noch deutlich öfter auftaucht.
-
-journal.window.speakers.copy.not.person.done = verstanden, keine Person. das Journal lässt diesen Eintrag in Ruhe und fragt nicht mehr danach.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = zuletzt in deinem Journal
 

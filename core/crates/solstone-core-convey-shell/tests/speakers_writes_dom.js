@@ -264,6 +264,11 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.doc.dispatch(sheet(p), { type: 'keydown', key: 'Escape' });
     await settle();
   }
+  async function pressClose(p) {
+    p.q('.spk-who-close').click();
+    await settle();
+    assert.strictEqual(p.q('.spk-who-backdrop').hidden, true);
+  }
   async function pickPerson(p) {
     p.q('.spk-who-person-action').click();
     await settle();
@@ -407,6 +412,9 @@ module.exports = async function speakersWritesCases(manifestDir) {
         await settle();
         assert.ok(sheet(p).textContent.includes('no: '), sheet(p).textContent);
         assert.strictEqual(sheet(p).querySelectorAll('button').some((button) => button.disabled), false);
+        const sent = p.writes().length;
+        await pressClose(p);
+        assert.strictEqual(p.writes().length, sent);
       }
     });
 
@@ -416,7 +424,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
         p.holds.push((call) => call.method === 'POST');
         change.press(p);
         await settle();
-        await closeSheet(p);
+        await pressClose(p);
         await openVoice(p, 'c2');
         const drawn = sheet(p).innerHTML;
         const call = p.writes().find((one) => !one.settled);
@@ -529,7 +537,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
         if (address === '/app/speakers/') await openVoice(p, 'c1');
         else { p.byId('spkDiscoveryBanner').querySelector('.spk-who-trigger').click(); await settle(); }
         p.j.next = { commit: false, reply: () => { p.j.clusters = p.j.clusters.filter((c) => c.cluster_id !== 'c1'); return reply(); } };
-        p.q('.spk-who-exit-not-now').click();
+        p.q('.spk-who-exit-off-list').click();
         await settle();
         assert.ok(!p.q('.spk-who-dismissed'));
         assert.ok(sheet(p).textContent.includes(unconfirmed(p)), sheet(p).textContent);
@@ -1827,10 +1835,10 @@ module.exports = async function speakersWritesCases(manifestDir) {
 
     const q = await open('/app/speakers/');
     await openVoice(q, 'c1');
-    q.q('.spk-who-exit-not-now').focus();
+    q.q('.spk-who-exit-off-list').focus();
     await locked(q, () => { q.j.get[people] = () => ({ facts: { ...facts.facts, conversation_count: 7 }, candidates: { co_presence: [{ entity_id: 'cy', name: 'Cy' }] } }); });
     assert.strictEqual(q.q('.spk-who-person-action').textContent, 'Cy');
-    assert.ok(q.doc.activeElement === q.q('.spk-who-exit-not-now'), 'the focus stays on its button');
+    assert.ok(q.doc.activeElement === q.q('.spk-who-exit-off-list'), 'the focus stays on its button');
     fail(q, people);
     await locked(q);
     await wait(q);
@@ -1863,6 +1871,60 @@ module.exports = async function speakersWritesCases(manifestDir) {
     else call.answer(reply);
     await settle();
   };
+
+  const STATES = {
+    'while it reads': (p) => { p.holds.push((call) => call.url.endsWith('/presence')); },
+    'with its choices': () => {},
+    'with a name typed': (p) => typeName(p, 'Gra'),
+    'with a person picked': pickPerson,
+    'when it could not be read': (p) => { p.holds.push((call) => call.url.endsWith('/presence') && call.answer({ error: 'boom' }, 500)); },
+  };
+  for (const [state, ready] of Object.entries(STATES)) {
+    for (const [address, trigger] of [
+      ['/app/speakers/', (p) => card(p, 'c1').querySelector('.spk-who-trigger')],
+      [`/app/speakers/${DAY}`, (p) => p.byId('spkDiscoveryBanner').querySelector('.spk-who-trigger')],
+    ]) {
+      await test(`${address}: closing the sheet ${state} sends nothing and keeps the voice in the list`, async () => {
+        const p = await open(address);
+        const early = /reads|read$/.test(state);
+        if (early) ready(p);
+        trigger(p).click();
+        await settle();
+        if (!early) await ready(p);
+        const listed = () => p.q(address.endsWith(DAY) ? '#spkDiscoveryBanner' : '#speakersOverviewView').querySelectorAll('.spk-who-trigger').length;
+        const before = listed();
+        p.q('.spk-who-close').click();
+        await settle();
+        assert.strictEqual(p.q('.spk-who-backdrop').hidden, true);
+        assert.strictEqual(p.writes().length, 0);
+        assert.strictEqual(listed(), before);
+        assert.ok(p.doc.activeElement === trigger(p), 'the keyboard is back on the button that opened it');
+      });
+    }
+  }
+  for (const address of ['/app/speakers/', `/app/speakers/${DAY}`]) {
+    await test(`${address}: closing the sheet of a voice that left the list gives the keyboard to the next voice`, async () => {
+      const p = await open(address);
+      card(p, 'c1').querySelector('.spk-who-trigger').click();
+      await settle();
+      p.q('.spk-who-exit-not-person').click();
+      await settle();
+      assert.ok(p.q('.spk-who-dismissed') && !card(p, 'c1'));
+      p.q('.spk-who-close').click();
+      await settle();
+      assert.ok(p.doc.activeElement === card(p, 'c2').querySelector('.spk-who-trigger'));
+    });
+  }
+  await test('closing the sheet of the last voice in the list gives the keyboard to the view', async () => {
+    const p = await open('/app/speakers/');
+    card(p, 'c2').remove();
+    await openVoice(p, 'c1');
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    p.q('.spk-who-close').click();
+    await settle();
+    assert.ok(p.doc.activeElement === p.byId('main-content'));
+  });
   const look = async (p) => {
     p.byId('spkDiscoveryScan').click();
     await settle();
@@ -1884,7 +1946,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     for (const [what, ready, press] of [
       ['a name', pickPerson, '.spk-who-confirm'],
       ['"not a person", with a name typed', (p) => typeName(p, 'Gra'), '.spk-who-exit-not-person'],
-      ['"not now"', () => {}, '.spk-who-exit-not-now'],
+      ['"off the list"', () => {}, '.spk-who-exit-off-list'],
     ]) {
       await test(`${what} for a voice whose number is another's since ${how}: nothing is sent, and the sheet says so`, async () => {
         const p = await open('/app/speakers/');
@@ -1914,7 +1976,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
   const PRESSES = [
     ['a name', pickPerson, '.spk-who-confirm'],
     ['"not a person"', () => {}, '.spk-who-exit-not-person'],
-    ['"not now"', () => {}, '.spk-who-exit-not-now'],
+    ['"off the list"', () => {}, '.spk-who-exit-off-list'],
   ];
   const refusedByJournal = 'no: speaker_voice_changed';
   const nameIt = async (p, id) => {
@@ -2098,7 +2160,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
         await settle();
         if (press === 'name') await pickPerson(p);
         p.holds.push((call) => call.method === 'POST');
-        p.q(press === 'name' ? '.spk-who-confirm' : '.spk-who-exit-not-now').click();
+        p.q(press === 'name' ? '.spk-who-confirm' : '.spk-who-exit-off-list').click();
         await settle();
         const call = p.writes()[0];
         const reply = p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) });
@@ -2398,14 +2460,14 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual(named(q), ['c1 is grace']);
   });
 
-  await test('while "not a person" is out, neither "not now" nor a name can start for that voice, also after closing the sheet', async () => {
+  await test('while "not a person" is out, neither "off the list" nor a name can start for that voice, also after closing the sheet', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');
     p.holds.push((call) => call.method === 'POST');
     p.q('.spk-who-exit-not-person').click();
     await settle();
     for (let i = 0; i < 2; i += 1) {
-      p.q('.spk-who-exit-not-now').click();
+      p.q('.spk-who-exit-off-list').click();
       await pickPerson(p);
       assert.ok(p.q('.spk-who-confirm').disabled);
       p.q('.spk-who-confirm').click();
@@ -2416,7 +2478,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     // Another voice is free.
     await closeSheet(p);
     await openVoice(p, 'c2');
-    assert.strictEqual(p.q('.spk-who-exit-not-now').disabled, false);
+    assert.strictEqual(p.q('.spk-who-exit-off-list').disabled, false);
     await closeSheet(p);
     await openVoice(p, 'c1');
     await answer(p, p.writes()[0]);

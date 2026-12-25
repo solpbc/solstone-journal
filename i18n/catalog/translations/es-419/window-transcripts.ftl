@@ -1680,6 +1680,8 @@ journal.window.speakers.accessible.name.apply.correction = aplicar la correcció
 
 journal.window.speakers.accessible.name.assign.speaker = asignar hablante
 
+journal.window.speakers.accessible.name.close = cerrar
+
 journal.window.speakers.accessible.name.correct.attribution = corregir la atribución
 
 journal.window.speakers.accessible.name.dismiss = descartar
@@ -1822,8 +1824,6 @@ journal.window.speakers.copy.correct.scope = esta línea ya está corregida.
 
 journal.window.speakers.copy.discovery.error = no se pudieron buscar voces sin nombre ahora mismo.
 
-journal.window.speakers.copy.exit.not.now = ahora no
-
 journal.window.speakers.copy.exit.not.person = no es una persona
 
 journal.window.speakers.copy.filter.by.prefix = filtrando por:
@@ -1850,9 +1850,6 @@ journal.window.speakers.copy.load.error = no se pudo cargar esta voz. vuelve a i
 
 journal.window.speakers.copy.near.match.band = ¿ya está en tu diario?
 
-journal.window.speakers.copy.not.now.done = no hay prisa. salió de la lista y vuelve si aparece mucho más.
-
-journal.window.speakers.copy.not.person.done = entendido, no es una persona. esta se deja aparte y no se vuelve a preguntar por ella.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = última vez en tu diario
 

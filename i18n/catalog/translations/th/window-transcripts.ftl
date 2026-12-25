@@ -1806,6 +1806,8 @@ journal.window.speakers.accessible.name.apply.correction = ใช้การแ
 
 journal.window.speakers.accessible.name.assign.speaker = ระบุผู้พูด
 
+journal.window.speakers.accessible.name.close = ปิด
+
 journal.window.speakers.accessible.name.correct.attribution = แก้ไขการระบุผู้พูด
 
 journal.window.speakers.accessible.name.dismiss = ปิด
@@ -1960,8 +1962,6 @@ journal.window.speakers.copy.correct.scope = แก้ไขข้อควา�
 
 journal.window.speakers.copy.discovery.error = ขณะนี้ค้นหาเสียงที่ยังไม่มีชื่อไม่ได้
 
-journal.window.speakers.copy.exit.not.now = ไว้ทีหลัง
-
 journal.window.speakers.copy.exit.not.person = ไม่ใช่บุคคล
 
 journal.window.speakers.copy.filter.by.prefix = กำลังกรองตาม:
@@ -1988,9 +1988,6 @@ journal.window.speakers.copy.load.error = โหลดเสียงนี้�
 
 journal.window.speakers.copy.near.match.band = อยู่ใน journal ของคุณแล้วไหม?
 
-journal.window.speakers.copy.not.now.done = ไม่ต้องรีบ เสียงนี้ออกจากรายการแล้ว และจะกลับมาหากพบอีกบ่อย ๆ
-
-journal.window.speakers.copy.not.person.done = เข้าใจแล้วว่าไม่ใช่บุคคล ระบบจะปล่อยเสียงนี้ไว้และไม่ถามถึงอีก
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ล่าสุดใน journal ของคุณ
 

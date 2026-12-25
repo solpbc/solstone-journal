@@ -2013,6 +2013,8 @@ journal.window.speakers.accessible.name.apply.correction = దిద్దుబ
 
 journal.window.speakers.accessible.name.assign.speaker = మాట్లాడిన వారిని కేటాయించండి
 
+journal.window.speakers.accessible.name.close = మూసివేయండి
+
 journal.window.speakers.accessible.name.correct.attribution = మాట్లాడింది ఎవరో సరిదిద్దండి
 
 journal.window.speakers.accessible.name.dismiss = వదిలివేయండి
@@ -2170,8 +2172,6 @@ journal.window.speakers.copy.correct.scope = ఈ పంక్తి సరిద
 
 journal.window.speakers.copy.discovery.error = పేరు లేని గొంతుల కోసం ఇప్పుడు వెతకడం సాధ్యం కాలేదు.
 
-journal.window.speakers.copy.exit.not.now = ఇప్పుడు కాదు
-
 journal.window.speakers.copy.exit.not.person = వ్యక్తి కాదు
 
 journal.window.speakers.copy.filter.by.prefix = ఫిల్టర్:
@@ -2198,9 +2198,6 @@ journal.window.speakers.copy.load.error = ఈ గొంతు లోడ్ చ�
 
 journal.window.speakers.copy.near.match.band = ఇప్పటికే మీ జర్నల్‌లో ఉందా?
 
-journal.window.speakers.copy.not.now.done = తొందరేమీ లేదు. అది జాబితాలో లేదు, ఇంకా చాలాసార్లు కనిపిస్తే మళ్ళీ వస్తుంది.
-
-journal.window.speakers.copy.not.person.done = అర్థమైంది, ఇది వ్యక్తి కాదు. జర్నల్ దీన్ని అలాగే ఉంచుతుంది. దీని గురించి మళ్లీ అడగదు.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = మీ జర్నల్‌లో చివరిసారి
 

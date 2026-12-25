@@ -22,9 +22,10 @@
     RECEIPT_UNDO: 'SPK_RECEIPT_UNDO',
     UNDO_DONE: 'SPK_UNDO_DONE',
     EXIT_NOT_PERSON: 'SPK_EXIT_NOT_PERSON',
-    EXIT_NOT_NOW: 'SPK_EXIT_NOT_NOW',
+    EXIT_OFF_LIST: 'SPK_EXIT_OFF_LIST',
+    CLOSE: 'SPK_WHO_CLOSE',
     NOT_PERSON_DONE: 'SPK_NOT_PERSON_DONE',
-    NOT_NOW_DONE: 'SPK_NOT_NOW_DONE',
+    OFF_LIST_DONE: 'SPK_OFF_LIST_DONE',
     ACTION_WHO_IS_THIS: 'SPK_ACTION_WHO_IS_THIS',
     LOAD_ERROR: 'SPK_LOAD_ERROR',
     SEARCH_ERROR: 'SPK_SEARCH_ERROR',
@@ -251,8 +252,9 @@
         ? this.options.onFullyRestoredUndo
         : async function noop() {};
       // Fires once per close of an open sheet, whatever ended it: named,
-      // dismissed, "this is me", Escape, or the backdrop. A caller that put
-      // the page into a mode to open this sheet has no other place to leave it.
+      // dismissed, "this is me", its close button, Escape, or the backdrop. A
+      // caller that put the page into a mode to open this sheet has no other
+      // place to leave it.
       this.onClosed = typeof this.options.onClosed === 'function'
         ? this.options.onClosed
         : function noop() {};
@@ -325,6 +327,7 @@
       this.clusterId = String(options.clusterId ?? this.cluster.cluster_id ?? '').trim();
       this.lines = linesOf(this.cluster.samples);
       this.trigger = options.trigger || null;
+      this.voices = this.voicesFrom(this.trigger);
       this.mainState = this.emptyMainState();
       this.presence = null;
       this.notice = '';
@@ -364,12 +367,36 @@
       clear(this.dialog);
       if (this.trigger) {
         this.trigger.setAttribute('aria-expanded', 'false');
-        if (restoreFocus && typeof this.trigger.focus === 'function') {
+        if (restoreFocus && this.trigger.isConnected !== false) {
           this.trigger.focus();
+        } else if (restoreFocus) {
+          // The page can take the focus as soon as the sheet has let go of it.
+          global.ConveyModalLayer?.reconcile?.({ restore: false });
+          this.nextTrigger()?.focus();
         }
       }
       this.trigger = null;
       if (wasOpen) this.onClosed();
+    }
+
+    // The voices in the list as the sheet opens: the one it is about, those after
+    // it, then those before it, nearest first.
+    voicesFrom(trigger) {
+      const ids = this.cards().map((card) => card.getAttribute('data-cluster-id'));
+      const at = this.cards().findIndex((card) => card.contains(trigger));
+      return at < 0 ? [] : [...ids.slice(at), ...ids.slice(0, at).reverse()];
+    }
+
+    cards() {
+      return Array.from(this.doc.querySelectorAll('[data-cluster-id]'));
+    }
+
+    // The button that opened the sheet went with its list or its voice: the same
+    // voice's again, or else the next voice's, or the view when none is left.
+    nextTrigger() {
+      const cards = new Map(this.cards().map((card) => [card.getAttribute('data-cluster-id'), card]));
+      const id = this.voices.find((voice) => cards.has(voice));
+      return (id !== undefined && cards.get(id).querySelector('.spk-who-trigger')) || this.doc.getElementById('main-content');
     }
 
     // Whether the sheet is still open for the voice it shows now: an answer can
@@ -398,7 +425,7 @@
     // While a change of the voice is out, no other one can start.
     renderChanging() {
       const out = changing.has(this.voice().key);
-      this.dialog.querySelectorAll('.spk-who-confirm, .spk-who-preview-return, .spk-who-exit-not-person, .spk-who-exit-not-now')
+      this.dialog.querySelectorAll('.spk-who-confirm, .spk-who-preview-return, .spk-who-exit-not-person, .spk-who-exit-off-list')
         .forEach((button) => { button.disabled = out; });
     }
 
@@ -420,11 +447,22 @@
       if (now && !sameVoice(this, now.samples)) this.tellChanged();
     }
 
-    renderLoading() {
-      clear(this.dialog);
+    // The title, and the way out that is there in every state.
+    renderTitle() {
       const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
       title.setAttribute('id', 'spkWhoTitle');
-      append(this.dialog, title);
+      // Leaves the voice as it was: nothing is saved, and it stays in the list.
+      const close = buttonEl(this.doc, 'close spk-who-close', '\u00d7', () => this.close());
+      close.setAttribute('aria-label', copyText(this.copy, COPY.CLOSE));
+      const head = el(this.doc, 'div', 'spk-who-head');
+      append(head, title);
+      append(head, close);
+      append(this.dialog, head);
+    }
+
+    renderLoading() {
+      clear(this.dialog);
+      this.renderTitle();
       this.dialog.focus();
     }
 
@@ -507,9 +545,7 @@
       this.stopSample();
       clear(this.dialog);
       this.dialog.className = `spk-who-dialog ${stateClass || ''}`.trim();
-      const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
-      title.setAttribute('id', 'spkWhoTitle');
-      append(this.dialog, title);
+      this.renderTitle();
       this.body = el(this.doc, 'div', 'spk-who-body');
       append(this.dialog, this.body);
       return this.body;
@@ -796,7 +832,7 @@
       append(actions, buttonEl(this.doc, 'spk-overview-btn spk-who-exit-not-person', copyText(this.copy, COPY.EXIT_NOT_PERSON), () => {
         this.dismissCluster(DISMISS_NOT_PERSON);
       }));
-      append(actions, buttonEl(this.doc, 'spk-overview-btn spk-who-exit-not-now', copyText(this.copy, COPY.EXIT_NOT_NOW), () => {
+      append(actions, buttonEl(this.doc, 'spk-overview-btn spk-who-exit-off-list', copyText(this.copy, COPY.EXIT_OFF_LIST), () => {
         this.dismissCluster(DISMISS_QUIET);
       }));
       append(body, actions);
@@ -1206,7 +1242,7 @@
 
     async dismissCluster(disposition) {
       const { clusterId, key } = this.voice();
-      await this.change('.spk-who-exit-not-person, .spk-who-exit-not-now', copyText(this.copy, disposition === DISMISS_NOT_PERSON ? COPY.EXIT_NOT_PERSON : COPY.EXIT_NOT_NOW), {
+      await this.change('.spk-who-exit-not-person, .spk-who-exit-off-list', copyText(this.copy, disposition === DISMISS_NOT_PERSON ? COPY.EXIT_NOT_PERSON : COPY.EXIT_OFF_LIST), {
         subject: `dismiss:${key}`,
         url: '/app/speakers/api/discovery/dismiss',
         payload: { cluster_id: clusterId, lines_digest: this.linesDigest, disposition },
@@ -1223,7 +1259,7 @@
 
     renderDismissed(disposition) {
       const body = this.renderFrame('spk-who-dismissed-state');
-      const key = disposition === DISMISS_NOT_PERSON ? COPY.NOT_PERSON_DONE : COPY.NOT_NOW_DONE;
+      const key = disposition === DISMISS_NOT_PERSON ? COPY.NOT_PERSON_DONE : COPY.OFF_LIST_DONE;
       append(body, textEl(this.doc, 'p', 'spk-status spk-status-info spk-who-dismissed', copyText(this.copy, key)));
       this.focusInitial('dismissed');
     }

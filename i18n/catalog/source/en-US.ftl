@@ -13775,6 +13775,8 @@ journal.window.sources.source.or.date.unit.label.terminal = terminal
 
 journal.window.sources.source.or.date.unit.label.watch = watch
 
+journal.window.speakers.accessible.name.close = close
+
 journal.window.speakers.accessible.name.apply.assignment = apply assignment
 
 journal.window.speakers.accessible.name.apply.correction = apply correction
@@ -13921,7 +13923,7 @@ journal.window.speakers.copy.correct.scope = this line is fixed.
 
 journal.window.speakers.copy.discovery.error = couldn't look for unnamed voices right now.
 
-journal.window.speakers.copy.exit.not.now = not now
+journal.window.speakers.copy.exit.off.list = take this voice off the list
 
 journal.window.speakers.copy.exit.not.person = not a person
 
@@ -13949,9 +13951,9 @@ journal.window.speakers.copy.load.error = couldn't load this voice. try again.
 
 journal.window.speakers.copy.near.match.band = already in your journal?
 
-journal.window.speakers.copy.not.now.done = no rush. it's off the list, and comes back if it turns up a lot more.
+journal.window.speakers.copy.off.list.done = it's off the list, and comes back if it turns up a lot more.
 
-journal.window.speakers.copy.not.person.done = got it, not a person. this one will be left alone and will not be asked about again.
+journal.window.speakers.copy.not.person.off.list.done = got it, not a person. it's off the list, and comes back if it turns up a lot more.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = last in your journal
 

@@ -1813,6 +1813,8 @@ journal.window.speakers.accessible.name.apply.correction = ပြင်ဆင်
 
 journal.window.speakers.accessible.name.assign.speaker = ပြောသူ သတ်မှတ်
 
+journal.window.speakers.accessible.name.close = ပိတ်
+
 journal.window.speakers.accessible.name.correct.attribution = ပြောသူ သတ်မှတ်ချက် ပြင်
 
 journal.window.speakers.accessible.name.dismiss = ပိတ်
@@ -1966,8 +1968,6 @@ journal.window.speakers.copy.correct.scope = ဤစာကြောင်းက�
 
 journal.window.speakers.copy.discovery.error = ယခု အမည်မတပ်ရသေးသည့် အသံများကို ရှာ၍မရပါ။
 
-journal.window.speakers.copy.exit.not.now = ယခု မလုပ်သေးပါ
-
 journal.window.speakers.copy.exit.not.person = လူတစ်ဦး မဟုတ်ပါ
 
 journal.window.speakers.copy.filter.by.prefix = စစ်ထုတ်နေသည်:
@@ -1994,9 +1994,6 @@ journal.window.speakers.copy.load.error = ဤအသံကို တင်၍မ�
 
 journal.window.speakers.copy.near.match.band = ဂျာနယ်ထဲတွင် ရှိပြီးသားလား။
 
-journal.window.speakers.copy.not.now.done = အလျင်မလိုပါ။ စာရင်းမှ ဖယ်ထားပြီး နောက်ထပ် အကြိမ်များစွာ ထပ်တွေ့ပါက ပြန်ပေါ်လာမည်။
-
-journal.window.speakers.copy.not.person.done = လူတစ်ဦး မဟုတ်ကြောင်း မှတ်ထားသည်။ ဤအသံကို မပြောင်းလဲဘဲ ထားမည်၊ ထပ်မမေးတော့ပါ။
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ဂျာနယ်ထဲတွင် နောက်ဆုံး တွေ့ခဲ့သည်မှာ
 

@@ -334,6 +334,8 @@ journal.window.speakers.accessible.name.apply.correction = terapkan koreksi
 
 journal.window.speakers.accessible.name.assign.speaker = tetapkan pembicara
 
+journal.window.speakers.accessible.name.close = tutup
+
 journal.window.speakers.accessible.name.correct.attribution = koreksi atribusi
 
 journal.window.speakers.accessible.name.dismiss = tutup
@@ -488,8 +490,6 @@ journal.window.speakers.copy.correct.scope = baris ini sudah diperbaiki.
 
 journal.window.speakers.copy.discovery.error = tidak dapat mencari suara tanpa nama saat ini.
 
-journal.window.speakers.copy.exit.not.now = jangan sekarang
-
 journal.window.speakers.copy.exit.not.person = bukan orang
 
 journal.window.speakers.copy.filter.by.prefix = memfilter berdasarkan:
@@ -516,9 +516,6 @@ journal.window.speakers.copy.load.error = tidak dapat memuat suara ini. coba lag
 
 journal.window.speakers.copy.near.match.band = sudah ada di jurnal Anda?
 
-journal.window.speakers.copy.not.now.done = tidak perlu buru-buru. suara ini dikeluarkan dari daftar, dan akan muncul lagi jika ditemukan jauh lebih sering.
-
-journal.window.speakers.copy.not.person.done = mengerti, bukan orang. suara ini akan dibiarkan dan tidak akan ditanyakan lagi.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = terakhir di jurnal Anda
 

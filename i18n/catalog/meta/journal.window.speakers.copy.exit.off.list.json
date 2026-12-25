@@ -1,0 +1,16 @@
+{
+  "description": "Button that takes an unnamed voice off the list of voices waiting for a name.",
+  "context": "Speakers view, the sheet that asks who a voice is, beside \"this is me\" and \"not a person\". The voice comes back to the list if many more recordings of it turn up, so nothing is deleted.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f539389699236b234737f060393c4fc9fc08e739e257a3f4b5b31721fbbddde",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

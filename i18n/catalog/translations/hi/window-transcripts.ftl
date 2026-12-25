@@ -2047,6 +2047,8 @@ journal.window.speakers.accessible.name.apply.correction = सुधार ल�
 
 journal.window.speakers.accessible.name.assign.speaker = वक्ता तय करें
 
+journal.window.speakers.accessible.name.close = बंद करें
+
 journal.window.speakers.accessible.name.correct.attribution = वक्ता की पहचान सुधारें
 
 journal.window.speakers.accessible.name.dismiss = बंद करें
@@ -2207,8 +2209,6 @@ journal.window.speakers.copy.correct.scope = यह पंक्ति सुध
 
 journal.window.speakers.copy.discovery.error = अभी बिना नाम वाली आवाज़ें ढूँढी नहीं जा सकीं।
 
-journal.window.speakers.copy.exit.not.now = अभी नहीं
-
 journal.window.speakers.copy.exit.not.person = व्यक्ति नहीं
 
 journal.window.speakers.copy.filter.by.prefix = इसके आधार पर फ़िल्टर:
@@ -2235,9 +2235,6 @@ journal.window.speakers.copy.load.error = यह आवाज़ लोड न�
 
 journal.window.speakers.copy.near.match.band = पहले से आपके जर्नल में है?
 
-journal.window.speakers.copy.not.now.done = कोई जल्दी नहीं। यह सूची से हट गई है, और काफ़ी ज़्यादा बार सुनाई देने पर वापस आ जाएगी।
-
-journal.window.speakers.copy.not.person.done = समझ गए, यह कोई व्यक्ति नहीं है। इस आवाज़ को वैसे ही रखा जाएगा और इसके बारे में फिर नहीं पूछा जाएगा।
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = आपके जर्नल में आखिरी बार
 

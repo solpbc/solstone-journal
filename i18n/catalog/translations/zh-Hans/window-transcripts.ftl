@@ -1806,6 +1806,8 @@ journal.window.speakers.accessible.name.apply.correction = 应用更正
 
 journal.window.speakers.accessible.name.assign.speaker = 指定说话人
 
+journal.window.speakers.accessible.name.close = 关闭
+
 journal.window.speakers.accessible.name.correct.attribution = 更正归属
 
 journal.window.speakers.accessible.name.dismiss = 关闭
@@ -1960,8 +1962,6 @@ journal.window.speakers.copy.correct.scope = 这句发言已修正。
 
 journal.window.speakers.copy.discovery.error = 现在无法查找未命名的声音。
 
-journal.window.speakers.copy.exit.not.now = 暂不
-
 journal.window.speakers.copy.exit.not.person = 非人声
 
 journal.window.speakers.copy.filter.by.prefix = 过滤条件：
@@ -1988,9 +1988,6 @@ journal.window.speakers.copy.load.error = 无法加载这个声音。重试。
 
 journal.window.speakers.copy.near.match.band = 已经在你的 journal 里了？
 
-journal.window.speakers.copy.not.now.done = 不着急。它已移出列表，如果之后出现得比现在多很多，会再回到这里。
-
-journal.window.speakers.copy.not.person.done = 明白了，这不是人声。这个声音会保持原样，以后不会再问你。
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = 最近出现在你的 journal 里
 

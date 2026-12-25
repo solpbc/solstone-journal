@@ -1,0 +1,16 @@
+{
+  "description": "Said once the voice is off the list.",
+  "context": "Speakers view, the sheet that asks who a voice is, after \"take this voice off the list\". \"it\" is the voice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ba9ce770d76dc2d1d81c697be69b7abe6b3075a7646764bc5ed8b5910e12a2d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
