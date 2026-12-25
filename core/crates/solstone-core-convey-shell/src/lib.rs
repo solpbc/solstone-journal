@@ -4578,7 +4578,13 @@ mod tests {
     }
 
     fn established_temp_journal() -> tempfile::TempDir {
-        let dir = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        // Windows opens a journal only by a path with its drive letter.
+        let scratch = if cfg!(windows) {
+            std::env::temp_dir()
+        } else {
+            std::path::PathBuf::from("/var/tmp")
+        };
+        let dir = tempfile::TempDir::new_in(scratch).unwrap();
         fs::create_dir_all(dir.path().join("config")).unwrap();
         fs::write(
             dir.path().join("config/journal.json"),
