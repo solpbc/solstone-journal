@@ -5,9 +5,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io;
 use std::path::Path;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
@@ -17,11 +18,11 @@ use solstone_core_journal_config::speech_language::{
 };
 
 use super::intent::{
-    SpeechIntentRecord, claimant_id_for, hash_raw_file, hold_intent_shard_lock, list_intents,
-    remove_intent_locked, segment_dir_for_unit, segment_is_tombstoned, source_is_analyzed,
-    source_is_exhausted_failed,
+    RawFileDigest, SpeechIntentRecord, claimant_id_for, hash_raw_file, hold_intent_shard_lock,
+    list_intents, read_intent_strict, remove_intent_locked, segment_dir_for_unit,
+    segment_is_tombstoned, source_is_analyzed, source_is_exhausted_failed,
 };
-use super::readiness::{HostSpeechReadiness, PackDemand};
+use super::readiness::HostSpeechReadiness;
 use super::{
     HostedSpeechCapabilities, SpeechRouteDecision, active_speech_lane_from_config,
     evaluate_speech_route, pack_demand_for_language,
@@ -112,11 +113,25 @@ pub struct WakeReport {
     pub coalesced_files: usize,
     pub pruned_intents: usize,
     pub waiting_files: usize,
+    /// Recordings that could not be checked this time. Their intents stay for a later pass. They
+    /// are not in `errors`, which holds a pack's ready notice back and repeats it without a pause.
+    pub unreadable_files: usize,
     pub errors: Vec<String>,
 }
 
+impl WakeReport {
+    fn keep_unreadable(&mut self, unit_id: &str, error: &dyn std::fmt::Display) {
+        self.unreadable_files += 1;
+        log::warn!(
+            "kept speech intent {unit_id} because its recording could not be checked: {error}"
+        );
+    }
+}
+
 type SegmentGroupKey = (String, Option<String>, String);
-type CoalesceKey = (String, Option<String>, String, String, u64);
+/// One binding of one source. A replaced recording can start again at revision 0, so the revision
+/// alone would take its first wake for one already sent.
+type CoalesceKey = (String, Option<String>, String, String, (u64, String));
 
 /// Coalesces duplicate readiness wakeups and prunes stale speech-intent records without inventing
 /// a second generic queue.
@@ -141,13 +156,13 @@ impl SpeechWakeCoordinator {
         correction_revision: u64,
     ) {
         let mut active = self.active.lock().expect("speech wake active lock");
-        active.remove(&(
-            day.to_owned(),
-            stream.map(str::to_owned),
-            segment.to_owned(),
-            raw_name.to_owned(),
-            correction_revision,
-        ));
+        active.retain(|(d, s, seg, raw, (revision, _))| {
+            !(d == day
+                && s.as_deref() == stream
+                && seg == segment
+                && raw == raw_name
+                && *revision == correction_revision)
+        });
     }
 
     /// Release all tracked entries for a raw source across all revisions.
@@ -171,7 +186,8 @@ impl SpeechWakeCoordinator {
 
     /// Scan portable speech-intent records, prune stale entries (deleted, tombstoned, already
     /// analyzed, or raw bytes replaced), withdraw obsolete claimant demands, and emit grouped
-    /// Sense-compatible wakes for every currently runnable pending recording.
+    /// Sense-compatible wakes for every currently runnable pending recording. A recording that
+    /// cannot be read proves nothing, so its intent stays.
     ///
     /// Avoids hashing raw audio files on unchanged wait states: checks file presence, tombstone,
     /// terminal proof, and exact byte length first, hashing only when a source is runnable or its
@@ -215,52 +231,50 @@ impl SpeechWakeCoordinator {
                 continue;
             };
             let raw_path = segment_dir.join(&record.raw_name);
-            let demand = pack_demand_for_language(catalog, &record.language);
-            let claimant = claimant_id_for(journal_root, &unit_id);
 
             // 1. Cheap metadata/proof check before any hashing or readiness dispatch.
-            let raw_meta = fs::symlink_metadata(&raw_path).ok();
-            let raw_is_regular = raw_meta.as_ref().is_some_and(|m| m.file_type().is_file());
-            let tombstoned = segment_is_tombstoned(&segment_dir);
-
-            let stale_reason = if tombstoned || !raw_is_regular {
-                Some("missing_or_tombstoned")
-            } else {
-                let live_size = raw_meta.as_ref().map(|m| m.len()).unwrap_or(0);
-                if source_is_analyzed(&segment_dir, &record.raw_name, live_size) {
-                    Some("already_analyzed")
-                } else if live_size != record.input_size {
-                    Some("size_changed")
-                } else if source_is_exhausted_failed(&segment_dir, &record.raw_name, live_size) {
-                    match classify_owner_retry_state(
-                        journal_root,
-                        &segment_dir,
-                        &record.raw_name,
-                        &unit_id,
-                        &record.input_sha256,
-                    ) {
-                        OwnerRetryState::Active => None,
-                        OwnerRetryState::Inactive => Some("exhausted_failed"),
-                        OwnerRetryState::ReadError(detail) => {
-                            report.errors.push(format!(
-                                "skipped speech intent pruning on retry read error: {detail}"
-                            ));
-                            continue;
-                        }
+            let stale = match source_state(&segment_dir, &record) {
+                Ok(SourceState::Finished) => Some(StaleReason::Finished),
+                Ok(SourceState::Present {
+                    modified,
+                    attempts_used_up: true,
+                }) => match classify_owner_retry_state(
+                    journal_root,
+                    &segment_dir,
+                    &record.raw_name,
+                    &unit_id,
+                    &record.input_sha256,
+                ) {
+                    OwnerRetryState::Active => None,
+                    OwnerRetryState::Inactive(retry) => {
+                        Some(StaleReason::Unretried { modified, retry })
                     }
-                } else {
-                    None
+                    OwnerRetryState::ReadError(detail) => {
+                        report.errors.push(format!(
+                            "skipped speech intent pruning on retry read error: {detail}"
+                        ));
+                        continue;
+                    }
+                    OwnerRetryState::Unreadable(detail) => {
+                        report.keep_unreadable(&unit_id, &detail);
+                        continue;
+                    }
+                },
+                Ok(SourceState::Present { .. }) => None,
+                Err(error) => {
+                    report.keep_unreadable(&unit_id, &error);
+                    continue;
                 }
             };
 
-            if stale_reason.is_some() {
+            if let Some(reason) = stale {
                 if self.prune_intent_checked(
                     journal_root,
+                    catalog,
+                    readiness,
                     &record,
                     &unit_id,
-                    demand.as_ref(),
-                    &claimant,
-                    readiness,
+                    &reason,
                 ) {
                     report.pruned_intents += 1;
                 }
@@ -299,28 +313,19 @@ impl SpeechWakeCoordinator {
             // 3. Only hash the raw file once the unit is actually runnable.
             let digest = match hash_raw_file(&raw_path) {
                 Ok(digest) => digest,
-                Err(_) => {
-                    if self.prune_intent_checked(
-                        journal_root,
-                        &record,
-                        &unit_id,
-                        demand.as_ref(),
-                        &claimant,
-                        readiness,
-                    ) {
-                        report.pruned_intents += 1;
-                    }
+                Err(error) => {
+                    report.keep_unreadable(&unit_id, &error);
                     continue;
                 }
             };
             if digest.sha256 != record.input_sha256 || digest.size != record.input_size {
                 if self.prune_intent_checked(
                     journal_root,
+                    catalog,
+                    readiness,
                     &record,
                     &unit_id,
-                    demand.as_ref(),
-                    &claimant,
-                    readiness,
+                    &StaleReason::Replaced(digest),
                 ) {
                     report.pruned_intents += 1;
                 }
@@ -343,7 +348,7 @@ impl SpeechWakeCoordinator {
                 wire_stream.clone(),
                 segment.clone(),
                 record.raw_name.clone(),
-                record.correction_revision,
+                (record.correction_revision, record.input_sha256.clone()),
             );
             let inserted = {
                 let mut active = self.active.lock().expect("speech wake active lock");
@@ -384,37 +389,51 @@ impl SpeechWakeCoordinator {
         report
     }
 
+    /// Remove `observed` if it is still the stored intent and `reason` still holds.
+    ///
+    /// The look that found `reason` ran without a lock, so the owner may have changed the language
+    /// or asked for a retry since, or the recording may have come back. A failed read here keeps
+    /// the intent too.
     fn prune_intent_checked(
         &self,
         journal_root: &Path,
-        record: &SpeechIntentRecord,
-        unit_id: &str,
-        demand: Option<&PackDemand>,
-        claimant: &str,
+        catalog: &ReleaseCatalog,
         readiness: &dyn HostSpeechReadiness,
+        observed: &SpeechIntentRecord,
+        unit_id: &str,
+        reason: &StaleReason,
     ) -> bool {
         let Ok(lock) = hold_intent_shard_lock(journal_root, unit_id) else {
             return false;
         };
-        let removed = remove_intent_locked(journal_root, &lock, unit_id).unwrap_or(false);
-        drop(lock);
-        if removed {
-            if let Some(demand) = demand {
-                readiness.withdraw_demand(demand, claimant);
-            }
-            if let Unit::Raw {
-                day,
-                stream,
-                segment,
-                direct,
-                ..
-            } = &record.unit
-            {
-                let wire_stream = (!*direct).then_some(stream.as_str());
-                self.mark_source_settled(day, wire_stream, segment, &record.raw_name);
-            }
+        let unchanged = matches!(
+            read_intent_strict(journal_root, unit_id),
+            Ok(Some(current)) if current == *observed
+        );
+        if !unchanged
+            || !reason.still_holds(journal_root, observed, unit_id)
+            || !remove_intent_locked(journal_root, &lock, unit_id).unwrap_or(false)
+        {
+            return false;
         }
-        removed
+        // Clean up before releasing the lock. The demand and wake keys belong to the source, not
+        // to one binding, and a new binding needs this lock, so none can exist yet to lose them.
+        if let Unit::Raw {
+            day,
+            stream,
+            segment,
+            direct,
+            ..
+        } = &observed.unit
+        {
+            let wire_stream = (!*direct).then_some(stream.as_str());
+            self.mark_source_settled(day, wire_stream, segment, &observed.raw_name);
+        }
+        if let Some(demand) = pack_demand_for_language(catalog, &observed.language) {
+            readiness.withdraw_demand(&demand, &claimant_id_for(journal_root, unit_id));
+        }
+        drop(lock);
+        true
     }
 
     /// Emit one immediate non-destructive wake for a single retargeted pending audio source.
@@ -439,7 +458,7 @@ impl SpeechWakeCoordinator {
             wire_stream.clone(),
             segment.clone(),
             record.raw_name.clone(),
-            record.correction_revision,
+            (record.correction_revision, record.input_sha256.clone()),
         );
         let inserted = {
             let mut active = self.active.lock().expect("speech wake active lock");
@@ -470,10 +489,90 @@ impl SpeechWakeCoordinator {
     }
 }
 
+/// What a cheap read, with no hashing, says about the recording an intent is bound to.
+enum SourceState {
+    /// Deleted, already transcribed, or a different size from the recording that was bound.
+    Finished,
+    /// A file of the bound size. Its bytes are unchecked.
+    Present {
+        modified: Option<SystemTime>,
+        attempts_used_up: bool,
+    },
+}
+
+/// An error means the recording could not be read, which says nothing about whether it is there.
+fn source_state(segment_dir: &Path, record: &SpeechIntentRecord) -> io::Result<SourceState> {
+    if segment_is_tombstoned(segment_dir) {
+        return Ok(SourceState::Finished);
+    }
+    let meta = match fs::symlink_metadata(segment_dir.join(&record.raw_name)) {
+        Ok(meta) => meta,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(SourceState::Finished),
+        Err(error) => return Err(error),
+    };
+    if !meta.file_type().is_file()
+        || meta.len() != record.input_size
+        || source_is_analyzed(segment_dir, &record.raw_name, meta.len())
+    {
+        return Ok(SourceState::Finished);
+    }
+    Ok(SourceState::Present {
+        modified: meta.modified().ok(),
+        attempts_used_up: source_is_exhausted_failed(segment_dir, &record.raw_name, meta.len()),
+    })
+}
+
+/// Why an intent looked stale before its shard lock was held.
+enum StaleReason {
+    Finished,
+    /// The bytes read are not the bytes the intent was bound to.
+    Replaced(RawFileDigest),
+    /// Automatic attempts are used up and the owner had not asked for another.
+    Unretried {
+        modified: Option<SystemTime>,
+        retry: Option<Box<work_retry::Record>>,
+    },
+}
+
+impl StaleReason {
+    /// Look again without hashing. A finished recording always counts. Otherwise the file and the
+    /// owner's retry must be the ones this reason was drawn from.
+    fn still_holds(&self, journal_root: &Path, record: &SpeechIntentRecord, unit_id: &str) -> bool {
+        let Some(segment_dir) = segment_dir_for_unit(journal_root, &record.unit) else {
+            return false;
+        };
+        match (source_state(&segment_dir, record), self) {
+            (Ok(SourceState::Finished), _) => true,
+            (Ok(SourceState::Present { modified, .. }), Self::Replaced(digest)) => {
+                modified == digest.modified && digest.size == record.input_size
+            }
+            (
+                Ok(SourceState::Present {
+                    modified,
+                    attempts_used_up: true,
+                }),
+                Self::Unretried {
+                    modified: seen,
+                    retry,
+                },
+            ) => {
+                modified == *seen
+                    && work_retry::read(journal_root, unit_id)
+                        .is_ok_and(|current| current.as_ref() == retry.as_deref())
+            }
+            _ => false,
+        }
+    }
+}
+
 enum OwnerRetryState {
     Active,
-    Inactive,
+    /// No retry is owed, with the ledger entry that says so.
+    Inactive(Option<Box<work_retry::Record>>),
+    /// The ledger could not be read.
     ReadError(String),
+    /// The ledger reads, but the recording or its transcript record could not be checked.
+    Unreadable(String),
 }
 
 fn classify_owner_retry_state(
@@ -483,6 +582,12 @@ fn classify_owner_retry_state(
     unit_id: &str,
     input_sha256: &str,
 ) -> OwnerRetryState {
+    // Read the ledger first, so a retry granted while the recording is inspected leaves this copy
+    // out of date and the prune's second look sees the difference.
+    let retry = match work_retry::read(journal_root, unit_id) {
+        Ok(retry) => retry,
+        Err(detail) => return OwnerRetryState::ReadError(detail),
+    };
     let output_path = segment_dir.join(Path::new(raw_name).with_extension("jsonl"));
     match work_retry::raw::context_for_output(
         journal_root,
@@ -490,20 +595,23 @@ fn classify_owner_retry_state(
         solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
     ) {
         Ok(Some(_)) => return OwnerRetryState::Active,
-        Err(detail) => return OwnerRetryState::ReadError(detail),
+        Err(detail) => return OwnerRetryState::Unreadable(detail),
         Ok(None) => {}
     }
-    match work_retry::read(journal_root, unit_id) {
-        Ok(Some(rec))
-            if rec.held
-                && rec
-                    .attempt
-                    .as_ref()
-                    .is_some_and(|attempt| attempt.input == input_sha256) =>
-        {
-            OwnerRetryState::Active
-        }
-        Ok(_) => OwnerRetryState::Inactive,
-        Err(detail) => OwnerRetryState::ReadError(detail),
+    let running = retry.as_ref().is_some_and(|record| {
+        record.held
+            && record
+                .attempt
+                .as_ref()
+                .is_some_and(|attempt| attempt.input == input_sha256)
+    });
+    if running {
+        OwnerRetryState::Active
+    } else {
+        OwnerRetryState::Inactive(retry.map(Box::new))
     }
 }
+
+#[cfg(test)]
+#[path = "wake_tests.rs"]
+mod tests;
