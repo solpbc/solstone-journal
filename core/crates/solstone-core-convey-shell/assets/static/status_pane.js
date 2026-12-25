@@ -283,6 +283,8 @@ window.whenShellReady(() => {
 
   function revealInitialDestination() {
     if (!statusPaneOpen || !initialDestinationPending) return;
+    // A back is put where it was, by the router.
+    if (window.solRouter?.arrival?.() === 'pop') return;
     const id = window.location.hash.slice(1);
     // Health may have signalled readiness before this script loaded. The
     // quiet section is rendered here on mount and needs no health reads.
@@ -300,7 +302,7 @@ window.whenShellReady(() => {
     });
   }
   // Initial API renders can change the page height after the workspace mounts.
-  document.addEventListener('health:initial-ready', () => {
+  function healthRead() {
     initialHealthReady = true;
     revealInitialDestination();
     // G3-207: health's cards keep growing the page after that first scroll,
@@ -313,7 +315,8 @@ window.whenShellReady(() => {
       initialDestinationPending = true;
       revealInitialDestination();
     }, 700);
-  });
+  }
+  document.addEventListener('health:initial-ready', healthRead);
 
   statusConsoleLink?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -323,15 +326,15 @@ window.whenShellReady(() => {
   });
 
   // Update status pane metrics
-  let paneTickRunning = false;
+  let stopPaneTick = null;
 
   function startPaneTick() {
-    if (paneTickRunning) return;
-    paneTickRunning = true;
+    if (stopPaneTick) return;
     if (window.AppServices?.visibleInterval) {
-      window.AppServices.visibleInterval(updateStatusPane, 1000, { local: true });
+      stopPaneTick = window.AppServices.visibleInterval(updateStatusPane, 1000, { local: true });
     } else {
-      window.setInterval(updateStatusPane, 1000);
+      const id = window.setInterval(updateStatusPane, 1000);
+      stopPaneTick = () => window.clearInterval(id);
     }
   }
 
@@ -1163,9 +1166,26 @@ window.whenShellReady(() => {
       updateStatusPane();
       fetchSystemStatus();
       fetchNoticeDoorCount();
-      revealInitialDestination();
+      // Health may have read everything before this file arrived.
+      if (host.dataset.read) healthRead();
+      else revealInitialDestination();
     }
   }
+  // The view takes its markup with it. The block is the shell's, so it goes back
+  // out of sight first, with the version in it, and the next visit starts anew.
+  document.addEventListener('health:leaving', () => {
+    statusPaneOpen = false;
+    stopPaneTick?.();
+    stopPaneTick = null;
+    noticeDoorTicket += 1;
+    initialDestinationPending = true;
+    initialHealthReady = false;
+    document.getElementById(SCROLL_GUTTER_ID)?.remove();
+    if (!statusPane) return;
+    if (versionSection && afterVersion) afterVersion.parentElement.insertBefore(versionSection, afterVersion);
+    statusPane.hidden = true;
+    document.body.appendChild(statusPane);
+  });
   if (window.bindWorkspaceMount) window.bindWorkspaceMount(onWorkspaceMounted);
   else document.addEventListener('workspace:mounted', onWorkspaceMounted);
 

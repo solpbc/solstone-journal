@@ -3161,6 +3161,48 @@ asyncCase('the status pane adopts the workspace already on the page when its scr
   assert.strictEqual(pane.hidden, false);
 });
 
+asyncCase('leaving status gives the shell its block back, version included, and the next visit gets both again', async () => {
+  const needsYou = { version: { current: '2.0.1', latest: '2.0.2', availability: 'available' } };
+  const harness = createHarness({ fetchResponses: { '/api/system/status': { status: 200, body: JSON.stringify(needsYou) } } });
+  const { document } = harness;
+  const pane = document.getElementById('status-pane');
+  const version = document.createElement('div');
+  version.id = 'version-section';
+  const after = document.createElement('div');
+  const history = document.createElement('a');
+  history.id = 'notice-history-link';
+  after.appendChild(history);
+  pane.appendChild(version);
+  pane.appendChild(after);
+  const clocks = new Set();
+  harness.window.setInterval = (fn, ms) => { if (ms === 1000) clocks.add(fn); return fn; };
+  harness.window.clearInterval = (fn) => clocks.delete(fn);
+  harness.context.setTimeout = () => 0;
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const visit = async () => {
+    await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+      appName: 'health',
+      fragmentText: '<section id="healthVersionNotice" hidden></section><section id="healthSystemDetails"></section>',
+    });
+    await settle();
+  };
+  await visit();
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+  await settle();
+  for (let pass = 0; pass < 2; pass += 1) {
+    if (pass) await visit();
+    assert.strictEqual(pane.parentElement.id, 'healthSystemDetails');
+    assert.strictEqual(pane.hidden, false);
+    assert.strictEqual(version.parentElement.id, 'healthVersionNotice');
+    assert.strictEqual(clocks.size, 1);
+    document.dispatchEvent({ type: 'health:leaving' });
+    assert.strictEqual(clocks.size, 0, 'and its clock stops');
+    assert.strictEqual(pane.parentElement, document.body);
+    assert.strictEqual(pane.hidden, true);
+    assert.strictEqual(version.parentElement, pane);
+  }
+});
+
 asyncCase('a version the owner can act on shows outside the closed technical details, and goes back when it is settled', async () => {
   const answer = {};
   const fetchResponses = { '/api/system/status': { status: 200, body: '' } };
@@ -3224,7 +3266,9 @@ asyncCase('a version the owner can act on shows outside the closed technical det
 
 asyncCase('a link to the version lands above the fold once the first status read says it is there', async () => {
   const needsYou = { ok: true, capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, security: { state: 'unconfirmed' } };
-  for (const [status, body, landing] of [[200, needsYou, 'healthVersionNotice'], [200, { ...needsYou, security: {} }, 'healthSystemDetails'], [500, {}, 'healthSystemDetails']]) {
+  // `early`: health had read everything before the pane's own script came.
+  for (const [status, body, landing, early] of [[200, needsYou, 'healthVersionNotice'], [200, { ...needsYou, security: {} }, 'healthSystemDetails'],
+    [500, {}, 'healthSystemDetails'], [200, needsYou, 'healthVersionNotice', true]]) {
     const harness = createHarness({ fetchResponses: { '/api/system/status': { status, body: JSON.stringify(body) } } });
     const { document } = harness;
     const pane = document.getElementById('status-pane');
@@ -3248,8 +3292,9 @@ asyncCase('a link to the version lands above the fold once the first status read
       element.scrollIntoView = () => landed.push(id);
     }
     document.addEventListener('health:version-placed', () => { placed += 1; });
+    if (early) document.getElementById('healthSystemDetails').dataset.read = 'true';
     vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
-    document.dispatchEvent({ type: 'health:initial-ready' });
+    if (!early) document.dispatchEvent({ type: 'health:initial-ready' });
     assert.deepStrictEqual([landed, placed], [[], 0], 'it waits for the read');
     for (let turn = 0; turn < 6; turn += 1) await new Promise((resolve) => setImmediate(resolve));
     assert.deepStrictEqual([landed, placed], [[landing], 1], `${status} ${landing}`);

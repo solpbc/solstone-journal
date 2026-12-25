@@ -410,6 +410,9 @@ function loadShell(context) {
     ...window.appEvents,
   };
   shellScripts.forEach(script => script.runInContext(context));
+  // A case that runs a part of the view's script gets a context as a mount does.
+  window.SolViews.register('health', { mount(ctx) { context.ctx = ctx; } });
+  window.SolViews.mount('health');
 }
 
 // What the journal answers when it takes a change.
@@ -754,6 +757,7 @@ function vitalsSweepEnvironment() {
     },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
   });
+  context.ctx = { onDispose() {}, onConnectionState: (fn) => context.window.appEvents.onConnectionState(fn) };
   vm.runInContext(`
     let timeoutFired = false;
     function sweepUnresolvedSkeletons() { if (timeoutFired) return; timeoutFired = true; sweeps += 1; }
@@ -2562,7 +2566,7 @@ test('initHealth fires health:initial-ready while speech setup read is still pen
   env.context.initHealthRealtime = () => {};
   env.context.healthInitialized = false;
 
-  const initHealthCode = sourceBlock(env.source, 'function initHealth()', "document.addEventListener('workspace:mounted'");
+  const initHealthCode = sourceBlock(env.source, 'function initHealth()', "// The shell's status block stands");
   vm.runInContext(initHealthCode, env.context);
 
   vm.runInContext('initHealth()', env.context);
@@ -2735,7 +2739,7 @@ function createTechnicalDetailsEnvironment() {
   env.context.loadBackupStatus = () => Promise.resolve();
   for (const name of ['applyHealthCopy', 'focusBackupDetails', 'focusRecentErrors', 'runRecentErrorsFocus', 'initHealthRealtime']) env.context[name] = () => {};
   vm.runInContext(sourceBlock(env.source, 'function openTechnicalDetails()', 'const SPEECH_SETUP_COPY ='), env.context);
-  vm.runInContext(sourceBlock(env.source, 'function initHealth()', "document.addEventListener('workspace:mounted'"), env.context);
+  vm.runInContext(sourceBlock(env.source, 'function initHealth()', "// The shell's status block stands"), env.context);
   const { fold, parts, outside } = addTechnicalDetails(env.doc);
   const open = async (hash) => {
     fold.open = false;
@@ -4876,6 +4880,7 @@ test('SPA initHealthRealtime refuses to replay cached cortex when supervisor rep
         }
       },
     });
+    context.ctx = { onDispose() {}, onConnectionState: () => {} };
     vm.runInContext(sourceBlock(source, 'function initHealthRealtime() {', 'function initHealth() {'), context);
     vm.runInContext('initHealthRealtime();', context);
     assert.strictEqual(received.length, 1, 'only supervisor status replayed when cortex is crashed');
@@ -5817,7 +5822,7 @@ const pageScripts = [
   '../solstone-core-backup-web/assets/backup-status.js',
 ].map(file => new vm.Script(fs.readFileSync(path.resolve(crateDir, file), 'utf8'), { filename: path.basename(file) }));
 // With the page's own state and reads, which only its script can reach.
-const pageScript = new vm.Script(loadHealthSource().replace(/\}\)\(\);\s*$/, 'window.pageState = state; window.pageReading = reading; window.pageGlance = () => { const chosen = selectGlanceSentence(state, Date.now()); return [chosen?.key, chosen?.action ? ` ${chosen.action.label} →` : formatGlanceSentence(chosen)]; };\n})();'), { filename: 'health.js' });
+const pageScript = new vm.Script(loadHealthSource().replace(/initHealth\(\);\s*\}\s*\}\);\s*$/, 'window.pageState = state; window.pageReading = reading; window.pageGlance = () => { const chosen = selectGlanceSentence(state, Date.now()); return [chosen?.key, chosen?.action ? ` ${chosen.action.label} →` : formatGlanceSentence(chosen)]; };\ninitHealth();\n}\n});'), { filename: 'health.js' });
 
 // What thinking reports every few seconds while it runs nothing.
 const IDLE_THINKING = { event: 'status', running_uses: 0, uses: [] };
@@ -5844,7 +5849,7 @@ const PAGE_READS = {
   '/app/network/api/clients': { clients: [] },
 };
 
-async function openHealth(reads = {}) {
+async function openHealth(reads = {}, { hash = '', arrival = null } = {}) {
   const doc = new Document();
   doc.hidden = false;
   const markup = doc.createElement('main');
@@ -5872,14 +5877,20 @@ async function openHealth(reads = {}) {
   };
   const window = {
     ...timers,
-    location: { href: 'http://journal.test/app/health/', origin: 'http://journal.test', pathname: '/app/health/', hash: '', search: '' },
+    location: { href: `http://journal.test/app/health/${hash}`, origin: 'http://journal.test', pathname: '/app/health/', hash, search: '' },
+    solRouter: { arrival: () => arrival },
     createViewReady: () => () => {},
     addEventListener: (type, fn) => heard.set(type, [...(heard.get(type) || []), fn]),
     AppServices: { escapeHtml: String },
+    requestAnimationFrame: (fn) => fn(),
     SurfaceState: { error: () => '' },
     appEvents: {
-      listen(tract, fn) { live.event = fn; },
-      onConnectionState(fn) { live.connection = fn; fn({ connected: false, state: 'connecting' }); },
+      listen(tract, fn) { live.event = fn; return () => { live.event = null; }; },
+      onConnectionState(fn) {
+        live.connection = fn;
+        fn({ connected: false, state: 'connecting' });
+        return () => { live.connection = null; };
+      },
     },
   };
   const context = vm.createContext({
@@ -5902,10 +5913,20 @@ async function openHealth(reads = {}) {
   loadShell(context);
   pageScripts.forEach(script => script.runInContext(context));
   pageScript.runInContext(context);
+  window.SolViews.mount('health');
   await settled();
   const shell = shells.get(context);
   const page = {
-    doc, context, clock, answers, asked, shell, state: window.pageState,
+    doc, context, clock, answers, asked, shell, live, state: window.pageState,
+    // The owner opens another view, and then this one again.
+    leave() { window.SolViews.dispose(); },
+    async comeBack() {
+      markup.replaceChildren();
+      addMarkup(doc, markup, pageMarkup);
+      await window.SolViews.mount('health');
+      live.connection({ connected: true, state: 'connected' });
+      await settled();
+    },
     // The headline's key, once the page has drawn it. Of a sentence with a link,
     // this suite's DOM keeps the link.
     glance() {
@@ -5951,6 +5972,131 @@ async function openHealth(reads = {}) {
   await settled();
   return page;
 }
+
+test('leaving ends every timer, listener and read of the view, and a late answer draws nothing', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  sayRunning(page);
+  let answer;
+  page.answers['/app/network/api/clients'] = () => new Promise(resolve => { answer = resolve; });
+  await page.advance(61000);
+  assert.ok(answer, 'a read is out as the owner leaves');
+  const { ctx } = page.context.window.SolViews.current();
+  const drawn = page.doc.body.textContent;
+  let leaving = 0;
+  page.doc.addEventListener('health:leaving', () => { leaving += 1; });
+  page.leave();
+  assert.strictEqual(leaving, 1, 'the shell is told while its block is still here');
+  const { listeners, timeouts, intervals, observers } = ctx.held();
+  assert.deepStrictEqual({ listeners, timeouts, intervals, observers }, { listeners: 0, timeouts: 0, intervals: 0, observers: 0 });
+  assert.deepStrictEqual([page.live.event, page.live.connection], [null, null]);
+  const asked = page.asked.length;
+  answer({ clients: [{ name: 'late', fingerprint: 'late' }] });
+  await page.advance(200000);
+  await page.show(false);
+  await page.show(true);
+  assert.strictEqual(page.asked.length, asked, 'nothing is asked for any more');
+  assert.strictEqual(page.doc.body.textContent, drawn);
+});
+
+test('a second visit reads afresh and polls no more often than the first', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  const reads = async () => {
+    const from = page.asked.length;
+    await page.advance(181000);
+    return page.asked.slice(from).sort();
+  };
+  const first = await reads();
+  assert.ok(first.length > 0);
+  page.leave();
+  page.answers['/app/health/api/state'] = { ...PAGE_READS['/app/health/api/state'], agent_errors: { items: [], ok: true, count: 3, label: 'errors today' } };
+  const before = page.count('/app/health/api/state');
+  await page.comeBack();
+  assert.strictEqual(page.count('/app/health/api/state'), before + 1, 'the state is read again, once');
+  assert.deepStrictEqual(await reads(), first);
+  assert.strictEqual(page.context.window.pageReading('state').agent_errors.count, 3, 'and nothing from the first visit is kept');
+});
+
+test('a link to a part of the page is followed once the shell has placed the page, and a way back is not', async () => {
+  for (const [arrival, followed] of [['push', true], [null, true], ['pop', undefined]]) {
+    for (const id of ['backlogVerdict', 'integrity', 'backup']) {
+      const page = await openHealth({ [BACKUP_READ]: okBackup() }, { hash: `#${id}`, arrival });
+      page.el(`#${id}`).scrolledIntoView = undefined;
+      await page.advance(1000);
+      assert.strictEqual(page.el(`#${id}`).scrolledIntoView, followed, `${id}, ${arrival}`);
+      assert.strictEqual(page.el('#healthSystemDetails').dataset.read, 'true', 'the shell can tell when it comes later');
+    }
+  }
+});
+
+test('the link to where the page is goes there again, and stays with the page', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() }, { hash: '#integrity', arrival: 'push' });
+  await page.advance(1000);
+  const link = page.doc.createElement('a');
+  page.el('#healthGlanceSentence').appendChild(link);
+  const press = (href) => {
+    link.href = `http://journal.test/app/health/${href}`;
+    link.setAttribute('href', link.href);
+    page.el('#integrity').scrolledIntoView = false;
+    const event = domEvent('click', true);
+    link.dispatchEvent(event);
+    return [Boolean(event.defaultPrevented), page.el('#integrity').scrolledIntoView];
+  };
+  assert.deepStrictEqual(press('#integrity'), [true, true]);
+  assert.deepStrictEqual(press('#backup'), [false, false], 'another part is the browser\'s');
+});
+
+test('a choice still on its way from the last visit is read again when its answer comes', async () => {
+  const state = { ...PAGE_READS['/app/health/api/state'], storage_privacy: { private: false, consented: false, filesystem_type: 'exfat', message: 'open' } };
+  let release;
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/health/api/state': state,
+    '/app/health/api/storage-privacy/consent': () => new Promise(resolve => { release = resolve; }) });
+  const consent = () => page.el('#storagePrivacy [data-storage-privacy-consent]').onclick();
+  consent();
+  await settled();
+  page.leave();
+  await page.comeBack();
+  const pressed = consent();
+  await settled();
+  page.answers['/app/health/api/state'] = { ...state, storage_privacy: { ...state.storage_privacy, consented: true } };
+  release({ ...state.storage_privacy, consented: true, message: 'open' });
+  await pressed;
+  assert.strictEqual(page.el('#storagePrivacy [data-storage-privacy-consent]').hidden, true);
+  assert.strictEqual(page.asked.filter(route => route.endsWith('/consent')).length, 1);
+});
+
+test('leaving while all the set-aside work is being tried says how many were not sent', async () => {
+  const state = PAGE_READS['/app/health/api/state'];
+  const { inventory, ...work } = retryAllWork(['u1', 'u2', 'u3']);
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/health/api/retry-work': () => new Promise(() => {}),
+    '/app/health/api/state': { ...state, work: { ...state.work, ...work, inventory: { ...state.work.inventory, ...inventory } } } });
+  const notices = [];
+  page.context.window.AppServices.notifications = { show: (notice) => notices.push(notice) };
+  page.el('#processingHolds [data-held-retry-all-open]').onclick();
+  page.el('#processingHolds [data-held-retry-all-confirm-button]').onclick();
+  await settled();
+  assert.strictEqual(page.count('/app/health/api/retry-work'), 1);
+  page.leave();
+  assert.deepStrictEqual(notices.map(({ message, action }) => [/\d+/.exec(message)[0], action]), [['2', '/app/health/#processingHolds']]);
+});
+
+test('trying all the set-aside work ends with the view, after the one already sent', async () => {
+  const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2', 'u3']));
+  let release;
+  env.setRespond(async () => {
+    await new Promise(resolve => { release = resolve; });
+    return { ok: true, json: async () => TOOK.retry };
+  });
+  env.render();
+  env.retry.open.onclick();
+  env.retry.go.onclick();
+  await flush();
+  assert.strictEqual(env.fetches.length, 1);
+  env.context.window.SolViews.dispose();
+  release();
+  for (let i = 0; i < 10; i += 1) await flush();
+  assert.deepStrictEqual(env.fetches.map(f => f.body.unit), ['u1']);
+  assert.deepStrictEqual(env.reloads, []);
+});
 
 const BACKUP_READ = '/app/backup/status';
 const okBackup = () => served(backupSnapshot(successfulBackup));

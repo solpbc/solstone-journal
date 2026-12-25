@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-(function(){
-  const reportHealthReady = window.createViewReady('health');
+// Its body keeps the indent it had as a script of its own.
+window.SolViews.register('health', {
+  // Every part says for itself what it couldn't read, so a journal in trouble
+  // never keeps this view from opening.
+  needs: async () => {},
+  // It reads again on the return by itself.
+  rereadsOnReconnect: true,
+  mount(ctx) {
+  // These end with the view.
+  const { setTimeout, clearTimeout, setInterval, clearInterval, fetch } = ctx;
+  const requestAnimationFrame = (fn) => window.requestAnimationFrame(() => { if (!ctx.disposed) fn(); });
+  const reportHealthReady = (kind) => {
+    ctx.ready(kind);
+    landOnce();
+  };
 
   const HEALTH_LOGS_COPY = {
     "LOGS_LEVEL_FILTER_LABEL": window.JournalI18n.render('journal.window.health.logs.labels.logs.level.filter.level'),
@@ -257,10 +270,11 @@
 
   // An answer is as old as the asking, and one asked for since tells more. So
   // too for what the reply to a change says of a part: it was asked for at the
-  // press. False when it came too late to be told.
+  // press. False when it came too late to be told, or was made on an earlier
+  // visit to the page (`asked` is null).
   function inTurn(name, asked) {
     const last = readingOf(name);
-    if (asked.turn < last.turn) return false;
+    if (!asked || asked.turn < last.turn) return false;
     last.turn = asked.turn;
     return true;
   }
@@ -276,6 +290,12 @@
     const refused = error && window.readOutcome(error) !== 'transient';
     Object.assign(last, { value: refused ? null : last.value ?? null, doubted: true, error });
     drawReadings();
+  }
+
+  // A read of the view's own. It is asked for anew, never shared with one that
+  // may be from before a change, and one that ends after the view draws nothing.
+  function readAnew(path, options) {
+    return ctx.read(path, { ...options, fresh: true });
   }
 
   // Reads one part of the page. Whoever asks for it while it is out shares the
@@ -297,7 +317,7 @@
     const out = (async () => {
       let payload = null;
       try {
-        payload = await window.apiJson(path, options);
+        payload = await readAnew(path, options);
         if (turn > last.turn) answered(name, take(payload), asked);
       } catch (error) {
         last.asked = false;
@@ -329,7 +349,7 @@
   // else listed, moved, repaired or took back the file.
   const PROOFS = { facets: ['/app/settings/api/facets?all=true', 'facets'], trash: ['/app/settings/api/trash', 'items'] };
   async function withProof(state, proof) {
-    const [saved, ...lists] = await Promise.all([state, ...proof.map(name => window.apiJson(PROOFS[name][0]).then(list => list[PROOFS[name][1]]))]);
+    const [saved, ...lists] = await Promise.all([state, ...proof.map(name => readAnew(PROOFS[name][0]).then(list => list[PROOFS[name][1]]))]);
     if (!lists.every(Array.isArray)) throw new Error('invalid settings list');
     return { ...saved, ...Object.fromEntries(proof.map((name, i) => [name, lists[i]])) };
   }
@@ -352,8 +372,8 @@
     let was = null;
     const look = async () => (await Promise.all([check(), before]))[0];
     const shows = (read) => (!compare || was !== null) && shown(read, was) === true;
-    const told = (outcome) => ({ ...outcome, asked: sentIn.get(subject) });
-    const outcome = await window.SolWrites.settle(window.SolWrites.page(), {
+    const told = (outcome) => ({ ...outcome, asked: sentIn.get(subject) ?? null });
+    const outcome = await window.SolWrites.settle(ctx, {
       intent: `${url} ${sent}`,
       ...change,
       ...(check && { shown: shows, check: look }),
@@ -367,11 +387,14 @@
         unshare();
         if (compare) before = check().then((read) => { was = read; }, () => {});
         sentIn.set(subject, askNow());
-        return window.SolWrites.page().read(url, {
+        return ctx.read(url, {
           method, headers: { 'Content-Type': 'application/json' }, body: sent, noAuthRedirect: true,
         }).finally(unshare);
       },
     });
+    // The view went, so nothing of it draws or sends any more. What became of
+    // the change reaches the owner as a notice (writes.js).
+    if (ctx.disposed) return new Promise(() => {});
     if (outcome.state === 'unconfirmed' && check && went) {
       openChanges.set(subject, { shown: shows, proof, done: () => late({ state: 'saved' }) });
     }
@@ -393,7 +416,7 @@
       }
       if (openChanges.get(subject) !== change) return;
       openChanges.delete(subject);
-      window.SolWrites.settled(window.SolWrites.page(), subject);
+      window.SolWrites.settled(ctx, subject);
       change.done();
     });
   }
@@ -446,13 +469,7 @@
   }
 
   async function getJson(path, options = {}) {
-    if (window.apiJson) {
-      return window.apiJson(path, options);
-    }
-    const response = await fetch(path, { headers: { Accept: 'application/json' }, ...options });
-    const payload = await response.json();
-    if (!response.ok) throw payload;
-    return payload;
+    return readAnew(path, options);
   }
 
   const backupSection = document.getElementById('backup');
@@ -529,6 +546,39 @@
     openTechnicalDetails();
     target.scrollIntoView({ block: 'start' });
   }
+
+  // Follows the address to a part of this page. A list that isn't drawn yet
+  // opens as it is drawn.
+  function followHash() {
+    const id = window.location.hash.slice(1);
+    const target = document.getElementById(id);
+    if (id === 'backup') focusBackupDetails();
+    else if (id === 'integrity') focusIntegrityCard();
+    else if (id === 'processingHolds') { if (target && !target.hidden) openHeldWork(); }
+    else if (id.startsWith('focus=')) focusRecentErrors();
+    else if (target?.closest('#technicalDetails, #status-pane')) focusTechnicalDetails();
+    else target?.scrollIntoView({ block: 'start' });
+  }
+
+  // The shell puts a page it opens at its top once the page says it is ready, so
+  // a link to a part of it is followed after that. A back is put where it was.
+  let landed = window.solRouter?.arrival?.() === 'pop';
+  function landOnce() {
+    if (landed) return;
+    landed = true;
+    setTimeout(followHash, 0);
+  }
+
+  // The same link pressed again only goes there again. To the shell it would be
+  // this page, opened anew.
+  const page = document.querySelector('.health-dashboard');
+  if (page) ctx.on(page, 'click', (event) => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.('a[href]');
+    if (!link || !window.location.hash || link.href !== window.location.href) return;
+    event.preventDefault();
+    followHash();
+  });
 
   const SPEECH_SETUP_COPY = {
     waiting: {
@@ -2516,6 +2566,7 @@
       action,
       cancelLabel,
       opener,
+      signal: ctx.signal,
     });
     return Boolean(approved);
   }
@@ -3380,7 +3431,7 @@
   }
 
   async function readLeftover(folder) {
-    const found = await window.apiJson(`/app/health/api/integrity/facets/unfiled?source=${encodeURIComponent(folder)}`);
+    const found = await readAnew(`/app/health/api/integrity/facets/unfiled?source=${encodeURIComponent(folder)}`);
     if (!Array.isArray(found?.activities) || !Array.isArray(found.facets)) throw new Error('invalid list of activities');
     return found;
   }
@@ -4668,10 +4719,24 @@
   // A press on several stops at an answer that nobody can vouch for, and at a
   // lock, also one that is over by then. What it didn't get to is told as not
   // sent, but for what another press asked for since this one `began`.
+  const neverSent = (units, began) => units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !askedSince(unit, began));
   function leftUnsent(units, began, told = retries) {
     const message = window.SolWrites.unsettledText('not_sent');
-    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !askedSince(unit, began))
-      .forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
+    neverSent(units, began).forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
+  }
+
+  // The presses on several that are still being sent, each as what it has left.
+  // Without the page, a notice says so. The one that is out has its own.
+  const sending = new Set();
+  function tellUnsent() {
+    const left = new Set([...sending].flatMap(rest => rest()));
+    if (!left.size) return;
+    window.AppServices?.notifications?.show({
+      icon: 'triangle-alert',
+      title: window.SolWrites.unsettledText('not_sent'),
+      message: retryAllCount('journal.window.health.glance.work.retry', left.size),
+      action: '/app/health/#processingHolds',
+    });
   }
 
   // Asks for one piece of work again. No read shows a request that was saved,
@@ -4847,7 +4912,7 @@
     } : null;
   }
 
-  let heldWorkDeepLinkScrolled = false;
+  let heldWorkDeepLinkScrolled = window.solRouter?.arrival?.() === 'pop';
   // The page each part of the list is on.
   const heldWorkPage = { work: 0, files: 0 };
   const HELD_WORK_PAGE_SIZE = 30;
@@ -5094,6 +5159,8 @@
             const still = window.solContinuity.visit();
             const began = askNow().turn;
             let reached = 0;
+            const rest = () => neverSent(left.units.slice(reached), began);
+            sending.add(rest);
             for (const unit of left.units) {
               if (!still()) break;
               reached += 1;
@@ -5111,6 +5178,7 @@
               // One already open is passed over: the owner has been asked.
               if (!answer.settled && !wasOpen) break;
             }
+            sending.delete(rest);
             leftUnsent(left.units.slice(reached), began);
             row.asking = false;
             renderHeldWork();
@@ -5206,6 +5274,8 @@
       retriedAll = { hear };
       const still = window.solContinuity.visit();
       let reached = 0;
+      const rest = () => neverSent(units.slice(reached), began);
+      sending.add(rest);
       for (const unit of units) {
         if (!still()) break;
         reached += 1;
@@ -5229,6 +5299,7 @@
         // already open is passed over: the owner has been asked.
         if (!answer.settled && !wasOpen) break;
       }
+      sending.delete(rest);
       leftUnsent(units.slice(reached), began, told);
       retryAll = null;
       controls.forEach(control => window.SolFocus.setBusy(control, false));
@@ -6894,7 +6965,7 @@
   // list, which is after the browser has already tried to honour the hash. The
   // first time it appears we take the owner there ourselves, once: a later
   // refresh must not pull the page out from under them.
-  let devicesDeepLinkScrolled = false;
+  let devicesDeepLinkScrolled = window.solRouter?.arrival?.() === 'pop';
 
   function renderIngestRejection(row, rejection, sourceName, key, openKeys) {
     const detail = document.createElement('span');
@@ -8126,7 +8197,7 @@
         appendDeepLinkLogLine(viewport, window.JournalI18n.render('journal.window.health.window.explanation.network.error.loading.log.file'), 'stderr', 'ERROR: network error loading log file');
       });
 
-    document.addEventListener('click', function(e) {
+    ctx.on(document, 'click', function(e) {
       if (e.target && e.target.id === 'logBackBtn') {
         openPage('/app/health');
       }
@@ -8212,14 +8283,15 @@
 
 	  function initHealthRealtime() {
 	    if (window.appEvents) {
-	      window.appEvents.listen('*', handleEvent);
+	      // The stream is heard while the tab is hidden, too: its reports date what is shown.
+	      ctx.onDispose(window.appEvents.listen('*', handleEvent));
           const cachedSupervisor = window.appEvents.latestStatus?.('supervisor');
           if (cachedSupervisor) handleEvent(cachedSupervisor);
           const cortexCrashed = typeof state !== 'undefined' && state.crashed.has('cortex');
           const cachedCortex = cortexCrashed ? null : window.appEvents.latestStatus?.('cortex');
           if (cachedCortex) handleEvent(cachedCortex);
           let streamAttempted = false;
-          window.appEvents.onConnectionState?.(({ connected, state: streamState }) => {
+          ctx.onConnectionState(({ connected, state: streamState }) => {
             if (connected) {
               streamAttempted = true;
               if (state.unheard?.size) state.unheardSince = Date.now();
@@ -8250,24 +8322,30 @@
     requestAnimationFrame(() => loadSpeechSetup());
     requestAnimationFrame(() => loadSpeechPacks());
     requestAnimationFrame(() => loadLocalPrograms());
-    window.addEventListener('hashchange', focusBackupDetails);
-    window.addEventListener('hashchange', focusTechnicalDetails);
-    document.addEventListener('health:version-placed', () => {
+    ctx.on(window, 'hashchange', focusBackupDetails);
+    ctx.on(window, 'hashchange', focusTechnicalDetails);
+    ctx.on(document, 'health:version-placed', () => {
       if (window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
     });
     focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
-      window.addEventListener('hashchange', focusIntegrityCard);
+      ctx.on(window, 'hashchange', focusIntegrityCard);
     }
     const initialReady = Promise.all([healthInfoReady, registeredClientsReady, loadHealthState()]);
     initialReady.then(() => {
+      // The shell's own part of this page can arrive after this.
+      const details = document.getElementById('healthSystemDetails');
+      if (details) details.dataset.read = 'true';
       document.dispatchEvent(new CustomEvent('health:initial-ready'));
+      if (window.solRouter?.arrival?.() === 'pop') return;
       requestAnimationFrame(focusTechnicalDetails);
       if (typeof focusIntegrityCard === 'function') requestAnimationFrame(focusIntegrityCard);
     });
-    Promise.all([initialReady, backupReady]).then(() => requestAnimationFrame(focusBackupDetails));
+    Promise.all([initialReady, backupReady]).then(() => {
+      if (window.solRouter?.arrival?.() !== 'pop') requestAnimationFrame(focusBackupDetails);
+    });
 	    focusRecentErrors();
-	    window.addEventListener('hashchange', focusRecentErrors);
+	    ctx.on(window, 'hashchange', focusRecentErrors);
 	    document.getElementById('glanceErrors')?.addEventListener('click', (e) => {
 	      e.preventDefault();
 	      runRecentErrorsFocus('today', '');
@@ -8275,14 +8353,9 @@
 	    initHealthRealtime();
 	  }
 
-	  document.addEventListener('workspace:mounted', (event) => {
-	    if (!event.detail || event.detail.appName === 'health') {
-	      initHealth();
-	    }
-	  });
-	  if (document.readyState === 'complete') {
-	    initHealth();
-	  }
+	  // The shell's status block stands in this view and goes back before the view does.
+	  ctx.onDispose(() => document.dispatchEvent(new CustomEvent('health:leaving')));
+	  ctx.onDispose(tellUnsent);
 
   function sweepStale() {
     // What wasn't heard while live updates were lost gets its own wait first.
@@ -8369,12 +8442,12 @@
   // hidden has just read its statuses, unless the link was lost since. What a
   // change has read since the page rested counts, too.
   let readOnShow = false;
-  window.appEvents.onLink((lost) => {
+  ctx.onDispose(window.appEvents.onLink((lost) => {
     if (!lost) return;
     readOnShow = false;
     readings.forEach((last) => { last.doubted = true; });
-  });
-  window.solContinuity.onReturn(() => {
+  }));
+  ctx.onDispose(window.solContinuity.onReturn(() => {
     sweepStale();
     updateConnectionHealth();
     if (!readOnShow) refreshStatusReads();
@@ -8386,10 +8459,10 @@
       unshare();
       readings.forEach((last) => { last.asked = false; });
     },
-  });
+  }));
 
   // Pause intervals when tab is hidden
-  document.addEventListener('visibilitychange', () => {
+  ctx.on(document, 'visibilitychange', () => {
     if (document.hidden) {
       clearInterval(staleSweepTimer);
       staleSweepTimer = null;
@@ -8420,4 +8493,6 @@
       connectionHealthTimer = setInterval(keepTime, 5000);
     }
   });
-})();
+  initHealth();
+  }
+});
