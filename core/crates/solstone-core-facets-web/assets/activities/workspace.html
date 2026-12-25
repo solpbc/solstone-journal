@@ -2899,7 +2899,10 @@
       for (const exp of item.experiences) {
         const expDay = exp.anchor_day || state.day || '';
         const expHref = `/app/experiences/${encodeURIComponent(expDay)}#${encodeURIComponent(exp.primary_facet || item.facet)}/${encodeURIComponent(exp.id)}`;
-        const partOf = activityText('experiences.part.of', [['experience_title', String(exp.title || '')]]);
+        // One with no title goes by its own facet, which can be another than the activity's.
+        const expFacet = (state.view.facets || []).find(f => f.name === exp.primary_facet);
+        const expTitle = exp.title || expFacet?.title || exp.primary_facet || '';
+        const partOf = activityText('experiences.part.of', [['experience_title', String(expTitle)]]);
         phtml += `<div class="act-panel-exp-row"><span data-copy-key="experience-part-of">${esc(partOf)}</span><a class="act-panel-exp-link" href="${esc(expHref)}" data-copy-key="open-experience">${esc(STRINGS['open-experience'])}</a></div>`;
       }
       phtml += '</div>';

@@ -581,6 +581,29 @@ test('an activity that is not a body record shows no accounts', async () => {
   assert.strictEqual(keyed(env.panel(), 'heading-accounts'), null);
 });
 
+test('an experience with no title goes by its own facet, not the activity\'s', async () => {
+  const experience = { id: 'story', primary_facet: 'home', anchor_day: DAY, title: '' };
+  const env = await createPage({
+    items: [activity()],
+    views: {
+      [DAY]: {
+        ...view([activity({
+          experiences: [
+            { ...experience, title: 'Moving day' },
+            { ...experience, id: 'untitled' },
+            { ...experience, id: 'unlisted', primary_facet: 'gone' },
+          ],
+        })]),
+        facets: ['work', 'home'].map((name) => ({ name, title: `The ${name} facet`, color: '', count: 1, muted: false })),
+      },
+    },
+  });
+  const said = env.panel().querySelectorAll('[data-copy-key="experience-part-of"]').map((el) => el.textContent);
+  const expected = ['Moving day', 'The home facet', 'gone'].map((title) =>
+    env.win.JournalI18n.render('journal.window.facets.activities.experiences.part.of', [['experience_title', title]]));
+  assert.deepStrictEqual(said, expected);
+});
+
 test('one account offers nothing to separate', async () => {
   const env = await createPage({ items: [bodyActivity([{}])] });
   assert.strictEqual(env.panel().querySelector('[data-separate]'), null);

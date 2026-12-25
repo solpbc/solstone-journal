@@ -1651,6 +1651,23 @@ async function runTests() {
             started_at: '2026-03-08T18:00:00',
             ended_at: '2026-03-08T20:30:00',
             href: '/app/experiences/20260308#household/exp-sun'
+          }, {
+            id: 'exp-untitled',
+            primary_facet: 'household',
+            facet_title: 'Household',
+            anchor_day: '20260308',
+            title: '',
+            summary: '',
+            started_at: '2026-03-08T21:00:00',
+            ended_at: '2026-03-08T21:30:00',
+            href: '/app/experiences/20260308#household/exp-untitled'
+          }, {
+            id: 'exp-unnamed',
+            primary_facet: 'errands',
+            facet_title: '',
+            anchor_day: '20260308',
+            title: '',
+            href: '/app/experiences/20260308#errands/exp-unnamed'
           }],
           activities: [{
             id: 'act-1',
@@ -1671,6 +1688,11 @@ async function runTests() {
     const expLink = surface.querySelector('.week-day-exp');
     assert.ok(expLink, 'week day experience card rendered');
     assert.strictEqual(expLink.getAttribute('href'), '/app/experiences/20260308#household/exp-sun');
+    // One with no title goes by its facet.
+    assert.deepStrictEqual(
+      surface.querySelectorAll('.week-day-exp-title').map((el) => el.textContent),
+      ['Sunday dinner', 'Household', 'errands']
+    );
     const actDetails = surface.querySelector('.week-day-activities');
     assert.ok(actDetails, 'week day activities disclosure rendered');
     assert.strictEqual(actDetails.querySelector('.week-day-activity-link').getAttribute('href'), '/app/activities/20260308?facet=household#household/act-1');

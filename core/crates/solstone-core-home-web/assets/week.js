@@ -124,10 +124,11 @@
           const dot = exp.facet_color
             ? '<span class="week-facet-dot" style="background:' + esc(exp.facet_color) + '" aria-hidden="true"></span>'
             : '';
-          const metaParts = [exp.facet_title || exp.primary_facet || '', timeRange].filter(Boolean);
+          const facetTitle = exp.facet_title || exp.primary_facet || '';
+          const metaParts = [facetTitle, timeRange].filter(Boolean);
           html += '<a class="week-day-exp" href="' + esc(exp.href || ('/app/experiences/' + day.day)) + '">';
           html += '<div class="week-day-exp-meta">' + dot + '<span>' + esc(metaParts.join(' · ')) + '</span></div>';
-          html += '<div class="week-day-exp-title">' + esc(exp.title || '') + '</div>';
+          html += '<div class="week-day-exp-title">' + esc(exp.title || facetTitle) + '</div>';
           if (exp.summary) {
             html += '<p class="week-day-exp-summary">' + esc(exp.summary) + '</p>';
           }
