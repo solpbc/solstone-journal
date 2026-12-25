@@ -6376,6 +6376,40 @@ asyncCase('leaving: a back is asked about at the address that stays, and a yes i
   assert.deepStrictEqual([page.address(), page.history.index(), page.view('support'), page.asked.length], ['/app/support/', index - 1, true, 2]);
 });
 
+asyncCase('leaving: another day of the view on the page is asked about as another view is', async () => {
+  const page = await keeperPage();
+  answerDays(page);
+  await page.press('/app/memories/20260101');
+  await page.clock.advance(1000);
+  const { ctx } = page.window.SolViews.current();
+  let chosen = true;
+  ctx.keep({ save: () => ({ state: null, unfinished: chosen }) });
+  const opened = async (day) => { page.window.solRouter.navigate(`/app/memories/${day}`); await page.clock.advance(1000); };
+  await opened('20260102');
+  assert.deepStrictEqual([page.asked.length, page.address()], [1, '/app/memories/20260101']);
+  await page.answer(false);
+  await page.clock.advance(1000);
+  assert.strictEqual(page.address(), '/app/memories/20260101');
+  await opened('20260102');
+  await page.answer(true);
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([page.asked.length, page.address()], [2, '/app/memories/20260102'], 'a yes asks nothing twice');
+  assert.strictEqual(page.window.SolViews.current().ctx, ctx, 'and the view turned in place');
+  // Chosen while the day is read.
+  chosen = false;
+  page.server.answers.delete('/app/transcripts/api/day/20260103');
+  await opened('20260103');
+  chosen = true;
+  page.server.pending('/app/transcripts/api/day/20260103').forEach(dayAnswer('20260103'));
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([page.asked.length, page.address()], [3, '/app/memories/20260102']);
+  await page.answer(false);
+  chosen = false;
+  answerDays(page);
+  await opened('20260103');
+  assert.deepStrictEqual([page.asked.length, page.address()], [3, '/app/memories/20260103'], 'with nothing chosen it just turns');
+});
+
 asyncCase('leaving: the view stays in use while the next one is read, so its last words are kept and a new hold is asked about', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;

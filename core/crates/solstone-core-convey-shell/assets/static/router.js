@@ -1029,10 +1029,6 @@
     // The same view, another day: the view takes it in place. Not once the
     // journal is another build, whose data this page's code may not know.
     const params = current && current.name === name ? dayParams(url, name) : null;
-    // Neither is a return to a place, which is a mount of its own.
-    if (params && !place && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
-      return step(url, mode, name, params, current.staged, asked);
-    }
     const sameView = current?.name === name;
     const remount = sameView && mode === 'replace' && url.href === here().href;
     const trip = { view: name, intent, place, anchor, remount };
@@ -1048,6 +1044,17 @@
     let install = null;
     let ask = false;
     let lost = null;
+    // The view stays in use while the next one is read, so it is asked again
+    // before the page turns.
+    const mayTurn = () => {
+      lost = unasked();
+      return !lost;
+    };
+    // Not for a return to a place, which is a mount of its own.
+    if (params && !place && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
+      const stepped = await step(url, mode, name, params, current.staged, asked, mayTurn);
+      return lost ? askAbout(lost) : stepped;
+    }
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
       const risk = window.solPlaces?.risk({ whole: true });
       ask = !covers(agreed, risk) && (edited() || !!risk);
@@ -1060,11 +1067,7 @@
       if (window.appEvents?.buildChanged?.()) return loadNewBuild(move, target, BUILD_RELOAD_STAMP_KEY);
       if (!app || !app.workspace_url) return loadNewBuild(move, target, SHELL_BUILD_RELOAD_STAMP_KEY);
       try {
-        return await change(move, target, app, mode, place, () => {
-          // The view stayed in use while this one was read, so ask again now.
-          lost = unasked();
-          return !lost;
-        }, (fn) => { install = fn; });
+        return await change(move, target, app, mode, place, mayTurn, (fn) => { install = fn; });
       } catch (error) {
         // Only markup from another build says that. Anything else that can't be
         // had leaves the view here, and "try again" asks for it again.
@@ -1110,7 +1113,7 @@
   // Another day of the view on the page. A `staged` view reads that day itself
   // and commits when it has it. For any other the day is read first here, and
   // the view then turns with the answers waiting.
-  function step(url, mode, name, params, staged, asked) {
+  function step(url, mode, name, params, staged, asked, mayTurn) {
     let reportReady = null;
     let early = null;
     const onCommit = () => {
@@ -1126,10 +1129,10 @@
     return startMove({ url, mode, to: placeName(url, knownApp(name)), asked, trip: { view: name, step: true } }, onCommit, async (move, target) => {
       if (!(await admitted(move))) return lockedOut(move, target, mode);
       if (staged) {
-        await window.SolViews.updateStaged(params, move);
+        await window.SolViews.updateStaged(params, Object.create(move, { commit: { value: () => mayTurn() && move.commit() } }));
       } else {
         early = await readNeeds(move, name, url);
-        if (move.commit()) window.SolViews.update(params, { reportReady });
+        if (mayTurn() && move.commit()) window.SolViews.update(params, { reportReady });
       }
       if (move.committed && !move.signal.aborted) settleAfterMove(mode, null);
     });
