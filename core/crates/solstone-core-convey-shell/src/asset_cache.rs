@@ -63,8 +63,8 @@ pub(crate) enum CacheClass {
 /// that opens one early stops when the answer lacks the first, so a page from an
 /// older build never runs unseen. They are parameters of the document's type
 /// because a phone's private link passes on only the headers it knows. A `304`
-/// carries no type, and the type of the kept copy stands
-/// (`continuity.json` and `window.json` in `contracts/journal-web-host/`).
+/// repeats them, because a desktop's web view can hand its host that answer
+/// alone (`continuity.json` and `window.json` in `contracts/journal-web-host/`).
 const DOCUMENT_TYPE: &str = "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1";
 
 /// The one policy table.
@@ -601,7 +601,13 @@ fn with_validator(mut response: Response, tag: &str, held: bool) -> Response {
     parts.status = StatusCode::NOT_MODIFIED;
     parts.headers.remove(CONTENT_ENCODING);
     parts.headers.remove(CONTENT_LENGTH);
-    parts.headers.remove(CONTENT_TYPE);
+    if parts
+        .headers
+        .get(CONTENT_TYPE)
+        .is_some_and(|kind| kind != DOCUMENT_TYPE)
+    {
+        parts.headers.remove(CONTENT_TYPE);
+    }
     Response::from_parts(parts, Body::empty()).into_response()
 }
 

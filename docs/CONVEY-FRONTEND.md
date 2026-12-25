@@ -579,7 +579,8 @@ says nothing, `onScreen` is always true and none of the states below occurs.
 - Every form of the dashboard's document has the type
   `text/html; charset=utf-8; solstone-continuity=1; solstone-window=1`. An app prepares a page only
   if its document says so, and cancels one that doesn't before it runs. A `304`
-  has no type, and the kept copy's own stands.
+  has the same type, because a desktop's web view can hand its app that answer alone.
+  Journals before `solstone-window` send a `304` with no type, and the kept copy's own stands.
 - **What an answer has to tell a page goes in `Content-Type` or the body.** A
   phone's private link passes on only the headers on its own list, so one of the
   journal's own never gets there.

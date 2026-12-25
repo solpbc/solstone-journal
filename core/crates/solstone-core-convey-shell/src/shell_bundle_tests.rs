@@ -632,7 +632,7 @@ async fn every_form_of_the_dashboard_document_says_what_a_host_can_do_with_it() 
         }
         let (status, headers, _) = get(&app, path, &[("if-none-match", &tag)]).await;
         assert_eq!(status, StatusCode::NOT_MODIFIED, "{path}");
-        assert!(says(&headers).is_empty(), "{path} held");
+        assert_eq!(says(&headers), [marked.as_str()], "{path} held");
     }
     for path in [
         "/app/home",
