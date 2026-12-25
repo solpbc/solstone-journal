@@ -6363,7 +6363,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = w�
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = ist das derselbe Chat, den du als Text übernommen hast? übereinstimmende Nachrichten behalten den Zeitpunkt ihrer Übernahme.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = nicht alle Datumsangaben folgen derselben Reihenfolge. wähle eine Reihenfolge aus. unpassende Angaben werden ausgelassen.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = nicht alle Datumsangaben folgen derselben Reihenfolge. wähle eine Reihenfolge aus. Datumsangaben, die nicht passen, werden ausgelassen.
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = Chat-Hinweise, ausgelassen: { $value }
 

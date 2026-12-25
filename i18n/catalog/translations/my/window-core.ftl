@@ -4867,5 +4867,5 @@ journal.window.shared.app.timeout.stalled = အဖြေ စတင်လာပ�
 journal.window.shared.app.timeout.waiting = { $seconds } စက္ကန့်အတွင်း အဖြေ ပြန်မရောက်လာပါ။
 journal.window.shared.app.window.explanation.checking.the.trash.for.originals = အမှိုက်ပုံးထဲတွင် မူရင်းဖိုင်များ ရှိမရှိ စစ်ဆေးနေသည်…
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = အမှိုက်ပုံးထဲတွင် မူရင်းဖိုင်များ ရှိမရှိ စစ်ဆေးမရသဖြင့် ဤအရာကို အပြီးမဖျက်နိုင်သေးပါ။
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = အရန်မိတ္တူများထဲမှ ဖယ်ရှားရာတွင် ပျက်စီးနေသည့် မူရင်းဖိုင်များ အမှိုက်ပုံးသို့ မရောက်မီက မိတ္တူများလည်း ပါဝင်သည်။ ထိုမိတ္တူများထဲတွင် နောက်ဆုံး ကောင်းမွန်နေသည့် မိတ္တူ ပါဝင်နေနိုင်သည်။
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = အရန်မိတ္တူများထဲမှ ဖယ်ရှားရာတွင် ပျက်စီးနေသည့် မူရင်းဖိုင်များ အမှိုက်ပုံးသို့ မရောက်မီက ထိုဖိုင်များ၏ မိတ္တူများလည်း ပါဝင်သည်။ ထိုမိတ္တူများထဲတွင် နောက်ဆုံး ကောင်းမွန်နေသည့် မိတ္တူ ပါဝင်နေနိုင်သည်။
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = ပျက်စီးနေသည့် မူရင်းဖိုင်များသည် အပြီးဖျက်မည့်ရက်အထိ အမှိုက်ပုံးထဲတွင် ဆက်ရှိနေမည်။ ၎င်းတို့၏ အပိုင်းကို အပြီးဖျက်ပြီးပါက ပြန်လည်ရယူ၍ မရနိုင်တော့ပါ။

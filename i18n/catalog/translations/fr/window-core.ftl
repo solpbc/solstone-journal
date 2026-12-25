@@ -5504,5 +5504,5 @@ journal.window.shared.app.timeout.stalled = la réponse a commencé, puis plus r
 journal.window.shared.app.timeout.waiting = aucune réponse n’est revenue au bout de { $seconds } secondes.
 journal.window.shared.app.window.explanation.checking.the.trash.for.originals = recherche d’originaux dans la corbeille…
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = impossible de vérifier si la corbeille contient des originaux ; tu ne peux donc pas encore effacer ceci.
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = le retrait de tes sauvegardes inclut aussi les copies des originaux endommagés datant d’avant leur mise à la corbeille. ces copies peuvent inclure la dernière copie intacte.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = ce qui est retiré de tes sauvegardes inclut aussi les copies des originaux endommagés datant d’avant leur mise à la corbeille. ces copies peuvent inclure la dernière copie intacte.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = les originaux endommagés restent dans la corbeille jusqu’à leur date d’effacement. une fois leur segment effacé, tu ne peux plus les récupérer.

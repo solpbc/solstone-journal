@@ -16669,8 +16669,8 @@ m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e70686f746f = { $i18nCategory 
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e70686f746f2e6f766572 = { $i18nCategory ->
-    [one] { $count } Foto über { $duration }
-   *[other] { $count } Fotos über { $duration }
+    [one] { $count } Foto verteilt über { $duration }
+   *[other] { $count } Fotos verteilt über { $duration }
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e72656164696e67 = { $i18nCategory ->

@@ -6466,7 +6466,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = per in
 
 m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = video, messaggi vocali, sticker e altri file lasciati fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = in questo file non c'è un mittente che tu possa scegliere come te. prova a esportare le tue chat con le informazioni del tuo account.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = in questo file non c'è un mittente che tu possa scegliere per identificarti. prova a esportare le tue chat con le informazioni del tuo account.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = immagini lasciate fuori per scelta: { $value }
 

@@ -6466,7 +6466,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = pour i
 
 m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = vidéos, messages vocaux, stickers et autres fichiers laissés de côté : { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = ce fichier n’a aucun expéditeur que tu peux choisir comme étant toi. essaie d’exporter tes discussions avec les informations de ton compte.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = ce fichier n’a aucun expéditeur que tu puisses choisir comme étant toi. essaie d’exporter tes discussions avec les informations de ton compte.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = photos laissées de côté par choix : { $value }
 

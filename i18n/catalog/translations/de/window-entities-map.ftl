@@ -5362,6 +5362,6 @@ journal.window.map.count.photo = { $quantity ->
    *[other] { $count } Fotos
 }
 journal.window.map.count.photo.over = { $quantity ->
-    [one] { $count } Foto über { $duration }
-   *[other] { $count } Fotos über { $duration }
+    [one] { $count } Foto verteilt über { $duration }
+   *[other] { $count } Fotos verteilt über { $duration }
 }

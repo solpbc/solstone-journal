@@ -4862,7 +4862,7 @@ journal.window.view.year.keywords = ปี, ปฏิทิน, สถานท�
 
 journal.window.shared.app.timeout.stalled = เริ่มได้รับคำตอบแล้ว แต่ไม่มีข้อมูลเพิ่มอีกนาน { $seconds } วินาที
 journal.window.shared.app.timeout.waiting = ไม่มีคำตอบกลับมาภายใน { $seconds } วินาที
-journal.window.shared.app.window.explanation.checking.the.trash.for.originals = กำลังตรวจสอบไฟล์ต้นฉบับในถังขยะ…
-journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ตรวจสอบไฟล์ต้นฉบับในถังขยะไม่ได้ จึงยังลบถาวรรายการนี้ไม่ได้
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = การนำออกจากข้อมูลสำรองจะรวมสำเนาของไฟล์ต้นฉบับที่เสียหายจากช่วงก่อนย้ายไปถังขยะด้วย สำเนาเหล่านั้นอาจรวมถึงสำเนาสุดท้ายที่ใช้ได้
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = กำลังตรวจสอบว่ามีไฟล์ต้นฉบับอยู่ในถังขยะหรือไม่…
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับอยู่ในถังขยะหรือไม่ จึงยังลบถาวรรายการนี้ไม่ได้
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = การนำออกจากข้อมูลสำรองจะรวมสำเนาของไฟล์ต้นฉบับที่เสียหายด้วย โดยเป็นสำเนาจากช่วงก่อนย้ายไฟล์ไปถังขยะ สำเนาเหล่านั้นอาจรวมถึงสำเนาสุดท้ายที่ใช้ได้
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = ไฟล์ต้นฉบับที่เสียหายจะอยู่ในถังขยะจนถึงวันลบถาวร เมื่อช่วงของไฟล์เหล่านั้นถูกลบถาวรแล้ว คุณจะกู้คืนไม่ได้

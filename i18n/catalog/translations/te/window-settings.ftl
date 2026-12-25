@@ -6663,7 +6663,7 @@ journal.window.support.report.automatic.disclosure = జర్నల్ తన�
 
 journal.window.support.report.open = నివేదిక చేయండి
 
-journal.window.support.report.review.disclosure = ఇక్కడ నివేదిక చేయండి. జర్నల్ సపోర్ట్ వెబ్‌సైట్‌ను తెరిచే ముందు మీరు అంతా సమీక్షిస్తారు.
+journal.window.support.report.review.disclosure = ఇక్కడ నివేదిక చేయండి. సపోర్ట్ వెబ్‌సైట్‌ను జర్నల్ తెరిచే ముందు మీరు అంతా సమీక్షిస్తారు.
 
 journal.window.support.requests.link = అభ్యర్థనలను ట్రాక్ చేయండి
 

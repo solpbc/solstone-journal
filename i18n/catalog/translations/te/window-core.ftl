@@ -5030,7 +5030,7 @@ journal.window.home.originals.group.stopped.owner = మీరు దీన్న
 
 journal.window.home.originals.group.stopped.partial = వీటిలో ఒకటి అనుకున్నట్లు జరగనందున ఇది ఆగిపోయింది.
 
-journal.window.home.originals.group.stopped.refused = తదుపరి అసలు ప్రతుల సెట్‌పై స్టార్ట్ చేయడం సాధ్యం కాలేదు. బ్యాకప్ లేదా మరో విండోలో తెరిచి ఉన్న మీ జర్నల్ వంటిది ఈ అసలు ప్రతులను వాడుతుండవచ్చు.
+journal.window.home.originals.group.stopped.refused = తదుపరి అసలు ప్రతుల సెట్‌పై పని మొదలుపెట్టడం సాధ్యం కాలేదు. బ్యాకప్ లేదా మరో విండోలో తెరిచి ఉన్న మీ జర్నల్ వంటిది ఈ అసలు ప్రతులను వాడుతుండవచ్చు.
 
 journal.window.home.originals.group.stopped.unknown = చివరి వాటికి ఏమి జరిగిందో స్పష్టంగా లేనందున ఇది ఆగిపోయింది.
 

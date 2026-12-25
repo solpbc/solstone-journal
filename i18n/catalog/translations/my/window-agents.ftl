@@ -3146,7 +3146,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = အဆင်သင�
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = အသံကို အတည်ပြုထားသည့် လမ်းကြောင်းမှ ဝန်ဆောင်မှုထံ ပို့ပြီး စာသားပြောင်းသည်။ အသံကို သိမ်းမထားပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးနေစဉ် ဤလုပ်ဆောင်ချက် ဖွင့်ထားသည်။
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ဘရောက်ဇာက ChatGPT ဝင်ရောက်စာမျက်နှာကို ပိတ်ထားသည်။ ဤစာမျက်နှာတွင် ပေါ်လာသည့်ဝင်းဒိုးများ ခွင့်ပြုပြီး ထပ်စမ်းပါ။
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ဘရောက်ဇာက ChatGPT လက်မှတ်ထိုးဝင်စာမျက်နှာကို ပိတ်ထားသည်။ ဤစာမျက်နှာတွင် ပေါ်လာသည့်ဝင်းဒိုးများ ခွင့်ပြုပြီး ထပ်စမ်းပါ။
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = ChatGPT အကောင့်က ရွေးထားသည့် မော်ဒယ်ကို မပံ့ပိုးတော့ပါ။ အခြားမော်ဒယ် ရွေးပါ။
 

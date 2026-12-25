@@ -2651,11 +2651,11 @@ journal.window.thinking.chatgpt.signout.confirm.title = 退出 ChatGPT 登录？
 
 journal.window.thinking.chatgpt.unlink.confirm.action = 取消关联账户
 
-journal.window.thinking.chatgpt.unlink.confirm.body = 思考会暂停，你的 ChatGPT 账户也会立即取消关联，即使你在重新登录前就停止。如果想保留关联，方便重新登录，选择“退出登录”。
+journal.window.thinking.chatgpt.unlink.confirm.body = 思考会暂停，你的 ChatGPT 账户也会立即取消关联，即使你还没重新登录就中途停下。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 你的 ChatGPT 账户会立即取消关联，即使你在重新登录前就停止。如果想保留关联，方便重新登录，选择“退出登录”。
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 你的 ChatGPT 账户会立即取消关联，即使你还没重新登录就中途停下。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 你的 ChatGPT 账户会立即取消关联，即使你在重新登录前就停止。
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 你的 ChatGPT 账户会立即取消关联，即使你还没重新登录就中途停下。
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = 保持关联
 
