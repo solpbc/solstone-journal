@@ -443,7 +443,7 @@ pub(crate) fn check(
         let mut pending = read_pending(&path);
         // A day this run is already working past is over too.
         let today = local_day(&context.journal, now).max(context.day.clone());
-        let yesterday = local_day(&context.journal, now - 24 * 60 * 60 * 1000);
+        let yesterday = local_day_before(&context.journal, now, 1);
         let mut days = pending.days.keys().cloned().collect::<BTreeSet<_>>();
         days.extend([today.clone(), yesterday]);
         let mut due: Option<i64> = None;
@@ -513,10 +513,15 @@ pub(crate) fn check(
 }
 
 fn local_day(journal: &Path, now_ms: i64) -> String {
-    solstone_core_system::daily_coverage::local_day(
-        journal,
-        Timestamp::from_millisecond(now_ms).unwrap_or_else(|_| Timestamp::now()),
-    )
+    local_day_before(journal, now_ms, 0)
+}
+
+/// The owner's day `days` dates before the one at `now_ms`. Dates and not
+/// hours: a day on which the clock changes has 23 or 25 of them.
+fn local_day_before(journal: &Path, now_ms: i64, days: i64) -> String {
+    let now = Timestamp::from_millisecond(now_ms).unwrap_or_else(|_| Timestamp::now());
+    let today = solstone_core_system::daily_coverage::local_now(journal, now).date();
+    solstone_core_time::day_key(today - jiff::Span::new().days(days))
 }
 
 /// One non-deleted, senseable segment of the stream's day: when its input last
@@ -647,13 +652,10 @@ fn settle_day(
     // A day before the last closed week keeps the activities it has: what is
     // settled there is only ever added to, never grown, folded or thought again.
     let kept_as_written = day
-        < local_day(
+        < local_day_before(
             &context.journal,
-            now - solstone_core_system::daily_coverage::CONTRACT_REOWE_CLOSED_DAYS
-                * 24
-                * 60
-                * 60
-                * 1000,
+            now,
+            solstone_core_system::daily_coverage::CONTRACT_REOWE_CLOSED_DAYS,
         )
         .as_str();
     let close_tail = finished

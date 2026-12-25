@@ -35,6 +35,11 @@ struct Bed {
 
 /// A journal in UTC with one facet and one activity talent; the window is on.
 fn bed() -> Bed {
+    bed_in("UTC")
+}
+
+/// The same journal, whose owner lives in `zone`.
+fn bed_in(zone: &str) -> Bed {
     crate::settle::settle_at_once(false);
     let dir = tempdir().unwrap();
     let roots = tempdir().unwrap();
@@ -42,7 +47,11 @@ fn bed() -> Bed {
     fs::create_dir_all(journal.join("config")).unwrap();
     fs::write(
         journal.join("config/journal.json"),
-        r#"{"identity":{"timezone":"UTC"},"providers":{"active":{"provider":"openai","model":"test-model"}}}"#,
+        serde_json::json!({
+            "identity": {"timezone": zone},
+            "providers": {"active": {"provider": "openai", "model": "test-model"}},
+        })
+        .to_string(),
     )
     .unwrap();
     solstone_core_facets::create_facet(&journal, "work", "Work", "", "", "", None).unwrap();
@@ -108,7 +117,12 @@ impl Bed {
 
     /// The supervisor's settle check at `now`.
     fn settle(&self, now: i64) {
-        let context = self.context(DAY, now);
+        self.settle_on(DAY, now);
+    }
+
+    /// The same check, run on `today`.
+    fn settle_on(&self, today: &str, now: i64) {
+        let context = self.context(today, now);
         let mut log = test_log(&context, "settle");
         crate::settle::run(&context, &mut log, Some(STREAM), 1, false).unwrap();
     }
@@ -133,13 +147,24 @@ impl Bed {
     }
 
     fn talent_requests(&self) -> usize {
+        self.written_up().len()
+    }
+
+    /// The activities whose talent was asked for, in order.
+    fn written_up(&self) -> Vec<String> {
         self.recorder
             .requests
             .lock()
             .unwrap()
             .iter()
             .filter(|request| request.name == "participation")
-            .count()
+            .map(|request| {
+                request.config["activity"]["id"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect()
     }
 }
 
@@ -813,6 +838,116 @@ fn an_older_days_settled_activities_are_never_grown_folded_or_thought_again() {
     );
     // Nothing is left to check there: the day is not looked at again.
     assert!(!crate::settle::holds_day(&bed.journal, DAY));
+}
+
+/// `day` at `hour:minute` on a clock in `zone`.
+fn clock(zone: &str, day: &str, hour: i8, minute: i8) -> i64 {
+    solstone_core_time::parse_day(day)
+        .unwrap()
+        .at(hour, minute, 0, 0)
+        .in_tz(zone)
+        .unwrap()
+        .timestamp()
+        .as_millisecond()
+}
+
+/// The last closed week is seven dates on the owner's calendar, also in the
+/// week after a clock change, when seven dates are not 168 hours.
+#[test]
+fn a_late_recording_widens_the_seventh_closed_day_and_only_adds_to_the_eighth() {
+    let idle = serde_json::json!({"density":"idle","content_type":"idle","facets":[]});
+    let mut wrong = Vec::new();
+    for (zone, today, hour, minute, seventh, eighth) in [
+        ("UTC", "20260820", 11, 10, "20260813", "20260812"),
+        ("America/Denver", "20260310", 0, 30, "20260303", "20260302"),
+        ("America/Denver", "20261103", 23, 30, "20261027", "20261026"),
+    ] {
+        let now = clock(zone, today, hour, minute);
+        for (day, widens) in [(seventh, true), (eighth, false)] {
+            let bed = bed_in(zone);
+            let on = |hour, minute| clock(zone, day, hour, minute);
+            bed.deliver(day, "090500_300", &work(), on(9, 11));
+            bed.deliver(day, "091000_300", &work(), on(9, 16));
+            bed.deliver(day, "091500_300", &idle, on(9, 21));
+            bed.settle_on(day, on(9, 28));
+            let written = (
+                "work_090500_300".to_owned(),
+                keys(&["090500_300", "091000_300"]),
+            );
+            assert_eq!(
+                bed.records(day),
+                std::slice::from_ref(&written),
+                "{zone} {day}"
+            );
+            let file = bed
+                .journal
+                .join(format!("facets/work/activities/{day}.jsonl"));
+            let before = fs::read(&file).unwrap();
+            let requests = bed.talent_requests();
+
+            // One recording from just before that activity, one from hours after.
+            bed.deliver(day, "090000_300", &work(), now - 12 * MINUTE);
+            bed.deliver(day, "140000_300", &work(), now - 10 * MINUTE);
+            bed.settle_on(today, now);
+
+            let apart = ("work_140000_300".to_owned(), keys(&["140000_300"]));
+            let expected = if widens {
+                let widened = (
+                    "work_090000_300".to_owned(),
+                    keys(&["090000_300", "090500_300", "091000_300"]),
+                );
+                vec![widened, apart]
+            } else {
+                vec![written, apart]
+            };
+            // Only what is new or wider than it was is written up.
+            let asked = expected
+                .iter()
+                .map(|(id, _)| id.clone())
+                .filter(|id| id != "work_090500_300")
+                .collect::<Vec<_>>();
+            let mut found = bed.records(day);
+            found.sort();
+            let mut asked_for = bed.written_up().split_off(requests);
+            asked_for.sort();
+            let kept = fs::read(&file).unwrap().starts_with(&before);
+            if found != expected || asked_for != asked || kept == widens {
+                wrong.push(format!(
+                    "{zone} {today} {hour:02}:{minute:02}, {day}: {found:?}, \
+                     written up: {asked_for:?}, rows kept as written: {kept}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Yesterday is always checked, so an activity its last recording left open
+/// is written even when what was pending is lost, whatever the clock did.
+#[test]
+fn yesterday_is_the_date_before_today_across_a_clock_change() {
+    let zone = "America/Denver";
+    let mut wrong = Vec::new();
+    for (yesterday, today, hour, minute) in [
+        ("20260308", "20260309", 0, 30),
+        ("20261031", "20261101", 23, 30),
+    ] {
+        let bed = bed_in(zone);
+        bed.deliver(
+            yesterday,
+            "235000_300",
+            &work(),
+            clock(zone, yesterday, 23, 56),
+        );
+        fs::remove_dir_all(bed.journal.join("awareness/activity_settle")).unwrap();
+        assert!(bed.records(yesterday).is_empty());
+        bed.settle_on(today, clock(zone, today, hour, minute));
+        let found = bed.records(yesterday);
+        if found != [("work_235000_300".to_owned(), keys(&["235000_300"]))] {
+            wrong.push(format!("{today} {hour:02}:{minute:02}: {found:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 #[test]
