@@ -114,8 +114,7 @@ function entityJournal(env) {
       const one = link(holder(id), facet);
       const entity = j.entities.get(one ? holder(id) : id);
       if (!entity) return gone();
-      const { entity_id: _, ...outside } = entity;
-      return { entity: { ...(one ? inFacet(entity) : outside), description: one?.description || '', needs_attachment: !one, detached: one?.detached === true }, observations: [] };
+      return { entity: { ...(one ? inFacet(entity) : entity), description: one?.description || '', needs_attachment: !one, detached: one?.detached === true }, observations: [] };
     }],
     [/^\/app\/settings\/api\/facets$/, facetsRead],
     [/^\/app\/entities\/api\/journal\/entity\/([^/]+)$/, (id) => (j.entities.has(id) ? { entity: j.entities.get(id) } : gone())],
@@ -203,7 +202,7 @@ function entityJournal(env) {
     }],
     [/^POST \/app\/entities\/api\/(work|home)\/observe$/, (body, facet) => {
       j.commits.push(`note ${facet}`);
-      j.notes.push({ id: 90 + j.commits.length, entity: 'p1', facet, content: body.content });
+      j.notes.push({ id: 90 + j.commits.length, entity: holder(body.entity_id), facet, content: body.content });
       return { success: true };
     }],
     [/^POST \/app\/entities\/api\/(work|home)\/detected\/(hide|unhide)$/, ({ name }, _facet, verb) => {
@@ -214,12 +213,14 @@ function entityJournal(env) {
       return { success: true, search_queued: true };
     }],
     [/^POST \/app\/entities\/api\/(work|home)$/, (body, facet) => {
-      j.commits.push(`attach ${body.name} ${facet}`);
-      let entity = [...j.entities.values()].find((one) => one.name === body.name);
+      const live = body.entity_id === undefined ? undefined : chosen(body.entity_id, body.folder);
+      if (live instanceof Response) return live;
+      let entity = live ? j.entities.get(live) : [...j.entities.values()].find((one) => one.name === body.name);
       if (!entity) {
         entity = person(`new-${j.commits.length}`, { name: body.name, facets: [] });
         j.entities.set(entity.id, entity);
       }
+      j.commits.push(`attach ${body.name} ${facet}`);
       attach(entity.id, facet, body);
       return { success: true };
     }],
@@ -1189,14 +1190,13 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   };
   const other = (j) => structuredClone([j.entities.get('p9'), j.notes.filter((one) => one.entity === 'p9'), j.history.get('p9'), j.faces.get('p9')]);
   const onTheirPage = Object.entries(CHANGES).filter(([, change]) => /\/entities\/(\?tab=\w+)?#p1$/.test(change.at));
-  // These go by the entity's name, or by its folder.
-  const BY_NAME = ['adding an entity to a facet', 'adding an entity back to a facet', 'adding a note', 'renaming an entity'];
-  const byId = onTheirPage.filter(([name]) => !BY_NAME.includes(name));
+  // A rename goes by the entity's folder.
+  const byId = onTheirPage.filter(([name]) => name !== 'renaming an entity');
   // A facet's routes take the id alone, and are only sent one that is theirs.
-  const inFacets = byId.filter(([, change]) => /^(describe|detach|move|edit|hide|unhide) /.test(change.commit));
+  const inFacets = byId.filter(([, change]) => /^(describe|detach|move|note|edit|hide|unhide) /.test(change.commit));
   const checked = byId.filter((one) => !inFacets.includes(one));
 
-  assert.deepStrictEqual([byId.length, checked.length], [13, 6]);
+  assert.deepStrictEqual([byId.length, checked.length], [16, 8]);
   for (const [name, change] of onTheirPage) {
     await test(`${name}, where the folder's name is another's id: that one is left alone`, async () => {
       const p = await open(change.at, crossed(change.prepare));
@@ -1320,7 +1320,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(p.notices.length, 0);
   });
 
-  await test('a facet\'s page asks for its entity by the id alone, and for one outside the facet by its folder', async () => {
+  await test('a facet\'s page asks for its entity by the id alone, and for one outside the facet by its id and folder', async () => {
     const inside = await open('/app/entities/?facet=work#q1', crossed());
     inside.byId('detail-description-container').querySelector('.entity-desc-display').click();
     inside.byId('detail-description-container').querySelector('textarea').value = 'lead';
@@ -1330,8 +1330,22 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.ok(inside.reads(`${ONE}/q1/linkedin`).every((call) => call.url === `${ONE}/q1/linkedin`));
     // It isn't in this facet, and its folder's name is another's id.
     const outside = await open('/app/entities/?facet=home#p1', crossed());
-    assert.deepStrictEqual(outside.reads(`${ONE}/p1/linkedin`).map((call) => call.url), [`${ONE}/p1/linkedin?folder=p1`]);
-    assert.strictEqual(outside.byId('detail-linkedin').hidden, true, 'the other one\'s line is never shown');
+    assert.deepStrictEqual(outside.reads(`${ONE}/p1/linkedin`).map((call) => call.url), []);
+    assert.deepStrictEqual(outside.reads(`${ONE}/q1/linkedin`).map((call) => call.url), [`${ONE}/q1/linkedin?folder=p1`]);
+    assert.ok(outside.byId('detail-linkedin').querySelector('button'), 'its own line is shown, and the other one\'s was never asked for');
+  });
+
+  await test('a facet\'s page asks for the rest of a person\'s notes by the id, not by a name someone else can have', async () => {
+    const note = (id) => ({ id, content: `note ${id}`, observed_at: id, source_day: '20261101' });
+    const p = await open('/app/entities/?facet=work#q1', (j) => {
+      crossed()(j);
+      const { entity_id: id, ...entity } = j.entities.get('p1');
+      j.get[`${API}/work/entity/q1`] = () => ({ entity: { ...entity, id }, observations: [note(2)], total: 2, has_more: true });
+      j.get[`${API}/work/observations`] = () => ({ items: [note(1), note(2)], total: 2, has_more: false });
+    });
+    p.q('.entity-observation-show-all').click();
+    await settle();
+    assert.deepStrictEqual(p.reads(`${API}/work/observations`).map((call) => call.url), [`${API}/work/observations?entity_id=q1&limit=200&after_id=0`]);
   });
 
   // p3's folder holds the id q3, and p8's holds the id p3.

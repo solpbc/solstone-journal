@@ -193,11 +193,11 @@ pub use store::{
 };
 pub use store::{StravaConvertedLine, append_strava_converted, read_strava_converted};
 pub use store::{
-    add_entity_aka, attach_or_reactivate_entity, attach_or_reactivate_entity_for_owner,
-    create_facet_entity_if_absent, create_or_attach_facet_entity, detach_facet_entity,
-    iter_detected_entity_names_since, iter_detected_entity_names_since_strict,
-    list_scoped_facet_entities, list_scoped_facet_entities_tolerant,
-    list_scoped_facet_entities_tolerant_with_identities,
+    add_entity_aka, attach_chosen_entity, attach_or_reactivate_entity,
+    attach_or_reactivate_entity_for_owner, create_facet_entity_if_absent,
+    create_or_attach_facet_entity, detach_facet_entity, iter_detected_entity_names_since,
+    iter_detected_entity_names_since_strict, list_scoped_facet_entities,
+    list_scoped_facet_entities_tolerant, list_scoped_facet_entities_tolerant_with_identities,
     list_scoped_facet_entities_tolerant_with_resolved_ids,
     list_scoped_facet_entities_with_identities, list_scoped_facet_entities_with_resolved_ids,
     list_scoped_facet_links_for_entity, move_facet_entity, move_facet_entity_with_options,

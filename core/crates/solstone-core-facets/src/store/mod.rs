@@ -121,7 +121,7 @@ pub use experiences::{
 pub use facet_entities::{
     FacetEntityAttachResult, FacetEntityCreateOutcome, FacetEntityEnsureOutcome,
     PreparedReviewAttachment, PreparedReviewPromotion, ScopedFacetEntity, add_entity_aka,
-    attach_or_reactivate_entity, attach_or_reactivate_entity_for_owner,
+    attach_chosen_entity, attach_or_reactivate_entity, attach_or_reactivate_entity_for_owner,
     create_facet_entity_if_absent, create_or_attach_facet_entity, detach_facet_entity,
     list_scoped_facet_entities, list_scoped_facet_entities_tolerant,
     list_scoped_facet_entities_tolerant_with_identities,

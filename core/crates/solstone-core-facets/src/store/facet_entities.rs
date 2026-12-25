@@ -10,8 +10,9 @@ use std::path::Path;
 use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use solstone_core_entity::{
-    EntityOperationContext, EntityOperationKind, ReviewOwnerConflictKind, ReviewOwnerError,
-    read_entity_identity, read_identity_group_map, read_identity_map, save_entity_identity,
+    ChosenEntity, EntityOperationContext, EntityOperationKind, ReviewOwnerConflictKind,
+    ReviewOwnerError, read_entity_identity, read_identity_group_map, read_identity_map,
+    resolve_entity_dir, save_entity_identity,
 };
 use solstone_core_entity_matching::{entity_slug, normalize_resolution_query};
 use solstone_core_time::Precision;
@@ -1029,6 +1030,29 @@ fn classify_name_claim(
         deleted_slug = matches!(retired, Some(solstone_core_entity::RetiredState::Deleted));
     }
     Ok(NameClaim::Unclaimed { deleted_slug })
+}
+
+/// The owner's attach of the entity a page shows. It goes by that entity's id,
+/// so another one with its name is never attached in its place.
+pub fn attach_chosen_entity(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity: ChosenEntity<'_>,
+    name: &str,
+    description: &str,
+) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
+    let _facet_trust = hold_facet_trust_lock(journal_root)?;
+    let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
+    let entity_dir =
+        resolve_entity_dir(journal_root, entity).map_err(FacetEntityWriteError::EntityLifecycle)?;
+    attach_existing_identity(
+        journal_root,
+        facet_dir,
+        entity.id,
+        &entity_dir,
+        name,
+        description,
+    )
 }
 
 /// Attach a live entity found by id, reusing its link in this facet when one

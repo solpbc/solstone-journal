@@ -843,3 +843,168 @@ async fn a_facet_s_link_and_note_are_those_of_the_id_the_page_sends() {
     assert!(detached(root, "a") && !detached(root, "c"));
     assert_eq!(bystanders(root, &["a"]), others);
 }
+
+/// Two people in one facet can have one name. A note is about the one the page
+/// shows, and so is the list of notes it reads.
+#[tokio::test]
+async fn a_note_goes_to_the_entity_the_page_shows_when_another_has_its_name() {
+    for (folder, namesake) in [("n", "t"), ("t", "n"), ("a", "c"), ("c", "a")] {
+        let journal = journal();
+        let root = journal.path();
+        for one in [folder, namesake] {
+            edit(root, one, |record| record["name"] = json!("Sam Orr"));
+        }
+        let (id, _) = shown(root, folder).await;
+        let others = bystanders(root, &[folder]);
+        let words = format!("met {folder} in spring");
+        let body = json!({"entity_id": id, "name": "Sam Orr", "content": words});
+        let (status, answer) = post(root, &format!("{API}/work/observe"), body).await;
+        assert_eq!(
+            (status, &answer["count"]),
+            (200, &json!(2)),
+            "{folder}: {answer}"
+        );
+        assert_eq!(bystanders(root, &[folder]), others, "{folder}");
+        let list = format!("{API}/work/observations?entity_id={id}&order=oldest");
+        let (_, page) = get(root, &list).await;
+        let notes: Vec<_> = page["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|note| &note["content"])
+            .collect();
+        assert_eq!(
+            notes,
+            [&json!(format!("a note about {folder}")), &json!(words)]
+        );
+    }
+}
+
+/// An id the facet doesn't link, or one merged or deleted, takes no note, and
+/// the name sent beside it never finds someone else to take it.
+#[tokio::test]
+async fn a_note_for_an_id_that_can_t_take_it_is_written_nowhere() {
+    let journal = journal();
+    let root = journal.path();
+    let (_, answer) = post(
+        root,
+        &format!("{API}/merge"),
+        json!({"source_slug": "n",
+        "source_folder": "n", "target_slug": "t", "target_folder": "t", "commit": true}),
+    )
+    .await;
+    assert!(answer["merge_id"].is_string(), "{answer}");
+    let (status, answer) = send(root, "DELETE", &at(&shown(root, "e").await, ""), json!({})).await;
+    assert_eq!(status, 200, "{answer}");
+    let before = bystanders(root, &[]);
+    for (facet, id, code, reason) in [
+        ("work", json!("n"), 409, "entity_merged"),
+        ("work", json!("f"), 404, "entity_not_found"),
+        ("work", json!("nobody"), 404, "entity_not_found"),
+        // In the journal, and not in this facet.
+        ("home", json!("b"), 404, "entity_not_found"),
+        ("work", json!(""), 409, "entity_changed"),
+        ("work", json!(null), 409, "entity_changed"),
+    ] {
+        // `Two Orr` is in both facets, so its name alone would take the note.
+        let body = json!({"entity_id": id, "name": "Two Orr", "content": "lost words"});
+        let (status, answer) = post(root, &format!("{API}/{facet}/observe"), body).await;
+        assert_eq!(
+            (status, &answer["reason_code"]),
+            (code, &json!(reason)),
+            "{id}: {answer}"
+        );
+        assert_eq!(bystanders(root, &[]), before, "{id}");
+    }
+    let (status, page) = get(
+        root,
+        &format!("{API}/home/observations?entity_id=b&name=Two%20Orr"),
+    )
+    .await;
+    assert_eq!(
+        (status, &page["total"], &page["items"]),
+        (200, &json!(0), &json!([]))
+    );
+}
+
+/// The facets an entity is in, as its own page says.
+async fn facets_of(root: &Path, folder: &str) -> Vec<String> {
+    let (_, read) = get(root, &format!("{API}/journal/entity/{folder}")).await;
+    let facets = read["entity"]["facets"].as_array().unwrap();
+    let live = facets.iter().filter(|facet| facet["detached"] != true);
+    live.map(|facet| facet["name"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// Attaching goes by the id too. A name says only what to call a new entity.
+#[tokio::test]
+async fn a_facet_gets_the_entity_the_page_shows_when_another_has_its_name() {
+    for (folder, namesake) in [("n", "t"), ("t", "n"), ("e", "n")] {
+        for namesake_was_there in [false, true] {
+            let journal = journal();
+            let root = journal.path();
+            for one in [folder, namesake] {
+                edit(root, one, |record| record["name"] = json!("Sam Orr"));
+            }
+            if namesake_was_there {
+                let (_, id, _) = PEOPLE.into_iter().find(|one| one.0 == namesake).unwrap();
+                link(root, "home", namesake, id);
+                let gone = format!("{API}/home/entity/{id}");
+                let (status, answer) = send(root, "DELETE", &gone, json!({})).await;
+                assert_eq!(status, 200, "{answer}");
+            }
+            // Notes under the name alone can be about either of them.
+            let unclaimed = "facets/home/entities/sam_orr/observations.jsonl";
+            write(
+                root,
+                unclaimed,
+                json!({"id": 1, "content": "which one?"}).to_string() + "\n",
+            );
+            // The facet's own page of one that isn't in it says both.
+            let (_, page) = get(root, &format!("{API}/home/entity/{folder}")).await;
+            assert_eq!(page["entity"]["needs_attachment"], true, "{page}");
+            let (id, _) = shown(root, folder).await;
+            assert_eq!(page["entity"]["entity_id"], json!(id));
+            let others = bystanders(root, &[folder]);
+            let body = json!({"entity_id": id, "folder": folder, "type": "Person",
+                "name": "Sam Orr", "description": "lead"});
+            let (status, answer) = post(root, &format!("{API}/home"), body).await;
+            assert_eq!(status, 201, "{folder}, {namesake}: {answer}");
+            assert!(facets_of(root, folder).await.contains(&"home".to_owned()));
+            assert_eq!(facets_of(root, namesake).await, ["work"]);
+            assert!(root.join(unclaimed).exists(), "{folder}, {namesake}");
+            assert_eq!(bystanders(root, &[folder]), others);
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_entity_that_changed_since_the_page_read_it_is_attached_nowhere() {
+    let journal = journal();
+    let root = journal.path();
+    let before = bystanders(root, &[]);
+    for (id, folder, code, reason) in [
+        (json!("a"), "a", 409, "entity_changed"),
+        (json!("n"), "t", 409, "entity_changed"),
+        (json!("nobody"), "nowhere", 404, "entity_not_found"),
+        (json!(""), "n", 409, "entity_changed"),
+        (json!(null), "n", 409, "entity_changed"),
+    ] {
+        // Nobody has this name, so a name alone would make a new entity.
+        let body =
+            json!({"entity_id": id, "folder": folder, "type": "Person", "name": "Someone New"});
+        let (status, answer) = post(root, &format!("{API}/home"), body).await;
+        let about = format!("{id} in {folder}: {answer}");
+        assert_eq!(
+            (status, &answer["reason_code"]),
+            (code, &json!(reason)),
+            "{about}"
+        );
+        assert_eq!(bystanders(root, &[]), before, "{about}");
+        assert!(!root.join("entities/someone_new").exists(), "{about}");
+    }
+    // It lost its id to another folder, and the facet's page says it has none.
+    share_an_id(root);
+    let (_, page) = get(root, &format!("{API}/home/entity/q")).await;
+    assert_eq!(page["entity"]["entity_id"], json!(null), "{page}");
+}

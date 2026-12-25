@@ -3154,10 +3154,11 @@ fn summarize_journal_entities(
                 "title": facet.get("title").cloned().unwrap_or_else(|| json!("")),
                 "color": facet.get("color").cloned().unwrap_or_else(|| json!("")),
             });
-            if detached {
-                dot.as_object_mut()
-                    .expect("facet dot is an object")
-                    .insert("detached".to_owned(), Value::Bool(true));
+            // The page draws no dot for either.
+            for key in ["detached", "muted"] {
+                if facet.get(key) == Some(&Value::Bool(true)) {
+                    dot[key] = Value::Bool(true);
+                }
             }
             dots.push(dot);
         }
@@ -5854,13 +5855,16 @@ async fn observations_route(
     if let Some(r) = admitted(&b) {
         return r;
     }
-    let Some(name) = q.get("name").filter(|name| !name.is_empty()) else {
+    // A page says whose notes by id. A caller with only a name gets the first
+    // entity of that name the facet links.
+    let entity_id = q.get("entity_id").filter(|id| !id.is_empty()).cloned();
+    let name = q.get("name").filter(|name| !name.is_empty()).cloned();
+    if entity_id.is_none() && name.is_none() {
         return refusal(
             ReasonCode::MissingRequiredField,
             RefusalDetail::Catalog("journal.window.entities.response.detail.name.is.required"),
         );
-    };
-    let name = name.to_owned();
+    }
     let limit = match q.get("limit") {
         Some(s) => match s.parse::<usize>() {
             Ok(n) if n <= 200 => n,
@@ -5922,14 +5926,36 @@ async fn observations_route(
         order,
     };
     match solstone_core_serving::seam::run_blocking(move || {
-        let (entity_dir, _) = facet_observation_entity_dir(&root, &facet, &name)
-            .map_err(|error| error.to_string())?;
-        solstone_core_facets::read_live_observations(&root, &facet, &entity_dir, read_query)
-            .map_err(|error| error.to_string())
+        let entity_dir = match entity_id {
+            Some(id) => solstone_core_facets::facet_links::LinkDirs::for_facet(&root, &facet)
+                .find(&id)
+                .map_err(|error| error.to_string())?
+                .map(|link| link.dir),
+            None => Some(
+                facet_observation_entity_dir(&root, &facet, &name.unwrap_or_default())
+                    .map_err(|error| error.to_string())?
+                    .0,
+            ),
+        };
+        entity_dir
+            .map(|dir| {
+                solstone_core_facets::read_live_observations(&root, &facet, &dir, read_query)
+                    .map_err(|error| error.to_string())
+            })
+            .transpose()
     })
     .await
     {
-        Ok(Ok(page)) => Json(json!({
+        // Nobody's notes stand in for an entity the facet doesn't link.
+        Ok(Ok(None)) => Json(json!({
+            "total": 0,
+            "offset": offset.unwrap_or(0),
+            "limit": limit,
+            "has_more": false,
+            "items": [],
+        }))
+        .into_response(),
+        Ok(Ok(Some(page))) => Json(json!({
             "total": page.total,
             "offset": page.offset,
             "limit": page.limit,
@@ -6053,6 +6079,15 @@ pub(crate) fn create_entity_write_error_response(
         return merged_entity_refusal(journal_root, &identity_id, &successor);
     }
     match error {
+        solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
+            EntityLifecycleError::EntityChanged { .. },
+        ) => entity_changed(),
+        solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
+            EntityLifecycleError::EntityNotFound { .. },
+        ) => refusal(
+            ReasonCode::EntityNotFound,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
+        ),
         solstone_core_facets::FacetEntityWriteError::EntityBlocked { .. } => refusal(
             ReasonCode::EntityBlocked,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.hidden"),
@@ -6237,17 +6272,36 @@ async fn create_entity_route(
         .to_owned();
     let kind = kind.to_owned();
     let name = name.to_owned();
+    // A page that shows an entity sends its id with the folder it showed, and
+    // that one is attached or nobody is. A name alone is looked up, and becomes
+    // a new entity when nothing has it.
+    let entity_id = match body.get("entity_id") {
+        None => None,
+        Some(Value::String(id)) if !id.is_empty() => Some(id.clone()),
+        Some(_) => return entity_changed(),
+    };
+    let folder = body
+        .get("folder")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
     let kind_for_response = kind.clone();
     let name_for_response = name.clone();
     let refusal_root = root.clone();
-    match solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_facets::attach_or_reactivate_entity_for_owner(
+    match solstone_core_serving::seam::run_blocking(move || match &entity_id {
+        Some(id) => {
+            let shown = ChosenEntity {
+                id,
+                folder: folder.as_deref(),
+            };
+            solstone_core_facets::attach_chosen_entity(&root, &facet, shown, &name, &description)
+        }
+        None => solstone_core_facets::attach_or_reactivate_entity_for_owner(
             &root,
             &facet,
             &kind,
             &name,
             &description,
-        )
+        ),
     })
     .await
     {
@@ -6726,16 +6780,27 @@ async fn observe_route(
             RefusalDetail::Catalog("journal.window.entities.response.detail.content.is.required"),
         );
     };
+    // The page sends the id of the entity it shows, and the note is that one's
+    // or nobody's: another entity in the facet can have the same name.
+    let entity_id = match body.get("entity_id") {
+        None => None,
+        Some(Value::String(id)) if !id.is_empty() => Some(id.clone()),
+        Some(_) => return entity_changed(),
+    };
     let name = name.to_owned();
     let entity_dir = match solstone_core_serving::seam::run_blocking({
         let root = Arc::clone(&root);
         let facet = facet.clone();
         let name = name.clone();
         move || {
-            let (entity_dir, linked) = facet_observation_entity_dir(&root, &facet, &name)?;
-            // A name whose entity was merged or deleted has no folder of its
-            // own to take notes: they would sit where nothing lists them.
-            let retired = if linked.is_none() {
+            let by_id = entity_id.is_some();
+            let (entity_dir, linked) = match entity_id {
+                Some(id) => (id.clone(), Some(id)),
+                None => facet_observation_entity_dir(&root, &facet, &name)?,
+            };
+            // A name or an id whose entity was merged or deleted has no folder
+            // of its own to take notes: they would sit where nothing lists them.
+            let retired = if by_id || linked.is_none() {
                 solstone_core_entity::retired_state(&root, &entity_dir)
             } else {
                 Ok(None)
@@ -7316,19 +7381,20 @@ async fn entity_detail_route(
             }
         }
         let identity = solstone_core_entity::read_entity_identity(&root, &id).map_err(|error| error.to_string())?;
-        // This page names it by its folder; faces are kept by id.
-        let photo_state = match &identity {
+        // This page names it by its folder; faces are kept by id. One that lost
+        // its id to another folder has none.
+        let (photo_state, own_id) = match &identity {
             Some(identity) => match crate::photos::panel(&root, ChosenEntity { id: identity.entity_id(), folder: Some(&id) }) {
-                Ok(panel) => panel.state,
-                Err(crate::photos::Error::EntityChanged) => crate::photos::State::None,
+                Ok(panel) => (panel.state, Some(identity.entity_id().to_owned())),
+                Err(crate::photos::Error::EntityChanged) => (crate::photos::State::None, None),
                 Err(error) => return Err(format!("{error:?}")),
             },
-            None => crate::photos::State::None,
+            None => (crate::photos::State::None, None),
         };
         Ok(identity.map(|identity| {
             let value = identity.value();
             (
-                json!({"id":id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state}),
+                json!({"id":id,"entity_id":own_id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state}),
                 Some(Vec::new()),
                 Some(0),
                 Some(false),

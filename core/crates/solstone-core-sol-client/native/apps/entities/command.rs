@@ -1640,6 +1640,23 @@ pub fn overview(ctx: CommandContext<'_>) -> CommandOutput {
     render_overview(locale, &crate::agent_output::literal_body(body))
 }
 
+/// The id of the entity the journal found. Someone else in the facet can have
+/// its name, so a request about it says which one.
+fn resolved_id(resolved: &Value) -> Option<String> {
+    string_field(resolved, "id").filter(|id| !id.is_empty())
+}
+
+/// The found entity, for a read of its notes. An older journal knows only the
+/// name.
+fn entity_params(resolved: &Value) -> Vec<QueryParam> {
+    let name = string_field(resolved, "name").unwrap_or_default();
+    let mut params = vec![QueryParam::single("name", &name)];
+    if let Some(id) = resolved_id(resolved) {
+        params.push(QueryParam::single("entity_id", &id));
+    }
+    params
+}
+
 #[must_use]
 pub fn observations(ctx: CommandContext<'_>) -> CommandOutput {
     crate::agent_output::literal_output(observations_output(ctx))
@@ -1687,11 +1704,11 @@ fn observations_output(ctx: CommandContext<'_>) -> CommandOutput {
         let mut after_id: u64 = 0;
         let mut total;
         loop {
-            let query = vec![
-                QueryParam::single("name", &resolved_name),
+            let mut query = entity_params(&resolved);
+            query.extend([
                 QueryParam::single("limit", "200"),
                 QueryParam::single("after_id", after_id.to_string()),
-            ];
+            ]);
             let body = match request_json(
                 locale,
                 ctx,
@@ -1739,10 +1756,8 @@ fn observations_output(ctx: CommandContext<'_>) -> CommandOutput {
         (total, all_items)
     } else {
         let limit_str = parsed.value("--limit").unwrap_or("50");
-        let mut query = vec![
-            QueryParam::single("name", &resolved_name),
-            QueryParam::single("limit", limit_str),
-        ];
+        let mut query = entity_params(&resolved);
+        query.push(QueryParam::single("limit", limit_str));
         if oldest {
             query.push(QueryParam::single("order", "oldest"));
         }
@@ -1869,18 +1884,22 @@ fn observe_output(ctx: CommandContext<'_>) -> CommandOutput {
         Err(output) => return output,
     };
     let resolved_name = string_field(&resolved, "name").unwrap_or_default();
+    let mut body = json!({
+        "name": resolved_name,
+        "content": content,
+        "source_day": parsed.value("--source-day").map(Value::from).unwrap_or(Value::Null),
+        "entity": entity,
+    });
+    if let Some(id) = resolved_id(&resolved) {
+        body["entity_id"] = json!(id);
+    }
     match request_json(
         locale,
         ctx,
         HttpMethod::Post,
         &format!("/app/entities/api/{facet}/observe"),
         vec![],
-        Some(json!({
-            "name": resolved_name,
-            "content": content,
-            "source_day": parsed.value("--source-day").map(Value::from).unwrap_or(Value::Null),
-            "entity": entity,
-        })),
+        Some(body),
     ) {
         Ok(body) => {
             let result = body.get("result");
@@ -3373,6 +3392,97 @@ mod tests {
             assert!(transport.recorded().is_empty(), "{path:?}");
         }
         assert!(crate::aggregate::handler_for(&["entities", "undo-merge"]).is_none());
+    }
+
+    /// An alias or an email can find one of two people with the same name, and
+    /// the note and the list are that one's.
+    #[test]
+    fn a_note_and_the_list_of_notes_are_for_the_entity_that_was_found() {
+        use crate::seam::{ExpectedHttpCall, ScriptedHttpTransport};
+        use crate::transport::HttpResponse;
+        let answer = |method, path: &str, params, json, body: Value| ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method,
+                path: path.to_owned(),
+                params,
+                json,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: body.to_string().into_bytes(),
+                policy: TimeoutPolicy::Api,
+            }),
+        };
+        let found = || {
+            answer(
+                HttpMethod::Get,
+                "/app/entities/api/work/resolve",
+                vec![QueryParam::single("name", "sam@example.com")],
+                None,
+                json!({"facet_exists": true, "resolved": {"id": "sam_2", "name": "Sam Orr"}}),
+            )
+        };
+        let page = json!({"total": 0, "items": [], "has_more": false});
+        let list = |more: Vec<QueryParam>| {
+            let mut params = vec![
+                QueryParam::single("name", "Sam Orr"),
+                QueryParam::single("entity_id", "sam_2"),
+            ];
+            params.extend(more);
+            let path = "/app/entities/api/work/observations";
+            answer(HttpMethod::Get, path, params, None, page.clone())
+        };
+        let who = "sam@example.com";
+        let first = QueryParam::single("after_id", "0");
+        for (command, args, call) in [
+            (
+                "observe",
+                vec![who, "met in spring", "--facet", "work"],
+                answer(
+                    HttpMethod::Post,
+                    "/app/entities/api/work/observe",
+                    vec![],
+                    Some(
+                        json!({"name": "Sam Orr", "entity_id": "sam_2", "entity": who,
+                        "content": "met in spring", "source_day": null}),
+                    ),
+                    json!({"result": {"count": 1}}),
+                ),
+            ),
+            (
+                "observations",
+                vec![who, "--facet", "work"],
+                list(vec![QueryParam::single("limit", "50")]),
+            ),
+            (
+                "observations",
+                vec![who, "--facet", "work", "--all"],
+                list(vec![QueryParam::single("limit", "200"), first]),
+            ),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![found(), call]);
+            let (_, handler) =
+                crate::aggregate::handler_for(&["entities", command]).expect("registered");
+            let output = handler(CommandContext {
+                args: &args.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>(),
+                env: &BTreeMap::new(),
+                stdin: "".into(),
+                transport: &transport,
+                clock: None,
+                files: None,
+                build_identity: None,
+                client_item_ids: None,
+                notification_sink: None,
+                link_pairing: None,
+                link_serve: None,
+                link_status_probe: None,
+            });
+            assert_eq!(output.exit, 0, "{args:?}: {}", output.stderr);
+            assert_eq!(transport.recorded().len(), 2, "{args:?}");
+        }
     }
 
     fn run_delete(args: &[&str], json: Value, answer: Value) -> CommandOutput {

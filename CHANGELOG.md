@@ -16,6 +16,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the entities view, a note you add from a person's page is now always saved to that person, and so is one you add for them in the terminal. before, if someone else in the same facet had the same name, it could be saved to them instead. if two people in one of your facets share a name, check that their notes are where you meant them to be.
+- on the entities view, you can now add someone to a facet from their page when someone else in your journal has the same name. before, your journal could refuse, or add the other person instead.
+- on the entities view, the list no longer shows a dot for a facet you muted.
 - when you chose what an agent may read, "social media" was described as public posts from Bluesky and Atmosphere. it also covers posts and other activity you bring in from Facebook, since 2.0.119, and from LinkedIn, since 2.0.120, including posts that weren't public. now the description says so, and says it covers any social media you add later. what your agents can read hasn't changed. if you turned on social media for an agent and don't want it to read those, turn it off for that agent on the agents view. summaries and entities that draw on them follow their own permissions.
 - on a tablet held sideways, the last views in the side rail could be cut off with nothing to show there were more. the bottom of the rail is now shaded while there's more below, and on some tablets the rows are closer together.
 - on the items view, a transcript's preview no longer repeats its title. it goes on from where the title stops.

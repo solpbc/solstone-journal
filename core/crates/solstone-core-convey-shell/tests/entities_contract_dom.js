@@ -1928,8 +1928,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     composer.querySelector('.btn-primary').click();
     await settle();
     assert.ok(
-      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/observe' && w.body?.content === 'met at quarterly review'),
-      'add note posts to facet observe route'
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/observe' && w.body?.content === 'met at quarterly review' && w.body.entity_id === 'p3'),
+      'add note posts to facet observe route, for the person whose page it is'
     );
 
     // Edit note sends PATCH

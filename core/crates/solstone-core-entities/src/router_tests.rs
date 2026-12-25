@@ -2631,6 +2631,13 @@ async fn summary_and_tidy_share_detection_dates_but_muted_notes_prevent_hiding()
     let (_, list) = call(root, summary).await;
     let (_, groups) = call(root, tidy).await;
     assert_eq!(list["items"][0]["total_observation_count"], 0);
+    // The page draws a dot for each facet that isn't muted.
+    let dots = list["items"][0]["facets"].as_array().unwrap();
+    let muted = |name| &dots.iter().find(|dot| dot["name"] == name).unwrap()["muted"];
+    assert_eq!(
+        (muted("quiet"), muted("work")),
+        (&json!(true), &Value::Null)
+    );
     assert_eq!(groups["id_shaped"]["members"], json!([]));
 }
 

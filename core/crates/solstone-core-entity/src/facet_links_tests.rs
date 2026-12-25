@@ -571,6 +571,20 @@ fn a_name_folder_is_adopted_only_when_no_other_entity_answers_to_it() {
         adoptable_name_folder(&journal.0, "work", "ada", "ada").unwrap(),
         None
     );
+    // Someone else has the name, so the notes can be about either.
+    crate::save_entity_identity(
+        &journal.0,
+        "ada_2",
+        &json!({"id": "ada_2", "name": "Ada Lovelace"}),
+        None,
+    )
+    .unwrap();
+    for id in ["ada", "ada_2"] {
+        assert_eq!(
+            adoptable_name_folder(&journal.0, "work", id, "Ada Lovelace").unwrap(),
+            None
+        );
+    }
 }
 
 #[test]

@@ -1236,8 +1236,8 @@ fn write_link(path: &Path, link: &Map<String, Value>) -> Result<(), LinkFolderEr
 /// The folder of notes written under `name` in `facet` before the entity it
 /// names was linked there, when those notes can only be about `entity_id`: it
 /// is an unlinked folder, the name's slug is not the entity's id, and no other
-/// entity -- live, merged away or deleted -- answers to that slug. Otherwise
-/// `None`, and such a folder is left alone.
+/// entity -- live, merged away or deleted -- answers to that slug or has that
+/// name. Otherwise `None`, and such a folder is left alone.
 pub fn adoptable_name_folder(
     journal: &Path,
     facet: &str,
@@ -1266,6 +1266,20 @@ pub fn adoptable_name_folder(
         .is_some()
     {
         return Ok(None);
+    }
+    for (id, dir) in &live.resolved {
+        if id == entity_id {
+            continue;
+        }
+        let other = super::identity::read_entity_identity(journal, dir)
+            .map_err(|error| LinkFolderError::Resolve(error.to_string()))?;
+        let named = other
+            .as_ref()
+            .and_then(|other| other.value().get("name"))
+            .and_then(Value::as_str);
+        if named.is_some_and(|name| solstone_core_entity_matching::entity_slug(name) == slug) {
+            return Ok(None);
+        }
     }
     Ok(Some(slug))
 }

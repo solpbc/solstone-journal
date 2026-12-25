@@ -3924,13 +3924,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   }
 
   // The entity a request is about: its own id, with the folder this page showed
-  // it in, which the journal checks before it acts. The entity's page and the
-  // journal-wide lists say both, `entity_id` and `id`, and so does a facet's
-  // page of one that isn't in the facet, by its folder alone. A facet's own
-  // entities have just the id. One that lost its id to another folder has none:
-  // its folder goes in its place, and the journal refuses it.
-  function chosenEntity({ id, entity_id: own, needs_attachment: outside }) {
-    return own === undefined && !outside ? { id } : { id: own || id, folder: id };
+  // it in, which the journal checks before it acts. The entity's page, the
+  // journal-wide lists and a facet's page of one that isn't in the facet say
+  // both, `entity_id` and `id`. A facet's own entities have just the id. One
+  // that lost its id to another folder has none: its folder goes in its place,
+  // and the journal refuses it.
+  function chosenEntity({ id, entity_id: own }) {
+    return own === undefined ? { id } : { id: own || id, folder: id };
   }
 
   function chosenEntityUrl(entity, path = '', params = {}) {
@@ -4217,11 +4217,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Attaches an entity to a facet, or detaches it.
   function changeEntityLink(ctx, entity, facet, attach, { description = '', late } = {}) {
     const url = `/app/entities/api/${encodeURIComponent(facet)}`;
+    // Someone else can have its name, so its id says who to attach.
+    const { id: chosenId, folder } = chosenEntity(entity);
     const change = (id) => settleEntitiesChange(ctx, {
       ...(attach ? {
         url,
-        payload: { type: entity.type || 'Person', name: entity.name, description },
-        refused: ['missing_required_field', 'invalid_entity_type', 'entity_blocked'],
+        payload: { entity_id: chosenId, folder, type: entity.type || 'Person', name: entity.name, description },
+        refused: ['missing_required_field', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
       } : {
         url: `${url}/entity/${encodeURIComponent(id)}`,
         method: 'DELETE',
@@ -4233,7 +4235,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       shown: (read) => linkedToFacet(read, facet) === attach,
       late,
     });
-    // Attaching goes by its name and type.
     return attach ? change() : withFacetEntityId(entity, change);
   }
 
@@ -5529,7 +5530,7 @@ function clearObservationGridRange() {
 
 async function fetchAllDetailObservations() {
   const entity = detailObservationState.entity || currentDetailEntity;
-  if (!entity || !entity.name || detailObservationState.loadingAll) return;
+  if (!entity || !entity.id || detailObservationState.loadingAll) return;
   detailObservationState.loadingAll = true;
   const currentToken = detailObservationState.token;
   try {
@@ -5540,7 +5541,7 @@ async function fetchAllDetailObservations() {
     let afterId = 0;
     let hasMore = true;
     while (hasMore) {
-      const url = `/app/entities/api/${encodeURIComponent(currentFacet)}/observations?name=${encodeURIComponent(entity.name)}&limit=200&after_id=${encodeURIComponent(afterId)}`;
+      const url = `/app/entities/api/${encodeURIComponent(currentFacet)}/observations?entity_id=${encodeURIComponent(entity.id)}&limit=200&after_id=${encodeURIComponent(afterId)}`;
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error(window.JournalI18n.render('journal.window.entities.window.explanation.failed.to.load.observations'));
       const data = await res.json();
@@ -6383,20 +6384,21 @@ function setupJournalNoteComposer(entity) {
       saveBtn.disabled = true;
       errBox.hidden = true;
       const close = closesSaved(composer, [textarea, select], saveBtn, shut, errBox);
-      await followChange((late) => settleChange({
+      await followChange((late) => withFacetEntityId(entity, (id) => settleChange({
         url: `/app/entities/api/${encodeURIComponent(chosenFacet)}/observe`,
-        payload: { name: entity.name, content: text },
+        // The id says whose note it is: someone else can have the name.
+        payload: { entity_id: id, name: entity.name, content: text },
         // Another note is another change: neither waits for the other.
         subject: `note-add:${chosenFacet}:${entity.id}:${text}`,
         kind: 'note',
-        refused: ['missing_required_field', 'invalid_request_value', 'entity_merged', 'entity_record_damaged'],
+        refused: ['missing_required_field', 'invalid_request_value', 'entity_merged', 'entity_changed', 'entity_record_damaged'],
         from: `${entityNotesUrl(entity.id)} ${chosenFacet}`,
         // The same words can be there already.
         before: (reader) => readEntitiesNotes(reader, entity.id, chosenFacet),
         check: () => readEntitiesNotes(ctx, entity.id, chosenFacet),
         shown: (notes, was) => [...notes].some(([id, note]) => note.content === text && !note.hidden && !was.has(id)),
         late,
-      }), {
+      })), {
         item: text,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
         done: () => {
