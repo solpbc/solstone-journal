@@ -3051,7 +3051,7 @@ journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = ChatGPT से स�
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = इस जर्नल पर साइन आउट हो गया। पूरा करने के लिए अपनी ChatGPT सेटिंग्स में solstone का कनेक्शन हटाएँ।
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure के गोपनीय GPU पर मॉडल खुद चलाता है। हार्डवेयर की सीमा क्लाउड होस्ट को प्रोसेस होने वाली सामग्री तक पहुँचने से रोकती है। इस प्रक्रिया में कोई तीसरा AI प्रदाता शामिल नहीं है।
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure के गोपनीय GPU पर मॉडल खुद चलाता है। हार्डवेयर की सीमा क्लाउड होस्ट को प्रोसेस होने वाली सामग्री तक पहुँचने से रोकती है। इस प्रक्रिया में तीसरे पक्ष का कोई AI प्रदाता शामिल नहीं है।
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = स्थानीय विश्लेषण के लिए ज़रूरी कुछ फ़ाइलें नहीं मिलीं। जर्नल अपडेट करें और सेटअप की फिर कोशिश करें।
 
@@ -3397,7 +3397,7 @@ journal.window.thinking.lane.languages.confidential = गोपनीय प्�
 
 journal.window.thinking.lane.languages.local = स्थानीय मॉडल अंग्रेज़ी, स्पेनिश, फ़्रेंच, इतालवी और चीनी में सबसे अच्छा लिखता है। दूसरी भाषाओं में यह ज़्यादा गलतियाँ करता है, और थाई और बर्मी में अक्सर गलत लिखता है। आपका अपना मॉडल अपनी अलग खूबियाँ रखता है।
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure के गोपनीय GPU पर मॉडल खुद चलाता है। हार्डवेयर की सीमा क्लाउड होस्ट को प्रोसेस होने वाली सामग्री तक पहुँचने से रोकती है। इस प्रक्रिया में कोई तीसरा AI प्रदाता शामिल नहीं है।
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure के गोपनीय GPU पर मॉडल खुद चलाता है। हार्डवेयर की सीमा क्लाउड होस्ट को प्रोसेस होने वाली सामग्री तक पहुँचने से रोकती है। इस प्रक्रिया में तीसरे पक्ष का कोई AI प्रदाता शामिल नहीं है।
 
 journal.window.thinking.lane.retry.or.use.active = फिर कोशिश करें या { $active_lane } इस्तेमाल करें।
 

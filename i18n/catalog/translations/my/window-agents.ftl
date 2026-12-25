@@ -3010,7 +3010,7 @@ journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = ChatGPT မှ ထ�
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = ဤဂျာနယ်တွင် ထွက်ထားပြီ။ အပြီးလုပ်ရန် ChatGPT ဆက်တင်များတွင် solstone ၏ ချိတ်ဆက်မှုကို ဖြတ်ပါ။
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } က Microsoft Azure ရှိ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသုံး GPU ပေါ်တွင် မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ဟာ့ဒ်ဝဲကာရံမှုကြောင့် cloud လက်ခံစက်က စီမံလုပ်ဆောင်သမျှကို မရောက်နိုင်ပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } က မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ထိုမော်ဒယ်သည် ဒေတာကို လျှို့ဝှက်ထားလျက် စီမံလုပ်ဆောင်သည့် GPU များပေါ်တွင် လည်ပတ်ပြီး ထို GPU များသည် Microsoft Azure ထဲတွင် ရှိသည်။ ၎င်းတို့ကို လက်ခံထားသည့် cloud ကုမ္ပဏီသည် ဟာ့ဒ်ဝဲ၏ ကာရံမှုကြောင့်၊ စီမံလုပ်ဆောင်နေသည့်အရာကို ဝင်ရောက်ကြည့်ရှု၍ မရပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = စက်တွင်း စဉ်းစားမှုအတွက် လိုသော ဖိုင်အချို့ မရှိပါ။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီး ပြန်သတ်မှတ်ကြည့်ပါ။
 
@@ -3316,7 +3316,7 @@ journal.window.thinking.lane.current.can.continue = { $active_lane } ကို �
 
 journal.window.thinking.lane.description.model.requests.stay.on.your.journal = မော်ဒယ် တောင်းဆိုချက်များက ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာပေါ်တွင်သာ ရှိနေမည်။
 
-journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } က လျှို့ဝှက် GPU များပေါ်တွင် မော်ဒယ်ကို လည်ပတ်သည်။
+journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = ဒေတာကို လျှို့ဝှက်ထားလျက် စီမံလုပ်ဆောင်သည့် GPU များပေါ်တွင် { $slot1 } က မော်ဒယ်ကို လည်ပတ်သည်။
 
 journal.window.thinking.lane.description.your.journal.sends.model.requests.to = ဂျာနယ်က မော်ဒယ်တောင်းဆိုချက်များကို ရွေးထားသည့် ဝန်ဆောင်မှုပေးသူ သို့မဟုတ် ချိတ်ဆက်ရာလိပ်စာထံ ပို့သည်။ ကီးများ ဂျာနယ်ထဲတွင်သာ ရှိမည်။
 
@@ -3356,7 +3356,7 @@ journal.window.thinking.lane.languages.confidential = လျှို့ဝှ�
 
 journal.window.thinking.lane.languages.local = စက်တွင်း မော်ဒယ်သည် အင်္ဂလိပ်၊ စပိန်၊ ပြင်သစ်၊ အီတလီနှင့် တရုတ်ဘာသာဖြင့် အကောင်းဆုံး ရေးသည်။ အခြားဘာသာစကားများတွင် အမှားပိုများပြီး ထိုင်းနှင့် မြန်မာဘာသာတွင် မကြာခဏ မှားတတ်သည်။ ကိုယ်ပိုင်မော်ဒယ်တွင် ၎င်း၏ အားသာချက်များ ရှိသည်။
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } က Microsoft Azure ရှိ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသုံး GPU ပေါ်တွင် မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ဟာ့ဒ်ဝဲကာရံမှုကြောင့် cloud လက်ခံစက်က စီမံလုပ်ဆောင်သမျှကို မရောက်နိုင်ပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } က မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ထိုမော်ဒယ်သည် ဒေတာကို လျှို့ဝှက်ထားလျက် စီမံလုပ်ဆောင်သည့် GPU များပေါ်တွင် လည်ပတ်ပြီး ထို GPU များသည် Microsoft Azure ထဲတွင် ရှိသည်။ ၎င်းတို့ကို လက်ခံထားသည့် cloud ကုမ္ပဏီသည် ဟာ့ဒ်ဝဲ၏ ကာရံမှုကြောင့်၊ စီမံလုပ်ဆောင်နေသည့်အရာကို ဝင်ရောက်ကြည့်ရှု၍ မရပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
 
 journal.window.thinking.lane.retry.or.use.active = ထပ်စမ်းပါ သို့မဟုတ် { $active_lane } ကို သုံးပါ။
 
