@@ -109,8 +109,8 @@
       unit = units[index];
     }
     return amount >= 1000 && unit === 'TB'
-      ? (amount / 1000).toFixed(1) + ' PB'
-      : amount.toFixed(1) + ' ' + unit;
+      ? window.JournalI18n.decimal(amount / 1000, 1) + ' PB'
+      : window.JournalI18n.decimal(amount, 1) + ' ' + unit;
   }
 
   // The day the trash erases what moved there: always a date (`tue nov 17`),

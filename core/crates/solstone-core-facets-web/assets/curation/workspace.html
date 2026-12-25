@@ -400,7 +400,7 @@ window.CUR_COPY = CUR_COPY;
 
   function formatSimilarity(value) {
     const number = Number(value || 0);
-    return Number.isFinite(number) ? number.toFixed(2) : '0.00';
+    return Number.isFinite(number) ? window.JournalI18n.decimal(number, 2) : '0.00';
   }
 
   function formatGroupCount(value) {

@@ -1790,8 +1790,8 @@
         return window.JournalI18n.renderHtml(fallback);
       }
       return window.JournalI18n.renderHtml(message, [
-        ['downloaded_gb', (done / 1e9).toFixed(1)],
-        ['total_gb', (total / 1e9).toFixed(1)]
+        ['downloaded_gb', window.JournalI18n.decimal(done / 1e9, 1)],
+        ['total_gb', window.JournalI18n.decimal(total / 1e9, 1)]
       ]);
     }
 
@@ -3897,7 +3897,7 @@
       const n = Number(bytes);
       if (!Number.isFinite(n) || n < 0) return '';
       if (n === 0) return '0 MB';
-      if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+      if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
       if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
       if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
       return `${Math.round(n)} B`;

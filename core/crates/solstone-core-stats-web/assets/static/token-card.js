@@ -208,7 +208,7 @@
   }
 
   function share(value) {
-    return window.JournalI18n.render('journal.window.stats.tokens.share', [['percent', String(Number(value || 0).toFixed(1))]]);
+    return window.JournalI18n.render('journal.window.stats.tokens.share', [['percent', String(window.JournalI18n.decimal(Number(value || 0), 1))]]);
   }
 
   // One provider and one model is the shipped default, and it is the case
@@ -311,10 +311,10 @@
     [...tableData[name]].sort((left, right) => compareRows(left, right, key, direction)).forEach(item => {
       const row = document.createElement('tr');
       if (name === 'providers') {
-        const values = [providerLabel(item.provider), item.requests, number(item.tokens), number(item.cached_tokens), `${Number(item.percent || 0).toFixed(1)}%`];
+        const values = [providerLabel(item.provider), item.requests, number(item.tokens), number(item.cached_tokens), `${window.JournalI18n.decimal(Number(item.percent || 0), 1)}%`];
         row.append(...values.map(cell));
       } else {
-        const values = [item.requests, number(item.tokens), number(item.cached_tokens), `${Number(item.percent || 0).toFixed(1)}%`];
+        const values = [item.requests, number(item.tokens), number(item.cached_tokens), `${window.JournalI18n.decimal(Number(item.percent || 0), 1)}%`];
         row.append(modelCell(item), cell(providerLabel(item.provider)), ...values.map(cell));
       }
       body.append(row);

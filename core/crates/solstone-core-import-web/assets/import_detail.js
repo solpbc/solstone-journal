@@ -185,8 +185,8 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
   function formatFileSize(bytes) {
     const size = numberValue(bytes);
     if (size === null) return null;
-    if (size >= 1e9) return `${(size / 1e9).toFixed(1)} GB`;
-    if (size >= 1e6) return `${(size / 1e6).toFixed(1)} MB`;
+    if (size >= 1e9) return `${window.JournalI18n.decimal(size / 1e9, 1)} GB`;
+    if (size >= 1e6) return `${window.JournalI18n.decimal(size / 1e6, 1)} MB`;
     if (size >= 1000) return `${Math.round(size / 1000)} KB`;
     return `${size} B`;
   }

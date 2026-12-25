@@ -228,7 +228,7 @@
 
   function formatSize(bytes) {
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '';
-    if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
+    if (bytes >= 1e6) return `${global.JournalI18n.decimal(bytes / 1e6, 1)} MB`;
     if (bytes >= 1000) return `${Math.round(bytes / 1000)} KB`;
     return `${bytes} B`;
   }

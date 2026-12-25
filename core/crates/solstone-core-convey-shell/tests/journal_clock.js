@@ -581,4 +581,10 @@ if (!isReverse) {
   ]) assert.strictEqual(elided('fr', same), same);
 }
 
+// A figure keeps the digits `toFixed` gives it and takes the reader's own mark.
+for (const [locale, written] of [['en-US', '1234.5'], ['de', '1234,5'], ['fr', '1234,5'], ['pt-BR', '1234,5'], ['hi', '1234.5']]) {
+  const page = journalContext({ JOURNAL_LOCALE: locale, document: { documentElement: { lang: locale } } });
+  assert.strictEqual(page.JournalI18n.decimal(1234.46, 1), written, locale);
+}
+
 console.log(`CLOCK CASES: ${passedCases} passed`);

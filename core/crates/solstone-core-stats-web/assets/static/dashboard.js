@@ -87,10 +87,10 @@
   // decimal units for the same on-disk figure.
   function fmtBytes(num) {
     const value = Number(num);
-    if (value >= 1e12) return (value / 1e12).toFixed(1) + ' TB';
-    if (value >= 1e9) return (value / 1e9).toFixed(1) + ' GB';
-    if (value >= 1e6) return (value / 1e6).toFixed(1) + ' MB';
-    if (value >= 1000) return (value / 1000).toFixed(1) + ' KB';
+    if (value >= 1e12) return window.JournalI18n.decimal(value / 1e12, 1) + ' TB';
+    if (value >= 1e9) return window.JournalI18n.decimal(value / 1e9, 1) + ' GB';
+    if (value >= 1e6) return window.JournalI18n.decimal(value / 1e6, 1) + ' MB';
+    if (value >= 1000) return window.JournalI18n.decimal(value / 1000, 1) + ' KB';
     return String(Math.round(value)) + ' B';
   }
 
@@ -98,13 +98,13 @@
   function fmtTokens(num) {
     const value = Number(num);
     if (value >= 1e9) {
-      return (value / 1e9).toFixed(1) + '\u2009B';
+      return window.JournalI18n.decimal(value / 1e9, 1) + '\u2009B';
     }
     if (value >= 1e6) {
-      return (value / 1e6).toFixed(1) + '\u2009M';
+      return window.JournalI18n.decimal(value / 1e6, 1) + '\u2009M';
     }
     if (value >= 1e3) {
-      return (value / 1e3).toFixed(1) + '\u2009K';
+      return window.JournalI18n.decimal(value / 1e3, 1) + '\u2009K';
     }
     return String(Math.round(value));
   }
@@ -241,8 +241,8 @@
       });
 
       // Create stacked segments
-      const hours = [['audio', d.audio.toFixed(1)], ['screen', d.screen.toFixed(1)]];
-      const stackArgs = [['day', fmtDay(d.day)], ['total', total.toFixed(1)], ...hours];
+      const hours = [['audio', window.JournalI18n.decimal(d.audio, 1)], ['screen', window.JournalI18n.decimal(d.screen, 1)]];
+      const stackArgs = [['day', fmtDay(d.day)], ['total', window.JournalI18n.decimal(total, 1)], ...hours];
       if (d.bytes) stackArgs.push(['storage', fmtBytes(d.bytes)]);
       const stackLabel = window.JournalI18n.render(d.bytes
         ? 'journal.window.stats.chart.hours.caption.disk'
@@ -273,7 +273,7 @@
       bar.appendChild(stack);
 
       if (total > 0) {
-        const formatted = total > 10 ? Math.round(total) : total.toFixed(1);
+        const formatted = total > 10 ? Math.round(total) : window.JournalI18n.decimal(total, 1);
         bar.appendChild(el('div', {className: 'bar-value'}, [window.JournalI18n.render(
           'journal.window.stats.chart.hours.value', [['hours', String(formatted)]])]));
         const tipArgs = [['day', d.day], ...hours];

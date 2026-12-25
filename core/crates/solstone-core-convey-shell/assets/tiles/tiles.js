@@ -176,12 +176,12 @@
     if (n < 1000) return `${Math.round(n)} B`;
     if (n < 1e6) {
       const kb = n / 1000;
-      return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+      return `${kb < 10 ? window.JournalI18n.decimal(kb, 1) : Math.round(kb)} KB`;
     }
     if (n < 1e9) {
-      return `${(n / 1e6).toFixed(1)} MB`;
+      return `${window.JournalI18n.decimal(n / 1e6, 1)} MB`;
     }
-    return `${(n / 1e9).toFixed(1)} GB`;
+    return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
   }
 
   function sanitizeAsciiFilename(name) {

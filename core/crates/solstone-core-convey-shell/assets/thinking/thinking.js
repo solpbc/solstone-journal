@@ -725,8 +725,8 @@ window.SolViews.register('thinking', (() => {
     if (received === null || received === undefined || total === null || total === undefined) return '';
     const gb = 1e9;
     return window.JournalI18n.render('journal.window.thinking.local.download.quantity', [
-      ['received', (Number(received) / gb).toFixed(1)],
-      ['total', (Number(total) / gb).toFixed(1)],
+      ['received', window.JournalI18n.decimal(Number(received) / gb, 1)],
+      ['total', window.JournalI18n.decimal(Number(total) / gb, 1)],
     ]);
   }
 
@@ -6185,7 +6185,7 @@ window.SolViews.register('thinking', (() => {
   function formatLocalDownloadSize(bytes) {
     const n = Number(bytes || 0);
     if (!Number.isFinite(n) || n <= 0) return '';
-    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
     if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
     return '';
   }
@@ -6194,7 +6194,7 @@ window.SolViews.register('thinking', (() => {
     const n = Number(bytes);
     if (!Number.isFinite(n) || n < 0) return '';
     if (n === 0) return '0 MB';
-    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
     if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
     if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
     return `${Math.round(n)} B`;

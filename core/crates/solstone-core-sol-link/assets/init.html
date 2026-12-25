@@ -417,7 +417,7 @@
         val /= 1000;
         unitIdx++;
       }
-      const formatted = Number.isInteger(val) ? String(val) : (Math.round(val * 10) / 10).toFixed(1);
+      const formatted = Number.isInteger(val) ? String(val) : window.JournalI18n.decimal(Math.round(val * 10) / 10, 1);
       return `${formatted} ${units[unitIdx]}`;
     }
 

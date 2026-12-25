@@ -31,7 +31,7 @@
       idx += 1;
     }
     if (idx === 0) return `${Math.round(value)} B`;
-    return `${value >= 100 ? value.toFixed(0) : value.toFixed(1)} ${units[idx]}`;
+    return `${value >= 100 ? value.toFixed(0) : global.JournalI18n.decimal(value, 1)} ${units[idx]}`;
   }
 
   function formatRate(bytesPerSec) {

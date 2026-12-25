@@ -597,7 +597,7 @@
       val /= 1000;
       idx += 1;
     }
-    return idx === 0 ? `${val} B` : `${val.toFixed(1)} ${units[idx]}`;
+    return idx === 0 ? `${val} B` : `${window.JournalI18n.decimal(val, 1)} ${units[idx]}`;
   }
 
   function clearSpeechBytes() {
@@ -874,7 +874,7 @@
     const n = Number(bytes);
     if (!Number.isFinite(n) || n < 0) return '';
     if (n === 0) return '0 MB';
-    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
     if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
     if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
     return `${Math.round(n)} B`;
@@ -1325,9 +1325,9 @@
     const n = Number(bytes);
     if (!Number.isFinite(n) || n < 0) return '';
     if (n === 0) return '0 MB';
-    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
     if (n >= 1e8) return `${Math.round(n / 1e6)} MB`;
-    if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+    if (n >= 1e6) return `${window.JournalI18n.decimal(n / 1e6, 1)} MB`;
     if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
     return `${Math.round(n)} B`;
   }
@@ -2441,9 +2441,9 @@
     const value = Number(bytes);
     if (!Number.isFinite(value) || value < 0) return '';
     if (value < 1000) return `${Math.round(value)} B`;
-    if (value < 1e6) return `${(value / 1e3).toFixed(1)} KB`;
-    if (value < 1e9) return `${(value / 1e6).toFixed(1)} MB`;
-    return `${(value / 1e9).toFixed(1)} GB`;
+    if (value < 1e6) return `${window.JournalI18n.decimal(value / 1e3, 1)} KB`;
+    if (value < 1e9) return `${window.JournalI18n.decimal(value / 1e6, 1)} MB`;
+    return `${window.JournalI18n.decimal(value / 1e9, 1)} GB`;
   }
 
   function integritySegmentHref(day, stream, segment) {

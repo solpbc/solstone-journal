@@ -14950,7 +14950,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         progressEl.append(playingLabel, bar);
         if (Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0) {
           const dur = document.createElement('div');
-          dur.textContent = `${Number(sample.duration_s).toFixed(1)}s`;
+          dur.textContent = `${window.JournalI18n.decimal(Number(sample.duration_s), 1)}s`;
           progressEl.appendChild(dur);
         }
         playBtn.onclick = () => toggleVoiceSamplePlayback(sample, playBtn, progressEl, barFill, statusNote);

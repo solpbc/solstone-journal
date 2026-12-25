@@ -1158,7 +1158,7 @@ button.map-month-row:hover { background: var(--cream); }
 
   function bytes(value) {
     const size = Number(value) || 0;
-    if (size >= 1e9) return `${(size / 1e9).toFixed(1)} GB`;
+    if (size >= 1e9) return `${window.JournalI18n.decimal(size / 1e9, 1)} GB`;
     return `${Math.max(1, Math.round(size / 1e6))} MB`;
   }
 
@@ -2861,7 +2861,7 @@ button.map-month-row:hover { background: var(--cream); }
     const reference = tie ? 'first' : isTrip ? 'trip' : 'month';
     const dx = c.cx - a.cx, dy = c.cy - a.cy, km = Math.hypot(dx, dy) / 1000;
     const direction = COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-    const distance = km < 10 ? km.toFixed(1).replace(/\.0$/, '') : Math.round(km);
+    const distance = km < 10 ? window.JournalI18n.decimal(km, 1).replace(/[.,]0$/, '') : Math.round(km);
     return window.JournalI18n.render(`journal.window.map.month.area.distance.${reference}`, [
       ['distance', String(distance)], ['direction', direction],
     ]);

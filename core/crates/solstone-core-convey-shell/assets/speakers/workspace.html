@@ -6742,7 +6742,7 @@ function runOverview(ctx, page) {
       : window.JournalI18n.render('journal.window.entities.copy.voice.remove.confirm');
     const keepLabel = window.JournalI18n.render('journal.window.entities.copy.voice.remove.cancel');
     const durLabel = Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0
-      ? `<span>${Number(sample.duration_s).toFixed(1)}s</span>`
+      ? `<span>${window.JournalI18n.decimal(Number(sample.duration_s), 1)}s</span>`
       : '';
 
     return `

@@ -116,6 +116,14 @@
       ?? `${hour}:${String(minute).padStart(2, '0')}`;
   }
 
+  // A figure to a fixed number of decimals, such as "3.4", with the reader's
+  // own decimal mark. Only the mark differs from what `toFixed` writes.
+  const decimalMark = hasLocalDates
+    ? new Intl.NumberFormat(language).formatToParts(0.5).find(({ type }) => type === 'decimal').value : '.';
+  function decimal(value, digits) {
+    return value.toFixed(digits).replace('.', decimalMark);
+  }
+
   // Whether the reader's clock runs to 24 hours, so no hour needs an AM or PM.
   const clock24 = language !== sourceLocale && (!hasLocalDates
     || /^h2/.test(new Intl.DateTimeFormat(language, { hour: 'numeric' }).resolvedOptions().hourCycle));
@@ -340,6 +348,7 @@
     dateInSentence,
     filterText,
     formatClock,
+    decimal,
     clock24,
     renderMarkup,
     renderEnglishMarkup: (id, args, bindings) => renderMarkup(id, args, bindings, sourceLocale),

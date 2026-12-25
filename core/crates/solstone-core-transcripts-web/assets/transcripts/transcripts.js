@@ -2256,8 +2256,8 @@
       if (!bytes) return '';
       if (bytes < 1000) return bytes + ' B';
       if (bytes < 1e6) return (bytes / 1000).toFixed(0) + ' KB';
-      if (bytes < 1e9) return (bytes / 1e6).toFixed(1) + ' MB';
-      return (bytes / 1e9).toFixed(2) + ' GB';
+      if (bytes < 1e9) return window.JournalI18n.decimal(bytes / 1e6, 1) + ' MB';
+      return window.JournalI18n.decimal(bytes / 1e9, 2) + ' GB';
     }
 
     // seg.stream is a raw internal identifier (e.g. "device_watch-audio",
@@ -3464,7 +3464,7 @@
       const n = Number(bytes);
       if (!Number.isFinite(n) || n < 0) return '';
       if (n === 0) return '0 MB';
-      if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+      if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
       if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
       if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
       return `${Math.round(n)} B`;
