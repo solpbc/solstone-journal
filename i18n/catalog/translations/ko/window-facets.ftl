@@ -462,7 +462,7 @@ journal.window.atmosphere.transfer.code = 전송 코드 보기
 
 journal.window.atmosphere.transfer.empty = 대기 중인 전송 코드가 없습니다. 새 호스트나 전송 페이지에서 코드를 요청한 다음 다시 확인하세요.
 
-journal.window.atmosphere.transfer.warning = 영구 ID를 옮겨 달라고 직접 요청했고 새 호스트를 확인한 경우에만 이 코드를 입력하세요. 이 코드를 가지고 있고 Atmosphere 계정에 접근할 수 있는 사람은 누구나 신원을 옮길 수 있습니다.
+journal.window.atmosphere.transfer.warning = 영구 ID를 옮겨 달라고 직접 요청했고 새 호스트를 확인한 경우에만 이 코드를 입력하세요. 이 코드가 있고 Atmosphere 계정에 접근할 수 있는 사람은 누구나 신원을 옮길 수 있습니다.
 
 journal.window.atmosphere.type.handle = 확인하려면 아래 이름을 입력하세요
 
@@ -1802,7 +1802,7 @@ journal.window.facets.experiences.empty.day.view.activities = 활동 보기
 
 journal.window.facets.experiences.empty.day.with.activities =
     { $quantity ->
-       *[other] 활동 { $count }개는 활동에 남았습니다. 내 저널은 눈에 띄는 에피소드만 경험으로 만들며, 직접 시작할 수도 있습니다.
+       *[other] 활동 { $count }개는 활동 화면에 남았습니다. 내 저널은 눈에 띄는 에피소드만 경험으로 만들며, 직접 시작할 수도 있습니다.
     }
 
 journal.window.facets.experiences.empty.facet.body = 다른 패싯에 둘러볼 수 있는 경험이 있습니다.
@@ -1847,7 +1847,7 @@ journal.window.facets.experiences.error.confirm.space.created.try.again.finish.l
 
 journal.window.facets.experiences.error.experience.changed.being.shared = 공유하는 동안 경험이 바뀌었습니다.
 
-journal.window.facets.experiences.error.experience.no.visible.activities.share = 이 경험에는 공유할 표시된 활동이 없습니다.
+journal.window.facets.experiences.error.experience.no.visible.activities.share = 이 경험에는 표시되는 활동이 없어 공유할 수 없습니다.
 
 journal.window.facets.experiences.error.find.account = 내 저널이 그 계정을 찾지 못했습니다.
 
@@ -2000,7 +2000,7 @@ journal.window.facets.experiences.hide.activities.none = 이 경험을 숨겼습
 
 journal.window.facets.experiences.hide.activities.shown =
     { $quantity ->
-       *[other] 이 경험을 숨겼습니다. 이 경험의 활동 { $count }개는 아직 검색과 연결된 에이전트에 표시됩니다. 그 활동도 숨길 수 있습니다.
+       *[other] 이 경험을 숨겼습니다. 이 경험의 활동 { $count }개는 여전히 검색과 연결된 에이전트에 표시됩니다. 그 활동도 숨길 수 있습니다.
     }
 
 journal.window.facets.experiences.hide.error = 이 경험을 숨기지 못했습니다. 변경된 내용은 없습니다.
@@ -2397,7 +2397,7 @@ journal.window.facets.experiences.sheet.group.photos = 사진
 
 journal.window.facets.experiences.sheet.group.places = 장소
 
-journal.window.facets.experiences.sheet.named = { $where }에 아직 { $first } 이름이 나옵니다.
+journal.window.facets.experiences.sheet.named = { $where }에 여전히 { $first } 이름이 나옵니다.
 
 journal.window.facets.experiences.sheet.named.fix.activity = 활동에서 이름을 빼려면 그 활동을 제외하세요.
 
@@ -2427,14 +2427,14 @@ journal.window.facets.experiences.sheet.review.heading = 공유한 뒤 새로 �
 
 journal.window.facets.experiences.sheet.review.help = 내 저널이 추가한 항목입니다. { $name }에게 전달할 항목을 선택하세요. 선택하지 않은 항목은 전달되지 않습니다.
 
-journal.window.facets.experiences.sheet.scope = { $name }에게 전달됨: 제목, 요약, 일어난 시각, 그리고 { $parts }.
+journal.window.facets.experiences.sheet.scope = { $name }에게 전달될 내용: 제목, 요약, 일어난 시각, 그리고 { $parts }.
 
 journal.window.facets.experiences.sheet.scope.left =
     { $quantity ->
        *[other] { $count }개 제외됨.
     }
 
-journal.window.facets.experiences.sheet.scope.only = { $name }에게 전달됨: 제목, 요약, 일어난 시각.
+journal.window.facets.experiences.sheet.scope.only = { $name }에게 전달될 내용: 제목, 요약, 일어난 시각.
 
 journal.window.facets.experiences.sheet.signin.action = Atmosphere로 로그인
 
@@ -2494,7 +2494,7 @@ journal.window.facets.experiences.signin.paste.more = 브라우저가 다른 컴
 
 journal.window.facets.experiences.signin.paste.submit = 로그인 마치기
 
-journal.window.facets.experiences.signin.waiting = 열린 페이지에서 로그인을 마치세요. 끝나면 이 화면이 저절로 계속됩니다.
+journal.window.facets.experiences.signin.waiting = 열린 페이지에서 로그인을 마치세요. 끝나면 이 화면이 저절로 이어집니다.
 
 journal.window.facets.experiences.signin.where.help = 선택 사항입니다. { $default_host }에서 로그인하려면 비워 두고, 그렇지 않으면 핸들이나 개인 서버 주소를 입력하세요.
 
@@ -2514,7 +2514,7 @@ journal.window.facets.experiences.tab.received = 나에게 공유됨
 
 journal.window.facets.experiences.tab.yours = 내 경험
 
-journal.window.facets.experiences.tip.body = 경험은 눈에 띄는 대화, 외출 또는 이어진 작업에서 나온 하나 이상의 활동을 한데 모읍니다. 다른 활동은 활동에 그대로 남으며, 그중 어떤 활동이든 직접 경험으로 묶을 수 있습니다.
+journal.window.facets.experiences.tip.body = 경험은 눈에 띄는 대화, 외출 또는 이어진 작업에서 나온 하나 이상의 활동을 한데 모읍니다. 다른 활동은 활동 화면에 그대로 남으며, 그중 어떤 활동이든 직접 경험으로 묶을 수 있습니다.
 
 journal.window.facets.experiences.tip.dismiss = 확인
 
@@ -2566,7 +2566,7 @@ journal.window.link.back = ← 뒤로
 
 journal.window.link.heading = 이 소스를 열 수 없습니다
 
-journal.window.link.invalid = 내 저널은 이 링크를 따라가지 않습니다.
+journal.window.link.invalid = 내 저널은 이 링크로 이동하지 않습니다.
 
 journal.window.link.open.journal = 내 저널 열기
 
@@ -2633,7 +2633,7 @@ journal.window.shared.app.visible.text.reference = 참조 코드:
 
 journal.window.shared.app.visible.text.server.reason = 서버 사유:
 
-journal.window.shared.app.visible.text.still.working = 아직 작업 중…
+journal.window.shared.app.visible.text.still.working = 아직 처리 중…
 
 journal.window.shared.app.visible.text.time = 일시:
 
@@ -3381,7 +3381,7 @@ journal.window.year.copy.error.this.didn.t.load = 불러오지 못했습니다.
 
 journal.window.year.copy.find.find.a.place.or.a.name = 장소나 이름 찾기
 
-journal.window.year.copy.layer.label.what.to.count = 셀 항목
+journal.window.year.copy.layer.label.what.to.count = 집계할 항목
 
 journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = 이름을 표시하지 않았습니다. 어떤 이름을 빼야 하는지 내 저널이 확인하지 못했습니다.
 
@@ -3465,13 +3465,13 @@ journal.window.year.thread.cell.week.days =
 journal.window.year.thread.days.in.year =
     { $days_quantity ->
        *[other] { $year }년에 { $days_count }일({ $first_day }~{ $last_day }), { $weeks_quantity ->
-        *[other] { $weeks_count }개 주에 걸쳐 나옵니다.
+        *[other] { $weeks_count }주에 걸쳐 나옵니다.
         }
     }
 
 journal.window.year.thread.empty = { $year }년에는 장소나 이름이 없습니다.
 
-journal.window.year.thread.find.empty = { $year }년에는 그 이름을 가진 항목이 없습니다.
+journal.window.year.thread.find.empty = { $year }년에는 그 이름의 항목이 없습니다.
 
 journal.window.year.thread.group.name.count =
     { $total_quantity ->
