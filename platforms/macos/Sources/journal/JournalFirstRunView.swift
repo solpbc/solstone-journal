@@ -455,15 +455,15 @@ struct JournalFirstRunView: View {
                             .accessibilityLabel(nameLabel)
                             .accessibilityHint(nameHelp)
 
-                            if !isLockedResume {
+                            // A name error takes the help's place. With both, a longer language
+                            // pushed the error itself under the footer at 880 x 580.
+                            if let failure = model.nameFailure, !failure.isEmpty {
+                                SetupErrorText(failure)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } else if !isLockedResume {
                                 Text(nameHelp)
                                     .font(.system(size: 12))
                                     .foregroundStyle(SetupChromeColor.faintInk(for: colorScheme))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-
-                            if let failure = model.nameFailure, !failure.isEmpty {
-                                SetupErrorText(failure)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
