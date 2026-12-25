@@ -1215,11 +1215,16 @@ fn load_imports(
 }
 
 fn humanize_import_source_type(source_type: &str, locale: &str) -> String {
-    if source_type.eq_ignore_ascii_case("generic") {
-        crate::window_catalog::text(locale, "journal.window.items.import.generic")
-    } else {
-        source_type.replace(['_', '-'], " ")
-    }
+    let message = match source_type {
+        "text" => "journal.window.import.import.source.names.text.text",
+        "image" => "journal.window.import.import.source.names.image.image",
+        "document" => "journal.window.import.import.source.names.document.document",
+        "audio_archive" => "journal.window.import.import.source.names.audio.archive.audio.archive",
+        other if other.eq_ignore_ascii_case("generic") => "journal.window.items.import.generic",
+        // The rest are named for the app they came from.
+        _ => return source_type.replace(['_', '-'], " "),
+    };
+    crate::window_catalog::text(locale, message)
 }
 
 fn format_import_date(ts: &str, today: &str, locale: &str) -> String {
@@ -5599,6 +5604,22 @@ mod tests {
     use axum::http::Request;
     use solstone_core_format::obsidian::{NoteEntry, render_transcript};
     use tower::ServiceExt;
+
+    #[test]
+    fn an_import_type_that_is_a_word_is_said_in_the_readers_language() {
+        for kind in ["text", "image", "document"] {
+            assert_eq!(super::humanize_import_source_type(kind, "en-US"), kind);
+            assert_ne!(super::humanize_import_source_type(kind, "es-419"), kind);
+        }
+        assert_eq!(
+            super::humanize_import_source_type("audio_archive", "en-US"),
+            "audio archive"
+        );
+        assert_eq!(
+            super::humanize_import_source_type("day_one", "de"),
+            "day one"
+        );
+    }
 
     #[test]
     fn an_import_is_dated_in_the_readers_language() {

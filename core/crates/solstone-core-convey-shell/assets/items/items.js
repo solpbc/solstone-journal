@@ -51,6 +51,17 @@
     return sub;
   }
 
+  // What a file is, said in the reader's language. A format's own name, such
+  // as PDF or Markdown, is the same in every language.
+  const FORMAT_WORDS = {
+    text: 'journal.window.items.sub.text',
+    audio: 'journal.window.items.sub.audio',
+    transcript: 'journal.window.shared.import.item.kind.transcript',
+  };
+  function formatLabel(label) {
+    return Object.hasOwn(FORMAT_WORDS, label) ? t(FORMAT_WORDS[label]) : label;
+  }
+
   function stateFromSearch(search) {
     const params = new URLSearchParams(search || '');
     const rawKind = params.get('kind');
@@ -327,7 +338,7 @@
     // A small copy has a name of the journal's own, which says nothing.
     if (!d.small_copy) {
       if (d.filename && !sameLabel(d.filename, d.title) && !sameLabel(d.filename, sourceLabel)) parts.push(d.filename);
-      if (d.format_label) parts.push(d.format_label);
+      if (d.format_label) parts.push(formatLabel(d.format_label));
     }
     if (typeof d.pages === 'number' && d.pages > 0) {
       parts.push(t('journal.window.items.count.pages', [
@@ -877,7 +888,7 @@
       const top = el(doc, 'div', 'items-row-top');
       top.appendChild(el(doc, 'span', 'items-row-title', item.title || ''));
       if (item.format_label) {
-        top.appendChild(el(doc, 'span', 'items-row-badge', item.format_label));
+        top.appendChild(el(doc, 'span', 'items-row-badge', formatLabel(item.format_label)));
       }
       row.appendChild(top);
 
