@@ -6269,6 +6269,13 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   await page.menu('support');
   await page.clock.advance(11000);
   assert.strictEqual(page.window.solPlaces.held().following, false, 'and nothing is followed for good');
+  page.window.scrollY = 850;
+  await page.menu('home');
+  page.window.scrollY = 0;
+  page.server.answers.set('/app/support/workspace', page.server.html(keeperMarkup('support').replace(/data-place="/g, 'data-was="')));
+  await page.menu('support');
+  assert.strictEqual(page.main().querySelector('[data-place="support:b"]'), null);
+  assert.strictEqual(page.window.scrollY, 850, 'with none of its rows left, the page is as far down as it was');
 });
 
 asyncCase('places: pressing the menu for the view on the page leaves it as it is, and today is always today', async () => {

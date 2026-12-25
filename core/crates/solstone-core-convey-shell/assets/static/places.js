@@ -366,19 +366,21 @@
   }
 
   function put(place) {
-    let page = false;
+    // A row of the page that is there, even folded away, says where it stands. With
+    // none left, the page goes back as far down as it was.
+    let known = false;
     for (const { key, top } of place.rows) {
       const row = rowOf(key);
-      if (!row || !drawnAt(row)) continue;
+      if (!row) continue;
       const { box } = scrollerOf(row);
-      if (!box) page = true;
-      scrollBox(box, topOf(row, box) - top);
+      if (!box) known = true;
+      if (drawnAt(row)) scrollBox(box, topOf(row, box) - top);
     }
     for (const box of boxes()) {
       const kept = place.boxes.find(({ name }) => name === box.getAttribute('data-place-scroll'));
       if (kept && !place.rows.some(({ key }) => { const row = rowOf(key); return row && box.contains(row); })) box.scrollTop = kept.top;
     }
-    if (!page && !place.rows.length) window.scrollTo(0, place.y);
+    if (!known) window.scrollTo(0, place.y);
   }
 
   // The scroll alone, for the first frame of a view that has drawn already.
