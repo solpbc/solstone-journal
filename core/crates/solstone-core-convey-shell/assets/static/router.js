@@ -345,10 +345,24 @@
     go(new URL(place.href, window.location.href), 'push', { intent: 'return', place });
   }
 
-  // The dialog on top, unless it is a glance, which has an entry of its own.
+  // The dialog on top, unless it is a glance, which has an entry of its own. A
+  // native one lies over everything. The lock's is the page's cover, not a layer.
   function dialogOnTop() {
-    const dialog = document.querySelector('[data-convey-active-dialog]');
+    const native = Array.from(document.querySelectorAll('dialog[open]')).filter((node) => node.id !== 'dashboard-lock-screen').pop();
+    const dialog = native || document.querySelector('[data-convey-active-dialog]');
     return dialog && !dialog.closest('.sol-glance') ? dialog : null;
+  }
+
+  // As Escape does it. A script's Escape closes no native dialog, so that one is
+  // asked, and can say no as it does to the key.
+  function putAway(dialog) {
+    if (!dialog.matches('dialog')) {
+      (document.activeElement || document.body).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    } else if (typeof dialog.requestClose === 'function') {
+      dialog.requestClose();
+    } else if (dialog.dispatchEvent(new window.Event('cancel', { cancelable: true }))) {
+      dialog.close();
+    }
   }
 
   // What a phone's own Back would undo: what is open over the view or on its way
@@ -369,8 +383,8 @@
   function back() {
     const state = backState();
     if (state === 'none') return false;
-    // Every dialog closes on Escape, the one on top first.
-    if (dialogOnTop()) (document.activeElement || document.body).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    const dialog = dialogOnTop();
+    if (dialog) putAway(dialog);
     else if (undoing || restoring) return true;
     else if (layer) undo(-1);
     else if (state === 'layer') window.solMoves.current().end('cancelled');
@@ -914,7 +928,9 @@
     // Asked last: the owner can type for as long as the link is out.
     if (!mayGo()) return;
     target.whole = true;
-    if (move.commit()) fullLoad(target.url, stampKey, mode);
+    if (!move.commit()) return;
+    window.solPlaces?.loadAgreed();
+    fullLoad(target.url, stampKey, mode);
   }
 
   // The lock is up. The owner's move loads the address it asked for, whose own
@@ -1032,7 +1048,6 @@
     let install = null;
     let ask = false;
     let lost = null;
-    let gone = false;
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
       const risk = window.solPlaces?.risk({ whole: true });
       ask = !covers(agreed, risk) && (edited() || !!risk);
@@ -1046,9 +1061,6 @@
       if (!app || !app.workspace_url) return loadNewBuild(move, target, SHELL_BUILD_RELOAD_STAMP_KEY);
       try {
         return await change(move, target, app, mode, place, () => {
-          // The journal it was kept from isn't the one that answers now.
-          gone = !!place?.gone;
-          if (gone) return false;
           // The view stayed in use while this one was read, so ask again now.
           lost = unasked();
           return !lost;
@@ -1060,7 +1072,6 @@
         return loadNewBuild(move, target, BUILD_RELOAD_STAMP_KEY);
       }
     });
-    if (gone) return mode === 'pop' ? result : go(new URL(`/app/${encodeURIComponent(name)}/`, window.location.href), mode, { intent });
     if (lost) return askAbout(lost);
     return ask ? askFirst(url, mode, trip) : result;
   }

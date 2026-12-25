@@ -6414,7 +6414,6 @@ asyncCase('leaving: a page load asks for work on any view, and for work that onl
   await page.menu('sources');
   assert.strictEqual(page.asked.length, 1, 'a move in the page leaves it running');
   await page.menu('support');
-  page.window.solPlaces.clear();
   page.click('/app/settings/?tab=2');
   await page.clock.advance(50);
   assert.strictEqual(page.asked.at(-1).message, 'an upload is running');
@@ -6608,40 +6607,72 @@ asyncCase('places: another journal, or the end of the owner\'s access, clears al
   assert.strictEqual(last(support.places), null);
 });
 
-asyncCase('places: a journal that changes while a kept view is on its way opens that view empty, and the old draft is never kept again', async () => {
+const leftJournal = (page) => page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+
+asyncCase('places: once the journal is left nothing kept is there, nothing more is kept, and no question holds the page', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;
-  let ended = 0;
-  page.window.addEventListener('sol-places-ended', () => { ended += 1; });
   sources.save = { state: 'old journal', unfinished: true };
   await page.menu('sources');
   await page.menu('support');
   support.save = { state: 'old draft', unfinished: true };
   page.window.solPlaces.holdPage(() => true);
-  let arrive;
-  sources.wait = new Promise((resolve) => { arrive = resolve; });
-  page.focusOn('support-b');
+  assert.strictEqual(page.window.listenerCount('beforeunload'), 1);
+  leftJournal(page);
+  assert.strictEqual(page.window.listenerCount('beforeunload'), 0);
+  assert.strictEqual(page.window.solPlaces.risk({ whole: true }), null);
   await page.menu('sources');
-  assert.strictEqual(last(sources.needs), 'old journal');
-  page.window.solPlaces.clear();
-  assert.strictEqual(ended, 1);
-  arrive();
-  sources.wait = undefined;
-  await page.clock.advance(50);
-  assert.ok(page.view('sources'));
-  assert.deepStrictEqual([last(sources.places), page.address(), page.asked.length], [null, '/app/sources/', 0]);
   await page.menu('support');
-  assert.strictEqual(last(support.places), null, 'the view that was on the page kept nothing');
-  await page.loads('/app/settings/?tab=2', async () => { sources.save = support.save = {}; page.click('/app/settings/?tab=2'); return true; });
-  assert.strictEqual(page.asked.length, 0, 'and no hold is left from before');
-  // Views opened since then keep their places as ever.
-  const next = await keeperPage();
-  next.window.solPlaces.clear();
-  await next.menu('sources');
-  next.kept.sources.save = { state: 'new journal' };
-  await next.menu('support');
-  await next.menu('sources');
-  assert.strictEqual(last(next.kept.sources.places), 'new journal');
+  assert.deepStrictEqual([last(sources.places), last(support.places), page.asked.length], [null, null, 0]);
+});
+
+asyncCase('leaving: the browser asks only while something is held, and not for a load the owner agreed to', async () => {
+  const page = await keeperPage();
+  const asks = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  assert.deepStrictEqual([asks(), page.window.listenerCount('beforeunload')], [false, 0]);
+  let held = true;
+  const release = page.window.solPlaces.holdPage(() => { if (held === 'broken') throw new Error('no answer'); return held; });
+  assert.strictEqual(asks(), true);
+  held = false;
+  assert.strictEqual(asks(), false);
+  held = 'broken';
+  assert.strictEqual(asks(), true);
+  page.click('/app/settings/?tab=2');
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.length, 1);
+  await page.answer(true);
+  await page.clock.advance(50);
+  assert.deepStrictEqual(Array.from(page.record.assigned), ['/app/settings/']);
+  assert.deepStrictEqual([asks(), asks()], [false, true], 'the load that was agreed to, and one after it');
+  release();
+  assert.strictEqual(page.window.listenerCount('beforeunload'), 0);
+});
+
+asyncCase('a phone\'s Back: a native dialog is asked to close, and the lock\'s own is no layer', async () => {
+  const page = await keeperPage();
+  const router = page.window.solRouter;
+  const native = (id, own = {}) => {
+    const dialog = Object.assign(page.document.createElement('dialog'), { id }, own);
+    dialog.setAttribute('open', '');
+    page.document.body.appendChild(dialog);
+    return dialog;
+  };
+  native('dashboard-lock-screen');
+  assert.strictEqual(router.backState(), 'none');
+  let asked = 0;
+  const photo = native('photo', { requestClose() { asked += 1; photo.remove(); } });
+  assert.deepStrictEqual([router.backState(), router.back(), asked, router.backState()], ['layer', true, 1, 'none']);
+  let closed = 0;
+  const older = native('older', { close() { closed += 1; older.remove(); } });
+  let keep = true;
+  older.addEventListener('cancel', (event) => { if (keep) event.defaultPrevented = true; });
+  assert.deepStrictEqual([router.back(), closed, router.backState()], [true, 0, 'layer'], 'it said no');
+  keep = false;
+  assert.deepStrictEqual([router.back(), closed, router.backState()], [true, 1, 'none']);
 });
 
 asyncCase('leaving: a view that can\'t say what it holds is asked about, never dropped without a word', async () => {

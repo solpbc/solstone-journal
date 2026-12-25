@@ -262,9 +262,7 @@ root, as before.
 - Never put a password, a code, a PIN, a key, consent, an open confirmation or
   anything already sent in `state`. It stays in this page's memory: never in an
   address, storage, a log or a message to the app around the page. It ends with
-  the page, when the owner's access ends, and when another journal answers. The
-  window then hears `sol-places-ended`, for a file or a leave question of its own
-  that a view holds in the page.
+  the page, when the owner's access ends, and when another journal answers.
 - When `save()` or `blocks()` throws, or `state` can't be written as JSON, the
   owner is asked before the view goes.
 - `blocks()` is for work `state` can't hold, such as a chosen file. It answers
@@ -273,7 +271,8 @@ root, as before.
   own `popstate` it passes `{ back: true }`: that puts the address back while it
   asks, and a yes takes the step again.
 - `solPlaces.holdPage(fn)` returns a release. It is for work that goes on after
-  the view has gone, such as an upload: only a whole page load asks about it.
+  the view has gone, such as an upload: only a whole page load asks about it. The
+  browser's own leave question comes from here too, so a view adds none.
 - A return gets the state as `ctx.place`, and as `route.place` in `needs`. Both are
   `null` on any other arrival, and it is there again on "try again".
 - Mark each row with `data-place="<stable id>"` and each control in it with

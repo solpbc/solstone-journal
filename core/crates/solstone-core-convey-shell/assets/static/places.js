@@ -266,7 +266,39 @@
   // stops it. `fn` answers as `blocks` does.
   function holdPage(fn) {
     pageHolds.add(fn);
-    return () => pageHolds.delete(fn);
+    arm();
+    return () => { pageHolds.delete(fn); arm(); };
+  }
+
+  // One that can't say is asked about, as a view's own is.
+  function heldNow() {
+    for (const fn of pageHolds) {
+      let held = true;
+      try {
+        held = fn();
+      } catch (error) {
+        window.logError?.(error, { context: 'view-place', view: on?.view });
+      }
+      if (held) return held;
+    }
+    return null;
+  }
+
+  // For a load or a close that doesn't come from here, the browser asks its own
+  // question. It listens only while something is held: a page that does isn't kept
+  // for Back.
+  let armed = false;
+  let agreed = false;
+  function onUnload(event) {
+    const asked = agreed;
+    agreed = false;
+    if (!asked && heldNow()) event.preventDefault();
+  }
+  function arm() {
+    if (armed === pageHolds.size > 0) return;
+    armed = !armed;
+    agreed = false;
+    window[armed ? 'addEventListener' : 'removeEventListener']('beforeunload', onUnload);
   }
 
   // Null, or the question to ask before a move. `key` says what it was asked about.
@@ -278,10 +310,8 @@
     if (saved === FAILED) return { key: 'blocks' };
     const unsaved = !!saved?.unfinished;
     if (whole) {
-      for (const fn of pageHolds) {
-        const held = fn();
-        if (held) return question(held, 'page');
-      }
+      const held = heldNow();
+      if (held) return question(held, 'page');
       if (unsaved || unfinishedIn(origin?.place)
         || [...stored.values()].some((place) => !(on?.own && place.view === on.view) && unfinishedIn(place))) return { key: 'whole' };
       return null;
@@ -398,33 +428,32 @@
     window.SolViews.whenReady(view).then(() => { if (window.SolViews.current() === view) restore(); });
   }
 
-  // The owner's access has ended, or another journal answers: nothing kept from
-  // before holds here. A move on its way can still have one of these places in
-  // hand, so each is emptied and not only let go. The view on the page is from
-  // before too, so it keeps nothing more. `sol-places-ended` is for whatever else
-  // a view holds in the page, such as a file or a leave question of its own.
+  // The journal was left (dashboard-lock.js). The page is on its way out, and the
+  // view on it keeps nothing more.
   function clear() {
     release();
-    [...stored.values(), origin?.place, on?.place, on?.parent].filter(Boolean).forEach((place) => {
-      Object.assign(place, {
-        state: null, position: null, unfinished: false, rows: [], boxes: [], control: null, y: 0, parent: null, gone: true
-      });
-    });
     stored.clear();
     endOrigin();
     trail.forEach((record) => { record.origin = null; });
     pageHolds.clear();
+    arm();
     lastFocus = null;
     if (on) Object.assign(on, { place: null, parent: null });
     const view = window.SolViews?.current();
     if (view) Object.assign(view.ctx, { place: null, kept: null, keep() {} });
     showReturn();
-    window.dispatchEvent(new Event('sol-places-ended'));
   }
+  window.addEventListener('sol-dashboard-journal-left', clear);
 
-  document.addEventListener('focusin', (event) => {
-    if (main()?.contains(event.target)) lastFocus = event.target;
-  });
+  // Safari gives no focus to a button or a link that is pressed, so a press counts
+  // as well.
+  const CONTROL = 'a, button, input, select, textarea, summary, [tabindex], [contenteditable]';
+  const onControl = (event) => {
+    const control = event.type === 'click' ? event.target?.closest?.(CONTROL) : event.target;
+    if (control && main()?.contains(control)) lastFocus = control;
+  };
+  document.addEventListener('focusin', onControl);
+  document.addEventListener('click', onControl, true);
   window.addEventListener('sol-dashboard-pin-needed', release);
 
   window.solPlaces = {
@@ -444,6 +473,8 @@
     returning: () => !!origin,
     risk,
     holdPage,
+    // The owner has said yes to the load that comes now.
+    loadAgreed: () => { agreed = armed; },
     unfinished,
     putScroll,
     restore,
