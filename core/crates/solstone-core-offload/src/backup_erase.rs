@@ -35,6 +35,7 @@ use solstone_core_backup_runtime::erase_paths;
 use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
 use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
 use solstone_core_removals::{Action, Event, OperationId, Page, Removal, Surface};
+use solstone_core_retention::archive_catalog::RestoreDisposition;
 use solstone_core_retention::restore_intent::set_aside_places;
 use solstone_core_time::Precision;
 use solstone_core_trash::backup_erase::{self, Entry, MARKER_KEY, MARKER_NAME};
@@ -207,19 +208,28 @@ fn recording_of(path: &str) -> Option<(Recording, Option<&str>)> {
     Some((Recording::at(folder)?, Some(file)))
 }
 
-/// The exact archive paths the ledger names for an erased segment, or for one
-/// original erased from a segment that stays, in every generation it was
-/// offloaded in, each keyed by the archive id the ledger recorded: the id a
-/// rewritten archive keeps as its `original`. The flag says a witness from
-/// before archive paths were recorded can't be placed: its archive is left
-/// alone, and the entry says so. `Err` when the ledger can't be read in full
-/// for this segment.
-fn archive_paths(
-    journal: &Path,
-    entry: &Entry,
-) -> Result<(BTreeMap<String, Vec<String>>, bool), &'static str> {
-    let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let mut legacy = false;
+/// What the ledger says of an erased thing's archives. Each path in one is keyed
+/// by the archive id the ledger recorded: the id a rewritten archive keeps as
+/// its `original`.
+#[derive(Debug, Default, Eq, PartialEq)]
+struct Archives {
+    /// Every path of an erased segment, in every generation it was offloaded in.
+    /// Of one original erased from a segment that stays, only the uploads it was
+    /// brought back from before it went to the trash.
+    paths: BTreeMap<String, Vec<String>>,
+    /// The other paths of that original. It may have been erased while an
+    /// archive of it was only offered, or the archive may have the only copy of
+    /// another file of its name. They stay, and the entry says so while the
+    /// storage has one that may be of it.
+    may_hold: BTreeMap<String, Vec<String>>,
+    /// A witness from before archive paths were recorded can't be placed: its
+    /// archive is left alone, and the entry says so.
+    legacy: bool,
+}
+
+/// `Err` when the ledger can't be read in full for this segment.
+fn archive_paths(journal: &Path, entry: &Entry) -> Result<Archives, &'static str> {
+    let mut found = Archives::default();
     for path in &entry.paths {
         let Some((recording, file)) = recording_of(path) else {
             continue;
@@ -241,28 +251,65 @@ fn archive_paths(
                 let dir = witness.segment_dir.as_ref();
                 dir.is_none_or(|dir| *dir == recording.dir)
             })
-            // The segment stays, so an archive it still brings this file back
-            // from is its own copy, offloaded since.
-            .filter(|witness| {
-                file.is_none_or(|name| {
-                    witness.file.name == name
-                        && !catalog.active.iter().any(|now| {
-                            now.file.name == name && now.snapshot_id == witness.snapshot_id
-                        })
-                })
-            });
+            .filter(|witness| file.is_none_or(|name| witness.file.name == name));
+        let back: BTreeSet<&str> = catalog
+            .restores
+            .iter()
+            .flat_map(|restore| &restore.files)
+            .filter(|file| {
+                matches!(
+                    file.disposition,
+                    RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
+                )
+            })
+            .map(|file| file.witness_id.as_str())
+            .collect();
+        // Nothing depends on an upload its file came back from. One made since
+        // this went to the trash is of what took its place, and one that came
+        // back since is of another file.
+        let trashed = solstone_core_time::parse_rfc3339(&entry.trashed_at)
+            .ok()
+            .and_then(|at| u64::try_from(at.timestamp().as_second()).ok());
+        let came_back: BTreeSet<&str> = catalog
+            .former
+            .iter()
+            .filter(|copy| trashed.is_some_and(|trashed| copy.uploaded.max(copy.left) < trashed))
+            .map(|copy| copy.witness.witness_id.as_str())
+            .filter(|witness| back.contains(witness))
+            .collect();
         for witness in witnesses {
             let Some(archive_path) = witness.archive_path.clone() else {
-                legacy = true;
+                found.legacy = true;
                 continue;
             };
-            let paths = out.entry(witness.snapshot_id.clone()).or_default();
+            // The segment stays, so an archive it still brings this file back
+            // from may be the only copy of it.
+            let goes = file.is_none() || came_back.contains(witness.witness_id.as_str());
+            let kind = if goes {
+                &mut found.paths
+            } else {
+                &mut found.may_hold
+            };
+            let paths = kind.entry(witness.snapshot_id.clone()).or_default();
             if !paths.contains(&archive_path) {
                 paths.push(archive_path);
             }
         }
     }
-    Ok((out, legacy))
+    // A restored journal's record can name one upload in two lines. It goes only
+    // when nothing depends on either.
+    let Archives {
+        paths, may_hold, ..
+    } = &mut found;
+    paths.retain(|archive, paths| {
+        paths.retain(|path| {
+            !may_hold
+                .get(archive)
+                .is_some_and(|kept| kept.contains(path))
+        });
+        !paths.is_empty()
+    });
+    Ok(found)
 }
 
 /// Whether an entry's paths are ones the helper can name exactly: clean,
@@ -661,6 +708,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
     let mut snapshot_paths: BTreeMap<String, Vec<Value>> = BTreeMap::new();
     let mut legacy = BTreeSet::new();
     let mut misnamed = BTreeSet::new();
+    let mut may_hold = BTreeMap::new();
     let mut runnable = Vec::new();
     for entry in &live {
         if status
@@ -674,15 +722,18 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             hold(&mut status, &entry.id, "error");
             continue;
         }
-        let (archives, legacy_archive) = match archive_paths(journal, entry) {
+        let archives = match archive_paths(journal, entry) {
             Ok(found) => found,
             Err(reason) => {
                 hold(&mut status, &entry.id, reason);
                 continue;
             }
         };
-        if legacy_archive {
+        if archives.legacy {
             legacy.insert(entry.id.clone());
+        }
+        if !archives.may_hold.is_empty() {
+            may_hold.insert(entry.id.clone(), archives.may_hold);
         }
         for path in &entry.paths {
             targets.push(json!({
@@ -708,7 +759,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
                 }
             }
         }
-        for (snapshot, paths) in archives {
+        for (snapshot, paths) in archives.paths {
             snapshot_paths.entry(snapshot).or_default().extend(
                 paths
                     .into_iter()
@@ -949,6 +1000,10 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         }
     }
     found.left.append(&mut misnamed);
+    match still_held::in_a_named_archive(services, &destination, &runnable, &may_hold) {
+        Ok(held) => found.left.extend(held),
+        Err(reason) => unsettled.extend(may_hold.into_keys().map(|entry| (entry, reason))),
+    }
     if let Some(keys) = result.get("unmatched_keys").and_then(Value::as_array)
         && !keys.is_empty()
     {
@@ -1259,8 +1314,12 @@ mod tests {
         ] {
             let found = archive_paths(journal, &entry(&[&format!("chronicle/20261101/{path}")]));
             let place = vec![format!("/stage/{snapshot}/audio.flac")];
-            let wanted = BTreeMap::from([(snapshot.to_string().repeat(64), place)]);
-            assert_eq!(found, Ok((wanted, false)), "{path}");
+            let paths = BTreeMap::from([(snapshot.to_string().repeat(64), place)]);
+            let wanted = Archives {
+                paths,
+                ..Archives::default()
+            };
+            assert_eq!(found, Ok(wanted), "{path}");
         }
     }
 
@@ -1282,73 +1341,186 @@ mod tests {
             1,
         )
         .unwrap();
-        let (placed, legacy) =
-            archive_paths(journal, &entry(&["chronicle/20261101/macbook/090000_300"])).unwrap();
-        assert!(
-            legacy && placed.is_empty(),
+        let found = archive_paths(journal, &entry(&["chronicle/20261101/macbook/090000_300"]));
+        let alone = Archives {
+            legacy: true,
+            ..Archives::default()
+        };
+        assert_eq!(
+            found,
+            Ok(alone),
             "its archive is left alone, and the entry says so"
         );
         // Nothing offloaded: nothing to place.
-        let (placed, legacy) =
-            archive_paths(journal, &entry(&["chronicle/20261102/macbook/090000_300"])).unwrap();
-        assert!(!legacy && placed.is_empty());
+        let found = archive_paths(journal, &entry(&["chronicle/20261102/macbook/090000_300"]));
+        assert_eq!(found, Ok(Archives::default()));
     }
+
+    /// The ledger of a recording: each upload as `(time, id, files)`, and each
+    /// time one came back, as `(time, the upload's id, files)`.
+    fn ledger(journal: &Path, rows: &[(&str, u64, char, &[&str])]) {
+        let rows: Vec<String> = rows
+            .iter()
+            .map(|(kind, time, upload, names)| {
+                let witness = |name: &str| format!("{upload}-{name}");
+                let mut row = json!({"event_kind": kind, "schema_version": 2, "time": time,
+                    "day": "20261101", "stream": "macbook", "segment": "090000_300"});
+                let uploaded = *kind == UPLOADED;
+                if uploaded {
+                    row["segment_dir"] = json!("090000_300");
+                    row["layout"] = json!("named");
+                    row["journal_id"] = json!(ROOT_ID);
+                    row["repository_id"] = json!("f".repeat(64));
+                    row["snapshot_id"] = json!(upload.to_string().repeat(64));
+                    row["manifest_id"] = json!(upload.to_string());
+                } else {
+                    row["operation_id"] = json!(format!("back-{upload}"));
+                }
+                row["files"] = names
+                    .iter()
+                    .map(|name| {
+                        if uploaded {
+                            json!({"witness_id": witness(name), "name": name, "bytes": 7,
+                                   "sha256": "a".repeat(64), "archive_path": format!("/stage/{name}"),
+                                   "processing": {"record": null, "has_analysis_row": true}})
+                        } else {
+                            json!({"witness_id": witness(name), "name": name,
+                                   "disposition": "published"})
+                        }
+                    })
+                    .collect();
+                row.to_string()
+            })
+            .collect();
+        let folder = journal.join("health/offload");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("20261101.jsonl"), rows.join("\n") + "\n").unwrap();
+    }
+
+    const UPLOADED: &str = "offload_archive_v2";
+    const BACK: &str = "offload_restore_v2";
 
     #[test]
     fn an_original_erased_from_a_recording_that_stays_goes_from_its_old_archives() {
         let temp = tempfile::tempdir().unwrap();
         let journal = temp.path();
-        let at = |kind: &str, time: u64| {
-            json!({"event_kind": kind, "schema_version": 2, "time": time,
-                   "day": "20261101", "stream": "macbook", "segment": "090000_300"})
-        };
-        let archive = |time, manifest: &str, snapshot: char, names: &[&str]| {
-            let mut row = at("offload_archive_v2", time);
-            row["segment_dir"] = json!("090000_300");
-            row["layout"] = json!("named");
-            row["journal_id"] = json!(ROOT_ID);
-            row["repository_id"] = json!("f".repeat(64));
-            row["snapshot_id"] = json!(snapshot.to_string().repeat(64));
-            row["manifest_id"] = json!(manifest);
-            row["files"] = names
-                .iter()
-                .map(|name| {
-                    json!({"witness_id": format!("{manifest}-{name}"), "name": name, "bytes": 7,
-                           "sha256": "a".repeat(64), "archive_path": format!("/stage/{name}"),
-                           "processing": {"record": null, "has_analysis_row": true}})
-                })
-                .collect();
-            row
-        };
-        let mut back = at("offload_restore_v2", 2);
-        back["operation_id"] = json!("back");
-        back["files"] = ["audio.flac", "screen.mov"]
-            .iter()
-            .map(|name| {
-                json!({"witness_id": format!("one-{name}"), "name": name,
-                       "disposition": "published"})
-            })
-            .collect();
-        let write = |rows: &[Value]| {
-            let rows: Vec<String> = rows.iter().map(Value::to_string).collect();
-            let folder = journal.join("health/offload");
-            std::fs::create_dir_all(&folder).unwrap();
-            std::fs::write(folder.join("20261101.jsonl"), rows.join("\n") + "\n").unwrap();
-        };
         let original = entry(&["chronicle/20261101/macbook/090000_300/audio.flac"]);
         let whole = entry(&["chronicle/20261101/macbook/090000_300"]);
-        let first = archive(1, "one", 'a', &["audio.flac", "screen.mov"]);
-        write(&[first.clone(), back.clone()]);
+        let both: &[&str] = &["audio.flac", "screen.mov"];
+        let first = [(UPLOADED, 1, 'a', both), (BACK, 2, 'a', both)];
         let audio = vec!["/stage/audio.flac".to_owned()];
         let old = BTreeMap::from([("a".repeat(64), audio.clone())]);
-        assert_eq!(archive_paths(journal, &original), Ok((old.clone(), false)));
+        ledger(journal, &first);
+        let found = archive_paths(journal, &original).unwrap();
+        assert_eq!((&found.paths, found.may_hold.len()), (&old, 0));
 
-        // Offloaded again since: that archive is the recording's own copy now.
-        write(&[first, back, archive(3, "two", 'b', &["audio.flac"])]);
-        assert_eq!(archive_paths(journal, &original), Ok((old, false)));
-        let (all, _) = archive_paths(journal, &whole).unwrap();
-        assert_eq!(all[&"b".repeat(64)], audio);
-        assert_eq!(all[&"a".repeat(64)].len(), 2);
+        // Offloaded again since: that archive is the recording's own copy now,
+        // also once that came back.
+        let since = solstone_core_time::parse_rfc3339(&original.trashed_at).unwrap();
+        let since = u64::try_from(since.timestamp().as_second()).unwrap() + 60;
+        let again = (UPLOADED, since, 'b', &["audio.flac"][..]);
+        let back = (BACK, since + 60, 'b', &["audio.flac"][..]);
+        for rows in [vec![again], vec![again, back]] {
+            ledger(journal, &[&first[..], &rows[..]].concat());
+            let found = archive_paths(journal, &original).unwrap();
+            assert_eq!(found.paths, old);
+            let later = BTreeMap::from([("b".repeat(64), audio.clone())]);
+            assert_eq!(found.may_hold, later);
+            let all = archive_paths(journal, &whole).unwrap();
+            assert_eq!(all.paths[&"b".repeat(64)], audio);
+            assert_eq!(all.paths[&"a".repeat(64)].len(), 2);
+            assert_eq!(all.may_hold, BTreeMap::new());
+        }
+    }
+
+    /// An upload is recorded before its offer is answered, and another file can
+    /// take the name after. The record doesn't say which of them was erased, and
+    /// an upload may be the only copy of the other.
+    #[test]
+    fn an_upload_that_may_be_of_another_file_is_not_the_erased_ones() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let original = entry(&["chronicle/20261101/macbook/090000_300/audio.flac"]);
+        let whole = entry(&["chronicle/20261101/macbook/090000_300"]);
+        let audio: &[&str] = &["audio.flac"];
+        let place = |upload: char| {
+            (
+                upload.to_string().repeat(64),
+                vec!["/stage/audio.flac".to_owned()],
+            )
+        };
+        ledger(
+            journal,
+            &[(UPLOADED, 1, 'a', audio), (UPLOADED, 2, 'b', audio)],
+        );
+        let found = archive_paths(journal, &original).unwrap();
+        assert_eq!(found.paths, BTreeMap::new());
+        assert_eq!(found.may_hold, BTreeMap::from([place('a'), place('b')]));
+        // The whole recording takes every one of them with it.
+        let found = archive_paths(journal, &whole).unwrap();
+        assert_eq!(found.paths, BTreeMap::from([place('a'), place('b')]));
+        assert_eq!(found.may_hold, BTreeMap::new());
+
+        // It came back after this one went to the trash, so it is of another.
+        let trashed = solstone_core_time::parse_rfc3339(&original.trashed_at).unwrap();
+        let trashed = u64::try_from(trashed.timestamp().as_second()).unwrap();
+        ledger(
+            journal,
+            &[(UPLOADED, 1, 'a', audio), (BACK, trashed + 60, 'a', audio)],
+        );
+        let found = archive_paths(journal, &original).unwrap();
+        assert_eq!(found.paths, BTreeMap::new());
+        assert_eq!(found.may_hold, BTreeMap::from([place('a')]));
+    }
+
+    /// Restoring the journal can list an upload a second time, for a file that
+    /// came back and was missing again. That line is the one that counts.
+    #[test]
+    fn an_upload_listed_again_stays_while_either_line_needs_it() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let original = entry(&["chronicle/20261101/macbook/090000_300/audio.flac"]);
+        let audio: &[&str] = &["audio.flac"];
+        let place = |upload: char| {
+            (
+                upload.to_string().repeat(64),
+                vec!["/stage/audio.flac".to_owned()],
+            )
+        };
+        let again = [
+            (UPLOADED, 1, 'a', audio),
+            (BACK, 2, 'a', audio),
+            (UPLOADED, 3, 'a', audio),
+        ];
+        let listed_again = |after: &[(&str, u64, char, &[&str])]| {
+            ledger(journal, &[&again[..], after].concat());
+            let path = journal.join("health/offload/20261101.jsonl");
+            let text = std::fs::read_to_string(&path).unwrap();
+            let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+            // The same upload, under ids of the new line's own.
+            lines[2] = lines[2]
+                .replace(r#""manifest_id":"a""#, r#""manifest_id":"c""#)
+                .replace(r#""witness_id":"a-"#, r#""witness_id":"c-"#);
+            assert_ne!(lines[2], text.lines().nth(2).unwrap());
+            std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+            archive_paths(journal, &original).unwrap()
+        };
+        // It counts as in the backup only, or another file took its place there.
+        for (after, kept) in [
+            (vec![], vec![place('a')]),
+            (
+                vec![(UPLOADED, 4, 'b', audio)],
+                vec![place('a'), place('b')],
+            ),
+        ] {
+            let found = listed_again(&after);
+            assert_eq!(found.paths, BTreeMap::new());
+            assert_eq!(found.may_hold, BTreeMap::from_iter(kept));
+        }
+        // It came back by that line too.
+        let found = listed_again(&[(BACK, 4, 'c', audio)]);
+        assert_eq!(found.paths, BTreeMap::from([place('a')]));
+        assert_eq!(found.may_hold, BTreeMap::new());
     }
 
     #[test]

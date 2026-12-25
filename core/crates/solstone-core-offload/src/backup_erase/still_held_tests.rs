@@ -1094,3 +1094,171 @@ fn a_copy_set_aside_still_guards_the_same_one_in_an_unnamed_archive() {
     assert!(!requests.iter().any(|asked| takes(asked, 'c', &archived)));
     assert_eq!(case.outcome().unwrap(), "BackupErasePartly");
 }
+
+/// Where an offload had staged the original it uploaded.
+const STAGED: &str = "/proc/self/fd/9/audio.m4a";
+
+impl Case {
+    /// The record names an upload `c` of the original, made before it went to
+    /// the trash. The storage has it as `now` says, or not at all.
+    fn uploaded(&mut self, now: Option<(char, &str)>, holds_it: bool, came_back: bool) {
+        if let Some((letter, time)) = now {
+            self.snapshot(letter, STAGED, OFFLOAD_TAG, time);
+            if letter != 'c' {
+                self.storage.snapshots.last_mut().unwrap()["original"] = json!(id('c'));
+            }
+            if holds_it {
+                let held = (letter, STAGED.into(), PIECES.to_vec());
+                self.storage.uses.push(held);
+            }
+        }
+        let time = OLD.parse::<Timestamp>().unwrap().as_second();
+        let row = |kind: &str, time: i64, file: Value| {
+            json!({"event_kind": kind, "schema_version": 2, "time": time, "files": [file],
+                   "day": "20261101", "stream": "macbook", "segment": "090000_300"})
+        };
+        let mut upload = row(
+            "offload_archive_v2",
+            time,
+            json!({"witness_id": "witness", "name": "audio.m4a", "bytes": 5,
+                   "sha256": "a".repeat(64), "archive_path": STAGED,
+                   "processing": {"record": null, "has_analysis_row": true}}),
+        );
+        upload["segment_dir"] = json!("090000_300");
+        upload["layout"] = json!("named");
+        upload["journal_id"] = json!("native-root-v1:unix:0000000000000001:0000000000000002");
+        upload["manifest_id"] = json!("manifest");
+        upload["repository_id"] = json!("f".repeat(64));
+        upload["snapshot_id"] = json!(id('c'));
+        let mut ledger = format!("{upload}\n");
+        if came_back {
+            let mut back = row(
+                "offload_restore_v2",
+                time + 60,
+                json!({"witness_id": "witness", "name": "audio.m4a", "disposition": "published"}),
+            );
+            back["operation_id"] = json!("back");
+            ledger.push_str(&format!("{back}\n"));
+        }
+        self.write("health/offload/20261101.jsonl", &ledger);
+    }
+
+    /// The backup `b` has it where the journal had it.
+    fn backed_up(&mut self) {
+        let path = format!("{}/{ORIGINAL}", self.root());
+        self.storage.uses.push(('b', path, PIECES.to_vec()));
+    }
+}
+
+/// The record names an upload by its file's name, which another file can have
+/// had, and the upload may be the only copy of that one. So it stays, and the
+/// owner is told for as long as the storage may have what they erased.
+#[test]
+fn an_upload_that_may_hold_an_erased_original_stays_and_the_owner_is_told() {
+    const LATER: &str = "2099-01-01T00:00:00Z";
+    let mut wrong = Vec::new();
+    for (name, now, holds_it, came_back, gone, wanted) in [
+        (
+            "offered",
+            Some(('c', OLD)),
+            true,
+            false,
+            false,
+            "BackupErasePartly",
+        ),
+        (
+            "brought back",
+            Some(('c', OLD)),
+            true,
+            true,
+            true,
+            "BackupErase",
+        ),
+        (
+            "rewritten since",
+            Some(('d', OLD)),
+            true,
+            false,
+            false,
+            "BackupErasePartly",
+        ),
+        (
+            "already taken out of it",
+            Some(('d', OLD)),
+            false,
+            false,
+            false,
+            "BackupErase",
+        ),
+        (
+            "not in the storage",
+            None,
+            false,
+            false,
+            false,
+            "BackupErase",
+        ),
+        // Another file with the same sound, which the owner kept.
+        (
+            "a later one",
+            Some(('c', LATER)),
+            true,
+            false,
+            false,
+            "BackupEraseShared",
+        ),
+    ] {
+        for in_a_backup in [true, false] {
+            let mut case = Case::new();
+            case.erased(ORIGINAL);
+            case.uploaded(now, holds_it, came_back);
+            if in_a_backup {
+                case.backed_up();
+            }
+            case.storage.in_no_backup = !in_a_backup;
+            case.run();
+            let wanted = match wanted {
+                "BackupEraseShared" if !in_a_backup => "BackupErase",
+                wanted => wanted,
+            };
+            let asked = case
+                .requests()
+                .iter()
+                .any(|asked| takes(asked, 'c', STAGED));
+            let outcome = case.outcome();
+            if (asked, outcome.as_deref()) != (gone, Some(wanted)) {
+                wrong.push(format!("{name}, {in_a_backup}: {asked}, {outcome:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn whether_an_upload_is_still_there_is_never_guessed() {
+    // What the storage has can't be listed. Or the upload was rewritten, and
+    // what is in it now can't be read.
+    for (broken, upload) in [("snapshots", 'c'), ("cat", 'd')] {
+        let mut case = Case::new();
+        case.erased(ORIGINAL);
+        case.uploaded(Some((upload, OLD)), false, false);
+        case.backed_up();
+        case.storage.broken = broken;
+        case.run();
+        assert_eq!(case.outcome(), None, "{broken}");
+        assert_eq!(case.waits().as_deref(), Some("offline"), "{broken}");
+    }
+}
+
+#[test]
+fn erasing_a_whole_recording_takes_every_upload_of_it() {
+    for came_back in [false, true] {
+        let mut case = Case::new();
+        case.uploaded(Some(('c', OLD)), true, came_back);
+        case.backed_up();
+        case.run();
+        let requests = case.requests();
+        assert!(requests.iter().any(|asked| takes(asked, 'c', STAGED)));
+        assert_eq!(case.outcome().as_deref(), Some("BackupErase"));
+    }
+}

@@ -8,6 +8,7 @@ use std::sync::Arc;
 use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_retention::archive_offer::OffloadOfferRefusal;
+use solstone_core_retention::mark_mutation::PlannedMarkMutation;
 use solstone_core_retention::marks::{Mark, MarkId, Register};
 
 use super::planner::at;
@@ -666,4 +667,281 @@ fn a_run_that_stopped_keeps_what_was_said_for_the_owner() {
     let (reason, said) = last(None);
     assert_eq!(reason, "confirm_failed");
     assert!(said.as_str().is_some_and(|said| !said.is_empty()), "{said}");
+}
+
+/// A journal whose originals were uploaded and offered, with no answer yet.
+fn offered() -> (CurrentFixture, Archive) {
+    let fixture = CurrentFixture::new(SegmentLayout::Direct);
+    fixture.save(&[]);
+    fs::write(&fixture.ledger, b"").unwrap();
+    // Where an approval notes what it removed. A running journal has it.
+    fs::create_dir_all(fixture.journal.path().join("chronicle/20260101/health")).unwrap();
+    budget(&fixture, json!(16));
+    let archive = Archive::new();
+    assert_eq!(offer(&fixture, &archive), Ok(1));
+    (fixture, archive)
+}
+
+/// How many offers wait after a run, or why it stopped.
+fn offer(fixture: &CurrentFixture, archive: &Archive) -> Result<usize, String> {
+    let (plan, outside) = archive.plan(prepare_owned(&fixture.root, CURRENT_NOW), at());
+    if let Some(reason) = plan.reason() {
+        return Err(format!("{reason:?}"));
+    }
+    settle(plan, outside);
+    Ok(register(fixture).marks.len())
+}
+
+fn approve(fixture: &CurrentFixture, archive: &Archive, offers: &[MarkId]) {
+    let approved = archive.approve(&fixture.root, offers);
+    assert!(approved.refusal().is_none(), "{:?}", approved.refusal());
+}
+
+fn approve_all(fixture: &CurrentFixture, archive: &Archive) {
+    let offers: Vec<MarkId> = register(fixture).marks.into_keys().collect();
+    approve(fixture, archive, &offers);
+}
+
+/// Bring back whatever the backup would, and say how many files came.
+fn bring_back(fixture: &CurrentFixture, archive: &Archive) -> u64 {
+    let (read, outside) =
+        solstone_core_backup_runtime::admit_prepared_archive_owned_read_installed(
+            prepare_owned(&fixture.root, CURRENT_NOW),
+            CURRENT_REPO.into(),
+            archive.restic.program(),
+            "test",
+            &solstone_core_backup_runtime::UreqHttpTransport,
+        )
+        .unwrap_or_else(|failure| panic!("admission: {:?}", failure.error()))
+        .into_parts();
+    let now = u64::try_from(CURRENT_NOW).unwrap();
+    let outcome = crate::restore::owned::restore_owned_all(read, now);
+    let back = outcome.report().files_restored;
+    match outcome.settle_direct() {
+        Ok((read, _)) => drop(outside.finish_owned(read)),
+        // A file the storage doesn't have ends it here.
+        Err(held) => drop((held, outside)),
+    }
+    back
+}
+
+/// Whether the owner may turn the backup off, which deletes all of it.
+fn may_turn_off(fixture: &CurrentFixture) -> bool {
+    solstone_core_backup_runtime::admit_teardown(Arc::clone(&fixture.root))
+        .unwrap()
+        .check(&mut crate::teardown::read_teardown_coverage)
+        .is_ok()
+}
+
+/// The owner deletes the originals that are in the fixture's recording, as the
+/// command that releases a segment's originals does.
+fn release_originals(fixture: &CurrentFixture) -> String {
+    use solstone_core_retention::eligibility::{RawRelease, resolve};
+    use solstone_core_retention::original_trash;
+    let journal = fixture.journal.path();
+    let found = solstone_core_retention::scan::scan_segment(
+        &fixture.segment,
+        &ClosedHandlerSet,
+        &JournalMedia,
+    );
+    let RawRelease::Releasable(proven) = resolve(
+        &ClosedHandlerSet,
+        &JournalMedia,
+        "20260101",
+        "_default",
+        "010000_001_exact",
+        &found,
+    ) else {
+        panic!("the originals are the owner's to delete");
+    };
+    let class = solstone_core_retention::RawReleaseClass::Owner;
+    let now = Timestamp::now();
+    let linking = original_trash::link_before(
+        journal,
+        &original_trash::of_proven(&proven),
+        class,
+        solstone_core_removals::Action::RetentionTool,
+        solstone_core_removals::Surface::Cli,
+        false,
+        now,
+    )
+    .unwrap();
+    drop(solstone_core_retention::release_raw(
+        journal, &proven, class, now,
+    ));
+    let kept = original_trash::keep_after(journal, linking.linked);
+    let [item] = &kept.items[..] else {
+        panic!("{kept:?}");
+    };
+    item.id.clone()
+}
+
+fn erase(fixture: &CurrentFixture, item: &str, backups: bool) {
+    solstone_core_trash::erase_with(
+        fixture.journal.path(),
+        &[&solstone_core_retention::original_trash::Originals],
+        item,
+        solstone_core_removals::Action::Erase,
+        solstone_core_removals::Surface::Cli,
+        None,
+        backups,
+    )
+    .unwrap();
+}
+
+/// Only the backup has what an offload moved there. A file that took its name
+/// since says nothing about it when the owner deletes that one, even when the
+/// two are the same.
+#[test]
+fn what_was_offloaded_comes_back_after_a_later_file_of_its_name_was_deleted() {
+    for (approved, later) in [
+        (true, &b"one"[..]),
+        (true, b"another"),
+        // Never approved, and another file took its place without a word.
+        (false, b"another"),
+    ] {
+        for erased in [None, Some(false), Some(true)] {
+            let (fixture, archive) = offered();
+            if approved {
+                approve_all(&fixture, &archive);
+            } else {
+                fs::remove_file(fixture.segment.join("second.webm")).unwrap();
+            }
+            let raw = fixture.segment.join("first.webm");
+            fs::write(&raw, later).unwrap();
+            write_eligible_sidecar(&raw);
+            let item = release_originals(&fixture);
+            // The recording's log names the later file last.
+            let log =
+                solstone_core_retention::original_deletion::original_deletions(&fixture.segment);
+            assert_eq!(
+                log["first.webm"].class,
+                solstone_core_retention::RawReleaseClass::Owner
+            );
+            if let Some(backups) = erased {
+                erase(&fixture, &item, backups);
+            }
+            let case = format!("{approved} {later:?} {erased:?}");
+            assert!(!may_turn_off(&fixture), "{case}");
+            assert_eq!(bring_back(&fixture, &archive), 2, "{case}");
+            assert_eq!(fs::read(&raw).unwrap(), b"one", "{case}");
+        }
+    }
+}
+
+/// A later offload of the same file uses the old upload again and leaves no line
+/// of its own. Then the backup has the only copy, whatever happened to the
+/// first.
+#[test]
+fn an_upload_used_again_is_still_the_owners_to_bring_back() {
+    for erased in [None, Some(false), Some(true)] {
+        let (fixture, archive) = offered();
+        let item = release_originals(&fixture);
+        let recorded = fs::read(&fixture.ledger).unwrap();
+        for (name, bytes) in [("first.webm", &b"one"[..]), ("second.webm", b"four")] {
+            fs::write(fixture.segment.join(name), bytes).unwrap();
+        }
+        assert_eq!(offer(&fixture, &archive), Ok(1));
+        assert_eq!(fs::read(&fixture.ledger).unwrap(), recorded);
+        approve_all(&fixture, &archive);
+        if let Some(backups) = erased {
+            erase(&fixture, &item, backups);
+        }
+        assert!(!may_turn_off(&fixture), "{erased:?}");
+        assert_eq!(bring_back(&fixture, &archive), 2, "{erased:?}");
+    }
+}
+
+/// An approval can remove one file under a policy mark while an offload mark
+/// names it too. The log then calls it a policy release, and only the backup
+/// has it.
+#[test]
+fn an_offload_approved_beside_a_policy_release_still_comes_back() {
+    let mut told = Vec::new();
+    for policy_first in [true, false] {
+        let (fixture, archive) = offered();
+        fixture.change_config(|config| {
+            config["retention"] = json!({"raw_media": "processed"});
+        });
+        let offload = register(&fixture).marks.into_values().next().unwrap();
+        let mut policy = offload.clone();
+        policy.class = solstone_core_retention::RemovalClass::PolicyRawRelease;
+        policy.offload = None;
+        policy.id = MarkId::derive(policy.class, &policy.target, &policy.proposal.names);
+        fixture.save(&[offload.clone(), policy.clone()]);
+        let mut marks = [offload.id, policy.id];
+        if policy_first {
+            marks.reverse();
+        }
+        let approved = archive.approve(&fixture.root, &marks);
+        let refusal = approved.refusal().map(|refusal| format!("{refusal:?}"));
+        drop(approved);
+        let log = solstone_core_retention::original_deletion::original_deletions(&fixture.segment);
+        let class = log.get("first.webm").map(|deletion| deletion.class.tag());
+        told.push((policy_first, refusal, class, bring_back(&fixture, &archive)));
+    }
+    assert!(told.iter().all(|(.., back)| *back == 2), "{told:#?}");
+    assert_eq!(told[0].2, Some("policy_raw_release"), "{told:#?}");
+}
+
+/// Taking an erased original out of an upload gives the upload another id. The
+/// others in it are still there, to be offered, approved and brought back,
+/// whether their offer still waits or is made anew.
+#[test]
+fn the_other_original_of_a_rewritten_upload_can_still_be_approved() {
+    let mut told = Vec::new();
+    for (rewritten, waits) in [(false, true), (false, false), (true, true), (true, false)] {
+        let (fixture, archive) = offered();
+        let offer_of_both = register(&fixture).marks.into_values().next().unwrap();
+        fs::remove_file(fixture.segment.join("first.webm")).unwrap();
+        if rewritten {
+            let catalog =
+                solstone_core_retention::archive_catalog::read_complete_catalog(&fixture.root)
+                    .unwrap();
+            let uploads = &catalog.days[0].segments[0].active;
+            let second = uploads
+                .iter()
+                .find(|upload| upload.file.name == "second.webm")
+                .unwrap();
+            let (old, new) = (second.snapshot_id.clone(), "e".repeat(64));
+            let path = second.archive_path.clone().unwrap();
+            archive.restic.store(&new, &[(&path, b"four")]).unwrap();
+            let storage = archive.restic.program().parent().unwrap();
+            fs::remove_dir_all(storage.join(&old)).unwrap();
+            fs::remove_file(storage.join(format!("{old}.ls"))).unwrap();
+            crate::ledger::record_archive_moves(fixture.journal.path(), &[(old, new)]).unwrap();
+        }
+        // What still waits is an offer of the one that is left.
+        let left = PlannedMarkMutation::remainder(&offer_of_both, &["second.webm".to_owned()]);
+        let left = left.unwrap().replacement().unwrap().clone();
+        fixture.save(if waits {
+            std::slice::from_ref(&left)
+        } else {
+            &[]
+        });
+        let offers = offer(&fixture, &archive);
+        let marks: Vec<MarkId> = register(&fixture).marks.into_keys().collect();
+        let refusal = (!marks.is_empty()).then(|| {
+            let approved = archive.approve(&fixture.root, &marks);
+            approved.refusal().map(|refusal| format!("{refusal:?}"))
+        });
+        let second = fixture.segment.join("second.webm");
+        let offloaded = !second.exists();
+        let back = offloaded.then(|| {
+            let files = bring_back(&fixture, &archive);
+            (files, fs::read(&second).unwrap_or_default())
+        });
+        told.push(((rewritten, waits), offers, refusal, offloaded, back));
+    }
+    // Both files the record names are missing here. Only the one that is still
+    // in the upload can come back.
+    for (case, offers, refusal, offloaded, back) in &told {
+        assert_eq!(
+            (offers, refusal),
+            (&Ok(1), &Some(None)),
+            "{case:?}: {told:#?}"
+        );
+        let back = back.as_ref().is_some_and(|(_, second)| second == b"four");
+        assert!(*offloaded && back, "{case:?}: {told:#?}");
+    }
 }

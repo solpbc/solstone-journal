@@ -40,6 +40,7 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../src/archive_approval.rs"),
     ),
     ("archive_catalog", include_str!("../src/archive_catalog.rs")),
+    ("archive_moves", include_str!("../src/archive_moves.rs")),
     ("archive_offer", include_str!("../src/archive_offer.rs")),
     ("archive_proof", include_str!("../src/archive_proof.rs")),
     ("brought_back", include_str!("../src/brought_back.rs")),

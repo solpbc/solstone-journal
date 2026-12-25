@@ -32,6 +32,7 @@ use solstone_core_backup_runtime::{
     BackupServices, Clock, NativeJournalMaintenance, SystemToolRunner, UreqHttpTransport,
     init_repository, run_backup,
 };
+use solstone_core_journal_io::JournalRoot;
 use solstone_core_removals::{Action, Page, Surface, Unit};
 
 const DAY: &str = "20261101";
@@ -1187,4 +1188,104 @@ fn an_erase_leaves_an_archive_that_may_be_an_only_copy() {
         (0, 0, 1),
         "{report:?}"
     );
+}
+
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_original_leaves_an_upload_it_shared_and_the_other_stays_whole() {
+    const OTHER: &str = "screen.mov";
+    // Whether the erased original had been brought back from the upload. Without
+    // that the record doesn't show the upload is of it, so all of it stays.
+    for came_back in [true, false] {
+        let fixture = Fixture::new();
+        let segment = segment_rel(ERASED);
+        let other = "synthetic screen ".repeat(4000);
+        fixture.put(&format!("{segment}/{OTHER}"), &other);
+        let folder = fixture.journal.join(&segment);
+        let upload = fixture.unrecorded_archive(&folder, &["audio.m4a", OTHER]);
+        let config: Value =
+            serde_json::from_str(&fixture.restic(&["cat", "config", "--json"])).unwrap();
+        let repository = config["id"].as_str().unwrap().to_owned();
+        let journal_id = JournalRoot::open(&fixture.journal)
+            .unwrap()
+            .identity()
+            .observation_id();
+        let files: Vec<Value> = ["audio.m4a", OTHER]
+            .iter()
+            .map(|name| {
+                let mut bytes = fs::File::open(folder.join(name)).unwrap();
+                let digest = solstone_core_journal_io::media::digest_reader(&mut bytes).unwrap();
+                json!({"witness_id": format!("witness-{name}"), "name": name, "bytes": digest.size,
+                       "sha256": digest.sha256, "archive_path": format!("/proc/self/fd/9/{name}"),
+                       "processing": {"record": null, "has_analysis_row": true}})
+            })
+            .collect();
+        let uploaded = "2026-11-02T10:00:00Z".parse::<Timestamp>().unwrap();
+        let mut ledger = json!({
+            "event_kind": "offload_archive_v2", "schema_version": 2, "time": uploaded.as_second(),
+            "day": DAY, "stream": STREAM, "segment": ERASED, "segment_dir": ERASED,
+            "layout": "named", "journal_id": journal_id, "manifest_id": "manifest",
+            "repository_id": repository, "snapshot_id": upload, "files": files,
+        })
+        .to_string();
+        if came_back {
+            let back = json!({
+                "event_kind": "offload_restore_v2", "schema_version": 2,
+                "time": uploaded.as_second() + 60, "day": DAY, "stream": STREAM,
+                "segment": ERASED, "operation_id": "back",
+                "files": [{"witness_id": "witness-audio.m4a", "name": "audio.m4a",
+                           "disposition": "published"}],
+            });
+            ledger.push_str(&format!("\n{back}"));
+        }
+        fixture.put(&format!("health/offload/{DAY}.jsonl"), ledger + "\n");
+        fs::remove_file(folder.join(OTHER)).unwrap();
+        let regular = fixture.backup();
+        let kept = fixture.pieces(&regular, &segment_rel(KEPT));
+
+        let item = solstone_core_retention::original_trash::trash_originals(
+            &fixture.journal,
+            &solstone_core_retention::receipt::Target {
+                day: DAY.into(),
+                stream: STREAM.into(),
+                dir: ERASED.into(),
+            },
+            vec!["audio.m4a".into()],
+            Action::OriginalsRelease,
+            web(),
+        )
+        .unwrap();
+        erase(&fixture.journal, &item.id, true);
+        let removes = BucketSays { versioning: "" };
+        let services = fixture.services_with(&removes);
+        let report = solstone_core_offload::backup_erase::run(&fixture.journal, &services);
+        let wanted = if came_back { (1, 0) } else { (0, 1) };
+        assert_eq!((report.removed, report.partly), wanted, "{report:?}");
+
+        let now = fixture.now(&upload).expect("the other one is in it");
+        assert_eq!(now != upload, came_back);
+        assert_eq!(
+            solstone_core_offload::ledger::current_archive_id(&fixture.journal, &upload),
+            now
+        );
+        let listed = fixture.restic(&["ls", &now]);
+        // Its first line names every path the upload was made of, whatever is left.
+        let held = |name: &str| {
+            let path = format!("/proc/self/fd/9/{name}");
+            listed.lines().any(|line| line == path)
+        };
+        assert_eq!(
+            (held("audio.m4a"), held(OTHER)),
+            (!came_back, true),
+            "{listed}"
+        );
+        assert!(!fixture.listed_anywhere(&format!("{segment}/audio.m4a")));
+        assert!(fixture.stored_copies(&kept) > 0);
+        fixture.restic(&["check", "--read-data", "-q"]);
+
+        assert_eq!(
+            fixture.restic(&["dump", &now, &format!("/proc/self/fd/9/{OTHER}")]),
+            other
+        );
+    }
 }

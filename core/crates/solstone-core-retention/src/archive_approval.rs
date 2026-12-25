@@ -24,6 +24,7 @@ use solstone_core_journal_io::media::{
     RootActivityCarrier,
 };
 
+use crate::archive_moves::{archive_moves, moved};
 use crate::marks::{Mark, MarkState, Register, RemovalClass, validate};
 use crate::remove_marked::ReviewedArchiveReadReport;
 
@@ -312,11 +313,19 @@ fn fill_approval(
     read: &mut OwnedReadOperation,
     resources: &mut ApprovalResources,
 ) -> Result<(), ArchiveApprovalError> {
-    let files = selected_files(
+    let mut files = selected_files(
         &resources.expected,
         &read.as_read().journal_root().identity().observation_id(),
         read.as_read().repository_id(),
     )?;
+    // An offer names its upload as it was recorded. Another file may have been
+    // erased from it since, which leaves this one in it under another id.
+    let moves = archive_moves(read.as_read().journal_root().canonical_path());
+    for file in &mut files {
+        if let Some(now) = moved(&moves, &file.snapshot_id) {
+            file.snapshot_id = now;
+        }
+    }
     resources.revalidate_admission(read.as_read())?;
     let parent = MediaDirectory::open(resources.carrier.journal_root().clone(), Path::new(""))
         .map_err(ArchiveApprovalError::Native)?;

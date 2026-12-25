@@ -230,6 +230,70 @@ pub(super) fn look(
     Ok(found)
 }
 
+/// The entries whose erased thing may still be in an archive the record names:
+/// `may_hold` has each one's archives, by the id they were recorded by, and the
+/// paths in them. An archive made since the thing went to the trash holds what
+/// took its place.
+pub(super) fn in_a_named_archive(
+    services: &BackupServices<'_>,
+    destination: &Destination,
+    entries: &[&Entry],
+    may_hold: &BTreeMap<String, BTreeMap<String, Vec<String>>>,
+) -> Result<BTreeSet<String>, &'static str> {
+    if may_hold.is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    let listing = destination.snapshots(services).map_err(|_| "offline")?;
+    let at = |time: &str| {
+        solstone_core_time::parse_rfc3339(time)
+            .ok()
+            .map(|at| at.timestamp())
+    };
+    // An archive that can't be read now may be read later, so nothing is said yet.
+    let holds = |entry: &Entry, recorded: &str, paths: &[String]| {
+        for archive in &listing {
+            let word = |key: &str| archive.get(key).and_then(Value::as_str);
+            let rewritten = word("original") == Some(recorded);
+            if !rewritten && word("id") != Some(recorded) {
+                continue;
+            }
+            if let (Some(made), Some(gone)) = (word("time").and_then(at), at(&entry.trashed_at))
+                && made > gone
+            {
+                continue;
+            }
+            // Only one that was rewritten can be without a file it was made of.
+            if !rewritten {
+                return Ok(true);
+            }
+            let id = word("id").unwrap_or(recorded);
+            for path in paths {
+                let Some((folder, name)) = path.rsplit_once('/') else {
+                    return Ok(true);
+                };
+                let files = destination
+                    .folder(services, id, folder)
+                    .map_err(|_| "offline")?;
+                let named = |file: &Value| file.get("name").and_then(Value::as_str) == Some(name);
+                if files.iter().any(named) {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok::<_, &'static str>(false)
+    };
+    let mut held = BTreeSet::new();
+    for entry in entries {
+        for (recorded, paths) in may_hold.get(&entry.id).into_iter().flatten() {
+            if holds(entry, recorded, paths)? {
+                held.insert(entry.id.clone());
+                break;
+            }
+        }
+    }
+    Ok(held)
+}
+
 /// Of `entries`, recordings no backup of the journal holds, those a media
 /// archive nothing here names could: with no copy to compare, only its time
 /// says it might. Offload takes a recording as soon as it is processed, so one
