@@ -448,7 +448,7 @@ pub(crate) fn verify(prepared: &PreparedTalent, response: &str) -> Result<Checke
 }
 
 pub(crate) fn canonical_owner_quote(quote: &str, owner_lines: &[String]) -> bool {
-    if quote.split_whitespace().count() < 3 {
+    if !solstone_core_format::unspaced::has_three_words(quote) {
         return false;
     }
     owner_lines.iter().any(|raw| {

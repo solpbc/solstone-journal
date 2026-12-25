@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::{Map, Value, json};
-use solstone_core_format::{stored_markdown::Document, talent_display::Copy};
+use solstone_core_format::{stored_markdown::Document, talent_display::Copy, unspaced};
 use solstone_core_transcripts::{EntrySource, OWNER_VOICE, VoiceNames};
 
 use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
@@ -961,21 +961,25 @@ pub(crate) fn owner_heard_sentences(
     audio.then_some(said)
 }
 
-/// Lowercase words with punctuation dropped, one space apart.
+/// Lowercase words with punctuation dropped, one space apart. A letter of
+/// writing without spaces is a word of its own, with its marks.
 fn normalize_words(lines: &[String]) -> String {
-    lines
-        .join(" ")
-        .to_lowercase()
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
+    let lowered = lines.join(" ").to_lowercase();
+    let mut spaced = String::with_capacity(lowered.len());
+    for word in unspaced::words(&lowered) {
+        spaced.push(' ');
+        spaced.extend(word.text.chars().map(|c| {
+            let kept = c.is_alphanumeric() || (word.in_unspaced_run && unspaced::is_mark(c));
+            if kept { c } else { ' ' }
+        }));
+    }
+    spaced.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// A quote of at least three words that appears, word for word, in what the owner said.
 fn quoted_from(quote: &str, said: &str) -> bool {
     let quote = normalize_words(&[quote.to_owned()]);
-    quote.split(' ').count() >= 3 && format!(" {said} ").contains(&format!(" {quote} "))
+    unspaced::has_three_words(&quote) && format!(" {said} ").contains(&format!(" {quote} "))
 }
 
 fn required<'a>(prepared: &'a PreparedTalent, field: &str) -> Result<&'a str, StageError> {
@@ -1028,6 +1032,26 @@ mod tests {
                 Some(Vec::new()),
                 "{beside:?}"
             );
+        }
+    }
+
+    #[test]
+    fn a_quote_in_unspaced_writing_is_found_in_what_the_owner_said() {
+        let said = normalize_words(&[
+            "好的,那我星期五把合同寄给你。".to_owned(),
+            "ผมจะส่งงานใหม่วันศุกร์ครับ".to_owned(),
+        ]);
+        for quote in [
+            "我星期五把合同寄给你",
+            "“我 星期五 把合同寄给你。”",
+            "จะส่งงานใหม่วันศุกร์",
+        ] {
+            assert!(quoted_from(quote, &said), "{quote}");
+        }
+        // The last is said, but too short to say who made a commitment.
+        for quote in ["合同", "我星期四把合同寄给你", "寄给你", "จะส่งงานใหม่วันศุกร"]
+        {
+            assert!(!quoted_from(quote, &said), "{quote}");
         }
     }
 

@@ -39,6 +39,7 @@
 
 use crate::{JournalOwner, NamedActor, PreparedTalent};
 use serde_json::Value;
+use solstone_core_format::unspaced::is_unspaced_letter;
 use std::collections::BTreeSet;
 use std::path::Path;
 use unicode_normalization::UnicodeNormalization;
@@ -692,6 +693,28 @@ impl Heard {
     }
 }
 
+/// Whether a word of the segment is `word`, or holds it where a word can end
+/// unmarked: beside a letter of a script written without spaces, or before the
+/// ending Korean puts on a name. "been" is not Ben.
+fn written_in(seen: &str, word: &str) -> bool {
+    // Both are in their parts here: a Korean syllable counts as one letter, and
+    // begins with one of these.
+    let begins_syllable = |c: char| matches!(c, '\u{1100}'..='\u{115e}');
+    seen == word
+        || word.nfc().count() >= MIN_WORD
+            && seen.match_indices(word).any(|(at, found)| {
+                let before = seen[..at].chars().next_back();
+                let after = seen[at + found.len()..].chars().next();
+                before
+                    .is_none_or(|c| is_unspaced_letter(c) || found.starts_with(is_unspaced_letter))
+                    && after.is_none_or(|c| {
+                        is_unspaced_letter(c)
+                            || begins_syllable(c)
+                            || found.ends_with(is_unspaced_letter)
+                    })
+            })
+}
+
 /// Rule 0's test of whether the input holds a name as written.
 struct Written {
     /// Every word.
@@ -730,7 +753,9 @@ impl Written {
             || self.words.contains(&name_words.concat())
             || self.pairs.contains(&name_words.concat())
             || self.joined.contains(&format!(" {} ", name_words.join(" ")))
-            || significant.iter().any(|word| self.words.contains(*word))
+            || significant
+                .iter()
+                .any(|word| self.words.iter().any(|seen| written_in(seen, word)))
         {
             return true;
         }
@@ -989,6 +1014,51 @@ mod tests {
                 ("Sam Ortiz", "screen"),
                 ("Avery Nguyen", "screen")
             ])
+        );
+    }
+
+    #[test]
+    fn a_short_name_in_unspaced_writing_is_in_the_segment() {
+        for (line, name) in [
+            ("今天王小明来了", "王小明"),
+            ("昨日は佐々木さんと話した", "佐々木"),
+            ("今天Ben来了", "Ben"),
+            ("오늘 Kim이 왔다", "Kim"),
+            ("김서연이 왔다", "김서연"),
+            ("ဒီနေ့ကိုအောင်လာတယ်", "ကိုအောင်"),
+        ] {
+            let terminal = sense(0, 1, vec![source("tmux_0_screen.jsonl", &[line])]);
+            assert_eq!(
+                grounded(&terminal, vec![entity(name, "Person", "screen")]),
+                pairs(&[(name, "screen")]),
+                "{name} in {line}"
+            );
+        }
+        // A name inside another word, or in a run of digits, is still not in it.
+        for (line, name) in [
+            ("오늘 김치를 먹었다", "김 서연"),
+            ("महासागर देखा", "सागर"),
+            ("विकिरण का स्तर", "किरण"),
+            ("వికిరణం స్థాయి", "కిరణ్"),
+            ("commit 4ada1f2 landed", "Ada"),
+            ("今天Bens来了", "Ben"),
+        ] {
+            let terminal = sense(0, 1, vec![source("tmux_0_screen.jsonl", &[line])]);
+            assert_eq!(
+                grounded(&terminal, vec![entity(name, "Person", "screen")]),
+                pairs(&[]),
+                "{name} in {line}"
+            );
+        }
+        // A different name is still not in it.
+        let terminal = sense(
+            0,
+            1,
+            vec![source("tmux_0_screen.jsonl", &["今天王小明来了"])],
+        );
+        assert_eq!(
+            grounded(&terminal, vec![entity("李小红", "Person", "screen")]),
+            pairs(&[])
         );
     }
 

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 use solstone_core_format::stored_markdown::{Document, Message};
+use solstone_core_format::unspaced;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct MatchedQuote {
@@ -29,6 +30,8 @@ struct TranscriptToken {
     record_idx: usize,
     _token_idx: usize,
     word: String,
+    /// Whether the transcript has a space before the word.
+    spaced: bool,
     normalized: String,
     /// The normalized word as a small id, so a passage compares as a sequence.
     id: u32,
@@ -37,7 +40,7 @@ struct TranscriptToken {
 
 #[derive(Clone, Debug)]
 struct SpeechRecord {
-    words: Vec<String>,
+    text: String,
     speaker: Option<SpeakerLabel>,
 }
 
@@ -49,12 +52,30 @@ fn is_drop_punct(c: char) -> bool {
         )
 }
 
-fn normalize_token(token: &str) -> String {
-    token
+fn normalize_word(word: unspaced::Word) -> String {
+    word.text
         .chars()
-        .filter(|&c| !is_drop_punct(c))
+        .filter(|&c| {
+            if word.in_unspaced_run {
+                c.is_alphanumeric() || unspaced::is_mark(c)
+            } else {
+                !is_drop_punct(c)
+            }
+        })
         .collect::<String>()
         .to_lowercase()
+}
+
+/// The words of a passage as the transcript has them, with its own spacing.
+fn shown_span(tokens: &[TranscriptToken]) -> String {
+    let mut span = String::new();
+    for token in tokens {
+        if token.spaced && !span.is_empty() {
+            span.push(' ');
+        }
+        span.push_str(&token.word);
+    }
+    collapse_crlf(&span).trim().to_string()
 }
 
 fn word_id(vocabulary: &mut HashMap<String, u32>, word: &str) -> u32 {
@@ -184,11 +205,10 @@ fn parse_file_speech(content: &str) -> Vec<SpeechRecord> {
         };
 
         let speaker = parse_speaker_label(&obj);
-        let words = spoken_text
-            .split_whitespace()
-            .map(str::to_string)
-            .collect::<Vec<_>>();
-        records.push(SpeechRecord { words, speaker });
+        records.push(SpeechRecord {
+            text: spoken_text,
+            speaker,
+        });
     }
 
     records
@@ -204,16 +224,18 @@ const FUZZY_QUOTE_SLACK: usize = 4;
 
 /// The passage closest to a quote that is not word for word, if any reaches
 /// [`FUZZY_QUOTE_FLOOR`]. Like an exact match it stays in one file, crosses
-/// only consecutive records, and runs 3 to 30 words. The first best wins.
+/// only consecutive records. It runs 3 words to `longest`. The first best wins.
 fn fuzzy_match_quote(
     model_ids: &[u32],
+    longest: usize,
     files_tokens: &[Vec<TranscriptToken>],
 ) -> Option<MatchedQuote> {
     if model_ids.is_empty() {
         return None;
     }
     let shortest = model_ids.len().saturating_sub(FUZZY_QUOTE_SLACK).max(3);
-    let longest = (model_ids.len() + FUZZY_QUOTE_SLACK).min(30);
+    let quote = rapidfuzz::fuzz::RatioBatchComparator::new(model_ids.iter().copied());
+    let near_enough = rapidfuzz::fuzz::Args::default().score_cutoff(FUZZY_QUOTE_FLOOR);
     let mut best: Option<(f64, usize, usize, usize)> = None;
     for (file_idx, tokens) in files_tokens.iter().enumerate() {
         for start in 0..tokens.len() {
@@ -229,11 +251,11 @@ fn fuzzy_match_quote(
                 {
                     break;
                 }
-                let score = rapidfuzz::fuzz::ratio(
-                    model_ids.iter().copied(),
-                    window.iter().map(|token| token.id),
-                );
-                if score >= FUZZY_QUOTE_FLOOR && best.is_none_or(|(top, ..)| score > top) {
+                let score =
+                    quote.similarity_with_args(window.iter().map(|token| token.id), &near_enough);
+                if let Some(score) = score
+                    && best.is_none_or(|(top, ..)| score > top)
+                {
                     best = Some((score, file_idx, start, end));
                 }
             }
@@ -242,18 +264,14 @@ fn fuzzy_match_quote(
     let (_, file_idx, start, end) = best?;
     let tokens = &files_tokens[file_idx][start..end];
     let speaker = SpeakerLabel::common(tokens.iter().map(|token| token.speaker.as_ref()));
-    let span = tokens
-        .iter()
-        .map(|token| token.word.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
     Some(MatchedQuote {
         speaker,
-        span: collapse_crlf(&span).trim().to_string(),
+        span: shown_span(tokens),
     })
 }
 
-// Whole-word matching assumes spaces between words, so a quote from a transcript with no spaces between words does not match and is dropped.
+/// The passage that is word for word the quote. In writing with no spaces
+/// between words, each letter is matched as a word.
 fn match_quote_in_files(
     model_norm: &[String],
     files_tokens: &[Vec<TranscriptToken>],
@@ -320,14 +338,9 @@ fn match_quote_in_files(
             .iter()
             .map(|token| token.speaker.as_ref())
     }));
-    let span_words = files_tokens[chosen_file][chosen_start..=chosen_end]
-        .iter()
-        .map(|t| t.word.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
     Some(MatchedQuote {
         speaker: final_speaker,
-        span: collapse_crlf(&span_words).trim().to_string(),
+        span: shown_span(&files_tokens[chosen_file][chosen_start..=chosen_end]),
     })
 }
 
@@ -338,14 +351,15 @@ fn speech_tokens(
 ) -> Vec<TranscriptToken> {
     let mut file_tokens = Vec::new();
     for (record_idx, record) in records.into_iter().enumerate() {
-        for (token_idx, word) in record.words.into_iter().enumerate() {
-            let normalized = normalize_token(&word);
+        for (token_idx, word) in unspaced::words(&record.text).into_iter().enumerate() {
+            let normalized = normalize_word(word);
             let id = word_id(vocabulary, &normalized);
             file_tokens.push(TranscriptToken {
                 _file_idx: file_idx,
                 record_idx,
                 _token_idx: token_idx,
-                word,
+                word: word.text.to_owned(),
+                spaced: word.spaced,
                 normalized,
                 id,
                 speaker: record.speaker.clone(),
@@ -415,7 +429,7 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
                 .into_iter()
                 .filter(|line| line.channel == "owner spoke")
                 .map(|line| SpeechRecord {
-                    words: line.text.split_whitespace().map(str::to_owned).collect(),
+                    text: line.text,
                     speaker: Some(SpeakerLabel {
                         text: solstone_core_transcripts::OWNER_VOICE.to_owned(),
                         number: None,
@@ -498,8 +512,9 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
             };
 
             let trimmed_quote = quote_text.trim();
-            let word_count = trimmed_quote.split_whitespace().count();
-            if !(3..=30).contains(&word_count) {
+            if !unspaced::has_three_words(trimmed_quote)
+                || !unspaced::has_at_most_thirty_words(trimmed_quote)
+            {
                 dropped_quotes += 1;
                 continue;
             }
@@ -509,9 +524,17 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
                 continue;
             }
 
-            let model_norm = trimmed_quote
-                .split_whitespace()
-                .map(normalize_token)
+            let quote_words = unspaced::words(trimmed_quote);
+            // Thirty is the most spaced words a passage may have. Letters of
+            // unspaced writing are short words, so there the quote's own length
+            // is the measure.
+            let mut longest = quote_words.len() + FUZZY_QUOTE_SLACK;
+            if !quote_words.iter().any(|word| word.in_unspaced_run) {
+                longest = longest.min(30);
+            }
+            let model_norm = quote_words
+                .into_iter()
+                .map(normalize_word)
                 .collect::<Vec<_>>();
 
             let model_ids = model_norm
@@ -519,7 +542,7 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
                 .map(|word| word_id(&mut vocabulary, word))
                 .collect::<Vec<_>>();
             if let Some(matched) = match_quote_in_files(&model_norm, &files_tokens)
-                .or_else(|| fuzzy_match_quote(&model_ids, &files_tokens))
+                .or_else(|| fuzzy_match_quote(&model_ids, longest, &files_tokens))
             {
                 if surviving_quotes.len() < 8 {
                     kept_quotes += 1;
@@ -833,6 +856,82 @@ mod tests {
             md.contains("- We are not going to ship on Friday.\n"),
             "got {md}"
         );
+    }
+
+    #[test]
+    fn a_quote_in_unspaced_writing_is_kept_in_the_transcripts_words() {
+        for (heard, quoted, shown) in [
+            // The transcript's own spacing and punctuation are what is shown.
+            (
+                "好的,我们星期五发布新版本。再见。",
+                "我们星期五发布新版本",
+                "我们星期五发布新版本。",
+            ),
+            (
+                "それでは、金曜日に新しい版を出します。",
+                "金曜日に新しい版を出します",
+                "金曜日に新しい版を出します。",
+            ),
+            (
+                "ครับ เราจะส่งงานใหม่วันศุกร์ ขอบคุณ",
+                "เราจะส่งงานใหม่วันศุกร์",
+                "เราจะส่งงานใหม่วันศุกร์",
+            ),
+            (
+                "我们用 Slack 发新版本吧",
+                "我们用Slack发新版本",
+                "我们用 Slack 发新版本",
+            ),
+        ] {
+            let dir = tempdir().unwrap();
+            fs::write(
+                dir.path().join("audio.jsonl"),
+                json!({"start": 1.0, "text": heard}).to_string(),
+            )
+            .unwrap();
+            let sense = json!({"quotes": [{"speaker": "unknown", "text": quoted}]});
+            let eval = evaluate_topics(dir.path(), sense.as_object().unwrap());
+            assert_eq!(
+                (eval.kept_quotes, eval.dropped_quotes),
+                (1, 0),
+                "{quoted} in {heard}"
+            );
+            let md = eval.markdown.unwrap();
+            assert!(md.contains(&format!("- {shown}\n")), "got {md}");
+        }
+    }
+
+    #[test]
+    fn a_near_quote_and_a_length_are_judged_by_letters_in_unspaced_writing() {
+        let dir = tempdir().unwrap();
+        let sixty: String = ('一'..).take(60).collect();
+        let lines = [
+            "那我们星期五就发布新版本吧",
+            "没有问题",
+            "没有什么问题",
+            &sixty,
+        ];
+        let rows: Vec<String> = lines
+            .iter()
+            .map(|text| json!({"start": 1.0, "text": text}).to_string())
+            .collect();
+        fs::write(dir.path().join("audio.jsonl"), rows.join("\n")).unwrap();
+        let kept = |quoted: &str| {
+            let sense = json!({"quotes": [{"speaker": "unknown", "text": quoted}]});
+            let eval = evaluate_topics(dir.path(), sense.as_object().unwrap());
+            eval.markdown
+                .map(|md| md.to_string().lines().last().unwrap().to_owned())
+        };
+        // One letter left out: what the transcript has is what is shown.
+        assert_eq!(
+            kept("我们星期五发布新版本").as_deref(),
+            Some("- 我们星期五就发布新版本")
+        );
+        assert_eq!(kept("我们下个月再讨论预算"), None);
+        assert_eq!(kept("没有什么问题").as_deref(), Some("- 没有什么问题"));
+        assert_eq!(kept("没有问题"), None);
+        assert_eq!(kept(&sixty), Some(format!("- {sixty}")));
+        assert_eq!(kept(&format!("{sixty}我")), None);
     }
 
     #[test]

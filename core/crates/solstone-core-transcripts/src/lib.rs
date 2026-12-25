@@ -2657,7 +2657,9 @@ pub struct OwnerVoiceSentence {
     pub text: String,
 }
 
-/// Find a quoted passage when exactly one full-word occurrence survives.
+/// Find a quoted passage when exactly one full-word occurrence survives. In
+/// writing without spaces every letter ends a word, so only a letter's own marks
+/// tie it to what follows.
 pub fn unique_owner_span<'a>(
     passage: &str,
     owner_lines: impl Iterator<Item = &'a str>,
@@ -2672,20 +2674,11 @@ pub fn unique_owner_span<'a>(
                 continue;
             }
             let end = start + passage.len();
-            let cuts_first_word = passage.chars().next().is_some_and(char::is_alphanumeric)
-                && line[..start]
-                    .chars()
-                    .next_back()
-                    .is_some_and(char::is_alphanumeric);
-            let cuts_last_word = passage
-                .chars()
-                .next_back()
-                .is_some_and(char::is_alphanumeric)
-                && line[end..]
-                    .chars()
-                    .next()
-                    .is_some_and(char::is_alphanumeric);
-            if cuts_first_word || cuts_last_word {
+            let before = line[..start].chars().next_back();
+            let after = line[end..].chars().next();
+            if solstone_core_format::unspaced::cuts_a_word(before, passage.chars().next())
+                || solstone_core_format::unspaced::cuts_a_word(passage.chars().next_back(), after)
+            {
                 continue;
             }
             if found.is_some() {

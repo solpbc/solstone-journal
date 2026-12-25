@@ -148,6 +148,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on your computer, the built-in model now stays asleep, and out of your computer's memory, while there's nothing new to think about. before, a check your journal makes every five minutes could wake it, or keep it from going to sleep.
 - you can now give a facet a name in any script, such as 仕事, 직장 or 工作, when you add it or when you accept one your journal suggests. before, your journal said names like these didn't start with a letter.
 - when you add an activity to a facet, it's now saved whatever script its name is in. before, once a facet had one activity named only in a script such as Chinese, Korean or Thai, the next one named that way wasn't saved, and nothing said so. if one is missing, add it again.
+- short names in Chinese, Japanese and other writing without spaces, such as 王小明 or 佐々木, are now kept when your journal notes who and what came up. before, a name of three characters was left out unless it stood on its own.
+- quotes in Chinese, Japanese, Thai and Burmese now show under "topics" on the memories view and, when you said them, under "said by you" in "your week". before, most were left out. "said by you" now also keeps quotes in languages that mark them with « » or „ “. this applies to what your journal writes from now on.
 
 ## [2.0.121] - 2026-12-25
 

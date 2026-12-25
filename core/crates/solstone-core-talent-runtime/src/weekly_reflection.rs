@@ -925,7 +925,7 @@ fn said_on_day(
             };
 
             for passage in extract_passages(body) {
-                if passage.split_whitespace().count() < 3 {
+                if !solstone_core_format::unspaced::has_three_words(passage) {
                     continue;
                 }
                 if let Some((index, span)) = solstone_core_transcripts::unique_owner_span(
@@ -965,30 +965,29 @@ fn matched_owner_span<'a>(passage: &str, owner_lines: &'a [String]) -> Option<&'
 
 fn extract_passages(body: &str) -> Vec<&str> {
     let mut passages = Vec::new();
-    let mut chars = body.char_indices().peekable();
-    while let Some((start_idx, ch)) = chars.next() {
-        let closing_char = match ch {
-            '"' => Some('"'),
-            '\u{201c}' => Some('\u{201d}'),
-            '\u{2018}' => Some('\u{2019}'),
-            _ => None,
+    let mut rest = body;
+    while let Some(opening) = rest.chars().next() {
+        rest = &rest[opening.len_utf8()..];
+        let closing = match opening {
+            '"' => "\"",
+            '\u{201c}' => "\u{201d}",
+            '\u{2018}' => "\u{2019}",
+            '「' => "」",
+            '『' => "』",
+            '«' => "»",
+            // German closes with the mark English opens with.
+            '„' => "\u{201c}\u{201d}",
+            _ => continue,
         };
-        if let Some(target) = closing_char {
-            let inner_start = start_idx + ch.len_utf8();
-            let mut found_close = None;
-            for (idx, close_ch) in chars.by_ref() {
-                if close_ch == target {
-                    found_close = Some(idx);
-                    break;
-                }
-            }
-            if let Some(end_idx) = found_close {
-                let trimmed = body[inner_start..end_idx].trim();
-                if !trimmed.is_empty() {
-                    passages.push(trimmed);
-                }
-            }
+        // A mark that is never closed opens nothing.
+        let Some((passage, after)) = rest.split_once(|c: char| closing.contains(c)) else {
+            continue;
+        };
+        let passage = passage.trim();
+        if !passage.is_empty() {
+            passages.push(passage);
         }
+        rest = after;
     }
     passages
 }
@@ -2516,6 +2515,72 @@ mod tests {
         let quotes = said(root.path());
         assert_eq!(quotes.len(), 1);
         assert_eq!(quotes[0].record_id, "exercise_phone");
+    }
+
+    #[test]
+    fn a_passage_is_read_in_each_languages_quote_marks() {
+        let body =
+            "“one” ‘two’ \"three\" 「四」 『五』 « six » „sieben“ and „osiem” «open “nine” ‘open";
+        assert_eq!(
+            extract_passages(body),
+            [
+                "one", "two", "three", "四", "五", "six", "sieben", "osiem", "nine"
+            ]
+        );
+    }
+
+    #[test]
+    fn said_keeps_the_owners_quotes_in_unspaced_writing() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let write = |path: &str, text: String| {
+            let p = root.path().join(path);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, text).unwrap();
+        };
+        write(
+            "config/journal.json",
+            json!({"identity":{"name":"Jordan Rivers"}}).to_string(),
+        );
+        write(
+            "entities/jordan/entity.json",
+            json!({"id":"jordan","name":"Jordan Rivers","type":"Person","is_principal":true})
+                .to_string(),
+        );
+        write(
+            "chronicle/20260309/phone/070000_300/audio.jsonl",
+            json!({"start":"00:00:01","speaker":1,"sentence_id":1,
+                "text":"好的,那我星期五把合同寄给你。金曜日に新しい版を出します。"})
+            .to_string(),
+        );
+        write(
+            "chronicle/20260309/phone/070000_300/talents/speaker_labels.json",
+            json!({"labels":[{"sentence_id":1,"speaker":"jordan","method":"user_confirmed"}]})
+                .to_string(),
+        );
+        // A short aside and words nobody said are left out, as in any language.
+        let story = "你说“我星期五把合同寄给你”，还说“好的”和“我们下个月再讨论预算”。\
+                     あなたは「金曜日に新しい版を出します」と言った。";
+        write(
+            "facets/work/activities/20260309.jsonl",
+            json!({"id":"call","activity":"meeting","stream":"phone",
+                "segments":["070000_300"],"story":{"body":story}})
+            .to_string()
+                + "\n",
+        );
+        let quotes: Vec<String> = said_on_day(
+            root.path(),
+            &["work".to_owned()],
+            "20260309",
+            crate::transcript::voice_names(root.path()).as_ref(),
+        )
+        .into_iter()
+        .map(|said| said.quote)
+        .collect();
+        assert_eq!(
+            quotes,
+            ["我星期五把合同寄给你", "金曜日に新しい版を出します"]
+        );
     }
 
     #[test]
