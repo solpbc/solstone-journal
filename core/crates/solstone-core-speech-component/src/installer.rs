@@ -27,7 +27,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use solstone_core_artifact_download::{
-    ArchiveError, download_runtime_fetch_cancellable, retained_prefix_bytes_with_cancel,
+    ArchiveError, download_runtime_fetch_with_receipt, retained_prefix_bytes_with_cancel,
     verify_sha256_with_cancel,
 };
 use solstone_core_assets::RuntimeFetchHandle;
@@ -134,7 +134,7 @@ pub struct DownloadReceipt {
     pub wire_bytes_transferred: u64,
 }
 
-/// Injectable desktop transport abstraction backed by `download_runtime_fetch_cancellable`.
+/// Injectable desktop transport abstraction backed by `download_runtime_fetch_with_receipt`.
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub trait ComponentFetchTransport: Send + Sync {
     fn download_cancellable(
@@ -146,7 +146,7 @@ pub trait ComponentFetchTransport: Send + Sync {
     ) -> Result<DownloadReceipt, ArchiveError>;
 }
 
-/// Production transport using `solstone_core_artifact_download::download_runtime_fetch_cancellable`.
+/// Production transport using `solstone_core_artifact_download::download_runtime_fetch_with_receipt`.
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProductionFetchTransport;
@@ -160,7 +160,7 @@ impl ComponentFetchTransport for ProductionFetchTransport {
         on_progress: &mut dyn FnMut(u64, u64),
         cancelled: &dyn Fn() -> bool,
     ) -> Result<DownloadReceipt, ArchiveError> {
-        run_artifact_download_with_accounting(handle, destination, on_progress, cancelled)
+        fetch_archive(handle, destination, on_progress, cancelled)
     }
 }
 
@@ -199,111 +199,31 @@ impl ComponentFetchTransport for LoopbackFetchTransport {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<DownloadReceipt, ArchiveError> {
         solstone_core_artifact_download::with_runtime_fetch_loopback(self.loopback.clone(), || {
-            run_artifact_download_with_accounting(handle, destination, on_progress, cancelled)
+            fetch_archive(handle, destination, on_progress, cancelled)
         })
     }
 }
 
+/// Fetch the archive and restate the downloader's own report of what was
+/// already on disk and what came over the network.
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-fn partial_file_path(destination: &Path, sha256: &str) -> Option<PathBuf> {
-    let parent = destination.parent()?;
-    let name = destination.file_name()?.to_str()?;
-    let sha_lower = sha256.to_ascii_lowercase();
-    Some(parent.join(format!(".{name}.{sha_lower}.part")))
-}
-
-/// Invoke `download_runtime_fetch_cancellable` and determine exact wire bytes
-/// across cold `200`, `206` resume, `200 OK` fallback (including when the prior
-/// partial equals the 64 KiB read buffer), and complete-`.part` offline publish.
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-fn run_artifact_download_with_accounting(
+fn fetch_archive(
     handle: &RuntimeFetchHandle,
     destination: &Path,
     on_progress: &mut dyn FnMut(u64, u64),
     cancelled: &dyn Fn() -> bool,
 ) -> Result<DownloadReceipt, ArchiveError> {
-    let expected_size = handle.size_bytes();
-    let pre_resumed = retained_prefix_bytes_with_cancel(
+    let receipt = download_runtime_fetch_with_receipt(
+        handle,
         destination,
-        handle.sha256(),
-        expected_size,
-        Some(cancelled),
-    )?
-    .min(expected_size);
-    let partial_path = partial_file_path(destination, handle.sha256());
-
-    let saw_progress = AtomicBool::new(false);
-    let saw_200_truncate = AtomicBool::new(false);
-    let progress_calls = AtomicU64::new(0);
-    let observed_resumed = AtomicU64::new(pre_resumed);
-    let last_received = AtomicU64::new(0);
-    let wire_bytes = AtomicU64::new(0);
-
-    // `resume.rs` truncates `.part` to 0 on a `200 OK` fallback and checks
-    // `cancelled()` before reading the first body chunk, whereas a `206` resume
-    // emits `progress(prefix)` first without truncating `.part`.
-    let wrapped_cancelled = || -> bool {
-        if pre_resumed > 0
-            && !saw_progress.load(Ordering::Acquire)
-            && !saw_200_truncate.load(Ordering::Acquire)
-            && let Some(ref p) = partial_path
-            && fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file() && m.len() == 0)
-        {
-            saw_200_truncate.store(true, Ordering::Release);
-        }
-        cancelled()
-    };
-
-    let progress_cb = |received: u64, _total: Option<u64>| {
-        let clamped = received.min(expected_size);
-        let call_idx = progress_calls.fetch_add(1, Ordering::AcqRel);
-        saw_progress.store(true, Ordering::Release);
-        let resumed_now = if call_idx == 0 {
-            if pre_resumed > 0
-                && !saw_200_truncate.load(Ordering::Acquire)
-                && clamped == pre_resumed
-            {
-                observed_resumed.store(pre_resumed, Ordering::Release);
-                last_received.store(clamped, Ordering::Release);
-                pre_resumed
-            } else {
-                observed_resumed.store(0, Ordering::Release);
-                last_received.store(clamped, Ordering::Release);
-                wire_bytes.store(clamped, Ordering::Release);
-                0
-            }
-        } else {
-            let prev = last_received.swap(clamped, Ordering::AcqRel);
-            if clamped >= prev {
-                let delta = clamped - prev;
-                wire_bytes.fetch_add(delta, Ordering::AcqRel);
-                observed_resumed.load(Ordering::Acquire)
-            } else {
-                observed_resumed.store(0, Ordering::Release);
-                wire_bytes.fetch_add(clamped, Ordering::AcqRel);
-                0
-            }
-        };
-        on_progress(clamped, resumed_now);
-    };
-
-    let downloaded =
-        download_runtime_fetch_cancellable(handle, destination, progress_cb, &wrapped_cancelled)?;
-
-    let calls = progress_calls.load(Ordering::Acquire);
-    let wire = wire_bytes.load(Ordering::Acquire);
-    if !downloaded || calls == 0 || wire == 0 {
-        return Ok(DownloadReceipt {
-            downloaded_from_network: false,
-            resumed_bytes: expected_size,
-            wire_bytes_transferred: 0,
-        });
-    }
-
+        |at| on_progress(at.received_bytes, at.resumed_bytes),
+        cancelled,
+    )?;
     Ok(DownloadReceipt {
-        downloaded_from_network: true,
-        resumed_bytes: observed_resumed.load(Ordering::Acquire),
-        wire_bytes_transferred: wire,
+        // Promoting a complete partial publishes the archive with no transfer.
+        downloaded_from_network: receipt.transferred_bytes > 0,
+        resumed_bytes: receipt.resumed_bytes,
+        wire_bytes_transferred: receipt.transferred_bytes,
     })
 }
 

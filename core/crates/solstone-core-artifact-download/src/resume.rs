@@ -13,8 +13,8 @@ use solstone_core_journal_io::{
 };
 
 use super::{
-    ArchiveError, DownloadHostPolicy, MAX_REDIRECT_HOPS, resolve_location, validate_url,
-    verify_sha256_with_cancel,
+    ArchiveError, DownloadHostPolicy, FetchProgress, FetchReceipt, MAX_REDIRECT_HOPS,
+    resolve_location, validate_url, verify_sha256_with_cancel,
 };
 
 pub(super) fn checkpoint(cancelled: Option<&dyn Fn() -> bool>) -> Result<(), ArchiveError> {
@@ -297,6 +297,8 @@ fn publish(
     Ok(())
 }
 
+/// [`fetch_verified_url`] for callers that only need to know whether this call
+/// published `destination`, and how much of the artifact is on disk so far.
 pub(super) fn download_verified_url_internal(
     url: &str,
     sha256: &str,
@@ -306,6 +308,27 @@ pub(super) fn download_verified_url_internal(
     progress: &mut dyn FnMut(u64, Option<u64>),
     cancelled: Option<&dyn Fn() -> bool>,
 ) -> Result<bool, ArchiveError> {
+    fetch_verified_url(
+        url,
+        sha256,
+        expected_size,
+        destination,
+        policy,
+        &mut |at| progress(at.received_bytes, expected_size),
+        cancelled,
+    )
+    .map(|receipt| receipt.published)
+}
+
+pub(super) fn fetch_verified_url(
+    url: &str,
+    sha256: &str,
+    expected_size: Option<u64>,
+    destination: &Path,
+    policy: &DownloadHostPolicy<'_>,
+    progress: &mut dyn FnMut(FetchProgress),
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<FetchReceipt, ArchiveError> {
     checkpoint(cancelled)?;
     let mut current = validate_url(url, policy)?;
     let (partial, metadata, mut binding) = partial_paths(destination, sha256)?;
@@ -336,8 +359,16 @@ pub(super) fn download_verified_url_internal(
         match verify_sha256_with_cancel(destination, &binding.sha256, cancelled) {
             Ok(_) => {
                 checkpoint(cancelled)?;
-                progress(regular_length(destination)?.unwrap_or(0), expected_size);
-                return Ok(false);
+                let size = regular_length(destination)?.unwrap_or(0);
+                progress(FetchProgress {
+                    received_bytes: size,
+                    resumed_bytes: size,
+                });
+                return Ok(FetchReceipt {
+                    published: false,
+                    resumed_bytes: size,
+                    transferred_bytes: 0,
+                });
             }
             Err(ArchiveError::DigestMismatch { .. }) => {}
             Err(error) => return Err(error),
@@ -378,8 +409,15 @@ pub(super) fn download_verified_url_internal(
         checkpoint(cancelled)?;
         publish(&partial, &metadata, destination, &binding.sha256, cancelled)?;
         checkpoint(cancelled)?;
-        progress(prefix, expected_size);
-        return Ok(true);
+        progress(FetchProgress {
+            received_bytes: prefix,
+            resumed_bytes: prefix,
+        });
+        return Ok(FetchReceipt {
+            published: true,
+            resumed_bytes: prefix,
+            transferred_bytes: 0,
+        });
     }
     let agent = {
         use ureq::unversioned::transport::{Connector, DefaultConnector};
@@ -512,7 +550,10 @@ pub(super) fn download_verified_url_internal(
         out.seek(SeekFrom::Start(start))?;
     }
     if start > 0 {
-        progress(start, expected_size);
+        progress(FetchProgress {
+            received_bytes: start,
+            resumed_bytes: start,
+        });
     }
     let mut received = start;
     let mut body_received = 0_u64;
@@ -571,7 +612,10 @@ pub(super) fn download_verified_url_internal(
             checkpoint_at = Instant::now();
             checkpoint_bytes = received;
         }
-        progress(received, expected_size);
+        progress(FetchProgress {
+            received_bytes: received,
+            resumed_bytes: start,
+        });
     }
     sync_file(&out)?;
     drop(out);
@@ -587,7 +631,11 @@ pub(super) fn download_verified_url_internal(
     }
     checkpoint(cancelled)?;
     publish(&partial, &metadata, destination, &binding.sha256, cancelled)?;
-    Ok(true)
+    Ok(FetchReceipt {
+        published: true,
+        resumed_bytes: start,
+        transferred_bytes: body_received,
+    })
 }
 
 #[cfg(test)]
@@ -691,6 +739,106 @@ mod tests {
             assert!(!meta.exists());
         }
         assert_eq!(fs::read(target).unwrap(), b"abcd");
+    }
+
+    fn fetch_offline(
+        target: &Path,
+        bytes: &[u8],
+        cancelled: Option<&dyn Fn() -> bool>,
+    ) -> (Result<FetchReceipt, ArchiveError>, Vec<FetchProgress>) {
+        let mut seen = Vec::new();
+        let result = fetch_verified_url(
+            "https://example.invalid/model",
+            &format!("{:x}", Sha256::digest(bytes)),
+            Some(bytes.len() as u64),
+            target,
+            &DownloadHostPolicy {
+                allowed_hosts: &["example.invalid"],
+                allow_http: false,
+            },
+            &mut |at| seen.push(at),
+            cancelled,
+        );
+        (result, seen)
+    }
+
+    #[test]
+    fn bytes_already_on_disk_are_reported_as_resumed_and_only_a_promotion_publishes() {
+        for promoted in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let target = root.path().join("model");
+            if promoted {
+                let digest = format!("{:x}", Sha256::digest(b"abcd"));
+                let (part, meta, mut binding) = partial_paths(&target, &digest).unwrap();
+                binding.size_bytes = Some(4);
+                fs::write(&part, b"abcd").unwrap();
+                fs::write(&meta, serde_json::to_vec(&binding).unwrap()).unwrap();
+            } else {
+                fs::write(&target, b"abcd").unwrap();
+            }
+            let (receipt, seen) = fetch_offline(&target, b"abcd", None);
+            assert_eq!(
+                receipt.unwrap(),
+                FetchReceipt {
+                    published: promoted,
+                    resumed_bytes: 4,
+                    transferred_bytes: 0,
+                }
+            );
+            assert_eq!(
+                seen,
+                [FetchProgress {
+                    received_bytes: 4,
+                    resumed_bytes: 4,
+                }]
+            );
+            assert_eq!(fs::read(&target).unwrap(), b"abcd");
+        }
+    }
+
+    #[test]
+    fn a_stop_while_a_cached_artifact_is_hashed_ends_before_the_remaining_reads() {
+        use std::cell::Cell;
+        const MIB: usize = 1024 * 1024;
+        let root = tempfile::tempdir().unwrap();
+        let checks_for = |name: &str, bytes: &[u8]| {
+            let target = root.path().join(name);
+            fs::write(&target, bytes).unwrap();
+            let checks = Cell::new(0_usize);
+            let (receipt, _) = fetch_offline(
+                &target,
+                bytes,
+                Some(&|| {
+                    checks.set(checks.get() + 1);
+                    false
+                }),
+            );
+            assert!(!receipt.unwrap().published);
+            checks.get()
+        };
+        let bytes = vec![7_u8; 4 * MIB];
+        let short = checks_for("short", &bytes[..MIB]);
+        let long = checks_for("long", &bytes);
+        // The three extra checks are the three extra 1 MiB reads.
+        assert_eq!(long - short, 3);
+
+        let target = root.path().join("long");
+        let stop_at = short;
+        let checks = Cell::new(0_usize);
+        let (result, seen) = fetch_offline(
+            &target,
+            &bytes,
+            Some(&|| {
+                checks.set(checks.get() + 1);
+                checks.get() >= stop_at
+            }),
+        );
+        assert!(
+            matches!(result, Err(ArchiveError::Io(error)) if error.kind() == io::ErrorKind::Interrupted)
+        );
+        assert!(checks.get() < long, "every read ran before the stop");
+        assert!(seen.is_empty());
+        assert_eq!(fs::read(&target).unwrap(), bytes);
     }
 
     #[test]

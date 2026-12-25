@@ -69,6 +69,28 @@ pub enum ArchiveError {
     Download(String),
 }
 
+/// Where the bytes of a verified artifact came from.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FetchReceipt {
+    /// Whether this call put the artifact at its destination. False when the
+    /// destination already held it.
+    pub published: bool,
+    /// Bytes already on disk that this call kept.
+    pub resumed_bytes: u64,
+    /// Response body bytes this call received.
+    pub transferred_bytes: u64,
+}
+
+/// How far a fetch has come, and where it started.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FetchProgress {
+    /// Bytes of the artifact on disk so far, `resumed_bytes` included.
+    pub received_bytes: u64,
+    /// Bytes already on disk that this call kept. Zero when the origin sent
+    /// the whole artifact, whatever was there before.
+    pub resumed_bytes: u64,
+}
+
 #[cfg(feature = "runtime-fetch-test")]
 pub trait FakeRuntimeFetch: 'static {
     fn fetch(&self, url: &str, sha256: &str, size_bytes: u64) -> Result<Vec<u8>, ArchiveError>;
@@ -216,12 +238,39 @@ pub fn download_runtime_fetch_cancellable(
     download_runtime_fetch_with_cancel(handle, destination, progress, Some(cancelled))
 }
 
+/// [`download_runtime_fetch_cancellable`], reporting how much was already on
+/// disk and how much came over the network.
+pub fn download_runtime_fetch_with_receipt(
+    handle: &RuntimeFetchHandle,
+    destination: &Path,
+    mut progress: impl FnMut(FetchProgress),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<FetchReceipt, ArchiveError> {
+    fetch_runtime(handle, destination, &mut progress, Some(cancelled))
+}
+
 fn download_runtime_fetch_with_cancel(
     handle: &RuntimeFetchHandle,
     destination: &Path,
     mut progress: impl FnMut(u64, Option<u64>),
     cancelled: Option<&dyn Fn() -> bool>,
 ) -> Result<bool, ArchiveError> {
+    let total = Some(handle.size_bytes());
+    fetch_runtime(
+        handle,
+        destination,
+        &mut |at| progress(at.received_bytes, total),
+        cancelled,
+    )
+    .map(|receipt| receipt.published)
+}
+
+fn fetch_runtime(
+    handle: &RuntimeFetchHandle,
+    destination: &Path,
+    progress: &mut dyn FnMut(FetchProgress),
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<FetchReceipt, ArchiveError> {
     resume::checkpoint(cancelled)?;
     #[cfg(feature = "runtime-fetch-test")]
     {
@@ -233,13 +282,21 @@ fn download_runtime_fetch_with_cancel(
                     .is_ok_and(|meta| meta.len() == handle.size_bytes())
                 && resume::verified_or_mismatch(destination, handle.sha256(), cancelled)?
             {
-                return Ok(false);
+                return Ok(FetchReceipt {
+                    published: false,
+                    resumed_bytes: handle.size_bytes(),
+                    transferred_bytes: 0,
+                });
             }
             let url = format!("https://{OWNER_ORIGIN_HOST}/{}", handle.origin_key());
             let bytes = fake.fetch(&url, handle.sha256(), handle.size_bytes())?;
             resume::checkpoint(cancelled)?;
             write_and_verify_bytes(&bytes, handle.sha256(), handle.size_bytes(), destination)?;
-            return Ok(true);
+            return Ok(FetchReceipt {
+                published: true,
+                resumed_bytes: 0,
+                transferred_bytes: handle.size_bytes(),
+            });
         }
     }
 
@@ -276,13 +333,13 @@ fn download_runtime_fetch_with_cancel(
         (url, policy)
     };
 
-    download_verified_url_internal(
+    fetch_verified_url(
         &url,
         sha256,
         Some(expected_size),
         destination,
         &policy,
-        &mut progress,
+        progress,
         cancelled,
     )
 }
@@ -423,7 +480,7 @@ pub mod generation;
 
 mod resume;
 
-use resume::download_verified_url_internal;
+use resume::{download_verified_url_internal, fetch_verified_url};
 pub use resume::{retained_prefix_bytes, retained_prefix_bytes_with_cancel};
 
 #[derive(Debug, Clone)]
@@ -912,6 +969,16 @@ mod tests {
             let fetched = download_runtime_fetch(&handle, &path, |_, _| {}).unwrap();
             assert!(fetched);
             assert_eq!(fs::read(&path).unwrap(), body);
+            let again =
+                download_runtime_fetch_with_receipt(&handle, &path, |_| {}, &|| false).unwrap();
+            assert_eq!(
+                again,
+                FetchReceipt {
+                    published: false,
+                    resumed_bytes: size,
+                    transferred_bytes: 0,
+                }
+            );
         });
 
         assert_eq!(fake.calls.borrow().len(), 1);

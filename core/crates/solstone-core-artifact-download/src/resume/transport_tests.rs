@@ -348,6 +348,124 @@ fn ignored_range_restarts_and_redirected_range_keeps_its_binding() {
     }
 }
 
+fn fetch_with_receipt(
+    url: &str,
+    target: &Path,
+    pin: &[u8],
+    progress: &mut dyn FnMut(FetchProgress),
+) -> Result<FetchReceipt, ArchiveError> {
+    fetch_verified_url(
+        url,
+        &digest(pin),
+        Some(pin.len() as u64),
+        target,
+        &DownloadHostPolicy {
+            allowed_hosts: &["127.0.0.1"],
+            allow_http: true,
+        },
+        progress,
+        None,
+    )
+}
+
+#[test]
+fn a_transfer_reports_the_starting_point_the_origin_answered_with() {
+    let whole = response("200 OK", "Content-Length: 4\r\n", b"abcd");
+    let rest = response(
+        "206 Partial Content",
+        "Content-Range: bytes 2-3/4\r\nContent-Length: 2\r\n",
+        b"cd",
+    );
+    for (label, retained, answer, resumed) in [
+        ("nothing retained", &b""[..], whole.clone(), 0),
+        ("range honored", &b"ab"[..], rest, 2),
+        ("range ignored", &b"ab"[..], whole, 0),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let target = root.path().join("model");
+        if !retained.is_empty() {
+            seed(&target, b"abcd", retained);
+        }
+        let server = Server::new(vec![answer]);
+        let mut seen = Vec::new();
+        let receipt =
+            fetch_with_receipt(&server.url, &target, b"abcd", &mut |at| seen.push(at)).unwrap();
+        assert_eq!(
+            receipt,
+            FetchReceipt {
+                published: true,
+                resumed_bytes: resumed,
+                transferred_bytes: 4 - resumed,
+            },
+            "{label}"
+        );
+        assert!(seen.iter().all(|at| at.resumed_bytes == resumed), "{label}");
+        if resumed > 0 {
+            assert_eq!(seen[0].received_bytes, resumed, "{label}");
+        }
+        assert_eq!(seen.last().unwrap().received_bytes, 4, "{label}");
+        assert_eq!(fs::read(&target).unwrap(), b"abcd", "{label}");
+        assert_eq!(server.finish().len(), 1, "{label}");
+    }
+}
+
+// The first value of a restarted transfer can equal the length of the partial
+// it replaced. One byte is sent and the rest is held until the client reports
+// it, so the first read can only be that byte.
+#[test]
+fn a_restart_whose_first_block_matches_the_old_partial_is_not_a_resume() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("model");
+    seed(&target, b"abcd", b"a");
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/file", listener.local_addr().unwrap());
+    let (reported_tx, reported_rx) = std::sync::mpsc::channel();
+    let server = thread::spawn(move || {
+        let (mut connection, _) = listener.accept().unwrap();
+        connection
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        let mut request = Vec::new();
+        while !request.ends_with(b"\r\n\r\n") {
+            let mut byte = [0];
+            connection.read_exact(&mut byte).unwrap();
+            request.push(byte[0]);
+        }
+        connection
+            .write_all(&response("200 OK", "Content-Length: 4\r\n", b"a"))
+            .unwrap();
+        reported_rx.recv_timeout(Duration::from_secs(6)).unwrap();
+        connection.write_all(b"bcd").unwrap();
+        String::from_utf8(request).unwrap().to_ascii_lowercase()
+    });
+    let mut seen = Vec::new();
+    let receipt = fetch_with_receipt(&url, &target, b"abcd", &mut |at| {
+        if seen.is_empty() {
+            reported_tx.send(()).unwrap();
+        }
+        seen.push(at);
+    })
+    .unwrap();
+    assert!(server.join().unwrap().contains("range: bytes=1-\r\n"));
+    assert_eq!(
+        seen[0],
+        FetchProgress {
+            received_bytes: 1,
+            resumed_bytes: 0,
+        }
+    );
+    assert!(seen.iter().all(|at| at.resumed_bytes == 0));
+    assert_eq!(
+        receipt,
+        FetchReceipt {
+            published: true,
+            resumed_bytes: 0,
+            transferred_bytes: 4,
+        }
+    );
+    assert_eq!(fs::read(&target).unwrap(), b"abcd");
+}
+
 #[test]
 fn invalid_resume_framing_and_redirects_preserve_the_prefix_and_incumbent() {
     for (status, headers, body) in [

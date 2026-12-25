@@ -1535,7 +1535,10 @@ mod loopback_tests {
     use std::sync::{Arc, Barrier, Condvar, Mutex};
     use std::thread;
 
-    use solstone_core_artifact_download::{ArchiveError, RuntimeFetchLoopback};
+    use solstone_core_artifact_download::{
+        ArchiveError, FetchReceipt, RuntimeFetchLoopback, download_runtime_fetch_with_receipt,
+        with_runtime_fetch_loopback,
+    };
     use solstone_core_assets::{RuntimeFetchHandle, runtime_fetch_handle_fixture};
 
     use crate::paths::install_lock_path;
@@ -2049,8 +2052,14 @@ mod loopback_tests {
     }
 
     #[test]
-    fn loopback_200_fallback_accounting_at_64k_buffer_and_small_partial() {
-        for (label, partial_len) in [("exact_64k", 65_536usize), ("small_4k", 4_096usize)] {
+    fn loopback_200_fallback_counts_the_whole_archive_even_when_its_first_block_matches_the_partial()
+     {
+        // In the first case the server sends one body byte and holds the rest
+        // until progress reports it, so the first block is exactly as long as
+        // the partial it replaces.
+        for (label, partial_len, held) in
+            [("matching_block", 1usize, true), ("small_4k", 4_096, false)]
+        {
             let tmp = tempdir().expect("tempdir");
             let data_root = tmp.path().join("data");
             let cache_root = tmp.path().join("cache");
@@ -2071,7 +2080,16 @@ mod loopback_tests {
             );
 
             // Server ignores Range and replies 200 OK full body!
-            let mode = Arc::new(Mutex::new(ServerMode::IgnoreRange200));
+            let release = Arc::new((Mutex::new(false), Condvar::new()));
+            let mode = Arc::new(Mutex::new(if held {
+                ServerMode::StallUntilSignal {
+                    send_before_stall: partial_len,
+                    entered: Arc::new((Mutex::new(false), Condvar::new())),
+                    release: Arc::clone(&release),
+                }
+            } else {
+                ServerMode::IgnoreRange200
+            }));
             let server = TestServer::start(path, archive.clone(), mode);
             let installer = SpeechComponentInstaller::with_loopback(server.loopback());
 
@@ -2089,6 +2107,9 @@ mod loopback_tests {
                 cancel: Arc::new(AtomicBool::new(false)),
                 on_progress: Some(Arc::new(move |ev| {
                     events_cb.lock().expect("events").push(ev);
+                    let (lock, cv) = &*release;
+                    *lock.lock().expect("release") = true;
+                    cv.notify_all();
                 })),
             });
             match out {
@@ -2107,6 +2128,10 @@ mod loopback_tests {
                 other => panic!("case {label}: expected Installed, got {other:?}"),
             }
             let evs = events.lock().expect("events");
+            if held {
+                assert_eq!(evs[0].phase, ComponentInstallPhase::Downloading);
+                assert_eq!(evs[0].bytes_downloaded, partial_len as u64);
+            }
             assert!(
                 evs.iter()
                     .filter(|e| e.phase == ComponentInstallPhase::Downloading)
@@ -2114,6 +2139,106 @@ mod loopback_tests {
                 "case {label}: 200 OK fallback must report resumed_bytes == 0"
             );
         }
+    }
+
+    #[test]
+    fn a_complete_archive_on_disk_needs_no_network_when_fetching_is_allowed() {
+        let sample = build_sample_component(host_target_str(), false, "on-disk");
+        let archive = build_host_archive(&sample);
+        let size = archive.len() as u64;
+        let (path, handle) = make_handle(&sample.spec, &archive, "on-disk");
+        let server = TestServer::start(
+            path,
+            archive.clone(),
+            Arc::new(Mutex::new(ServerMode::Normal)),
+        );
+
+        // The archive is either in place already or a complete partial that
+        // still has to be published.
+        for promoted in [false, true] {
+            let tmp = tempdir().expect("tempdir");
+            let seed = |name: &str| {
+                let data_root = tmp.path().join(name);
+                let dest =
+                    fetch_archive_path(&data_root, handle.sha256(), sample.spec.archive_format());
+                if promoted {
+                    write_bound_partial(
+                        &data_root,
+                        handle.sha256(),
+                        size,
+                        sample.spec.archive_format(),
+                        &archive,
+                    );
+                } else {
+                    fs::create_dir_all(dest.parent().expect("parent")).expect("fetch dir");
+                    fs::write(&dest, &archive).expect("write archive");
+                }
+                (data_root, dest)
+            };
+
+            let (_, dest) = seed("downloader");
+            let fetched = with_runtime_fetch_loopback(server.loopback(), || {
+                download_runtime_fetch_with_receipt(&handle, &dest, |_| {}, &|| false)
+            })
+            .expect("downloader");
+            assert_eq!(
+                fetched,
+                FetchReceipt {
+                    published: promoted,
+                    resumed_bytes: size,
+                    transferred_bytes: 0,
+                }
+            );
+
+            let (_, dest) = seed("transport");
+            let mut seen = Vec::new();
+            let receipt = LoopbackFetchTransport::new(server.loopback())
+                .download_cancellable(
+                    &handle,
+                    &dest,
+                    &mut |received, resumed| seen.push((received, resumed)),
+                    &|| false,
+                )
+                .expect("transport");
+            assert_eq!(
+                receipt,
+                DownloadReceipt {
+                    downloaded_from_network: false,
+                    resumed_bytes: size,
+                    wire_bytes_transferred: 0,
+                },
+                "promoted {promoted}"
+            );
+            assert_eq!(seen, [(size, size)], "promoted {promoted}");
+
+            let (data_root, _) = seed("installer");
+            let out = SpeechComponentInstaller::with_loopback(server.loopback()).ensure_installed(
+                ComponentInstallRequest {
+                    data_root,
+                    cache_root: tmp.path().join("cache"),
+                    spec: sample.spec.clone(),
+                    fetch_handle: handle.clone(),
+                    is_metered: false,
+                    allow_metered: false,
+                    repair_corrupt: false,
+                    additional_same_volume_disk_bytes: 0,
+                    cancel: Arc::new(AtomicBool::new(false)),
+                    on_progress: None,
+                },
+            );
+            assert!(
+                matches!(
+                    out,
+                    ComponentInstallOutcome::Installed {
+                        cache_hit: true,
+                        network_bytes_transferred: 0,
+                        ..
+                    }
+                ),
+                "promoted {promoted}: {out:?}"
+            );
+        }
+        assert_eq!(server.hit_count(), 0);
     }
 
     #[test]
