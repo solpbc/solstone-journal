@@ -22550,21 +22550,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d626f7468 = conteúdo removido dos seus backups na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = conteúdo removido dos seus backups em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = conteúdo removido dos seus backups na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = conteúdo removido dos seus backups em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = conteúdo removido dos seus backups na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = conteúdo removido dos seus backups em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = conteúdo removido dos seus backups na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = conteúdo removido dos seus backups em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = conteúdo removido dos seus backups na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = conteúdo removido dos seus backups em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = conteúdo removido dos seus backups na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = conteúdo removido dos seus backups em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = conteúdo removido dos seus backups na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d706c61696e = conteúdo removido dos seus backups em configurações
 
@@ -22590,21 +22590,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d626f7468 = conteúdo removido dos seus backups, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = conteúdo removido dos seus backups em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = conteúdo removido dos seus backups na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = conteúdo removido dos seus backups em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = conteúdo removido dos seus backups na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = conteúdo removido dos seus backups em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = conteúdo removido dos seus backups na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = conteúdo removido dos seus backups em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = conteúdo removido dos seus backups na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = conteúdo removido dos seus backups em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = conteúdo removido dos seus backups na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = conteúdo removido dos seus backups em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = conteúdo removido dos seus backups na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d706c61696e = conteúdo removido dos seus backups na página de quem falou
 
@@ -22646,21 +22646,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = conteúdo removido dos seus backups em importação, exceto em alguns mais antigos que ainda o guardam
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups em importação, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = conteúdo removido dos seus backups em importação, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = conteúdo removido dos seus backups em importação, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = conteúdo removido dos seus backups em entidades, exceto em alguns mais antigos que ainda o guardam
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups em entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = conteúdo removido dos seus backups em entidades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = conteúdo removido dos seus backups em entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam
 
@@ -22686,21 +22686,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = conteúdo removido dos seus backups em agentes, exceto em alguns mais antigos que ainda o guardam
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups em agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = conteúdo removido dos seus backups em agentes, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = conteúdo removido dos seus backups em agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = conteúdo removido dos seus backups em atividades, exceto em alguns mais antigos que ainda o guardam
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups em atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = conteúdo removido dos seus backups em atividades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = conteúdo removido dos seus backups em atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam
 
@@ -22742,21 +22742,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = conteúdo removido dos seus backups na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = conteúdo removido dos seus backups em importação · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = conteúdo removido dos seus backups na página de importações · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups em importação, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups na página de importações, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = conteúdo removido dos seus backups em importação, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = conteúdo removido dos seus backups na página de importações, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = conteúdo removido dos seus backups em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = conteúdo removido dos seus backups na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = conteúdo removido dos seus backups em entidades · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = conteúdo removido dos seus backups na página de entidades · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups em entidades, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups na página de entidades, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = conteúdo removido dos seus backups em entidades, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = conteúdo removido dos seus backups na página de entidades, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = conteúdo removido dos seus backups em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = conteúdo removido dos seus backups na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = conteúdo removido dos seus backups em configurações · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
@@ -22782,21 +22782,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = conteúdo removido dos seus backups, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = conteúdo removido dos seus backups em agentes · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = conteúdo removido dos seus backups na página de agentes · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups em agentes, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups na página de agentes, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = conteúdo removido dos seus backups em agentes, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = conteúdo removido dos seus backups na página de agentes, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = conteúdo removido dos seus backups em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = conteúdo removido dos seus backups na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = conteúdo removido dos seus backups em atividades · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = conteúdo removido dos seus backups na página de atividades · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups em atividades, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups na página de atividades, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = conteúdo removido dos seus backups em atividades, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = conteúdo removido dos seus backups na página de atividades, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = conteúdo removido dos seus backups em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = conteúdo removido dos seus backups na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = conteúdo removido dos seus backups na página de quem falou · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
 
@@ -22838,21 +22838,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = conteúdo removido dos seus backups em importação, mas cópias podem permanecer no armazenamento
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups em importação, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = conteúdo removido dos seus backups em importação, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = conteúdo removido dos seus backups em importação, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = conteúdo removido dos seus backups em entidades, mas cópias podem permanecer no armazenamento
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups em entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = conteúdo removido dos seus backups em entidades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = conteúdo removido dos seus backups em entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento
 
@@ -22878,21 +22878,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = conteúdo removido dos seus backups em agentes, mas cópias podem permanecer no armazenamento
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups em agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = conteúdo removido dos seus backups em agentes, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = conteúdo removido dos seus backups em agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = conteúdo removido dos seus backups em atividades, mas cópias podem permanecer no armazenamento
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups em atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = conteúdo removido dos seus backups em atividades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = conteúdo removido dos seus backups em atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento
 
@@ -22934,21 +22934,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d626f7468 = exclusão na visualização do corpo quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d706c61696e = exclusão em importação quando você desativou o backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d706c61696e = exclusão na página de importações quando você desativou o backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d65726173696e67 = exclusão em importação quando você desativou o backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d65726173696e67 = exclusão na página de importações quando você desativou o backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d657863657074 = exclusão em importação quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d657863657074 = exclusão na página de importações quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d626f7468 = exclusão em importação quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d626f7468 = exclusão na página de importações quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d706c61696e = exclusão em entidades quando você desativou o backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d706c61696e = exclusão na página de entidades quando você desativou o backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d65726173696e67 = exclusão em entidades quando você desativou o backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d65726173696e67 = exclusão na página de entidades quando você desativou o backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d657863657074 = exclusão em entidades quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d657863657074 = exclusão na página de entidades quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d626f7468 = exclusão em entidades quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d626f7468 = exclusão na página de entidades quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d706c61696e = exclusão em configurações quando você desativou o backup
 
@@ -22974,21 +22974,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d626f7468 = exclusão quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d706c61696e = exclusão em agentes quando você desativou o backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d706c61696e = exclusão na página de agentes quando você desativou o backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d65726173696e67 = exclusão em agentes quando você desativou o backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d65726173696e67 = exclusão na página de agentes quando você desativou o backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d657863657074 = exclusão em agentes quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d657863657074 = exclusão na página de agentes quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d626f7468 = exclusão em agentes quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d626f7468 = exclusão na página de agentes quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d706c61696e = exclusão em atividades quando você desativou o backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d706c61696e = exclusão na página de atividades quando você desativou o backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d65726173696e67 = exclusão em atividades quando você desativou o backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d65726173696e67 = exclusão na página de atividades quando você desativou o backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d657863657074 = exclusão em atividades quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d657863657074 = exclusão na página de atividades quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d626f7468 = exclusão em atividades quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d626f7468 = exclusão na página de atividades quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d706c61696e = exclusão na página de quem falou quando você desativou o backup
 
@@ -23030,21 +23030,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d626f7468 = mesclagem em outra faceta na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d706c61696e = mesclagem em outra faceta em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d706c61696e = mesclagem em outra faceta na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d65726173696e67 = mesclagem em outra faceta em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d65726173696e67 = mesclagem em outra faceta na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d657863657074 = mesclagem em outra faceta em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d657863657074 = mesclagem em outra faceta na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d626f7468 = mesclagem em outra faceta em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d626f7468 = mesclagem em outra faceta na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d706c61696e = mesclagem em outra faceta em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d706c61696e = mesclagem em outra faceta na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d65726173696e67 = mesclagem em outra faceta em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d65726173696e67 = mesclagem em outra faceta na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d657863657074 = mesclagem em outra faceta em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d657863657074 = mesclagem em outra faceta na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d626f7468 = mesclagem em outra faceta em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d626f7468 = mesclagem em outra faceta na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d706c61696e = mesclagem em outra faceta em configurações
 
@@ -23062,29 +23062,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d626f7468 = mesclagem em outra faceta na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d706c61696e = mesclagem em outra faceta em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d706c61696e = mesclagem em outra faceta na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d65726173696e67 = mesclagem em outra faceta em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d65726173696e67 = mesclagem em outra faceta na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d657863657074 = mesclagem em outra faceta em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d657863657074 = mesclagem em outra faceta na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d626f7468 = mesclagem em outra faceta em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d626f7468 = mesclagem em outra faceta na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d706c61696e = mesclagem em outra faceta em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d706c61696e = mesclagem em outra faceta na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d65726173696e67 = mesclagem em outra faceta em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d65726173696e67 = mesclagem em outra faceta na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d657863657074 = mesclagem em outra faceta em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d657863657074 = mesclagem em outra faceta na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d626f7468 = mesclagem em outra faceta em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d626f7468 = mesclagem em outra faceta na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d706c61696e = mesclagem em outra faceta em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d706c61696e = mesclagem em outra faceta na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d65726173696e67 = mesclagem em outra faceta em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d65726173696e67 = mesclagem em outra faceta na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d657863657074 = mesclagem em outra faceta em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d657863657074 = mesclagem em outra faceta na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d626f7468 = mesclagem em outra faceta em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d626f7468 = mesclagem em outra faceta na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d706c61696e = mesclagem em outra faceta na página de quem falou
 
@@ -23126,21 +23126,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d626f7468 = exclusão concluída na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d706c61696e = exclusão concluída em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d706c61696e = exclusão concluída na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d65726173696e67 = exclusão concluída em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d65726173696e67 = exclusão concluída na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d657863657074 = exclusão concluída em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d657863657074 = exclusão concluída na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d626f7468 = exclusão concluída em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d626f7468 = exclusão concluída na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d706c61696e = exclusão concluída em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d706c61696e = exclusão concluída na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d65726173696e67 = exclusão concluída em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d65726173696e67 = exclusão concluída na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d657863657074 = exclusão concluída em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d657863657074 = exclusão concluída na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d626f7468 = exclusão concluída em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d626f7468 = exclusão concluída na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d706c61696e = exclusão concluída em configurações
 
@@ -23158,29 +23158,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d626f7468 = exclusão concluída na página de originais, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d706c61696e = exclusão concluída em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d706c61696e = exclusão concluída na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d65726173696e67 = exclusão concluída em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d65726173696e67 = exclusão concluída na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d657863657074 = exclusão concluída em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d657863657074 = exclusão concluída na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d626f7468 = exclusão concluída em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d626f7468 = exclusão concluída na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d706c61696e = exclusão concluída em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d706c61696e = exclusão concluída na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d65726173696e67 = exclusão concluída em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d65726173696e67 = exclusão concluída na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d657863657074 = exclusão concluída em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d657863657074 = exclusão concluída na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d626f7468 = exclusão concluída em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d626f7468 = exclusão concluída na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d706c61696e = exclusão concluída em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d706c61696e = exclusão concluída na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d65726173696e67 = exclusão concluída em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d65726173696e67 = exclusão concluída na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d657863657074 = exclusão concluída em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d657863657074 = exclusão concluída na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d626f7468 = exclusão concluída em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d626f7468 = exclusão concluída na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d706c61696e = exclusão concluída na página de quem falou
 
@@ -23228,21 +23228,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d626f7468 = remoção na visualização do corpo depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d706c61696e = remoção em importação depois da sua aprovação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d706c61696e = remoção na página de importações depois da sua aprovação
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d65726173696e67 = remoção em importação depois da sua aprovação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d65726173696e67 = remoção na página de importações depois da sua aprovação, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d657863657074 = remoção em importação depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d657863657074 = remoção na página de importações depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d626f7468 = remoção em importação depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d626f7468 = remoção na página de importações depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d706c61696e = remoção em entidades depois da sua aprovação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d706c61696e = remoção na página de entidades depois da sua aprovação
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d65726173696e67 = remoção em entidades depois da sua aprovação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d65726173696e67 = remoção na página de entidades depois da sua aprovação, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d657863657074 = remoção em entidades depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d657863657074 = remoção na página de entidades depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d626f7468 = remoção em entidades depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d626f7468 = remoção na página de entidades depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d706c61696e = remoção em configurações depois da sua aprovação
 
@@ -23260,29 +23260,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d626f7468 = remoção na página de originais depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d706c61696e = remoção em backup depois da sua aprovação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d706c61696e = remoção na página de backup depois da sua aprovação
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d65726173696e67 = remoção em backup depois da sua aprovação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d65726173696e67 = remoção na página de backup depois da sua aprovação, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d657863657074 = remoção em backup depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d657863657074 = remoção na página de backup depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d626f7468 = remoção em backup depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d626f7468 = remoção na página de backup depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d706c61696e = remoção em agentes depois da sua aprovação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d706c61696e = remoção na página de agentes depois da sua aprovação
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d65726173696e67 = remoção em agentes depois da sua aprovação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d65726173696e67 = remoção na página de agentes depois da sua aprovação, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d657863657074 = remoção em agentes depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d657863657074 = remoção na página de agentes depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d626f7468 = remoção em agentes depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d626f7468 = remoção na página de agentes depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d706c61696e = remoção em atividades depois da sua aprovação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d706c61696e = remoção na página de atividades depois da sua aprovação
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d65726173696e67 = remoção em atividades depois da sua aprovação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d65726173696e67 = remoção na página de atividades depois da sua aprovação, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d657863657074 = remoção em atividades depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d657863657074 = remoção na página de atividades depois da sua aprovação, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d626f7468 = remoção em atividades depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d626f7468 = remoção na página de atividades depois da sua aprovação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d706c61696e = remoção na página de quem falou depois da sua aprovação
 
@@ -23324,21 +23324,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d626f7468 = remoção na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d706c61696e = remoção em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d706c61696e = remoção na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d65726173696e67 = remoção em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d65726173696e67 = remoção na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d657863657074 = remoção em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d657863657074 = remoção na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d626f7468 = remoção em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d626f7468 = remoção na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d706c61696e = remoção em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d706c61696e = remoção na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d65726173696e67 = remoção em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d65726173696e67 = remoção na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d657863657074 = remoção em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d657863657074 = remoção na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d626f7468 = remoção em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d626f7468 = remoção na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d706c61696e = remoção em configurações
 
@@ -23356,29 +23356,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d626f7468 = remoção na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d706c61696e = remoção em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d706c61696e = remoção na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d65726173696e67 = remoção em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d65726173696e67 = remoção na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d657863657074 = remoção em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d657863657074 = remoção na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d626f7468 = remoção em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d626f7468 = remoção na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d706c61696e = remoção em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d706c61696e = remoção na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d65726173696e67 = remoção em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d65726173696e67 = remoção na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d657863657074 = remoção em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d657863657074 = remoção na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d626f7468 = remoção em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d626f7468 = remoção na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d706c61696e = remoção em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d706c61696e = remoção na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d65726173696e67 = remoção em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d65726173696e67 = remoção na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d657863657074 = remoção em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d657863657074 = remoção na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d626f7468 = remoção em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d626f7468 = remoção na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d706c61696e = remoção na página de quem falou
 
@@ -23420,21 +23420,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d626f7468 = exclusão na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d706c61696e = exclusão em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d706c61696e = exclusão na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d65726173696e67 = exclusão em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d65726173696e67 = exclusão na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d657863657074 = exclusão em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d657863657074 = exclusão na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d626f7468 = exclusão em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d626f7468 = exclusão na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d706c61696e = exclusão em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d706c61696e = exclusão na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d65726173696e67 = exclusão em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d65726173696e67 = exclusão na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d657863657074 = exclusão em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d657863657074 = exclusão na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d626f7468 = exclusão em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d626f7468 = exclusão na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d706c61696e = exclusão em configurações
 
@@ -23452,29 +23452,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d626f7468 = exclusão na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d706c61696e = exclusão em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d706c61696e = exclusão na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d65726173696e67 = exclusão em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d65726173696e67 = exclusão na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d657863657074 = exclusão em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d657863657074 = exclusão na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d626f7468 = exclusão em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d626f7468 = exclusão na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d706c61696e = exclusão em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d706c61696e = exclusão na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d65726173696e67 = exclusão em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d65726173696e67 = exclusão na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d657863657074 = exclusão em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d657863657074 = exclusão na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d626f7468 = exclusão em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d626f7468 = exclusão na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d706c61696e = exclusão em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d706c61696e = exclusão na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d65726173696e67 = exclusão em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d65726173696e67 = exclusão na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d657863657074 = exclusão em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d657863657074 = exclusão na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d626f7468 = exclusão em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d626f7468 = exclusão na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d706c61696e = exclusão na página de quem falou
 
@@ -23516,21 +23516,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d626f7468 = limpeza na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d706c61696e = limpeza em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d706c61696e = limpeza na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d65726173696e67 = limpeza em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d65726173696e67 = limpeza na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d657863657074 = limpeza em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d657863657074 = limpeza na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d626f7468 = limpeza em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d626f7468 = limpeza na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d706c61696e = limpeza em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d706c61696e = limpeza na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d65726173696e67 = limpeza em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d65726173696e67 = limpeza na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d657863657074 = limpeza em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d657863657074 = limpeza na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d626f7468 = limpeza em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d626f7468 = limpeza na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d706c61696e = limpeza em configurações
 
@@ -23548,29 +23548,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d626f7468 = limpeza na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d706c61696e = limpeza em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d706c61696e = limpeza na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d65726173696e67 = limpeza em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d65726173696e67 = limpeza na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d657863657074 = limpeza em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d657863657074 = limpeza na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d626f7468 = limpeza em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d626f7468 = limpeza na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d706c61696e = limpeza em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d706c61696e = limpeza na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d65726173696e67 = limpeza em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d65726173696e67 = limpeza na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d657863657074 = limpeza em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d657863657074 = limpeza na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d626f7468 = limpeza em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d626f7468 = limpeza na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d706c61696e = limpeza em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d706c61696e = limpeza na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d65726173696e67 = limpeza em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d65726173696e67 = limpeza na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d657863657074 = limpeza em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d657863657074 = limpeza na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d626f7468 = limpeza em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d626f7468 = limpeza na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d706c61696e = limpeza na página de quem falou
 
@@ -23612,21 +23612,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d626f7468 = remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = remoção em importação porque "deixar de fora as outras vozes" estava ativado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = remoção na página de importações porque "deixar de fora as outras vozes" estava ativado
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = remoção em importação porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = remoção em importação porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = remoção em importação porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = remoção em entidades porque "deixar de fora as outras vozes" estava ativado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = remoção em entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = remoção em entidades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = remoção em entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d706c61696e = remoção em configurações porque "deixar de fora as outras vozes" estava ativado
 
@@ -23644,29 +23644,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d626f7468 = remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = remoção em backup porque "deixar de fora as outras vozes" estava ativado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = remoção na página de backup porque "deixar de fora as outras vozes" estava ativado
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = remoção em backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = remoção em backup porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = remoção em backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = remoção em agentes porque "deixar de fora as outras vozes" estava ativado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = remoção em agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = remoção em agentes porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = remoção em agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = remoção em atividades porque "deixar de fora as outras vozes" estava ativado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = remoção em atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = remoção em atividades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = remoção em atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d706c61696e = remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado
 
@@ -23708,21 +23708,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d626f7468 = apagamento na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d706c61696e = apagamento em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d706c61696e = apagamento na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d65726173696e67 = apagamento em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d65726173696e67 = apagamento na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d657863657074 = apagamento em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d657863657074 = apagamento na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d626f7468 = apagamento em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d626f7468 = apagamento na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d706c61696e = apagamento em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d706c61696e = apagamento na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d65726173696e67 = apagamento em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d65726173696e67 = apagamento na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d657863657074 = apagamento em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d657863657074 = apagamento na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d626f7468 = apagamento em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d626f7468 = apagamento na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d706c61696e = apagamento em configurações
 
@@ -23740,29 +23740,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d626f7468 = apagamento na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d706c61696e = apagamento em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d706c61696e = apagamento na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d65726173696e67 = apagamento em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d65726173696e67 = apagamento na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d657863657074 = apagamento em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d657863657074 = apagamento na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d626f7468 = apagamento em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d626f7468 = apagamento na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d706c61696e = apagamento em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d706c61696e = apagamento na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d65726173696e67 = apagamento em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d65726173696e67 = apagamento na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d657863657074 = apagamento em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d657863657074 = apagamento na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d626f7468 = apagamento em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d626f7468 = apagamento na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d706c61696e = apagamento em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d706c61696e = apagamento na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d65726173696e67 = apagamento em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d65726173696e67 = apagamento na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d657863657074 = apagamento em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d657863657074 = apagamento na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d626f7468 = apagamento em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d626f7468 = apagamento na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d706c61696e = apagamento na página de quem falou
 
@@ -23796,29 +23796,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = apagamento na data prevista na visualização lembranças, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = apagamento na data prevista no corpo
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = apagamento na data prevista na visualização do corpo
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = apagamento na data prevista no corpo, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = apagamento na data prevista na visualização do corpo, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = apagamento na data prevista no corpo, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = apagamento na data prevista na visualização do corpo, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = apagamento na data prevista no corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = apagamento na data prevista na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = apagamento na data prevista em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = apagamento na data prevista na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = apagamento na data prevista em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = apagamento na data prevista na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = apagamento na data prevista em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = apagamento na data prevista na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = apagamento na data prevista em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = apagamento na data prevista na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = apagamento na data prevista em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = apagamento na data prevista na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = apagamento na data prevista em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = apagamento na data prevista na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = apagamento na data prevista em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = apagamento na data prevista na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = apagamento na data prevista em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = apagamento na data prevista na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = apagamento na data prevista em configurações
 
@@ -23836,37 +23836,37 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = apagamento na data prevista na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = apagamento na data prevista em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = apagamento na data prevista na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = apagamento na data prevista em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = apagamento na data prevista na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = apagamento na data prevista em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = apagamento na data prevista na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = apagamento na data prevista em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = apagamento na data prevista na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = apagamento na data prevista em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = apagamento na data prevista na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = apagamento na data prevista em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = apagamento na data prevista na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = apagamento na data prevista em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = apagamento na data prevista na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = apagamento na data prevista em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = apagamento na data prevista na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = apagamento na data prevista em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = apagamento na data prevista na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = apagamento na data prevista em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = apagamento na data prevista na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = apagamento na data prevista em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = apagamento na data prevista na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = apagamento na data prevista em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = apagamento na data prevista na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = apagamento na data prevista em quem falou
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = apagamento na data prevista na página de quem falou
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = apagamento na data prevista em quem falou, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = apagamento na data prevista na página de quem falou, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = apagamento na data prevista em quem falou, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = apagamento na data prevista na página de quem falou, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = apagamento na data prevista em quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = apagamento na data prevista na página de quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = apagamento na data prevista pela linha de comando
 
@@ -23900,21 +23900,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d626f7468 = recuperação na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d706c61696e = recuperação em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d706c61696e = recuperação na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d65726173696e67 = recuperação em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d65726173696e67 = recuperação na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d657863657074 = recuperação em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d657863657074 = recuperação na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d626f7468 = recuperação em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d626f7468 = recuperação na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d706c61696e = recuperação em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d706c61696e = recuperação na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d65726173696e67 = recuperação em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d65726173696e67 = recuperação na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d657863657074 = recuperação em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d657863657074 = recuperação na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d626f7468 = recuperação em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d626f7468 = recuperação na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d706c61696e = recuperação em configurações
 
@@ -23932,29 +23932,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d626f7468 = recuperação na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d706c61696e = recuperação em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d706c61696e = recuperação na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d65726173696e67 = recuperação em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d65726173696e67 = recuperação na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d657863657074 = recuperação em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d657863657074 = recuperação na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d626f7468 = recuperação em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d626f7468 = recuperação na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d706c61696e = recuperação em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d706c61696e = recuperação na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d65726173696e67 = recuperação em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d65726173696e67 = recuperação na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d657863657074 = recuperação em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d657863657074 = recuperação na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d626f7468 = recuperação em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d626f7468 = recuperação na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d706c61696e = recuperação em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d706c61696e = recuperação na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d65726173696e67 = recuperação em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d65726173696e67 = recuperação na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d657863657074 = recuperação em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d657863657074 = recuperação na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d626f7468 = recuperação em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d626f7468 = recuperação na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d706c61696e = recuperação na página de quem falou
 
@@ -23996,21 +23996,21 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d626f7468 = movimentação para a lixeira na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d706c61696e = movimentação para a lixeira em importação
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d706c61696e = movimentação para a lixeira na página de importações
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d65726173696e67 = movimentação para a lixeira em importação, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d65726173696e67 = movimentação para a lixeira na página de importações, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d657863657074 = movimentação para a lixeira em importação, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d657863657074 = movimentação para a lixeira na página de importações, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d626f7468 = movimentação para a lixeira em importação, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d626f7468 = movimentação para a lixeira na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d706c61696e = movimentação para a lixeira em entidades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d706c61696e = movimentação para a lixeira na página de entidades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d65726173696e67 = movimentação para a lixeira em entidades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d65726173696e67 = movimentação para a lixeira na página de entidades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d657863657074 = movimentação para a lixeira em entidades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d657863657074 = movimentação para a lixeira na página de entidades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d626f7468 = movimentação para a lixeira em entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d626f7468 = movimentação para a lixeira na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d706c61696e = movimentação para a lixeira em configurações
 
@@ -24028,29 +24028,29 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d626f7468 = movimentação para a lixeira na página de originais, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d706c61696e = movimentação para a lixeira em backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d706c61696e = movimentação para a lixeira na página de backup
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d65726173696e67 = movimentação para a lixeira em backup, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d65726173696e67 = movimentação para a lixeira na página de backup, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d657863657074 = movimentação para a lixeira em backup, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d657863657074 = movimentação para a lixeira na página de backup, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d626f7468 = movimentação para a lixeira em backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d626f7468 = movimentação para a lixeira na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d706c61696e = movimentação para a lixeira em agentes
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d706c61696e = movimentação para a lixeira na página de agentes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d65726173696e67 = movimentação para a lixeira em agentes, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d65726173696e67 = movimentação para a lixeira na página de agentes, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d657863657074 = movimentação para a lixeira em agentes, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d657863657074 = movimentação para a lixeira na página de agentes, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d626f7468 = movimentação para a lixeira em agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d626f7468 = movimentação para a lixeira na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d706c61696e = movimentação para a lixeira em atividades
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d706c61696e = movimentação para a lixeira na página de atividades
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d65726173696e67 = movimentação para a lixeira em atividades, apagando o que estava no caminho
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d65726173696e67 = movimentação para a lixeira na página de atividades, apagando o que estava no caminho
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d657863657074 = movimentação para a lixeira em atividades, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d657863657074 = movimentação para a lixeira na página de atividades, exceto notas em facetas que não estão mais no seu diário
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d626f7468 = movimentação para a lixeira em atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d626f7468 = movimentação para a lixeira na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d706c61696e = movimentação para a lixeira na página de quem falou
 

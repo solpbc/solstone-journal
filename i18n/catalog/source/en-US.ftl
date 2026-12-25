@@ -263,7 +263,7 @@ journal.window.agents.local.addresses.one.taken = on, but something else has one
 journal.window.agents.local.taken.address.warning = something else on your journal's computer is using { $address }. an agent that uses that address reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $address }, and close any that is open.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] something else on your journal's computer is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
+        [one] something else on your journal's computer is using this address. an agent that uses it reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
        *[other] something else on your journal's computer is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
     }
 
@@ -5507,18 +5507,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [transcripts-erasing] removed from your backups in the memories view, erasing what was in the way
         [transcripts-except] removed from your backups in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed from your backups in body
-        [body-erasing] removed from your backups in body, erasing what was in the way
-        [body-except] removed from your backups in body, except notes in facets no longer in your journal
-        [body-both] removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed from your backups in import
-        [import-erasing] removed from your backups in import, erasing what was in the way
-        [import-except] removed from your backups in import, except notes in facets no longer in your journal
-        [import-both] removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed from your backups in entities
-        [entities-erasing] removed from your backups in entities, erasing what was in the way
-        [entities-except] removed from your backups in entities, except notes in facets no longer in your journal
-        [entities-both] removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed from your backups in the body view
+        [body-erasing] removed from your backups in the body view, erasing what was in the way
+        [body-except] removed from your backups in the body view, except notes in facets no longer in your journal
+        [body-both] removed from your backups in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed from your backups in the imports view
+        [import-erasing] removed from your backups in the imports view, erasing what was in the way
+        [import-except] removed from your backups in the imports view, except notes in facets no longer in your journal
+        [import-both] removed from your backups in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed from your backups in the entities view
+        [entities-erasing] removed from your backups in the entities view, erasing what was in the way
+        [entities-except] removed from your backups in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed from your backups in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed from your backups in settings
         [settings-erasing] removed from your backups in settings, erasing what was in the way
         [settings-except] removed from your backups in settings, except notes in facets no longer in your journal
@@ -5531,18 +5531,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [backup-erasing] removed from your backups, erasing what was in the way
         [backup-except] removed from your backups, except notes in facets no longer in your journal
         [backup-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed from your backups in agents
-        [agents-erasing] removed from your backups in agents, erasing what was in the way
-        [agents-except] removed from your backups in agents, except notes in facets no longer in your journal
-        [agents-both] removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed from your backups in activities
-        [activities-erasing] removed from your backups in activities, erasing what was in the way
-        [activities-except] removed from your backups in activities, except notes in facets no longer in your journal
-        [activities-both] removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed from your backups in speakers
-        [speakers-erasing] removed from your backups in speakers, erasing what was in the way
-        [speakers-except] removed from your backups in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed from your backups in the agents view
+        [agents-erasing] removed from your backups in the agents view, erasing what was in the way
+        [agents-except] removed from your backups in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed from your backups in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed from your backups in the activities view
+        [activities-erasing] removed from your backups in the activities view, erasing what was in the way
+        [activities-except] removed from your backups in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed from your backups in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed from your backups in the speakers view
+        [speakers-erasing] removed from your backups in the speakers view, erasing what was in the way
+        [speakers-except] removed from your backups in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed from your backups in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed from your backups from the command line
         [cli-erasing] removed from your backups from the command line, erasing what was in the way
         [cli-except] removed from your backups from the command line, except notes in facets no longer in your journal
@@ -5558,18 +5558,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [transcripts-erasing] removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way
         [transcripts-except] removed from your backups, except some older ones that still hold it in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed from your backups, except some older ones that still hold it in body
-        [body-erasing] removed from your backups, except some older ones that still hold it in body, erasing what was in the way
-        [body-except] removed from your backups, except some older ones that still hold it in body, except notes in facets no longer in your journal
-        [body-both] removed from your backups, except some older ones that still hold it in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed from your backups, except some older ones that still hold it in import
-        [import-erasing] removed from your backups, except some older ones that still hold it in import, erasing what was in the way
-        [import-except] removed from your backups, except some older ones that still hold it in import, except notes in facets no longer in your journal
-        [import-both] removed from your backups, except some older ones that still hold it in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed from your backups, except some older ones that still hold it in entities
-        [entities-erasing] removed from your backups, except some older ones that still hold it in entities, erasing what was in the way
-        [entities-except] removed from your backups, except some older ones that still hold it in entities, except notes in facets no longer in your journal
-        [entities-both] removed from your backups, except some older ones that still hold it in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed from your backups, except some older ones that still hold it in the body view
+        [body-erasing] removed from your backups, except some older ones that still hold it in the body view, erasing what was in the way
+        [body-except] removed from your backups, except some older ones that still hold it in the body view, except notes in facets no longer in your journal
+        [body-both] removed from your backups, except some older ones that still hold it in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed from your backups, except some older ones that still hold it in the imports view
+        [import-erasing] removed from your backups, except some older ones that still hold it in the imports view, erasing what was in the way
+        [import-except] removed from your backups, except some older ones that still hold it in the imports view, except notes in facets no longer in your journal
+        [import-both] removed from your backups, except some older ones that still hold it in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed from your backups, except some older ones that still hold it in the entities view
+        [entities-erasing] removed from your backups, except some older ones that still hold it in the entities view, erasing what was in the way
+        [entities-except] removed from your backups, except some older ones that still hold it in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed from your backups, except some older ones that still hold it in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed from your backups, except some older ones that still hold it in settings
         [settings-erasing] removed from your backups, except some older ones that still hold it in settings, erasing what was in the way
         [settings-except] removed from your backups, except some older ones that still hold it in settings, except notes in facets no longer in your journal
@@ -5582,18 +5582,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [backup-erasing] removed from your backups, except some older ones that still hold it, erasing what was in the way
         [backup-except] removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
         [backup-both] removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed from your backups, except some older ones that still hold it in agents
-        [agents-erasing] removed from your backups, except some older ones that still hold it in agents, erasing what was in the way
-        [agents-except] removed from your backups, except some older ones that still hold it in agents, except notes in facets no longer in your journal
-        [agents-both] removed from your backups, except some older ones that still hold it in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed from your backups, except some older ones that still hold it in activities
-        [activities-erasing] removed from your backups, except some older ones that still hold it in activities, erasing what was in the way
-        [activities-except] removed from your backups, except some older ones that still hold it in activities, except notes in facets no longer in your journal
-        [activities-both] removed from your backups, except some older ones that still hold it in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed from your backups, except some older ones that still hold it in speakers
-        [speakers-erasing] removed from your backups, except some older ones that still hold it in speakers, erasing what was in the way
-        [speakers-except] removed from your backups, except some older ones that still hold it in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed from your backups, except some older ones that still hold it in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed from your backups, except some older ones that still hold it in the agents view
+        [agents-erasing] removed from your backups, except some older ones that still hold it in the agents view, erasing what was in the way
+        [agents-except] removed from your backups, except some older ones that still hold it in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed from your backups, except some older ones that still hold it in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed from your backups, except some older ones that still hold it in the activities view
+        [activities-erasing] removed from your backups, except some older ones that still hold it in the activities view, erasing what was in the way
+        [activities-except] removed from your backups, except some older ones that still hold it in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed from your backups, except some older ones that still hold it in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed from your backups, except some older ones that still hold it in the speakers view
+        [speakers-erasing] removed from your backups, except some older ones that still hold it in the speakers view, erasing what was in the way
+        [speakers-except] removed from your backups, except some older ones that still hold it in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed from your backups, except some older ones that still hold it in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed from your backups, except some older ones that still hold it from the command line
         [cli-erasing] removed from your backups, except some older ones that still hold it from the command line, erasing what was in the way
         [cli-except] removed from your backups, except some older ones that still hold it from the command line, except notes in facets no longer in your journal
@@ -5609,18 +5609,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [transcripts-erasing] removed from your backups in the memories view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [transcripts-except] removed from your backups in the memories view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [transcripts-both] removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [body-plain] removed from your backups in body · a part identical to something you kept stays, as part of what you kept
-        [body-erasing] removed from your backups in body, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [body-except] removed from your backups in body, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [body-both] removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [import-plain] removed from your backups in import · a part identical to something you kept stays, as part of what you kept
-        [import-erasing] removed from your backups in import, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [import-except] removed from your backups in import, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [import-both] removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [entities-plain] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept
-        [entities-erasing] removed from your backups in entities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [entities-except] removed from your backups in entities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [entities-both] removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [body-plain] removed from your backups in the body view · a part identical to something you kept stays, as part of what you kept
+        [body-erasing] removed from your backups in the body view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [body-except] removed from your backups in the body view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [body-both] removed from your backups in the body view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [import-plain] removed from your backups in the imports view · a part identical to something you kept stays, as part of what you kept
+        [import-erasing] removed from your backups in the imports view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [import-except] removed from your backups in the imports view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [import-both] removed from your backups in the imports view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [entities-plain] removed from your backups in the entities view · a part identical to something you kept stays, as part of what you kept
+        [entities-erasing] removed from your backups in the entities view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [entities-except] removed from your backups in the entities view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [entities-both] removed from your backups in the entities view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [settings-plain] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept
         [settings-erasing] removed from your backups in settings, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [settings-except] removed from your backups in settings, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
@@ -5633,18 +5633,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [backup-erasing] removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [backup-except] removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [backup-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [agents-plain] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept
-        [agents-erasing] removed from your backups in agents, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [agents-except] removed from your backups in agents, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [agents-both] removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [activities-plain] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept
-        [activities-erasing] removed from your backups in activities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [activities-except] removed from your backups in activities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [activities-both] removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [speakers-plain] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept
-        [speakers-erasing] removed from your backups in speakers, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [speakers-except] removed from your backups in speakers, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [speakers-both] removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [agents-plain] removed from your backups in the agents view · a part identical to something you kept stays, as part of what you kept
+        [agents-erasing] removed from your backups in the agents view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [agents-except] removed from your backups in the agents view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [agents-both] removed from your backups in the agents view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [activities-plain] removed from your backups in the activities view · a part identical to something you kept stays, as part of what you kept
+        [activities-erasing] removed from your backups in the activities view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [activities-except] removed from your backups in the activities view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [activities-both] removed from your backups in the activities view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [speakers-plain] removed from your backups in the speakers view · a part identical to something you kept stays, as part of what you kept
+        [speakers-erasing] removed from your backups in the speakers view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [speakers-except] removed from your backups in the speakers view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [speakers-both] removed from your backups in the speakers view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [cli-plain] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept
         [cli-erasing] removed from your backups from the command line, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [cli-except] removed from your backups from the command line, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
@@ -5660,18 +5660,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [transcripts-erasing] removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way
         [transcripts-except] removed from your backups, but copies may stay in storage in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed from your backups, but copies may stay in storage in body
-        [body-erasing] removed from your backups, but copies may stay in storage in body, erasing what was in the way
-        [body-except] removed from your backups, but copies may stay in storage in body, except notes in facets no longer in your journal
-        [body-both] removed from your backups, but copies may stay in storage in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed from your backups, but copies may stay in storage in import
-        [import-erasing] removed from your backups, but copies may stay in storage in import, erasing what was in the way
-        [import-except] removed from your backups, but copies may stay in storage in import, except notes in facets no longer in your journal
-        [import-both] removed from your backups, but copies may stay in storage in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed from your backups, but copies may stay in storage in entities
-        [entities-erasing] removed from your backups, but copies may stay in storage in entities, erasing what was in the way
-        [entities-except] removed from your backups, but copies may stay in storage in entities, except notes in facets no longer in your journal
-        [entities-both] removed from your backups, but copies may stay in storage in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed from your backups, but copies may stay in storage in the body view
+        [body-erasing] removed from your backups, but copies may stay in storage in the body view, erasing what was in the way
+        [body-except] removed from your backups, but copies may stay in storage in the body view, except notes in facets no longer in your journal
+        [body-both] removed from your backups, but copies may stay in storage in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed from your backups, but copies may stay in storage in the imports view
+        [import-erasing] removed from your backups, but copies may stay in storage in the imports view, erasing what was in the way
+        [import-except] removed from your backups, but copies may stay in storage in the imports view, except notes in facets no longer in your journal
+        [import-both] removed from your backups, but copies may stay in storage in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed from your backups, but copies may stay in storage in the entities view
+        [entities-erasing] removed from your backups, but copies may stay in storage in the entities view, erasing what was in the way
+        [entities-except] removed from your backups, but copies may stay in storage in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed from your backups, but copies may stay in storage in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed from your backups, but copies may stay in storage in settings
         [settings-erasing] removed from your backups, but copies may stay in storage in settings, erasing what was in the way
         [settings-except] removed from your backups, but copies may stay in storage in settings, except notes in facets no longer in your journal
@@ -5684,18 +5684,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [backup-erasing] removed from your backups, but copies may stay in storage, erasing what was in the way
         [backup-except] removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
         [backup-both] removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed from your backups, but copies may stay in storage in agents
-        [agents-erasing] removed from your backups, but copies may stay in storage in agents, erasing what was in the way
-        [agents-except] removed from your backups, but copies may stay in storage in agents, except notes in facets no longer in your journal
-        [agents-both] removed from your backups, but copies may stay in storage in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed from your backups, but copies may stay in storage in activities
-        [activities-erasing] removed from your backups, but copies may stay in storage in activities, erasing what was in the way
-        [activities-except] removed from your backups, but copies may stay in storage in activities, except notes in facets no longer in your journal
-        [activities-both] removed from your backups, but copies may stay in storage in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed from your backups, but copies may stay in storage in speakers
-        [speakers-erasing] removed from your backups, but copies may stay in storage in speakers, erasing what was in the way
-        [speakers-except] removed from your backups, but copies may stay in storage in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed from your backups, but copies may stay in storage in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed from your backups, but copies may stay in storage in the agents view
+        [agents-erasing] removed from your backups, but copies may stay in storage in the agents view, erasing what was in the way
+        [agents-except] removed from your backups, but copies may stay in storage in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed from your backups, but copies may stay in storage in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed from your backups, but copies may stay in storage in the activities view
+        [activities-erasing] removed from your backups, but copies may stay in storage in the activities view, erasing what was in the way
+        [activities-except] removed from your backups, but copies may stay in storage in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed from your backups, but copies may stay in storage in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed from your backups, but copies may stay in storage in the speakers view
+        [speakers-erasing] removed from your backups, but copies may stay in storage in the speakers view, erasing what was in the way
+        [speakers-except] removed from your backups, but copies may stay in storage in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed from your backups, but copies may stay in storage in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed from your backups, but copies may stay in storage from the command line
         [cli-erasing] removed from your backups, but copies may stay in storage from the command line, erasing what was in the way
         [cli-except] removed from your backups, but copies may stay in storage from the command line, except notes in facets no longer in your journal
@@ -5711,18 +5711,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [transcripts-erasing] deleted when you turned off backup in the memories view, erasing what was in the way
         [transcripts-except] deleted when you turned off backup in the memories view, except notes in facets no longer in your journal
         [transcripts-both] deleted when you turned off backup in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] deleted when you turned off backup in body
-        [body-erasing] deleted when you turned off backup in body, erasing what was in the way
-        [body-except] deleted when you turned off backup in body, except notes in facets no longer in your journal
-        [body-both] deleted when you turned off backup in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] deleted when you turned off backup in import
-        [import-erasing] deleted when you turned off backup in import, erasing what was in the way
-        [import-except] deleted when you turned off backup in import, except notes in facets no longer in your journal
-        [import-both] deleted when you turned off backup in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] deleted when you turned off backup in entities
-        [entities-erasing] deleted when you turned off backup in entities, erasing what was in the way
-        [entities-except] deleted when you turned off backup in entities, except notes in facets no longer in your journal
-        [entities-both] deleted when you turned off backup in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] deleted when you turned off backup in the body view
+        [body-erasing] deleted when you turned off backup in the body view, erasing what was in the way
+        [body-except] deleted when you turned off backup in the body view, except notes in facets no longer in your journal
+        [body-both] deleted when you turned off backup in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] deleted when you turned off backup in the imports view
+        [import-erasing] deleted when you turned off backup in the imports view, erasing what was in the way
+        [import-except] deleted when you turned off backup in the imports view, except notes in facets no longer in your journal
+        [import-both] deleted when you turned off backup in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] deleted when you turned off backup in the entities view
+        [entities-erasing] deleted when you turned off backup in the entities view, erasing what was in the way
+        [entities-except] deleted when you turned off backup in the entities view, except notes in facets no longer in your journal
+        [entities-both] deleted when you turned off backup in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] deleted when you turned off backup in settings
         [settings-erasing] deleted when you turned off backup in settings, erasing what was in the way
         [settings-except] deleted when you turned off backup in settings, except notes in facets no longer in your journal
@@ -5735,18 +5735,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [backup-erasing] deleted when you turned off backup, erasing what was in the way
         [backup-except] deleted when you turned off backup, except notes in facets no longer in your journal
         [backup-both] deleted when you turned off backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] deleted when you turned off backup in agents
-        [agents-erasing] deleted when you turned off backup in agents, erasing what was in the way
-        [agents-except] deleted when you turned off backup in agents, except notes in facets no longer in your journal
-        [agents-both] deleted when you turned off backup in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] deleted when you turned off backup in activities
-        [activities-erasing] deleted when you turned off backup in activities, erasing what was in the way
-        [activities-except] deleted when you turned off backup in activities, except notes in facets no longer in your journal
-        [activities-both] deleted when you turned off backup in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] deleted when you turned off backup in speakers
-        [speakers-erasing] deleted when you turned off backup in speakers, erasing what was in the way
-        [speakers-except] deleted when you turned off backup in speakers, except notes in facets no longer in your journal
-        [speakers-both] deleted when you turned off backup in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] deleted when you turned off backup in the agents view
+        [agents-erasing] deleted when you turned off backup in the agents view, erasing what was in the way
+        [agents-except] deleted when you turned off backup in the agents view, except notes in facets no longer in your journal
+        [agents-both] deleted when you turned off backup in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] deleted when you turned off backup in the activities view
+        [activities-erasing] deleted when you turned off backup in the activities view, erasing what was in the way
+        [activities-except] deleted when you turned off backup in the activities view, except notes in facets no longer in your journal
+        [activities-both] deleted when you turned off backup in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] deleted when you turned off backup in the speakers view
+        [speakers-erasing] deleted when you turned off backup in the speakers view, erasing what was in the way
+        [speakers-except] deleted when you turned off backup in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] deleted when you turned off backup in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] deleted when you turned off backup from the command line
         [cli-erasing] deleted when you turned off backup from the command line, erasing what was in the way
         [cli-except] deleted when you turned off backup from the command line, except notes in facets no longer in your journal
@@ -5762,18 +5762,18 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [transcripts-erasing] merged into another facet in the memories view, erasing what was in the way
         [transcripts-except] merged into another facet in the memories view, except notes in facets no longer in your journal
         [transcripts-both] merged into another facet in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] merged into another facet in body
-        [body-erasing] merged into another facet in body, erasing what was in the way
-        [body-except] merged into another facet in body, except notes in facets no longer in your journal
-        [body-both] merged into another facet in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] merged into another facet in import
-        [import-erasing] merged into another facet in import, erasing what was in the way
-        [import-except] merged into another facet in import, except notes in facets no longer in your journal
-        [import-both] merged into another facet in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] merged into another facet in entities
-        [entities-erasing] merged into another facet in entities, erasing what was in the way
-        [entities-except] merged into another facet in entities, except notes in facets no longer in your journal
-        [entities-both] merged into another facet in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] merged into another facet in the body view
+        [body-erasing] merged into another facet in the body view, erasing what was in the way
+        [body-except] merged into another facet in the body view, except notes in facets no longer in your journal
+        [body-both] merged into another facet in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] merged into another facet in the imports view
+        [import-erasing] merged into another facet in the imports view, erasing what was in the way
+        [import-except] merged into another facet in the imports view, except notes in facets no longer in your journal
+        [import-both] merged into another facet in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] merged into another facet in the entities view
+        [entities-erasing] merged into another facet in the entities view, erasing what was in the way
+        [entities-except] merged into another facet in the entities view, except notes in facets no longer in your journal
+        [entities-both] merged into another facet in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] merged into another facet in settings
         [settings-erasing] merged into another facet in settings, erasing what was in the way
         [settings-except] merged into another facet in settings, except notes in facets no longer in your journal
@@ -5782,22 +5782,22 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [home-erasing] merged into another facet on the today page, erasing what was in the way
         [home-except] merged into another facet on the today page, except notes in facets no longer in your journal
         [home-both] merged into another facet on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] merged into another facet in backup
-        [backup-erasing] merged into another facet in backup, erasing what was in the way
-        [backup-except] merged into another facet in backup, except notes in facets no longer in your journal
-        [backup-both] merged into another facet in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] merged into another facet in agents
-        [agents-erasing] merged into another facet in agents, erasing what was in the way
-        [agents-except] merged into another facet in agents, except notes in facets no longer in your journal
-        [agents-both] merged into another facet in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] merged into another facet in activities
-        [activities-erasing] merged into another facet in activities, erasing what was in the way
-        [activities-except] merged into another facet in activities, except notes in facets no longer in your journal
-        [activities-both] merged into another facet in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] merged into another facet in speakers
-        [speakers-erasing] merged into another facet in speakers, erasing what was in the way
-        [speakers-except] merged into another facet in speakers, except notes in facets no longer in your journal
-        [speakers-both] merged into another facet in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] merged into another facet in the backup view
+        [backup-erasing] merged into another facet in the backup view, erasing what was in the way
+        [backup-except] merged into another facet in the backup view, except notes in facets no longer in your journal
+        [backup-both] merged into another facet in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] merged into another facet in the agents view
+        [agents-erasing] merged into another facet in the agents view, erasing what was in the way
+        [agents-except] merged into another facet in the agents view, except notes in facets no longer in your journal
+        [agents-both] merged into another facet in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] merged into another facet in the activities view
+        [activities-erasing] merged into another facet in the activities view, erasing what was in the way
+        [activities-except] merged into another facet in the activities view, except notes in facets no longer in your journal
+        [activities-both] merged into another facet in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] merged into another facet in the speakers view
+        [speakers-erasing] merged into another facet in the speakers view, erasing what was in the way
+        [speakers-except] merged into another facet in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] merged into another facet in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] merged into another facet from the command line
         [cli-erasing] merged into another facet from the command line, erasing what was in the way
         [cli-except] merged into another facet from the command line, except notes in facets no longer in your journal
@@ -5813,18 +5813,18 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [transcripts-erasing] finished deleting in the memories view, erasing what was in the way
         [transcripts-except] finished deleting in the memories view, except notes in facets no longer in your journal
         [transcripts-both] finished deleting in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] finished deleting in body
-        [body-erasing] finished deleting in body, erasing what was in the way
-        [body-except] finished deleting in body, except notes in facets no longer in your journal
-        [body-both] finished deleting in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] finished deleting in import
-        [import-erasing] finished deleting in import, erasing what was in the way
-        [import-except] finished deleting in import, except notes in facets no longer in your journal
-        [import-both] finished deleting in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] finished deleting in entities
-        [entities-erasing] finished deleting in entities, erasing what was in the way
-        [entities-except] finished deleting in entities, except notes in facets no longer in your journal
-        [entities-both] finished deleting in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] finished deleting in the body view
+        [body-erasing] finished deleting in the body view, erasing what was in the way
+        [body-except] finished deleting in the body view, except notes in facets no longer in your journal
+        [body-both] finished deleting in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] finished deleting in the imports view
+        [import-erasing] finished deleting in the imports view, erasing what was in the way
+        [import-except] finished deleting in the imports view, except notes in facets no longer in your journal
+        [import-both] finished deleting in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] finished deleting in the entities view
+        [entities-erasing] finished deleting in the entities view, erasing what was in the way
+        [entities-except] finished deleting in the entities view, except notes in facets no longer in your journal
+        [entities-both] finished deleting in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] finished deleting in settings
         [settings-erasing] finished deleting in settings, erasing what was in the way
         [settings-except] finished deleting in settings, except notes in facets no longer in your journal
@@ -5833,22 +5833,22 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [home-erasing] finished deleting on the originals page, erasing what was in the way
         [home-except] finished deleting on the originals page, except notes in facets no longer in your journal
         [home-both] finished deleting on the originals page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] finished deleting in backup
-        [backup-erasing] finished deleting in backup, erasing what was in the way
-        [backup-except] finished deleting in backup, except notes in facets no longer in your journal
-        [backup-both] finished deleting in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] finished deleting in agents
-        [agents-erasing] finished deleting in agents, erasing what was in the way
-        [agents-except] finished deleting in agents, except notes in facets no longer in your journal
-        [agents-both] finished deleting in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] finished deleting in activities
-        [activities-erasing] finished deleting in activities, erasing what was in the way
-        [activities-except] finished deleting in activities, except notes in facets no longer in your journal
-        [activities-both] finished deleting in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] finished deleting in speakers
-        [speakers-erasing] finished deleting in speakers, erasing what was in the way
-        [speakers-except] finished deleting in speakers, except notes in facets no longer in your journal
-        [speakers-both] finished deleting in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] finished deleting in the backup view
+        [backup-erasing] finished deleting in the backup view, erasing what was in the way
+        [backup-except] finished deleting in the backup view, except notes in facets no longer in your journal
+        [backup-both] finished deleting in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] finished deleting in the agents view
+        [agents-erasing] finished deleting in the agents view, erasing what was in the way
+        [agents-except] finished deleting in the agents view, except notes in facets no longer in your journal
+        [agents-both] finished deleting in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] finished deleting in the activities view
+        [activities-erasing] finished deleting in the activities view, erasing what was in the way
+        [activities-except] finished deleting in the activities view, except notes in facets no longer in your journal
+        [activities-both] finished deleting in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] finished deleting in the speakers view
+        [speakers-erasing] finished deleting in the speakers view, erasing what was in the way
+        [speakers-except] finished deleting in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] finished deleting in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] finished deleting from the command line
         [cli-erasing] finished deleting from the command line, erasing what was in the way
         [cli-except] finished deleting from the command line, except notes in facets no longer in your journal
@@ -5864,18 +5864,18 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [transcripts-erasing] removed after you approved it in the memories view, erasing what was in the way
         [transcripts-except] removed after you approved it in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed after you approved it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed after you approved it in body
-        [body-erasing] removed after you approved it in body, erasing what was in the way
-        [body-except] removed after you approved it in body, except notes in facets no longer in your journal
-        [body-both] removed after you approved it in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed after you approved it in import
-        [import-erasing] removed after you approved it in import, erasing what was in the way
-        [import-except] removed after you approved it in import, except notes in facets no longer in your journal
-        [import-both] removed after you approved it in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed after you approved it in entities
-        [entities-erasing] removed after you approved it in entities, erasing what was in the way
-        [entities-except] removed after you approved it in entities, except notes in facets no longer in your journal
-        [entities-both] removed after you approved it in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed after you approved it in the body view
+        [body-erasing] removed after you approved it in the body view, erasing what was in the way
+        [body-except] removed after you approved it in the body view, except notes in facets no longer in your journal
+        [body-both] removed after you approved it in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed after you approved it in the imports view
+        [import-erasing] removed after you approved it in the imports view, erasing what was in the way
+        [import-except] removed after you approved it in the imports view, except notes in facets no longer in your journal
+        [import-both] removed after you approved it in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed after you approved it in the entities view
+        [entities-erasing] removed after you approved it in the entities view, erasing what was in the way
+        [entities-except] removed after you approved it in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed after you approved it in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed after you approved it in settings
         [settings-erasing] removed after you approved it in settings, erasing what was in the way
         [settings-except] removed after you approved it in settings, except notes in facets no longer in your journal
@@ -5884,22 +5884,22 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [home-erasing] removed after you approved it on the originals page, erasing what was in the way
         [home-except] removed after you approved it on the originals page, except notes in facets no longer in your journal
         [home-both] removed after you approved it on the originals page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] removed after you approved it in backup
-        [backup-erasing] removed after you approved it in backup, erasing what was in the way
-        [backup-except] removed after you approved it in backup, except notes in facets no longer in your journal
-        [backup-both] removed after you approved it in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed after you approved it in agents
-        [agents-erasing] removed after you approved it in agents, erasing what was in the way
-        [agents-except] removed after you approved it in agents, except notes in facets no longer in your journal
-        [agents-both] removed after you approved it in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed after you approved it in activities
-        [activities-erasing] removed after you approved it in activities, erasing what was in the way
-        [activities-except] removed after you approved it in activities, except notes in facets no longer in your journal
-        [activities-both] removed after you approved it in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed after you approved it in speakers
-        [speakers-erasing] removed after you approved it in speakers, erasing what was in the way
-        [speakers-except] removed after you approved it in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed after you approved it in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] removed after you approved it in the backup view
+        [backup-erasing] removed after you approved it in the backup view, erasing what was in the way
+        [backup-except] removed after you approved it in the backup view, except notes in facets no longer in your journal
+        [backup-both] removed after you approved it in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed after you approved it in the agents view
+        [agents-erasing] removed after you approved it in the agents view, erasing what was in the way
+        [agents-except] removed after you approved it in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed after you approved it in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed after you approved it in the activities view
+        [activities-erasing] removed after you approved it in the activities view, erasing what was in the way
+        [activities-except] removed after you approved it in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed after you approved it in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed after you approved it in the speakers view
+        [speakers-erasing] removed after you approved it in the speakers view, erasing what was in the way
+        [speakers-except] removed after you approved it in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed after you approved it in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed after you approved it from the command line
         [cli-erasing] removed after you approved it from the command line, erasing what was in the way
         [cli-except] removed after you approved it from the command line, except notes in facets no longer in your journal
@@ -5915,18 +5915,18 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [transcripts-erasing] removed in the memories view, erasing what was in the way
         [transcripts-except] removed in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed in body
-        [body-erasing] removed in body, erasing what was in the way
-        [body-except] removed in body, except notes in facets no longer in your journal
-        [body-both] removed in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed in import
-        [import-erasing] removed in import, erasing what was in the way
-        [import-except] removed in import, except notes in facets no longer in your journal
-        [import-both] removed in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed in entities
-        [entities-erasing] removed in entities, erasing what was in the way
-        [entities-except] removed in entities, except notes in facets no longer in your journal
-        [entities-both] removed in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed in the body view
+        [body-erasing] removed in the body view, erasing what was in the way
+        [body-except] removed in the body view, except notes in facets no longer in your journal
+        [body-both] removed in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed in the imports view
+        [import-erasing] removed in the imports view, erasing what was in the way
+        [import-except] removed in the imports view, except notes in facets no longer in your journal
+        [import-both] removed in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed in the entities view
+        [entities-erasing] removed in the entities view, erasing what was in the way
+        [entities-except] removed in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed in settings
         [settings-erasing] removed in settings, erasing what was in the way
         [settings-except] removed in settings, except notes in facets no longer in your journal
@@ -5935,22 +5935,22 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [home-erasing] removed on the today page, erasing what was in the way
         [home-except] removed on the today page, except notes in facets no longer in your journal
         [home-both] removed on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] removed in backup
-        [backup-erasing] removed in backup, erasing what was in the way
-        [backup-except] removed in backup, except notes in facets no longer in your journal
-        [backup-both] removed in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed in agents
-        [agents-erasing] removed in agents, erasing what was in the way
-        [agents-except] removed in agents, except notes in facets no longer in your journal
-        [agents-both] removed in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed in activities
-        [activities-erasing] removed in activities, erasing what was in the way
-        [activities-except] removed in activities, except notes in facets no longer in your journal
-        [activities-both] removed in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed in speakers
-        [speakers-erasing] removed in speakers, erasing what was in the way
-        [speakers-except] removed in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] removed in the backup view
+        [backup-erasing] removed in the backup view, erasing what was in the way
+        [backup-except] removed in the backup view, except notes in facets no longer in your journal
+        [backup-both] removed in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed in the agents view
+        [agents-erasing] removed in the agents view, erasing what was in the way
+        [agents-except] removed in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed in the activities view
+        [activities-erasing] removed in the activities view, erasing what was in the way
+        [activities-except] removed in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed in the speakers view
+        [speakers-erasing] removed in the speakers view, erasing what was in the way
+        [speakers-except] removed in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed from the command line
         [cli-erasing] removed from the command line, erasing what was in the way
         [cli-except] removed from the command line, except notes in facets no longer in your journal
@@ -5966,18 +5966,18 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [transcripts-erasing] deleted in the memories view, erasing what was in the way
         [transcripts-except] deleted in the memories view, except notes in facets no longer in your journal
         [transcripts-both] deleted in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] deleted in body
-        [body-erasing] deleted in body, erasing what was in the way
-        [body-except] deleted in body, except notes in facets no longer in your journal
-        [body-both] deleted in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] deleted in import
-        [import-erasing] deleted in import, erasing what was in the way
-        [import-except] deleted in import, except notes in facets no longer in your journal
-        [import-both] deleted in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] deleted in entities
-        [entities-erasing] deleted in entities, erasing what was in the way
-        [entities-except] deleted in entities, except notes in facets no longer in your journal
-        [entities-both] deleted in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] deleted in the body view
+        [body-erasing] deleted in the body view, erasing what was in the way
+        [body-except] deleted in the body view, except notes in facets no longer in your journal
+        [body-both] deleted in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] deleted in the imports view
+        [import-erasing] deleted in the imports view, erasing what was in the way
+        [import-except] deleted in the imports view, except notes in facets no longer in your journal
+        [import-both] deleted in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] deleted in the entities view
+        [entities-erasing] deleted in the entities view, erasing what was in the way
+        [entities-except] deleted in the entities view, except notes in facets no longer in your journal
+        [entities-both] deleted in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] deleted in settings
         [settings-erasing] deleted in settings, erasing what was in the way
         [settings-except] deleted in settings, except notes in facets no longer in your journal
@@ -5986,22 +5986,22 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [home-erasing] deleted on the today page, erasing what was in the way
         [home-except] deleted on the today page, except notes in facets no longer in your journal
         [home-both] deleted on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] deleted in backup
-        [backup-erasing] deleted in backup, erasing what was in the way
-        [backup-except] deleted in backup, except notes in facets no longer in your journal
-        [backup-both] deleted in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] deleted in agents
-        [agents-erasing] deleted in agents, erasing what was in the way
-        [agents-except] deleted in agents, except notes in facets no longer in your journal
-        [agents-both] deleted in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] deleted in activities
-        [activities-erasing] deleted in activities, erasing what was in the way
-        [activities-except] deleted in activities, except notes in facets no longer in your journal
-        [activities-both] deleted in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] deleted in speakers
-        [speakers-erasing] deleted in speakers, erasing what was in the way
-        [speakers-except] deleted in speakers, except notes in facets no longer in your journal
-        [speakers-both] deleted in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] deleted in the backup view
+        [backup-erasing] deleted in the backup view, erasing what was in the way
+        [backup-except] deleted in the backup view, except notes in facets no longer in your journal
+        [backup-both] deleted in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] deleted in the agents view
+        [agents-erasing] deleted in the agents view, erasing what was in the way
+        [agents-except] deleted in the agents view, except notes in facets no longer in your journal
+        [agents-both] deleted in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] deleted in the activities view
+        [activities-erasing] deleted in the activities view, erasing what was in the way
+        [activities-except] deleted in the activities view, except notes in facets no longer in your journal
+        [activities-both] deleted in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] deleted in the speakers view
+        [speakers-erasing] deleted in the speakers view, erasing what was in the way
+        [speakers-except] deleted in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] deleted in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] deleted from the command line
         [cli-erasing] deleted from the command line, erasing what was in the way
         [cli-except] deleted from the command line, except notes in facets no longer in your journal
@@ -6017,18 +6017,18 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [transcripts-erasing] cleared in the memories view, erasing what was in the way
         [transcripts-except] cleared in the memories view, except notes in facets no longer in your journal
         [transcripts-both] cleared in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] cleared in body
-        [body-erasing] cleared in body, erasing what was in the way
-        [body-except] cleared in body, except notes in facets no longer in your journal
-        [body-both] cleared in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] cleared in import
-        [import-erasing] cleared in import, erasing what was in the way
-        [import-except] cleared in import, except notes in facets no longer in your journal
-        [import-both] cleared in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] cleared in entities
-        [entities-erasing] cleared in entities, erasing what was in the way
-        [entities-except] cleared in entities, except notes in facets no longer in your journal
-        [entities-both] cleared in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] cleared in the body view
+        [body-erasing] cleared in the body view, erasing what was in the way
+        [body-except] cleared in the body view, except notes in facets no longer in your journal
+        [body-both] cleared in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] cleared in the imports view
+        [import-erasing] cleared in the imports view, erasing what was in the way
+        [import-except] cleared in the imports view, except notes in facets no longer in your journal
+        [import-both] cleared in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] cleared in the entities view
+        [entities-erasing] cleared in the entities view, erasing what was in the way
+        [entities-except] cleared in the entities view, except notes in facets no longer in your journal
+        [entities-both] cleared in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] cleared in settings
         [settings-erasing] cleared in settings, erasing what was in the way
         [settings-except] cleared in settings, except notes in facets no longer in your journal
@@ -6037,22 +6037,22 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [home-erasing] cleared on the today page, erasing what was in the way
         [home-except] cleared on the today page, except notes in facets no longer in your journal
         [home-both] cleared on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] cleared in backup
-        [backup-erasing] cleared in backup, erasing what was in the way
-        [backup-except] cleared in backup, except notes in facets no longer in your journal
-        [backup-both] cleared in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] cleared in agents
-        [agents-erasing] cleared in agents, erasing what was in the way
-        [agents-except] cleared in agents, except notes in facets no longer in your journal
-        [agents-both] cleared in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] cleared in activities
-        [activities-erasing] cleared in activities, erasing what was in the way
-        [activities-except] cleared in activities, except notes in facets no longer in your journal
-        [activities-both] cleared in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] cleared in speakers
-        [speakers-erasing] cleared in speakers, erasing what was in the way
-        [speakers-except] cleared in speakers, except notes in facets no longer in your journal
-        [speakers-both] cleared in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] cleared in the backup view
+        [backup-erasing] cleared in the backup view, erasing what was in the way
+        [backup-except] cleared in the backup view, except notes in facets no longer in your journal
+        [backup-both] cleared in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] cleared in the agents view
+        [agents-erasing] cleared in the agents view, erasing what was in the way
+        [agents-except] cleared in the agents view, except notes in facets no longer in your journal
+        [agents-both] cleared in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] cleared in the activities view
+        [activities-erasing] cleared in the activities view, erasing what was in the way
+        [activities-except] cleared in the activities view, except notes in facets no longer in your journal
+        [activities-both] cleared in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] cleared in the speakers view
+        [speakers-erasing] cleared in the speakers view, erasing what was in the way
+        [speakers-except] cleared in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] cleared in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] cleared from the command line
         [cli-erasing] cleared from the command line, erasing what was in the way
         [cli-except] cleared from the command line, except notes in facets no longer in your journal
@@ -6068,18 +6068,18 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [transcripts-erasing] removed because "leave out other voices" was on in the memories view, erasing what was in the way
         [transcripts-except] removed because "leave out other voices" was on in the memories view, except notes in facets no longer in your journal
         [transcripts-both] removed because "leave out other voices" was on in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed because "leave out other voices" was on in body
-        [body-erasing] removed because "leave out other voices" was on in body, erasing what was in the way
-        [body-except] removed because "leave out other voices" was on in body, except notes in facets no longer in your journal
-        [body-both] removed because "leave out other voices" was on in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed because "leave out other voices" was on in import
-        [import-erasing] removed because "leave out other voices" was on in import, erasing what was in the way
-        [import-except] removed because "leave out other voices" was on in import, except notes in facets no longer in your journal
-        [import-both] removed because "leave out other voices" was on in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed because "leave out other voices" was on in entities
-        [entities-erasing] removed because "leave out other voices" was on in entities, erasing what was in the way
-        [entities-except] removed because "leave out other voices" was on in entities, except notes in facets no longer in your journal
-        [entities-both] removed because "leave out other voices" was on in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] removed because "leave out other voices" was on in the body view
+        [body-erasing] removed because "leave out other voices" was on in the body view, erasing what was in the way
+        [body-except] removed because "leave out other voices" was on in the body view, except notes in facets no longer in your journal
+        [body-both] removed because "leave out other voices" was on in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] removed because "leave out other voices" was on in the imports view
+        [import-erasing] removed because "leave out other voices" was on in the imports view, erasing what was in the way
+        [import-except] removed because "leave out other voices" was on in the imports view, except notes in facets no longer in your journal
+        [import-both] removed because "leave out other voices" was on in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] removed because "leave out other voices" was on in the entities view
+        [entities-erasing] removed because "leave out other voices" was on in the entities view, erasing what was in the way
+        [entities-except] removed because "leave out other voices" was on in the entities view, except notes in facets no longer in your journal
+        [entities-both] removed because "leave out other voices" was on in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] removed because "leave out other voices" was on in settings
         [settings-erasing] removed because "leave out other voices" was on in settings, erasing what was in the way
         [settings-except] removed because "leave out other voices" was on in settings, except notes in facets no longer in your journal
@@ -6088,22 +6088,22 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [home-erasing] removed on the today page because "leave out other voices" was on, erasing what was in the way
         [home-except] removed on the today page because "leave out other voices" was on, except notes in facets no longer in your journal
         [home-both] removed on the today page because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] removed because "leave out other voices" was on in backup
-        [backup-erasing] removed because "leave out other voices" was on in backup, erasing what was in the way
-        [backup-except] removed because "leave out other voices" was on in backup, except notes in facets no longer in your journal
-        [backup-both] removed because "leave out other voices" was on in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed because "leave out other voices" was on in agents
-        [agents-erasing] removed because "leave out other voices" was on in agents, erasing what was in the way
-        [agents-except] removed because "leave out other voices" was on in agents, except notes in facets no longer in your journal
-        [agents-both] removed because "leave out other voices" was on in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed because "leave out other voices" was on in activities
-        [activities-erasing] removed because "leave out other voices" was on in activities, erasing what was in the way
-        [activities-except] removed because "leave out other voices" was on in activities, except notes in facets no longer in your journal
-        [activities-both] removed because "leave out other voices" was on in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed because "leave out other voices" was on in speakers
-        [speakers-erasing] removed because "leave out other voices" was on in speakers, erasing what was in the way
-        [speakers-except] removed because "leave out other voices" was on in speakers, except notes in facets no longer in your journal
-        [speakers-both] removed because "leave out other voices" was on in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] removed because "leave out other voices" was on in the backup view
+        [backup-erasing] removed because "leave out other voices" was on in the backup view, erasing what was in the way
+        [backup-except] removed because "leave out other voices" was on in the backup view, except notes in facets no longer in your journal
+        [backup-both] removed because "leave out other voices" was on in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] removed because "leave out other voices" was on in the agents view
+        [agents-erasing] removed because "leave out other voices" was on in the agents view, erasing what was in the way
+        [agents-except] removed because "leave out other voices" was on in the agents view, except notes in facets no longer in your journal
+        [agents-both] removed because "leave out other voices" was on in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] removed because "leave out other voices" was on in the activities view
+        [activities-erasing] removed because "leave out other voices" was on in the activities view, erasing what was in the way
+        [activities-except] removed because "leave out other voices" was on in the activities view, except notes in facets no longer in your journal
+        [activities-both] removed because "leave out other voices" was on in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] removed because "leave out other voices" was on in the speakers view
+        [speakers-erasing] removed because "leave out other voices" was on in the speakers view, erasing what was in the way
+        [speakers-except] removed because "leave out other voices" was on in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] removed because "leave out other voices" was on in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] removed because "leave out other voices" was on from the command line
         [cli-erasing] removed because "leave out other voices" was on from the command line, erasing what was in the way
         [cli-except] removed because "leave out other voices" was on from the command line, except notes in facets no longer in your journal
@@ -6119,18 +6119,18 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [transcripts-erasing] erased in the memories view, erasing what was in the way
         [transcripts-except] erased in the memories view, except notes in facets no longer in your journal
         [transcripts-both] erased in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] erased in body
-        [body-erasing] erased in body, erasing what was in the way
-        [body-except] erased in body, except notes in facets no longer in your journal
-        [body-both] erased in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] erased in import
-        [import-erasing] erased in import, erasing what was in the way
-        [import-except] erased in import, except notes in facets no longer in your journal
-        [import-both] erased in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] erased in entities
-        [entities-erasing] erased in entities, erasing what was in the way
-        [entities-except] erased in entities, except notes in facets no longer in your journal
-        [entities-both] erased in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] erased in the body view
+        [body-erasing] erased in the body view, erasing what was in the way
+        [body-except] erased in the body view, except notes in facets no longer in your journal
+        [body-both] erased in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] erased in the imports view
+        [import-erasing] erased in the imports view, erasing what was in the way
+        [import-except] erased in the imports view, except notes in facets no longer in your journal
+        [import-both] erased in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] erased in the entities view
+        [entities-erasing] erased in the entities view, erasing what was in the way
+        [entities-except] erased in the entities view, except notes in facets no longer in your journal
+        [entities-both] erased in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] erased in settings
         [settings-erasing] erased in settings, erasing what was in the way
         [settings-except] erased in settings, except notes in facets no longer in your journal
@@ -6139,22 +6139,22 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [home-erasing] erased on the today page, erasing what was in the way
         [home-except] erased on the today page, except notes in facets no longer in your journal
         [home-both] erased on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] erased in backup
-        [backup-erasing] erased in backup, erasing what was in the way
-        [backup-except] erased in backup, except notes in facets no longer in your journal
-        [backup-both] erased in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] erased in agents
-        [agents-erasing] erased in agents, erasing what was in the way
-        [agents-except] erased in agents, except notes in facets no longer in your journal
-        [agents-both] erased in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] erased in activities
-        [activities-erasing] erased in activities, erasing what was in the way
-        [activities-except] erased in activities, except notes in facets no longer in your journal
-        [activities-both] erased in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] erased in speakers
-        [speakers-erasing] erased in speakers, erasing what was in the way
-        [speakers-except] erased in speakers, except notes in facets no longer in your journal
-        [speakers-both] erased in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] erased in the backup view
+        [backup-erasing] erased in the backup view, erasing what was in the way
+        [backup-except] erased in the backup view, except notes in facets no longer in your journal
+        [backup-both] erased in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] erased in the agents view
+        [agents-erasing] erased in the agents view, erasing what was in the way
+        [agents-except] erased in the agents view, except notes in facets no longer in your journal
+        [agents-both] erased in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] erased in the activities view
+        [activities-erasing] erased in the activities view, erasing what was in the way
+        [activities-except] erased in the activities view, except notes in facets no longer in your journal
+        [activities-both] erased in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] erased in the speakers view
+        [speakers-erasing] erased in the speakers view, erasing what was in the way
+        [speakers-except] erased in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] erased in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] erased from the command line
         [cli-erasing] erased from the command line, erasing what was in the way
         [cli-except] erased from the command line, except notes in facets no longer in your journal
@@ -6170,18 +6170,18 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [transcripts-erasing] erased on its date in the memories view, erasing what was in the way
         [transcripts-except] erased on its date in the memories view, except notes in facets no longer in your journal
         [transcripts-both] erased on its date in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] erased on its date in body
-        [body-erasing] erased on its date in body, erasing what was in the way
-        [body-except] erased on its date in body, except notes in facets no longer in your journal
-        [body-both] erased on its date in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] erased on its date in import
-        [import-erasing] erased on its date in import, erasing what was in the way
-        [import-except] erased on its date in import, except notes in facets no longer in your journal
-        [import-both] erased on its date in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] erased on its date in entities
-        [entities-erasing] erased on its date in entities, erasing what was in the way
-        [entities-except] erased on its date in entities, except notes in facets no longer in your journal
-        [entities-both] erased on its date in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] erased on its date in the body view
+        [body-erasing] erased on its date in the body view, erasing what was in the way
+        [body-except] erased on its date in the body view, except notes in facets no longer in your journal
+        [body-both] erased on its date in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] erased on its date in the imports view
+        [import-erasing] erased on its date in the imports view, erasing what was in the way
+        [import-except] erased on its date in the imports view, except notes in facets no longer in your journal
+        [import-both] erased on its date in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] erased on its date in the entities view
+        [entities-erasing] erased on its date in the entities view, erasing what was in the way
+        [entities-except] erased on its date in the entities view, except notes in facets no longer in your journal
+        [entities-both] erased on its date in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] erased on its date in settings
         [settings-erasing] erased on its date in settings, erasing what was in the way
         [settings-except] erased on its date in settings, except notes in facets no longer in your journal
@@ -6190,22 +6190,22 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [home-erasing] erased on its date on the today page, erasing what was in the way
         [home-except] erased on its date on the today page, except notes in facets no longer in your journal
         [home-both] erased on its date on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] erased on its date in backup
-        [backup-erasing] erased on its date in backup, erasing what was in the way
-        [backup-except] erased on its date in backup, except notes in facets no longer in your journal
-        [backup-both] erased on its date in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] erased on its date in agents
-        [agents-erasing] erased on its date in agents, erasing what was in the way
-        [agents-except] erased on its date in agents, except notes in facets no longer in your journal
-        [agents-both] erased on its date in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] erased on its date in activities
-        [activities-erasing] erased on its date in activities, erasing what was in the way
-        [activities-except] erased on its date in activities, except notes in facets no longer in your journal
-        [activities-both] erased on its date in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] erased on its date in speakers
-        [speakers-erasing] erased on its date in speakers, erasing what was in the way
-        [speakers-except] erased on its date in speakers, except notes in facets no longer in your journal
-        [speakers-both] erased on its date in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] erased on its date in the backup view
+        [backup-erasing] erased on its date in the backup view, erasing what was in the way
+        [backup-except] erased on its date in the backup view, except notes in facets no longer in your journal
+        [backup-both] erased on its date in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] erased on its date in the agents view
+        [agents-erasing] erased on its date in the agents view, erasing what was in the way
+        [agents-except] erased on its date in the agents view, except notes in facets no longer in your journal
+        [agents-both] erased on its date in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] erased on its date in the activities view
+        [activities-erasing] erased on its date in the activities view, erasing what was in the way
+        [activities-except] erased on its date in the activities view, except notes in facets no longer in your journal
+        [activities-both] erased on its date in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] erased on its date in the speakers view
+        [speakers-erasing] erased on its date in the speakers view, erasing what was in the way
+        [speakers-except] erased on its date in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] erased on its date in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] erased on its date from the command line
         [cli-erasing] erased on its date from the command line, erasing what was in the way
         [cli-except] erased on its date from the command line, except notes in facets no longer in your journal
@@ -6221,18 +6221,18 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [transcripts-erasing] recovered in the memories view, erasing what was in the way
         [transcripts-except] recovered in the memories view, except notes in facets no longer in your journal
         [transcripts-both] recovered in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] recovered in body
-        [body-erasing] recovered in body, erasing what was in the way
-        [body-except] recovered in body, except notes in facets no longer in your journal
-        [body-both] recovered in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] recovered in import
-        [import-erasing] recovered in import, erasing what was in the way
-        [import-except] recovered in import, except notes in facets no longer in your journal
-        [import-both] recovered in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] recovered in entities
-        [entities-erasing] recovered in entities, erasing what was in the way
-        [entities-except] recovered in entities, except notes in facets no longer in your journal
-        [entities-both] recovered in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] recovered in the body view
+        [body-erasing] recovered in the body view, erasing what was in the way
+        [body-except] recovered in the body view, except notes in facets no longer in your journal
+        [body-both] recovered in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] recovered in the imports view
+        [import-erasing] recovered in the imports view, erasing what was in the way
+        [import-except] recovered in the imports view, except notes in facets no longer in your journal
+        [import-both] recovered in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] recovered in the entities view
+        [entities-erasing] recovered in the entities view, erasing what was in the way
+        [entities-except] recovered in the entities view, except notes in facets no longer in your journal
+        [entities-both] recovered in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] recovered in settings
         [settings-erasing] recovered in settings, erasing what was in the way
         [settings-except] recovered in settings, except notes in facets no longer in your journal
@@ -6241,22 +6241,22 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [home-erasing] recovered on the today page, erasing what was in the way
         [home-except] recovered on the today page, except notes in facets no longer in your journal
         [home-both] recovered on the today page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] recovered in backup
-        [backup-erasing] recovered in backup, erasing what was in the way
-        [backup-except] recovered in backup, except notes in facets no longer in your journal
-        [backup-both] recovered in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] recovered in agents
-        [agents-erasing] recovered in agents, erasing what was in the way
-        [agents-except] recovered in agents, except notes in facets no longer in your journal
-        [agents-both] recovered in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] recovered in activities
-        [activities-erasing] recovered in activities, erasing what was in the way
-        [activities-except] recovered in activities, except notes in facets no longer in your journal
-        [activities-both] recovered in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] recovered in speakers
-        [speakers-erasing] recovered in speakers, erasing what was in the way
-        [speakers-except] recovered in speakers, except notes in facets no longer in your journal
-        [speakers-both] recovered in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] recovered in the backup view
+        [backup-erasing] recovered in the backup view, erasing what was in the way
+        [backup-except] recovered in the backup view, except notes in facets no longer in your journal
+        [backup-both] recovered in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] recovered in the agents view
+        [agents-erasing] recovered in the agents view, erasing what was in the way
+        [agents-except] recovered in the agents view, except notes in facets no longer in your journal
+        [agents-both] recovered in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] recovered in the activities view
+        [activities-erasing] recovered in the activities view, erasing what was in the way
+        [activities-except] recovered in the activities view, except notes in facets no longer in your journal
+        [activities-both] recovered in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] recovered in the speakers view
+        [speakers-erasing] recovered in the speakers view, erasing what was in the way
+        [speakers-except] recovered in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] recovered in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] recovered from the command line
         [cli-erasing] recovered from the command line, erasing what was in the way
         [cli-except] recovered from the command line, except notes in facets no longer in your journal
@@ -6272,18 +6272,18 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [transcripts-erasing] moved to the trash in the memories view, erasing what was in the way
         [transcripts-except] moved to the trash in the memories view, except notes in facets no longer in your journal
         [transcripts-both] moved to the trash in the memories view, erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] moved to the trash in body
-        [body-erasing] moved to the trash in body, erasing what was in the way
-        [body-except] moved to the trash in body, except notes in facets no longer in your journal
-        [body-both] moved to the trash in body, erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] moved to the trash in import
-        [import-erasing] moved to the trash in import, erasing what was in the way
-        [import-except] moved to the trash in import, except notes in facets no longer in your journal
-        [import-both] moved to the trash in import, erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] moved to the trash in entities
-        [entities-erasing] moved to the trash in entities, erasing what was in the way
-        [entities-except] moved to the trash in entities, except notes in facets no longer in your journal
-        [entities-both] moved to the trash in entities, erasing what was in the way, except notes in facets no longer in your journal
+        [body-plain] moved to the trash in the body view
+        [body-erasing] moved to the trash in the body view, erasing what was in the way
+        [body-except] moved to the trash in the body view, except notes in facets no longer in your journal
+        [body-both] moved to the trash in the body view, erasing what was in the way, except notes in facets no longer in your journal
+        [import-plain] moved to the trash in the imports view
+        [import-erasing] moved to the trash in the imports view, erasing what was in the way
+        [import-except] moved to the trash in the imports view, except notes in facets no longer in your journal
+        [import-both] moved to the trash in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+        [entities-plain] moved to the trash in the entities view
+        [entities-erasing] moved to the trash in the entities view, erasing what was in the way
+        [entities-except] moved to the trash in the entities view, except notes in facets no longer in your journal
+        [entities-both] moved to the trash in the entities view, erasing what was in the way, except notes in facets no longer in your journal
         [settings-plain] moved to the trash in settings
         [settings-erasing] moved to the trash in settings, erasing what was in the way
         [settings-except] moved to the trash in settings, except notes in facets no longer in your journal
@@ -6292,22 +6292,22 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [home-erasing] moved to the trash on the originals page, erasing what was in the way
         [home-except] moved to the trash on the originals page, except notes in facets no longer in your journal
         [home-both] moved to the trash on the originals page, erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] moved to the trash in backup
-        [backup-erasing] moved to the trash in backup, erasing what was in the way
-        [backup-except] moved to the trash in backup, except notes in facets no longer in your journal
-        [backup-both] moved to the trash in backup, erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] moved to the trash in agents
-        [agents-erasing] moved to the trash in agents, erasing what was in the way
-        [agents-except] moved to the trash in agents, except notes in facets no longer in your journal
-        [agents-both] moved to the trash in agents, erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] moved to the trash in activities
-        [activities-erasing] moved to the trash in activities, erasing what was in the way
-        [activities-except] moved to the trash in activities, except notes in facets no longer in your journal
-        [activities-both] moved to the trash in activities, erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] moved to the trash in speakers
-        [speakers-erasing] moved to the trash in speakers, erasing what was in the way
-        [speakers-except] moved to the trash in speakers, except notes in facets no longer in your journal
-        [speakers-both] moved to the trash in speakers, erasing what was in the way, except notes in facets no longer in your journal
+        [backup-plain] moved to the trash in the backup view
+        [backup-erasing] moved to the trash in the backup view, erasing what was in the way
+        [backup-except] moved to the trash in the backup view, except notes in facets no longer in your journal
+        [backup-both] moved to the trash in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+        [agents-plain] moved to the trash in the agents view
+        [agents-erasing] moved to the trash in the agents view, erasing what was in the way
+        [agents-except] moved to the trash in the agents view, except notes in facets no longer in your journal
+        [agents-both] moved to the trash in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+        [activities-plain] moved to the trash in the activities view
+        [activities-erasing] moved to the trash in the activities view, erasing what was in the way
+        [activities-except] moved to the trash in the activities view, except notes in facets no longer in your journal
+        [activities-both] moved to the trash in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+        [speakers-plain] moved to the trash in the speakers view
+        [speakers-erasing] moved to the trash in the speakers view, erasing what was in the way
+        [speakers-except] moved to the trash in the speakers view, except notes in facets no longer in your journal
+        [speakers-both] moved to the trash in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
         [cli-plain] moved to the trash from the command line
         [cli-erasing] moved to the trash from the command line, erasing what was in the way
         [cli-except] moved to the trash from the command line, except notes in facets no longer in your journal
@@ -8992,11 +8992,11 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = hide this
 
 journal.window.backup.restored.untold = { $files_quantity ->
-        [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
-       *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+        [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until someone has helped you look: it may still be there.
+       *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until someone has helped you look: they may still be there.
     }
 
-journal.window.backup.restored.untold.unknown = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
+journal.window.backup.restored.untold.unknown = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until someone has helped you look: they may still be there.
 
 journal.window.backup.status.backup.off = backup is off.
 

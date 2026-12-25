@@ -2018,18 +2018,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [transcripts-erasing] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] contenu retiré de tes sauvegardes dans le corps
-        [body-erasing] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] contenu retiré de tes sauvegardes dans les imports
-        [import-erasing] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] contenu retiré de tes sauvegardes dans les entités
-        [entities-erasing] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] contenu retiré de tes sauvegardes dans la vue corps
+        [body-erasing] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] contenu retiré de tes sauvegardes dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] contenu retiré de tes sauvegardes dans la vue d’importation
+        [import-erasing] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] contenu retiré de tes sauvegardes dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] contenu retiré de tes sauvegardes dans la vue entités
+        [entities-erasing] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] contenu retiré de tes sauvegardes dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] contenu retiré de tes sauvegardes dans les paramètres
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2042,18 +2042,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-both] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] contenu retiré de tes sauvegardes dans les agents
-        [agents-erasing] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] contenu retiré de tes sauvegardes dans les activités
-        [activities-erasing] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] contenu retiré de tes sauvegardes dans les voix
-        [speakers-erasing] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] contenu retiré de tes sauvegardes dans la vue agents
+        [agents-erasing] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] contenu retiré de tes sauvegardes dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] contenu retiré de tes sauvegardes dans la vue des activités
+        [activities-erasing] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] contenu retiré de tes sauvegardes dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] contenu retiré de tes sauvegardes dans la vue intervenants
+        [speakers-erasing] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] contenu retiré de tes sauvegardes dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] contenu retiré de tes sauvegardes en ligne de commande
         [cli-erasing] contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2069,18 +2069,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [transcripts-erasing] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [transcripts-except] contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [transcripts-both] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [body-plain] contenu retiré de tes sauvegardes dans le corps · certaines sauvegardes plus anciennes le contiennent encore.
-        [body-erasing] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [body-except] contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [body-both] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [import-plain] contenu retiré de tes sauvegardes dans les imports · certaines sauvegardes plus anciennes le contiennent encore.
-        [import-erasing] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [import-except] contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [import-both] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [entities-plain] contenu retiré de tes sauvegardes dans les entités · certaines sauvegardes plus anciennes le contiennent encore.
-        [entities-erasing] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [entities-except] contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [entities-both] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [body-plain] contenu retiré de tes sauvegardes dans la vue corps · certaines sauvegardes plus anciennes le contiennent encore.
+        [body-erasing] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [body-except] contenu retiré de tes sauvegardes dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [body-both] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [import-plain] contenu retiré de tes sauvegardes dans la vue d’importation · certaines sauvegardes plus anciennes le contiennent encore.
+        [import-erasing] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [import-except] contenu retiré de tes sauvegardes dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [import-both] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [entities-plain] contenu retiré de tes sauvegardes dans la vue entités · certaines sauvegardes plus anciennes le contiennent encore.
+        [entities-erasing] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [entities-except] contenu retiré de tes sauvegardes dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [entities-both] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-plain] contenu retiré de tes sauvegardes dans les paramètres · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
@@ -2093,18 +2093,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-both] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [agents-plain] contenu retiré de tes sauvegardes dans les agents · certaines sauvegardes plus anciennes le contiennent encore.
-        [agents-erasing] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [agents-except] contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [agents-both] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [activities-plain] contenu retiré de tes sauvegardes dans les activités · certaines sauvegardes plus anciennes le contiennent encore.
-        [activities-erasing] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [activities-except] contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [activities-both] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [speakers-plain] contenu retiré de tes sauvegardes dans les voix · certaines sauvegardes plus anciennes le contiennent encore.
-        [speakers-erasing] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [speakers-except] contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [speakers-both] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [agents-plain] contenu retiré de tes sauvegardes dans la vue agents · certaines sauvegardes plus anciennes le contiennent encore.
+        [agents-erasing] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [agents-except] contenu retiré de tes sauvegardes dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [agents-both] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [activities-plain] contenu retiré de tes sauvegardes dans la vue des activités · certaines sauvegardes plus anciennes le contiennent encore.
+        [activities-erasing] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [activities-except] contenu retiré de tes sauvegardes dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [activities-both] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [speakers-plain] contenu retiré de tes sauvegardes dans la vue intervenants · certaines sauvegardes plus anciennes le contiennent encore.
+        [speakers-erasing] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [speakers-except] contenu retiré de tes sauvegardes dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [speakers-both] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [cli-plain] contenu retiré de tes sauvegardes en ligne de commande · certaines sauvegardes plus anciennes le contiennent encore.
         [cli-erasing] contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [cli-except] contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
@@ -2120,18 +2120,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [transcripts-erasing] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [transcripts-except] contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [transcripts-both] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [body-plain] contenu retiré de tes sauvegardes dans le corps · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [body-erasing] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [body-except] contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [body-both] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [import-plain] contenu retiré de tes sauvegardes dans les imports · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [import-erasing] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [import-except] contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [import-both] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [entities-plain] contenu retiré de tes sauvegardes dans les entités · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [entities-erasing] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [entities-except] contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [entities-both] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [body-plain] contenu retiré de tes sauvegardes dans la vue corps · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [body-erasing] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [body-except] contenu retiré de tes sauvegardes dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [body-both] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [import-plain] contenu retiré de tes sauvegardes dans la vue d’importation · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [import-erasing] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [import-except] contenu retiré de tes sauvegardes dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [import-both] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [entities-plain] contenu retiré de tes sauvegardes dans la vue entités · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [entities-erasing] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [entities-except] contenu retiré de tes sauvegardes dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [entities-both] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [settings-plain] contenu retiré de tes sauvegardes dans les paramètres · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
@@ -2144,18 +2144,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [backup-both] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [agents-plain] contenu retiré de tes sauvegardes dans les agents · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [agents-erasing] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [agents-except] contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [agents-both] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [activities-plain] contenu retiré de tes sauvegardes dans les activités · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [activities-erasing] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [activities-except] contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [activities-both] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [speakers-plain] contenu retiré de tes sauvegardes dans les voix · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [speakers-erasing] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [speakers-except] contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [speakers-both] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [agents-plain] contenu retiré de tes sauvegardes dans la vue agents · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [agents-erasing] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [agents-except] contenu retiré de tes sauvegardes dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [agents-both] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [activities-plain] contenu retiré de tes sauvegardes dans la vue des activités · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [activities-erasing] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [activities-except] contenu retiré de tes sauvegardes dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [activities-both] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [speakers-plain] contenu retiré de tes sauvegardes dans la vue intervenants · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [speakers-erasing] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [speakers-except] contenu retiré de tes sauvegardes dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [speakers-both] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [cli-plain] contenu retiré de tes sauvegardes en ligne de commande · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [cli-erasing] contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [cli-except] contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
@@ -2171,18 +2171,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [transcripts-erasing] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [transcripts-except] contenu retiré de tes sauvegardes dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [transcripts-both] contenu retiré de tes sauvegardes dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [body-plain] contenu retiré de tes sauvegardes dans le corps · des copies peuvent rester dans ton stockage.
-        [body-erasing] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [body-except] contenu retiré de tes sauvegardes dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [body-both] contenu retiré de tes sauvegardes dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [import-plain] contenu retiré de tes sauvegardes dans les imports · des copies peuvent rester dans ton stockage.
-        [import-erasing] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [import-except] contenu retiré de tes sauvegardes dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [import-both] contenu retiré de tes sauvegardes dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [entities-plain] contenu retiré de tes sauvegardes dans les entités · des copies peuvent rester dans ton stockage.
-        [entities-erasing] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [entities-except] contenu retiré de tes sauvegardes dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [entities-both] contenu retiré de tes sauvegardes dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [body-plain] contenu retiré de tes sauvegardes dans la vue corps · des copies peuvent rester dans ton stockage.
+        [body-erasing] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [body-except] contenu retiré de tes sauvegardes dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [body-both] contenu retiré de tes sauvegardes dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [import-plain] contenu retiré de tes sauvegardes dans la vue d’importation · des copies peuvent rester dans ton stockage.
+        [import-erasing] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [import-except] contenu retiré de tes sauvegardes dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [import-both] contenu retiré de tes sauvegardes dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [entities-plain] contenu retiré de tes sauvegardes dans la vue entités · des copies peuvent rester dans ton stockage.
+        [entities-erasing] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [entities-except] contenu retiré de tes sauvegardes dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [entities-both] contenu retiré de tes sauvegardes dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [settings-plain] contenu retiré de tes sauvegardes dans les paramètres · des copies peuvent rester dans ton stockage.
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
@@ -2195,18 +2195,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [backup-both] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [agents-plain] contenu retiré de tes sauvegardes dans les agents · des copies peuvent rester dans ton stockage.
-        [agents-erasing] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [agents-except] contenu retiré de tes sauvegardes dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [agents-both] contenu retiré de tes sauvegardes dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [activities-plain] contenu retiré de tes sauvegardes dans les activités · des copies peuvent rester dans ton stockage.
-        [activities-erasing] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [activities-except] contenu retiré de tes sauvegardes dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [activities-both] contenu retiré de tes sauvegardes dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [speakers-plain] contenu retiré de tes sauvegardes dans les voix · des copies peuvent rester dans ton stockage.
-        [speakers-erasing] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [speakers-except] contenu retiré de tes sauvegardes dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [speakers-both] contenu retiré de tes sauvegardes dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [agents-plain] contenu retiré de tes sauvegardes dans la vue agents · des copies peuvent rester dans ton stockage.
+        [agents-erasing] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [agents-except] contenu retiré de tes sauvegardes dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [agents-both] contenu retiré de tes sauvegardes dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [activities-plain] contenu retiré de tes sauvegardes dans la vue des activités · des copies peuvent rester dans ton stockage.
+        [activities-erasing] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [activities-except] contenu retiré de tes sauvegardes dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [activities-both] contenu retiré de tes sauvegardes dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [speakers-plain] contenu retiré de tes sauvegardes dans la vue intervenants · des copies peuvent rester dans ton stockage.
+        [speakers-erasing] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [speakers-except] contenu retiré de tes sauvegardes dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [speakers-both] contenu retiré de tes sauvegardes dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [cli-plain] contenu retiré de tes sauvegardes en ligne de commande · des copies peuvent rester dans ton stockage.
         [cli-erasing] contenu retiré de tes sauvegardes en ligne de commande, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [cli-except] contenu retiré de tes sauvegardes en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
@@ -2222,18 +2222,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [transcripts-erasing] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] suppression quand tu as désactivé la sauvegarde dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] suppression quand tu as désactivé la sauvegarde dans le corps
-        [body-erasing] suppression quand tu as désactivé la sauvegarde dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] suppression quand tu as désactivé la sauvegarde dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] suppression quand tu as désactivé la sauvegarde dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] suppression quand tu as désactivé la sauvegarde dans les imports
-        [import-erasing] suppression quand tu as désactivé la sauvegarde dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] suppression quand tu as désactivé la sauvegarde dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] suppression quand tu as désactivé la sauvegarde dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] suppression quand tu as désactivé la sauvegarde dans les entités
-        [entities-erasing] suppression quand tu as désactivé la sauvegarde dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] suppression quand tu as désactivé la sauvegarde dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] suppression quand tu as désactivé la sauvegarde dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] suppression quand tu as désactivé la sauvegarde dans la vue corps
+        [body-erasing] suppression quand tu as désactivé la sauvegarde dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] suppression quand tu as désactivé la sauvegarde dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] suppression quand tu as désactivé la sauvegarde dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] suppression quand tu as désactivé la sauvegarde dans la vue d’importation
+        [import-erasing] suppression quand tu as désactivé la sauvegarde dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] suppression quand tu as désactivé la sauvegarde dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] suppression quand tu as désactivé la sauvegarde dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] suppression quand tu as désactivé la sauvegarde dans la vue entités
+        [entities-erasing] suppression quand tu as désactivé la sauvegarde dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] suppression quand tu as désactivé la sauvegarde dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] suppression quand tu as désactivé la sauvegarde dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] suppression quand tu as désactivé la sauvegarde dans les paramètres
         [settings-erasing] suppression quand tu as désactivé la sauvegarde dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression quand tu as désactivé la sauvegarde dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2246,18 +2246,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [backup-erasing] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] suppression quand tu as désactivé la sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-both] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] suppression quand tu as désactivé la sauvegarde dans les agents
-        [agents-erasing] suppression quand tu as désactivé la sauvegarde dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] suppression quand tu as désactivé la sauvegarde dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] suppression quand tu as désactivé la sauvegarde dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] suppression quand tu as désactivé la sauvegarde dans les activités
-        [activities-erasing] suppression quand tu as désactivé la sauvegarde dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] suppression quand tu as désactivé la sauvegarde dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] suppression quand tu as désactivé la sauvegarde dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] suppression quand tu as désactivé la sauvegarde dans les voix
-        [speakers-erasing] suppression quand tu as désactivé la sauvegarde dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] suppression quand tu as désactivé la sauvegarde dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] suppression quand tu as désactivé la sauvegarde dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] suppression quand tu as désactivé la sauvegarde dans la vue agents
+        [agents-erasing] suppression quand tu as désactivé la sauvegarde dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] suppression quand tu as désactivé la sauvegarde dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] suppression quand tu as désactivé la sauvegarde dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] suppression quand tu as désactivé la sauvegarde dans la vue des activités
+        [activities-erasing] suppression quand tu as désactivé la sauvegarde dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] suppression quand tu as désactivé la sauvegarde dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] suppression quand tu as désactivé la sauvegarde dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] suppression quand tu as désactivé la sauvegarde dans la vue intervenants
+        [speakers-erasing] suppression quand tu as désactivé la sauvegarde dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] suppression quand tu as désactivé la sauvegarde dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] suppression quand tu as désactivé la sauvegarde dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] suppression quand tu as désactivé la sauvegarde en ligne de commande
         [cli-erasing] suppression quand tu as désactivé la sauvegarde en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] suppression quand tu as désactivé la sauvegarde en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2273,18 +2273,18 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [transcripts-erasing] fusion avec une autre facette dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] fusion avec une autre facette dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] fusion avec une autre facette dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] fusion avec une autre facette dans le corps
-        [body-erasing] fusion avec une autre facette dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] fusion avec une autre facette dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] fusion avec une autre facette dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] fusion avec une autre facette dans les imports
-        [import-erasing] fusion avec une autre facette dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] fusion avec une autre facette dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] fusion avec une autre facette dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] fusion avec une autre facette dans les entités
-        [entities-erasing] fusion avec une autre facette dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] fusion avec une autre facette dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] fusion avec une autre facette dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] fusion avec une autre facette dans la vue corps
+        [body-erasing] fusion avec une autre facette dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] fusion avec une autre facette dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] fusion avec une autre facette dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] fusion avec une autre facette dans la vue d’importation
+        [import-erasing] fusion avec une autre facette dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] fusion avec une autre facette dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] fusion avec une autre facette dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] fusion avec une autre facette dans la vue entités
+        [entities-erasing] fusion avec une autre facette dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] fusion avec une autre facette dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] fusion avec une autre facette dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] fusion avec une autre facette dans les paramètres
         [settings-erasing] fusion avec une autre facette dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fusion avec une autre facette dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2293,22 +2293,22 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [home-erasing] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] fusion avec une autre facette sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] fusion avec une autre facette dans les sauvegardes
-        [backup-erasing] fusion avec une autre facette dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] fusion avec une autre facette dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] fusion avec une autre facette dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] fusion avec une autre facette dans les agents
-        [agents-erasing] fusion avec une autre facette dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] fusion avec une autre facette dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] fusion avec une autre facette dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] fusion avec une autre facette dans les activités
-        [activities-erasing] fusion avec une autre facette dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] fusion avec une autre facette dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] fusion avec une autre facette dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] fusion avec une autre facette dans les voix
-        [speakers-erasing] fusion avec une autre facette dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] fusion avec une autre facette dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] fusion avec une autre facette dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] fusion avec une autre facette dans la vue sauvegarde
+        [backup-erasing] fusion avec une autre facette dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] fusion avec une autre facette dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] fusion avec une autre facette dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] fusion avec une autre facette dans la vue agents
+        [agents-erasing] fusion avec une autre facette dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] fusion avec une autre facette dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] fusion avec une autre facette dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] fusion avec une autre facette dans la vue des activités
+        [activities-erasing] fusion avec une autre facette dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] fusion avec une autre facette dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] fusion avec une autre facette dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] fusion avec une autre facette dans la vue intervenants
+        [speakers-erasing] fusion avec une autre facette dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] fusion avec une autre facette dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] fusion avec une autre facette dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] fusion avec une autre facette en ligne de commande
         [cli-erasing] fusion avec une autre facette en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] fusion avec une autre facette en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2324,18 +2324,18 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [transcripts-erasing] fin de la suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] fin de la suppression dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] fin de la suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] fin de la suppression dans le corps
-        [body-erasing] fin de la suppression dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] fin de la suppression dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] fin de la suppression dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] fin de la suppression dans les imports
-        [import-erasing] fin de la suppression dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] fin de la suppression dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] fin de la suppression dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] fin de la suppression dans les entités
-        [entities-erasing] fin de la suppression dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] fin de la suppression dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] fin de la suppression dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] fin de la suppression dans la vue corps
+        [body-erasing] fin de la suppression dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] fin de la suppression dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] fin de la suppression dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] fin de la suppression dans la vue d’importation
+        [import-erasing] fin de la suppression dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] fin de la suppression dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] fin de la suppression dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] fin de la suppression dans la vue entités
+        [entities-erasing] fin de la suppression dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] fin de la suppression dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] fin de la suppression dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] fin de la suppression dans les paramètres
         [settings-erasing] fin de la suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fin de la suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2344,22 +2344,22 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [home-erasing] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
         [home-except] fin de la suppression sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] fin de la suppression dans les sauvegardes
-        [backup-erasing] fin de la suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] fin de la suppression dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] fin de la suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] fin de la suppression dans les agents
-        [agents-erasing] fin de la suppression dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] fin de la suppression dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] fin de la suppression dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] fin de la suppression dans les activités
-        [activities-erasing] fin de la suppression dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] fin de la suppression dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] fin de la suppression dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] fin de la suppression dans les voix
-        [speakers-erasing] fin de la suppression dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] fin de la suppression dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] fin de la suppression dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] fin de la suppression dans la vue sauvegarde
+        [backup-erasing] fin de la suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] fin de la suppression dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] fin de la suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] fin de la suppression dans la vue agents
+        [agents-erasing] fin de la suppression dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] fin de la suppression dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] fin de la suppression dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] fin de la suppression dans la vue des activités
+        [activities-erasing] fin de la suppression dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] fin de la suppression dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] fin de la suppression dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] fin de la suppression dans la vue intervenants
+        [speakers-erasing] fin de la suppression dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] fin de la suppression dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] fin de la suppression dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] fin de la suppression en ligne de commande
         [cli-erasing] fin de la suppression en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] fin de la suppression en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2381,18 +2381,18 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [transcripts-erasing] retrait après ta confirmation dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] retrait après ta confirmation dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] retrait après ta confirmation dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] retrait après ta confirmation dans le corps
-        [body-erasing] retrait après ta confirmation dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] retrait après ta confirmation dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] retrait après ta confirmation dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] retrait après ta confirmation dans les imports
-        [import-erasing] retrait après ta confirmation dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] retrait après ta confirmation dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] retrait après ta confirmation dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] retrait après ta confirmation dans les entités
-        [entities-erasing] retrait après ta confirmation dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] retrait après ta confirmation dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] retrait après ta confirmation dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] retrait après ta confirmation dans la vue corps
+        [body-erasing] retrait après ta confirmation dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] retrait après ta confirmation dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] retrait après ta confirmation dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] retrait après ta confirmation dans la vue d’importation
+        [import-erasing] retrait après ta confirmation dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] retrait après ta confirmation dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] retrait après ta confirmation dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] retrait après ta confirmation dans la vue entités
+        [entities-erasing] retrait après ta confirmation dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] retrait après ta confirmation dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] retrait après ta confirmation dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] retrait après ta confirmation dans les paramètres
         [settings-erasing] retrait après ta confirmation dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait après ta confirmation dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2401,22 +2401,22 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [home-erasing] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
         [home-except] retrait après ta confirmation sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] retrait après ta confirmation dans les sauvegardes
-        [backup-erasing] retrait après ta confirmation dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] retrait après ta confirmation dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] retrait après ta confirmation dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] retrait après ta confirmation dans les agents
-        [agents-erasing] retrait après ta confirmation dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] retrait après ta confirmation dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] retrait après ta confirmation dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] retrait après ta confirmation dans les activités
-        [activities-erasing] retrait après ta confirmation dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] retrait après ta confirmation dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] retrait après ta confirmation dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] retrait après ta confirmation dans les voix
-        [speakers-erasing] retrait après ta confirmation dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] retrait après ta confirmation dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] retrait après ta confirmation dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] retrait après ta confirmation dans la vue sauvegarde
+        [backup-erasing] retrait après ta confirmation dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] retrait après ta confirmation dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] retrait après ta confirmation dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] retrait après ta confirmation dans la vue agents
+        [agents-erasing] retrait après ta confirmation dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] retrait après ta confirmation dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] retrait après ta confirmation dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] retrait après ta confirmation dans la vue des activités
+        [activities-erasing] retrait après ta confirmation dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] retrait après ta confirmation dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] retrait après ta confirmation dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] retrait après ta confirmation dans la vue intervenants
+        [speakers-erasing] retrait après ta confirmation dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] retrait après ta confirmation dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] retrait après ta confirmation dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] retrait après ta confirmation en ligne de commande
         [cli-erasing] retrait après ta confirmation en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] retrait après ta confirmation en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2432,18 +2432,18 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [transcripts-erasing] retrait dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] retrait dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] retrait dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] retrait dans le corps
-        [body-erasing] retrait dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] retrait dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] retrait dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] retrait dans les imports
-        [import-erasing] retrait dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] retrait dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] retrait dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] retrait dans les entités
-        [entities-erasing] retrait dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] retrait dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] retrait dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] retrait dans la vue corps
+        [body-erasing] retrait dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] retrait dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] retrait dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] retrait dans la vue d’importation
+        [import-erasing] retrait dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] retrait dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] retrait dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] retrait dans la vue entités
+        [entities-erasing] retrait dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] retrait dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] retrait dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] retrait dans les paramètres
         [settings-erasing] retrait dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2452,22 +2452,22 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [home-erasing] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] retrait sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] retrait dans les sauvegardes
-        [backup-erasing] retrait dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] retrait dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] retrait dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] retrait dans les agents
-        [agents-erasing] retrait dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] retrait dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] retrait dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] retrait dans les activités
-        [activities-erasing] retrait dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] retrait dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] retrait dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] retrait dans les voix
-        [speakers-erasing] retrait dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] retrait dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] retrait dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] retrait dans la vue sauvegarde
+        [backup-erasing] retrait dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] retrait dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] retrait dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] retrait dans la vue agents
+        [agents-erasing] retrait dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] retrait dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] retrait dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] retrait dans la vue des activités
+        [activities-erasing] retrait dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] retrait dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] retrait dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] retrait dans la vue intervenants
+        [speakers-erasing] retrait dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] retrait dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] retrait dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] retrait en ligne de commande
         [cli-erasing] retrait en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] retrait en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2483,18 +2483,18 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [transcripts-erasing] suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] suppression dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] suppression dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] suppression dans le corps
-        [body-erasing] suppression dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] suppression dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] suppression dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] suppression dans les imports
-        [import-erasing] suppression dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] suppression dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] suppression dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] suppression dans les entités
-        [entities-erasing] suppression dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] suppression dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] suppression dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] suppression dans la vue corps
+        [body-erasing] suppression dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] suppression dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] suppression dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] suppression dans la vue d’importation
+        [import-erasing] suppression dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] suppression dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] suppression dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] suppression dans la vue entités
+        [entities-erasing] suppression dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] suppression dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] suppression dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] suppression dans les paramètres
         [settings-erasing] suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2503,22 +2503,22 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [home-erasing] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] suppression sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] suppression dans les sauvegardes
-        [backup-erasing] suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] suppression dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] suppression dans les agents
-        [agents-erasing] suppression dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] suppression dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] suppression dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] suppression dans les activités
-        [activities-erasing] suppression dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] suppression dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] suppression dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] suppression dans les voix
-        [speakers-erasing] suppression dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] suppression dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] suppression dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] suppression dans la vue sauvegarde
+        [backup-erasing] suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] suppression dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] suppression dans la vue agents
+        [agents-erasing] suppression dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] suppression dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] suppression dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] suppression dans la vue des activités
+        [activities-erasing] suppression dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] suppression dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] suppression dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] suppression dans la vue intervenants
+        [speakers-erasing] suppression dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] suppression dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] suppression dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] suppression en ligne de commande
         [cli-erasing] suppression en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] suppression en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2534,18 +2534,18 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [transcripts-erasing] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] effacement dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] effacement dans le corps
-        [body-erasing] effacement dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] effacement dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] effacement dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] effacement dans les imports
-        [import-erasing] effacement dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] effacement dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] effacement dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] effacement dans les entités
-        [entities-erasing] effacement dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] effacement dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] effacement dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] effacement dans la vue corps
+        [body-erasing] effacement dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] effacement dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] effacement dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] effacement dans la vue d’importation
+        [import-erasing] effacement dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] effacement dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] effacement dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] effacement dans la vue entités
+        [entities-erasing] effacement dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] effacement dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] effacement dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] effacement dans les paramètres
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2554,22 +2554,22 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] effacement dans les sauvegardes
-        [backup-erasing] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] effacement dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] effacement dans les agents
-        [agents-erasing] effacement dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] effacement dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] effacement dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] effacement dans les activités
-        [activities-erasing] effacement dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] effacement dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] effacement dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] effacement dans les voix
-        [speakers-erasing] effacement dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] effacement dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] effacement dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] effacement dans la vue sauvegarde
+        [backup-erasing] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] effacement dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] effacement dans la vue agents
+        [agents-erasing] effacement dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] effacement dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] effacement dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] effacement dans la vue des activités
+        [activities-erasing] effacement dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] effacement dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] effacement dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] effacement dans la vue intervenants
+        [speakers-erasing] effacement dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] effacement dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] effacement dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] effacement en ligne de commande
         [cli-erasing] effacement en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] effacement en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2585,18 +2585,18 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [transcripts-erasing] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] retrait car "exclure les autres voix" était activé dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] retrait car "exclure les autres voix" était activé dans le corps
-        [body-erasing] retrait car "exclure les autres voix" était activé dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] retrait car "exclure les autres voix" était activé dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] retrait car "exclure les autres voix" était activé dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] retrait car "exclure les autres voix" était activé dans les imports
-        [import-erasing] retrait car "exclure les autres voix" était activé dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] retrait car "exclure les autres voix" était activé dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] retrait car "exclure les autres voix" était activé dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] retrait car "exclure les autres voix" était activé dans les entités
-        [entities-erasing] retrait car "exclure les autres voix" était activé dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] retrait car "exclure les autres voix" était activé dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] retrait car "exclure les autres voix" était activé dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] retrait car "exclure les autres voix" était activé dans la vue corps
+        [body-erasing] retrait car "exclure les autres voix" était activé dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] retrait car "exclure les autres voix" était activé dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] retrait car "exclure les autres voix" était activé dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] retrait car "exclure les autres voix" était activé dans la vue d’importation
+        [import-erasing] retrait car "exclure les autres voix" était activé dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] retrait car "exclure les autres voix" était activé dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] retrait car "exclure les autres voix" était activé dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] retrait car "exclure les autres voix" était activé dans la vue entités
+        [entities-erasing] retrait car "exclure les autres voix" était activé dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] retrait car "exclure les autres voix" était activé dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] retrait car "exclure les autres voix" était activé dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] retrait car "exclure les autres voix" était activé dans les paramètres
         [settings-erasing] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait car "exclure les autres voix" était activé dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2605,22 +2605,22 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [home-erasing] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
         [home-except] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] retrait car "exclure les autres voix" était activé dans les sauvegardes
-        [backup-erasing] retrait car "exclure les autres voix" était activé dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] retrait car "exclure les autres voix" était activé dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] retrait car "exclure les autres voix" était activé dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] retrait car "exclure les autres voix" était activé dans les agents
-        [agents-erasing] retrait car "exclure les autres voix" était activé dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] retrait car "exclure les autres voix" était activé dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] retrait car "exclure les autres voix" était activé dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] retrait car "exclure les autres voix" était activé dans les activités
-        [activities-erasing] retrait car "exclure les autres voix" était activé dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] retrait car "exclure les autres voix" était activé dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] retrait car "exclure les autres voix" était activé dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] retrait car "exclure les autres voix" était activé dans les voix
-        [speakers-erasing] retrait car "exclure les autres voix" était activé dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] retrait car "exclure les autres voix" était activé dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] retrait car "exclure les autres voix" était activé dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] retrait car "exclure les autres voix" était activé dans la vue sauvegarde
+        [backup-erasing] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] retrait car "exclure les autres voix" était activé dans la vue agents
+        [agents-erasing] retrait car "exclure les autres voix" était activé dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] retrait car "exclure les autres voix" était activé dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] retrait car "exclure les autres voix" était activé dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] retrait car "exclure les autres voix" était activé dans la vue des activités
+        [activities-erasing] retrait car "exclure les autres voix" était activé dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] retrait car "exclure les autres voix" était activé dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] retrait car "exclure les autres voix" était activé dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] retrait car "exclure les autres voix" était activé dans la vue intervenants
+        [speakers-erasing] retrait car "exclure les autres voix" était activé dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] retrait car "exclure les autres voix" était activé dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] retrait car "exclure les autres voix" était activé dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] retrait car "exclure les autres voix" était activé en ligne de commande
         [cli-erasing] retrait car "exclure les autres voix" était activé en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] retrait car "exclure les autres voix" était activé en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2636,18 +2636,18 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [transcripts-erasing] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] effacement dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] effacement dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] effacement dans le corps
-        [body-erasing] effacement dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] effacement dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] effacement dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] effacement dans les imports
-        [import-erasing] effacement dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] effacement dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] effacement dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] effacement dans les entités
-        [entities-erasing] effacement dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] effacement dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] effacement dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] effacement dans la vue corps
+        [body-erasing] effacement dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] effacement dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] effacement dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] effacement dans la vue d’importation
+        [import-erasing] effacement dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] effacement dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] effacement dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] effacement dans la vue entités
+        [entities-erasing] effacement dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] effacement dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] effacement dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] effacement dans les paramètres
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2656,22 +2656,22 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] effacement dans les sauvegardes
-        [backup-erasing] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] effacement dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] effacement dans les agents
-        [agents-erasing] effacement dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] effacement dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] effacement dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] effacement dans les activités
-        [activities-erasing] effacement dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] effacement dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] effacement dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] effacement dans les voix
-        [speakers-erasing] effacement dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] effacement dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] effacement dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] effacement dans la vue sauvegarde
+        [backup-erasing] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] effacement dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] effacement dans la vue agents
+        [agents-erasing] effacement dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] effacement dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] effacement dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] effacement dans la vue des activités
+        [activities-erasing] effacement dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] effacement dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] effacement dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] effacement dans la vue intervenants
+        [speakers-erasing] effacement dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] effacement dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] effacement dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] effacement en ligne de commande
         [cli-erasing] effacement en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] effacement en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2687,18 +2687,18 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [transcripts-erasing] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] effacement à la date prévue dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] effacement à la date prévue dans le corps
-        [body-erasing] effacement à la date prévue dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] effacement à la date prévue dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] effacement à la date prévue dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] effacement à la date prévue dans les imports
-        [import-erasing] effacement à la date prévue dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] effacement à la date prévue dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] effacement à la date prévue dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] effacement à la date prévue dans les entités
-        [entities-erasing] effacement à la date prévue dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] effacement à la date prévue dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] effacement à la date prévue dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] effacement à la date prévue dans la vue corps
+        [body-erasing] effacement à la date prévue dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] effacement à la date prévue dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] effacement à la date prévue dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] effacement à la date prévue dans la vue d’importation
+        [import-erasing] effacement à la date prévue dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] effacement à la date prévue dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] effacement à la date prévue dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] effacement à la date prévue dans la vue entités
+        [entities-erasing] effacement à la date prévue dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] effacement à la date prévue dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] effacement à la date prévue dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] effacement à la date prévue dans les paramètres
         [settings-erasing] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement à la date prévue dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2707,22 +2707,22 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [home-erasing] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] effacement à la date prévue sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] effacement à la date prévue dans les sauvegardes
-        [backup-erasing] effacement à la date prévue dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] effacement à la date prévue dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] effacement à la date prévue dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] effacement à la date prévue dans les agents
-        [agents-erasing] effacement à la date prévue dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] effacement à la date prévue dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] effacement à la date prévue dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] effacement à la date prévue dans les activités
-        [activities-erasing] effacement à la date prévue dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] effacement à la date prévue dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] effacement à la date prévue dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] effacement à la date prévue dans les voix
-        [speakers-erasing] effacement à la date prévue dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] effacement à la date prévue dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] effacement à la date prévue dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] effacement à la date prévue dans la vue sauvegarde
+        [backup-erasing] effacement à la date prévue dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] effacement à la date prévue dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] effacement à la date prévue dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] effacement à la date prévue dans la vue agents
+        [agents-erasing] effacement à la date prévue dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] effacement à la date prévue dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] effacement à la date prévue dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] effacement à la date prévue dans la vue des activités
+        [activities-erasing] effacement à la date prévue dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] effacement à la date prévue dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] effacement à la date prévue dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] effacement à la date prévue dans la vue intervenants
+        [speakers-erasing] effacement à la date prévue dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] effacement à la date prévue dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] effacement à la date prévue dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] effacement à la date prévue en ligne de commande
         [cli-erasing] effacement à la date prévue en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] effacement à la date prévue en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2738,18 +2738,18 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [transcripts-erasing] récupération dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] récupération dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] récupération dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] récupération dans le corps
-        [body-erasing] récupération dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] récupération dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] récupération dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] récupération dans les imports
-        [import-erasing] récupération dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] récupération dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] récupération dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] récupération dans les entités
-        [entities-erasing] récupération dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] récupération dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] récupération dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] récupération dans la vue corps
+        [body-erasing] récupération dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] récupération dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] récupération dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] récupération dans la vue d’importation
+        [import-erasing] récupération dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] récupération dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] récupération dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] récupération dans la vue entités
+        [entities-erasing] récupération dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] récupération dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] récupération dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] récupération dans les paramètres
         [settings-erasing] récupération dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] récupération dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2758,22 +2758,22 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [home-erasing] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
         [home-except] récupération sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] récupération dans les sauvegardes
-        [backup-erasing] récupération dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] récupération dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] récupération dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] récupération dans les agents
-        [agents-erasing] récupération dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] récupération dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] récupération dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] récupération dans les activités
-        [activities-erasing] récupération dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] récupération dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] récupération dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] récupération dans les voix
-        [speakers-erasing] récupération dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] récupération dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] récupération dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] récupération dans la vue sauvegarde
+        [backup-erasing] récupération dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] récupération dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] récupération dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] récupération dans la vue agents
+        [agents-erasing] récupération dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] récupération dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] récupération dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] récupération dans la vue des activités
+        [activities-erasing] récupération dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] récupération dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] récupération dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] récupération dans la vue intervenants
+        [speakers-erasing] récupération dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] récupération dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] récupération dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] récupération en ligne de commande
         [cli-erasing] récupération en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] récupération en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2789,18 +2789,18 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [transcripts-erasing] mise à la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
         [transcripts-except] mise à la corbeille dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
         [transcripts-both] mise à la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] mise à la corbeille dans le corps
-        [body-erasing] mise à la corbeille dans le corps, avec effacement de ce qui bloquait l’opération
-        [body-except] mise à la corbeille dans le corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] mise à la corbeille dans le corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] mise à la corbeille dans les imports
-        [import-erasing] mise à la corbeille dans les imports, avec effacement de ce qui bloquait l’opération
-        [import-except] mise à la corbeille dans les imports, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] mise à la corbeille dans les imports, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] mise à la corbeille dans les entités
-        [entities-erasing] mise à la corbeille dans les entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] mise à la corbeille dans les entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] mise à la corbeille dans les entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] mise à la corbeille dans la vue corps
+        [body-erasing] mise à la corbeille dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] mise à la corbeille dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] mise à la corbeille dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] mise à la corbeille dans la vue d’importation
+        [import-erasing] mise à la corbeille dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] mise à la corbeille dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] mise à la corbeille dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] mise à la corbeille dans la vue entités
+        [entities-erasing] mise à la corbeille dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] mise à la corbeille dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] mise à la corbeille dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-plain] mise à la corbeille dans les paramètres
         [settings-erasing] mise à la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] mise à la corbeille dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2809,22 +2809,22 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [home-erasing] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
         [home-except] mise à la corbeille sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] mise à la corbeille dans les sauvegardes
-        [backup-erasing] mise à la corbeille dans les sauvegardes, avec effacement de ce qui bloquait l’opération
-        [backup-except] mise à la corbeille dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] mise à la corbeille dans les sauvegardes, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] mise à la corbeille dans les agents
-        [agents-erasing] mise à la corbeille dans les agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] mise à la corbeille dans les agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] mise à la corbeille dans les agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] mise à la corbeille dans les activités
-        [activities-erasing] mise à la corbeille dans les activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] mise à la corbeille dans les activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] mise à la corbeille dans les activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] mise à la corbeille dans les voix
-        [speakers-erasing] mise à la corbeille dans les voix, avec effacement de ce qui bloquait l’opération
-        [speakers-except] mise à la corbeille dans les voix, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] mise à la corbeille dans les voix, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] mise à la corbeille dans la vue sauvegarde
+        [backup-erasing] mise à la corbeille dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] mise à la corbeille dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] mise à la corbeille dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] mise à la corbeille dans la vue agents
+        [agents-erasing] mise à la corbeille dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] mise à la corbeille dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] mise à la corbeille dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] mise à la corbeille dans la vue des activités
+        [activities-erasing] mise à la corbeille dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] mise à la corbeille dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] mise à la corbeille dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] mise à la corbeille dans la vue intervenants
+        [speakers-erasing] mise à la corbeille dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] mise à la corbeille dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] mise à la corbeille dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [cli-plain] mise à la corbeille en ligne de commande
         [cli-erasing] mise à la corbeille en ligne de commande, avec effacement de ce qui bloquait l’opération
         [cli-except] mise à la corbeille en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal

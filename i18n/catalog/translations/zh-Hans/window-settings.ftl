@@ -1781,18 +1781,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [transcripts-erasing] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已从你的备份中移除
-    [body-erasing] 在身体中已从你的备份中移除，并抹掉碍事的内容
-    [body-except] 在身体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已从你的备份中移除
-    [import-erasing] 在导入中已从你的备份中移除，并抹掉碍事的内容
-    [import-except] 在导入中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已从你的备份中移除
-    [entities-erasing] 在实体中已从你的备份中移除，并抹掉碍事的内容
-    [entities-except] 在实体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已从你的备份中移除
+    [body-erasing] 在身体视图中已从你的备份中移除，并抹掉碍事的内容
+    [body-except] 在身体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已从你的备份中移除
+    [import-erasing] 在导入视图中已从你的备份中移除，并抹掉碍事的内容
+    [import-except] 在导入视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已从你的备份中移除
+    [entities-erasing] 在实体视图中已从你的备份中移除，并抹掉碍事的内容
+    [entities-except] 在实体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已从你的备份中移除
     [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -1805,18 +1805,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [backup-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已从你的备份中移除
-    [agents-erasing] 在智能体中已从你的备份中移除，并抹掉碍事的内容
-    [agents-except] 在智能体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已从你的备份中移除
-    [activities-erasing] 在活动中已从你的备份中移除，并抹掉碍事的内容
-    [activities-except] 在活动中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已从你的备份中移除
-    [speakers-erasing] 在说话人中已从你的备份中移除，并抹掉碍事的内容
-    [speakers-except] 在说话人中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已从你的备份中移除
+    [agents-erasing] 在智能体视图中已从你的备份中移除，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已从你的备份中移除
+    [activities-erasing] 在活动视图中已从你的备份中移除，并抹掉碍事的内容
+    [activities-except] 在活动视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已从你的备份中移除
+    [speakers-erasing] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已从你的备份中移除
     [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -1833,18 +1833,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [transcripts-erasing] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [body-erasing] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [body-except] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [import-erasing] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [import-except] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [entities-erasing] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [entities-except] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [body-erasing] 在身体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [body-except] 在身体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [import-erasing] 在导入视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [import-except] 在导入视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [entities-erasing] 在实体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [entities-except] 在实体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它
     [settings-erasing] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
@@ -1857,18 +1857,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [backup-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [backup-both] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [agents-erasing] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [agents-except] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [activities-erasing] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [activities-except] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [speakers-erasing] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [speakers-except] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [agents-erasing] 在智能体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [activities-erasing] 在活动视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [activities-except] 在活动视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [speakers-erasing] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它
     [cli-erasing] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
@@ -1885,18 +1885,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [transcripts-erasing] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [transcripts-except] 在记忆视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [transcripts-both] 在记忆视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [body-plain] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [body-erasing] 在身体中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [body-except] 在身体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [body-both] 在身体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [import-plain] 在导入中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [import-erasing] 在导入中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [import-except] 在导入中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [import-both] 在导入中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [entities-plain] 在实体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [entities-erasing] 在实体中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [entities-except] 在实体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [entities-both] 在实体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [body-plain] 在身体视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [body-erasing] 在身体视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [body-except] 在身体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [body-both] 在身体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [import-plain] 在导入视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [import-erasing] 在导入视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [import-except] 在导入视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [import-both] 在导入视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [entities-plain] 在实体视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [entities-erasing] 在实体视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [entities-except] 在实体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [entities-both] 在实体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [settings-plain] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
@@ -1909,18 +1909,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [backup-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [agents-plain] 在智能体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [agents-erasing] 在智能体中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [agents-except] 在智能体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [agents-both] 在智能体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [activities-plain] 在活动中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [activities-erasing] 在活动中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [activities-except] 在活动中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [activities-both] 在活动中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [speakers-plain] 在说话人中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [speakers-erasing] 在说话人中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [speakers-except] 在说话人中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [speakers-both] 在说话人中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [agents-plain] 在智能体视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [agents-erasing] 在智能体视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [agents-except] 在智能体视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [agents-both] 在智能体视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [activities-plain] 在活动视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [activities-erasing] 在活动视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [activities-except] 在活动视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [activities-both] 在活动视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [speakers-plain] 在说话人视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [speakers-erasing] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [speakers-except] 在说话人视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [speakers-both] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [cli-plain] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
@@ -1937,18 +1937,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [transcripts-erasing] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已从你的备份中移除，但副本可能仍留在存储中
-    [body-erasing] 在身体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [body-except] 在身体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已从你的备份中移除，但副本可能仍留在存储中
-    [import-erasing] 在导入中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [import-except] 在导入中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已从你的备份中移除，但副本可能仍留在存储中
-    [entities-erasing] 在实体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [entities-except] 在实体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已从你的备份中移除，但副本可能仍留在存储中
+    [body-erasing] 在身体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [body-except] 在身体视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已从你的备份中移除，但副本可能仍留在存储中
+    [import-erasing] 在导入视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [import-except] 在导入视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已从你的备份中移除，但副本可能仍留在存储中
+    [entities-erasing] 在实体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [entities-except] 在实体视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已从你的备份中移除，但副本可能仍留在存储中
     [settings-erasing] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
@@ -1961,18 +1961,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [backup-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [backup-both] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已从你的备份中移除，但副本可能仍留在存储中
-    [agents-erasing] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [agents-except] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已从你的备份中移除，但副本可能仍留在存储中
-    [activities-erasing] 在活动中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [activities-except] 在活动中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已从你的备份中移除，但副本可能仍留在存储中
-    [speakers-erasing] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [speakers-except] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已从你的备份中移除，但副本可能仍留在存储中
+    [agents-erasing] 在智能体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已从你的备份中移除，但副本可能仍留在存储中
+    [activities-erasing] 在活动视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [activities-except] 在活动视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中
+    [speakers-erasing] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已从你的备份中移除，但副本可能仍留在存储中
     [cli-erasing] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
@@ -1989,18 +1989,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [transcripts-erasing] 在记忆视图中你关闭备份时删除了，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中你关闭备份时删除了
-    [body-erasing] 在身体中你关闭备份时删除了，并抹掉碍事的内容
-    [body-except] 在身体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中你关闭备份时删除了
-    [import-erasing] 在导入中你关闭备份时删除了，并抹掉碍事的内容
-    [import-except] 在导入中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中你关闭备份时删除了
-    [entities-erasing] 在实体中你关闭备份时删除了，并抹掉碍事的内容
-    [entities-except] 在实体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中你关闭备份时删除了
+    [body-erasing] 在身体视图中你关闭备份时删除了，并抹掉碍事的内容
+    [body-except] 在身体视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中你关闭备份时删除了
+    [import-erasing] 在导入视图中你关闭备份时删除了，并抹掉碍事的内容
+    [import-except] 在导入视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中你关闭备份时删除了
+    [entities-erasing] 在实体视图中你关闭备份时删除了，并抹掉碍事的内容
+    [entities-except] 在实体视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中你关闭备份时删除了
     [settings-erasing] 在设置中你关闭备份时删除了，并抹掉碍事的内容
     [settings-except] 在设置中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2013,18 +2013,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [backup-erasing] 你关闭备份时删除了，并抹掉碍事的内容
     [backup-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [backup-both] 你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中你关闭备份时删除了
-    [agents-erasing] 在智能体中你关闭备份时删除了，并抹掉碍事的内容
-    [agents-except] 在智能体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中你关闭备份时删除了
-    [activities-erasing] 在活动中你关闭备份时删除了，并抹掉碍事的内容
-    [activities-except] 在活动中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中你关闭备份时删除了
-    [speakers-erasing] 在说话人中你关闭备份时删除了，并抹掉碍事的内容
-    [speakers-except] 在说话人中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中你关闭备份时删除了
+    [agents-erasing] 在智能体视图中你关闭备份时删除了，并抹掉碍事的内容
+    [agents-except] 在智能体视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中你关闭备份时删除了
+    [activities-erasing] 在活动视图中你关闭备份时删除了，并抹掉碍事的内容
+    [activities-except] 在活动视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中你关闭备份时删除了
+    [speakers-erasing] 在说话人视图中你关闭备份时删除了，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行你关闭备份时删除了
     [cli-erasing] 从命令行你关闭备份时删除了，并抹掉碍事的内容
     [cli-except] 从命令行你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2041,18 +2041,18 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [transcripts-erasing] 在记忆视图中已并入另一个分面，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已并入另一个分面
-    [body-erasing] 在身体中已并入另一个分面，并抹掉碍事的内容
-    [body-except] 在身体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已并入另一个分面
-    [import-erasing] 在导入中已并入另一个分面，并抹掉碍事的内容
-    [import-except] 在导入中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已并入另一个分面
-    [entities-erasing] 在实体中已并入另一个分面，并抹掉碍事的内容
-    [entities-except] 在实体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已并入另一个分面
+    [body-erasing] 在身体视图中已并入另一个分面，并抹掉碍事的内容
+    [body-except] 在身体视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已并入另一个分面
+    [import-erasing] 在导入视图中已并入另一个分面，并抹掉碍事的内容
+    [import-except] 在导入视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已并入另一个分面
+    [entities-erasing] 在实体视图中已并入另一个分面，并抹掉碍事的内容
+    [entities-except] 在实体视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已并入另一个分面
     [settings-erasing] 在设置中已并入另一个分面，并抹掉碍事的内容
     [settings-except] 在设置中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
@@ -2061,22 +2061,22 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [home-erasing] 在今天页面已并入另一个分面，并抹掉碍事的内容
     [home-except] 在今天页面已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已并入另一个分面
-    [backup-erasing] 在备份中已并入另一个分面，并抹掉碍事的内容
-    [backup-except] 在备份中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已并入另一个分面
-    [agents-erasing] 在智能体中已并入另一个分面，并抹掉碍事的内容
-    [agents-except] 在智能体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已并入另一个分面
-    [activities-erasing] 在活动中已并入另一个分面，并抹掉碍事的内容
-    [activities-except] 在活动中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已并入另一个分面
-    [speakers-erasing] 在说话人中已并入另一个分面，并抹掉碍事的内容
-    [speakers-except] 在说话人中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已并入另一个分面
+    [backup-erasing] 在备份视图中已并入另一个分面，并抹掉碍事的内容
+    [backup-except] 在备份视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已并入另一个分面
+    [agents-erasing] 在智能体视图中已并入另一个分面，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已并入另一个分面
+    [activities-erasing] 在活动视图中已并入另一个分面，并抹掉碍事的内容
+    [activities-except] 在活动视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已并入另一个分面
+    [speakers-erasing] 在说话人视图中已并入另一个分面，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已并入另一个分面
     [cli-erasing] 从命令行已并入另一个分面，并抹掉碍事的内容
     [cli-except] 从命令行已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
@@ -2093,18 +2093,18 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [transcripts-erasing] 在记忆视图中已完成删除，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已完成删除
-    [body-erasing] 在身体中已完成删除，并抹掉碍事的内容
-    [body-except] 在身体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已完成删除
-    [import-erasing] 在导入中已完成删除，并抹掉碍事的内容
-    [import-except] 在导入中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已完成删除
-    [entities-erasing] 在实体中已完成删除，并抹掉碍事的内容
-    [entities-except] 在实体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已完成删除
+    [body-erasing] 在身体视图中已完成删除，并抹掉碍事的内容
+    [body-except] 在身体视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已完成删除
+    [import-erasing] 在导入视图中已完成删除，并抹掉碍事的内容
+    [import-except] 在导入视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已完成删除
+    [entities-erasing] 在实体视图中已完成删除，并抹掉碍事的内容
+    [entities-except] 在实体视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已完成删除
     [settings-erasing] 在设置中已完成删除，并抹掉碍事的内容
     [settings-except] 在设置中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2113,22 +2113,22 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [home-erasing] 在原始文件页面已完成删除，并抹掉碍事的内容
     [home-except] 在原始文件页面已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在原始文件页面已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已完成删除
-    [backup-erasing] 在备份中已完成删除，并抹掉碍事的内容
-    [backup-except] 在备份中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已完成删除
-    [agents-erasing] 在智能体中已完成删除，并抹掉碍事的内容
-    [agents-except] 在智能体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已完成删除
-    [activities-erasing] 在活动中已完成删除，并抹掉碍事的内容
-    [activities-except] 在活动中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已完成删除
-    [speakers-erasing] 在说话人中已完成删除，并抹掉碍事的内容
-    [speakers-except] 在说话人中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已完成删除
+    [backup-erasing] 在备份视图中已完成删除，并抹掉碍事的内容
+    [backup-except] 在备份视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已完成删除
+    [agents-erasing] 在智能体视图中已完成删除，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已完成删除
+    [activities-erasing] 在活动视图中已完成删除，并抹掉碍事的内容
+    [activities-except] 在活动视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已完成删除
+    [speakers-erasing] 在说话人视图中已完成删除，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已完成删除
     [cli-erasing] 从命令行已完成删除，并抹掉碍事的内容
     [cli-except] 从命令行已完成删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2150,18 +2150,18 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [transcripts-erasing] 在你于记忆视图中批准后移除了，并抹掉碍事的内容
     [transcripts-except] 在你于记忆视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在你于记忆视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在你于身体中批准后移除了
-    [body-erasing] 在你于身体中批准后移除了，并抹掉碍事的内容
-    [body-except] 在你于身体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在你于身体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在你于导入中批准后移除了
-    [import-erasing] 在你于导入中批准后移除了，并抹掉碍事的内容
-    [import-except] 在你于导入中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在你于导入中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在你于实体中批准后移除了
-    [entities-erasing] 在你于实体中批准后移除了，并抹掉碍事的内容
-    [entities-except] 在你于实体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在你于实体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在你于身体视图中批准后移除了
+    [body-erasing] 在你于身体视图中批准后移除了，并抹掉碍事的内容
+    [body-except] 在你于身体视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在你于身体视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在你于导入视图中批准后移除了
+    [import-erasing] 在你于导入视图中批准后移除了，并抹掉碍事的内容
+    [import-except] 在你于导入视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在你于导入视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在你于实体视图中批准后移除了
+    [entities-erasing] 在你于实体视图中批准后移除了，并抹掉碍事的内容
+    [entities-except] 在你于实体视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在你于实体视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在你于设置中批准后移除了
     [settings-erasing] 在你于设置中批准后移除了，并抹掉碍事的内容
     [settings-except] 在你于设置中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2170,22 +2170,22 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [home-erasing] 在你于原始文件页面批准后移除了，并抹掉碍事的内容
     [home-except] 在你于原始文件页面批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在你于原始文件页面批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在你于备份中批准后移除了
-    [backup-erasing] 在你于备份中批准后移除了，并抹掉碍事的内容
-    [backup-except] 在你于备份中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在你于备份中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在你于智能体中批准后移除了
-    [agents-erasing] 在你于智能体中批准后移除了，并抹掉碍事的内容
-    [agents-except] 在你于智能体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在你于智能体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在你于活动中批准后移除了
-    [activities-erasing] 在你于活动中批准后移除了，并抹掉碍事的内容
-    [activities-except] 在你于活动中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在你于活动中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在你于说话人中批准后移除了
-    [speakers-erasing] 在你于说话人中批准后移除了，并抹掉碍事的内容
-    [speakers-except] 在你于说话人中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在你于说话人中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在你于备份视图中批准后移除了
+    [backup-erasing] 在你于备份视图中批准后移除了，并抹掉碍事的内容
+    [backup-except] 在你于备份视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在你于备份视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在你于智能体视图中批准后移除了
+    [agents-erasing] 在你于智能体视图中批准后移除了，并抹掉碍事的内容
+    [agents-except] 在你于智能体视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在你于智能体视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在你于活动视图中批准后移除了
+    [activities-erasing] 在你于活动视图中批准后移除了，并抹掉碍事的内容
+    [activities-except] 在你于活动视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在你于活动视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在你于说话人视图中批准后移除了
+    [speakers-erasing] 在你于说话人视图中批准后移除了，并抹掉碍事的内容
+    [speakers-except] 在你于说话人视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在你于说话人视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 在你从命令行批准后移除了
     [cli-erasing] 在你从命令行批准后移除了，并抹掉碍事的内容
     [cli-except] 在你从命令行批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2202,18 +2202,18 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [transcripts-erasing] 在记忆视图中已移除，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已移除
-    [body-erasing] 在身体中已移除，并抹掉碍事的内容
-    [body-except] 在身体中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已移除
-    [import-erasing] 在导入中已移除，并抹掉碍事的内容
-    [import-except] 在导入中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已移除
-    [entities-erasing] 在实体中已移除，并抹掉碍事的内容
-    [entities-except] 在实体中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已移除
+    [body-erasing] 在身体视图中已移除，并抹掉碍事的内容
+    [body-except] 在身体视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已移除
+    [import-erasing] 在导入视图中已移除，并抹掉碍事的内容
+    [import-except] 在导入视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已移除
+    [entities-erasing] 在实体视图中已移除，并抹掉碍事的内容
+    [entities-except] 在实体视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已移除
     [settings-erasing] 在设置中已移除，并抹掉碍事的内容
     [settings-except] 在设置中已移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2222,22 +2222,22 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [home-erasing] 在今天页面已移除，并抹掉碍事的内容
     [home-except] 在今天页面已移除，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已移除
-    [backup-erasing] 在备份中已移除，并抹掉碍事的内容
-    [backup-except] 在备份中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已移除
-    [agents-erasing] 在智能体中已移除，并抹掉碍事的内容
-    [agents-except] 在智能体中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已移除
-    [activities-erasing] 在活动中已移除，并抹掉碍事的内容
-    [activities-except] 在活动中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已移除
-    [speakers-erasing] 在说话人中已移除，并抹掉碍事的内容
-    [speakers-except] 在说话人中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已移除
+    [backup-erasing] 在备份视图中已移除，并抹掉碍事的内容
+    [backup-except] 在备份视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已移除
+    [agents-erasing] 在智能体视图中已移除，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已移除
+    [activities-erasing] 在活动视图中已移除，并抹掉碍事的内容
+    [activities-except] 在活动视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已移除
+    [speakers-erasing] 在说话人视图中已移除，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已移除
     [cli-erasing] 从命令行已移除，并抹掉碍事的内容
     [cli-except] 从命令行已移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2254,18 +2254,18 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [transcripts-erasing] 在记忆视图中已删除，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已删除
-    [body-erasing] 在身体中已删除，并抹掉碍事的内容
-    [body-except] 在身体中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已删除
-    [import-erasing] 在导入中已删除，并抹掉碍事的内容
-    [import-except] 在导入中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已删除
-    [entities-erasing] 在实体中已删除，并抹掉碍事的内容
-    [entities-except] 在实体中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已删除
+    [body-erasing] 在身体视图中已删除，并抹掉碍事的内容
+    [body-except] 在身体视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已删除
+    [import-erasing] 在导入视图中已删除，并抹掉碍事的内容
+    [import-except] 在导入视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已删除
+    [entities-erasing] 在实体视图中已删除，并抹掉碍事的内容
+    [entities-except] 在实体视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已删除
     [settings-erasing] 在设置中已删除，并抹掉碍事的内容
     [settings-except] 在设置中已删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2274,22 +2274,22 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [home-erasing] 在今天页面已删除，并抹掉碍事的内容
     [home-except] 在今天页面已删除，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已删除
-    [backup-erasing] 在备份中已删除，并抹掉碍事的内容
-    [backup-except] 在备份中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已删除
-    [agents-erasing] 在智能体中已删除，并抹掉碍事的内容
-    [agents-except] 在智能体中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已删除
-    [activities-erasing] 在活动中已删除，并抹掉碍事的内容
-    [activities-except] 在活动中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已删除
-    [speakers-erasing] 在说话人中已删除，并抹掉碍事的内容
-    [speakers-except] 在说话人中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已删除
+    [backup-erasing] 在备份视图中已删除，并抹掉碍事的内容
+    [backup-except] 在备份视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已删除
+    [agents-erasing] 在智能体视图中已删除，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已删除
+    [activities-erasing] 在活动视图中已删除，并抹掉碍事的内容
+    [activities-except] 在活动视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已删除
+    [speakers-erasing] 在说话人视图中已删除，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已删除
     [cli-erasing] 从命令行已删除，并抹掉碍事的内容
     [cli-except] 从命令行已删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2306,18 +2306,18 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [transcripts-erasing] 在记忆视图中已清除，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已清除
-    [body-erasing] 在身体中已清除，并抹掉碍事的内容
-    [body-except] 在身体中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已清除
-    [import-erasing] 在导入中已清除，并抹掉碍事的内容
-    [import-except] 在导入中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已清除
-    [entities-erasing] 在实体中已清除，并抹掉碍事的内容
-    [entities-except] 在实体中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已清除
+    [body-erasing] 在身体视图中已清除，并抹掉碍事的内容
+    [body-except] 在身体视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已清除
+    [import-erasing] 在导入视图中已清除，并抹掉碍事的内容
+    [import-except] 在导入视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已清除
+    [entities-erasing] 在实体视图中已清除，并抹掉碍事的内容
+    [entities-except] 在实体视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已清除
     [settings-erasing] 在设置中已清除，并抹掉碍事的内容
     [settings-except] 在设置中已清除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2326,22 +2326,22 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [home-erasing] 在今天页面已清除，并抹掉碍事的内容
     [home-except] 在今天页面已清除，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已清除
-    [backup-erasing] 在备份中已清除，并抹掉碍事的内容
-    [backup-except] 在备份中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已清除
-    [agents-erasing] 在智能体中已清除，并抹掉碍事的内容
-    [agents-except] 在智能体中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已清除
-    [activities-erasing] 在活动中已清除，并抹掉碍事的内容
-    [activities-except] 在活动中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已清除
-    [speakers-erasing] 在说话人中已清除，并抹掉碍事的内容
-    [speakers-except] 在说话人中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已清除
+    [backup-erasing] 在备份视图中已清除，并抹掉碍事的内容
+    [backup-except] 在备份视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已清除
+    [agents-erasing] 在智能体视图中已清除，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已清除
+    [activities-erasing] 在活动视图中已清除，并抹掉碍事的内容
+    [activities-except] 在活动视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已清除
+    [speakers-erasing] 在说话人视图中已清除，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已清除
     [cli-erasing] 从命令行已清除，并抹掉碍事的内容
     [cli-except] 从命令行已清除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2358,18 +2358,18 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [transcripts-erasing] 在记忆视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中因为当时开着“排除其他声音”而移除了
-    [body-erasing] 在身体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [body-except] 在身体中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中因为当时开着“排除其他声音”而移除了
-    [import-erasing] 在导入中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [import-except] 在导入中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中因为当时开着“排除其他声音”而移除了
-    [entities-erasing] 在实体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [entities-except] 在实体中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中因为当时开着“排除其他声音”而移除了
+    [body-erasing] 在身体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [body-except] 在身体视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中因为当时开着“排除其他声音”而移除了
+    [import-erasing] 在导入视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [import-except] 在导入视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中因为当时开着“排除其他声音”而移除了
+    [entities-erasing] 在实体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [entities-except] 在实体视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中因为当时开着“排除其他声音”而移除了
     [settings-erasing] 在设置中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [settings-except] 在设置中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2378,22 +2378,22 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [home-erasing] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [home-except] 在今天页面因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中因为当时开着“排除其他声音”而移除了
-    [backup-erasing] 在备份中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [backup-except] 在备份中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中因为当时开着“排除其他声音”而移除了
-    [agents-erasing] 在智能体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [agents-except] 在智能体中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中因为当时开着“排除其他声音”而移除了
-    [activities-erasing] 在活动中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [activities-except] 在活动中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中因为当时开着“排除其他声音”而移除了
-    [speakers-erasing] 在说话人中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [speakers-except] 在说话人中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中因为当时开着“排除其他声音”而移除了
+    [backup-erasing] 在备份视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [backup-except] 在备份视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中因为当时开着“排除其他声音”而移除了
+    [agents-erasing] 在智能体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [agents-except] 在智能体视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中因为当时开着“排除其他声音”而移除了
+    [activities-erasing] 在活动视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [activities-except] 在活动视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中因为当时开着“排除其他声音”而移除了
+    [speakers-erasing] 在说话人视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行因为当时开着“排除其他声音”而移除了
     [cli-erasing] 从命令行因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [cli-except] 从命令行因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2410,18 +2410,18 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [transcripts-erasing] 在记忆视图中已抹掉，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已抹掉
-    [body-erasing] 在身体中已抹掉，并抹掉碍事的内容
-    [body-except] 在身体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已抹掉
-    [import-erasing] 在导入中已抹掉，并抹掉碍事的内容
-    [import-except] 在导入中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已抹掉
-    [entities-erasing] 在实体中已抹掉，并抹掉碍事的内容
-    [entities-except] 在实体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已抹掉
+    [body-erasing] 在身体视图中已抹掉，并抹掉碍事的内容
+    [body-except] 在身体视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已抹掉
+    [import-erasing] 在导入视图中已抹掉，并抹掉碍事的内容
+    [import-except] 在导入视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已抹掉
+    [entities-erasing] 在实体视图中已抹掉，并抹掉碍事的内容
+    [entities-except] 在实体视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已抹掉
     [settings-erasing] 在设置中已抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2430,22 +2430,22 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [home-erasing] 在今天页面已抹掉，并抹掉碍事的内容
     [home-except] 在今天页面已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已抹掉
-    [backup-erasing] 在备份中已抹掉，并抹掉碍事的内容
-    [backup-except] 在备份中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已抹掉
-    [agents-erasing] 在智能体中已抹掉，并抹掉碍事的内容
-    [agents-except] 在智能体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已抹掉
-    [activities-erasing] 在活动中已抹掉，并抹掉碍事的内容
-    [activities-except] 在活动中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已抹掉
-    [speakers-erasing] 在说话人中已抹掉，并抹掉碍事的内容
-    [speakers-except] 在说话人中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已抹掉
+    [backup-erasing] 在备份视图中已抹掉，并抹掉碍事的内容
+    [backup-except] 在备份视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已抹掉
+    [agents-erasing] 在智能体视图中已抹掉，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已抹掉
+    [activities-erasing] 在活动视图中已抹掉，并抹掉碍事的内容
+    [activities-except] 在活动视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已抹掉
+    [speakers-erasing] 在说话人视图中已抹掉，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已抹掉
     [cli-erasing] 从命令行已抹掉，并抹掉碍事的内容
     [cli-except] 从命令行已抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2462,18 +2462,18 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [transcripts-erasing] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已按其日期抹掉
-    [body-erasing] 在身体中已按其日期抹掉，并抹掉碍事的内容
-    [body-except] 在身体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已按其日期抹掉
-    [import-erasing] 在导入中已按其日期抹掉，并抹掉碍事的内容
-    [import-except] 在导入中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已按其日期抹掉
-    [entities-erasing] 在实体中已按其日期抹掉，并抹掉碍事的内容
-    [entities-except] 在实体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已按其日期抹掉
+    [body-erasing] 在身体视图中已按其日期抹掉，并抹掉碍事的内容
+    [body-except] 在身体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已按其日期抹掉
+    [import-erasing] 在导入视图中已按其日期抹掉，并抹掉碍事的内容
+    [import-except] 在导入视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已按其日期抹掉
+    [entities-erasing] 在实体视图中已按其日期抹掉，并抹掉碍事的内容
+    [entities-except] 在实体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已按其日期抹掉
     [settings-erasing] 在设置中已按其日期抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2482,22 +2482,22 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [home-erasing] 在今天页面已按其日期抹掉，并抹掉碍事的内容
     [home-except] 在今天页面已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已按其日期抹掉
-    [backup-erasing] 在备份中已按其日期抹掉，并抹掉碍事的内容
-    [backup-except] 在备份中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已按其日期抹掉
-    [agents-erasing] 在智能体中已按其日期抹掉，并抹掉碍事的内容
-    [agents-except] 在智能体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已按其日期抹掉
-    [activities-erasing] 在活动中已按其日期抹掉，并抹掉碍事的内容
-    [activities-except] 在活动中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已按其日期抹掉
-    [speakers-erasing] 在说话人中已按其日期抹掉，并抹掉碍事的内容
-    [speakers-except] 在说话人中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已按其日期抹掉
+    [backup-erasing] 在备份视图中已按其日期抹掉，并抹掉碍事的内容
+    [backup-except] 在备份视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已按其日期抹掉
+    [agents-erasing] 在智能体视图中已按其日期抹掉，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已按其日期抹掉
+    [activities-erasing] 在活动视图中已按其日期抹掉，并抹掉碍事的内容
+    [activities-except] 在活动视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已按其日期抹掉
+    [speakers-erasing] 在说话人视图中已按其日期抹掉，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已按其日期抹掉
     [cli-erasing] 从命令行已按其日期抹掉，并抹掉碍事的内容
     [cli-except] 从命令行已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2514,18 +2514,18 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [transcripts-erasing] 在记忆视图中已恢复，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已恢复
-    [body-erasing] 在身体中已恢复，并抹掉碍事的内容
-    [body-except] 在身体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已恢复
-    [import-erasing] 在导入中已恢复，并抹掉碍事的内容
-    [import-except] 在导入中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已恢复
-    [entities-erasing] 在实体中已恢复，并抹掉碍事的内容
-    [entities-except] 在实体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已恢复
+    [body-erasing] 在身体视图中已恢复，并抹掉碍事的内容
+    [body-except] 在身体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已恢复
+    [import-erasing] 在导入视图中已恢复，并抹掉碍事的内容
+    [import-except] 在导入视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已恢复
+    [entities-erasing] 在实体视图中已恢复，并抹掉碍事的内容
+    [entities-except] 在实体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已恢复
     [settings-erasing] 在设置中已恢复，并抹掉碍事的内容
     [settings-except] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记
@@ -2534,22 +2534,22 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [home-erasing] 在今天页面已恢复，并抹掉碍事的内容
     [home-except] 在今天页面已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在今天页面已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已恢复
-    [backup-erasing] 在备份中已恢复，并抹掉碍事的内容
-    [backup-except] 在备份中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已恢复
-    [agents-erasing] 在智能体中已恢复，并抹掉碍事的内容
-    [agents-except] 在智能体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已恢复
-    [activities-erasing] 在活动中已恢复，并抹掉碍事的内容
-    [activities-except] 在活动中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已恢复
-    [speakers-erasing] 在说话人中已恢复，并抹掉碍事的内容
-    [speakers-except] 在说话人中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已恢复
+    [backup-erasing] 在备份视图中已恢复，并抹掉碍事的内容
+    [backup-except] 在备份视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已恢复
+    [agents-erasing] 在智能体视图中已恢复，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已恢复
+    [activities-erasing] 在活动视图中已恢复，并抹掉碍事的内容
+    [activities-except] 在活动视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已恢复
+    [speakers-erasing] 在说话人视图中已恢复，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已恢复
     [cli-erasing] 从命令行已恢复，并抹掉碍事的内容
     [cli-except] 从命令行已恢复，但不包括已不在你的 journal 里的分面中的笔记
@@ -2566,18 +2566,18 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [transcripts-erasing] 在记忆视图中已移到回收站，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [transcripts-both] 在记忆视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中已移到回收站
-    [body-erasing] 在身体中已移到回收站，并抹掉碍事的内容
-    [body-except] 在身体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中已移到回收站
-    [import-erasing] 在导入中已移到回收站，并抹掉碍事的内容
-    [import-except] 在导入中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中已移到回收站
-    [entities-erasing] 在实体中已移到回收站，并抹掉碍事的内容
-    [entities-except] 在实体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已移到回收站
+    [body-erasing] 在身体视图中已移到回收站，并抹掉碍事的内容
+    [body-except] 在身体视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已移到回收站
+    [import-erasing] 在导入视图中已移到回收站，并抹掉碍事的内容
+    [import-except] 在导入视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已移到回收站
+    [entities-erasing] 在实体视图中已移到回收站，并抹掉碍事的内容
+    [entities-except] 在实体视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [settings-plain] 在设置中已移到回收站
     [settings-erasing] 在设置中已移到回收站，并抹掉碍事的内容
     [settings-except] 在设置中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
@@ -2586,22 +2586,22 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [home-erasing] 在原始文件页面已移到回收站，并抹掉碍事的内容
     [home-except] 在原始文件页面已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在原始文件页面已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中已移到回收站
-    [backup-erasing] 在备份中已移到回收站，并抹掉碍事的内容
-    [backup-except] 在备份中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中已移到回收站
-    [agents-erasing] 在智能体中已移到回收站，并抹掉碍事的内容
-    [agents-except] 在智能体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中已移到回收站
-    [activities-erasing] 在活动中已移到回收站，并抹掉碍事的内容
-    [activities-except] 在活动中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中已移到回收站
-    [speakers-erasing] 在说话人中已移到回收站，并抹掉碍事的内容
-    [speakers-except] 在说话人中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已移到回收站
+    [backup-erasing] 在备份视图中已移到回收站，并抹掉碍事的内容
+    [backup-except] 在备份视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已移到回收站
+    [agents-erasing] 在智能体视图中已移到回收站，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已移到回收站
+    [activities-erasing] 在活动视图中已移到回收站，并抹掉碍事的内容
+    [activities-except] 在活动视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已移到回收站
+    [speakers-erasing] 在说话人视图中已移到回收站，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [cli-plain] 从命令行已移到回收站
     [cli-erasing] 从命令行已移到回收站，并抹掉碍事的内容
     [cli-except] 从命令行已移到回收站，但不包括已不在你的 journal 里的分面中的笔记

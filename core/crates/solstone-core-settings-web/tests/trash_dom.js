@@ -957,9 +957,12 @@ for (const lang of ['de', 'en']) {
   cases += 1;
   {
     for (const action of ['backup_erase', 'backup_erase_shared', 'backup_erase_stays', 'backup_erase_partly']) {
-      const record = rows.removalHow({ action, surface: 'web', page: 'backup' });
-      assert.ok(record.startsWith('removed from your backups'), action);
-      assert.ok(!record.includes(' in backup'), action);
+      const id = `journal.window.settings.removal.history.action.${action.replaceAll('_', '.')}`;
+      assert.strictEqual(
+        rows.removalHow({ action, surface: 'web', page: 'backup' }),
+        window.JournalI18n.render(id, [['presentation', 'none-plain']]),
+        action,
+      );
     }
   }
 

@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "7adfb471e1113807472028bebd172a4f4a3bc8fd2c292013dd7f0ac62e73dc39",
+  "source_revision": "1137f451b34f5ba7c0c1a8d31984c7a122b06308b3639eaf46aa8d15ad5635af",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -273,18 +273,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [transcripts-erasing] se quitó de tus copias de seguridad en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se quitó de tus copias de seguridad en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se quitó de tus copias de seguridad en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se quitó de tus copias de seguridad en el cuerpo
-     [body-erasing] se quitó de tus copias de seguridad en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se quitó de tus copias de seguridad en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se quitó de tus copias de seguridad en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se quitó de tus copias de seguridad en la importación
-     [import-erasing] se quitó de tus copias de seguridad en la importación, borrando lo que estaba en el camino
-     [import-except] se quitó de tus copias de seguridad en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se quitó de tus copias de seguridad en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se quitó de tus copias de seguridad en entidades
-     [entities-erasing] se quitó de tus copias de seguridad en entidades, borrando lo que estaba en el camino
-     [entities-except] se quitó de tus copias de seguridad en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se quitó de tus copias de seguridad en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se quitó de tus copias de seguridad en la vista del cuerpo
+     [body-erasing] se quitó de tus copias de seguridad en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se quitó de tus copias de seguridad en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se quitó de tus copias de seguridad en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se quitó de tus copias de seguridad en la vista de importaciones
+     [import-erasing] se quitó de tus copias de seguridad en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se quitó de tus copias de seguridad en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se quitó de tus copias de seguridad en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se quitó de tus copias de seguridad en la vista de entidades
+     [entities-erasing] se quitó de tus copias de seguridad en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se quitó de tus copias de seguridad en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se quitó de tus copias de seguridad en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se quitó de tus copias de seguridad en la configuración
      [settings-erasing] se quitó de tus copias de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó de tus copias de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -297,18 +297,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [backup-erasing] se quitó de tus copias de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó de tus copias de seguridad, excepto notas en facetas que ya no están en tu diario
      [backup-both] se quitó de tus copias de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se quitó de tus copias de seguridad en agentes
-     [agents-erasing] se quitó de tus copias de seguridad en agentes, borrando lo que estaba en el camino
-     [agents-except] se quitó de tus copias de seguridad en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se quitó de tus copias de seguridad en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se quitó de tus copias de seguridad en actividades
-     [activities-erasing] se quitó de tus copias de seguridad en actividades, borrando lo que estaba en el camino
-     [activities-except] se quitó de tus copias de seguridad en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se quitó de tus copias de seguridad en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se quitó de tus copias de seguridad en hablantes
-     [speakers-erasing] se quitó de tus copias de seguridad en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se quitó de tus copias de seguridad en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se quitó de tus copias de seguridad en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se quitó de tus copias de seguridad en la vista de agentes
+     [agents-erasing] se quitó de tus copias de seguridad en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se quitó de tus copias de seguridad en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se quitó de tus copias de seguridad en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se quitó de tus copias de seguridad en la vista de actividades
+     [activities-erasing] se quitó de tus copias de seguridad en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se quitó de tus copias de seguridad en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se quitó de tus copias de seguridad en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se quitó de tus copias de seguridad en la vista de hablantes
+     [speakers-erasing] se quitó de tus copias de seguridad en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se quitó de tus copias de seguridad en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se quitó de tus copias de seguridad en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se quitó de tus copias de seguridad desde la línea de comandos
      [cli-erasing] se quitó de tus copias de seguridad desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó de tus copias de seguridad desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -324,18 +324,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-plain] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [body-except] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-both] desde "cuerpo" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-plain] desde "importación" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [import-erasing] desde "importación" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [import-except] desde "importación" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-both] desde "importación" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-plain] desde "entidades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [entities-erasing] desde "entidades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [entities-except] desde "entidades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-both] desde "entidades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-plain] en la vista del cuerpo, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [body-erasing] en la vista del cuerpo, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [body-except] en la vista del cuerpo, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-both] en la vista del cuerpo, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-plain] en la vista de importaciones, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [import-erasing] en la vista de importaciones, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [import-except] en la vista de importaciones, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-both] en la vista de importaciones, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-plain] en la vista de entidades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [entities-erasing] en la vista de entidades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [entities-except] en la vista de entidades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-both] en la vista de entidades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-plain] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -348,18 +348,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [backup-erasing] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-both] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-plain] desde "agentes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [agents-erasing] desde "agentes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [agents-except] desde "agentes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-both] desde "agentes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-plain] desde "actividades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [activities-erasing] desde "actividades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [activities-except] desde "actividades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-both] desde "actividades" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-plain] desde "hablantes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [speakers-erasing] desde "hablantes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [speakers-except] desde "hablantes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-both] desde "hablantes" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-plain] en la vista de agentes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [agents-erasing] en la vista de agentes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [agents-except] en la vista de agentes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-both] en la vista de agentes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-plain] en la vista de actividades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [activities-erasing] en la vista de actividades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [activities-except] en la vista de actividades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-both] en la vista de actividades, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-plain] en la vista de hablantes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
+     [speakers-erasing] en la vista de hablantes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [speakers-except] en la vista de hablantes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-both] en la vista de hablantes, se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-plain] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -375,18 +375,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [body-plain] desde "cuerpo" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [body-except] desde "cuerpo" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [body-both] desde "cuerpo" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [import-plain] desde "importación" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [import-erasing] desde "importación" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [import-except] desde "importación" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [import-both] desde "importación" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [entities-plain] desde "entidades" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [entities-erasing] desde "entidades" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [entities-except] desde "entidades" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [entities-both] desde "entidades" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [body-plain] en la vista del cuerpo, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [body-erasing] en la vista del cuerpo, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [body-except] en la vista del cuerpo, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [body-both] en la vista del cuerpo, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [import-plain] en la vista de importaciones, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [import-erasing] en la vista de importaciones, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [import-except] en la vista de importaciones, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [import-both] en la vista de importaciones, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [entities-plain] en la vista de entidades, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [entities-erasing] en la vista de entidades, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [entities-except] en la vista de entidades, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [entities-both] en la vista de entidades, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [settings-plain] desde "configuración" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [settings-except] desde "configuración" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
@@ -399,18 +399,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [backup-erasing] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [backup-except] se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [backup-both] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [agents-plain] desde "agentes" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [agents-erasing] desde "agentes" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [agents-except] desde "agentes" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [agents-both] desde "agentes" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [activities-plain] desde "actividades" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [activities-erasing] desde "actividades" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [activities-except] desde "actividades" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [activities-both] desde "actividades" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [speakers-plain] desde "hablantes" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [speakers-erasing] desde "hablantes" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [speakers-except] desde "hablantes" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [speakers-both] desde "hablantes" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [agents-plain] en la vista de agentes, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [agents-erasing] en la vista de agentes, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [agents-except] en la vista de agentes, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [agents-both] en la vista de agentes, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [activities-plain] en la vista de actividades, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [activities-erasing] en la vista de actividades, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [activities-except] en la vista de actividades, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [activities-both] en la vista de actividades, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [speakers-plain] en la vista de hablantes, se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [speakers-erasing] en la vista de hablantes, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [speakers-except] en la vista de hablantes, se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [speakers-both] en la vista de hablantes, se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [cli-plain] desde la línea de comandos se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
@@ -426,18 +426,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [transcripts-erasing] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [transcripts-except] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [transcripts-both] en la vista recuerdos, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-plain] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [body-erasing] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [body-except] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-both] desde "cuerpo" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-plain] desde "importación" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [import-erasing] desde "importación" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [import-except] desde "importación" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-both] desde "importación" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-plain] desde "entidades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [entities-erasing] desde "entidades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [entities-except] desde "entidades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-both] desde "entidades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-plain] en la vista del cuerpo, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [body-erasing] en la vista del cuerpo, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [body-except] en la vista del cuerpo, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-both] en la vista del cuerpo, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-plain] en la vista de importaciones, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [import-erasing] en la vista de importaciones, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [import-except] en la vista de importaciones, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-both] en la vista de importaciones, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-plain] en la vista de entidades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [entities-erasing] en la vista de entidades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [entities-except] en la vista de entidades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-both] en la vista de entidades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-plain] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -450,18 +450,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [backup-erasing] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-both] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-plain] desde "agentes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [agents-erasing] desde "agentes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [agents-except] desde "agentes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-both] desde "agentes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-plain] desde "actividades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [activities-erasing] desde "actividades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [activities-except] desde "actividades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-both] desde "actividades" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-plain] desde "hablantes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [speakers-erasing] desde "hablantes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [speakers-except] desde "hablantes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-both] desde "hablantes" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-plain] en la vista de agentes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [agents-erasing] en la vista de agentes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [agents-except] en la vista de agentes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-both] en la vista de agentes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-plain] en la vista de actividades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [activities-erasing] en la vista de actividades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [activities-except] en la vista de actividades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-both] en la vista de actividades, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-plain] en la vista de hablantes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
+     [speakers-erasing] en la vista de hablantes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [speakers-except] en la vista de hablantes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-both] en la vista de hablantes, se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-plain] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -477,18 +477,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [transcripts-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se eliminó cuando desactivaste la copia de seguridad en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se eliminó cuando desactivaste la copia de seguridad en el cuerpo
-     [body-erasing] se eliminó cuando desactivaste la copia de seguridad en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se eliminó cuando desactivaste la copia de seguridad en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se eliminó cuando desactivaste la copia de seguridad en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se eliminó cuando desactivaste la copia de seguridad en la importación
-     [import-erasing] se eliminó cuando desactivaste la copia de seguridad en la importación, borrando lo que estaba en el camino
-     [import-except] se eliminó cuando desactivaste la copia de seguridad en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se eliminó cuando desactivaste la copia de seguridad en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se eliminó cuando desactivaste la copia de seguridad en entidades
-     [entities-erasing] se eliminó cuando desactivaste la copia de seguridad en entidades, borrando lo que estaba en el camino
-     [entities-except] se eliminó cuando desactivaste la copia de seguridad en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se eliminó cuando desactivaste la copia de seguridad en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se eliminó cuando desactivaste la copia de seguridad en la vista del cuerpo
+     [body-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se eliminó cuando desactivaste la copia de seguridad en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se eliminó cuando desactivaste la copia de seguridad en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de importaciones
+     [import-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se eliminó cuando desactivaste la copia de seguridad en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se eliminó cuando desactivaste la copia de seguridad en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de entidades
+     [entities-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se eliminó cuando desactivaste la copia de seguridad en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se eliminó cuando desactivaste la copia de seguridad en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se eliminó cuando desactivaste la copia de seguridad en la configuración
      [settings-erasing] se eliminó cuando desactivaste la copia de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó cuando desactivaste la copia de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -501,18 +501,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [backup-erasing] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se eliminó cuando desactivaste la copia de seguridad, excepto notas en facetas que ya no están en tu diario
      [backup-both] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se eliminó cuando desactivaste la copia de seguridad en agentes
-     [agents-erasing] se eliminó cuando desactivaste la copia de seguridad en agentes, borrando lo que estaba en el camino
-     [agents-except] se eliminó cuando desactivaste la copia de seguridad en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se eliminó cuando desactivaste la copia de seguridad en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se eliminó cuando desactivaste la copia de seguridad en actividades
-     [activities-erasing] se eliminó cuando desactivaste la copia de seguridad en actividades, borrando lo que estaba en el camino
-     [activities-except] se eliminó cuando desactivaste la copia de seguridad en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se eliminó cuando desactivaste la copia de seguridad en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se eliminó cuando desactivaste la copia de seguridad en hablantes
-     [speakers-erasing] se eliminó cuando desactivaste la copia de seguridad en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se eliminó cuando desactivaste la copia de seguridad en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se eliminó cuando desactivaste la copia de seguridad en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de agentes
+     [agents-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se eliminó cuando desactivaste la copia de seguridad en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se eliminó cuando desactivaste la copia de seguridad en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de actividades
+     [activities-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se eliminó cuando desactivaste la copia de seguridad en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se eliminó cuando desactivaste la copia de seguridad en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de hablantes
+     [speakers-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se eliminó cuando desactivaste la copia de seguridad en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se eliminó cuando desactivaste la copia de seguridad en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos
      [cli-erasing] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -528,18 +528,18 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [transcripts-erasing] se fusionó en otra faceta en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se fusionó en otra faceta en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se fusionó en otra faceta en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se fusionó en otra faceta en el cuerpo
-     [body-erasing] se fusionó en otra faceta en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se fusionó en otra faceta en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se fusionó en otra faceta en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se fusionó en otra faceta en la importación
-     [import-erasing] se fusionó en otra faceta en la importación, borrando lo que estaba en el camino
-     [import-except] se fusionó en otra faceta en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se fusionó en otra faceta en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se fusionó en otra faceta en entidades
-     [entities-erasing] se fusionó en otra faceta en entidades, borrando lo que estaba en el camino
-     [entities-except] se fusionó en otra faceta en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se fusionó en otra faceta en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se fusionó en otra faceta en la vista del cuerpo
+     [body-erasing] se fusionó en otra faceta en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se fusionó en otra faceta en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se fusionó en otra faceta en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se fusionó en otra faceta en la vista de importaciones
+     [import-erasing] se fusionó en otra faceta en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se fusionó en otra faceta en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se fusionó en otra faceta en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se fusionó en otra faceta en la vista de entidades
+     [entities-erasing] se fusionó en otra faceta en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se fusionó en otra faceta en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se fusionó en otra faceta en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se fusionó en otra faceta en la configuración
      [settings-erasing] se fusionó en otra faceta en la configuración, borrando lo que estaba en el camino
      [settings-except] se fusionó en otra faceta en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -548,22 +548,22 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [home-erasing] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino
      [home-except] se fusionó en otra faceta en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se fusionó en otra faceta en la copia de seguridad
-     [backup-erasing] se fusionó en otra faceta en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se fusionó en otra faceta en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se fusionó en otra faceta en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se fusionó en otra faceta en agentes
-     [agents-erasing] se fusionó en otra faceta en agentes, borrando lo que estaba en el camino
-     [agents-except] se fusionó en otra faceta en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se fusionó en otra faceta en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se fusionó en otra faceta en actividades
-     [activities-erasing] se fusionó en otra faceta en actividades, borrando lo que estaba en el camino
-     [activities-except] se fusionó en otra faceta en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se fusionó en otra faceta en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se fusionó en otra faceta en hablantes
-     [speakers-erasing] se fusionó en otra faceta en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se fusionó en otra faceta en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se fusionó en otra faceta en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se fusionó en otra faceta en la vista de copia de seguridad
+     [backup-erasing] se fusionó en otra faceta en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se fusionó en otra faceta en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se fusionó en otra faceta en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se fusionó en otra faceta en la vista de agentes
+     [agents-erasing] se fusionó en otra faceta en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se fusionó en otra faceta en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se fusionó en otra faceta en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se fusionó en otra faceta en la vista de actividades
+     [activities-erasing] se fusionó en otra faceta en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se fusionó en otra faceta en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se fusionó en otra faceta en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se fusionó en otra faceta en la vista de hablantes
+     [speakers-erasing] se fusionó en otra faceta en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se fusionó en otra faceta en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se fusionó en otra faceta en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se fusionó en otra faceta desde la línea de comandos
      [cli-erasing] se fusionó en otra faceta desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se fusionó en otra faceta desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -579,18 +579,18 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [transcripts-erasing] se terminó de eliminar en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se terminó de eliminar en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se terminó de eliminar en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se terminó de eliminar en el cuerpo
-     [body-erasing] se terminó de eliminar en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se terminó de eliminar en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se terminó de eliminar en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se terminó de eliminar en la importación
-     [import-erasing] se terminó de eliminar en la importación, borrando lo que estaba en el camino
-     [import-except] se terminó de eliminar en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se terminó de eliminar en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se terminó de eliminar en entidades
-     [entities-erasing] se terminó de eliminar en entidades, borrando lo que estaba en el camino
-     [entities-except] se terminó de eliminar en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se terminó de eliminar en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se terminó de eliminar en la vista del cuerpo
+     [body-erasing] se terminó de eliminar en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se terminó de eliminar en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se terminó de eliminar en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se terminó de eliminar en la vista de importaciones
+     [import-erasing] se terminó de eliminar en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se terminó de eliminar en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se terminó de eliminar en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se terminó de eliminar en la vista de entidades
+     [entities-erasing] se terminó de eliminar en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se terminó de eliminar en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se terminó de eliminar en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se terminó de eliminar en la configuración
      [settings-erasing] se terminó de eliminar en la configuración, borrando lo que estaba en el camino
      [settings-except] se terminó de eliminar en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -599,22 +599,22 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [home-erasing] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino
      [home-except] se terminó de eliminar en la página de originales, excepto notas en facetas que ya no están en tu diario
      [home-both] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se terminó de eliminar en la copia de seguridad
-     [backup-erasing] se terminó de eliminar en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se terminó de eliminar en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se terminó de eliminar en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se terminó de eliminar en agentes
-     [agents-erasing] se terminó de eliminar en agentes, borrando lo que estaba en el camino
-     [agents-except] se terminó de eliminar en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se terminó de eliminar en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se terminó de eliminar en actividades
-     [activities-erasing] se terminó de eliminar en actividades, borrando lo que estaba en el camino
-     [activities-except] se terminó de eliminar en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se terminó de eliminar en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se terminó de eliminar en hablantes
-     [speakers-erasing] se terminó de eliminar en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se terminó de eliminar en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se terminó de eliminar en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se terminó de eliminar en la vista de copia de seguridad
+     [backup-erasing] se terminó de eliminar en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se terminó de eliminar en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se terminó de eliminar en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se terminó de eliminar en la vista de agentes
+     [agents-erasing] se terminó de eliminar en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se terminó de eliminar en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se terminó de eliminar en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se terminó de eliminar en la vista de actividades
+     [activities-erasing] se terminó de eliminar en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se terminó de eliminar en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se terminó de eliminar en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se terminó de eliminar en la vista de hablantes
+     [speakers-erasing] se terminó de eliminar en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se terminó de eliminar en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se terminó de eliminar en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se terminó de eliminar desde la línea de comandos
      [cli-erasing] se terminó de eliminar desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se terminó de eliminar desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -630,18 +630,18 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [transcripts-erasing] se quitó después de que lo aprobaste en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se quitó después de que lo aprobaste en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se quitó después de que lo aprobaste en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se quitó después de que lo aprobaste en el cuerpo
-     [body-erasing] se quitó después de que lo aprobaste en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se quitó después de que lo aprobaste en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se quitó después de que lo aprobaste en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se quitó después de que lo aprobaste en la importación
-     [import-erasing] se quitó después de que lo aprobaste en la importación, borrando lo que estaba en el camino
-     [import-except] se quitó después de que lo aprobaste en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se quitó después de que lo aprobaste en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se quitó después de que lo aprobaste en entidades
-     [entities-erasing] se quitó después de que lo aprobaste en entidades, borrando lo que estaba en el camino
-     [entities-except] se quitó después de que lo aprobaste en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se quitó después de que lo aprobaste en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se quitó después de que lo aprobaste en la vista del cuerpo
+     [body-erasing] se quitó después de que lo aprobaste en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se quitó después de que lo aprobaste en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se quitó después de que lo aprobaste en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se quitó después de que lo aprobaste en la vista de importaciones
+     [import-erasing] se quitó después de que lo aprobaste en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se quitó después de que lo aprobaste en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se quitó después de que lo aprobaste en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se quitó después de que lo aprobaste en la vista de entidades
+     [entities-erasing] se quitó después de que lo aprobaste en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se quitó después de que lo aprobaste en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se quitó después de que lo aprobaste en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se quitó después de que lo aprobaste en la configuración
      [settings-erasing] se quitó después de que lo aprobaste en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó después de que lo aprobaste en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -650,22 +650,22 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [home-erasing] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino
      [home-except] se quitó después de que lo aprobaste en la página de originales, excepto notas en facetas que ya no están en tu diario
      [home-both] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se quitó después de que lo aprobaste en la copia de seguridad
-     [backup-erasing] se quitó después de que lo aprobaste en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se quitó después de que lo aprobaste en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se quitó después de que lo aprobaste en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se quitó después de que lo aprobaste en agentes
-     [agents-erasing] se quitó después de que lo aprobaste en agentes, borrando lo que estaba en el camino
-     [agents-except] se quitó después de que lo aprobaste en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se quitó después de que lo aprobaste en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se quitó después de que lo aprobaste en actividades
-     [activities-erasing] se quitó después de que lo aprobaste en actividades, borrando lo que estaba en el camino
-     [activities-except] se quitó después de que lo aprobaste en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se quitó después de que lo aprobaste en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se quitó después de que lo aprobaste en hablantes
-     [speakers-erasing] se quitó después de que lo aprobaste en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se quitó después de que lo aprobaste en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se quitó después de que lo aprobaste en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se quitó después de que lo aprobaste en la vista de copia de seguridad
+     [backup-erasing] se quitó después de que lo aprobaste en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se quitó después de que lo aprobaste en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se quitó después de que lo aprobaste en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se quitó después de que lo aprobaste en la vista de agentes
+     [agents-erasing] se quitó después de que lo aprobaste en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se quitó después de que lo aprobaste en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se quitó después de que lo aprobaste en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se quitó después de que lo aprobaste en la vista de actividades
+     [activities-erasing] se quitó después de que lo aprobaste en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se quitó después de que lo aprobaste en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se quitó después de que lo aprobaste en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se quitó después de que lo aprobaste en la vista de hablantes
+     [speakers-erasing] se quitó después de que lo aprobaste en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se quitó después de que lo aprobaste en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se quitó después de que lo aprobaste en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se quitó después de que lo aprobaste desde la línea de comandos
      [cli-erasing] se quitó después de que lo aprobaste desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó después de que lo aprobaste desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -681,18 +681,18 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [transcripts-erasing] se quitó en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se quitó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se quitó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se quitó en el cuerpo
-     [body-erasing] se quitó en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se quitó en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se quitó en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se quitó en la importación
-     [import-erasing] se quitó en la importación, borrando lo que estaba en el camino
-     [import-except] se quitó en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se quitó en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se quitó en entidades
-     [entities-erasing] se quitó en entidades, borrando lo que estaba en el camino
-     [entities-except] se quitó en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se quitó en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se quitó en la vista del cuerpo
+     [body-erasing] se quitó en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se quitó en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se quitó en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se quitó en la vista de importaciones
+     [import-erasing] se quitó en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se quitó en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se quitó en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se quitó en la vista de entidades
+     [entities-erasing] se quitó en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se quitó en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se quitó en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se quitó en la configuración
      [settings-erasing] se quitó en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -701,22 +701,22 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [home-erasing] se quitó en la página de hoy, borrando lo que estaba en el camino
      [home-except] se quitó en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se quitó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se quitó en la copia de seguridad
-     [backup-erasing] se quitó en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se quitó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se quitó en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se quitó en agentes
-     [agents-erasing] se quitó en agentes, borrando lo que estaba en el camino
-     [agents-except] se quitó en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se quitó en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se quitó en actividades
-     [activities-erasing] se quitó en actividades, borrando lo que estaba en el camino
-     [activities-except] se quitó en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se quitó en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se quitó en hablantes
-     [speakers-erasing] se quitó en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se quitó en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se quitó en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se quitó en la vista de copia de seguridad
+     [backup-erasing] se quitó en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se quitó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se quitó en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se quitó en la vista de agentes
+     [agents-erasing] se quitó en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se quitó en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se quitó en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se quitó en la vista de actividades
+     [activities-erasing] se quitó en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se quitó en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se quitó en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se quitó en la vista de hablantes
+     [speakers-erasing] se quitó en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se quitó en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se quitó en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se quitó desde la línea de comandos
      [cli-erasing] se quitó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -732,18 +732,18 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [transcripts-erasing] se eliminó en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se eliminó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se eliminó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se eliminó en el cuerpo
-     [body-erasing] se eliminó en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se eliminó en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se eliminó en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se eliminó en la importación
-     [import-erasing] se eliminó en la importación, borrando lo que estaba en el camino
-     [import-except] se eliminó en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se eliminó en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se eliminó en entidades
-     [entities-erasing] se eliminó en entidades, borrando lo que estaba en el camino
-     [entities-except] se eliminó en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se eliminó en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se eliminó en la vista del cuerpo
+     [body-erasing] se eliminó en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se eliminó en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se eliminó en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se eliminó en la vista de importaciones
+     [import-erasing] se eliminó en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se eliminó en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se eliminó en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se eliminó en la vista de entidades
+     [entities-erasing] se eliminó en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se eliminó en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se eliminó en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se eliminó en la configuración
      [settings-erasing] se eliminó en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -752,22 +752,22 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [home-erasing] se eliminó en la página de hoy, borrando lo que estaba en el camino
      [home-except] se eliminó en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se eliminó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se eliminó en la copia de seguridad
-     [backup-erasing] se eliminó en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se eliminó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se eliminó en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se eliminó en agentes
-     [agents-erasing] se eliminó en agentes, borrando lo que estaba en el camino
-     [agents-except] se eliminó en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se eliminó en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se eliminó en actividades
-     [activities-erasing] se eliminó en actividades, borrando lo que estaba en el camino
-     [activities-except] se eliminó en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se eliminó en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se eliminó en hablantes
-     [speakers-erasing] se eliminó en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se eliminó en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se eliminó en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se eliminó en la vista de copia de seguridad
+     [backup-erasing] se eliminó en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se eliminó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se eliminó en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se eliminó en la vista de agentes
+     [agents-erasing] se eliminó en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se eliminó en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se eliminó en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se eliminó en la vista de actividades
+     [activities-erasing] se eliminó en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se eliminó en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se eliminó en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se eliminó en la vista de hablantes
+     [speakers-erasing] se eliminó en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se eliminó en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se eliminó en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se eliminó desde la línea de comandos
      [cli-erasing] se eliminó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se eliminó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -783,18 +783,18 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [transcripts-erasing] se vació en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se vació en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se vació en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se vació en el cuerpo
-     [body-erasing] se vació en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se vació en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se vació en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se vació en la importación
-     [import-erasing] se vació en la importación, borrando lo que estaba en el camino
-     [import-except] se vació en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se vació en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se vació en entidades
-     [entities-erasing] se vació en entidades, borrando lo que estaba en el camino
-     [entities-except] se vació en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se vació en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se vació en la vista del cuerpo
+     [body-erasing] se vació en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se vació en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se vació en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se vació en la vista de importaciones
+     [import-erasing] se vació en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se vació en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se vació en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se vació en la vista de entidades
+     [entities-erasing] se vació en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se vació en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se vació en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se vació en la configuración
      [settings-erasing] se vació en la configuración, borrando lo que estaba en el camino
      [settings-except] se vació en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -803,22 +803,22 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [home-erasing] se vació en la página de hoy, borrando lo que estaba en el camino
      [home-except] se vació en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se vació en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se vació en la copia de seguridad
-     [backup-erasing] se vació en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se vació en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se vació en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se vació en agentes
-     [agents-erasing] se vació en agentes, borrando lo que estaba en el camino
-     [agents-except] se vació en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se vació en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se vació en actividades
-     [activities-erasing] se vació en actividades, borrando lo que estaba en el camino
-     [activities-except] se vació en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se vació en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se vació en hablantes
-     [speakers-erasing] se vació en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se vació en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se vació en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se vació en la vista de copia de seguridad
+     [backup-erasing] se vació en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se vació en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se vació en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se vació en la vista de agentes
+     [agents-erasing] se vació en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se vació en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se vació en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se vació en la vista de actividades
+     [activities-erasing] se vació en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se vació en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se vació en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se vació en la vista de hablantes
+     [speakers-erasing] se vació en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se vació en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se vació en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se vació desde la línea de comandos
      [cli-erasing] se vació desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se vació desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -834,18 +834,18 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [transcripts-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo
-     [body-erasing] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se quitó porque "dejar fuera otras voces" estaba activado en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se quitó porque "dejar fuera otras voces" estaba activado en la importación
-     [import-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la importación, borrando lo que estaba en el camino
-     [import-except] se quitó porque "dejar fuera otras voces" estaba activado en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se quitó porque "dejar fuera otras voces" estaba activado en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se quitó porque "dejar fuera otras voces" estaba activado en entidades
-     [entities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en entidades, borrando lo que estaba en el camino
-     [entities-except] se quitó porque "dejar fuera otras voces" estaba activado en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se quitó porque "dejar fuera otras voces" estaba activado en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo
+     [body-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones
+     [import-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades
+     [entities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se quitó porque "dejar fuera otras voces" estaba activado en la configuración
      [settings-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -854,22 +854,22 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [home-erasing] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
      [home-except] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
      [home-both] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad
-     [backup-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se quitó porque "dejar fuera otras voces" estaba activado en agentes
-     [agents-erasing] se quitó porque "dejar fuera otras voces" estaba activado en agentes, borrando lo que estaba en el camino
-     [agents-except] se quitó porque "dejar fuera otras voces" estaba activado en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se quitó porque "dejar fuera otras voces" estaba activado en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se quitó porque "dejar fuera otras voces" estaba activado en actividades
-     [activities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en actividades, borrando lo que estaba en el camino
-     [activities-except] se quitó porque "dejar fuera otras voces" estaba activado en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se quitó porque "dejar fuera otras voces" estaba activado en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se quitó porque "dejar fuera otras voces" estaba activado en hablantes
-     [speakers-erasing] se quitó porque "dejar fuera otras voces" estaba activado en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se quitó porque "dejar fuera otras voces" estaba activado en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se quitó porque "dejar fuera otras voces" estaba activado en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad
+     [backup-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes
+     [agents-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades
+     [activities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes
+     [speakers-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos
      [cli-erasing] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -885,18 +885,18 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [transcripts-erasing] se borró en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se borró en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se borró en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se borró en el cuerpo
-     [body-erasing] se borró en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se borró en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se borró en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se borró en la importación
-     [import-erasing] se borró en la importación, borrando lo que estaba en el camino
-     [import-except] se borró en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se borró en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se borró en entidades
-     [entities-erasing] se borró en entidades, borrando lo que estaba en el camino
-     [entities-except] se borró en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se borró en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se borró en la vista del cuerpo
+     [body-erasing] se borró en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se borró en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se borró en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se borró en la vista de importaciones
+     [import-erasing] se borró en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se borró en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se borró en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se borró en la vista de entidades
+     [entities-erasing] se borró en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se borró en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se borró en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se borró en la configuración
      [settings-erasing] se borró en la configuración, borrando lo que estaba en el camino
      [settings-except] se borró en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -905,22 +905,22 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [home-erasing] se borró en la página de hoy, borrando lo que estaba en el camino
      [home-except] se borró en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se borró en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se borró en la copia de seguridad
-     [backup-erasing] se borró en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se borró en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se borró en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se borró en agentes
-     [agents-erasing] se borró en agentes, borrando lo que estaba en el camino
-     [agents-except] se borró en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se borró en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se borró en actividades
-     [activities-erasing] se borró en actividades, borrando lo que estaba en el camino
-     [activities-except] se borró en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se borró en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se borró en hablantes
-     [speakers-erasing] se borró en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se borró en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se borró en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se borró en la vista de copia de seguridad
+     [backup-erasing] se borró en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se borró en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se borró en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se borró en la vista de agentes
+     [agents-erasing] se borró en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se borró en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se borró en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se borró en la vista de actividades
+     [activities-erasing] se borró en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se borró en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se borró en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se borró en la vista de hablantes
+     [speakers-erasing] se borró en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se borró en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se borró en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se borró desde la línea de comandos
      [cli-erasing] se borró desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se borró desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -936,18 +936,18 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [transcripts-erasing] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [transcripts-except] en la vista recuerdos, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
      [transcripts-both] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-plain] desde "cuerpo" se borró en la fecha programada
-     [body-erasing] desde "cuerpo" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [body-except] desde "cuerpo" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-both] desde "cuerpo" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-plain] desde "importación" se borró en la fecha programada
-     [import-erasing] desde "importación" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [import-except] desde "importación" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-both] desde "importación" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-plain] desde "entidades" se borró en la fecha programada
-     [entities-erasing] desde "entidades" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [entities-except] desde "entidades" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-both] desde "entidades" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-plain] en la vista del cuerpo, se borró en la fecha programada
+     [body-erasing] en la vista del cuerpo, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [body-except] en la vista del cuerpo, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-both] en la vista del cuerpo, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-plain] en la vista de importaciones, se borró en la fecha programada
+     [import-erasing] en la vista de importaciones, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [import-except] en la vista de importaciones, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-both] en la vista de importaciones, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-plain] en la vista de entidades, se borró en la fecha programada
+     [entities-erasing] en la vista de entidades, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [entities-except] en la vista de entidades, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-both] en la vista de entidades, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-plain] desde "configuración" se borró en la fecha programada
      [settings-erasing] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -956,22 +956,22 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [home-erasing] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación
      [home-except] se borró en la fecha programada en la página de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
      [home-both] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [backup-plain] desde "copia de seguridad" se borró en la fecha programada
-     [backup-erasing] desde "copia de seguridad" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [backup-except] desde "copia de seguridad" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [backup-both] desde "copia de seguridad" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-plain] desde "agentes" se borró en la fecha programada
-     [agents-erasing] desde "agentes" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [agents-except] desde "agentes" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-both] desde "agentes" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-plain] desde "actividades" se borró en la fecha programada
-     [activities-erasing] desde "actividades" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [activities-except] desde "actividades" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-both] desde "actividades" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-plain] desde "hablantes" se borró en la fecha programada
-     [speakers-erasing] desde "hablantes" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [speakers-except] desde "hablantes" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-both] desde "hablantes" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [backup-plain] en la vista de copia de seguridad, se borró en la fecha programada
+     [backup-erasing] en la vista de copia de seguridad, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [backup-except] en la vista de copia de seguridad, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [backup-both] en la vista de copia de seguridad, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-plain] en la vista de agentes, se borró en la fecha programada
+     [agents-erasing] en la vista de agentes, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [agents-except] en la vista de agentes, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-both] en la vista de agentes, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-plain] en la vista de actividades, se borró en la fecha programada
+     [activities-erasing] en la vista de actividades, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [activities-except] en la vista de actividades, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-both] en la vista de actividades, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-plain] en la vista de hablantes, se borró en la fecha programada
+     [speakers-erasing] en la vista de hablantes, se borró en la fecha programada. se borró el contenido que impedía la recuperación
+     [speakers-except] en la vista de hablantes, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-both] en la vista de hablantes, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-plain] desde la línea de comandos se borró en la fecha programada
      [cli-erasing] desde la línea de comandos se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -987,18 +987,18 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [transcripts-erasing] se recuperó en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se recuperó en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se recuperó en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se recuperó en el cuerpo
-     [body-erasing] se recuperó en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se recuperó en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se recuperó en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se recuperó en la importación
-     [import-erasing] se recuperó en la importación, borrando lo que estaba en el camino
-     [import-except] se recuperó en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se recuperó en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se recuperó en entidades
-     [entities-erasing] se recuperó en entidades, borrando lo que estaba en el camino
-     [entities-except] se recuperó en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se recuperó en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se recuperó en la vista del cuerpo
+     [body-erasing] se recuperó en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se recuperó en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se recuperó en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se recuperó en la vista de importaciones
+     [import-erasing] se recuperó en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se recuperó en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se recuperó en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se recuperó en la vista de entidades
+     [entities-erasing] se recuperó en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se recuperó en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se recuperó en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se recuperó en la configuración
      [settings-erasing] se recuperó en la configuración, borrando lo que estaba en el camino
      [settings-except] se recuperó en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -1007,22 +1007,22 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [home-erasing] se recuperó en la página de hoy, borrando lo que estaba en el camino
      [home-except] se recuperó en la página de hoy, excepto notas en facetas que ya no están en tu diario
      [home-both] se recuperó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se recuperó en la copia de seguridad
-     [backup-erasing] se recuperó en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se recuperó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se recuperó en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se recuperó en agentes
-     [agents-erasing] se recuperó en agentes, borrando lo que estaba en el camino
-     [agents-except] se recuperó en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se recuperó en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se recuperó en actividades
-     [activities-erasing] se recuperó en actividades, borrando lo que estaba en el camino
-     [activities-except] se recuperó en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se recuperó en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se recuperó en hablantes
-     [speakers-erasing] se recuperó en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se recuperó en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se recuperó en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se recuperó en la vista de copia de seguridad
+     [backup-erasing] se recuperó en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se recuperó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se recuperó en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se recuperó en la vista de agentes
+     [agents-erasing] se recuperó en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se recuperó en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se recuperó en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se recuperó en la vista de actividades
+     [activities-erasing] se recuperó en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se recuperó en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se recuperó en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se recuperó en la vista de hablantes
+     [speakers-erasing] se recuperó en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se recuperó en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se recuperó en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se recuperó desde la línea de comandos
      [cli-erasing] se recuperó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se recuperó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
@@ -1038,18 +1038,18 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [transcripts-erasing] se movió a la papelera en la vista recuerdos, borrando lo que estaba en el camino
      [transcripts-except] se movió a la papelera en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
      [transcripts-both] se movió a la papelera en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se movió a la papelera en el cuerpo
-     [body-erasing] se movió a la papelera en el cuerpo, borrando lo que estaba en el camino
-     [body-except] se movió a la papelera en el cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se movió a la papelera en el cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se movió a la papelera en la importación
-     [import-erasing] se movió a la papelera en la importación, borrando lo que estaba en el camino
-     [import-except] se movió a la papelera en la importación, excepto notas en facetas que ya no están en tu diario
-     [import-both] se movió a la papelera en la importación, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se movió a la papelera en entidades
-     [entities-erasing] se movió a la papelera en entidades, borrando lo que estaba en el camino
-     [entities-except] se movió a la papelera en entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se movió a la papelera en entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se movió a la papelera en la vista del cuerpo
+     [body-erasing] se movió a la papelera en la vista del cuerpo, borrando lo que estaba en el camino
+     [body-except] se movió a la papelera en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
+     [body-both] se movió a la papelera en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se movió a la papelera en la vista de importaciones
+     [import-erasing] se movió a la papelera en la vista de importaciones, borrando lo que estaba en el camino
+     [import-except] se movió a la papelera en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
+     [import-both] se movió a la papelera en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se movió a la papelera en la vista de entidades
+     [entities-erasing] se movió a la papelera en la vista de entidades, borrando lo que estaba en el camino
+     [entities-except] se movió a la papelera en la vista de entidades, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se movió a la papelera en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [settings-plain] se movió a la papelera en la configuración
      [settings-erasing] se movió a la papelera en la configuración, borrando lo que estaba en el camino
      [settings-except] se movió a la papelera en la configuración, excepto notas en facetas que ya no están en tu diario
@@ -1058,22 +1058,22 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [home-erasing] se movió a la papelera en la página de originales, borrando lo que estaba en el camino
      [home-except] se movió a la papelera en la página de originales, excepto notas en facetas que ya no están en tu diario
      [home-both] se movió a la papelera en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se movió a la papelera en la copia de seguridad
-     [backup-erasing] se movió a la papelera en la copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se movió a la papelera en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se movió a la papelera en la copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se movió a la papelera en agentes
-     [agents-erasing] se movió a la papelera en agentes, borrando lo que estaba en el camino
-     [agents-except] se movió a la papelera en agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se movió a la papelera en agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se movió a la papelera en actividades
-     [activities-erasing] se movió a la papelera en actividades, borrando lo que estaba en el camino
-     [activities-except] se movió a la papelera en actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se movió a la papelera en actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se movió a la papelera en hablantes
-     [speakers-erasing] se movió a la papelera en hablantes, borrando lo que estaba en el camino
-     [speakers-except] se movió a la papelera en hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se movió a la papelera en hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se movió a la papelera en la vista de copia de seguridad
+     [backup-erasing] se movió a la papelera en la vista de copia de seguridad, borrando lo que estaba en el camino
+     [backup-except] se movió a la papelera en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se movió a la papelera en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se movió a la papelera en la vista de agentes
+     [agents-erasing] se movió a la papelera en la vista de agentes, borrando lo que estaba en el camino
+     [agents-except] se movió a la papelera en la vista de agentes, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se movió a la papelera en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se movió a la papelera en la vista de actividades
+     [activities-erasing] se movió a la papelera en la vista de actividades, borrando lo que estaba en el camino
+     [activities-except] se movió a la papelera en la vista de actividades, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se movió a la papelera en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se movió a la papelera en la vista de hablantes
+     [speakers-erasing] se movió a la papelera en la vista de hablantes, borrando lo que estaba en el camino
+     [speakers-except] se movió a la papelera en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se movió a la papelera en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [cli-plain] se movió a la papelera desde la línea de comandos
      [cli-erasing] se movió a la papelera desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se movió a la papelera desde la línea de comandos, excepto notas en facetas que ya no están en tu diario

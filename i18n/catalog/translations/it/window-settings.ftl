@@ -1846,18 +1846,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo dai tuoi backup
-     [body-erasing] rimosso nel corpo dai tuoi backup, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione dai tuoi backup
-     [import-erasing] rimosso nell'importazione dai tuoi backup, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità dai tuoi backup
-     [entities-erasing] rimosso nelle entità dai tuoi backup, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo dai tuoi backup
+     [body-erasing] rimosso nella vista del corpo dai tuoi backup, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni dai tuoi backup
+     [import-erasing] rimosso nella vista delle importazioni dai tuoi backup, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità dai tuoi backup
+     [entities-erasing] rimosso nella vista delle entità dai tuoi backup, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni dai tuoi backup
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
@@ -1870,18 +1870,18 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [backup-erasing] rimosso dai tuoi backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
      [backup-both] rimosso dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti dai tuoi backup
-     [agents-erasing] rimosso negli agenti dai tuoi backup, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività dai tuoi backup
-     [activities-erasing] rimosso nelle attività dai tuoi backup, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti dai tuoi backup
-     [speakers-erasing] rimosso nei parlanti dai tuoi backup, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti dai tuoi backup
+     [agents-erasing] rimosso nella vista degli agenti dai tuoi backup, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività dai tuoi backup
+     [activities-erasing] rimosso nella vista delle attività dai tuoi backup, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti dai tuoi backup
+     [speakers-erasing] rimosso nella vista dei parlanti dai tuoi backup, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando dai tuoi backup
      [cli-erasing] rimosso dalla riga di comando dai tuoi backup, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
@@ -1897,18 +1897,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [body-erasing] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [import-erasing] rimosso nell'importazione dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [entities-erasing] rimosso nelle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [body-erasing] rimosso nella vista del corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [import-erasing] rimosso nella vista delle importazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [entities-erasing] rimosso nella vista delle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
@@ -1921,18 +1921,18 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [backup-erasing] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
      [backup-both] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [agents-erasing] rimosso negli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [activities-erasing] rimosso nelle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [speakers-erasing] rimosso nei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [agents-erasing] rimosso nella vista degli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [activities-erasing] rimosso nella vista delle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [speakers-erasing] rimosso nella vista dei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [cli-erasing] rimosso dalla riga di comando dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
@@ -1948,18 +1948,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [transcripts-except] rimosso nella vista ricordi dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [transcripts-both] rimosso nella vista ricordi dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [body-plain] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [body-erasing] rimosso nel corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [body-except] rimosso nel corpo dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [body-both] rimosso nel corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [import-plain] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [import-erasing] rimosso nell'importazione dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [import-except] rimosso nell'importazione dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [import-both] rimosso nell'importazione dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [entities-plain] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [entities-erasing] rimosso nelle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [entities-except] rimosso nelle entità dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [entities-both] rimosso nelle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [body-plain] rimosso nella vista del corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [body-erasing] rimosso nella vista del corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [body-except] rimosso nella vista del corpo dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [body-both] rimosso nella vista del corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [import-plain] rimosso nella vista delle importazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [import-erasing] rimosso nella vista delle importazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [import-except] rimosso nella vista delle importazioni dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [import-both] rimosso nella vista delle importazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [entities-plain] rimosso nella vista delle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [entities-erasing] rimosso nella vista delle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [entities-except] rimosso nella vista delle entità dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [entities-both] rimosso nella vista delle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [settings-plain] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [settings-except] rimosso nelle impostazioni dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
@@ -1972,18 +1972,18 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [backup-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [backup-except] rimosso dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [backup-both] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [agents-plain] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [agents-erasing] rimosso negli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [agents-except] rimosso negli agenti dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [agents-both] rimosso negli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [activities-plain] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [activities-erasing] rimosso nelle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [activities-except] rimosso nelle attività dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [activities-both] rimosso nelle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [speakers-plain] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [speakers-erasing] rimosso nei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [speakers-except] rimosso nei parlanti dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [speakers-both] rimosso nei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [agents-plain] rimosso nella vista degli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [agents-erasing] rimosso nella vista degli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [agents-except] rimosso nella vista degli agenti dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [agents-both] rimosso nella vista degli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [activities-plain] rimosso nella vista delle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [activities-erasing] rimosso nella vista delle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [activities-except] rimosso nella vista delle attività dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [activities-both] rimosso nella vista delle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [speakers-plain] rimosso nella vista dei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [speakers-erasing] rimosso nella vista dei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [speakers-except] rimosso nella vista dei parlanti dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [speakers-both] rimosso nella vista dei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [cli-plain] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [cli-erasing] rimosso dalla riga di comando dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [cli-except] rimosso dalla riga di comando dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
@@ -1999,18 +1999,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [transcripts-erasing] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione
-     [body-erasing] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione dai tuoi backup, ma delle copie possono restare in archiviazione
-     [import-erasing] rimosso nell'importazione dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità dai tuoi backup, ma delle copie possono restare in archiviazione
-     [entities-erasing] rimosso nelle entità dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo dai tuoi backup, ma delle copie possono restare in archiviazione
+     [body-erasing] rimosso nella vista del corpo dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni dai tuoi backup, ma delle copie possono restare in archiviazione
+     [import-erasing] rimosso nella vista delle importazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità dai tuoi backup, ma delle copie possono restare in archiviazione
+     [entities-erasing] rimosso nella vista delle entità dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2023,18 +2023,18 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [backup-erasing] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
      [backup-both] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti dai tuoi backup, ma delle copie possono restare in archiviazione
-     [agents-erasing] rimosso negli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività dai tuoi backup, ma delle copie possono restare in archiviazione
-     [activities-erasing] rimosso nelle attività dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione
-     [speakers-erasing] rimosso nei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti dai tuoi backup, ma delle copie possono restare in archiviazione
+     [agents-erasing] rimosso nella vista degli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività dai tuoi backup, ma delle copie possono restare in archiviazione
+     [activities-erasing] rimosso nella vista delle attività dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione
+     [speakers-erasing] rimosso nella vista dei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando dai tuoi backup, ma delle copie possono restare in archiviazione
      [cli-erasing] rimosso dalla riga di comando dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2050,18 +2050,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [transcripts-erasing] eliminato nella vista ricordi quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [transcripts-except] eliminato nella vista ricordi quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] eliminato nella vista ricordi quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] eliminato nel corpo quando hai disattivato il backup
-     [body-erasing] eliminato nel corpo quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [body-except] eliminato nel corpo quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] eliminato nel corpo quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] eliminato nell'importazione quando hai disattivato il backup
-     [import-erasing] eliminato nell'importazione quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [import-except] eliminato nell'importazione quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] eliminato nell'importazione quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] eliminato nelle entità quando hai disattivato il backup
-     [entities-erasing] eliminato nelle entità quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [entities-except] eliminato nelle entità quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] eliminato nelle entità quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] eliminato nella vista del corpo quando hai disattivato il backup
+     [body-erasing] eliminato nella vista del corpo quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [body-except] eliminato nella vista del corpo quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] eliminato nella vista del corpo quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] eliminato nella vista delle importazioni quando hai disattivato il backup
+     [import-erasing] eliminato nella vista delle importazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [import-except] eliminato nella vista delle importazioni quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] eliminato nella vista delle importazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] eliminato nella vista delle entità quando hai disattivato il backup
+     [entities-erasing] eliminato nella vista delle entità quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [entities-except] eliminato nella vista delle entità quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] eliminato nella vista delle entità quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] eliminato nelle impostazioni quando hai disattivato il backup
      [settings-erasing] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2074,18 +2074,18 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [backup-erasing] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
      [backup-both] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] eliminato negli agenti quando hai disattivato il backup
-     [agents-erasing] eliminato negli agenti quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [agents-except] eliminato negli agenti quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] eliminato negli agenti quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] eliminato nelle attività quando hai disattivato il backup
-     [activities-erasing] eliminato nelle attività quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [activities-except] eliminato nelle attività quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] eliminato nelle attività quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] eliminato nei parlanti quando hai disattivato il backup
-     [speakers-erasing] eliminato nei parlanti quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [speakers-except] eliminato nei parlanti quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] eliminato nei parlanti quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] eliminato nella vista degli agenti quando hai disattivato il backup
+     [agents-erasing] eliminato nella vista degli agenti quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [agents-except] eliminato nella vista degli agenti quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] eliminato nella vista degli agenti quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] eliminato nella vista delle attività quando hai disattivato il backup
+     [activities-erasing] eliminato nella vista delle attività quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [activities-except] eliminato nella vista delle attività quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] eliminato nella vista delle attività quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] eliminato nella vista dei parlanti quando hai disattivato il backup
+     [speakers-erasing] eliminato nella vista dei parlanti quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [speakers-except] eliminato nella vista dei parlanti quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] eliminato nella vista dei parlanti quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] eliminato dalla riga di comando quando hai disattivato il backup
      [cli-erasing] eliminato dalla riga di comando quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [cli-except] eliminato dalla riga di comando quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2101,18 +2101,18 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [transcripts-erasing] unita nella vista ricordi a un'altra faccetta, cancellando ciò che era d'intralcio
      [transcripts-except] unita nella vista ricordi a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] unita nella vista ricordi a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] unita nel corpo a un'altra faccetta
-     [body-erasing] unita nel corpo a un'altra faccetta, cancellando ciò che era d'intralcio
-     [body-except] unita nel corpo a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] unita nel corpo a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] unita nell'importazione a un'altra faccetta
-     [import-erasing] unita nell'importazione a un'altra faccetta, cancellando ciò che era d'intralcio
-     [import-except] unita nell'importazione a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] unita nell'importazione a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] unita nelle entità a un'altra faccetta
-     [entities-erasing] unita nelle entità a un'altra faccetta, cancellando ciò che era d'intralcio
-     [entities-except] unita nelle entità a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] unita nelle entità a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] unita nella vista del corpo a un'altra faccetta
+     [body-erasing] unita nella vista del corpo a un'altra faccetta, cancellando ciò che era d'intralcio
+     [body-except] unita nella vista del corpo a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] unita nella vista del corpo a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] unita nella vista delle importazioni a un'altra faccetta
+     [import-erasing] unita nella vista delle importazioni a un'altra faccetta, cancellando ciò che era d'intralcio
+     [import-except] unita nella vista delle importazioni a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] unita nella vista delle importazioni a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] unita nella vista delle entità a un'altra faccetta
+     [entities-erasing] unita nella vista delle entità a un'altra faccetta, cancellando ciò che era d'intralcio
+     [entities-except] unita nella vista delle entità a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] unita nella vista delle entità a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] unita nelle impostazioni a un'altra faccetta
      [settings-erasing] unita nelle impostazioni a un'altra faccetta, cancellando ciò che era d'intralcio
      [settings-except] unita nelle impostazioni a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
@@ -2121,22 +2121,22 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [home-erasing] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio
      [home-except] unita nella pagina "oggi" a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
      [home-both] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] unita nel backup a un'altra faccetta
-     [backup-erasing] unita nel backup a un'altra faccetta, cancellando ciò che era d'intralcio
-     [backup-except] unita nel backup a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] unita nel backup a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] unita negli agenti a un'altra faccetta
-     [agents-erasing] unita negli agenti a un'altra faccetta, cancellando ciò che era d'intralcio
-     [agents-except] unita negli agenti a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] unita negli agenti a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] unita nelle attività a un'altra faccetta
-     [activities-erasing] unita nelle attività a un'altra faccetta, cancellando ciò che era d'intralcio
-     [activities-except] unita nelle attività a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] unita nelle attività a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] unita nei parlanti a un'altra faccetta
-     [speakers-erasing] unita nei parlanti a un'altra faccetta, cancellando ciò che era d'intralcio
-     [speakers-except] unita nei parlanti a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] unita nei parlanti a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] unita nella vista del backup a un'altra faccetta
+     [backup-erasing] unita nella vista del backup a un'altra faccetta, cancellando ciò che era d'intralcio
+     [backup-except] unita nella vista del backup a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] unita nella vista del backup a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] unita nella vista degli agenti a un'altra faccetta
+     [agents-erasing] unita nella vista degli agenti a un'altra faccetta, cancellando ciò che era d'intralcio
+     [agents-except] unita nella vista degli agenti a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] unita nella vista degli agenti a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] unita nella vista delle attività a un'altra faccetta
+     [activities-erasing] unita nella vista delle attività a un'altra faccetta, cancellando ciò che era d'intralcio
+     [activities-except] unita nella vista delle attività a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] unita nella vista delle attività a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] unita nella vista dei parlanti a un'altra faccetta
+     [speakers-erasing] unita nella vista dei parlanti a un'altra faccetta, cancellando ciò che era d'intralcio
+     [speakers-except] unita nella vista dei parlanti a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] unita nella vista dei parlanti a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] unita dalla riga di comando a un'altra faccetta
      [cli-erasing] unita dalla riga di comando a un'altra faccetta, cancellando ciò che era d'intralcio
      [cli-except] unita dalla riga di comando a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
@@ -2152,18 +2152,18 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [transcripts-erasing] eliminazione terminata nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] eliminazione terminata nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] eliminazione terminata nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] eliminazione terminata nel corpo
-     [body-erasing] eliminazione terminata nel corpo, cancellando ciò che era d'intralcio
-     [body-except] eliminazione terminata nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] eliminazione terminata nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] eliminazione terminata nell'importazione
-     [import-erasing] eliminazione terminata nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] eliminazione terminata nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] eliminazione terminata nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] eliminazione terminata nelle entità
-     [entities-erasing] eliminazione terminata nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] eliminazione terminata nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] eliminazione terminata nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] eliminazione terminata nella vista del corpo
+     [body-erasing] eliminazione terminata nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] eliminazione terminata nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] eliminazione terminata nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] eliminazione terminata nella vista delle importazioni
+     [import-erasing] eliminazione terminata nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] eliminazione terminata nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] eliminazione terminata nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] eliminazione terminata nella vista delle entità
+     [entities-erasing] eliminazione terminata nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] eliminazione terminata nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] eliminazione terminata nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] eliminazione terminata nelle impostazioni
      [settings-erasing] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminazione terminata nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2172,22 +2172,22 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [home-erasing] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio
      [home-except] eliminazione terminata nella pagina degli originali, tranne le note in faccette che non sono più nel tuo diario
      [home-both] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] eliminazione terminata nel backup
-     [backup-erasing] eliminazione terminata nel backup, cancellando ciò che era d'intralcio
-     [backup-except] eliminazione terminata nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] eliminazione terminata nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] eliminazione terminata negli agenti
-     [agents-erasing] eliminazione terminata negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] eliminazione terminata negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] eliminazione terminata negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] eliminazione terminata nelle attività
-     [activities-erasing] eliminazione terminata nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] eliminazione terminata nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] eliminazione terminata nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] eliminazione terminata nei parlanti
-     [speakers-erasing] eliminazione terminata nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] eliminazione terminata nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] eliminazione terminata nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] eliminazione terminata nella vista del backup
+     [backup-erasing] eliminazione terminata nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] eliminazione terminata nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] eliminazione terminata nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] eliminazione terminata nella vista degli agenti
+     [agents-erasing] eliminazione terminata nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] eliminazione terminata nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] eliminazione terminata nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] eliminazione terminata nella vista delle attività
+     [activities-erasing] eliminazione terminata nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] eliminazione terminata nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] eliminazione terminata nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] eliminazione terminata nella vista dei parlanti
+     [speakers-erasing] eliminazione terminata nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] eliminazione terminata nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] eliminazione terminata nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] eliminazione terminata dalla riga di comando
      [cli-erasing] eliminazione terminata dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] eliminazione terminata dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2203,18 +2203,18 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [transcripts-erasing] rimosso nella vista ricordi dopo la tua approvazione, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo dopo la tua approvazione
-     [body-erasing] rimosso nel corpo dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione dopo la tua approvazione
-     [import-erasing] rimosso nell'importazione dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità dopo la tua approvazione
-     [entities-erasing] rimosso nelle entità dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo dopo la tua approvazione
+     [body-erasing] rimosso nella vista del corpo dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni dopo la tua approvazione
+     [import-erasing] rimosso nella vista delle importazioni dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità dopo la tua approvazione
+     [entities-erasing] rimosso nella vista delle entità dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni dopo la tua approvazione
      [settings-erasing] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2223,22 +2223,22 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [home-erasing] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio
      [home-except] rimosso nella pagina degli originali dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
      [home-both] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] rimosso nel backup dopo la tua approvazione
-     [backup-erasing] rimosso nel backup dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [backup-except] rimosso nel backup dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] rimosso nel backup dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti dopo la tua approvazione
-     [agents-erasing] rimosso negli agenti dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività dopo la tua approvazione
-     [activities-erasing] rimosso nelle attività dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti dopo la tua approvazione
-     [speakers-erasing] rimosso nei parlanti dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] rimosso nella vista del backup dopo la tua approvazione
+     [backup-erasing] rimosso nella vista del backup dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [backup-except] rimosso nella vista del backup dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] rimosso nella vista del backup dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti dopo la tua approvazione
+     [agents-erasing] rimosso nella vista degli agenti dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività dopo la tua approvazione
+     [activities-erasing] rimosso nella vista delle attività dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti dopo la tua approvazione
+     [speakers-erasing] rimosso nella vista dei parlanti dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando dopo la tua approvazione
      [cli-erasing] rimosso dalla riga di comando dopo la tua approvazione, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2254,18 +2254,18 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [transcripts-erasing] rimosso nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo
-     [body-erasing] rimosso nel corpo, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione
-     [import-erasing] rimosso nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità
-     [entities-erasing] rimosso nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo
+     [body-erasing] rimosso nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni
+     [import-erasing] rimosso nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità
+     [entities-erasing] rimosso nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni
      [settings-erasing] rimosso nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2274,22 +2274,22 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [home-erasing] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio
      [home-except] rimosso nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
      [home-both] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] rimosso nel backup
-     [backup-erasing] rimosso nel backup, cancellando ciò che era d'intralcio
-     [backup-except] rimosso nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] rimosso nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti
-     [agents-erasing] rimosso negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività
-     [activities-erasing] rimosso nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti
-     [speakers-erasing] rimosso nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] rimosso nella vista del backup
+     [backup-erasing] rimosso nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] rimosso nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] rimosso nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti
+     [agents-erasing] rimosso nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività
+     [activities-erasing] rimosso nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti
+     [speakers-erasing] rimosso nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando
      [cli-erasing] rimosso dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2305,18 +2305,18 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [transcripts-erasing] eliminato nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] eliminato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] eliminato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] eliminato nel corpo
-     [body-erasing] eliminato nel corpo, cancellando ciò che era d'intralcio
-     [body-except] eliminato nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] eliminato nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] eliminato nell'importazione
-     [import-erasing] eliminato nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] eliminato nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] eliminato nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] eliminato nelle entità
-     [entities-erasing] eliminato nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] eliminato nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] eliminato nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] eliminato nella vista del corpo
+     [body-erasing] eliminato nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] eliminato nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] eliminato nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] eliminato nella vista delle importazioni
+     [import-erasing] eliminato nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] eliminato nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] eliminato nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] eliminato nella vista delle entità
+     [entities-erasing] eliminato nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] eliminato nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] eliminato nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] eliminato nelle impostazioni
      [settings-erasing] eliminato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2325,22 +2325,22 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [home-erasing] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio
      [home-except] eliminato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
      [home-both] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] eliminato nel backup
-     [backup-erasing] eliminato nel backup, cancellando ciò che era d'intralcio
-     [backup-except] eliminato nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] eliminato nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] eliminato negli agenti
-     [agents-erasing] eliminato negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] eliminato negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] eliminato negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] eliminato nelle attività
-     [activities-erasing] eliminato nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] eliminato nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] eliminato nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] eliminato nei parlanti
-     [speakers-erasing] eliminato nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] eliminato nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] eliminato nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] eliminato nella vista del backup
+     [backup-erasing] eliminato nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] eliminato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] eliminato nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] eliminato nella vista degli agenti
+     [agents-erasing] eliminato nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] eliminato nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] eliminato nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] eliminato nella vista delle attività
+     [activities-erasing] eliminato nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] eliminato nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] eliminato nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] eliminato nella vista dei parlanti
+     [speakers-erasing] eliminato nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] eliminato nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] eliminato nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] eliminato dalla riga di comando
      [cli-erasing] eliminato dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] eliminato dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2356,18 +2356,18 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [transcripts-erasing] svuotato nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] svuotato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] svuotato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] svuotato nel corpo
-     [body-erasing] svuotato nel corpo, cancellando ciò che era d'intralcio
-     [body-except] svuotato nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] svuotato nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] svuotato nell'importazione
-     [import-erasing] svuotato nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] svuotato nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] svuotato nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] svuotato nelle entità
-     [entities-erasing] svuotato nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] svuotato nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] svuotato nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] svuotato nella vista del corpo
+     [body-erasing] svuotato nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] svuotato nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] svuotato nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] svuotato nella vista delle importazioni
+     [import-erasing] svuotato nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] svuotato nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] svuotato nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] svuotato nella vista delle entità
+     [entities-erasing] svuotato nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] svuotato nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] svuotato nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] svuotato nelle impostazioni
      [settings-erasing] svuotato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] svuotato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2376,22 +2376,22 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [home-erasing] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio
      [home-except] svuotato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
      [home-both] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] svuotato nel backup
-     [backup-erasing] svuotato nel backup, cancellando ciò che era d'intralcio
-     [backup-except] svuotato nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] svuotato nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] svuotato negli agenti
-     [agents-erasing] svuotato negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] svuotato negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] svuotato negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] svuotato nelle attività
-     [activities-erasing] svuotato nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] svuotato nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] svuotato nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] svuotato nei parlanti
-     [speakers-erasing] svuotato nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] svuotato nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] svuotato nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] svuotato nella vista del backup
+     [backup-erasing] svuotato nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] svuotato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] svuotato nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] svuotato nella vista degli agenti
+     [agents-erasing] svuotato nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] svuotato nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] svuotato nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] svuotato nella vista delle attività
+     [activities-erasing] svuotato nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] svuotato nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] svuotato nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] svuotato nella vista dei parlanti
+     [speakers-erasing] svuotato nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] svuotato nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] svuotato nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] svuotato dalla riga di comando
      [cli-erasing] svuotato dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] svuotato dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2407,18 +2407,18 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [transcripts-erasing] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [transcripts-except] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] rimosso nella vista ricordi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo perché "lascia fuori le altre voci" era attivo
-     [body-erasing] rimosso nel corpo perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione perché "lascia fuori le altre voci" era attivo
-     [import-erasing] rimosso nell'importazione perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità perché "lascia fuori le altre voci" era attivo
-     [entities-erasing] rimosso nelle entità perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] rimosso nella vista del corpo perché "lascia fuori le altre voci" era attivo
+     [body-erasing] rimosso nella vista del corpo perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [body-except] rimosso nella vista del corpo perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] rimosso nella vista del corpo perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] rimosso nella vista delle importazioni perché "lascia fuori le altre voci" era attivo
+     [import-erasing] rimosso nella vista delle importazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [import-except] rimosso nella vista delle importazioni perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] rimosso nella vista delle importazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] rimosso nella vista delle entità perché "lascia fuori le altre voci" era attivo
+     [entities-erasing] rimosso nella vista delle entità perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [entities-except] rimosso nella vista delle entità perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] rimosso nella vista delle entità perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo
      [settings-erasing] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
@@ -2427,22 +2427,22 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [home-erasing] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [home-except] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
      [home-both] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] rimosso nel backup perché "lascia fuori le altre voci" era attivo
-     [backup-erasing] rimosso nel backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [backup-except] rimosso nel backup perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] rimosso nel backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti perché "lascia fuori le altre voci" era attivo
-     [agents-erasing] rimosso negli agenti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività perché "lascia fuori le altre voci" era attivo
-     [activities-erasing] rimosso nelle attività perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti perché "lascia fuori le altre voci" era attivo
-     [speakers-erasing] rimosso nei parlanti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo
+     [backup-erasing] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [backup-except] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] rimosso nella vista degli agenti perché "lascia fuori le altre voci" era attivo
+     [agents-erasing] rimosso nella vista degli agenti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [agents-except] rimosso nella vista degli agenti perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] rimosso nella vista degli agenti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] rimosso nella vista delle attività perché "lascia fuori le altre voci" era attivo
+     [activities-erasing] rimosso nella vista delle attività perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [activities-except] rimosso nella vista delle attività perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] rimosso nella vista delle attività perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] rimosso nella vista dei parlanti perché "lascia fuori le altre voci" era attivo
+     [speakers-erasing] rimosso nella vista dei parlanti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [speakers-except] rimosso nella vista dei parlanti perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] rimosso nella vista dei parlanti perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] rimosso dalla riga di comando perché "lascia fuori le altre voci" era attivo
      [cli-erasing] rimosso dalla riga di comando perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [cli-except] rimosso dalla riga di comando perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
@@ -2458,18 +2458,18 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [transcripts-erasing] cancellato nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] cancellato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] cancellato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] cancellato nel corpo
-     [body-erasing] cancellato nel corpo, cancellando ciò che era d'intralcio
-     [body-except] cancellato nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] cancellato nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] cancellato nell'importazione
-     [import-erasing] cancellato nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] cancellato nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] cancellato nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] cancellato nelle entità
-     [entities-erasing] cancellato nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] cancellato nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] cancellato nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] cancellato nella vista del corpo
+     [body-erasing] cancellato nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] cancellato nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] cancellato nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] cancellato nella vista delle importazioni
+     [import-erasing] cancellato nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] cancellato nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] cancellato nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] cancellato nella vista delle entità
+     [entities-erasing] cancellato nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] cancellato nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] cancellato nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] cancellato nelle impostazioni
      [settings-erasing] cancellato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2478,22 +2478,22 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [home-erasing] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio
      [home-except] cancellato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
      [home-both] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] cancellato nel backup
-     [backup-erasing] cancellato nel backup, cancellando ciò che era d'intralcio
-     [backup-except] cancellato nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] cancellato nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] cancellato negli agenti
-     [agents-erasing] cancellato negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] cancellato negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] cancellato negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] cancellato nelle attività
-     [activities-erasing] cancellato nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] cancellato nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] cancellato nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] cancellato nei parlanti
-     [speakers-erasing] cancellato nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] cancellato nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] cancellato nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] cancellato nella vista del backup
+     [backup-erasing] cancellato nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] cancellato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] cancellato nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] cancellato nella vista degli agenti
+     [agents-erasing] cancellato nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] cancellato nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] cancellato nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] cancellato nella vista delle attività
+     [activities-erasing] cancellato nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] cancellato nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] cancellato nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] cancellato nella vista dei parlanti
+     [speakers-erasing] cancellato nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] cancellato nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] cancellato nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] cancellato dalla riga di comando
      [cli-erasing] cancellato dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] cancellato dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2509,18 +2509,18 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [transcripts-erasing] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio
      [transcripts-except] cancellato nella vista ricordi alla data prevista, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] cancellato nel corpo alla data prevista
-     [body-erasing] cancellato nel corpo alla data prevista, cancellando ciò che era d'intralcio
-     [body-except] cancellato nel corpo alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] cancellato nel corpo alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] cancellato nell'importazione alla data prevista
-     [import-erasing] cancellato nell'importazione alla data prevista, cancellando ciò che era d'intralcio
-     [import-except] cancellato nell'importazione alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] cancellato nell'importazione alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] cancellato nelle entità alla data prevista
-     [entities-erasing] cancellato nelle entità alla data prevista, cancellando ciò che era d'intralcio
-     [entities-except] cancellato nelle entità alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] cancellato nelle entità alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] cancellato nella vista del corpo alla data prevista
+     [body-erasing] cancellato nella vista del corpo alla data prevista, cancellando ciò che era d'intralcio
+     [body-except] cancellato nella vista del corpo alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] cancellato nella vista del corpo alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] cancellato nella vista delle importazioni alla data prevista
+     [import-erasing] cancellato nella vista delle importazioni alla data prevista, cancellando ciò che era d'intralcio
+     [import-except] cancellato nella vista delle importazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] cancellato nella vista delle importazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] cancellato nella vista delle entità alla data prevista
+     [entities-erasing] cancellato nella vista delle entità alla data prevista, cancellando ciò che era d'intralcio
+     [entities-except] cancellato nella vista delle entità alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] cancellato nella vista delle entità alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] cancellato nelle impostazioni alla data prevista
      [settings-erasing] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
@@ -2529,22 +2529,22 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [home-erasing] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio
      [home-except] cancellato nella pagina "oggi" alla data prevista, tranne le note in faccette che non sono più nel tuo diario
      [home-both] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] cancellato nel backup alla data prevista
-     [backup-erasing] cancellato nel backup alla data prevista, cancellando ciò che era d'intralcio
-     [backup-except] cancellato nel backup alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] cancellato nel backup alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] cancellato negli agenti alla data prevista
-     [agents-erasing] cancellato negli agenti alla data prevista, cancellando ciò che era d'intralcio
-     [agents-except] cancellato negli agenti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] cancellato negli agenti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] cancellato nelle attività alla data prevista
-     [activities-erasing] cancellato nelle attività alla data prevista, cancellando ciò che era d'intralcio
-     [activities-except] cancellato nelle attività alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] cancellato nelle attività alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] cancellato nei parlanti alla data prevista
-     [speakers-erasing] cancellato nei parlanti alla data prevista, cancellando ciò che era d'intralcio
-     [speakers-except] cancellato nei parlanti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] cancellato nei parlanti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] cancellato nella vista del backup alla data prevista
+     [backup-erasing] cancellato nella vista del backup alla data prevista, cancellando ciò che era d'intralcio
+     [backup-except] cancellato nella vista del backup alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] cancellato nella vista del backup alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] cancellato nella vista degli agenti alla data prevista
+     [agents-erasing] cancellato nella vista degli agenti alla data prevista, cancellando ciò che era d'intralcio
+     [agents-except] cancellato nella vista degli agenti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] cancellato nella vista degli agenti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] cancellato nella vista delle attività alla data prevista
+     [activities-erasing] cancellato nella vista delle attività alla data prevista, cancellando ciò che era d'intralcio
+     [activities-except] cancellato nella vista delle attività alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] cancellato nella vista delle attività alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] cancellato nella vista dei parlanti alla data prevista
+     [speakers-erasing] cancellato nella vista dei parlanti alla data prevista, cancellando ciò che era d'intralcio
+     [speakers-except] cancellato nella vista dei parlanti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] cancellato nella vista dei parlanti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] cancellato dalla riga di comando alla data prevista
      [cli-erasing] cancellato dalla riga di comando alla data prevista, cancellando ciò che era d'intralcio
      [cli-except] cancellato dalla riga di comando alla data prevista, tranne le note in faccette che non sono più nel tuo diario
@@ -2560,18 +2560,18 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [transcripts-erasing] recuperato nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] recuperato nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] recuperato nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] recuperato nel corpo
-     [body-erasing] recuperato nel corpo, cancellando ciò che era d'intralcio
-     [body-except] recuperato nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] recuperato nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] recuperato nell'importazione
-     [import-erasing] recuperato nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] recuperato nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] recuperato nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] recuperato nelle entità
-     [entities-erasing] recuperato nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] recuperato nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] recuperato nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] recuperato nella vista del corpo
+     [body-erasing] recuperato nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] recuperato nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] recuperato nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] recuperato nella vista delle importazioni
+     [import-erasing] recuperato nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] recuperato nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] recuperato nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] recuperato nella vista delle entità
+     [entities-erasing] recuperato nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] recuperato nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] recuperato nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] recuperato nelle impostazioni
      [settings-erasing] recuperato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] recuperato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2580,22 +2580,22 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [home-erasing] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio
      [home-except] recuperato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
      [home-both] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] recuperato nel backup
-     [backup-erasing] recuperato nel backup, cancellando ciò che era d'intralcio
-     [backup-except] recuperato nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] recuperato nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] recuperato negli agenti
-     [agents-erasing] recuperato negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] recuperato negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] recuperato negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] recuperato nelle attività
-     [activities-erasing] recuperato nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] recuperato nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] recuperato nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] recuperato nei parlanti
-     [speakers-erasing] recuperato nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] recuperato nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] recuperato nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] recuperato nella vista del backup
+     [backup-erasing] recuperato nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] recuperato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] recuperato nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] recuperato nella vista degli agenti
+     [agents-erasing] recuperato nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] recuperato nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] recuperato nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] recuperato nella vista delle attività
+     [activities-erasing] recuperato nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] recuperato nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] recuperato nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] recuperato nella vista dei parlanti
+     [speakers-erasing] recuperato nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] recuperato nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] recuperato nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] recuperato dalla riga di comando
      [cli-erasing] recuperato dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] recuperato dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
@@ -2611,18 +2611,18 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [transcripts-erasing] spostato nel cestino nella vista ricordi, cancellando ciò che era d'intralcio
      [transcripts-except] spostato nel cestino nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
      [transcripts-both] spostato nel cestino nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] spostato nel cestino nel corpo
-     [body-erasing] spostato nel cestino nel corpo, cancellando ciò che era d'intralcio
-     [body-except] spostato nel cestino nel corpo, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] spostato nel cestino nel corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] spostato nel cestino nell'importazione
-     [import-erasing] spostato nel cestino nell'importazione, cancellando ciò che era d'intralcio
-     [import-except] spostato nel cestino nell'importazione, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] spostato nel cestino nell'importazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] spostato nel cestino nelle entità
-     [entities-erasing] spostato nel cestino nelle entità, cancellando ciò che era d'intralcio
-     [entities-except] spostato nel cestino nelle entità, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] spostato nel cestino nelle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] spostato nel cestino nella vista del corpo
+     [body-erasing] spostato nel cestino nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] spostato nel cestino nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] spostato nel cestino nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] spostato nel cestino nella vista delle importazioni
+     [import-erasing] spostato nel cestino nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] spostato nel cestino nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] spostato nel cestino nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] spostato nel cestino nella vista delle entità
+     [entities-erasing] spostato nel cestino nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] spostato nel cestino nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] spostato nel cestino nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [settings-plain] spostato nel cestino nelle impostazioni
      [settings-erasing] spostato nel cestino nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] spostato nel cestino nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
@@ -2631,22 +2631,22 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [home-erasing] spostato nel cestino nella pagina degli originali, cancellando ciò che era d'intralcio
      [home-except] spostato nel cestino nella pagina degli originali, tranne le note in faccette che non sono più nel tuo diario
      [home-both] spostato nel cestino nella pagina degli originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] spostato nel cestino nel backup
-     [backup-erasing] spostato nel cestino nel backup, cancellando ciò che era d'intralcio
-     [backup-except] spostato nel cestino nel backup, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] spostato nel cestino nel backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] spostato nel cestino negli agenti
-     [agents-erasing] spostato nel cestino negli agenti, cancellando ciò che era d'intralcio
-     [agents-except] spostato nel cestino negli agenti, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] spostato nel cestino negli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] spostato nel cestino nelle attività
-     [activities-erasing] spostato nel cestino nelle attività, cancellando ciò che era d'intralcio
-     [activities-except] spostato nel cestino nelle attività, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] spostato nel cestino nelle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] spostato nel cestino nei parlanti
-     [speakers-erasing] spostato nel cestino nei parlanti, cancellando ciò che era d'intralcio
-     [speakers-except] spostato nel cestino nei parlanti, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] spostato nel cestino nei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] spostato nel cestino nella vista del backup
+     [backup-erasing] spostato nel cestino nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] spostato nel cestino nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] spostato nel cestino nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] spostato nel cestino nella vista degli agenti
+     [agents-erasing] spostato nel cestino nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] spostato nel cestino nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] spostato nel cestino nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] spostato nel cestino nella vista delle attività
+     [activities-erasing] spostato nel cestino nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] spostato nel cestino nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] spostato nel cestino nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] spostato nel cestino nella vista dei parlanti
+     [speakers-erasing] spostato nel cestino nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] spostato nel cestino nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] spostato nel cestino nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [cli-plain] spostato nel cestino dalla riga di comando
      [cli-erasing] spostato nel cestino dalla riga di comando, cancellando ciò che era d'intralcio
      [cli-except] spostato nel cestino dalla riga di comando, tranne le note in faccette che non sono più nel tuo diario
