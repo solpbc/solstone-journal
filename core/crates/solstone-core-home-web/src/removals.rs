@@ -24,7 +24,7 @@ use solstone_core_retention::review_context::{
 use solstone_core_retention_client as retention;
 
 mod groups;
-pub use groups::{group, review};
+pub use groups::{group, review, selection};
 
 const LIST_EMPTY: &str = "list.empty";
 const LIST_READY: &str = "list.ready";

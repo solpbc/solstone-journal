@@ -10,6 +10,7 @@
 //!    into batches. The numbers the owner agrees to are that set's.
 //! 2. [`review`] turns one batch into the review context the writers need, and
 //!    only when every mark in it is still the very mark the owner agreed to.
+//! 3. [`selection`] says what deleting the rows the owner ticked would do.
 //!
 //! A mark is named by its id and its revision together. A mark that was kept
 //! and then offered again has the same id, and is a new question.
@@ -35,13 +36,14 @@ use solstone_core_retention::review_context::{ReviewRefusal, load_at_root, read_
 
 use super::{
     LIST_REGISTER_UNAVAILABLE, LIST_REVIEW_TOO_LARGE, MAX_REVIEW_CONTEXT_BYTES, OUTCOME_UNKNOWN,
-    REQUEST_INVALID, REQUEST_TOO_LARGE, REVIEW_PAGE_SIZE, listed_marks, project_mark,
-    request_response, uncached,
+    REQUEST_INVALID, REQUEST_TOO_LARGE, REVIEW_PAGE_SIZE, action_context, listed_marks,
+    project_mark, request_response, uncached,
 };
 
 const GROUP_READY: &str = "group.ready";
 const REVIEW_READY: &str = "review.ready";
 const REVIEW_CHANGED: &str = "review.changed";
+const SELECTION_READY: &str = "selection.ready";
 
 /// One month and device, as a row above the list.
 #[derive(Debug, Eq, PartialEq, Serialize)]
@@ -391,6 +393,28 @@ fn is_agreed(mark: Option<&Mark>, revision: &str) -> bool {
     mark.is_some_and(|mark| {
         mark.state == MarkState::Marked && mark.revision().as_deref() == Some(revision)
     })
+}
+
+/// Where deleting exactly the rows the owner ticked puts their files. Two rows
+/// can name one file, so no sum over the rows says it.
+///
+/// It takes the body an approval of those rows takes, and answers from that
+/// alone. The register is not read, so the dialog and the approval are about
+/// the same marks, and it is the approval that refuses any that have changed.
+pub async fn selection(body: Result<Bytes, axum::extract::rejection::BytesRejection>) -> Response {
+    let context = match action_context(body) {
+        Ok(context) => context,
+        Err((status, state)) => return uncached(request_response(status, state)),
+    };
+    let files = Files::of(&context.marks().iter().collect::<Vec<_>>());
+    uncached(
+        Json(json!({
+            "state": SELECTION_READY,
+            "to_trash": files.to_trash.len(),
+            "permanent": files.permanent.len(),
+        }))
+        .into_response(),
+    )
 }
 
 fn answered(result: Result<Result<Value, &'static str>, tokio::task::JoinError>) -> Response {

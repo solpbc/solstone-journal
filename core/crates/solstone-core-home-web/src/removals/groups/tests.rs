@@ -4,7 +4,9 @@
 use std::collections::BTreeSet;
 use std::fs;
 
-use axum::body::Bytes;
+use axum::Router;
+use axum::body::{Body, Bytes, to_bytes};
+use axum::http::{Request, StatusCode, header};
 use serde_json::{Value, json};
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::paths::SegmentLayout;
@@ -15,6 +17,9 @@ use solstone_core_retention::archive_proof::{
 use solstone_core_retention::marks::{
     Failure, Mark, MarkId, MarkState, Proposal, Register, RemovalClass,
 };
+
+use solstone_core_retention::review_context::{ReviewContext, ReviewRefusal, check_review_context};
+use tower::ServiceExt;
 
 use super::super::{ReviewPageQuery, originals_total, rendered_review};
 use super::{agreed_batch, agreed_set, groups, review_batch};
@@ -577,4 +582,168 @@ fn an_offer_from_another_place_changes_nothing_the_owner_agrees_to() {
     assert_eq!(dirs(&batches[0]), ["120000_60", "110000_60"]);
     let review = review_batch(bed.dir.path(), &agreed(&batches[0])).unwrap();
     assert_eq!(review["state"], "review.ready");
+}
+
+const SELECTION: &str = "/app/home/api/removals/selection";
+
+async fn ask(router: &Router, request: Request<Body>) -> (StatusCode, Value) {
+    let response = router.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+    let status = response.status();
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&body).unwrap())
+}
+
+async fn send(router: &Router, path: &str, body: &Value) -> (StatusCode, Value) {
+    let request = Request::post(path)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap();
+    ask(router, request).await
+}
+
+impl Bed {
+    /// The routes the page talks to, over what is saved.
+    fn router(&self) -> Router {
+        crate::routes_with_backup_deps(
+            solstone_core_backup_web::BackupWebDeps::new(self.dir.path().to_path_buf()),
+            crate::Clock::fixed("2026-12-24T12:00:00Z".parse().unwrap()),
+            |_| false,
+        )
+    }
+
+    /// What the page sends for some of its rows: the context of the whole list,
+    /// as the list gave it, and the ids of those rows.
+    fn ticked(&self, context: &Value, rows: &[usize]) -> Value {
+        let ids = rows.iter().map(|row| &self.marks[*row].id);
+        json!({"review_context": context, "mark_ids": ids.collect::<Vec<_>>()})
+    }
+}
+
+async fn listed_context(router: &Router) -> Value {
+    let request = Request::get("/app/home/api/removals?offset=0")
+        .body(Body::empty())
+        .unwrap();
+    let (_, list) = ask(router, request).await;
+    assert_eq!(list["state"], "list.ready");
+    list["review_context"].clone()
+}
+
+#[tokio::test]
+async fn ticked_rows_are_counted_by_where_deleting_just_those_puts_each_file() {
+    let mut bed = Bed::new();
+    let at = ("20261203", "watch", "100000_60");
+    bed.policy(at, &["a.flac", "b.flac"], 9);
+    bed.backup(at, &["a.flac"], 4, 'b');
+    bed.policy(at, &["b.flac", "c.flac"], 9);
+    // One file, on the list twice.
+    let whole = ("20261203", "watch", "110000_60");
+    bed.policy(whole, &["a.flac"], 5);
+    bed.backup(whole, &["a.flac"], 5, 'b');
+    // Another group: the same name, but not the same file.
+    bed.policy(("20261104", "phone", "100000_60"), &["a.flac"], 3);
+    bed.save();
+    let router = bed.router();
+    let context = listed_context(&router).await;
+    for (rows, to_trash, permanent) in [
+        // The backup row is on the list, and not ticked.
+        (&[0][..], 2, 0),
+        (&[1], 0, 1),
+        (&[0, 1], 1, 1),
+        (&[1, 0], 1, 1),
+        (&[0, 2], 3, 0),
+        (&[0, 1, 2], 2, 1),
+        (&[3], 1, 0),
+        (&[3, 4], 0, 1),
+        (&[0, 1, 5], 2, 1),
+        (&[1, 5], 1, 1),
+        (&[0, 1, 2, 3, 4, 5], 3, 2),
+    ] {
+        assert_eq!(
+            send(&router, SELECTION, &bed.ticked(&context, rows)).await,
+            (
+                StatusCode::OK,
+                json!({"state": "selection.ready", "to_trash": to_trash, "permanent": permanent})
+            ),
+            "{rows:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_selection_that_could_not_be_approved_is_not_counted() {
+    let mut bed = Bed::new();
+    bed.policy(("20261203", "watch", "100000_60"), &["a.flac"], 1);
+    bed.policy(("20261203", "watch", "110000_60"), &["a.flac"], 1);
+    bed.fail_last();
+    bed.save();
+    let router = bed.router();
+    let context = listed_context(&router).await;
+    let good = bed.ticked(&context, &[0]);
+    assert_eq!(send(&router, SELECTION, &good).await.0, StatusCode::OK);
+    let mut missing = good.clone();
+    missing.as_object_mut().unwrap().remove("review_context");
+    let mut more = good.clone();
+    more["extra"] = json!(true);
+    let mut unknown = good.clone();
+    unknown["mark_ids"] = json!(["a".repeat(64)]);
+    for bad in [
+        missing,
+        more,
+        unknown,
+        bed.ticked(&context, &[]),
+        bed.ticked(&context, &[0, 0]),
+        // A deletion left this one unfinished.
+        bed.ticked(&context, &[0, 1]),
+    ] {
+        assert_eq!(
+            send(&router, SELECTION, &bad).await,
+            (StatusCode::BAD_REQUEST, json!({"state": "request.invalid"}))
+        );
+    }
+    assert_eq!(
+        send(&router, SELECTION, &bed.ticked(&context, &[0; 33])).await,
+        (
+            StatusCode::PAYLOAD_TOO_LARGE,
+            json!({"state": "request.too_large"})
+        )
+    );
+}
+
+// The count and the approval are about the marks the owner was shown. Only the
+// approval says whether they are still the ones waiting.
+#[tokio::test]
+async fn marks_that_changed_are_still_counted_and_then_refused() {
+    let mut bed = Bed::new();
+    let at = ("20261203", "watch", "100000_60");
+    bed.policy(at, &["a.flac", "b.flac"], 9);
+    bed.backup(at, &["a.flac"], 4, 'b');
+    bed.save();
+    let router = bed.router();
+    let body = bed.ticked(&listed_context(&router).await, &[0, 1]);
+    let checked = || {
+        let root = std::sync::Arc::new(JournalRoot::open(bed.dir.path()).unwrap());
+        let context: ReviewContext =
+            serde_json::from_str(body["review_context"].as_str().unwrap()).unwrap();
+        check_review_context(root, &context).map(|_| ())
+    };
+    assert!(checked().is_ok());
+
+    let mut changed = Bed::new();
+    changed.policy(at, &["a.flac", "b.flac"], 9);
+    changed.marks[0].marked_at = "2026-12-20T00:00:00Z".into();
+    changed.marks.push(bed.marks[1].clone());
+    changed.save();
+    let register = bed.dir.path().join("health/retention-marks.json");
+    let now = fs::read(changed.dir.path().join("health/retention-marks.json")).unwrap();
+    fs::write(&register, &now).unwrap();
+    assert!(matches!(checked(), Err(ReviewRefusal::Stale { .. })));
+
+    assert_eq!(
+        send(&router, SELECTION, &body).await.1,
+        json!({"state": "selection.ready", "to_trash": 1, "permanent": 1})
+    );
+    let (_, approve) = send(&router, "/app/home/api/approve", &body).await;
+    assert_eq!(approve["state"], "approve.refused_before_start");
+    assert_eq!(fs::read(&register).unwrap(), now);
 }
