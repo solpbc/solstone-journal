@@ -1551,6 +1551,201 @@ fn mark_proposes_once_the_register_has_held_an_offload_offer() {
     assert_eq!(register_json(&bed), body["marks"]);
 }
 
+use std::sync::Arc;
+
+use solstone_core_journal_io::activity::ActivityLease;
+use solstone_core_journal_io::{JournalRoot, paths::SegmentLayout};
+use solstone_core_retention::archive_proof::{
+    AcceptedProcessingObservation, ArchiveFileProof, OffloadOffer, OffloadProof,
+};
+use solstone_core_retention::marks::{Mark, MarkState, Register};
+
+const STOPPED: &str = "chronicle/20260701/field.audio/.removing_070000_17";
+
+/// A whole-segment removal that stopped after it moved the segment aside, with
+/// the segment still in the search index.
+fn stopped_removal(bed: &Bed) {
+    let segment = bed.proven_segment(
+        "20260701",
+        "field.audio",
+        "070000_17",
+        "2026-07-01T00:00:00Z",
+    );
+    fs::create_dir(segment.join("talents")).unwrap();
+    fs::write(segment.join("talents/summary.md"), "# Morning\nneedle\n").unwrap();
+    solstone_core_indexer_store::scan::scan_journal(bed.journal(), true).unwrap();
+    assert!(is_indexed(bed));
+    fs::rename(segment, bed.journal().join(STOPPED)).unwrap();
+}
+
+fn is_indexed(bed: &Bed) -> bool {
+    rusqlite::Connection::open(bed.journal().join("indexer/journal.sqlite"))
+        .unwrap()
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM files WHERE path LIKE '%070000_17%')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+fn recover(bed: &Bed) -> Output {
+    bed.run(
+        "recover",
+        &[
+            "--journal",
+            bed.journal().to_str().unwrap(),
+            "--at",
+            "2026-08-06T00:00:00Z",
+            "--did",
+            "owner",
+        ],
+    )
+}
+
+/// What `recover` answered, how many finished removals the history holds, and
+/// whether search still finds the segment.
+fn recover_stopped(bed: &Bed) -> (Output, usize, bool) {
+    let output = recover(bed);
+    assert!(!bed.journal().join(STOPPED).exists());
+    let recorded = solstone_core_removals::history(bed.journal(), 10)
+        .unwrap()
+        .entries
+        .into_iter()
+        .filter(|entry| entry.action == solstone_core_removals::Action::FinishStopped)
+        .count();
+    solstone_core_indexer_store::todo::drain_now(bed.journal()).unwrap();
+    (output, recorded, is_indexed(bed))
+}
+
+/// A removal that failed with `staged` left to clear. One with a backup copy is
+/// only ever in a version 2 register.
+fn failed_mark(class: RemovalClass, staged: &str) -> Mark {
+    let target = target();
+    let names = vec!["audio.flac".to_owned()];
+    let offload = (class == RemovalClass::OffloadRawRelease).then(|| {
+        OffloadOffer::new(OffloadProof {
+            journal_id: "native-root-v1:unix:0000000000000001:0000000000000002".to_owned(),
+            manifest_id: "manifest".to_owned(),
+            target: target.clone(),
+            layout: SegmentLayout::Named,
+            repository_id: "a".repeat(64),
+            snapshot_id: "b".repeat(64),
+            files: vec![ArchiveFileProof {
+                witness_id: "witness".to_owned(),
+                name: "audio.flac".to_owned(),
+                bytes: 3,
+                sha256: "c".repeat(64),
+                archive_path: "/stage/audio.flac".to_owned(),
+                processing: AcceptedProcessingObservation {
+                    record: None,
+                    has_analysis_row: true,
+                },
+            }],
+        })
+        .unwrap()
+    });
+    Mark {
+        id: MarkId::derive(class, &target, &names),
+        class,
+        target,
+        marked_at: "2026-08-06T12:00:00Z".to_owned(),
+        proposal: Proposal {
+            bytes: 3,
+            reason: "initial mark".to_owned(),
+            names,
+        },
+        state: MarkState::Failed(Failure {
+            at: "2026-08-06T12:00:00Z".to_owned(),
+            reason: "stopped".to_owned(),
+            staged: Some(staged.to_owned()),
+        }),
+        offload,
+    }
+}
+
+fn save_register(bed: &Bed, version: u32, marks: &[&Mark]) -> Register {
+    let register = Register {
+        version,
+        marks: marks
+            .iter()
+            .map(|mark| (mark.id.clone(), (*mark).clone()))
+            .collect(),
+    };
+    fs::create_dir_all(bed.journal().join("health")).unwrap();
+    fs::write(
+        bed.journal().join("health/retention-marks.json"),
+        serde_json::to_vec(&register).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(load(bed.journal()).unwrap(), register);
+    register
+}
+
+#[test]
+fn recover_settles_a_stopped_removal_on_either_register_version() {
+    let policy = failed_mark(RemovalClass::PolicyRawRelease, STOPPED);
+    let offer = failed_mark(RemovalClass::OffloadRawRelease, STOPPED);
+    for (version, standing) in [(1, vec![&policy]), (2, vec![&policy, &offer])] {
+        let bed = Bed::new("recover-versions");
+        stopped_removal(&bed);
+        let mut register = save_register(&bed, version, &standing);
+
+        let (output, recorded, indexed) = recover_stopped(&bed);
+
+        assert_eq!(
+            (output.status.code(), recorded, indexed),
+            (Some(0), 1, false),
+            "version {version}: {}",
+            receipt(&output)
+        );
+        register.marks.clear();
+        assert_eq!(load(bed.journal()).unwrap(), register);
+    }
+}
+
+/// Someone else holding the journal may be a restore, which gives up when the
+/// offload row it planned with is gone.
+#[test]
+fn recover_leaves_offload_rows_while_the_journal_is_held() {
+    let bed = Bed::new("recover-halted");
+    fs::create_dir(bed.journal().join("chronicle")).unwrap();
+    let policy = failed_mark(RemovalClass::PolicyRawRelease, STOPPED);
+    let offer = failed_mark(RemovalClass::OffloadRawRelease, STOPPED);
+    let mut register = save_register(&bed, 2, &[&policy, &offer]);
+    let root = JournalRoot::open(bed.journal()).unwrap();
+    let held = ActivityLease::try_acquire(Arc::new(root)).unwrap();
+
+    let body = receipt(&recover(&bed));
+
+    drop(held);
+    assert!(body["outcome"]["halted"].is_object(), "{body}");
+    register.marks.remove(&policy.id);
+    assert_eq!(load(bed.journal()).unwrap(), register);
+}
+
+/// The removal is over by the time the register is read, so a register that
+/// can't be read must not cost its history entry or its index update.
+#[test]
+fn recover_records_what_it_finished_when_the_register_cannot_be_read() {
+    let bed = Bed::new("recover-unreadable-register");
+    stopped_removal(&bed);
+    let path = bed.journal().join("health/retention-marks.json");
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, "{torn").unwrap();
+
+    let (output, recorded, indexed) = recover_stopped(&bed);
+
+    let body = receipt(&output);
+    assert_eq!((recorded, indexed), (1, false), "{body}");
+    // The list still names what failed, so this isn't a success.
+    assert_eq!(output.status.code(), Some(3), "{body}");
+    assert_eq!(body["ok"], false);
+    assert!(body["detail"]["register_error"].is_string(), "{body}");
+    assert_eq!(body["error"], body["detail"]["register_error"]);
+    assert_eq!(fs::read_to_string(&path).unwrap(), "{torn");
+}
+
 #[test]
 fn marks_refuses_unsupported_and_unknown_register_shapes() {
     for version in [1, 2] {

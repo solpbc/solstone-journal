@@ -17,7 +17,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::{
-    AtomicWriteError, JsonWriteOptions, LockError, LockOptions, hold_lock, write_json,
+    AtomicWriteError, JsonWriteOptions, LockError, LockOptions, hold_lock, path_lexists, write_json,
 };
 
 use crate::archive_proof::OffloadOffer;
@@ -580,27 +580,32 @@ pub fn record_failure(
 /// Clear failed marks whose staged directory has been recovered or removed.
 pub fn reconcile_recovered(journal: &Path) -> Result<Register, StoreError> {
     mutate(journal, |register| {
-        let resolved = register
-            .marks
-            .iter()
-            .filter_map(|(id, mark)| match &mark.state {
-                MarkState::Failed(failure)
-                    if failure
-                        .staged
-                        .as_ref()
-                        .is_some_and(|staged| !journal.join(staged).exists()) =>
-                {
-                    Some(id.clone())
-                }
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        let changed = !resolved.is_empty();
-        for id in resolved {
-            register.marks.remove(&id);
-        }
-        Ok(changed)
+        Ok(clear_recovered(journal, register, |_| true))
     })
+}
+
+/// Clear the failed marks `may_clear` allows whose staged directory is gone, and
+/// say whether there were any.
+///
+/// Gone is a proven absence. A directory that can't be looked at may still hold
+/// an original, so its mark stays.
+pub(crate) fn clear_recovered(
+    journal: &Path,
+    register: &mut Register,
+    may_clear: impl Fn(&Mark) -> bool,
+) -> bool {
+    let before = register.marks.len();
+    register.marks.retain(|_, mark| {
+        let MarkState::Failed(Failure {
+            staged: Some(staged),
+            ..
+        }) = &mark.state
+        else {
+            return true;
+        };
+        !(may_clear(mark) && matches!(path_lexists(&journal.join(staged)), Ok(false)))
+    });
+    register.marks.len() != before
 }
 
 pub(crate) fn index_proposals(

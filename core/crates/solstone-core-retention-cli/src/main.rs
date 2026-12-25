@@ -58,9 +58,9 @@ use solstone_core_retention::logs::{
     CLASSES, COMPACTABLE, Compaction, EntryKind, Kept, LogPlan, LogPolicy, day_key,
     plan as plan_logs, plan_compactions,
 };
-use solstone_core_retention::mark_mutation::reconcile_policy;
+use solstone_core_retention::mark_mutation::{reconcile_policy, settle_recovered};
 use solstone_core_retention::marks::{
-    Failure, MarkId, RemovalClass, decline, load, preflight, reconcile_recovered, record_failure,
+    Failure, MarkId, RemovalClass, decline, load, preflight, record_failure,
 };
 use solstone_core_retention::oplog_retention::{OplogRetentionPlan, plan_oplog_retention};
 use solstone_core_retention::original_deletion::RawReleaseClass;
@@ -611,14 +611,30 @@ fn run_recover(args: &Args) -> ExitCode {
         Err(error) => return fail(&error),
     };
     let outcome = recover(&journal, &at_stamp, reason, cid);
-    if let Err(error) = reconcile_recovered(&journal) {
-        return emit(
-            serde_json::json!({ "ok": false, "verb": "recover", "error": error.to_string() }),
-            EXIT_REFUSED,
-        );
-    }
+    // What it finished is finished, and no later run would find it again. So the
+    // history and the index hear of it whatever becomes of the register.
     record_segments(args, &journal, Action::FinishStopped, &outcome);
-    finish(&journal, outcome, serde_json::json!({ "verb": "recover" }))
+    let Err(error) = settle_recovered(&journal, outcome.halted.is_some()) else {
+        return finish(&journal, outcome, serde_json::json!({ "verb": "recover" }));
+    };
+    let error = error.to_string();
+    let index = match notify_index(&RetentionIndex::new(&journal), &outcome) {
+        Ok(counts) => serde_json::json!({
+            "ok": true, "chunks": counts.chunks, "files": counts.files
+        }),
+        Err(error) => serde_json::json!({ "ok": false, "error": error.reason }),
+    };
+    emit(
+        serde_json::json!({
+            "ok": false,
+            "verb": "recover",
+            "error": error,
+            "outcome": outcome,
+            "index": index,
+            "detail": { "verb": "recover", "register_error": error },
+        }),
+        code_for(&outcome).max(EXIT_REFUSED),
+    )
 }
 
 /// Release proven raw originals from named segments, keeping every derived output.

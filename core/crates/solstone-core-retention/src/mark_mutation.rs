@@ -25,7 +25,8 @@ use solstone_core_journal_io::{
 use crate::archive_proof::OffloadOffer;
 use crate::marks::{
     Failure, Mark, MarkState, Proposal, Register, RemovalClass, StoreError, apply_proposals,
-    index_proposals, load_path, reconcile_checked, register_lock_options, register_path, validate,
+    clear_recovered, index_proposals, load_path, reconcile_checked, reconcile_recovered,
+    register_lock_options, register_path, validate,
 };
 use crate::receipt::Target;
 #[cfg(any(unix, windows))]
@@ -663,6 +664,22 @@ pub fn reconcile_policy(
     let proposals = index_proposals(class, proposals)?;
     mutate_bound(journal, checkpoint, |register| {
         apply_proposals(register, class, proposals, unreadable_days, at)
+    })
+}
+
+/// Clear the failed rows a finished recovery settled, whichever version the
+/// register is at: those whose staged directory is gone.
+///
+/// A run that `halted` may have found the journal held by someone else. A restore
+/// in progress goes on only while the offload row it planned with is unchanged,
+/// so those rows wait for a run that had the journal to itself.
+pub fn settle_recovered(journal: &Path, halted: bool) -> Result<Register, StoreError> {
+    match reconcile_recovered(journal) {
+        Err(StoreError::WriterHeld) => {}
+        settled => return settled,
+    }
+    mutate_bound(journal, &|| Ok(()), |register| {
+        clear_recovered(journal, register, |mark| !halted || mark.offload.is_none())
     })
 }
 
@@ -1593,6 +1610,62 @@ mod tests {
             let bytes = save(journal.path(), 2, &rows);
             reconcile_policy(journal.path(), &proposals, &[], NOW, &|| Ok(())).unwrap();
             assert_eq!(std::fs::read(register_path(journal.path())).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn recovery_clears_only_failures_whose_staged_directory_is_gone() {
+        let offer = |dir: &str| {
+            let mut offer = bound();
+            offer.target.dir = dir.into();
+            offer.id = MarkId::derive(offer.class, &offer.target, &offer.proposal.names);
+            let mut proof = offer.offload.take().unwrap().proof;
+            proof.target = offer.target.clone();
+            offer.offload = Some(OffloadOffer::new(proof).unwrap());
+            offer
+        };
+        let policy_gone = failed(policy_row("20261001"), Some("gone"));
+        let offer_gone = failed(offer("120000_60"), Some("gone"));
+        let there = failed(policy_row("20261002"), Some("there"));
+        let offer_there = failed(offer("130000_60"), Some("there"));
+        // No system can look this name up, so nothing says it's absent.
+        let unreadable = failed(policy_row("20261003"), Some("un\0readable"));
+        let unstaged = failed(policy_row("20261004"), None);
+        let pending = policy_row("20261005");
+        let live = offer("140000_60");
+        let kept = [
+            &there,
+            &offer_there,
+            &unreadable,
+            &unstaged,
+            &pending,
+            &live,
+        ];
+        for halted in [false, true] {
+            let journal = tempfile::tempdir().unwrap();
+            std::fs::create_dir(journal.path().join("there")).unwrap();
+            let mut standing = kept.to_vec();
+            standing.extend([&policy_gone, &offer_gone]);
+            save(journal.path(), 2, &standing);
+
+            let after = settle_recovered(journal.path(), halted).unwrap();
+
+            let mut expected = Register::empty();
+            expected.version = 2;
+            for row in kept.into_iter().chain(halted.then_some(&offer_gone)) {
+                expected.marks.insert(row.id.clone(), row.clone());
+            }
+            assert_eq!(after, expected, "halted {halted}");
+            let path = register_path(journal.path());
+            assert_eq!(load_path(&path).unwrap(), expected, "halted {halted}");
+
+            let bytes = save(
+                journal.path(),
+                2,
+                &expected.marks.values().collect::<Vec<_>>(),
+            );
+            settle_recovered(journal.path(), halted).unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), bytes, "halted {halted}");
         }
     }
 
