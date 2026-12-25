@@ -36,9 +36,9 @@ journal.cli.client.error.target.unavailable.v2 = 선택한 저널에 연결하�
 
 journal.cli.client.error.timeout = 저널이 제시간에 응답하지 않았습니다.
 
-journal.cli.client.error.unreachable = { $http } 연결로 내 저널에 연결하지 못했습니다.
+journal.cli.client.error.unreachable = { $http } 통신으로 내 저널에 연결하지 못했습니다.
 
-journal.cli.client.error.unreachable.v2 = { $http } 연결로 내 저널에 연결하지 못했습니다. 내 저널이 실행 중인지 확인하세요({ $up_cmd } 명령 실행, 저널 앱 열기, { $doctor_cmd } 명령으로 확인). 코딩 에이전트를 연결하려면 { $mcp_cmd } 명령을 실행하세요.
+journal.cli.client.error.unreachable.v2 = { $http } 통신으로 내 저널에 연결하지 못했습니다. 내 저널이 실행 중인지 확인하세요({ $up_cmd } 명령 실행, 저널 앱 열기, { $doctor_cmd } 명령으로 확인). 코딩 에이전트를 연결하려면 { $mcp_cmd } 명령을 실행하세요.
 
 journal.cli.client.error.unreadable = 저널이 읽을 수 없는 오류를 반환했습니다.
 
@@ -66,7 +66,7 @@ journal.cli.client.network.device.label.cleared = 기기 레이블 설정됨: (�
 
 journal.cli.client.network.device.label.set = 기기 레이블 설정됨: { $label }
 
-journal.cli.client.network.devices.empty = 아직 연결된 기기가 없습니다.
+journal.cli.client.network.devices.empty = 아직 페어링된 기기가 없습니다.
 
 journal.cli.client.network.devices.seen = - { $label } · 추가: { $added } · 마지막으로 확인됨: { $seen } [{ $fingerprint }]
 
@@ -76,7 +76,7 @@ journal.cli.client.network.journal.id = 저널 ID:        { $id }
 
 journal.cli.client.network.label.options = 오류: { $label } 또는 { $clear } 중 하나를 지정하세요
 
-journal.cli.client.network.linked.systems.heading = 연결된 시스템:
+journal.cli.client.network.linked.systems.heading = 페어링된 시스템:
 
 journal.cli.client.network.listen.state = { $protocol } 상태: (실시간 상태는 { $convey } { $path } 경로에서 조회)
 
@@ -110,11 +110,11 @@ journal.cli.client.network.pair.mark = 표식: { $mark }
 
 journal.cli.client.network.pair.paired = 페어링됨: { $label }
 
-journal.cli.client.network.pair.result.date = { $indent }paired_at:{ $indent } { $date }
+journal.cli.client.network.pair.result.date = { $indent }페어링 시각:{ $indent }{ $date }
 
-journal.cli.client.network.pair.result.fingerprint = { $indent }지문:        { $fingerprint }
+journal.cli.client.network.pair.result.fingerprint = { $indent }지문:         { $fingerprint }
 
-journal.cli.client.network.pair.wait = 연결할 시스템을 기다리는 중…
+journal.cli.client.network.pair.wait = 페어링할 시스템을 기다리는 중…
 
 journal.cli.client.network.portal.approve = 계속해서 승인하기 → { $url }
 
@@ -338,7 +338,7 @@ journal.cli.grab.header.timestamp = 타임스탬프
 
 journal.cli.grab.level4.empty = 이 화면의 분석에 조건에 맞는 프레임이 없습니다.
 
-journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  디코딩은 프레임 0부터 동영상을 차례로 훑습니다. 1 Hz로 저장된 동영상에서는{ $line_break }  특정 위치로 건너뛰는 것이 안전하지 않습니다. 비용은 개수가 아니라 요청한{ $line_break }  frame_id 중 가장 큰 값이 좌우합니다. ID 7,12,23 요청과 23만의 요청은{ $line_break }  비용이 같습니다. 같은 화면에서 프레임이 2개 이상 필요하면 일괄 모드를 사용하세요.
+journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  디코딩은 프레임 0부터 동영상을 차례로 훑습니다. 1 Hz로 저장된 동영상에서는{ $line_break }  특정 위치로 건너뛰는 것이 안전하지 않습니다. 비용은 개수가 아니라 요청한{ $line_break }  frame_id 중 가장 큰 값이 좌우합니다. ID 7,12,23을 요청하는 것과 23만 요청하는 것은{ $line_break }  비용이 같습니다. 같은 화면에서 프레임이 2개 이상 필요하면 일괄 모드를 사용하세요.
 
 journal.cli.grab.level4.legacy = 분석된 프레임 0개: 파일이 frame_id 이전 스키마를 사용합니다
 
@@ -548,7 +548,7 @@ journal.cli.install.fit.platform.llama.blocked = { $key } 플랫폼용으로 고
 
 journal.cli.install.fit.platform.llama.ok = { $key } 플랫폼용으로 고정된 llama-server 빌드 결과물을 사용할 수 있습니다
 
-journal.cli.install.fit.platform.mlx.blocked = MLX에는 Apple Silicon의 macos가 필요합니다. 현재 환경: { $os }/{ $arch }
+journal.cli.install.fit.platform.mlx.blocked = MLX에는 Apple silicon의 macos가 필요합니다. 현재 환경: { $os }/{ $arch }
 
 journal.cli.install.fit.platform.mlx.ok = MLX 런타임이 저널에 포함되어 있습니다
 
@@ -945,7 +945,7 @@ journal.cli.journal.archive.import.busy = { $path } 경로의 압축 파일 합�
 journal.cli.journal.archive.import.cleanup = 추출한 내용을 정리하지 못했습니다 ({ $path }): { $detail }
 
 journal.cli.journal.archive.import.compressed = { $count ->
-   *[other] 압축 파일 { $path } 크기가 { $bytes }바이트입니다. 최대 { $maximum }
+   *[other] 압축 파일 { $path } 크기가 { $bytes }바이트입니다. 최대 { $maximum }바이트입니다
 }
 
 journal.cli.journal.archive.import.coordinate = 계획된 구간 좌표가 올바르지 않습니다
@@ -959,7 +959,7 @@ journal.cli.journal.archive.import.encrypted.validation = 유효성 검사 중 �
 journal.cli.journal.archive.import.entity = { $entity_id } 개체를 합치지 못했습니다: { $detail }
 
 journal.cli.journal.archive.import.expanded = { $count ->
-   *[other] 압축을 풀면 { $bytes }바이트가 됩니다. 최대 { $maximum }
+   *[other] 압축을 풀면 { $bytes }바이트가 됩니다. 최대 { $maximum }바이트입니다
 }
 
 journal.cli.journal.archive.import.extract = { $archive } 파일을 { $dir } 디렉터리에 추출하지 못했습니다: { $detail }
@@ -975,7 +975,7 @@ journal.cli.journal.archive.import.hidden.details = { $detail }. { $warning }
 journal.cli.journal.archive.import.hidden.target = 이 저널은 신체 데이터를 숨긴 날이 언제인지 읽을 수 없으므로 이 압축 파일을 가져올 수 없습니다
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-   *[other] 압축 파일에서 신체 데이터 { $days }일이 숨겨져 있어 이 저널에서도 숨겼습니다. 신체 페이지에서 숨김을 해제할 수 있습니다.
+   *[other] 압축 파일에서 신체 데이터 { $days }일분이 숨겨져 있어 이 저널에서도 숨겼습니다. 신체 페이지에서 숨김을 해제할 수 있습니다.
 }
 
 journal.cli.journal.archive.import.invalid = 잘못된 압축 파일 { $path }: { $detail }
@@ -1042,7 +1042,7 @@ journal.cli.journal.archive.import.undo.restore = { $relative } 항목을 복원
 
 journal.cli.journal.archive.import.undo.rewrite = 신원 맵을 다시 쓰지 못했습니다: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = { $relative } 항목의 연결을 해제하지 못했습니다: { $detail }
+journal.cli.journal.archive.import.undo.unlink = { $relative } 항목을 삭제하지 못했습니다: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: 구현되지 않음: { $module }
 
@@ -1618,7 +1618,7 @@ journal.cli.journal.facet.merge.preview.settings = '{ $source }' 패싯의 { $de
 
 journal.cli.journal.facet.merge.queue.failed = 복구는 완료했지만 검색 업데이트를 대기열에 넣지 못했습니다: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = 시험 실행이 임시 사본을 제거하지 못했습니다 { $path }: { $error }. 그 밖에는 아무것도 변경하지 않았으며, 그 폴더는 삭제해도 됩니다
+journal.cli.journal.facet.merge.scratch.failed = 시험 실행이 임시 사본을 제거하지 못했습니다 ({ $path }): { $error }. 그 밖에는 아무것도 변경하지 않았으며, 그 폴더는 삭제해도 됩니다
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' 이름의 패싯이 없습니다
 
