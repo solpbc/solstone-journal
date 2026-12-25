@@ -1074,7 +1074,9 @@ asyncCase('more page names the views with unfinished work, and a filter leaves t
   root = await paintMore(harness);
   const links = root.querySelectorAll('.more-resume');
   assert.deepStrictEqual(links.map((link) => link.getAttribute('data-menu-view')), ['curation', 'import']);
-  assert.ok(links[0].innerHTML.includes('4 of 7'));
+  const at = harness.window.JournalI18n.render('journal.window.more.unfinished.position', [['at', '4'], ['of', '7']]);
+  assert.ok(at.includes('4') && at.includes('7'));
+  assert.ok(links[0].querySelector('.more-state') && root.innerHTML.includes(`<span class="more-state">${at}</span>`));
   assert.strictEqual(links[1].querySelector('.more-state'), null);
   const input = root.querySelector('#more-filter');
   input.value = 'map';

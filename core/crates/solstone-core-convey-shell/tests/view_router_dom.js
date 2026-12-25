@@ -6193,6 +6193,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.places.push(ctx.place);
         k.addresses.push(location.pathname + location.search);
         k.ctx = ctx;
+        k.draws?.();
         ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
         ctx.ready(k.fails ? 'error' : 'content');
         return () => { k.disposes += 1; };
@@ -6301,14 +6302,15 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   // The part is gone, so the row itself takes the focus.
   page.focusOn('support-b');
   await page.menu('home');
-  page.server.answers.set('/app/support/workspace', page.server.html(keeperMarkup('support').replace('data-place-part="open" id="support-b"', 'id="support-b"')));
+  page.kept.support.draws = () => page.document.getElementById('support-b').removeAttribute('data-place-part');
   await page.menu('support');
+  assert.strictEqual(page.document.activeElement, page.main().querySelector('[data-place="support:b"]'));
   await page.clock.advance(11000);
   assert.strictEqual(page.window.solPlaces.held().following, false, 'and nothing is followed for good');
   page.window.scrollY = 850;
   await page.menu('home');
   page.window.scrollY = 0;
-  page.server.answers.set('/app/support/workspace', page.server.html(keeperMarkup('support').replace(/data-place="/g, 'data-was="')));
+  page.kept.support.draws = () => page.main().walk().forEach((node) => node.removeAttribute?.('data-place'));
   await page.menu('support');
   assert.strictEqual(page.main().querySelector('[data-place="support:b"]'), null);
   assert.strictEqual(page.window.scrollY, 850, 'with none of its rows left, the page is as far down as it was');
@@ -6415,7 +6417,7 @@ asyncCase('leaving: a back is asked about at the address that stays, and a yes i
 asyncCase('leaving: another day of the view on the page is asked about as another view is', async () => {
   const page = await keeperPage();
   answerDays(page);
-  await page.press('/app/memories/20260101');
+  page.window.solRouter.navigate('/app/memories/20260101');
   await page.clock.advance(1000);
   const { ctx } = page.window.SolViews.current();
   let chosen = true;
@@ -6496,8 +6498,13 @@ asyncCase('leaving: a page load asks for work on any view, and for work that onl
   assert.strictEqual(page.asked.at(-1).message, 'an upload is running');
   await page.answer(false);
   release();
+  page.click('/app/settings/?tab=2');
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.at(-1).message, page.window.JournalI18n.render('journal.window.shared.leave.page.question'), 'sources still has its draft');
+  await page.answer(false);
   sources.save = {};
-  support.save = {};
+  await page.menu('sources');
+  await page.menu('support');
   await page.loads('/app/settings/?tab=2');
 });
 
