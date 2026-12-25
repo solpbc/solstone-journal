@@ -2,15 +2,15 @@ journal.setup.installer.cleanup.failed = インストーラーの受け入れ判
 
 journal.setup.installer.control.timed.out = インストーラーの制御がタイムアウトしました
 
-journal.setup.installer.control.unavailable = インストーラーの制御を利用できません
+journal.setup.installer.control.unavailable = インストーラーの制御は利用できません
 
-journal.setup.installer.directory.unavailable = インストーラーのディレクトリを利用できません
+journal.setup.installer.directory.unavailable = インストーラーのディレクトリは利用できません
 
-journal.setup.installer.exited = インストーラーは受け入れ判定の前に終了しました（{ $code }）
+journal.setup.installer.exited = インストーラーは受け入れ判定の前に終了しました ({ $code })
 
-journal.setup.installer.identity.unavailable = インストーラーの識別情報を利用できません
+journal.setup.installer.identity.unavailable = インストーラーの識別情報は利用できません
 
-journal.setup.installer.job.authority = インストーラーのJob権限元を利用できません
+journal.setup.installer.job.authority = インストーラーのJob権限元は利用できません
 
 journal.setup.installer.job.cleanup = インストーラーのJobクリーンアップに失敗しました: { $error }
 
@@ -18,11 +18,11 @@ journal.setup.installer.lease.busy = インストーラーのロックが使用�
 
 journal.setup.installer.process.identity.invalid = インストーラーのプロセス識別情報が無効です
 
-journal.setup.installer.process.identity.unavailable = インストーラーのプロセス識別情報を利用できません
+journal.setup.installer.process.identity.unavailable = インストーラーのプロセス識別情報は利用できません
 
-journal.setup.installer.process.observation.unavailable = インストーラーのプロセス状態の確認を利用できません
+journal.setup.installer.process.observation.unavailable = インストーラーのプロセスの状態を確認できません
 
-journal.setup.installer.registry.unavailable = インストーラーの登録情報を利用できません
+journal.setup.installer.registry.unavailable = インストーラーの登録情報は利用できません
 
 journal.setup.installer.still.running = インストーラーはまだ実行中です
 
@@ -32,7 +32,7 @@ journal.setup.installer.timed.out = インストーラーの受け入れ判定�
 
 journal.setup.installer.tree.not.reaped = プロセスツリーを回収できませんでした: { $reason }; survivors={ $survivors }
 
-journal.setup.service.failed = サービスの起動に失敗しました（終了コード{ $status }）
+journal.setup.service.failed = サービスの起動に失敗しました (終了コード{ $status })
 
 journal.setup.step.exit = ステップ{ $step }がコード{ $status }で終了しました
 
@@ -76,7 +76,7 @@ journal.window.location.day.place.context = { $specific }、{ $broader }
 
 journal.window.location.day.place.inside = { $inside }の{ $place }
 
-journal.window.location.day.place.named = { $owner_name }（自分で名前を付けた場所）; { $location }
+journal.window.location.day.place.named = { $owner_name }（自分で名前を付けた場所）、{ $location }
 
 journal.window.location.day.readings.area = { $quantity ->
        *[other] { $area }での位置の読み取り（{ $when }）: { $device }から{ $count }件。
@@ -94,9 +94,9 @@ journal.window.location.day.readings.unlocated.approximate = { $quantity ->
        *[other] おおよその位置（{ $when }）: { $device }から{ $count }件。
     }
 
-journal.window.location.day.stay = { $location }で{ $device }からの位置の読み取り{ $count }件をもとにジャーナルが算出した滞在: 最初{ $first }、最後{ $last }。
+journal.window.location.day.stay = { $location }での滞在（{ $device }からの位置の読み取り{ $count }件をもとに、ジャーナルが算出）: 最初の読み取りは{ $first }、最後は{ $last }。
 
-journal.window.location.day.visit = { $location }で{ $device }が報告した訪問: { $arrival }、{ $departure }。
+journal.window.location.day.visit = { $location }への訪問（{ $device }が報告）: { $arrival }、{ $departure }。
 
 journal.window.mcp.owner.diagnostic.activity.path = アクティビティログを読み取れませんでした: { $error }
 
@@ -164,7 +164,7 @@ journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } 
 
 journal.window.mcp.owner.diagnostic.oauth.write = { $literal_mcp } { $literal_oauth }保存先に書き込めませんでした
 
-journal.window.mcp.owner.diagnostic.permission.agent.state.fault = エージェント状態の一時停止を確認できませんでした
+journal.window.mcp.owner.diagnostic.permission.agent.state.fault = エージェントの状態が一時停止中かどうかを確認できませんでした
 
 journal.window.mcp.owner.diagnostic.permission.connection.not.found = 接続が見つかりません: { $key }
 
@@ -208,15 +208,15 @@ journal.window.more.agents.count = { $quantity ->
        *[other] { $count }件接続済み
     }
 
-journal.window.more.coverage.since = 開始:{ $slot1 }{ $date }
+journal.window.more.coverage.since = { $slot1 }{ $date }から
 
 journal.window.more.entities.count = { $quantity ->
        *[other] { $count }件保管
     }
 
-journal.window.more.field.label.filter.views = 表示を絞り込む
+journal.window.more.field.label.filter.views = 画面を絞り込む
 
-journal.window.more.field.placeholder.type.to.filter.views = 入力して表示を絞り込む
+journal.window.more.field.placeholder.type.to.filter.views = 入力して画面を絞り込む
 
 journal.window.more.group.runs = 動かす
 
@@ -237,12 +237,12 @@ journal.window.more.pin.status.action.pin = { $view ->
         [activities] アクティビティをサイドレールに固定
         [backup] バックアップをサイドレールに固定
         [body] からだのデータをサイドレールに固定
-        [curation] 提案をサイドレールに固定
+        [curation] 候補をサイドレールに固定
         [entities] エンティティをサイドレールに固定
         [health] 状態をサイドレールに固定
         [home] 今日をサイドレールに固定
         [import] インポートをサイドレールに固定
-        [map] マップをサイドレールに固定
+        [map] 地図をサイドレールに固定
         [more] その他をサイドレールに固定
         [network] ネットワークをサイドレールに固定
         [search] 検索をサイドレールに固定
@@ -253,7 +253,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [support] サポートをサイドレールに固定
         [thinking] 思考をサイドレールに固定
         [transcripts] 文字起こしをサイドレールに固定
-        [year] 1年をサイドレールに固定
+        [year] 年をサイドレールに固定
        *[other] { $view_name }をサイドレールに固定
     }
 
@@ -262,12 +262,12 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [activities] アクティビティの固定を解除
         [backup] バックアップの固定を解除
         [body] からだのデータの固定を解除
-        [curation] 提案の固定を解除
+        [curation] 候補の固定を解除
         [entities] エンティティの固定を解除
         [health] 状態の固定を解除
         [home] 今日の固定を解除
         [import] インポートの固定を解除
-        [map] マップの固定を解除
+        [map] 地図の固定を解除
         [more] その他の固定を解除
         [network] ネットワークの固定を解除
         [search] 検索の固定を解除
@@ -278,7 +278,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [support] サポートの固定を解除
         [thinking] 思考の固定を解除
         [transcripts] 文字起こしの固定を解除
-        [year] 1年の固定を解除
+        [year] 年の固定を解除
        *[other] { $view_name }の固定を解除
     }
 
@@ -316,13 +316,13 @@ journal.window.more.tooltip.always.in.the.side.rail = 常にサイドレール�
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = 保存できませんでした。もう一度お試しください。
 
-journal.window.more.visible.text.every.view.your.journal.has.what = ジャーナルのすべての表示: 何を示しているか、内容がどこから来ているか。
+journal.window.more.visible.text.every.view.your.journal.has.what = ジャーナルのすべての画面: それぞれが何を示し、内容がどこから来ているか。
 
-journal.window.more.visible.text.no.views.match.that = 一致する表示はありません。
+journal.window.more.visible.text.no.views.match.that = 一致する画面はありません。
 
-journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = 残っている内容を修正して整理
+journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = ジャーナルが残しているものを修正して整理
 
-journal.window.more.window.explanation.set.it.up.and.keep.it = セットアップして稼働を保つ
+journal.window.more.window.explanation.set.it.up.and.keep.it = セットアップして動かし続ける
 
 journal.window.more.window.explanation.what.your.journal.keeps = ジャーナルが残しているもの
 
@@ -364,7 +364,7 @@ journal.window.speakers.attribution.attribution.response.detail.invalid.stream =
 
 journal.window.speakers.attribution.attribution.response.detail.invalid.stream.layout = ストリームのレイアウトが無効です
 
-journal.window.speakers.attribution.attribution.response.detail.missing.required.fields = 必須の入力欄がありません
+journal.window.speakers.attribution.attribution.response.detail.missing.required.fields = 必須の入力欄が未入力です
 
 journal.window.speakers.attribution.attribution.response.detail.no.data.provided = データがありません
 
@@ -386,9 +386,9 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.not.fou
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = ソースが文字列ではありませんでした
 
-journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = 不明な自分の声の混入理由:{ $slot1 }{ $reason }
+journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = 自分の声の混入理由が認識できません:{ $slot1 }{ $reason }
 
-journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = 有効な日付、ストリーム、区間を使ってから文を選んでください。
+journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = 有効な日付、ストリーム、区間を指定してから、文を選んでください。
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = パスを含めず、ファイル名だけを指定してください
 
@@ -448,16 +448,17 @@ journal.window.speakers.button.label.show.sentences.and.details = 文と詳細�
 
 journal.window.speakers.cli.owner.candidate.guidance = これが自分の声であれば、この候補を確認してください。
 
-journal.window.speakers.cli.suggest.candidate.pair = 話者の候補ペア: 類似度{ $similarity }（区間{ $source_intervals }件対{ $target_intervals }件）
+journal.window.speakers.cli.suggest.candidate.pair = 話者の候補ペア: 類似度{ $similarity } (発話区間{ $source_intervals }件対{ $target_intervals }件)
 
 journal.window.speakers.cli.suggest.empty = 話者の整理の提案はありません。
 
 journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
-       *[other] 関連付け可能: { $name }（{ $entity_id }）、会議{ $meetings }件で言及
+       *[other]
+        関連付け可能: { $name } ({ $entity_id })、会議{ $meetings }件で言及
           日付: { $days }
     }
 
-journal.window.speakers.cli.suggest.low.confidence = 信頼度が低い項目の確認: { $day }/{ $segment_key }（{ $total }件中{ $medium }件のラベルが中または未解決）
+journal.window.speakers.cli.suggest.low.confidence = 信頼度が低い項目の確認: { $day }/{ $segment_key } ({ $total }件中{ $medium }件のラベルが中または未解決)
 
 journal.window.speakers.confidence.accessible = { $confidence ->
         [high] 信頼度: 高
@@ -499,7 +500,7 @@ journal.window.speakers.copy.grid.activity.one = 個の区間（確認対象な�
 
 journal.window.speakers.copy.grid.activity.other = 個の区間（確認対象なし）
 
-journal.window.speakers.copy.grid.body = 一部の行にまだ名前や確認が必要な日
+journal.window.speakers.copy.grid.body = 名前か確認がまだ必要な行がある日
 
 journal.window.speakers.copy.grid.title = 確認が必要な区間
 
@@ -519,7 +520,7 @@ journal.window.speakers.copy.not.now.done = 急ぐ必要はありません。リ
 
 journal.window.speakers.copy.not.person.done = わかりました。人ではないものとしてそのままにし、もう確認はしません。
 
-journal.window.speakers.copy.overview.card.last.heard.prefix = 最後に確認
+journal.window.speakers.copy.overview.card.last.heard.prefix = ジャーナルでの最後の登場
 
 journal.window.speakers.copy.overview.card.samples.label = サンプル
 
@@ -547,7 +548,7 @@ journal.window.speakers.copy.overview.known.voices.header = 知っている声
 
 journal.window.speakers.copy.overview.known.voices.quality.hint = 点は、保存されたサンプル同士がどれだけ似ているかを示します。
 
-journal.window.speakers.copy.overview.known.voices.sorts.item1 = 最近
+journal.window.speakers.copy.overview.known.voices.sorts.item1 = 最近順
 
 journal.window.speakers.copy.overview.known.voices.sorts.item2 = サンプル数順
 
@@ -565,7 +566,7 @@ journal.window.speakers.copy.overview.owner.cohesion.label = 一貫性
 
 journal.window.speakers.copy.overview.owner.help.label = 自分の声を教える
 
-journal.window.speakers.copy.overview.owner.progress.unknown = 学習の進行状況を利用できません
+journal.window.speakers.copy.overview.owner.progress.unknown = 学習の進行状況は利用できません
 
 journal.window.speakers.copy.overview.owner.refreshed.prefix = 更新
 
@@ -603,7 +604,7 @@ journal.window.speakers.copy.overview.your.voice.learning = まだ確認され�
 
 journal.window.speakers.copy.owner.build.failed = 自分の声を保存できませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.speakers.copy.owner.candidate.effect = これが自分の声であれば、過去の会話で自分の発言が"自分"と表示されます。今日と過去7日間のアクティビティは登場する人とその日の流れが書き換えられ、それより前のものはそのまま残ります。
+journal.window.speakers.copy.owner.candidate.effect = これが自分の声であれば、過去の会話で自分の発言が"自分"と表示されます。今日と過去7日間のアクティビティは、登場する人とまとめの文章がそれに合わせて書き換えられ、それより前のものはそのまま残ります。
 
 journal.window.speakers.copy.owner.candidate.title = これは自分の声ですか？
 
@@ -611,13 +612,13 @@ journal.window.speakers.copy.owner.choose.heading = 保存した声に気にな�
 
 journal.window.speakers.copy.owner.confirm.label = はい、自分です
 
-journal.window.speakers.copy.owner.confirmed.summary = ジャーナルは保存した声を使って、過去と新しい会話で自分の発言にラベルを付けます。
+journal.window.speakers.copy.owner.confirmed.summary = 保存した自分の声を使って、過去の会話と新しい会話の自分の発言に、ジャーナルがラベルを付けます。
 
-journal.window.speakers.copy.owner.identity.needed = どの声が自分のものかジャーナルがわかるように、設定で名前を追加してください。
+journal.window.speakers.copy.owner.identity.needed = どの声が自分のものかジャーナルがわかるように、設定に自分の名前を追加してください。
 
-journal.window.speakers.copy.owner.identity.needed.label = 名前を追加
+journal.window.speakers.copy.owner.identity.needed.label = 自分の名前を追加
 
-journal.window.speakers.copy.owner.not.ready.needs.more = ジャーナルは毎日自分の声を探し、見つかると確認を求めます。今すぐ教えることもできます。
+journal.window.speakers.copy.owner.not.ready.needs.more = 自分の声はジャーナルが毎日探し、見つかると確認を求めます。今すぐ教えることもできます。
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = これまでの発言は短いものやほかの声と混ざったものが多いため、自分の声を教えるのがいちばん効果的です。
 
@@ -639,17 +640,17 @@ journal.window.speakers.copy.owner.redo.save.label = 自分の声を更新
 
 journal.window.speakers.copy.owner.redo.title = 自分の声をもう一度教える
 
-journal.window.speakers.copy.owner.redo.unchanged = 保存した声はすでに教えた内容と一致しているため、何も変更されていません。
+journal.window.speakers.copy.owner.redo.unchanged = 保存した声は教えた内容とすでに一致しているため、何も変更されていません。
 
 journal.window.speakers.copy.owner.refine.desc = もう一度教えると精度が上がります。保存した声が変更されるのは、教えた内容が十分に近いと判定され、品質チェックに通った場合だけです。
 
-journal.window.speakers.copy.owner.refine.title = 保存した声は自分だが、見逃しが多い
+journal.window.speakers.copy.owner.refine.title = 保存した声は自分の声で、見逃されることが多い場合
 
 journal.window.speakers.copy.owner.reject.label = いいえ、自分ではありません
 
 journal.window.speakers.copy.owner.relabel.done = 過去の会話に、どの発言が自分のものか表示されるようになりました。
 
-journal.window.speakers.copy.owner.relabel.scope = 今日と過去7日間のアクティビティは登場する人とその日の流れが書き換えられ、それより前のものはそのまま残ります。新しい会話では、これから自分の発言が"自分"と表示されます。
+journal.window.speakers.copy.owner.relabel.scope = 今日と過去7日間のアクティビティは、登場する人とまとめの文章がそれに合わせて書き換えられ、それより前のものはそのまま残ります。新しい会話では、これから自分の発言が"自分"と表示されます。
 
 journal.window.speakers.copy.owner.relabel.started = 自分の声を保存しました。ジャーナルは今、すべての月の過去の会話にラベルを付け直しています。このページを閉じても構いません。
 
@@ -657,7 +658,7 @@ journal.window.speakers.copy.owner.relabel.waiting = 過去の会話は1日以�
 
 journal.window.speakers.copy.owner.replace.desc = まず保存した声を削除してから、自分の声を教えてください。新しい声を教えるまで、自動の話者ラベルは消えます。
 
-journal.window.speakers.copy.owner.replace.title = ほかの人の声が保存されている、または最初からやり直したい
+journal.window.speakers.copy.owner.replace.title = ほかの人の声が保存されている場合、または最初からやり直したい場合
 
 journal.window.speakers.copy.owner.reveal.close.label = 続ける
 
@@ -667,7 +668,7 @@ journal.window.speakers.copy.owner.teach.body = 自分が話した長めの発�
 
 journal.window.speakers.copy.owner.teach.busy = 声の更新は処理中です。しばらくしてから次の発言でお試しください
 
-journal.window.speakers.copy.owner.teach.empty = 過去2週間で、教える準備ができた発言はまだありません
+journal.window.speakers.copy.owner.teach.empty = 過去2週間の発言には、教えるのに使えるものがまだありません
 
 journal.window.speakers.copy.owner.teach.exhausted.title = 今は以上です
 
@@ -699,11 +700,11 @@ journal.window.speakers.copy.owner.teach.title = 自分の声を教える
 
 journal.window.speakers.copy.owner.undo.cancel.label = 保存した声を残す
 
-journal.window.speakers.copy.owner.undo.confirm.body = これにより保存した声はこの先ずっと削除され、新しい声を教えるまで、ほかの人の分も含めて過去の会話の自動の話者ラベルが消えます。
+journal.window.speakers.copy.owner.undo.confirm.body = 保存した声は削除され、この先戻ることはありません。新しい声を教えるまで、過去の会話に自動で付いた話者ラベルも、ほかの人の分を含めて消えます。
 
 journal.window.speakers.copy.owner.undo.confirm.label = 保存した声を削除
 
-journal.window.speakers.copy.owner.undo.confirm.safe = 録音、手動で付けたラベル、ほかの人の保存した声はそのまま残ります。次に自分の声を教えると、声が一致する発言にはすべての月で自動でラベルが付け直されます。
+journal.window.speakers.copy.owner.undo.confirm.safe = 録音、手動で付けたラベル、保存済みのほかの人の声はそのまま残ります。次に自分の声を教えると、声が一致する発言にはすべての月で自動でラベルが付け直されます。
 
 journal.window.speakers.copy.owner.undo.confirm.title = 保存した声を削除しますか？
 
@@ -719,7 +720,7 @@ journal.window.speakers.copy.owner.undo.fold.item3 = 今日と過去7日間の�
 
 journal.window.speakers.copy.owner.undo.fold.item4 = 先にエクスポートする必要はありません。この操作で録音や文字起こしが削除されることはなく、エクスポートをインポートしても元に戻るのではなくジャーナルに追加されるだけです。
 
-journal.window.speakers.copy.owner.undo.fold.summary = それより前のまとめの文章、推測した名前、エクスポート
+journal.window.speakers.copy.owner.undo.fold.summary = 以前のまとめの文章、推測した名前、エクスポート
 
 journal.window.speakers.copy.owner.undo.hold.note = この処理が終わると"自分の声を教える"が再び使えます。消去中もこのページを離れて構いません。
 
@@ -731,7 +732,7 @@ journal.window.speakers.copy.play.from.here.label = ここから再生
 
 journal.window.speakers.copy.preview.back = 戻る
 
-journal.window.speakers.copy.preview.body.fresh = 今から先もこれまでのすべての会話で、この声が現れる場所すべてに適用されます。
+journal.window.speakers.copy.preview.body.fresh = この声が現れたすべての会話に適用されます。これまでの会話も、これからの会話も含みます。
 
 journal.window.speakers.copy.receipt.undo = 元に戻す
 
@@ -770,20 +771,20 @@ journal.window.speakers.day.discovery.more = { $count_quantity ->
     }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
-       *[other] 名前を付けた誰とも一致しない繰り返しの声のパターンが{ $count }件あります。サンプルをいくつか聞いて名前を付けてください。
+       *[other] 名前を付けた誰とも一致しない、繰り返し現れる声のパターンが{ $count }件あります。サンプルをいくつか聞いて名前を付けてください。
     }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
        *[other] ジャーナル全体の名前のない声（{ $count }件）
     }
 
-journal.window.speakers.disclosure.label.why.not.yet = なぜまだですか？
+journal.window.speakers.disclosure.label.why.not.yet = まだの理由
 
 journal.window.speakers.discovery.invalid.embeddings = 一部の声のサンプルは使えなかったためスキップしました。
 
 journal.window.speakers.discovery.labels.busy = 別の更新が実行中のため、話者ラベルを更新できませんでした。
 
-journal.window.speakers.discovery.not.ran = まだ名前のない声を探していません。始めるには上の"名前のない声を探す"を使ってください。
+journal.window.speakers.discovery.not.ran = 名前のない声はまだ探していません。始めるには上の"名前のない声を探す"を使ってください。
 
 journal.window.speakers.discovery.owner.identity.invalid = 設定された所有者の識別情報に確認が必要なため、名前のない声の検索を開始できませんでした。
 
@@ -809,7 +810,7 @@ journal.window.speakers.discovery.voice.changed = このページを読み込ん
 
 journal.window.speakers.discovery.voice.not.found = その声が見つかりませんでした。ページを再読み込みしてみてください。
 
-journal.window.speakers.discovery.voice.owner.unavailable = ほかの人の名前として付けられないよう、先に自分の声をセットアップする必要があります。
+journal.window.speakers.discovery.voice.owner.unavailable = 自分の声にほかの人の名前が付かないよう、先に自分の声をセットアップする必要があります。
 
 journal.window.speakers.discovery.voice.principal = 自分の声はここではなく、別の場所でセットアップします。
 
@@ -843,7 +844,7 @@ journal.window.speakers.error.invalid.sort.parameter = 並べ替えパラメー�
 
 journal.window.speakers.error.invalid.speaker.parameter = 話者パラメーターが無効です
 
-journal.window.speakers.error.naming.needs.request.id = この操作には、実行元のコンピューターにある新しいバージョンのsolstoneが必要です。そこでsolstoneをアップデートするか、未使用の値を付けて--request-idオプション付きでコマンドをもう一度実行してください。
+journal.window.speakers.error.naming.needs.request.id = この操作には、実行元のコンピューターのsolstoneが新しいバージョンである必要があります。そのコンピューターでsolstoneをアップデートするか、--request-idにまだ使ったことのない値を指定して、コマンドをもう一度実行してください。
 
 journal.window.speakers.error.no.transcript.found = 文字起こしが見つかりませんでした
 
@@ -947,10 +948,10 @@ journal.window.speakers.known.samples.error = 声のサンプルを読み込め�
 
 journal.window.speakers.known.samples.loading = 声のサンプルを読み込んでいます…
 
-journal.window.speakers.known.search.empty = "{ $query }"に一致する知っている声はありません
+journal.window.speakers.known.search.empty = 知っている声の中に"{ $query }"に一致するものはありません
 
 journal.window.speakers.known.show.all.count = { $count_quantity ->
-       *[other] 声全{ $count }件を表示
+       *[other] すべての声を表示（{ $count }件）
     }
 
 journal.window.speakers.line.picked = { $name }（未保存）
@@ -958,7 +959,7 @@ journal.window.speakers.line.picked = { $name }（未保存）
 journal.window.speakers.line.search.hint = 名前を入力してほかの人を探す
 
 journal.window.speakers.line.search.more = { $count_quantity ->
-       *[other] ほか{ $count }件が一致しました。絞り込むには入力を続けてください。
+       *[other] ほか{ $count }人が一致しました。絞り込むには入力を続けてください。
     }
 
 journal.window.speakers.media.error.file.not.found = そのファイルは利用できません。
@@ -975,11 +976,11 @@ journal.window.speakers.option.label.assign = 割り当て…
 
 journal.window.speakers.option.label.correct = 修正…
 
-journal.window.speakers.owner.cooldown.until.day = その声はもう候補に出ません。{ $retry_day }以降にジャーナルが再び自分の声を探すか、今すぐ教えることもできます。
+journal.window.speakers.owner.cooldown.until.day = その声はもう候補に出ません。自分の声は、{ $retry_day }を過ぎるとジャーナルがもう一度探します。今すぐ教えることもできます。
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = ジャーナルのエンティティを読み取れません: { $detail }
 
-journal.window.speakers.owner.line.labels.error.file.unreadable = 区間の所有者の行ラベルを読み取れません: { $detail }
+journal.window.speakers.owner.line.labels.error.file.unreadable = この区間の、所有者による行ラベルを読み取れません: { $detail }
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = { $audio_source }の行{ $sentence_id }は、行番号ではなく文ID{ $stored }で保存されています
 
@@ -1071,7 +1072,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = 状況の把握の状態が候補ではありません
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = 候補のバージョン不一致または古い世代です
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = 候補のバージョンが一致しないか、世代が古くなっています
 
 journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = 設定された所有者の識別情報は受け入れ済みではありません
 
@@ -1079,13 +1080,13 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format 
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key = 区間キーが無効です
 
-journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = 必須の入力欄がありません
+journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = 必須の入力欄が未入力です
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = 利用可能な候補がありません
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = データがありません
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = 自分の声はまだ保存されていません
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = 自分の声は保存されていません
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = 自分の声を作成できませんでした
 
@@ -1131,7 +1132,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.
 
 journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = その声は処理中のため、今すぐは更新できませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 元に戻すための保存された声はありません。
+journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 元に戻せる保存済みの声はありません。
 
 journal.window.speakers.quality.details = 詳細
 
@@ -1265,7 +1266,7 @@ journal.window.speakers.visible.text.owner.voiceprint = 自分の声紋
 
 journal.window.speakers.visible.text.select.a.segment.from.the.list = リストから区間を選択して、話者の割り当てを確認してください
 
-journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = 話者はまだ特定されていません。声の照合精度を上げるには、いくつかの文に割り当ててください。
+journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = 話者はまだ特定されていません。声の照合精度を上げるには、いくつかの文に話者を割り当ててください。
 
 journal.window.speakers.visible.text.unassigned = 未割り当て
 
@@ -1274,7 +1275,7 @@ journal.window.speakers.visible.text.unknown.speaker = 名前のない声
 journal.window.speakers.voice.analysis.error = 声のパターンを分析できませんでした: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-       *[other] この声はジャーナルに残っている{ $count }件の会話に現れました。誰なのかを指定すると、今後は自動で認識されます。
+       *[other] この声はジャーナルに残っている{ $count }件の会話に現れました。誰なのかを指定すると、今後はその人として認識されます。
     }
 
 journal.window.speakers.who.create.named.person = "{ $person_name }"を新しい人として追加
@@ -1291,7 +1292,7 @@ journal.window.speakers.who.identify.confirm.first.name = はい、{ $first_name
 
 journal.window.speakers.who.identify.preview.existing.voice = { $person_name }の声はすでにジャーナルにあります。この声は、もう一つの声のサンプルとして残ります。
 
-journal.window.speakers.who.identify.preview.heading = この声を{ $person_name }にします
+journal.window.speakers.who.identify.preview.heading = この声は{ $person_name }の声になります
 
 journal.window.speakers.who.identify.receipt.conversations = この声が含まれる会話はすべて、{ $person_name }と表示されるようになりました。
 
@@ -1301,7 +1302,7 @@ journal.window.speakers.who.keep.separate.decline = いいえ、{ $person_name }
 
 journal.window.speakers.who.keep.separate.heading = { $person_name }とは別の人ですか？
 
-journal.window.speakers.who.keep.separate.reason = { $person_name }はすでにジャーナルにあります。別の人であれば、別々のままにして混ぜることはありません。
+journal.window.speakers.who.keep.separate.reason = { $person_name }はすでにジャーナルにいます。別の人であれば、別々のままにして混ぜることはありません。
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
        *[other] すべてジャーナル内にある{ $conversations_quantity ->
@@ -1317,7 +1318,7 @@ journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
     }はそのまま残っています。もう一度お試しください。
     }
 
-journal.window.speakers.who.voice.changed = この声を開いてから声の一覧が変わりました。"名前のない声"を確認してください。
+journal.window.speakers.who.voice.changed = この声を開いてから声の一覧が変わりました。この声が"名前のない声"にあるか確認してください。
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = 知っている声を読み込めませんでした
 
@@ -1341,7 +1342,7 @@ journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = 今日は話者が検出されませんでした
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = まだ名前のない声を探していません。
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 名前のない声はまだ探していません。
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = 問題が発生しました。もう一度お試しください
 
@@ -1395,7 +1396,7 @@ journal.window.stats.activities.accessible = 過去30日間のアクティビテ
 
 journal.window.stats.activities.empty = アクティビティデータはまだありません
 
-journal.window.stats.backlog.action.contrast = "今すぐ処理"は未処理の作業を仕上げ、"まとめをやり直す"はその日の要約を書き直します。
+journal.window.stats.backlog.action.contrast = "今すぐ処理"は未処理の作業を仕上げ、"まとめの文章を作り直す"はその日の要約を書き直します。
 
 journal.window.stats.backlog.automatic = 最新の日の分から自動で処理が続きます。
 
@@ -1427,11 +1428,11 @@ journal.window.stats.backlog.reason.unattempted = まだ確認していません
 
 journal.window.stats.backlog.redo.cancel = そのままにする
 
-journal.window.stats.backlog.redo.confirm = この日のまとめの文章をやり直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直します。
+journal.window.stats.backlog.redo.confirm = この日のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直します。
 
-journal.window.stats.backlog.redo.confirm.day = { $day }のまとめの文章をやり直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直します。
+journal.window.stats.backlog.redo.confirm.day = { $day }のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直します。
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day }のまとめの文章をやり直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直すため、プロバイダーから追加料金が発生する可能性があります。
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day }のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、要約、1日のまとめを書き直すため、プロバイダーから追加料金が発生する可能性があります。
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
        *[other] 残り{ $count }手順
@@ -1479,7 +1480,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total }（{ $catego
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }
+journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }日
 
 journal.window.stats.chart.empty = データがありません
 
@@ -1511,7 +1512,7 @@ journal.window.stats.chart.inspection.label = 日
 
 journal.window.stats.chart.other = ほか
 
-journal.window.stats.day.state.unknown = 状態を利用できません
+journal.window.stats.day.state.unknown = 状態は利用できません
 
 journal.window.stats.empty.processing.link = { $heading_start }統計はまだありません。{ $heading_end }{ $health_start }システムの状態{ $health_end }で処理状況を確認してください。
 
@@ -1537,11 +1538,11 @@ journal.window.stats.heatmap.midnight = 午前0時
 
 journal.window.stats.heatmap.narrow.empty = グラフに表示できるアクティビティはまだありません。
 
-journal.window.stats.heatmap.narrow.peak.both = いちばん活動が多いのは、平日は{ $weekday_hour }ごろ、週末は{ $weekend_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
+journal.window.stats.heatmap.narrow.peak.both = いちばん活動が多いのは、平日が{ $weekday_hour }ごろ、週末が{ $weekend_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
 
-journal.window.stats.heatmap.narrow.peak.weekday = いちばん活動が多いのは、平日は{ $weekday_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
+journal.window.stats.heatmap.narrow.peak.weekday = 平日にいちばん活動が多いのは{ $weekday_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
 
-journal.window.stats.heatmap.narrow.peak.weekend = いちばん活動が多いのは、週末は{ $weekend_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
+journal.window.stats.heatmap.narrow.peak.weekend = 週末にいちばん活動が多いのは{ $weekend_hour }ごろです。1時間ごとのグリッドを表示するには、より広い画面が必要です。
 
 journal.window.stats.heatmap.noon = 正午
 
@@ -1683,7 +1684,7 @@ journal.window.stats.visible.text.providers = プロバイダー
 
 journal.window.stats.visible.text.since.your.journal.began = ジャーナルが始まってから
 
-journal.window.stats.visible.text.the.chart.shows.the.daily.summary = グラフは1日のまとめを示します。選択した日の合計には最新の項目が含まれるため、一時的にグラフと異なる場合があります。
+journal.window.stats.visible.text.the.chart.shows.the.daily.summary = グラフは1日ごとの集計を示します。選択した日の合計には最新の項目が含まれるため、一時的にグラフと異なる場合があります。
 
 journal.window.stats.visible.text.the.last.days.split.two.ways = 過去30日間を2通りに分類しています。下が分野別、次にアクティビティ別です。
 
@@ -1783,7 +1784,7 @@ journal.window.thinking.chatgpt.model.lightness = より小さく高速なモデ
 
 journal.window.thinking.chatgpt.signout.confirm.action = サインアウト
 
-journal.window.thinking.chatgpt.signout.confirm.body = もう一度サインインするか別の設定を選ぶまで、思考を一時停止します。ChatGPTとのリンクは再サインインできる状態で残り、ジャーナルにすでにあるものはすべてそのまま残ります。
+journal.window.thinking.chatgpt.signout.confirm.body = もう一度サインインするか別の設定を選ぶまで、思考を一時停止します。ChatGPTとの関連付けは再サインインできる状態で残り、ジャーナルにすでにあるものはすべてそのまま残ります。
 
 journal.window.thinking.chatgpt.signout.confirm.cancel = サインインしたままにする
 
@@ -1791,19 +1792,19 @@ journal.window.thinking.chatgpt.signout.confirm.title = ChatGPTからサイン�
 
 journal.window.thinking.chatgpt.store.unavailable = 今はジャーナルのChatGPTサインイン登録を開けません。このページを再読み込みしてもう一度お試しください。繰り返し発生する場合は、ジャーナルのコンピューターのキーストア（linuxのキーリングなど）が実行中でロック解除されているか確認してください。
 
-journal.window.thinking.chatgpt.training = ChatGPTの個人向けプランでは、ジャーナルが送信した内容をOpenAIがAIの学習に使う可能性があります。{ $controls_start }ChatGPTのデータコントロール{ $controls_end }で"Improve the model for everyone"をオフにできますが、このアプリのような外部アプリにも適用されるかどうかについてOpenAIは明言していません。
+journal.window.thinking.chatgpt.training = ChatGPTの個人向けプランでは、ジャーナルが送信した内容をOpenAIがAIの学習に使う可能性があります。{ $controls_start }ChatGPTのデータコントロール{ $controls_end }で"すべての人のためにモデルを改善する"をオフにできますが、このアプリのような外部アプリにも適用されるかどうかについてOpenAIは明言していません。
 
-journal.window.thinking.chatgpt.unlink.confirm.action = アカウントの関連付けを解除
+journal.window.thinking.chatgpt.unlink.confirm.action = アカウントの関連付けを外す
 
-journal.window.thinking.chatgpt.unlink.confirm.body = もう一度サインインする前に中断しても、思考を一時停止し、ChatGPTアカウントの関連付けをすぐに解除します。再サインインできる状態でリンクを残す場合は、代わりに"サインアウト"を使ってください。
+journal.window.thinking.chatgpt.unlink.confirm.body = もう一度サインインする前に中断しても、思考を一時停止し、ChatGPTアカウントの関連付けをすぐに外します。再サインインできる状態で関連付けを残す場合は、代わりに"サインアウト"を使ってください。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = もう一度サインインする前に中断しても、ChatGPTアカウントの関連付けをすぐに解除します。再サインインできる状態でリンクを残す場合は、代わりに"サインアウト"を使ってください。
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = もう一度サインインする前に中断しても、ChatGPTアカウントの関連付けをすぐに外します。再サインインできる状態で関連付けを残す場合は、代わりに"サインアウト"を使ってください。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = もう一度サインインする前に中断しても、ChatGPTアカウントの関連付けをすぐに解除します。
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = もう一度サインインする前に中断しても、ChatGPTアカウントの関連付けをすぐに外します。
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = 関連付けを残す
 
-journal.window.thinking.chatgpt.unlink.confirm.title = このChatGPTアカウントの関連付けを解除しますか？
+journal.window.thinking.chatgpt.unlink.confirm.title = このChatGPTアカウントの関連付けを外しますか？
 
 journal.window.thinking.column.heading.hour = 時刻
 
@@ -1813,7 +1814,7 @@ journal.window.thinking.column.heading.recent.days = 最近の日
 
 journal.window.thinking.column.heading.thoughts = 思考
 
-journal.window.thinking.confidential.attestation.checked = コンフィデンシャル処理は準備完了 · { $checked_at }に接続可能
+journal.window.thinking.confidential.attestation.checked = コンフィデンシャル処理は準備完了 · { $checked_at }に接続を確認
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
@@ -1975,9 +1976,9 @@ journal.window.thinking.copy.confidential.processing = コンフィデンシャ�
 
 journal.window.thinking.copy.confidential.processing.is.available = コンフィデンシャル処理は利用可能です。
 
-journal.window.thinking.copy.confidential.processing.isn.t.active.for = コンフィデンシャル処理は、このサインイン登録ではもうオンになっていないため、ジャーナルは思考をそこへ送信していません。サービスポータルに戻す方法が表示されており、その後はジャーナルが自動で再び使い始めます。
+journal.window.thinking.copy.confidential.processing.isn.t.active.for = このサインイン登録ではコンフィデンシャル処理がもうオンになっていないため、ジャーナルは思考をそこへ送信していません。もう一度使えるようにする方法は、サービスポータルで確認できます。その後は、ジャーナルが自動で再び使い始めます。
 
-journal.window.thinking.copy.confidential.processing.isn.t.on.yet = コンフィデンシャル処理はまだオンになっていません。サービスポータルで有効化を完了してください。待機中の間、ジャーナルが自動で完了させます。
+journal.window.thinking.copy.confidential.processing.isn.t.on.yet = コンフィデンシャル処理はまだオンになっていません。サービスポータルで有効化を完了してください。まだ待機中であれば、あとはジャーナルが自動で完了させます。
 
 journal.window.thinking.copy.continue.with.chatgpt = ChatGPTで続ける
 
@@ -1993,7 +1994,7 @@ journal.window.thinking.copy.couldn.t.check.local.setup = ローカルセット�
 
 journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign = ChatGPTのサインイン登録を確認できませんでした。このページを再読み込みしてもう一度確認してください。
 
-journal.window.thinking.copy.couldn.t.confirm.that.local.processing = ローカル処理が停止したことを確認できませんでした。安全のため確認を続けます。
+journal.window.thinking.copy.couldn.t.confirm.that.local.processing = ローカル処理が停止したことを確認できませんでした。安全な方法で確認を続けます。
 
 journal.window.thinking.copy.couldn.t.find.a.supported.gpu = ローカル思考に対応したGPUが見つかりませんでした。
 
@@ -2051,7 +2052,7 @@ journal.window.thinking.copy.install.local.model = ローカルモデルをイ�
 
 journal.window.thinking.copy.installation.cancelled = インストールをキャンセルしました
 
-journal.window.thinking.copy.installation.stopped = インストールを停止しました
+journal.window.thinking.copy.installation.stopped = インストールが停止しました
 
 journal.window.thinking.copy.installing = インストール中
 
@@ -2097,7 +2098,7 @@ journal.window.thinking.copy.local.thinking.is.waiting = ローカル思考は�
 
 journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu = ローカル思考には、6 GB以上のGPUメモリを搭載した対応GPUが必要です。
 
-journal.window.thinking.copy.local.thinking.needs.supported.hardware.where = ローカル思考には、ジャーナルがある場所に対応したハードウェアが必要です。
+journal.window.thinking.copy.local.thinking.needs.supported.hardware.where = ローカル思考には、ジャーナルがあるコンピューターに対応ハードウェアが必要です。
 
 journal.window.thinking.copy.local.thinking.ran.out.of.memory = ローカル思考のメモリが不足しました
 
@@ -2133,7 +2134,7 @@ journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPTをもう一度
 
 journal.window.thinking.copy.open.the.services.portal = サービスポータルを開く
 
-journal.window.thinking.copy.openai.will.see.the.parts.of = OpenAIは、処理に使うジャーナルの一部を参照します。
+journal.window.thinking.copy.openai.will.see.the.parts.of = OpenAIには、ジャーナルのうち処理に使われる部分が見えます。
 
 journal.window.thinking.copy.opening.your.browser.to.confirm = 確認のためブラウザを開いています…
 
@@ -2149,11 +2150,11 @@ journal.window.thinking.copy.pick.your.provider = プロバイダーを選ぶ
 
 journal.window.thinking.copy.point.processing.at.your.own.endpoint = 処理を自分のエンドポイントに向ける
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = 処理では、依存する前にエンドポイントが動作しているか確認します。接続できない場合はその旨が表示されます。ほかの誰かに黙って切り替わることはありません。
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = 処理を任せる前に、エンドポイントが動作しているか確認します。接続できない場合はその旨が表示されます。ほかの誰かに黙って切り替わることはありません。
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = 処理は設定したエンドポイントで実行されます。自分のサーバー、自分のルール
 
-journal.window.thinking.copy.processing.with = 処理中:
+journal.window.thinking.copy.processing.with = 処理に使用中:
 
 journal.window.thinking.copy.recovering = 復旧中
 
@@ -2231,7 +2232,7 @@ journal.window.thinking.copy.the.downloaded.files.couldn.t.be = ダウンロー�
 
 journal.window.thinking.copy.the.gpu.didn.t.have.enough = ローカルモデルを起動するためのGPUの空きメモリが足りませんでした。
 
-journal.window.thinking.copy.the.key.stays.in.your.journal = キーはジャーナル内に残ります。{ $slot1 }が設定したり見たりすることは決してありません。一度貼り付ければ、ここからの処理で使われます。
+journal.window.thinking.copy.the.key.stays.in.your.journal = キーはジャーナル内に残ります。{ $slot1 }が設定したり見たりすることは決してありません。一度貼り付ければ、あとは処理に使われます。
 
 journal.window.thinking.copy.the.local.model.stopped.before.it = ローカルモデルは準備が整う前に停止しました。
 
@@ -2261,7 +2262,7 @@ journal.window.thinking.copy.thinking.works.on.what.goes.into = 思考はジャ�
 
 journal.window.thinking.copy.this.chatgpt.account.can.t.be = このChatGPTアカウントは処理に使えません。別のアカウントを使うにはChatGPTからやり直すか、別のプロバイダーを選んでください。
 
-journal.window.thinking.copy.this.local.model.isn.t.supported = このローカルモデルはジャーナルのコンピューターでは対応していません。
+journal.window.thinking.copy.this.local.model.isn.t.supported = ジャーナルのコンピューターは、このローカルモデルに対応していません。
 
 journal.window.thinking.copy.transcribe.audio.on.the.service = サービス上で音声を文字起こし
 
@@ -2327,7 +2328,7 @@ journal.window.thinking.copy.while.this.is.off.processing.asks = オフの間、
 
 journal.window.thinking.copy.you.can.try.setup.again.when = 準備ができたらセットアップをもう一度お試しください。
 
-journal.window.thinking.copy.your.audio.is.transcribed.on.the = 音声はこのサービス上で文字起こしされます。検証済みの経路で送信され、処理されて、残されません。コンフィデンシャル処理の使用中はオンです。
+journal.window.thinking.copy.your.audio.is.transcribed.on.the = 音声はこのサービス上で文字起こしされます。検証済みの経路で送信して処理し、残しません。コンフィデンシャル処理の使用中はオンです。
 
 journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = ブラウザがChatGPTのサインインページをブロックしました。このページのポップアップを許可してから、もう一度お試しください。
 
@@ -2473,9 +2474,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI APIキーを使い�
 
 journal.window.thinking.keys.paste.provider = { $provider_name }キーを貼り付け
 
-journal.window.thinking.keys.provider.processing.terms = { $provider_name }との契約に基づき、{ $provider_name }は処理に使うジャーナルの一部を参照します。{ $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name }との契約に基づき、{ $provider_name }には、ジャーナルのうち処理に使われる部分が見えます。{ $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name }との契約に基づき、{ $provider_name }は処理に使うジャーナルの一部を参照します。
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name }との契約に基づき、{ $provider_name }には、ジャーナルのうち処理に使われる部分が見えます。
 
 journal.window.thinking.keys.reason.network = { $provider_name }に接続できませんでした。接続を確認してください
 
@@ -2563,7 +2564,7 @@ journal.window.thinking.lane.sub.operated.by.sol.pbc = { $slot1 }が運営
 
 journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = ChatGPTプラン、プロバイダーキー、またはエンドポイント
 
-journal.window.thinking.lane.switch.byo = 処理は自分のモデルを使います。{ $saved_setup }はそのまま残っています。
+journal.window.thinking.lane.switch.byo = 処理には自分のモデルが使われます。{ $saved_setup }はそのまま残っています。
 
 journal.window.thinking.lane.switch.keep.current = { $current_setup }を使い続ける
 
@@ -2581,11 +2582,11 @@ journal.window.thinking.local.hardware.gpu.required = ジャーナルのコン�
 
 journal.window.thinking.local.install.button.sized = ローカルモデルをインストール（{ $size }）
 
-journal.window.thinking.local.install.note.sized = ジャーナルのコンピューターに約{ $size }ダウンロードします。思考が自動でオンになることはなく、ジャーナル内から削除することはできません。
+journal.window.thinking.local.install.note.sized = ジャーナルのコンピューターに約{ $size }ダウンロードします。思考の方法が自動で切り替わることはなく、ジャーナル内から削除することはできません。
 
-journal.window.thinking.local.install.note.unsized = ジャーナルのコンピューターにローカルモデルをダウンロードします。思考が自動でオンになることはなく、ジャーナル内から削除することはできません。
+journal.window.thinking.local.install.note.unsized = ジャーナルのコンピューターにローカルモデルをダウンロードします。思考の方法が自動で切り替わることはなく、ジャーナル内から削除することはできません。
 
-journal.window.thinking.local.requirements.or.own.model = { $requirements_link }または{ $own_model_button }を使う
+journal.window.thinking.local.requirements.or.own.model = { $requirements_link }、または{ $own_model_button }を使う
 
 journal.window.thinking.local.standby.battery.pill = バッテリー駆動中
 
@@ -2603,7 +2604,7 @@ journal.window.thinking.local.standby.idle.pill = 待機中
 
 journal.window.thinking.local.standby.idle.reason = 最新の状態になっている間、ローカルモデルはメモリを解放しています。新しい作業が入ると自動で読み込みます。
 
-journal.window.thinking.local.standby.idle.verdict = 操作がない間はメモリから解放済み
+journal.window.thinking.local.standby.idle.verdict = 待機中のためメモリから解放済み
 
 journal.window.thinking.local.standby.paused.pill = 一時停止中
 
@@ -2636,7 +2637,7 @@ journal.window.thinking.option.label.gpt = GPT
 journal.window.thinking.pace.counted.through = { $through_time }時点の集計です。
 
 journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantity ->
-       *[other] { $through_time }時点の集計です。この1時間でこれまでに思考{ $thoughts_count }回。
+       *[other] { $through_time }時点の集計です。今の時間帯ではこれまでに思考{ $thoughts_count }回。
     }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
@@ -2648,7 +2649,7 @@ journal.window.thinking.pace.day.summary = { $day_quantity ->
     }
 
 journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
-       *[other] ジャーナルは思考中です。この1時間でこれまでに思考{ $thoughts_count }回。1時間が終わるとペースがここに表示されます。
+       *[other] ジャーナルは思考中です。今の時間帯ではこれまでに思考{ $thoughts_count }回。この時間帯が終わるとペースがここに表示されます。
     }
 
 journal.window.thinking.pace.glance.typical.thoughts = { $thoughts_quantity ->
@@ -2668,7 +2669,7 @@ journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
 journal.window.thinking.pace.period.none.finished = { $period }: 完了したものなし
 
 journal.window.thinking.pace.thinking.hours = { $hours_quantity ->
-       *[other] （通常の思考1時間あたり）。過去{ $hours_count }時間のうち{ $finished_quantity ->
+       *[other] 思考していた通常の1時間あたりの回数です。過去{ $hours_count }時間のうち{ $finished_quantity ->
        *[other] { $finished_count }時間
     }で思考が完了しました。
     }
@@ -2679,9 +2680,9 @@ journal.window.thinking.pace.unfinished.share = 実行したもののうち{ $sh
 
 journal.window.thinking.pressure.dismiss = 閉じる
 
-journal.window.thinking.pressure.local.body = 最近のローカル思考の実行がいくつか完了しませんでした。処理を使っていない時間帯に移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
+journal.window.thinking.pressure.local.body = 最近のローカル思考の実行がいくつか完了しませんでした。使っていない時間帯に処理を移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
 
-journal.window.thinking.pressure.local.body.gpu = ローカルモデルを起動するためのGPUの空きメモリが足りませんでした。処理を使っていない時間帯に移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
+journal.window.thinking.pressure.local.body.gpu = ローカルモデルを起動するためのGPUの空きメモリが足りませんでした。使っていない時間帯に処理を移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
 
 journal.window.thinking.pressure.local.heading = ジャーナルのコンピューターでローカル思考の負荷が高くなっています
 
@@ -2691,11 +2692,11 @@ journal.window.thinking.pressure.local.secondary = このコンピューター�
 
 journal.window.thinking.pressure.local.tertiary = 使っていないコンピューターを使う
 
-journal.window.thinking.pressure.stt.body.fallback = 空きメモリを待っている間、ローカル音声文字起こしを一時停止しています。録音は無事であり、メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
+journal.window.thinking.pressure.stt.body.fallback = 空きメモリを待っている間、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
 
-journal.window.thinking.pressure.stt.body.measured = 空きメモリが{ $floor } GBを下回ったため（空き{ $available } GB）、ローカル音声文字起こしを一時停止しています。録音は無事であり、メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
+journal.window.thinking.pressure.stt.body.measured = 空きメモリが{ $floor } GBを下回ったため（空き{ $available } GB）、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
 
-journal.window.thinking.pressure.stt.heading = 音声文字起こしがメモリを待機中
+journal.window.thinking.pressure.stt.heading = 音声文字起こしはメモリが空くのを待っています
 
 journal.window.thinking.pressure.stt.primary = コンフィデンシャル処理を開く
 
@@ -2720,7 +2721,7 @@ journal.window.thinking.run.read.activities.since = { $quantity ->
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->
-       *[other] { $day }のアクティビティ{ $count }件と、そのうち{ $stories }件のその日の流れ全体を読み込みました。
+       *[other] { $day }のアクティビティ{ $count }件と、そのうち{ $stories }件のまとめの文章全体を読み込みました。
     }
 
 journal.window.thinking.run.read.entries = { $quantity ->
@@ -2871,7 +2872,7 @@ journal.window.thinking.schedule.display.windows = ディスプレイのスリ�
 
 journal.window.thinking.schedule.heading = ジャーナルが処理する時間帯
 
-journal.window.thinking.schedule.intro = 処理を使っていない時間帯に移したり、最新の状態のときにローカルモデルをメモリから解放したりすることで、日中のジャーナルのコンピューターを静かに保てます。
+journal.window.thinking.schedule.intro = 使っていない時間帯に処理を移したり、最新の状態のときにローカルモデルをメモリから解放したりすることで、日中のジャーナルのコンピューターを静かに保てます。
 
 journal.window.thinking.schedule.mode.deferred.label = 使っていない時間帯のみ
 
@@ -2891,7 +2892,7 @@ journal.window.thinking.schedule.saved = スケジュールを保存しました
 
 journal.window.thinking.schedule.unload.label = 思考していないときはローカルモデルをメモリから解放する
 
-journal.window.thinking.schedule.unload.note = 操作のない状態が10分続くか使っていない時間帯の外に出ると、ローカルモデルのメモリを解放し、必要なときに自動で読み込み直します。
+journal.window.thinking.schedule.unload.note = 待機中の状態が10分続くか、使っていない時間帯でなくなると、ローカルモデルのメモリを解放し、必要なときに自動で読み込み直します。
 
 journal.window.thinking.schedule.window.from = から
 
@@ -2923,11 +2924,11 @@ journal.window.thinking.section.heading.your.journal.s.computer.can.t = ジャ�
 
 journal.window.thinking.setup.spare.body = 使っていないデスクトップや常時稼働のコンピューターでジャーナルを実行し、このコンピューターからネットワーク経由で接続することもできます。まずここでセットアップを終えるか、代わりにそのコンピューターに直接solstoneをインストールしてください。
 
-journal.window.thinking.setup.spare.summary = 代わりに使っていないコンピューターをジャーナルに使いますか？
+journal.window.thinking.setup.spare.summary = 代わりに、使っていないコンピューターをジャーナルに使いますか？
 
 journal.window.thinking.spare.footer.link = 使っていないコンピューターでジャーナルを実行 →
 
-journal.window.thinking.spare.footer.prompt = ふだん使いのコンピューターをできるだけ軽く保ちたいですか？
+journal.window.thinking.spare.footer.prompt = ふだん使いのコンピューターにまったく負荷をかけたくないですか？
 
 journal.window.thinking.spare.heading = 使っていないコンピューターでジャーナルを実行
 
@@ -3079,7 +3080,7 @@ journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider =
 
 journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = 検証のためにサービスに接続できませんでした
 
-journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = ハードウェアの検証を利用できません
+journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = ハードウェアの検証は利用できません
 
 journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = 対応ハードウェアが必要です
 
@@ -3157,7 +3158,7 @@ journal.window.thinking.thinking.response.error.or.detail.confidential.processin
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = コンフィデンシャル処理をオンにできませんでした。もう一度お試しください。繰り返し発生する場合は、ジャーナルの状態を確認してください。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = コンフィデンシャル処理はすでに有効化しています。サービスポータルで操作を終えてください。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = コンフィデンシャル処理はすでに有効化の途中です。サービスポータルで操作を終えてください。
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.set.up = コンフィデンシャル処理はすでにセットアップ済みです。
 
