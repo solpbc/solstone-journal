@@ -1441,7 +1441,7 @@ journal.window.export.transfer.pause = ခဏရပ်
 
 journal.window.export.transfer.paused.body = { $total } အနက် { $done } ကို ယခုထိ သိမ်းပြီးပါပြီ။ ဤစက်တွင် လုပ်ပြီးသမျှကို သိမ်းထားပြီး ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်။
 
-journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်သည်နှင့် ဆက်လုပ်မည်။
+journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်ပြီးသည့်အခါ "လွှဲပြောင်းမှု ပြန်စ" ကို ရွေးပါ။
 
 journal.window.export.transfer.paused.relay = ရီလေးသို့ ပြောင်းသွားသည်။ စက်တွင်းကွန်ရက်ပြင်ပတွင် ပမာဏများစွာ လွှဲပြောင်းရန် ပိုကြာသည်။
 

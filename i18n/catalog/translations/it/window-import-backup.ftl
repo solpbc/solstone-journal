@@ -4356,7 +4356,7 @@ journal.window.export.transfer.paused.title = trasferimento in pausa
 
 journal.window.export.transfer.paused.body = finora salvati { $done } su { $total }. i progressi restano su questo dispositivo e il salvataggio riprenderà da dove si era interrotto.
 
-journal.window.export.transfer.paused.disconnected = connessione al diario interrotta. il trasferimento riprenderà appena si riconnette.
+journal.window.export.transfer.paused.disconnected = la connessione al diario si è interrotta. quando torna, scegli "riprendi il trasferimento".
 
 journal.window.export.transfer.paused.relay = passaggio al relay. fuori dalla rete locale i trasferimenti di grandi dimensioni richiedono più tempo.
 

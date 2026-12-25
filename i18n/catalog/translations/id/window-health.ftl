@@ -398,7 +398,7 @@ journal.window.export.transfer.pause = jeda
 
 journal.window.export.transfer.paused.body = { $done } dari { $total } sudah disimpan sejauh ini. progres Anda disimpan di perangkat ini dan akan dilanjutkan dari titik terakhir.
 
-journal.window.export.transfer.paused.disconnected = koneksi ke jurnal Anda terputus. akan dilanjutkan begitu terhubung kembali.
+journal.window.export.transfer.paused.disconnected = koneksi ke jurnal Anda terputus. setelah terhubung kembali, pilih "lanjutkan transfer".
 
 journal.window.export.transfer.paused.relay = beralih ke relai. transfer besar memakan waktu lebih lama di luar jaringan lokal Anda.
 

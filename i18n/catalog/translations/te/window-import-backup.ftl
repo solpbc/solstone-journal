@@ -1501,7 +1501,7 @@ journal.window.export.transfer.pause = పాజ్ చేయండి
 
 journal.window.export.transfer.paused.body = మొత్తం { $total }లో ఇప్పటివరకు { $done } సేవ్ అయింది. మీ ప్రోగ్రెస్ ఈ పరికరంలోనే ఉంచబడుతుంది. ఆగిన చోటు నుండే కొనసాగుతుంది.
 
-journal.window.export.transfer.paused.disconnected = మీ జర్నల్‌తో కనెక్షన్ పోయింది. మళ్ళీ కనెక్ట్ అవగానే కొనసాగుతుంది.
+journal.window.export.transfer.paused.disconnected = మీ జర్నల్‌తో కనెక్షన్ పోయింది. మళ్ళీ కనెక్ట్ అయ్యాక "బదిలీ కొనసాగించండి" ఎంచుకోండి.
 
 journal.window.export.transfer.paused.relay = రిలేకు మారింది. మీ లోకల్ నెట్‌వర్క్‌కు దూరంగా ఉన్నప్పుడు పెద్ద బదిలీలకు ఎక్కువ సమయం పడుతుంది.
 

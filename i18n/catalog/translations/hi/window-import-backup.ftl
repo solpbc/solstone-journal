@@ -1468,7 +1468,7 @@ journal.window.export.transfer.pause = रोकें
 
 journal.window.export.transfer.paused.body = अब तक { $total } में से { $done } सहेजा गया। अब तक का काम इस डिवाइस पर रखा है और सहेजना वहीं से फिर शुरू होगा।
 
-journal.window.export.transfer.paused.disconnected = आपके जर्नल से कनेक्शन टूट गया। कनेक्शन फिर बनते ही ट्रांसफ़र जारी होगा।
+journal.window.export.transfer.paused.disconnected = आपके जर्नल से कनेक्शन टूट गया। कनेक्शन फिर बन जाने पर "ट्रांसफ़र फिर शुरू करें" चुनें।
 
 journal.window.export.transfer.paused.relay = अब रिले के ज़रिए कनेक्शन है। स्थानीय नेटवर्क से बाहर बड़े ट्रांसफ़र में ज़्यादा समय लगता है।
 

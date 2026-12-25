@@ -1470,7 +1470,7 @@ journal.window.export.transfer.pause = pausieren
 
 journal.window.export.transfer.paused.body = bisher sind { $done } von { $total } gespeichert. Der Fortschritt bleibt auf diesem Gerät erhalten. Es geht an derselben Stelle weiter.
 
-journal.window.export.transfer.paused.disconnected = die Verbindung zu deinem Journal ist abgebrochen. Sobald sie wieder da ist, geht es weiter.
+journal.window.export.transfer.paused.disconnected = die Verbindung zu deinem Journal ist abgebrochen. Sobald sie wieder da ist, wähle "Übertragung fortsetzen".
 
 journal.window.export.transfer.paused.relay = auf das Relay gewechselt. Außerhalb deines lokalen Netzwerks dauern große Übertragungen länger.
 

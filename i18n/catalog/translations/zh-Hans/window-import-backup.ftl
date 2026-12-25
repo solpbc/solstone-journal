@@ -1441,7 +1441,7 @@ journal.window.export.transfer.pause = 暂停
 
 journal.window.export.transfer.paused.body = 目前已保存 { $done } / { $total }。进度留在这台设备上，会从停下的地方继续。
 
-journal.window.export.transfer.paused.disconnected = 与你的 journal 失去了连接。重新连上之后会马上继续。
+journal.window.export.transfer.paused.disconnected = 与你的 journal 失去了连接。重新连上之后，选择“继续传输”。
 
 journal.window.export.transfer.paused.relay = 已切换到中继。离开本地网络后，较大的传输会更久。
 

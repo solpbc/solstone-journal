@@ -1,12 +1,12 @@
 {
-  "description": "Paused reason when connection dropped.",
-  "context": "journal-window. Paused reason when connection dropped.",
+  "description": "Shown when a save to this device paused because the connection to the journal was lost.",
+  "context": "journal-window. Shown when a save to this device paused because the connection to the journal was lost. Nothing resumes it by itself: the owner must press the button. \"it\" is the connection. The quoted words are that button's label (journal.window.export.transfer.resume), so use the same words as its translation.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "9a0c48654a682d44b9fdc45eb56133433d0e134ff7b82d0b7fb4774ee7026d46",
+  "source_revision": "b4c770b99cf0508c637fd5f8834a6499e706a25fb5bfbc4d889cb0fa6c375943",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

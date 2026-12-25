@@ -130,6 +130,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the originals view, if you pressed "delete selected" and then changed which items were selected, confirming still deleted the ones you'd selected before. now the message asking you to confirm closes when your selection changes, and pressing "delete selected" again asks about what's selected now.
 - once media offload had asked you about its first recordings, your journal stopped adding originals marked by your retention settings to the originals view, and "list originals to review" on the settings view failed. if you then changed those settings to keep everything, the ones already listed stayed there. now both work again, and if you choose to keep everything, the next daily check takes the marked ones off.
 - if a deletion stopped partway and you chose "finish them", your journal could finish it but keep saying it didn't finish. for a whole recording, it could also leave the deletion out of the removal history and still show the recording in search. this could happen once you'd used media offload. now "finish them" clears the line, adds the deletion to the history and takes the recording out of search, but a deletion that's already missing from the history isn't added.
+- on the export view, if the connection to your journal was lost while a copy was saving, the page said the transfer would resume by itself. it didn't. now it tells you to choose "resume transfer" when the connection is back.
 
 ## [2.0.120] - 2026-12-24
 
