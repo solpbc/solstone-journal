@@ -122,7 +122,7 @@ journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = { $literal_oauth }�
 
 journal.window.mcp.owner.diagnostic.oauth.client.not.found = { $literal_oauth }クライアントが見つかりませんでした
 
-journal.window.mcp.owner.diagnostic.oauth.code.expired = { $literal_oauth }認可コードの有効期限が切れています
+journal.window.mcp.owner.diagnostic.oauth.code.expired = { $literal_oauth }承認コードの有効期限が切れています
 
 journal.window.mcp.owner.diagnostic.oauth.directory = { $literal_mcp } { $literal_oauth }ディレクトリを準備できませんでした
 
@@ -154,11 +154,11 @@ journal.window.mcp.owner.diagnostic.oauth.refresh.reused = { $literal_oauth }リ
 
 journal.window.mcp.owner.diagnostic.oauth.state.too.large = { $literal_oauth }保存先がサイズの上限を超えています
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = { $literal_oauth }認可トランザクションが上限に達しました
+journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = { $literal_oauth }承認トランザクションが上限に達しました
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth }認可トランザクションの有効期限が切れています
+journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth }承認トランザクションの有効期限が切れています
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth }認可トランザクションが見つかりませんでした
+journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth }承認トランザクションが見つかりませんでした
 
 journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth }保存先のスキーマは対応していません
 
