@@ -11696,42 +11696,44 @@
     // mode chose. One segment gets the single dialog; several, the set's.
     let deleteDialogSegs = null;
 
+    // A stretch is one thing to the owner, however much it holds.
+    const deleteDialogCount = () => (stretchDialog ? 1 : deleteDialogSegs.length);
+
     function renderDeleteStep(step) {
+      const held = document.activeElement;
+      const inBody = deleteSegmentModalBody.contains(held);
       if (stretchDialog) renderStretchStep(step);
       else if (deleteDialogSegs.length === 1) renderDeleteSegmentStep(deleteDialogSegs[0], step);
       else renderDeleteSetStep(deleteDialogSegs, step);
-      attachBackupChoice(step, stretchDialog ? 1 : deleteDialogSegs.length);
+      // The erase step offers to also remove it from the backups, while backup
+      // is set up. It starts as the setting says each time the step is opened,
+      // and keeps the owner's choice while the step is drawn again under them.
+      if (window.BackupErase) {
+        if (step === 'erase') window.BackupErase.attach(deleteSegmentModalBody, deleteDialogCount());
+        else window.BackupErase.detach(deleteSegmentModalBody);
+      }
+      // Drawing it again took focus from what the owner was on: back to it, or
+      // to the button beside it when it's gone.
+      if (!inBody || deleteSegmentModalBody.contains(document.activeElement)) return;
+      if (deleteSegmentModalBody.contains(held)) held.focus();
+      else (step === 'erase' ? deleteSegmentModalBack : deleteSegmentModalCancel).focus();
     }
 
-    // The erase step offers to also remove it from the backups, while backup
-    // is set up. It starts unticked-or-as-set each time the step is opened, and
-    // keeps the owner's choice while the step is drawn again under them.
-    let backupChoice = null;
-    let backupChoiceTurn = 0;
-    async function attachBackupChoice(step, count) {
-      if (step === 'erase' && backupChoice && backupChoice._backupErase) {
-        deleteSegmentModalBody.append(backupChoice);
-        return;
-      }
-      const turn = ++backupChoiceTurn;
-      backupChoice = null;
-      if (step !== 'erase' || !window.BackupErase) return;
-      const row = await window.BackupErase.row(count);
-      if (!row || turn !== backupChoiceTurn) return;
-      backupChoice = row;
-      deleteSegmentModalBody.append(row);
+    // What the owner chose about their backups, and the receipt's words for it,
+    // read while the dialog still shows it.
+    function eraseBackups(erase) {
+      if (!erase || !window.BackupErase) return { chosen: false, clause: '' };
+      return {
+        chosen: window.BackupErase.chosenIn(deleteSegmentModalBody),
+        clause: window.BackupErase.receiptIn(deleteSegmentModalBody, deleteDialogCount()),
+      };
     }
-    function backupsChosen() {
-      return Boolean(window.BackupErase && window.BackupErase.chosen(backupChoice));
-    }
+
     // Whether focus was left where the delete was asked for, or nowhere, and not
     // moved on by the owner.
     function focusLeft() {
       const at = document.activeElement;
       return !at || at === document.body || deleteSegmentModal.contains(at) || pickPanel.contains(at);
-    }
-    function backupsClause(count) {
-      return window.BackupErase ? window.BackupErase.receipt(backupChoice, count) : '';
     }
 
     // Segments whose original media waits in the trash, read when the dialog
@@ -11771,7 +11773,6 @@
     function showEraseSegmentStep() {
       if ((!deleteDialogSegs && !stretchDialog) || deleteSegmentModal.style.display === 'none') return;
       if (isGlowDialogBlocked(deleteDialogSegs)) return;
-      backupChoice = null;
       renderDeleteStep('erase');
       deleteSegmentModalBack.focus();
     }
@@ -11786,6 +11787,7 @@
       if (deleteSegmentModal.style.display === 'none') return;
 
       deleteSegmentModal.style.display = 'none';
+      window.BackupErase?.detach(deleteSegmentModalBody);
       deleteSegmentModalBody.replaceChildren();
       deleteDialogSegs = null;
       dialogGlowDetails = { status: 'idle', map: new Map() };
@@ -11813,8 +11815,9 @@
           || shownFor.from !== dialog.from || shownFor.to !== dialog.to) return;
         const asked = { from: shownFor.from, to: shownFor.to, shown: dialog.plan };
         const segDay = day;
+        const backups = eraseBackups(erase);
         closeDeleteSegmentModal(false);
-        await performStretchDelete(asked, erase);
+        await performStretchDelete(asked, erase, backups);
         if (!stillOn(segDay)) return;
         if (browser) {
           if (focusLeft()) browser.focusTime();
@@ -11827,9 +11830,10 @@
       const segs = deleteDialogSegs;
       if (!segs || isGlowDialogBlocked(segs)) return;
 
+      const backups = eraseBackups(erase);
       closeDeleteSegmentModal(false);
-      if (segPick.on || segs.length > 1) await performPickDelete(segs, erase);
-      else await performDeleteSegment(segs[0], erase);
+      if (segPick.on || segs.length > 1) await performPickDelete(segs, erase, backups);
+      else await performDeleteSegment(segs[0], erase, backups);
     }
 
     async function confirmEraseSegment() {
@@ -12001,7 +12005,7 @@
         asked: 0,
       };
       deleteDialogSegs = null;
-      renderStretchStep('move');
+      renderDeleteStep('move');
       deleteModalReturnFocus = browser ? document.activeElement : stretchButton || document.activeElement;
       deleteModalPrevOverflow = document.body.style.overflow;
       deleteSegmentModal.style.display = 'flex';
@@ -12020,13 +12024,13 @@
       dialog.plan = null;
       if (error || !stretchWall(dialog.from) || !stretchWall(dialog.to)) {
         dialog.state = error ? 'invalid' : 'checking';
-        renderStretchStep('move');
+        renderDeleteStep('move');
         return;
       }
       dialog.state = 'checking';
       const asked = ++dialog.asked;
       const bounds = { from: dialog.from, to: dialog.to };
-      renderStretchStep('move');
+      renderDeleteStep('move');
       fetch('/app/transcripts/api/stretch/preview', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', accept: 'application/json' },
@@ -12045,12 +12049,12 @@
             dialog.planFor = bounds;
             dialog.state = 'ready';
           }
-          renderStretchStep(deleteSegmentModalBody.dataset.step || 'move');
+          renderDeleteStep(deleteSegmentModalBody.dataset.step || 'move');
         })
         .catch(() => {
           if (stretchDialog !== dialog || dialog.asked !== asked) return;
           dialog.state = 'failed';
-          renderStretchStep('move');
+          renderDeleteStep('move');
         });
     }
 
@@ -12248,9 +12252,8 @@
 
     // Send what the owner typed: the journal plans again at confirm, and the
     // receipt shows what it took.
-    async function performStretchDelete(asked, erase) {
+    async function performStretchDelete(asked, erase, backups) {
       const segDay = day;
-      const clause = erase ? backupsClause(1) : '';
       // A stretch has no one address to read back, and asking again could take
       // more than the owner saw. So only the answer says what became of it.
       const { state, value: data, error } = await changeTrash({
@@ -12258,7 +12261,7 @@
         subject: `stretch ${asked.from} ${asked.to}`,
         kind: 'delete-stretch',
         url: '/app/transcripts/api/stretch/delete',
-        body: { from: asked.from, to: asked.to, erase, ...(erase ? { backups: backupsChosen() } : {}) },
+        body: { from: asked.from, to: asked.to, erase, ...(erase ? { backups: backups.chosen } : {}) },
         refused: [400, 'stretch_empty'],
       });
       if (state === 'dropped') return;
@@ -12285,7 +12288,7 @@
       }
       if (erase && data.erased === true) {
         if (refused) stretchReceipt('partErased', { bounds, ...rest });
-        else stretchReceipt('erased', { bounds, message: clause });
+        else stretchReceipt('erased', { bounds, message: backups.clause });
         return;
       }
       if (erase) {
@@ -12491,10 +12494,9 @@
     // Moves the segment to the trash, or erases it now. Only an answer the
     // journal gives before it touches anything means nothing changed. After
     // any other, the segment's own page says whether it's in the trash.
-    async function performDeleteSegment(seg, erase = false) {
+    async function performDeleteSegment(seg, erase, backups) {
       const segDay = day;
       const url = `/app/transcripts/api/segment/${segDay}/${seg.stream}/${seg.key}`;
-      const clause = erase ? backupsClause(1) : '';
       let waiting = null;
       const readBack = async () => {
         const read = await window.apiJson(url, { fresh: true, scope: 'shell' });
@@ -12507,7 +12509,7 @@
         kind: 'delete',
         url,
         method: 'DELETE',
-        body: erase ? { erase: true, backups: backupsChosen() } : null,
+        body: erase ? { erase: true, backups: backups.chosen } : null,
         refused: [400, 'segment_delete_held'],
         ...(erase ? {} : { check: readBack, shown: (read) => Boolean(read?.trash?.id) }),
       });
@@ -12522,7 +12524,7 @@
 
       if (stillOn(segDay)) dropDeletedSegment(seg);
       if (data.erased === true) {
-        trashReceipt('erased', { message: clause });
+        trashReceipt('erased', { message: backups.clause });
         return { kind: 'erased' };
       }
       if (data.erase_failed === true) {
@@ -12870,28 +12872,27 @@
 
     // One chosen uses the single delete; several, the set's. All done leaves
     // select mode; what was refused stays chosen, with its note.
-    async function performPickDelete(segs, erase) {
+    async function performPickDelete(segs, erase, backups) {
       if (segs.length === 1) {
         const segDay = day;
-        const outcome = await performDeleteSegment(segs[0], erase);
+        const outcome = await performDeleteSegment(segs[0], erase, backups);
         if (outcome.kind === 'refused' && stillOn(segDay)) notePicks([{ seg: segs[0], key: outcome.key }], erase);
         return;
       }
-      await performDeleteSegmentSet(segs, erase);
+      await performDeleteSegmentSet(segs, erase, backups);
     }
 
-    async function performDeleteSegmentSet(segs, erase) {
+    async function performDeleteSegmentSet(segs, erase, backups) {
       const segDay = day;
       const R = TRASH_COPY.setReceipt;
       const n = segs.length;
-      const clause = erase ? backupsClause(n) : '';
       const segments = segs.map((seg) => ({ day: segDay, stream: seg.stream, key: seg.key }));
       const { state, value: answer } = await changeTrash({
         write: ctx.write,
         subject: `segments ${JSON.stringify(segments)}`,
         kind: 'delete-segments',
         url: '/app/transcripts/api/segments/delete',
-        body: { segments, ...(erase ? { erase: true, backups: backupsChosen() } : {}) },
+        body: { segments, ...(erase ? { erase: true, backups: backups.chosen } : {}) },
         refused: [400],
       });
       if (state === 'dropped') return;
@@ -12928,7 +12929,7 @@
       if (erase) {
         const erased = done.filter(({ entry }) => entry.erased === true).length;
         if (erased === n) {
-          setTrashReceipt(R.erased, { n }, [], clause ? { settled: true, message: clause } : { settled: true });
+          setTrashReceipt(R.erased, { n }, [], backups.clause ? { settled: true, message: backups.clause } : { settled: true });
         } else if (erased) {
           setTrashReceipt(R.partErased, { done: erased, n }, [openTrash], { message: R.partErasedMessage(n - erased) });
         } else {
