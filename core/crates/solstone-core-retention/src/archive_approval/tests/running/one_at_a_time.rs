@@ -209,7 +209,10 @@ fn a_refusal_at_the_first_recording_touches_nothing() {
     let (_read, report) = held
         .release_refused()
         .unwrap_or_else(|_| panic!("a refusal that touched nothing is kept"));
-    assert_eq!(removed(report.outcome()), [Vec::<&str>::new(), vec![]]);
+    assert_eq!(
+        removed(report.completed().outcome()),
+        [Vec::<&str>::new(), vec![]]
+    );
 }
 
 /// Three rows: one by age and one by backup for the same recording, with
@@ -279,7 +282,7 @@ fn rows_of_one_recording_share_its_removal_and_keep_their_own_outcome() {
             }
         }
         let report = settled(run);
-        assert_eq!(report.refusal().is_some(), changes != "nothing");
+        assert_eq!(report.completed().refusal().is_some(), changes != "nothing");
         assert_eq!(report.archive_reads().len(), 3);
         // Whoever admitted it ends it from here. No other owner is left.
         assert!(TeardownLease::try_acquire(Arc::clone(&running.root)).is_ok());

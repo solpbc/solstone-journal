@@ -35,7 +35,7 @@ use super::*;
 use crate::archive_catalog::codec::Event;
 use crate::archive_catalog::{RestoreDisposition, RestoreFileV2, RestoreOperation};
 use crate::archive_offer::{
-    OffloadOfferRefusal, OffloadOfferSelection, OwnedOffloadOfferFailure,
+    ObservedOffloadOffers, OffloadOfferRefusal, OffloadOfferSelection, OwnedOffloadOfferFailure,
     OwnedVerifiedOffloadOffers, capture_offload_offers, publish_owned_offload_offers,
     verify_owned_offload_offers,
 };
@@ -341,25 +341,38 @@ impl Running {
         self.admit(self.prepare())
     }
 
-    /// Check the one group's record against the backup, as a run does before
-    /// it offers.
-    fn verify(&self) -> Result<OwnedVerifiedOffloadOffers, OwnedOffloadOfferFailure> {
-        let proof = self.groups[0].proof();
+    /// Look at every group, as a run does before it asks the backup.
+    fn capture(&self, operation: &OwnedPreparedArchiveOperation) -> ObservedOffloadOffers {
         let (today, now) = today_and_now();
-        let operation = self.prepare();
-        let observed = capture_offload_offers(
-            operation.as_prepared(),
-            &[OffloadOfferSelection {
-                target: proof.target.clone(),
-                layout: proof.layout,
-                names: self.groups[0].mark.proposal.names.clone(),
-            }],
-            today,
-            now,
-        )
-        .unwrap_or_else(|refusal| panic!("capture: {refusal:?}"));
+        let selections = self
+            .groups
+            .iter()
+            .map(|group| OffloadOfferSelection {
+                target: group.proof().target.clone(),
+                layout: group.proof().layout,
+                names: group.mark.proposal.names.clone(),
+            })
+            .collect::<Vec<_>>();
+        capture_offload_offers(operation.as_prepared(), &selections, today, now)
+            .unwrap_or_else(|refusal| panic!("capture: {refusal:?}"))
+    }
+
+    /// Check what was captured against the backup, before it's offered.
+    fn check(
+        &self,
+        operation: OwnedPreparedArchiveOperation,
+        observed: ObservedOffloadOffers,
+    ) -> Result<OwnedVerifiedOffloadOffers, OwnedOffloadOfferFailure> {
+        let (today, now) = today_and_now();
+        let proofs = self.groups.iter().map(|group| group.proof().clone());
         let (read, _finish) = self.admit(operation);
-        verify_owned_offload_offers(read, observed, vec![proof.clone()], today, now)
+        verify_owned_offload_offers(read, observed, proofs.collect(), today, now)
+    }
+
+    fn verify(&self) -> Result<OwnedVerifiedOffloadOffers, OwnedOffloadOfferFailure> {
+        let operation = self.prepare();
+        let observed = self.capture(&operation);
+        self.check(operation, observed)
     }
 
     fn approve(
@@ -799,6 +812,132 @@ fn processing_that_changes_after_the_check_is_never_offered() {
 }
 
 #[test]
+fn every_recording_in_every_folder_is_checked_and_offered() {
+    let running = Running::new(&[&["first.flac", "second.flac"], &["third.flac"]]);
+    running.save(&[]);
+    let verified = running
+        .verify()
+        .unwrap_or_else(|failure| panic!("verify: {:?}", failure.reason()));
+    assert_eq!(running.restic.ran("dump"), 3);
+    let (today, now) = today_and_now();
+    let outcome = publish_owned_offload_offers(verified, today, now);
+    assert!(
+        matches!(
+            outcome.publication(),
+            Ok(BoundMutationOutcome::Published(_))
+        ),
+        "{:?}",
+        outcome.publication()
+    );
+    let offered = running.register().marks;
+    for group in &running.groups {
+        assert_eq!(
+            offered[&group.mark.id].proposal.names,
+            group.mark.proposal.names
+        );
+    }
+    assert_eq!(offered.len(), 2);
+}
+
+/// Once the second folder was captured, or once it was checked, `during` does
+/// something to it. The next step stops with `expected` and nothing is offered.
+fn assert_stops<T>(
+    during: impl Fn(&Running) -> T,
+    expected: impl Fn(&OffloadOfferRefusal) -> bool,
+) {
+    let running = || {
+        let running = Running::new(&[&["first.flac"], &["second.flac", "third.flac"]]);
+        running.save(&[]);
+        let register = fs::read(running.register_path()).unwrap();
+        (running, register)
+    };
+    let (captured, register) = running();
+    let operation = captured.prepare();
+    let observed = captured.capture(&operation);
+    let during_check = during(&captured);
+    let failure = captured.check(operation, observed);
+    let failure = failure.err().expect("it was checked");
+    assert!(expected(failure.reason()), "{:?}", failure.reason());
+    assert_eq!(captured.restic.ran("dump"), 0);
+    assert_eq!(fs::read(captured.register_path()).unwrap(), register);
+    drop(during_check);
+
+    let (checked, register) = running();
+    let verified = checked
+        .verify()
+        .unwrap_or_else(|failure| panic!("verify: {:?}", failure.reason()));
+    let during_publication = during(&checked);
+    let (today, now) = today_and_now();
+    let outcome = publish_owned_offload_offers(verified, today, now);
+    let refusal = outcome.publication().as_ref().expect_err("it was offered");
+    assert!(expected(refusal), "{refusal:?}");
+    assert_eq!(fs::read(checked.register_path()).unwrap(), register);
+    drop(during_publication);
+}
+
+/// The files are the same. The folder they're in isn't.
+#[test]
+#[allow(clippy::disallowed_methods, reason = "a disposable journal")]
+fn a_folder_replaced_by_its_copy_is_never_offered() {
+    assert_stops(
+        |running| {
+            let segment = &running.groups[1].segment;
+            let moved = running.journal.path().join("moved");
+            fs::rename(segment, &moved).unwrap();
+            fs::create_dir(segment).unwrap();
+            for entry in fs::read_dir(&moved).unwrap() {
+                let entry = entry.unwrap();
+                fs::copy(entry.path(), segment.join(entry.file_name())).unwrap();
+            }
+        },
+        |refusal| matches!(refusal, OffloadOfferRefusal::Changed),
+    );
+}
+
+/// With both gone, nothing holds the transcript's name for the offer.
+#[test]
+#[allow(clippy::disallowed_methods, reason = "a disposable journal")]
+fn a_recording_gone_with_its_transcript_is_never_offered() {
+    assert_stops(
+        |running| {
+            let segment = &running.groups[1].segment;
+            fs::remove_file(segment.join("third.flac")).unwrap();
+            fs::remove_file(sidecar(segment, "third.flac")).unwrap();
+        },
+        |refusal| {
+            matches!(refusal, OffloadOfferRefusal::Io(error)
+                if error.kind() == std::io::ErrorKind::Other)
+        },
+    );
+}
+
+#[test]
+fn a_folder_something_is_writing_in_is_never_offered() {
+    use solstone_core_journal_io::LockOptions;
+    use solstone_core_segment::output_attempt::{OutputClaims, SegmentMutation};
+
+    let busy = |refusal: &OffloadOfferRefusal| {
+        matches!(refusal, OffloadOfferRefusal::Io(error)
+            if error.kind() == std::io::ErrorKind::WouldBlock)
+    };
+    let at_once = LockOptions {
+        timeout: Duration::ZERO,
+        ..LockOptions::default()
+    };
+    assert_stops(
+        |running| {
+            let output = sidecar(&running.groups[1].segment, "third.flac");
+            OutputClaims::acquire([output], at_once).unwrap()
+        },
+        busy,
+    );
+    assert_stops(
+        |running| SegmentMutation::acquire(&running.groups[1].segment, at_once).unwrap(),
+        busy,
+    );
+}
+
+#[test]
 fn a_check_without_a_space_floor_reads_nothing_and_offers_nothing() {
     let running = Running::new(&[&["first.flac", "second.flac"]]);
     running.save(&[]);
@@ -924,7 +1063,7 @@ fn a_file_whose_record_goes_mid_removal_stays_and_keeps_its_mark() {
         panic!("a known end is held")
     };
     assert!(matches!(
-        settled.report().refusal(),
+        settled.report().completed().refusal(),
         Some(ReviewedRemovalRefusal::Changed)
     ));
     assert_eq!(settled.report().archive_reads().len(), 2);
@@ -1009,7 +1148,7 @@ fn keeps_every_original_when_processing_is(changed: &str) {
         .release_refused()
         .unwrap_or_else(|_| panic!("a refusal that touched nothing is kept"));
     assert!(matches!(
-        report.refusal(),
+        report.completed().refusal(),
         Some(ReviewedRemovalRefusal::Changed)
     ));
 }

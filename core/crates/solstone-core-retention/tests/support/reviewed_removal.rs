@@ -232,10 +232,10 @@ fn ordinary_finish_preserves_actual_receipts_and_releases_activity() {
             panic!("complete local removal must settle");
         };
         assert!(!raw.exists());
-        assert_eq!(report.selected_marks(), &[mark]);
-        assert_eq!(report.outcome().removed_paths().count(), 1);
-        assert_eq!(report.attempts().len(), 1);
-        let attempt = &report.attempts()[0];
+        assert_eq!(report.completed().selected_marks(), &[mark]);
+        assert_eq!(report.completed().outcome().removed_paths().count(), 1);
+        assert_eq!(report.completed().attempts().len(), 1);
+        let attempt = &report.completed().attempts()[0];
         assert_eq!(attempt.native().effect, RemovalEffect::Deleted);
         assert_eq!(attempt.native().cleanup, Cleanup::Complete);
         assert_eq!(attempt.native().claimed_identity, original_identity);
@@ -244,7 +244,7 @@ fn ordinary_finish_preserves_actual_receipts_and_releases_activity() {
         assert!(attempt.marker().unwrap().is_ok());
         assert!(attempt.binding_error().is_none());
         assert!(matches!(
-            report.mutation(),
+            report.completed().mutation(),
             Some(Ok(BoundMutationOutcome::Published(_)))
         ));
         let retirement = report.retirement().unwrap();
@@ -255,7 +255,7 @@ fn ordinary_finish_preserves_actual_receipts_and_releases_activity() {
         assert_eq!(retirement.root_durability(), Durability::Synced);
         assert_eq!(retirement.confirmation(), Confirmation::Confirmed);
         assert!(retirement.failures().is_empty());
-        assert!(report.refusal().is_none());
+        assert!(report.completed().refusal().is_none());
         assert!(load_at_root(&f.root).unwrap().marks.is_empty());
         assert!(
             solstone_core_journal_io::activity_obligations::observe_obligations(&f.root)
@@ -269,7 +269,10 @@ fn ordinary_finish_preserves_actual_receipts_and_releases_activity() {
         }
         let next = TeardownLease::try_acquire(Arc::clone(&f.root)).unwrap();
         next.revalidate().unwrap();
-        assert_eq!(report.attempts()[0].native().effect, RemovalEffect::Deleted);
+        assert_eq!(
+            report.completed().attempts()[0].native().effect,
+            RemovalEffect::Deleted
+        );
     }
 }
 
@@ -989,9 +992,9 @@ fn policy_only_settles_on_a_register_holding_an_unselected_bound_offer() {
     };
     assert!(!raw.exists());
     assert!(offered.exists());
-    assert_eq!(report.outcome().removed_paths().count(), 1);
+    assert_eq!(report.completed().outcome().removed_paths().count(), 1);
     assert!(matches!(
-        report.mutation(),
+        report.completed().mutation(),
         Some(Ok(BoundMutationOutcome::Published(_)))
     ));
     let register = load_at_root(&f.root).unwrap();
@@ -1040,8 +1043,8 @@ fn known_unremoved_files_settle_and_an_uncertain_remnant_holds() {
     };
     assert!(!empty.exists());
     assert!(kept.exists());
-    assert_eq!(report.outcome().removed_paths().count(), 1);
-    let reasons = report.outcome().targets[0]
+    assert_eq!(report.completed().outcome().removed_paths().count(), 1);
+    let reasons = report.completed().outcome().targets[0]
         .not_removed
         .iter()
         .map(|item| (item.entry.rsplit('/').next().unwrap(), item.reason.as_str()))
@@ -1068,7 +1071,7 @@ fn known_unremoved_files_settle_and_an_uncertain_remnant_holds() {
         panic!("a refusal before staging must not hold the run");
     };
     assert!(matches!(
-        report.refusal(),
+        report.completed().refusal(),
         Some(ReviewedRemovalRefusal::Obligations(_))
     ));
     assert!(report.retirement().is_none());
@@ -1148,7 +1151,7 @@ fn policy_approval_resolves_a_removal_interrupted_mid_move() {
     let ReviewedRemovalFinish::Settled(report) = result.finish() else {
         panic!("the resumed approval must settle");
     };
-    assert_eq!(report.outcome().removed_paths().count(), 1);
+    assert_eq!(report.completed().outcome().removed_paths().count(), 1);
     assert!(!raw.exists());
     assert!(!stage.exists());
     assert!(load_at_root(&f.root).unwrap().marks.is_empty());

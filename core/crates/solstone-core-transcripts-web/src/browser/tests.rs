@@ -4491,6 +4491,86 @@ async fn purchases_never_supply_a_noon_cue_from_filing_time() {
     assert!(!get(compare).await.to_string().contains(text));
 }
 
+fn write_note_stream(root: &Path, stream: &str, source: Option<&str>) {
+    write_file(
+        &root.join(format!("streams/{stream}.json")),
+        json!({
+            "name": stream, "kind": "observer", "created_at": 1, "seq": 1, "source": source
+        })
+        .to_string(),
+    );
+}
+
+#[tokio::test]
+async fn obsidian_note_detail_follows_the_source_and_keeps_unbound_archive_notes() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let app = test_router(root, Timestamp::from_second(1_772_650_000).unwrap());
+    // Archive merge omits the registry. Tail repair can recreate an unbound record.
+    write_note_stream(root, "obsidian", Some("obsidian"));
+    write_note_stream(root, "vault", Some("obsidian"));
+    write_note_stream(root, "repaired_obsidian", None);
+    let streams = ["obsidian", "vault", "phone_obsidian", "repaired_obsidian"];
+    for stream in streams {
+        write_file(
+            &root.join(format!(
+                "chronicle/20260304/{stream}/094000_300/note_transcript.md"
+            )),
+            "Synthetic vault note",
+        );
+        let url = format!("/app/transcripts/api/segment/20260304/{stream}/094000_300");
+        let (status, detail, raw) = get_json(app.clone(), &url).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let chunk = &detail["chunks"][0];
+        assert_eq!(chunk["markdown"], "Synthetic vault note", "{stream}");
+        assert_eq!(chunk["source_ref"]["filename"], "note_transcript.md");
+    }
+    let (_, day, _) = get_json(app.clone(), "/app/transcripts/api/day/20260304").await;
+    let rows = day["segments"].as_array().unwrap();
+    assert_eq!(rows.len(), streams.len());
+    for row in rows {
+        assert_eq!(row["types"], json!(["markdown"]));
+    }
+
+    write_note_stream(root, "phone_obsidian", Some("microphone"));
+    let url = "/app/transcripts/api/segment/20260304/phone_obsidian/094000_300";
+    let (status, detail, raw) = get_json(app.clone(), url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    assert_eq!(detail["chunks"], json!([]));
+
+    write_file(&root.join("streams/phone_obsidian.json"), "{");
+    let (status, detail, raw) = get_json(app, url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let warning = &detail["warning_details"][0];
+    assert_eq!(warning["file"], "streams/phone_obsidian.json");
+    assert!(!raw.contains(root.to_str().unwrap()));
+}
+
+#[tokio::test]
+async fn obsidian_binding_refreshes_the_cached_day() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    write_file(
+        &root.join("chronicle/20260304/vault/094000_300/note_transcript.md"),
+        "Synthetic vault note",
+    );
+    let app = test_router(root, Timestamp::from_second(1_772_650_000).unwrap());
+    let url = "/app/transcripts/api/browser/day/20260304";
+    write_note_stream(root, "vault", Some("microphone"));
+    let (status, before, raw) = get_json(app.clone(), url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    write_note_stream(root, "vault", Some("obsidian"));
+    let (status, after, raw) = get_json(app, url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    assert_ne!(before["revision"], after["revision"]);
+    assert_ne!(before["segments"][0]["types"], json!(["markdown"]));
+    let note = &after["segments"][0];
+    assert_eq!(note["types"], json!(["markdown"]));
+    assert_eq!(note["data_state"], json!({"markdown": "analyzed"}));
+}
+
 #[tokio::test]
 async fn day_fingerprint_ignores_mutable_stream_and_config_churn() {
     let tmp = TempDir::new().unwrap();

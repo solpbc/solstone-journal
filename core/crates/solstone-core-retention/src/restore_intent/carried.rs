@@ -38,13 +38,15 @@ use solstone_core_journal_io::paths::{PathOrDay, day_dirs, read_day_segments};
 use solstone_core_removals::{Action, Entry, Event, Unit, history};
 use solstone_core_trash::{Item, State, claimed_paths, held_file, holding};
 
-use super::abandoned::local::{Leaf, download_stage_location, finish_recorded_restore};
-use super::abandoned::{local::remove_intent, platform_miss};
+use super::abandoned::local::{
+    Leaf, download_stage_location, finish_recorded_restore, remove_intent,
+};
 use super::kept::{OFFLOAD, Recording, begins, modified_ms, recording, within};
 use super::{RESTORE_DOWNLOAD_LEAF, RestoreIntent, selected_name};
 use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
 use crate::archive_catalog::{ArchiveWitness, JournalCatalog, read_complete_catalog};
 use crate::layout::parse_segment_rel;
+use crate::leftovers::platform_miss;
 
 const NOWHERE: &str = "no recording and nothing in the trash holds the same file";
 

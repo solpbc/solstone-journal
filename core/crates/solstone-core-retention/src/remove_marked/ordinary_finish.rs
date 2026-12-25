@@ -46,50 +46,16 @@ impl OwnedReviewedRemoval {
     }
 }
 
-/// Actual completed local facts, without retained native or activity handles.
+/// A completed local removal, with how its carrier was retired.
 #[must_use]
 pub struct ReviewedRemovalReport {
-    outcome: Outcome,
-    already_gone: Vec<String>,
-    selected: Vec<Mark>,
-    attempts: Vec<ReviewedRemovalFileReport>,
-    mutation: Option<
-        Result<
-            crate::mark_mutation::BoundMutationOutcome,
-            crate::mark_mutation::BoundMutationRefusal,
-        >,
-    >,
-    refusal: Option<ReviewedRemovalRefusal>,
+    completed: CompletedRemoval,
     retirement: Option<ActivityCarrierRetirementReceipt>,
 }
 
 impl ReviewedRemovalReport {
-    pub fn outcome(&self) -> &Outcome {
-        &self.outcome
-    }
-    /// The selected originals that were gone before the run reached them.
-    pub fn already_gone(&self) -> &[String] {
-        &self.already_gone
-    }
-    pub fn selected_marks(&self) -> &[Mark] {
-        &self.selected
-    }
-    pub fn attempts(&self) -> &[ReviewedRemovalFileReport] {
-        &self.attempts
-    }
-    pub fn mutation(
-        &self,
-    ) -> Option<
-        &Result<
-            crate::mark_mutation::BoundMutationOutcome,
-            crate::mark_mutation::BoundMutationRefusal,
-        >,
-    > {
-        self.mutation.as_ref()
-    }
-    /// Why the run stopped short, when every unremoved file is still known.
-    pub fn refusal(&self) -> Option<&ReviewedRemovalRefusal> {
-        self.refusal.as_ref()
+    pub fn completed(&self) -> &CompletedRemoval {
+        &self.completed
     }
     /// Absent only when the run refused before preparing its carrier.
     pub fn retirement(&self) -> Option<&ActivityCarrierRetirementReceipt> {
@@ -172,20 +138,8 @@ impl ReviewedRemoval {
 
     #[cfg(any(unix, windows))]
     fn settle(self, retirement: Option<ActivityCarrierRetirementReceipt>) -> ReviewedRemovalFinish {
-        let selected = self.checked.marks().to_vec();
-        let attempts = self
-            .execution
-            .attempts
-            .into_iter()
-            .map(ReviewedRemovalFileReport::from_actual)
-            .collect();
         ReviewedRemovalFinish::Settled(Box::new(ReviewedRemovalReport {
-            outcome: self.execution.outcome,
-            already_gone: self.execution.already_gone,
-            selected,
-            attempts,
-            mutation: self.execution.mutation,
-            refusal: self.execution.refusal,
+            completed: CompletedRemoval::new(self.checked, self.execution),
             retirement,
         }))
     }

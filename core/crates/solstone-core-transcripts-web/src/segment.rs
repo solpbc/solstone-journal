@@ -233,7 +233,8 @@ fn prepare_segment_localized_with(
             root, &dir, day, stream, key, &glow, now,
         ));
     }
-    let markdown_only = markdown_only(&dir, stream);
+    let markdown_result = markdown_only(root, &dir, stream);
+    let markdown_only = matches!(markdown_result, Ok(true));
     let zone = solstone_core_journal_config::owner_zone(root);
     let context = SegmentContext {
         day,
@@ -323,6 +324,18 @@ fn prepare_segment_localized_with(
     });
     let mut speakers = load(locale, &dir, root, now, has_audio_transcript);
     let mut warnings = std::mem::take(&mut speakers.warnings);
+    if let Err(error) = markdown_result
+        && dir
+            .join(solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE)
+            .is_file()
+    {
+        let file = format!("streams/{stream}.json");
+        let registry_path = root.join("streams").join(format!("{stream}.json"));
+        let message = error
+            .to_string()
+            .replace(registry_path.to_string_lossy().as_ref(), &file);
+        warnings.push(warning("markdown", Path::new(&file), message, now));
+    }
     let audio_capture = crate::audio_capture::read_audio_capture(&dir);
     if let Some(capture) = &audio_capture {
         warnings.extend(crate::audio_capture::warnings(locale, capture, now));

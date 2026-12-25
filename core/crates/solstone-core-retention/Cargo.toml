@@ -49,6 +49,7 @@ solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 solstone-core-depict.workspace = true
 solstone-core-generate.workspace = true
+solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 # The outcome model's emitted shape is part of its contract -- a later wave's
 # tombstone and activity log both carry it -- so one test asserts on real JSON
 # rather than on a mock of both sides.

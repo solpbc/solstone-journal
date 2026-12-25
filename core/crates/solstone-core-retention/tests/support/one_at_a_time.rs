@@ -231,7 +231,7 @@ fn a_recording_that_is_not_as_checked_stays_and_ends_the_run() {
         let ReviewedRemovalFinish::Settled(report) = run.finish() else {
             panic!("{case}: held")
         };
-        assert!(report.refusal().is_some(), "{case}");
+        assert!(report.completed().refusal().is_some(), "{case}");
         assert!(several.free(), "{case}");
     }
 }
