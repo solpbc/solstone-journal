@@ -4323,7 +4323,7 @@ function deviceHarness(pinEnabled, storage, hidden = false) {
   return { ...h, host, gate, state, messages };
 }
 
-asyncCase('the lock card draws the journal mark inline, never as a data: image the CSP refuses', async () => {
+asyncCase('the lock card draws the whole journal mark inline, never as a data: image the CSP refuses', async () => {
   const mark = {
     words: ['amber', 'river'],
     icon1: { svg: '<path d="M4 4h16v16H4z"/>', rot: 0, color: { name: 'amber', hex: '#d97706' } },
@@ -4332,12 +4332,29 @@ asyncCase('the lock card draws the journal mark inline, never as a data: image t
   const h = dashboardLockHarness(false, { policy: { mark } });
   await h.window.solDashboardLock.refresh();
   const holder = h.document.getElementById('dashboard-lock-mark');
-  assert.deepStrictEqual(holder.children.map(child => child.tagName), ['SVG', 'SVG']);
+  const [first, second] = holder.children;
+  assert.strictEqual(holder.children.length, 2);
   assert.strictEqual(holder.querySelectorAll('img').length, 0);
-  assert.strictEqual(holder.children[0].getAttribute('stroke'), '#d97706');
-  assert.strictEqual(holder.children[0].children[0].tagName, 'PATH');
-  assert.strictEqual(holder.children[1].style.transform, 'rotate(45deg)');
-  assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'amber·river');
+  assert.strictEqual(first.children[0].tagName, 'SVG');
+  assert.strictEqual(first.children[0].getAttribute('stroke'), '#d97706');
+  assert.strictEqual(first.children[0].children[0].tagName, 'PATH');
+  assert.strictEqual(first.style.transform || '', '');
+  assert.strictEqual(second.style.transform, 'rotate(45deg)');
+  assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent.replace(/\s/g, ''), 'amber·river');
+});
+
+asyncCase('the lock card shows the address when the journal mark is incomplete', async () => {
+  const icon = { svg: '<circle cx="12" cy="12" r="8"/>', rot: 0, color: { name: 'teal', hex: '#0d9488' } };
+  for (const mark of [
+    { words: ['amber', 'river'], icon1: icon },
+    { words: ['amber'], icon1: icon, icon2: icon },
+    { words: ['amber', 'river'], icon1: icon, icon2: { ...icon, color: { name: 'teal', hex: 'teal' } } }
+  ]) {
+    const h = dashboardLockHarness(false, { policy: { mark } });
+    await h.window.solDashboardLock.refresh();
+    assert.strictEqual(h.document.getElementById('dashboard-lock-mark').children.length, 0);
+    assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'localhost:8123');
+  }
 });
 
 asyncCase('a device\'s own lock counts as a lock, also one that is soon opened, and a page merely hidden doesn\'t', async () => {

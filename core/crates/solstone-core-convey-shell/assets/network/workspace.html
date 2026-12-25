@@ -856,6 +856,7 @@ solstone-linux setup &lt; pairing-link.txt
 }
 #link-pairing-dialog .link-pairing-content {
   --pairing-gap: clamp(1rem, 5vh, 3rem);
+  --pairing-foot: 1em; /* the content's own bottom padding */
   max-width: 560px;
   margin: var(--pairing-gap) auto;
   max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap));
@@ -865,6 +866,7 @@ solstone-linux setup &lt; pairing-link.txt
 /* On a phone the dock sits over the bottom of the window. */
 @media (max-width: 700px) {
   #link-pairing-dialog .link-pairing-content {
+    --pairing-foot: 1.25rem;
     max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
     max-height: calc(100dvh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
   }
@@ -872,9 +874,9 @@ solstone-linux setup &lt; pairing-link.txt
 /* The actions stay on screen and the rest scrolls under them. */
 #link-pairing-dialog .link-pairing-content .modal-actions {
   position: sticky;
-  bottom: -1em;
-  margin-bottom: -1em;
-  padding: 0.75em 0 1em;
+  bottom: calc(-1 * var(--pairing-foot));
+  margin-bottom: calc(-1 * var(--pairing-foot));
+  padding: 0.75em 0 var(--pairing-foot);
   background: var(--paper);
   border-top: 1px solid var(--hairline);
 }

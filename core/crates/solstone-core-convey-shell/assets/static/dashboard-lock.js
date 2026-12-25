@@ -412,20 +412,27 @@
     form.hidden = !policy?.enabled || deviceEnabled || blocked;
     node('offline').hidden = !blocked;
     node('import').hidden = !location.pathname.startsWith('/app/import/') || !location.hash;
+    // The whole mark or the address, never half a mark.
     const mark = policy?.mark;
-    node('words').textContent = Array.isArray(mark?.words) && mark.words.length ? mark.words.join('·') : location.host;
-    const icons = [];
-    for (const icon of [mark?.icon1, mark?.icon2]) {
-      if (!icon?.svg || !/^#[a-f0-9]{6}$/i.test(icon.color?.hex)) continue;
-      // Inline, as the workspace's identity mark draws it: the dashboard's CSP refuses data: images.
-      const holder = document.createElement('span');
-      holder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + icon.color.hex + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon.svg + '</svg>';
-      const image = holder.firstElementChild;
-      if (!image) continue;
-      if (icon.rot === 45) image.style.transform = 'rotate(45deg)';
-      icons.push(image);
+    const icons = [mark?.icon1, mark?.icon2];
+    const words = Array.isArray(mark?.words) ? mark.words : [];
+    if (words.length !== 2 || !icons.every((icon) => icon?.svg && /^#[a-f0-9]{6}$/i.test(icon.color?.hex))) {
+      node('words').textContent = location.host;
+      node('mark').replaceChildren();
+      return;
     }
-    node('mark').replaceChildren(...icons);
+    const dot = document.createElement('span');
+    dot.textContent = ' · ';
+    node('words').replaceChildren(words[0], dot, words[1]);
+    node('mark').replaceChildren(...icons.map((icon) => {
+      // Inline, as the workspace's identity mark draws it: the dashboard's CSP refuses data: images.
+      const tile = document.createElement('span');
+      tile.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + icon.color.hex + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon.svg + '</svg>';
+      tile.style.borderColor = icon.color.hex;
+      tile.style.backgroundColor = icon.color.hex + '1f';
+      if (icon.rot === 45) tile.style.transform = 'rotate(45deg)';
+      return tile;
+    }));
   }
 
   function assess() {

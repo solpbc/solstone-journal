@@ -2944,12 +2944,18 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
 .dashboard-lock-card { width: min(100%, 22rem); text-align: center; }
 .dashboard-lock-card h1 { font-size: 1.5rem; }
 .dashboard-lock-card details { text-align: start; margin-block: 1.25rem; }
-.dashboard-lock-card input { display:block; width:100%; box-sizing:border-box; font-size:1.25rem; text-align:center; margin:.5rem 0; }
+.dashboard-lock-card input { display:block; width:100%; box-sizing:border-box; font-size:1.25rem; text-align:center; margin:.5rem 0; border:1px solid var(--ink-faint, GrayText); border-radius:.5rem; }
 .dashboard-lock-card button, .dashboard-lock-card input { min-height:44px; }
 .dashboard-lock-keys { display:grid; grid-template-columns:repeat(3, 1fr); gap:.4rem; }
 .dashboard-lock-keys button, #dashboard-lock-now { color:inherit; background:var(--paper, Canvas); border:1px solid var(--ink-faint, GrayText); border-radius:.5rem; cursor:pointer; font:inherit; }
-#dashboard-lock-mark { display:flex; justify-content:center; gap:.35rem; }
-#dashboard-lock-mark svg { width:2rem; height:2rem; }
+.dashboard-lock-card :is(input, button, summary):focus-visible { outline:2px solid var(--focus, Highlight); outline-offset:2px; }
+/* The journal's mark, drawn as the network page draws it. */
+#dashboard-lock-mark { display:flex; justify-content:center; gap:1.5rem; padding:.45rem 0; }
+#dashboard-lock-mark > span { display:flex; align-items:center; justify-content:center; width:48px; height:48px; box-sizing:border-box; border:2px solid; border-radius:12px; }
+#dashboard-lock-mark svg { display:block; width:28px; height:28px; }
+#dashboard-lock-words { margin-block:.55rem 1rem; }
+#dashboard-lock-mark:not(:empty) + #dashboard-lock-words { font-family:var(--font-display); font-size:1.1rem; letter-spacing:.3px; }
+#dashboard-lock-words span { color:var(--ink-faint); }
 .dashboard-lock-action { display:none; }
 html:is([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action {
   display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;
