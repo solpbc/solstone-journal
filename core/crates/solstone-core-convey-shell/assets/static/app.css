@@ -284,6 +284,21 @@ html[data-window-top] #window-top {
   margin-left: var(--app-rail-width);
 }
 
+/* Holds the way back to the view a link was followed from (places.js). It takes
+   the room at the top that the view has without it. */
+.view-return {
+  position: relative;
+  z-index: 1;
+  margin-left: var(--app-rail-width);
+  padding: max(8px, var(--window-top)) 16px 0;
+}
+.view-return:empty {
+  display: none;
+}
+.view-return:not(:empty) + .workspace {
+  padding-top: 0;
+}
+
 #main-content:has([data-convey-active-dialog], [data-convey-active-dialog-host]) {
   z-index: auto;
 }

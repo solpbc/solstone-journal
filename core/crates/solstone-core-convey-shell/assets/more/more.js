@@ -182,11 +182,11 @@ const MORE_STATE_FIELDS = [
       ? `<span class="more-card-source">${escapeHtml(app.source)}</span>`
       : '';
     const control = app.pinnable
-      ? `<button type="button" class="more-pin more-pin-button" data-pin-view="${escapeHtml(app.name)}" aria-pressed="${pinned ? 'true' : 'false'}" aria-label="${escapeHtml(pinLabel(app, pinned))}" title="${escapeHtml(pinLabel(app, pinned))}">${pinIcon}</button>`
+      ? `<button type="button" class="more-pin more-pin-button" data-place-part="pin" data-pin-view="${escapeHtml(app.name)}" aria-pressed="${pinned ? 'true' : 'false'}" aria-label="${escapeHtml(pinLabel(app, pinned))}" title="${escapeHtml(pinLabel(app, pinned))}">${pinIcon}</button>`
       : `<span class="more-pin more-pin-static" title="${window.JournalI18n.renderHtml('journal.window.more.tooltip.always.in.the.side.rail')}" aria-hidden="true">${pinIcon}</span>`;
     return (
-      `<article class="more-card" data-app-name="${escapeHtml(app.name)}">` +
-      `<a class="more-card-link" href="/app/${encodeURIComponent(app.name)}/">` +
+      `<article class="more-card" data-app-name="${escapeHtml(app.name)}" data-place="${escapeHtml(app.name)}">` +
+      `<a class="more-card-link" data-place-part="open" data-menu-view="${escapeHtml(app.name)}" href="/app/${encodeURIComponent(app.name)}/">` +
       `<span class="more-card-top"><span class="more-card-icon app-chrome-icon" aria-hidden="true">${icon}</span>` +
       `<span class="more-card-label">${escapeHtml(app.label)}</span></span>` +
       `<span class="more-state" hidden></span>` +
@@ -195,6 +195,30 @@ const MORE_STATE_FIELDS = [
       `</a>` +
       control +
       `</article>`
+    );
+  }
+
+  // The views left with work unfinished, pinned or not. Only a view's name and
+  // how far along it was: what is in it is the owner's and stays there.
+  function unfinishedMarkup(shell) {
+    const cards = (window.solPlaces?.unfinished() || []).map(({ view, position }) => {
+      const app = (shell.apps || []).find((item) => item.name === view);
+      if (!app) return '';
+      const at = position && window.JournalI18n.render('journal.window.more.unfinished.position', [
+        ['at', formatCount(position.at)], ['of', formatCount(position.of)]
+      ]);
+      return (
+        `<a class="more-resume" data-menu-view="${escapeHtml(view)}" href="/app/${encodeURIComponent(view)}/">` +
+        `<span class="more-card-icon app-chrome-icon" aria-hidden="true">${app.icon_svg || ''}</span>` +
+        `<span class="more-card-label">${escapeHtml(app.label)}</span>` +
+        (at ? `<span class="more-state">${escapeHtml(at)}</span>` : '') +
+        '</a>'
+      );
+    }).join('');
+    return cards && (
+      '<section class="more-unfinished" aria-labelledby="more-unfinished-heading">' +
+      `<h2 id="more-unfinished-heading">${window.JournalI18n.renderHtml('journal.window.more.unfinished.heading')}</h2>` +
+      `<div class="more-resumes">${cards}</div></section>`
     );
   }
 
@@ -219,6 +243,8 @@ const MORE_STATE_FIELDS = [
     root.innerHTML =
       `<h1 class="page-title">${window.JournalI18n.renderHtml('journal.window.more.page.heading.more')}</h1>` +
       `<p class="more-lede">${window.JournalI18n.renderHtml('journal.window.more.visible.text.every.view.your.journal.has.what')}</p>` +
+      unfinishedMarkup(shell) +
+      `<p class="more-dock-pins">${window.JournalI18n.renderHtml('journal.window.more.dock.pins')}</p>` +
       `<label class="visually-hidden" for="more-filter">${window.JournalI18n.renderHtml('journal.window.more.field.label.filter.views')}</label>` +
       `<input id="more-filter" class="more-filter" type="search" placeholder="${window.JournalI18n.renderHtml('journal.window.more.field.placeholder.type.to.filter.views')}" autocomplete="off">` +
       groups +
@@ -301,6 +327,9 @@ const MORE_STATE_FIELDS = [
     root.querySelectorAll('.more-group').forEach((group) => {
       group.hidden = !group.querySelector('.more-card:not([hidden])');
     });
+    // Each of those views has its card below, which the filter finds.
+    const unfinished = root.querySelector('.more-unfinished');
+    if (unfinished) unfinished.hidden = query !== '';
     if (empty) empty.hidden = visible !== 0;
   }
 
@@ -491,7 +520,11 @@ const MORE_STATE_FIELDS = [
     paint(root, shell, PIN_ICON);
     rememberApps(root, shell);
     const input = root.querySelector('#more-filter');
-    if (input) ctx.on(input, 'input', () => applyFilter(root));
+    if (input) {
+      input.value = ctx.place?.filter || '';
+      applyFilter(root);
+      ctx.on(input, 'input', () => applyFilter(root));
+    }
     installPins(root, shell, ctx);
     ctx.ready('content');
     ctx.onReturn(() => loadStates(root, ctx, timeout, false));
@@ -515,6 +548,7 @@ const MORE_STATE_FIELDS = [
       applyFilter(root);
     });
     if (!root) throw new Error('more has no root');
+    ctx.keep({ save: () => ({ state: { filter: root.querySelector('#more-filter')?.value || '' } }) });
 
     // The swap waits for mount to return, and the click paints that frame.
     // The cards are drawn on the next task, after that paint.

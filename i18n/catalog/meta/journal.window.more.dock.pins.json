@@ -1,0 +1,16 @@
+{
+  "description": "Says which of the owner's pinned views a phone's bottom bar shows, above the list where the owner pins views.",
+  "context": "Journal window, more view, narrow screens only. The bar always holds the today view and the more view too, so only the pins are named. Pins are the views the owner chose to keep at hand.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1846533cf60e511566ea3b29f53de589aa3a8804c95ef870cbf6aa0c6fe298ad",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

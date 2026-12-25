@@ -1,0 +1,16 @@
+{
+  "description": "Asked when the owner goes to another view, day or item and what they had begun can't be kept.",
+  "context": "Journal window. Title of a small dialog. Its buttons go ahead (journal.window.shared.leave.action) and cancel. It can be typed text, a chosen file or a choice in an open form, on this view or on another one the owner left.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "074b426906c54e22aa3bb7a36e84b4b6b0ed5f57b0ffdd16df183a186b115a2e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

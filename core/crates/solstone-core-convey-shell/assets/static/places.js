@@ -1,0 +1,441 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// Where the owner was in each view, and the way back from a link.
+//
+// A view takes part with `ctx.keep({ save, blocks })` (views.js). As another
+// view takes the page, the shell keeps one place for the view that goes: its
+// address, what `save()` answers, and the row and the control the owner was on.
+// The menu opens that place again. A link opens exactly what it names, and the
+// view it was followed from becomes the origin, whose place the return button
+// opens. A view that doesn't take part opens at its root.
+//
+// All of it is in this page's memory and nowhere else. It ends with the page,
+// with the owner's access, and when another journal answers.
+(function () {
+  const FOLLOW_MS = 10000;
+  const OWNER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+
+  // One per view: the last one the owner left, or an older one that still holds
+  // unfinished work.
+  const stored = new Map();
+  // This page's history entries: where each stands, how it was opened, and the
+  // origin that was showing there.
+  const trail = new Map();
+  let origin = null;
+  // The view on the page: the place it was opened with, whether leaving it
+  // replaces the view's stored place, and the list a detail was opened from.
+  let on = null;
+  let lastFocus = null;
+  let follow = null;
+
+  const main = () => document.getElementById('main-content');
+  const labelOf = (view) => (window.solShellData?.apps || []).find((app) => app.name === view)?.label || view;
+  const hooks = () => window.SolViews?.current()?.ctx.kept || null;
+  const unfinishedIn = (place) => !!place?.unfinished;
+
+  // ---- keeping
+
+  function ask(name) {
+    const fn = hooks()?.[name];
+    if (typeof fn !== 'function') return null;
+    try {
+      return fn() || null;
+    } catch (error) {
+      window.logError?.(error, { context: 'view-place', view: on?.view });
+      return null;
+    }
+  }
+
+  function positionOf(value) {
+    const { at, of } = value || {};
+    return Number.isInteger(at) && Number.isInteger(of) && at >= 1 && at <= of ? { at, of } : null;
+  }
+
+  function stateText(state) {
+    if (state === undefined || state === null) return null;
+    try {
+      return JSON.stringify(state) ?? null;
+    } catch (error) {
+      window.logError?.(error, { context: 'view-place', view: on?.view });
+      return null;
+    }
+  }
+
+  // A copy each time, so nothing a view does to it changes what is kept.
+  const stateIn = (place) => (place?.state ? JSON.parse(place.state) : null);
+
+  const rows = () => Array.from(main()?.querySelectorAll('[data-place]') || []);
+  const rowOf = (key) => rows().find((row) => row.getAttribute('data-place') === key) || null;
+
+  // The element that scrolls `node`, or null for the page itself. `fixed` when
+  // something on the way stays put as that scrolls, as a sticky panel does.
+  function scrollerOf(node) {
+    let fixed = false;
+    for (let at = node; at && at !== document.body && at !== document.documentElement; at = at.parentElement) {
+      const style = window.getComputedStyle(at);
+      if (at !== node && /^(auto|scroll)$/.test(style.overflowY) && at.scrollHeight > at.clientHeight) return { box: at, fixed };
+      if (/^(fixed|sticky)$/.test(style.position)) fixed = true;
+    }
+    return { box: null, fixed };
+  }
+
+  const topOf = (node, box) => node.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0);
+
+  // One row for each thing that scrolls: the one the owner was on, when it is in
+  // view, and otherwise the first one in view.
+  function rowsInView(mine) {
+    if (typeof window.getComputedStyle !== 'function') return [];
+    const found = new Map();
+    const byParent = new Map();
+    for (const row of rows()) {
+      const rect = row.getBoundingClientRect?.();
+      if (!rect || !(rect.width || rect.height)) continue;
+      let scroller = byParent.get(row.parentElement);
+      if (!scroller) byParent.set(row.parentElement, (scroller = scrollerOf(row)));
+      const { box, fixed } = scroller;
+      if (fixed || (found.has(box) && row !== mine)) continue;
+      const top = topOf(row, box);
+      const height = box ? box.clientHeight : window.innerHeight;
+      if (top + rect.height <= 0 || top >= height) continue;
+      found.set(box, { key: row.getAttribute('data-place'), top });
+    }
+    return [...found.values()];
+  }
+
+  const boxes = () => Array.from(main()?.querySelectorAll('[data-place-scroll]') || []);
+
+  function controlOf(node) {
+    if (!node || !main()?.contains(node)) return null;
+    const row = node.closest('[data-place]')?.getAttribute('data-place') ?? null;
+    const part = node.closest('[data-place-part]')?.getAttribute('data-place-part') ?? null;
+    return row === null && part === null ? null : { row, part };
+  }
+
+  // The place of the view that is about to go, or null when it doesn't take
+  // part. `anchor` is what the owner pressed to leave.
+  function capture({ href, entry, at, anchor }) {
+    const view = window.SolViews?.current();
+    if (!on || !view || !hooks()) return null;
+    let place;
+    if (on.place && (view.state === null || view.state === 'error')) {
+      // It never drew what it was opened with, so that is still where the owner was.
+      place = Object.assign({}, on.place, { entry, at });
+    } else {
+      const saved = ask('save') || {};
+      const url = new URL(typeof saved.href === 'string' ? saved.href : href, window.location.href);
+      const pressed = anchor && main()?.contains(anchor) ? anchor : lastFocus;
+      place = {
+        view: on.view,
+        href: url.pathname + url.search + url.hash,
+        entry,
+        at,
+        state: stateText(saved.state),
+        position: positionOf(saved.position),
+        unfinished: !!saved.unfinished,
+        rows: rowsInView(pressed?.closest?.('[data-place]') || null),
+        boxes: boxes().map((box) => ({ name: box.getAttribute('data-place-scroll'), top: box.scrollTop })),
+        control: controlOf(pressed),
+        y: window.scrollY || 0
+      };
+    }
+    place.own = on.own;
+    place.parent = on.parent;
+    return place;
+  }
+
+  // ---- the trail
+
+  const showing = (record) => (record && !record.ended ? record : null);
+
+  function endOrigin() {
+    if (origin) {
+      origin.ended = true;
+      origin.place = null;
+    }
+    origin = null;
+  }
+
+  // The page has changed hands. `left` is the place of the view that went, and
+  // `place` the one the new view was opened with.
+  function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false }) {
+    if (mode === 'pop') {
+      const record = trail.get(entry);
+      if (record) {
+        if (intent === 'return') record.via = intent;
+        origin = showing(record.origin);
+      }
+    } else {
+      if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
+      if (intent === 'menu' || intent === 'return') endOrigin();
+      else if (intent === 'link' && left && !sameView && !origin) {
+        origin = { view: left.view, label: labelOf(left.view), place: left, ended: false };
+      }
+      trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
+    }
+    if (left && !sameView && left.own) stored.set(left.view, left);
+    lastFocus = null;
+    if (sameView) {
+      // The list stays kept while a detail of the same view is open. A draft in
+      // it was asked about, and the owner let it go.
+      if (left?.unfinished) Object.assign(left, { state: null, unfinished: false });
+      const parent = place ? place.parent : on?.parent || left;
+      on = { view, own: place ? place.own : on ? on.own : true, place, parent: parent || null };
+    } else {
+      const kept = stored.get(view);
+      on = {
+        view,
+        own: place ? place.own : intent === 'menu' || !unfinishedIn(kept),
+        place,
+        parent: place?.parent || null
+      };
+    }
+    showReturn();
+  }
+
+  // An entry the view on the page made, or a day it took in place.
+  function step({ mode, intent = 'view', entry, at }) {
+    if (!entry) return;
+    if (mode === 'pop') {
+      if (trail.has(entry)) origin = showing(trail.get(entry).origin);
+    } else {
+      if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
+      trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
+    }
+    showReturn();
+  }
+
+  function start({ view, entry, at }) {
+    trail.set(entry, { at, via: null, origin: null });
+    on = { view, own: true, place: null, parent: null };
+  }
+
+  // The place kept at a history entry, for a back or a forward to it.
+  function atEntry(view, entry) {
+    if (!entry) return null;
+    return [origin?.place, on?.parent, stored.get(view)]
+      .find((place) => place && place.view === view && place.entry === entry) || null;
+  }
+
+  // What the menu opens. Today always opens today.
+  const forMenu = (view) => (view === 'home' ? null : stored.get(view) || null);
+
+  // The place a link goes back to, when it names just that address: the origin,
+  // or the list the detail on the page was opened from.
+  function backAt(address) {
+    return [origin?.place, on?.parent].find((place) => place?.href === address) || null;
+  }
+
+  // Where the last link the owner followed was pressed, as a step in the history,
+  // or null when there is none since they last used the menu or the way back. Days,
+  // tabs and filters they went through on the way don't count.
+  function linkFrom(at) {
+    const byStep = new Map([...trail.values()].map((record) => [record.at, record.via]));
+    for (let step = at; byStep.has(step); step -= 1) {
+      const via = byStep.get(step);
+      if (via === 'link') return byStep.has(step - 1) ? step - 1 : null;
+      if (via !== 'view' && via !== 'step') return null;
+    }
+    return null;
+  }
+
+  const standsAt = (place) => trail.get(place.entry)?.at === place.at;
+  const isOrigin = (place) => !!place && origin?.place === place;
+
+  function showReturn() {
+    const slot = document.getElementById('view-return');
+    if (!slot) return;
+    window.SolReturn?.render?.(slot, origin ? {
+      view: origin.view,
+      label: origin.label,
+      position: origin.place.position,
+      onReturn: () => window.solRouter.returnTo(origin?.place)
+    } : null);
+  }
+
+  // ---- what would be lost
+
+  const pageHolds = new Set();
+
+  // Work that a view started and that goes on without it: only a whole page load
+  // stops it. `fn` answers as `blocks` does.
+  function holdPage(fn) {
+    pageHolds.add(fn);
+    return () => pageHolds.delete(fn);
+  }
+
+  // Null, or the question to ask before a move. `key` says what it was asked about.
+  function risk({ whole = false, intent = null, sameView = false } = {}) {
+    const blocked = ask('blocks');
+    const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
+    if (blocked) return question(blocked, 'blocks');
+    const unsaved = !!hooks() && !!ask('save')?.unfinished;
+    if (whole) {
+      for (const fn of pageHolds) {
+        const held = fn();
+        if (held) return question(held, 'page');
+      }
+      if (unsaved || unfinishedIn(origin?.place)
+        || [...stored.values()].some((place) => !(on?.own && place.view === on.view) && unfinishedIn(place))) return { key: 'whole' };
+      return null;
+    }
+    // The view keeps one place, and this would mount it at another.
+    if (unsaved && sameView) return { key: 'same' };
+    // One view holds one unfinished place. This visit would make a second.
+    if (unsaved && on && !on.own && !(intent === 'link' && !origin)) return { key: 'second' };
+    if (intent === 'menu' && origin && !origin.place.own && unfinishedIn(origin.place)) return { key: 'origin' };
+    return null;
+  }
+
+  // The views with work waiting, for the menu to say so: a name and a position,
+  // never what is in it.
+  function unfinished() {
+    return [...stored.values()]
+      .filter((place) => place.view !== on?.view && unfinishedIn(place))
+      .map(({ view, position }) => ({ view, position }));
+  }
+
+  // ---- putting the owner back
+
+  function release() {
+    follow?.();
+    follow = null;
+  }
+
+  function scrollBox(box, by) {
+    if (Math.abs(by) < 1) return;
+    if (box) box.scrollTop += by;
+    else window.scrollBy(0, by);
+  }
+
+  // Focus is still where the move put it, so moving it on takes it from nobody.
+  function focusIsFree() {
+    const active = document.activeElement;
+    return !active || active === document.body || active === main() || /^H[12]$/.test(active.tagName);
+  }
+
+  function focusControl({ row, part }) {
+    const within = row === null ? main() : rowOf(row);
+    if (!within) return false;
+    const target = (part !== null && Array.from(within.querySelectorAll('[data-place-part]'))
+      .find((node) => node.getAttribute('data-place-part') === part)) || (row === null ? null : within);
+    if (!target) return false;
+    target.focus({ preventScroll: true });
+    if (document.activeElement !== target) {
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
+    return document.activeElement === target;
+  }
+
+  function put(place) {
+    let page = false;
+    for (const { key, top } of place.rows) {
+      const row = rowOf(key);
+      if (!row) continue;
+      const { box } = scrollerOf(row);
+      if (!box) page = true;
+      scrollBox(box, topOf(row, box) - top);
+    }
+    for (const box of boxes()) {
+      const kept = place.boxes.find(({ name }) => name === box.getAttribute('data-place-scroll'));
+      if (kept && !place.rows.some(({ key }) => { const row = rowOf(key); return row && box.contains(row); })) box.scrollTop = kept.top;
+    }
+    if (!page && !place.rows.length) window.scrollTo(0, place.y);
+  }
+
+  // The scroll alone, for the first frame of a view that has drawn already.
+  function putScroll() {
+    if (on?.place) put(on.place);
+  }
+
+  // Puts back the scroll and the focus of the place the view on the page was
+  // opened with. A row can be drawn long after the view is ready, or be drawn
+  // again, so it is followed until the owner does something or the time is up.
+  // False when there is nothing to put back.
+  function restore() {
+    release();
+    const place = on?.place;
+    if (!place) return false;
+    let due = place.control;
+    const apply = () => {
+      put(place);
+      if (due && focusIsFree() && focusControl(due)) due = null;
+    };
+    apply();
+    const watching = [];
+    if (typeof window.MutationObserver === 'function') {
+      const drawn = new window.MutationObserver(apply);
+      drawn.observe(main(), { childList: true, subtree: true });
+      watching.push(drawn);
+    }
+    if (typeof window.ResizeObserver === 'function') {
+      const grown = new window.ResizeObserver(apply);
+      grown.observe(main());
+      watching.push(grown);
+    }
+    const timer = window.setTimeout(release, FOLLOW_MS);
+    OWNER_INPUT.forEach((type) => window.addEventListener(type, release, { capture: true, passive: true }));
+    follow = () => {
+      watching.forEach((observer) => observer.disconnect());
+      window.clearTimeout(timer);
+      OWNER_INPUT.forEach((type) => window.removeEventListener(type, release, true));
+    };
+    return true;
+  }
+
+  // The view was mounted again where it is: a failed one, tried again.
+  function mountedAgain() {
+    const view = window.SolViews.current();
+    if (!on?.place || view?.name !== on.view) return;
+    window.SolViews.whenReady(view).then(() => { if (window.SolViews.current() === view) restore(); });
+  }
+
+  function clear() {
+    release();
+    stored.clear();
+    endOrigin();
+    trail.forEach((record) => { record.origin = null; });
+    if (on) Object.assign(on, { place: null, parent: null });
+    showReturn();
+  }
+
+  document.addEventListener('focusin', (event) => {
+    if (main()?.contains(event.target)) lastFocus = event.target;
+  });
+  window.addEventListener('sol-dashboard-pin-needed', release);
+
+  window.solPlaces = {
+    start,
+    capture,
+    turn,
+    step,
+    atEntry,
+    forMenu,
+    backAt,
+    linkFrom,
+    standsAt,
+    isOrigin,
+    stateIn,
+    // What the view being mounted was opened with.
+    arriving: (view) => (on?.view === view ? stateIn(on.place) : null),
+    returning: () => !!origin,
+    risk,
+    holdPage,
+    unfinished,
+    putScroll,
+    restore,
+    mountedAgain,
+    release,
+    clear,
+    // For tests and the leak check: counts and view names, never what is kept.
+    held: () => ({
+      views: [...stored.keys()],
+      unfinished: unfinished().map(({ view }) => view),
+      origin: origin?.view || null,
+      parent: !!on?.parent,
+      entries: trail.size,
+      following: !!follow
+    })
+  };
+})();

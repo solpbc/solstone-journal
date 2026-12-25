@@ -681,7 +681,7 @@ function createHarness(options = {}) {
     return named ? 'refused' : 'unknown';
   };
   window.readOutcome ??= () => 'failed';
-  for (const name of ['store.js', 'moves.js', 'views.js', 'writes.js', 'router.js']) {
+  for (const name of ['store.js', 'moves.js', 'views.js', 'places.js', 'writes.js', 'router.js']) {
     vm.runInContext(read(name), context, { filename: name });
   }
   if (options.boot) {
@@ -1043,6 +1043,46 @@ asyncCase('more page filter uses a generated keyword and escape clears it', asyn
   assert.strictEqual(input.value, '');
   assert.strictEqual(root.querySelector('.more-empty').hidden, true);
   assert.strictEqual(root.querySelectorAll('.more-card[hidden]').length, 0);
+});
+
+asyncCase('more page opens with the filter it was left with, and keeps nothing else', async () => {
+  const harness = createHarness({ pinned: [] });
+  let root = await paintMore(harness);
+  const kept = () => harness.window.SolViews.current().ctx.kept.save();
+  assert.strictEqual(JSON.stringify(kept()), JSON.stringify({ state: { filter: '' } }));
+  let input = root.querySelector('#more-filter');
+  input.value = 'map';
+  input.dispatchEvent(event('input'));
+  const shown = () => root.querySelectorAll('.more-card:not([hidden])').map((card) => card.getAttribute('data-app-name'));
+  const found = shown();
+  assert.ok(found.length && found.length < harness.shell.apps.length - 1);
+  const { state } = kept();
+  harness.window.SolViews.dispose();
+  harness.window.solPlaces.arriving = (view) => (view === 'more' ? state : null);
+  root = await paintMore(harness);
+  input = root.querySelector('#more-filter');
+  assert.strictEqual(input.value, 'map');
+  assert.deepStrictEqual(shown(), found);
+});
+
+asyncCase('more page names the views with unfinished work, and a filter leaves them out', async () => {
+  const harness = createHarness({ pinned: [] });
+  let root = await paintMore(harness);
+  assert.strictEqual(root.querySelector('.more-unfinished'), null);
+  harness.window.SolViews.dispose();
+  harness.window.solPlaces.unfinished = () => [{ view: 'curation', position: { at: 4, of: 7 } }, { view: 'import', position: null }, { view: 'gone', position: null }];
+  root = await paintMore(harness);
+  const links = root.querySelectorAll('.more-resume');
+  assert.deepStrictEqual(links.map((link) => link.getAttribute('data-menu-view')), ['curation', 'import']);
+  assert.ok(links[0].innerHTML.includes('4 of 7'));
+  assert.strictEqual(links[1].querySelector('.more-state'), null);
+  const input = root.querySelector('#more-filter');
+  input.value = 'map';
+  input.dispatchEvent(event('input'));
+  assert.strictEqual(root.querySelector('.more-unfinished').hidden, true);
+  input.value = '';
+  input.dispatchEvent(event('input'));
+  assert.strictEqual(root.querySelector('.more-unfinished').hidden, false);
 });
 
 asyncCase('successful pin toggle updates rail and dock from the returned list', async () => {

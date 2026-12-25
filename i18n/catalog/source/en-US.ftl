@@ -12786,6 +12786,8 @@ journal.window.more.group.runs = how it runs
 
 journal.window.more.group.shape = what you shape
 
+journal.window.more.dock.pins = the bottom bar shows your first two pins.
+
 journal.window.more.page.heading.more = more
 
 journal.window.more.suggestions.pending = { $count }{ $slot1 }to review
@@ -12801,6 +12803,10 @@ journal.window.more.text.nothing.to.review = nothing to review
 journal.window.more.text.nothing.yet = nothing yet
 
 journal.window.more.tooltip.always.in.the.side.rail = always in the side rail
+
+journal.window.more.unfinished.heading = pick up where you left off
+
+journal.window.more.unfinished.position = { $at } of { $of }
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = couldn't save that. try again.
 
@@ -13461,6 +13467,12 @@ journal.window.shared.move.failed.place = couldn't open { $place }
 journal.window.shared.move.reload.question = your journal was updated, so opening this reloads the page. anything here that isn't saved will be lost. open it anyway?
 
 journal.window.shared.move.reload.action = open it
+
+journal.window.shared.leave.question = if you leave now, what you haven't finished is lost. leave anyway?
+
+journal.window.shared.leave.page.question = opening this reloads the page, and what you haven't finished is lost. open it anyway?
+
+journal.window.shared.leave.action = leave
 
 journal.window.shared.change.not.saved = that didn't go through. do it again once your journal is connected.
 

@@ -1,0 +1,16 @@
+{
+  "description": "Heading over the views where the owner left something unfinished, such as a note half typed.",
+  "context": "Journal window, more view. Below it is one link for each of those views, by name. An invitation, not a warning.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89c202f19e32e51438b6d546af4d4dfff71e5cbc78b2f3602bb1df873a00437f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

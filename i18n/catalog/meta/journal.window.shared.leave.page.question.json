@@ -1,0 +1,16 @@
+{
+  "description": "Asked before the owner's move to a view that loads a new page, when something is unfinished on this view or on another one they left.",
+  "context": "Journal window. Title of a small dialog. Its buttons go ahead (journal.window.shared.move.reload.action) and cancel. The unfinished work can be on a view other than the one on the screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d754535a2e8542cd44fc09cd1c1fe0c7cf33e5a8a8fd504f6dff34ef74fe59e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

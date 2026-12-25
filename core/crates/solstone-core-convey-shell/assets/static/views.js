@@ -20,6 +20,8 @@
 // `route` is the address being opened, since the page's own is still the old
 // one, and `route.entry` is the id of its history entry, null for a new one. A
 // view that still holds what that entry showed has no need to read it again.
+// `route.place` is the view's own kept state when it is opened where the owner
+// left it (`ctx.keep`), so it can read far enough for that to be there.
 //
 // A view registered with `staged: true` reads a change of parameters itself:
 // `update(params, move)` reads with `move.read`, then draws once
@@ -79,6 +81,10 @@
     const ctx = {
       view: name,
       route,
+      // The state `save()` gave when the owner left, or null when the view is
+      // opened afresh, as a link to something named does.
+      place: window.solPlaces?.arriving(name) ?? null,
+      kept: null,
       signal: abort.signal,
       get disposed() { return disposed; },
 
@@ -224,6 +230,22 @@
         }, fn);
       },
 
+      // Takes part in keeping the owner's place (places.js).
+      // - `save()` answers `{ state, position, href, unfinished }`, each optional.
+      //   `state` is plain data, kept in this page's memory. Never a password, a
+      //   code, a PIN, consent, a confirmation or anything already sent. It can be
+      //   asked at any time and changes nothing.
+      // - `blocks()` is for work `state` can't hold: true, or `{ message, action }`,
+      //   when leaving would lose it.
+      // The shell puts the scroll and the focus back by the `data-place` of a row
+      // and the `data-place-part` of a control in it.
+      keep(hooks) {
+        if (!disposed) ctx.kept = hooks;
+      },
+      // Asks whether to go on when a step inside the view would lose something.
+      // `{ back: true }` from the view's own `popstate` (router.js).
+      confirmLoss: (options) => window.solRouter.confirmLoss(Object.assign({}, options, { signal: abort.signal })),
+
       // Sends a change once. While the link is known to be lost, or the PIN is
       // needed, it isn't sent at all, and rejects at once as `not_sent`
       // (`writeOutcome`). `resumes` is for a sender that finds its own place
@@ -235,11 +257,12 @@
       // The view's own history entries (a segment, a tab). They keep the
       // entry's place in the page's history, so going back and forward and
       // the scroll restore still know whose entry it is. A view that is gone
-      // writes none.
+      // writes none. `{ link: true }` is for one the owner sees as another page,
+      // such as a person opened from a list: a phone's Back undoes it.
       history: {
-        push(url) {
+        push(url, options) {
           if (disposed) return;
-          if (window.solRouter?.viewEntry) window.solRouter.viewEntry('push', url);
+          if (window.solRouter?.viewEntry) window.solRouter.viewEntry('push', url, options);
           else window.history.pushState(null, '', url);
         },
         replace(url) {

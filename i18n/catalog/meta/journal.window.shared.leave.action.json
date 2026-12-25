@@ -1,0 +1,16 @@
+{
+  "description": "Goes ahead with journal.window.shared.leave.question: leaves, and what wasn't finished is lost.",
+  "context": "Journal window. Button beside cancel. A verb.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7b1c60dadf40dcdbd3bddfdc3d4c9292b0e341668b769d7cd2c7511a20aae4a",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

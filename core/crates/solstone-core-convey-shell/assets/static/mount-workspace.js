@@ -594,6 +594,7 @@
         // Publishing it now would announce it over the view they opened.
         if (superseded()) return;
         window.solRouter?.keepFragment?.(options.appName, html);
+        window.solPlaces?.mountedAgain();
       } else {
         const markup = await prepareWorkspace(options.appName, html, options);
         if (superseded()) return;

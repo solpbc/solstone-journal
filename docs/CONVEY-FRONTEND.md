@@ -190,7 +190,9 @@ document, the window or any other target that outlives the markup;
 `ctx.listen` and `ctx.onConnectionState` for the live stream;
 `ctx.onReturn(fn)` for the page's return to use (see below);
 `ctx.global(name, value)`; `ctx.bodyClass(name, on)`; `ctx.title(text)`;
-`ctx.history.push/replace(url)` for the view's own entries;
+`ctx.history.push/replace(url)` for the view's own entries, with
+`push(url, { link: true })` for one the owner sees as another page (a person
+opened from a list), which a phone's Back then undoes;
 `ctx.onDispose(fn)`. `ctx.signal` aborts when the view goes. A mount that
 throws part-way takes back what it had added, so "try again" mounts the view
 again in place. A view's stylesheets stay in the page, switched off while
@@ -248,6 +250,49 @@ script. Neither happens once the page has learned the journal is another build
 something is open or typed in the view on the page, the owner is asked before that load.
 A view whose first load ended in its
 error state reads again when the live stream next connects, once per connect.
+
+**A view can keep the owner's place** (`static/places.js`). It takes part by
+calling `ctx.keep({ save, blocks })` in `mount`. A view that doesn't opens at its
+root, as before.
+- `save()` answers `{ state, position, href, unfinished }`, each optional, as the
+  view is about to go. `state` is plain data: open groups, a filter, text being
+  typed. `position` is `{ at, of }`, such as the 4th of 7 cards. `unfinished` says
+  the state holds work the owner would miss. The shell can ask more than once,
+  and once more as the page changes hands, so `save()` changes nothing.
+- Never put a password, a code, a PIN, a key, consent, an open confirmation or
+  anything already sent in `state`. It stays in this page's memory: never in an
+  address, storage, a log or a message to the app around the page. It ends with
+  the page, when the owner's access ends, and when another journal answers.
+- `blocks()` is for work `state` can't hold, such as a chosen file. It answers
+  true, or `{ message, action }`, and the owner is asked before they leave. A view
+  asks the same question about a step of its own with `ctx.confirmLoss()`. In its
+  own `popstate` it passes `{ back: true }`: that puts the address back while it
+  asks, and a yes takes the step again.
+- `solPlaces.holdPage(fn)` returns a release. It is for work that goes on after
+  the view has gone, such as an upload: only a whole page load asks about it.
+- A return gets the state as `ctx.place`, and as `route.place` in `needs`. Both are
+  `null` on any other arrival, and it is there again on "try again".
+- Mark each row with `data-place="<stable id>"` and each control in it with
+  `data-place-part="<name>"`. The shell puts the row back where it stood on the
+  screen and focuses the control. A row can be drawn late, or be drawn again: it
+  is followed for ten seconds, or until the owner scrolls or presses something.
+  When the item has gone, draw what happened to it in a row with the same id. When
+  only the control has gone, the row takes the focus. A pane that scrolls and
+  has no rows is marked `data-place-scroll="<name>"`.
+
+What opens at the place, and what doesn't:
+- The menu (the rail, the dock, a card on More) opens a view where it was left.
+  Pressing the view on the page leaves it as it is. Today always opens today.
+- A link opens exactly what it names, with no place. The first view a link was
+  followed from is the way back, which `#view-return` shows above the
+  destination. Further links keep that first one. The menu ends it, and keeps
+  every view's place.
+- A link into a view that holds unfinished work leaves that work for the menu. More
+  lists those views.
+- A detail opened from a list in the same view keeps the list. Back, or a link to
+  the list's exact address, opens it as it was.
+- A layer over the view (a glance) calls `solRouter.holdBack(close)` as it opens, and
+  the release it returns as it goes. One Back then closes only that layer.
 
 **A move keeps the page until the next one is ready** (`static/moves.js`). From
 the press until `commit()`, the view, its address and its state stay as they are.

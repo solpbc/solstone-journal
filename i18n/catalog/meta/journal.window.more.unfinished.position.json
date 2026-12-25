@@ -1,0 +1,25 @@
+{
+  "description": "How far along a list the owner was when they left it, such as 4 of 7.",
+  "context": "Journal window, more view. Follows a view's name on a link back to it. Both are formatted numbers: $at is the item the owner was on and $of is how many there are.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "at",
+      "type": "string"
+    },
+    {
+      "name": "of",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c48e2e23f290a997aa9a8b3a870971712e1dec34ba3a08e7c584c67e3c8a63a2",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
