@@ -348,6 +348,8 @@ test('journal: once another one answers the page goes dark, sends nothing more a
     let disposed = 0;
     page.window.SolViews = { dispose() { disposed += 1; } };
     page.window.addEventListener('sol-dashboard-pin-needed', () => { needed += 1; });
+    let blurred = 0;
+    page.document.activeElement = { blur() { blurred += 1; } };
     for (const name of pin ? ['one'] : ['one', 'unmarked', 'one']) {
       page.policy.journal_id = name;
       await lock.refresh();
@@ -357,6 +359,7 @@ test('journal: once another one answers the page goes dark, sends nothing more a
     await lock.refresh();
     assert.deepStrictEqual([still(), page.left, dark(page), page.assigned], [false, [0], true, ['/']], 'work ends before the page goes');
     assert.deepStrictEqual([needed, disposed], [0, 1], 'no PIN is asked for here, and the view is gone');
+    assert.strictEqual(blurred, 1, 'the field that had the keyboard lets go of it');
     assert.strictEqual(page.window.sessionStorage.getItem('a notice'), null);
 
     // What was still out comes back to a page that is on its way.
@@ -714,8 +717,9 @@ test('journal: an answer to what was asked before the stream broke says nothing 
 });
 
 test('journal: one that never had a name is known by the page\'s first stream alone', async () => {
-  // Each step is a new stream ('open'), its end ('cut'), or a name it answers with.
-  // The last is what is said of it, now and from then on.
+  // Each step is a new stream ('open'), its end ('cut'), a name it answers with, or a
+  // question ('ask') that is answered later ('late …'). The last is what is said of
+  // it, now and from then on.
   for (const [steps, answer] of [
     [['open', 'unmarked', 'unmarked'], 'same'],
     [['unmarked', 'open', 'unmarked'], 'same'],
@@ -729,26 +733,50 @@ test('journal: one that never had a name is known by the page\'s first stream al
     [['unmarked', 'one'], 'unproved'],
     [['unmarked', 'open', 'cut', 'open', 'unmarked'], 'unproved'],
     [['unmarked', 'open', 'cut', 'open', 'one'], 'unproved'],
+    [['none', 'open', 'one'], 'same'],
+    [['none', 'open', 'unmarked'], 'same'],
+    [['none', 'open', 'cut', 'one'], 'unproved'],
+    [['none', 'open', 'cut', 'open', 'one'], 'unproved'],
+    [['none', 'open', 'cut', 'open', 'unmarked'], 'unproved'],
+    [['none', 'ask', 'open', 'late one', 'one'], 'same'],
+    [['none', 'ask', 'open', 'late unmarked', 'unmarked'], 'same'],
+    [['open', 'unmarked', 'ask', 'cut', 'open', 'late unmarked', 'one'], 'unproved'],
+    [['open', 'unmarked', 'cut', 'ask', 'open', 'late one', 'one'], 'unproved'],
+    [['open', 'unmarked', 'cut', 'ask', 'open', 'late one'], 'unproved'],
+    [['open', 'one', 'cut', 'ask', 'open', 'late one', 'one'], 'same'],
+    [['open', 'one', 'cut', 'ask', 'open', 'late unmarked', 'one'], 'same'],
   ]) {
-    const page = await pageOf(steps.find((step) => !['open', 'cut'].includes(step)), { stream: false });
+    const first = steps.find((step) => !['open', 'cut', 'ask'].includes(step));
+    const page = await pageOf(first === 'none' ? 'one' : first, { stream: false, ...(first === 'none' && { policyAnswers: false }) });
+    if (first === 'none') { page.of('/api/dashboard-lock').forEach((call) => call.respond(503)); await flush(); page.policyAnswers = true; }
+    let late = null;
     const lock = page.window.solDashboardLock;
     for (const step of steps) {
       if (step === 'open') {
         // After a cut the page asks for its heartbeat, and then opens another one.
         if (page.sources.at(-1).readyState === 2) {
           await page.clock.advance(1000);
-          page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200));
+          page.calls.filter((call) => !call.settled && call !== late?.call).forEach((call) => call.respond(200));
           await page.clock.advance(1000);
         }
         assert.strictEqual(page.sources.at(-1).readyState, 0, steps.join(', '));
         page.policyAnswers = false;
         page.sources.at(-1).open();
-        page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(503));
+        page.of('/api/dashboard-lock').filter((call) => !call.settled && call !== late?.call).forEach((call) => call.respond(503));
         await flush();
         page.policyAnswers = true;
       } else if (step === 'cut') {
         page.sources.at(-1).onerror({});
-      } else {
+      } else if (step === 'ask') {
+        page.policyAnswers = false;
+        const done = lock.sameJournal();
+        late = { done, call: page.of('/api/dashboard-lock').at(-1) };
+        page.policyAnswers = true;
+      } else if (step.startsWith('late ')) {
+        late.call.respond(200, JSON.stringify({ ...page.policy, journal_id: step.slice(5) }));
+        assert.notStrictEqual(await late.done, 'same', `${steps.join(', ')}: it is of another stream`);
+        late = null;
+      } else if (step !== 'none') {
         page.policy.journal_id = step;
         await lock.refresh(true);
       }

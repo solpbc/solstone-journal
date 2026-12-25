@@ -1368,6 +1368,8 @@ asyncCase('head: a cold / starts home, read from the path after it becomes /app/
 
 asyncCase('head: a dated route reads its own day; an undated one reads what picks the day', async () => {
   assert.ok(runHead({ pathname: '/app/transcripts/20260731', table: HEAD_TABLE }).asked.includes('/app/transcripts/api/day/20260731'));
+  const range = { views: { experiences: { fragment: '/f', scripts: [], styles: [], reads: [{ route: '/app/experiences/{day}', urls: ['/r/{day}/to/{day}'] }] } } };
+  assert.ok(runHead({ pathname: '/app/experiences/20260731', table: range }).asked.includes('/r/20260731/to/20260731'), 'everywhere it is named');
   const undated = runHead({ pathname: '/app/transcripts/', table: HEAD_TABLE }).asked;
   assert.ok(undated.includes('/app/transcripts/api/open-day'));
   assert.ok(!undated.some((url) => url.startsWith('/app/transcripts/api/day/')), 'the page never works out a date');

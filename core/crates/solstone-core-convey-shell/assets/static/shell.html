@@ -296,7 +296,7 @@
         entry.reads.some(function (row) {
           var match = routeDay(row.route, url.pathname);
           if (!match) return false;
-          row.urls.forEach(function (u) { paths.push(u.replace('{day}', match.day)); });
+          row.urls.forEach(function (u) { paths.push(u.replace(/{day}/g, match.day)); });
           return true;
         });
         return paths;

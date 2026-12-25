@@ -509,6 +509,8 @@
   function leave() {
     if (left) return;
     left = true;
+    // A field can keep the keyboard while it isn't shown.
+    document.activeElement?.blur?.();
     window.dispatchEvent(new Event('sol-dashboard-journal-left'));
     supersede(); clearTimeout(coldTimer);
     root.style.setProperty('display', 'none', 'important');
@@ -545,10 +547,18 @@
     const stream = openNow();
     const current = on === stream;
     if (current && (name !== 'unmarked' || !journal)) heardOn = stream;
-    if (!journal && current) {
-      if (!unnamedOn && window.appEvents?.streams?.() === 1 && (journalName === null || name === 'unmarked')) unnamedOn = stream;
-      // Without a stream an answer with no name settles nothing yet.
-      if (journalName !== null && (stream ? stream !== unnamedOn : name !== 'unmarked')) unproved = true;
+    if (!journal) {
+      // A page that hasn't had a name takes one only while nothing has broken since it
+      // began: before its first stream, or on that one. If it was answered without a
+      // name before, that one stream is all that ties the two together.
+      const streams = window.appEvents?.streams?.() || 0;
+      const unbroken = !streams || (streams === 1 && !!stream);
+      if (name !== 'unmarked') {
+        if (!unbroken || (journalName !== null && (!current || !stream || stream !== unnamedOn))) unproved = true;
+      } else if (current && stream) {
+        if (unbroken) unnamedOn = stream;
+        else unproved = true;
+      }
     }
     journalName = name;
     if (name === 'unmarked') return;
@@ -588,8 +598,8 @@
     const heard = journalName !== null;
     const answer = await whoAnswers();
     if (left) return 'other';
-    if (!answer?.name) return 'unread';
     if (unproved) return 'unproved';
+    if (!answer?.name || answer.late) return 'unread';
     if (journal) return answer.name === 'unmarked' ? 'unread' : 'same';
     return !heard || window.appEvents?.openStream?.() ? 'same' : 'unread';
   }
@@ -606,7 +616,7 @@
       if (status >= 400 && status < 500) return { refused: true };
       if (status !== 200 || typeof data?.journal_id !== 'string' || !data.journal_id) return null;
       answeredBy(data.journal_id, on);
-      return { name: data.journal_id };
+      return { name: data.journal_id, late: on !== openNow() };
     } catch (_) {
       return null;
     }

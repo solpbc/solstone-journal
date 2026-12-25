@@ -945,7 +945,7 @@
       const answer = await window.solDashboardLock.sameJournal();
       if (held.signal.aborted) return false;
       // Another stream since then, and the answer can be from before it.
-      if (answer === 'same' && before !== open()) return false;
+      if (['same', 'unread'].includes(answer) && open() && before !== open()) return false;
       if (answer === 'same') {
         stream = before;
         return true;
