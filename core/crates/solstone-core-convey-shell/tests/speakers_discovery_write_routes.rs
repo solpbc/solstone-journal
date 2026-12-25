@@ -45,12 +45,29 @@ impl Journal {
         Self(root)
     }
     fn cache(&self, members: Value) {
+        self.found(json!({"7":members}));
+    }
+
+    fn found(&self, clusters: Value) {
         fs::create_dir_all(self.0.join("awareness")).expect("awareness");
         fs::write(
             self.0.join("awareness/discovery_clusters.json"),
-            json!({"version":"x","clusters":{"7":members}}).to_string(),
+            json!({"version":"x","clusters":clusters}).to_string(),
         )
         .expect("cache");
+    }
+
+    /// Who the first line of `candidate_segment(index)` is.
+    fn speaker(&self, index: usize) -> Value {
+        let labels = self
+            .0
+            .join("chronicle")
+            .join(DAY)
+            .join(STREAM)
+            .join(format!("120000_{index}/talents/speaker_labels.json"));
+        let labels: Value =
+            serde_json::from_slice(&fs::read(labels).expect("labels")).expect("labels json");
+        labels["labels"][0]["speaker"].clone()
     }
 
     fn cache_markers(&self) {
@@ -159,12 +176,12 @@ async fn call(root: &Path, path: &str, body: Value) -> (StatusCode, Value) {
 }
 
 async fn discovery_cache(root: &Path) -> (StatusCode, Value) {
+    read(root, "/app/speakers/api/discovery/cache").await
+}
+
+async fn read(root: &Path, path: &str) -> (StatusCode, Value) {
     let response = router(root.to_path_buf())
-        .oneshot(
-            Request::get("/app/speakers/api/discovery/cache")
-                .body(Body::empty())
-                .expect("request"),
-        )
+        .oneshot(Request::get(path).body(Body::empty()).expect("request"))
         .await
         .expect("response");
     let status = response.status();
@@ -1341,4 +1358,179 @@ async fn a_stopped_naming_does_not_block_naming_the_voice_again() {
     )
     .await;
     assert_someone_new_was_named(&journal, status, &body);
+}
+
+/// The voice of these recordings, one line of each.
+fn voice(indexes: &[usize]) -> Value {
+    let lines = candidate_members(4);
+    indexes
+        .iter()
+        .map(|index| lines[index - 1].clone())
+        .collect()
+}
+
+/// Four recordings, and a voice under number 7 that holds the first two.
+fn two_voices() -> Journal {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("target", false);
+    add_candidates(&journal, 4);
+    journal.found(json!({"7":voice(&[1, 2]),"8":voice(&[3, 4])}));
+    journal
+}
+
+/// What the sheet has of the voice it shows.
+async fn reviewed(journal: &Journal, number: i64) -> Value {
+    let (status, body) = read(
+        &journal.0,
+        &format!("/app/speakers/api/discovery/cluster/{number}/presence"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body["lines_digest"].is_string(), "{body}");
+    body["lines_digest"].clone()
+}
+
+const DISMISS_ROUTE: &str = "/app/speakers/api/discovery/dismiss";
+
+/// The two changes the sheet makes of a voice.
+fn changes(number: i64, lines: &Value) -> [(&'static str, Value); 2] {
+    [
+        (
+            NAMING_ROUTE,
+            json!({"cluster_id":number,"lines_digest":lines,"entity_id":"target","request_id":"reviewed"}),
+        ),
+        (
+            DISMISS_ROUTE,
+            json!({"cluster_id":number,"lines_digest":lines,"disposition":"quiet"}),
+        ),
+    ]
+}
+
+/// Everything in the journal but its locks.
+fn written(journal: &Journal) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = snapshot(&journal.0);
+    files.retain(|path, _| path.extension().is_none_or(|extension| extension != "lock"));
+    files
+}
+
+#[tokio::test]
+async fn a_number_that_is_another_voices_by_now_is_neither_named_nor_dismissed() {
+    for (what, now) in [
+        ("another voice", Some(json!({"7":voice(&[3, 4])}))),
+        ("one line more", Some(json!({"7":voice(&[1, 2, 3])}))),
+        ("one line less", Some(json!({"7":voice(&[1])}))),
+        ("no voice", Some(json!({"8":voice(&[1, 2])}))),
+        ("no scan", None),
+    ] {
+        for change in 0..2 {
+            let journal = two_voices();
+            let lines = reviewed(&journal, 7).await;
+            match &now {
+                Some(clusters) => journal.found(clusters.clone()),
+                None => fs::remove_file(journal.0.join("awareness/discovery_clusters.json"))
+                    .expect("clear the scan"),
+            }
+            let before = written(&journal);
+            let (route, body) = changes(7, &lines)[change].clone();
+            let (status, answer) = call(&journal.0, route, body).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{what}, {route}: {answer}");
+            assert_eq!(answer["reason_code"], "speaker_voice_changed", "{what}");
+            assert_eq!(written(&journal), before, "{what}, {route}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn reviewed_lines_that_cannot_be_read_are_not_taken_for_none() {
+    let journal = two_voices();
+    let before = written(&journal);
+    for lines in [Value::Null, json!(7)] {
+        for (route, body) in changes(7, &lines) {
+            let (status, answer) = call(&journal.0, route, body).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{route}: {answer}");
+            assert_eq!(answer["reason_code"], "invalid_request_value", "{route}");
+        }
+    }
+    assert_eq!(written(&journal), before);
+}
+
+#[tokio::test]
+async fn a_reviewed_voice_keeps_its_lines_through_a_scan() {
+    for (number, clusters) in [
+        (7, json!({"7":voice(&[1, 2])})),
+        (7, json!({"7":voice(&[2, 1])})),
+        (8, json!({"7":voice(&[3, 4]),"8":voice(&[2, 1])})),
+    ] {
+        for change in 0..2 {
+            let journal = two_voices();
+            let lines = reviewed(&journal, 7).await;
+            journal.found(clusters.clone());
+            let (route, body) = changes(number, &lines)[change].clone();
+            let (status, answer) = call(&journal.0, route, body).await;
+            assert_eq!(status, StatusCode::OK, "{clusters}, {route}: {answer}");
+            let speakers = [1, 2, 3, 4].map(|index| journal.speaker(index));
+            if route == NAMING_ROUTE {
+                assert_eq!(json!(speakers), json!(["target", "target", null, null]));
+            } else {
+                assert_eq!(json!(speakers), json!([null, null, null, null]));
+                assert_eq!(answer["member_count"], 2, "{answer}");
+            }
+        }
+    }
+}
+
+/// A naming keeps the lines it started with. Sent again it is never told that
+/// nothing was written, and never moves to the voice that has the number now.
+#[tokio::test]
+async fn a_naming_sent_again_stays_with_its_own_voice() {
+    for now in [
+        Some(json!({"7":voice(&[2])})),
+        Some(json!({"8":voice(&[1])})),
+        None,
+    ] {
+        let (journal, mut naming) = someone_new();
+        journal.candidate_segment(2, json!({"labels":[]}), &[unit(0.0, 1.0)]);
+        naming["lines_digest"] = reviewed(&journal, 7).await;
+        let store = journal.0.join("speakers/keep-separate.jsonl");
+        fs::create_dir_all(&store).expect("something in the way of the store");
+        let (status, body) = call(&journal.0, NAMING_ROUTE, naming.clone()).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["reason_code"], "speaker_identify_recoverable");
+        fs::remove_dir(&store).expect("clear the store");
+
+        match &now {
+            Some(clusters) => journal.found(clusters.clone()),
+            None => fs::remove_file(journal.0.join("awareness/discovery_clusters.json"))
+                .expect("clear the scan"),
+        }
+        let (status, body) = call(&journal.0, NAMING_ROUTE, naming.clone()).await;
+        assert_someone_new_was_named(&journal, status, &body);
+        let (status, again) = call(&journal.0, NAMING_ROUTE, naming).await;
+        assert_eq!(status, StatusCode::OK, "{again}");
+        assert_eq!(again["operation_id"], body["operation_id"]);
+        assert_eq!(journal.speaker(2), Value::Null, "{now:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_reviewed_voice_can_be_named_again_after_an_undo() {
+    let journal = two_voices();
+    let lines = reviewed(&journal, 7).await;
+    let [(route, mut naming), _] = changes(7, &lines);
+    let (status, body) = call(&journal.0, route, naming.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(journal.speaker(1), "target");
+    let (status, report) = call(
+        &journal.0,
+        "/app/speakers/api/discovery/identify/undo",
+        json!({"operation_id":body["operation_id"]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{report}");
+    assert_eq!(journal.speaker(1), Value::Null);
+    naming["request_id"] = json!("once more");
+    let (status, body) = call(&journal.0, route, naming).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(journal.speaker(1), "target");
 }

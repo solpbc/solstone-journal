@@ -175,6 +175,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you deleted several recordings one experience drew on and then recovered them, the experience could end up with only part of its activities. now, when you recover them, every activity comes back, and your own changes stay. if an experience is already missing some, you can add them on the experiences view.
 - an experience with no title showed a blank name in "your week" and in an activity's details on the activities view. now both show the name of its facet.
 - when you erase a segment, an import or a stretch of time, the memories and settings views now check the trash for its originals, and tell you what's erased with it and what stays. before, the transcripts and settings views could say damaged originals were erased when they stayed in the trash until their erase date. if you tick "also remove it from your backups", you're now told when that includes copies of the damaged originals from before they went to the trash. for a stretch, you're no longer told segments already in the trash stay there when they're erased with their import.
+- on the speakers view, if your journal looked for unnamed voices again just as you named or dismissed one, your choice could go to a different voice. now your journal first checks that it's still the voice you were shown. if it isn't, nothing changes and you're told.
+- on the speakers view, undoing a name could say it had restored only part of a voice when all of it was back. that's fixed.
 
 ## [2.0.120] - 2026-12-24
 

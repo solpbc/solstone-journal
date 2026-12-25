@@ -6,6 +6,8 @@
 // speakers_workspace_dom.js runs these; alone: node speakers_writes_dom.js <crate dir>.
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { makePage, pageEnv, settle, journal: contractJournal, review, DAY, TODAY, ORIGIN } = require('./speakers_contract_dom.js');
 
 let cases = 0;
@@ -47,6 +49,8 @@ const cluster = (id, who = id) => ({
   })),
 });
 const whose = (one) => one.samples[0].stream;
+// What the journal calls a voice's lines, `more` being those its samples don't show.
+const linesDigest = (voice) => JSON.stringify([voice.samples.map((s) => [s.stream, s.segment_key, s.sentence_id]), voice.more || 0]);
 // What a look itself answers: the lines nearest the voice, also of one recording.
 const lookAnswer = (clusters) => clusters.map((one) => ({ ...one, samples: one.samples.map(({ text, audio_url, ...line }, i) => (i ? { ...line, segment_key: '080000_300', sentence_id: 20 + i } : line)) }));
 
@@ -65,11 +69,14 @@ function voiceJournal(env) {
     post: {},
   };
 
+  // One from before `lines_digest` neither tells it nor looks at it.
+  const anothers = (voice, body) => !j.older && body.lines_digest && body.lines_digest !== (voice && linesDigest(voice));
   j.post[`${API}/discovery/identify`] = (body) => {
     if (body.resolve_only) return { status: 'no_match', candidates: [] };
     const replay = j.operations.find((op) => op.request_id === body.request_id);
     if (replay) return replay.result;
     const voice = j.clusters.find((c) => c.cluster_id === body.cluster_id);
+    if (anothers(voice, body)) return refusal(409, 'speaker_voice_changed')();
     if (!voice) return refusal(500, 'speaker_command_failed')();
     if (j.operations.some((op) => op.status === 'committed' && whose(op.cluster) === whose(voice))) return refusal(409, 'speaker_identify_conflict')();
     const operation_id = `op${j.operations.length + 1}`;
@@ -90,6 +97,7 @@ function voiceJournal(env) {
     return op.undo_report;
   };
   j.post[`${API}/discovery/dismiss`] = (body) => {
+    if (anothers(j.clusters.find((c) => c.cluster_id === body.cluster_id), body)) return refusal(409, 'speaker_voice_changed')();
     j.commits.push(`dismiss ${body.cluster_id} ${body.disposition}`);
     j.clusters = j.clusters.filter((c) => c.cluster_id !== body.cluster_id);
     return { status: 'dismissed' };
@@ -182,7 +190,7 @@ function voiceJournal(env) {
         const voice = j.clusters.find((c) => c.cluster_id === presence[1]);
         if (!voice) return refusal(404, 'speaker_cluster_not_found')();
         const who = whose(voice);
-        return { evidence_complete: true, facts: { conversation_count: 2, statement_count: 5, samples: voice.samples }, candidates: { co_presence: [{ entity_id: `near-${who}`, name: `Near ${who}`, screen_conversations: 1 }] } };
+        return { ...(j.older ? {} : { lines_digest: linesDigest(voice) }), evidence_complete: true, facts: { conversation_count: 2, statement_count: 5, samples: voice.samples }, candidates: { co_presence: [{ entity_id: `near-${who}`, name: `Near ${who}`, screen_conversations: 1 }] } };
       }
       return base(url, opts);
     }
@@ -195,7 +203,10 @@ function voiceJournal(env) {
       return j.post[path] ? j.post[path](body, path) : {};
     };
     const next = reads ? null : j.next;
-    if (!next) return structuredClone(commit());
+    if (!next) {
+      const reply = commit();
+      return reply instanceof Response ? reply : structuredClone(reply);
+    }
     if (next.late) j.late.push(commit);
     else if (next.commit !== false) commit();
     return next.reply();
@@ -1835,7 +1846,9 @@ module.exports = async function speakersWritesCases(manifestDir) {
     await settle();
   };
   const answer = async (p, call) => {
-    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    const reply = p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) });
+    if (reply instanceof Response) call.answer(await reply.json(), reply.status);
+    else call.answer(reply);
     await settle();
   };
   const look = async (p) => {
@@ -1883,6 +1896,128 @@ module.exports = async function speakersWritesCases(manifestDir) {
         assert.deepStrictEqual(named(p), ['c1 is near-c1']);
       });
     }
+  }
+
+  const VIEWS = ['/app/speakers/', `/app/speakers/${DAY}`];
+  const PRESSES = [
+    ['a name', pickPerson, '.spk-who-confirm'],
+    ['"not a person"', () => {}, '.spk-who-exit-not-person'],
+    ['"not now"', () => {}, '.spk-who-exit-not-now'],
+  ];
+  const refusedByJournal = 'no: speaker_voice_changed';
+  const nameIt = async (p, id) => {
+    await openVoice(p, id);
+    await pickPerson(p);
+    p.q('.spk-who-confirm').click();
+    await settle();
+  };
+  // Whose voice each card opens.
+  const listed = async (p) => {
+    const found = [];
+    for (const id of ['c1', 'c2']) {
+      await openVoice(p, id);
+      found.push(p.q('.spk-who-person-action').textContent);
+      await closeSheet(p);
+    }
+    return found;
+  };
+  for (const where of VIEWS) {
+    for (const [what, ready, press] of PRESSES) {
+      await test(`${where}: ${what} on its way while the numbers are given anew: the journal makes no change, the sheet says so, and the voice can be named`, async () => {
+        const p = await open(where);
+        await openVoice(p, 'c1');
+        await ready(p);
+        p.holds.push((call) => call.method === 'POST');
+        p.q(press).click();
+        await settle();
+        const [sent] = p.writes();
+        p.holds.length = 0;
+        renumber(p.j);
+        await answer(p, sent);
+        assert.deepStrictEqual([p.j.commits, named(p)], [[], []]);
+        assert.ok(sheet(p).textContent.includes(refusedByJournal), sheet(p).textContent);
+        assert.ok(!doubted(p) && p.q(press).disabled === false);
+        await closeSheet(p);
+        assert.deepStrictEqual(await listed(p), ['Near yara', 'Near c1']);
+        await nameIt(p, 'c2');
+        assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+      });
+    }
+  }
+
+  await test('a voice with more lines than the owner was shown, its samples the same: a return says so, and what goes is still for the voice they saw', async () => {
+    for (const [what, ready, press] of PRESSES) {
+      const p = await open('/app/speakers/');
+      await openVoice(p, 'c1');
+      await ready(p);
+      const shown = linesDigest(p.j.clusters[0]);
+      await locked(p, () => { p.j.clusters[0].more = 4; });
+      assert.ok(sheet(p).textContent.includes(changed(p)), `${what}: ${sheet(p).textContent}`);
+      p.q(press).click();
+      await settle();
+      assert.deepStrictEqual(p.writes().map((call) => call.body.lines_digest), [shown], what);
+      assert.deepStrictEqual(p.j.commits, [], what);
+      await closeSheet(p);
+      await nameIt(p, 'c1');
+      assert.deepStrictEqual(named(p), ['c1 is near-c1'], what);
+    }
+  });
+
+  await test('a journal that doesn\'t tell a voice\'s lines is sent none, also once it does', async () => {
+    for (const [what, ready, press] of PRESSES) {
+      const j = voiceJournal(env);
+      j.older = true;
+      const p = await open('/app/speakers/', j);
+      await openVoice(p, 'c1');
+      await ready(p);
+      await locked(p, () => { j.older = false; });
+      assert.ok(!p.q('.spk-who-status'), what);
+      p.q(press).click();
+      await settle();
+      assert.deepStrictEqual([p.writes().map((call) => 'lines_digest' in call.body), j.commits.length], [[false], 1], what);
+    }
+  });
+
+  // The routes are held to the same corpus.
+  await test('a change is sent with the lines as the journal itself tells them', async () => {
+    const { cases: corpus } = JSON.parse(fs.readFileSync(path.join(manifestDir, '../../fixtures/convey_speakers_corpus.json'), 'utf8'));
+    const told = (route) => corpus.find((one) => one.path === `${API}/discovery/${route}`).json;
+    const presence = told('cluster/1/presence');
+    assert.match(presence.lines_digest, /^[0-9a-f]{64}$/);
+    for (const [press, route] of [['.spk-who-confirm', 'identify'], ['.spk-who-exit-not-person', 'dismiss']]) {
+      const j = voiceJournal(env);
+      j.clusters = told('cache').clusters;
+      j.get[`${API}/discovery/cluster/1/presence`] = () => presence;
+      j.post[`${API}/discovery/${route}`] = () => ({ status: 'identified', operation_id: 'op1', entity_name: 'Grace Ito' });
+      const p = await open('/app/speakers/', j);
+      Object.assign(p.window.JournalClock, { now: () => new Date(2026, 10, 12, 12), parts: () => ({ year: 2026 }) });
+      await openVoice(p, 1);
+      if (route === 'identify') await pickFound(p);
+      p.q(press).click();
+      await settle();
+      const [sent] = p.writes();
+      assert.deepStrictEqual([sent.url, sent.body.cluster_id, sent.body.lines_digest], [`${API}/discovery/${route}`, '1', presence.lines_digest]);
+    }
+  });
+
+  for (const where of VIEWS) {
+    await test(`${where}: an undo once another voice has been named under the number: told in full, and both voices are listed`, async () => {
+      const p = await open(where);
+      p.j.listsNamed = true;
+      await nameIt(p, 'c1');
+      const undo = p.j.post[`${API}/discovery/identify/undo`];
+      p.j.post[`${API}/discovery/identify/undo`] = (body) => {
+        const report = undo(body);
+        renumber(p.j);
+        report.undo_report.sentinel = { restored_count: 0, skipped_count: 1, skipped_reasons: { concurrent_change: 1 } };
+        return report;
+      };
+      p.q('.spk-who-undo').click();
+      await settle();
+      assert.ok(!p.q('.spk-who-undo-partial') && sheet(p).textContent.includes(env.copy.SPK_UNDO_DONE), sheet(p).textContent);
+      await closeSheet(p);
+      assert.deepStrictEqual(await listed(p), ['Near yara', 'Near c1']);
+    });
   }
 
   await test('a look that leaves the open voice its number: nothing is said, and the name goes', async () => {

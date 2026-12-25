@@ -27,6 +27,7 @@ use crate::speakers_calendar::{
 use crate::speakers_dismissals::{DiscoveryMember, dismissal_suppressed, fold_dismissal_members};
 use crate::speakers_review::{find_matching_entity, is_admissible_speaker_entity};
 use solstone_core_speaker_resolve::audio_sample::audio_info;
+use solstone_core_speaker_resolve::discovery_cache::lines_digest;
 use solstone_core_speaker_resolve::segment_catalog::{
     SegmentLookup, decode_stream_layout_value, lookup_segment,
 };
@@ -559,7 +560,7 @@ fn cluster_presence(root: &Path, cluster_id: i64) -> Result<Option<Value>, Strin
         .keys()
         .map(|(_, stream, _, _)| stream.clone())
         .collect::<BTreeSet<_>>();
-    Ok(Some(json!({
+    let mut presence = json!({
         "cluster_id": cluster_id,
         "facts": {
             "statement_count": raw_members.len(),
@@ -592,7 +593,12 @@ fn cluster_presence(root: &Path, cluster_id: i64) -> Result<Option<Value>, Strin
         "evidence_complete": evidence_gaps.is_empty(),
         "evidence_gaps": evidence_gaps,
         "candidates": {"co_presence": co_presence, "mention": mention},
-    })))
+    });
+    // Sent back with a name or a dismissal, so that it reaches this voice only.
+    if let Ok(digest) = lines_digest(raw_members) {
+        presence["lines_digest"] = digest.into();
+    }
+    Ok(Some(presence))
 }
 
 struct ConversationContext {

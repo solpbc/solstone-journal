@@ -20,7 +20,7 @@ use crate::direct_voiceprints::{
     DirectVoiceprintEntry, DirectVoiceprintKey, DirectVoiceprintsPlan,
     execute_direct_voiceprints_phase, plan_direct_voiceprints,
 };
-use crate::discovery_cache::{canonical_members, load_discovery_cache};
+use crate::discovery_cache::{canonical_members, holds_lines, load_discovery_cache};
 use crate::eligibility::{current_principal_id, speaker_attach_rejection_reason};
 use crate::identify_forward_phases::{
     EntityPhasePlan, ForwardPhaseError, KeepSeparatePhaseEntry, LabelPlanItem,
@@ -216,19 +216,35 @@ pub fn segment_plans(
 /// Where an identify operation's sentences come from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MemberSource<'a> {
-    /// A cluster in the discovery cache, addressed by `request.cluster_id`.
-    Discovery,
+    /// A cluster in the discovery cache, addressed by `request.cluster_id` and
+    /// checked against the lines the owner reviewed, where the caller knows them.
+    Discovery(Option<&'a str>),
     /// Every unnamed sentence of one speaker-pool voice, checked against the
     /// sentence the owner tapped.
     Voice(i64, Option<&'a crate::voice_members::VoiceAnchor>),
 }
 
 /// Execute an identify request, resuming its append-only operation ledger when needed.
+///
+/// Names whichever voice has `request.cluster_id` when this runs.
 pub fn identify_cluster(
     request: &IdentifyClusterRequest,
     encoder: &EncoderIdentity,
 ) -> Result<Value, IdentifyClusterError> {
-    let result = identify_from(request, MemberSource::Discovery, encoder)?;
+    identify_reviewed_cluster(request, None, encoder)
+}
+
+/// The same for a voice the owner reviewed, told by its `lines_digest`.
+///
+/// A new naming starts only while the number still holds exactly those lines.
+/// Otherwise nothing is written and the status is `voice_changed`. One that has
+/// started keeps the lines of its plan, whatever the number holds by then.
+pub fn identify_reviewed_cluster(
+    request: &IdentifyClusterRequest,
+    reviewed: Option<&str>,
+    encoder: &EncoderIdentity,
+) -> Result<Value, IdentifyClusterError> {
+    let result = identify_from(request, MemberSource::Discovery(reviewed), encoder)?;
     reresolve_after_identify(request, &result);
     Ok(result)
 }
@@ -478,7 +494,7 @@ fn plan_identify(
     request: &IdentifyClusterRequest,
     operation_id: &str,
 ) -> Result<Result<PlannedIdentify, Value>, IdentifyClusterError> {
-    plan_identify_from(request, MemberSource::Discovery, operation_id)
+    plan_identify_from(request, MemberSource::Discovery(None), operation_id)
 }
 
 /// Members for a voice operation, or the early answer when there is nothing to plan.
@@ -545,7 +561,7 @@ fn plan_identify_from(
                 Err(early) => return Ok(Err(early)),
             }
         }
-        MemberSource::Discovery => match discovery_members(request)? {
+        MemberSource::Discovery(reviewed) => match discovery_members(request, reviewed)? {
             Ok(members) => members,
             Err(early) => return Ok(Err(early)),
         },
@@ -555,18 +571,25 @@ fn plan_identify_from(
 
 fn discovery_members(
     request: &IdentifyClusterRequest,
+    reviewed: Option<&str>,
 ) -> Result<Result<Vec<MemberProvenance>, Value>, IdentifyClusterError> {
-    let Some(cache) = load_discovery_cache(&request.journal_root) else {
+    let cache = load_discovery_cache(&request.journal_root);
+    let held = cache
+        .as_ref()
+        .and_then(|cache| cache["clusters"].get(request.cluster_id.to_string()))
+        .and_then(Value::as_array);
+    // Checked on the very lines the plan is made of.
+    if let Some(reviewed) = reviewed
+        && !held.is_some_and(|held| holds_lines(held, reviewed))
+    {
+        return Ok(Err(json!({"status":"voice_changed"})));
+    }
+    if cache.is_none() {
         return Ok(Err(
             json!({"error":"Invalid discovery cache. Run scan again."}),
         ));
-    };
-    let Some(raw_members) = cache
-        .get("clusters")
-        .and_then(Value::as_object)
-        .and_then(|clusters| clusters.get(&request.cluster_id.to_string()))
-        .and_then(Value::as_array)
-    else {
+    }
+    let Some(raw_members) = held else {
         return Ok(Err(
             json!({"error":format!("Cluster {} not found in scan results.", request.cluster_id)}),
         ));
@@ -619,7 +642,7 @@ fn plan_identify_members(
     // voiceprints even when it overlaps; a discovered voice has no such pick.
     let owner_picked = match source {
         MemberSource::Voice(_, anchor) => anchor,
-        MemberSource::Discovery => None,
+        MemberSource::Discovery(_) => None,
     };
     let direct = match plan_direct_voiceprints(
         &request.journal_root,
@@ -648,7 +671,7 @@ fn plan_identify_members(
         Err(early) => return Ok(Err(early)),
     };
     let retro = match source {
-        MemberSource::Discovery => build_retro_plan(
+        MemberSource::Discovery(_) => build_retro_plan(
             &request.journal_root,
             &target.entity_id,
             &direct.items,
@@ -673,7 +696,7 @@ fn plan_identify_members(
         )
     };
     let (cluster_json, sentinel) = match source {
-        MemberSource::Discovery => {
+        MemberSource::Discovery(_) => {
             let cluster_key = request.cluster_id.to_string();
             (
                 json!({"cluster_id": request.cluster_id, "member_count": members.len(), "members": members.iter().map(member_json).collect::<Vec<_>>()}),
@@ -2077,6 +2100,45 @@ mod tests {
     }
 
     #[test]
+    fn a_reviewed_voice_is_named_only_while_its_number_holds_its_lines() {
+        let (temporary, a, _b) = voice_journal();
+        let root = temporary.path();
+        let c = add_retired_recording(root);
+        let line = |segment_key: &str| {
+            member_json(&MemberProvenance {
+                segment_key: segment_key.into(),
+                sentence_id: 1,
+                ..member()
+            })
+        };
+        let found = |lines: &[Value]| {
+            fs::write(
+                root.join("awareness/discovery_clusters.json"),
+                json!({"clusters":{"1":lines}}).to_string(),
+            )
+            .unwrap();
+        };
+        let key = |segment: &Path| segment.file_name().unwrap().to_str().unwrap().to_owned();
+        // One of its lines is of the retired model, and is told apart but not named.
+        let shown = [line(&key(&a)), line(&key(&c))];
+        let reviewed = crate::discovery_cache::lines_digest(&shown).unwrap();
+
+        materialize_entity_trust_lock(root);
+        found(&shown[1..]);
+        let before = snapshot_files(root);
+        let request = request(root, "reviewed", "ryan");
+        let result = identify_reviewed_cluster(&request, Some(&reviewed), &encoder()).unwrap();
+        assert_eq!(result["status"], "voice_changed", "{result}");
+        assert_eq!(snapshot_files(root), before);
+
+        found(&shown);
+        let result = identify_reviewed_cluster(&request, Some(&reviewed), &encoder()).unwrap();
+        assert_eq!(result["status"], "identified", "{result}");
+        assert_eq!(labels_of(&a)[&1]["speaker"], "ryan");
+        assert!(labels_of(&c).is_empty());
+    }
+
+    #[test]
     fn naming_a_voice_everywhere_takes_no_voiceprint_from_an_overlapping_recording() {
         let (temporary, a, b) = voice_journal();
         let root = temporary.path();
@@ -2444,9 +2506,11 @@ mod tests {
     fn a_discovery_request_keeps_its_stored_shape() {
         let temporary = Temp::new();
         let request = request(temporary.path(), "shape", "ryan");
-        let raw = raw_request(&request, MemberSource::Discovery);
+        let raw = raw_request(&request, MemberSource::Discovery(None));
         assert_eq!(raw["cluster_id"], 1);
         assert!(raw.get("voice_id").is_none());
+        let reviewed = raw_request(&request, MemberSource::Discovery(Some("lines")));
+        assert_eq!(reviewed, raw);
         let voice = raw_request(&request, MemberSource::Voice(5, None));
         assert_eq!(voice["cluster_id"], Value::Null);
         assert_eq!(voice["voice_id"], 5);

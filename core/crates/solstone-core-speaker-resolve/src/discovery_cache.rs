@@ -6,7 +6,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_entity::hold_entity_trust_lock;
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use thiserror::Error;
@@ -74,6 +75,40 @@ pub fn canonical_members(
         .collect::<Result<Vec<_>, _>>()?;
     members.sort();
     Ok(members)
+}
+
+/// What tells one voice of a scan from another: a digest of every line it holds.
+///
+/// Each scan gives the numbers out anew, so a number alone doesn't say which
+/// voice was meant. The same lines have the same digest under any number and in
+/// any order. It covers the lines as the scan file has them, also those a naming
+/// leaves out.
+pub fn lines_digest(cluster_members: &[Value]) -> Result<String, DiscoveryMemberError> {
+    let mut members = canonical_members(cluster_members)?;
+    members.dedup();
+    let lines = members
+        .iter()
+        .map(|member| {
+            json!([
+                member.day,
+                member.stream_layout.as_str(),
+                member.stream,
+                member.segment_key,
+                member.source,
+                member.sentence_id,
+            ])
+        })
+        .collect::<Vec<_>>();
+    Ok(format!(
+        "{:x}",
+        Sha256::digest(Value::Array(lines).to_string())
+    ))
+}
+
+/// Whether these are exactly the lines `digest` was made of.
+#[must_use]
+pub fn holds_lines(cluster_members: &[Value], digest: &str) -> bool {
+    lines_digest(cluster_members).is_ok_and(|held| held == digest)
 }
 
 fn required_member_string(
@@ -199,6 +234,29 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn a_voice_is_told_by_exactly_its_lines() {
+        let line = |sentence_id| json!({"day":"20260101","stream":"mic","segment_key":"100000_300","source":"audio","sentence_id":sentence_id});
+        let digest = lines_digest(&[line(1), line(2)]).unwrap();
+        let mut spelled_out = line(2);
+        spelled_out["stream_layout"] = json!("named");
+        assert!(holds_lines(&[spelled_out, line(1), line(1)], &digest));
+        assert!(!holds_lines(&[line(1)], &digest));
+        assert!(!holds_lines(&[line(1), line(2), line(3)], &digest));
+        for (field, other) in [
+            ("day", "20260102"),
+            ("stream", "desk"),
+            ("stream_layout", "direct"),
+            ("segment_key", "110000_300"),
+            ("source", "screen"),
+        ] {
+            let mut moved = line(2);
+            moved[field] = json!(other);
+            assert!(!holds_lines(&[line(1), moved], &digest), "{field}");
+        }
+        assert!(!holds_lines(&[json!({})], &digest));
+    }
 
     #[test]
     fn prune_discovery_clusters_clears_stale_entity_references() {

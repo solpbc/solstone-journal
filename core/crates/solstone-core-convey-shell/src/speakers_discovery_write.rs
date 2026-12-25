@@ -25,6 +25,7 @@ use crate::speakers_dismissals::{
     DiscoveryMember, canonical_members, dismissal_suppressed, fold_dismissal_members, member_set,
 };
 use crate::{HostedLaunchContext, JournalRoot};
+use solstone_core_speaker_resolve::discovery_cache::{holds_lines, load_discovery_cache};
 #[cfg(test)]
 use solstone_core_speaker_resolve::discovery_scan::{
     DiscoveryCandidate, MAX_UNMATCHED_EMBEDDINGS, numpy_choice_indexes, retain_discovery_clusters,
@@ -161,8 +162,21 @@ pub async fn identify(
                 .collect()
         })
         .unwrap_or_default();
+    let reviewed = match reviewed_lines(&body) {
+        Ok(reviewed) => reviewed,
+        Err(detail) => return bad(locale, "invalid_request_value", detail),
+    };
     crate::speakers::run_blocking(move || {
-        if let Err(error) = preflight_identify_cluster(&root.0, cluster_id) {
+        // The recordings are the reviewed voice's only while the number is. Once
+        // it isn't, the naming answers: one that has started keeps its own lines.
+        let still_held = reviewed.as_deref().is_none_or(|digest| {
+            load_discovery_cache(&root.0)
+                .as_ref()
+                .and_then(|cache| cache["clusters"].get(cluster_id.to_string()))
+                .and_then(Value::as_array)
+                .is_some_and(|held| holds_lines(held, digest))
+        });
+        if still_held && let Err(error) = preflight_identify_cluster(&root.0, cluster_id) {
             return preflight_error(locale, error);
         }
         let request = solstone_core_speaker_resolve::identify_cluster::IdentifyClusterRequest {
@@ -178,8 +192,9 @@ pub async fn identify(
             caller: "convey_shell.speakers_discovery_write.identify".to_owned(),
             actor: None,
         };
-        match solstone_core_speaker_resolve::identify_cluster::identify_cluster(
+        match solstone_core_speaker_resolve::identify_cluster::identify_reviewed_cluster(
             &request,
+            reviewed.as_deref(),
             &encoder(),
         ) {
             Ok(value) => {
@@ -428,6 +443,10 @@ pub async fn dismiss(
             &format!("unknown cluster dismissal disposition: {disposition}"),
         );
     }
+    let reviewed = match reviewed_lines(&body) {
+        Ok(reviewed) => reviewed,
+        Err(detail) => return bad(locale, "invalid_request_value", detail),
+    };
     crate::speakers::run_blocking(move || {
         let members = fs::read(root.0.join("awareness/discovery_clusters.json"))
             .ok()
@@ -439,6 +458,14 @@ pub async fn dismiss(
                     .as_array()
                     .cloned()
             });
+        // Checked on the very lines that are dismissed.
+        if let Some(digest) = &reviewed
+            && !members
+                .as_deref()
+                .is_some_and(|held| holds_lines(held, digest))
+        {
+            return reviewed_voice_changed(locale, "voice_changed");
+        }
         let Some(members) = members.filter(|members| !members.is_empty()) else {
             return error(
                 locale,
@@ -719,6 +746,7 @@ fn map(locale: &str, value: Value) -> Response {
             &value.to_string(),
             StatusCode::NOT_FOUND,
         ),
+        "voice_changed" => reviewed_voice_changed(locale, &value.to_string()),
         "invalid_request" => invalid_request(locale, &value),
         _ => command(
             locale,
@@ -786,6 +814,26 @@ fn identify_error(locale: &str, detail: String) -> Response {
         );
     }
     command(locale, detail, StatusCode::INTERNAL_SERVER_ERROR)
+}
+/// The voice the owner reviewed, as `/presence` told it. Older pages and the
+/// terminal send only the voice's number. One that can't be read is refused, not
+/// taken for that.
+fn reviewed_lines(body: &Value) -> Result<Option<String>, &'static str> {
+    match body.get("lines_digest") {
+        None => Ok(None),
+        Some(Value::String(digest)) => Ok(Some(digest.clone())),
+        Some(_) => Err("lines_digest must be a string"),
+    }
+}
+/// The number is another voice's by now. Nothing was written.
+fn reviewed_voice_changed(locale: &str, detail: &str) -> Response {
+    error(
+        locale,
+        "speaker_voice_changed",
+        "journal.window.speakers.who.voice.changed",
+        detail,
+        StatusCode::CONFLICT,
+    )
 }
 /// Read a request's `cluster_id` as an integer or its decimal string.
 ///

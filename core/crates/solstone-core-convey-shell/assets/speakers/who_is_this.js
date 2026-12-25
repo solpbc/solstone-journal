@@ -42,12 +42,15 @@
   // an undo it doesn't find isn't either: the browser can send one press twice
   // by itself, and the second finds it gone.
   const REQUEST_REFUSALS = ['missing_required_field', 'invalid_json_request', 'missing_request_body', 'invalid_request_value'];
-  const NAME_REFUSALS = [...REQUEST_REFUSALS, 'speaker_identify_conflict'];
+  const VOICE_REFUSALS = [...REQUEST_REFUSALS, 'speaker_voice_changed'];
+  const NAME_REFUSALS = [...VOICE_REFUSALS, 'speaker_identify_conflict'];
   const UNDO_REFUSALS = [...REQUEST_REFUSALS, 'speaker_identify_one_way'];
   // Naming writes a voice's every line, which can take minutes.
   const NAME_LIMIT_MS = 300000;
   const FOCUSABLE_SELECTOR = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
-  const UNDO_CATEGORIES = ['labels', 'corrections', 'voiceprints', 'tracker', 'sentinel', 'entity'];
+  // Not 'sentinel', the journal's own mark on a number: the next voice with that
+  // number takes it, and nothing of this one is missing then.
+  const UNDO_CATEGORIES = ['labels', 'corrections', 'voiceprints', 'tracker', 'entity'];
 
   function speakerCountArgs(name, count, display = String(count)) {
     return [[name + '_quantity', window.JournalI18n.cardinalQuantity(count)], [name, display]];
@@ -254,6 +257,7 @@
       this.cluster = null;
       this.clusterId = null;
       this.lines = [];
+      this.linesDigest = undefined;
       this.trigger = null;
       this.presence = null;
       this.presenceSeq = 0;
@@ -444,7 +448,9 @@
         }
         const samples = payload?.facts?.samples;
         const lines = linesOf(samples);
-        if (drawn ? !sameVoice({ lines: linesOf(drawn.facts?.samples) }, samples) : lines.length && this.lines.length && !this.lines.includes(lines[0])) {
+        const digest = payload?.lines_digest;
+        const other = this.linesDigest && digest && digest !== this.linesDigest;
+        if (drawn ? other || !sameVoice({ lines: linesOf(drawn.facts?.samples) }, samples) : lines.length && this.lines.length && !this.lines.includes(lines[0])) {
           if (drawn) this.tellChanged();
           else {
             this.renderLoadError(null, this.changedText());
@@ -454,6 +460,8 @@
         }
         this.presence = payload || {};
         if (!drawn) {
+          // The voice as the owner is shown it, and as a change is meant for.
+          this.linesDigest = digest;
           if (lines.length) this.lines = lines;
           const out = changing.get(this.voice().key);
           if (out?.target) {
@@ -983,8 +991,9 @@
       }
     }
 
-    // The last look before a change goes: the journal knows the voice by its
-    // number only, so nothing is sent once that is another voice's.
+    // The last look before a change goes: nothing is sent once the voice's number
+    // is another voice's. The journal looks again as it writes, but an older one
+    // goes by the number only.
     async stillListed(held) {
       const list = await this.first(LIST_URL);
       const clusters = Array.isArray(list?.clusters) ? list.clusters : [];
@@ -1014,6 +1023,7 @@
       const { requestId } = this;
       const payload = {
         cluster_id: this.clusterId,
+        lines_digest: this.linesDigest,
         request_id: requestId,
         entity_type: 'Person',
       };
@@ -1160,8 +1170,8 @@
       await this.change('.spk-who-exit-not-person, .spk-who-exit-not-now', copyText(this.copy, disposition === DISMISS_NOT_PERSON ? COPY.EXIT_NOT_PERSON : COPY.EXIT_NOT_NOW), {
         subject: `dismiss:${key}`,
         url: '/app/speakers/api/discovery/dismiss',
-        payload: { cluster_id: clusterId, disposition },
-        refused: REQUEST_REFUSALS,
+        payload: { cluster_id: clusterId, lines_digest: this.linesDigest, disposition },
+        refused: VOICE_REFUSALS,
         out: {},
         // Only the reply can say so: a voice also leaves the list when it is
         // named, and when the journal looks for voices again.
