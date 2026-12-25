@@ -5478,7 +5478,7 @@ async fn hosted_poll_response_classes_retry_or_fail() {
             http.clone(),
             Some(restic.path().to_path_buf()),
         );
-        let (_, started) = post_json(&deps, "/app/backup/enable-hosted", None).await;
+        post_json(&deps, "/app/backup/enable-hosted", None).await;
         let done = wait_terminal(&deps).await;
         assert_eq!(done["operation"]["phase"], case.phase, "{}", case.name);
         match case.reason {
@@ -5499,11 +5499,11 @@ async fn hosted_poll_response_classes_retry_or_fail() {
                     assert!(said.contains(status), "{}: {said}", case.name);
                 }
                 let operation = done["operation"].to_string();
-                assert!(
-                    !operation.contains(&portal_nonce(&started)),
-                    "{}",
-                    case.name
-                );
+                // From what the portal was asked: a wait that has ended already
+                // leaves no address in the answer that started it.
+                let asked = http.requests.lock().unwrap()[0].url.clone();
+                let (_, nonce) = asked.split_once("nonce=").unwrap();
+                assert!(!operation.contains(nonce), "{}", case.name);
                 assert!(!operation.contains(&binding.broker_token), "{}", case.name);
             }
             _ => assert_eq!(said, None, "{}", case.name),
