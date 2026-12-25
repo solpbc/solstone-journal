@@ -17,69 +17,69 @@ journal.cli.doctor.backlog.band = { $recording_count ->
 journal.cli.doctor.backlog.caught = 最新です
 
 journal.cli.doctor.backlog.caught.capped = { $day_count ->
-   *[other] 最新です; { $days }日分が完了しました({ $unit_count ->
+   *[other] 最新です; { $days }日分が完了しました ({ $unit_count ->
        *[other] 上限に達した1日単位の処理
     }あり)
 }
 
-journal.cli.doctor.backlog.change.recorded = { $name }は{ $location }で変更を残しています; その日を再処理する前に、残っている変更を解決してください
+journal.cli.doctor.backlog.change.recorded = { $name }は{ $location }についての変更を残しています; その日を再処理する前に、残っている変更を解決してください
 
-journal.cli.doctor.backlog.change.started = { $name }は{ $location }で変更を開始した可能性がありますが、完了が確認されていません; 再処理する前に、進行中の変更を解決してください
+journal.cli.doctor.backlog.change.started = { $name }は{ $location }についての変更を開始した可能性がありますが、完了が確認されていません; 再処理する前に、進行中の変更を解決してください
 
 journal.cli.doctor.backlog.checked = 最近の処理を確認しました
 
 journal.cli.doctor.backlog.checked.capped = { $day_count ->
-   *[other] 最近の処理を確認しました; { $days }日分が完了しました({ $unit_count ->
+   *[other] 最近の処理を確認しました; { $days }日分が完了しました ({ $unit_count ->
        *[other] 上限に達した1日単位の処理
     }あり)
 }
 
-journal.cli.doctor.backlog.deferred = { $name }は{ $location }で停止しました; ローカルの日付が変わったあとの実行で再試行できます
+journal.cli.doctor.backlog.deferred = { $name }は{ $location }の処理中に停止しました; ローカルの日付が変わったあとの実行で再試行できます
 
-journal.cli.doctor.backlog.deferred.reason = { $name }は理由{ $reason }のため{ $location }で停止しました; ローカルの日付が変わったあとの実行で再試行できます
+journal.cli.doctor.backlog.deferred.reason = { $name }は{ $location }の処理中に停止しました (理由: { $reason }); ローカルの日付が変わったあとの実行で再試行できます
 
-journal.cli.doctor.backlog.eligible = { $name }は{ $location }で停止しました; 次回の対象となる実行で再試行できます
+journal.cli.doctor.backlog.eligible = { $name }は{ $location }の処理中に停止しました; 次回の対象となる実行で再試行できます
 
-journal.cli.doctor.backlog.eligible.reason = { $name }は理由{ $reason }のため{ $location }で停止しました; 次回の対象となる実行で再試行できます
+journal.cli.doctor.backlog.eligible.reason = { $name }は{ $location }の処理中に停止しました (理由: { $reason }); 次回の対象となる実行で再試行できます
 
 journal.cli.doctor.backlog.empty.date = なし
 
-journal.cli.doctor.backlog.exhausted = { $name }は自動再試行のあと{ $location }で停止しました; { $command }を実行してください
+journal.cli.doctor.backlog.exhausted = { $name }は自動再試行のあと、{ $location }の処理中に停止しました; { $command }を実行してください
 
-journal.cli.doctor.backlog.exhausted.reason = { $name }は理由{ $reason }のため自動再試行のあと{ $location }で停止しました; { $command }を実行してください
+journal.cli.doctor.backlog.exhausted.reason = { $name }は自動再試行のあと、{ $location }の処理中に停止しました (理由: { $reason }); { $command }を実行してください
 
 journal.cli.doctor.backlog.hold.retry = { $day }: { $reason } ({ $unit }を再試行)
 
 journal.cli.doctor.backlog.inventory.partial.current = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 別に取り分けたもの: { $holds }
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 別に取り分けたもの: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.current.clear = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了
 }
 
 journal.cli.doctor.backlog.inventory.partial.last = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 前回までにわかっている進行状況; 別に取り分けたもの: { $holds }
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 前回までにわかっている進行状況; 別に取り分けたもの: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.last.clear = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 前回までにわかっている進行状況
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; 検査は未完了; 前回までにわかっている進行状況
 }
 
 journal.cli.doctor.backlog.inventory.whole.current = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 別に取り分けたもの: { $holds }
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 別に取り分けたもの: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.current.clear = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査
 }
 
 journal.cli.doctor.backlog.inventory.whole.last = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 前回までにわかっている進行状況; 別に取り分けたもの: { $holds }
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 前回までにわかっている進行状況; 別に取り分けたもの: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.last.clear = { $quantity ->
-   *[other] { $total }日中{ $inspected }日を検査済み({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 前回までにわかっている進行状況
+   *[other] { $total }日中{ $inspected }日を検査済み ({ $oldest }～{ $newest }、{ $as_of }時点); { $bands }; ジャーナル全体の検査; 前回までにわかっている進行状況
 }
 
 journal.cli.doctor.backlog.pending = 保留中: { $days }
@@ -96,15 +96,15 @@ journal.cli.doctor.backlog.pending.oldest = { $pending_count ->
     }が止まっています; 最も古い未処理の日付: { $day }
 }
 
-journal.cli.doctor.backlog.resolve = { $name }は{ $location }で停止しました; 過去の日を再処理する前に競合を解決してください
+journal.cli.doctor.backlog.resolve = { $name }は{ $location }の処理中に停止しました; 過去の日を再処理する前に競合を解決してください
 
-journal.cli.doctor.backlog.resolve.reason = { $name }は理由{ $reason }のため{ $location }で停止しました; 過去の日を再処理する前に競合を解決してください
+journal.cli.doctor.backlog.resolve.reason = { $name }は{ $location }の処理中に停止しました (理由: { $reason }); 過去の日を再処理する前に競合を解決してください
 
-journal.cli.doctor.backlog.retry = { $name }は{ $location }で停止しました; { $command }を実行してください
+journal.cli.doctor.backlog.retry = { $name }は{ $location }の処理中に停止しました; { $command }を実行してください
 
-journal.cli.doctor.backlog.retry.reason = { $name }は理由{ $reason }のため{ $location }で停止しました; { $command }を実行してください
+journal.cli.doctor.backlog.retry.reason = { $name }は{ $location }の処理中に停止しました (理由: { $reason }); { $command }を実行してください
 
-journal.cli.doctor.backlog.review.started = { $name }は{ $location }でエンティティの確認による変更を開始した可能性がありますが、完了が確認されていません; 再処理する前に、進行中の変更を解決してください
+journal.cli.doctor.backlog.review.started = { $name }は{ $location }について、エンティティの確認による変更を開始した可能性がありますが、完了が確認されていません; 再処理する前に、進行中の変更を解決してください
 
 journal.cli.doctor.backlog.stuck = 止まっています: { $days }
 
@@ -125,77 +125,77 @@ journal.cli.doctor.backup.association = { $association ->
     [unknown] 現在のセットアップの関連付けは利用できません
     [superseded] 置き換え済みのセットアップ; 履歴のみ
     [current] 選択したセットアップと一致しています
-   *[invalid] 残っているセットアップの関連付けは利用できません
+   *[invalid] 保存されているセットアップの関連付けは利用できません
 }
 
 journal.cli.doctor.backup.attempt.incomplete = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; 一部のファイルはコピーされませんでした; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; 一部のファイルはコピーされませんでした; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; 一部のファイルはコピーされませんでした; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; 一部のファイルはコピーされませんでした; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; 一部のファイルはコピーされませんでした; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; 一部のファイルはコピーされませんでした; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.locked = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; リポジトリがロックされていました; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; リポジトリがロックされていました; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; リポジトリがロックされていました; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; リポジトリがロックされていました; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; リポジトリがロックされていました; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; リポジトリがロックされていました; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.ordinary = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.refused = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; バックアップキーが拒否されました; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; バックアップキーが拒否されました; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; バックアップキーが拒否されました; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; バックアップキーが拒否されました; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; バックアップキーが拒否されました; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; バックアップキーが拒否されました; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.timeout = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; タイムアウトしました; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; タイムアウトしました; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; タイムアウトしました; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; タイムアウトしました; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; タイムアウトしました; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; タイムアウトしました; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.unknown = { $outcome ->
-    [success] バックアップはオン; 最新の試行: { $date }にコピー完了; 原因不明; { $history }; { $association }
-    [incomplete] バックアップはオン; 最新の試行: { $date }にコピー未完了; 原因不明; { $history }; { $association }
-   *[failed] バックアップはオン; 最新の試行: { $date }に失敗; 原因不明; { $history }; { $association }
+    [success] バックアップはオン; 最新の試行 ({ $date }): コピー完了; 原因不明; { $history }; { $association }
+    [incomplete] バックアップはオン; 最新の試行 ({ $date }): コピー未完了; 原因不明; { $history }; { $association }
+   *[failed] バックアップはオン; 最新の試行 ({ $date }): 失敗; 原因不明; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.check.failed = { $found ->
-    [damage] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; 破損が見つかりました
-    [refused] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; バックアップキーが拒否されました
-    [missing] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; 保存先にバックアップがありません
-   *[unrecorded] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗
+    [damage] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; 破損が見つかりました
+    [refused] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; バックアップキーが拒否されました
+    [missing] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; 保存先にバックアップがありません
+   *[unrecorded] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
-    [damage] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; 破損が見つかりました; 置き換え済みのセットアップ(バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
-    [refused] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; バックアップキーが拒否されました; 置き換え済みのセットアップ(バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
-   *[missing] バックアップはオン; 最新の抜き取りチェック: { $date }に失敗; 保存先にバックアップがありません; 置き換え済みのセットアップ(バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
+    [damage] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; 破損が見つかりました; 置き換え済みのセットアップ (バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
+    [refused] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; バックアップキーが拒否されました; 置き換え済みのセットアップ (バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
+   *[missing] バックアップはオン; 最新の抜き取りチェック ({ $date }): 失敗; 保存先にバックアップがありません; 置き換え済みのセットアップ (バックアップへ移動したメディアの唯一のコピーがあった可能性があります)
 }
 
 journal.cli.doctor.backup.date.unknown = 日付不明
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
-   *[other] 最後に成功したコピー(履歴): スナップショット{ $snapshot }({ $date }、経過時間{ $seconds }秒); コピー未完了、一部のファイルはコピーされませんでした; 現在のデータのカバー範囲と検証状況は不明
+   *[other] 最後に成功したコピー (履歴): スナップショット{ $snapshot } ({ $date }、経過時間{ $seconds }秒); コピー未完了、一部のファイルはコピーされませんでした; 現在のデータのカバー範囲と検証状況は不明
 }
 
-journal.cli.doctor.backup.history.incomplete.undated = 最後に成功したコピー(履歴): スナップショット{ $snapshot }({ $date }、経過時間不明); コピー未完了、一部のファイルはコピーされませんでした; 現在のデータのカバー範囲と検証状況は不明
+journal.cli.doctor.backup.history.incomplete.undated = 最後に成功したコピー (履歴): スナップショット{ $snapshot } ({ $date }、経過時間不明); コピー未完了、一部のファイルはコピーされませんでした; 現在のデータのカバー範囲と検証状況は不明
 
 journal.cli.doctor.backup.history.success.dated = { $quantity ->
-   *[other] 最後に成功したコピー(履歴): スナップショット{ $snapshot }({ $date }、経過時間{ $seconds }秒); 現在のデータのカバー範囲と検証状況は不明
+   *[other] 最後に成功したコピー (履歴): スナップショット{ $snapshot } ({ $date }、経過時間{ $seconds }秒); 現在のデータのカバー範囲と検証状況は不明
 }
 
-journal.cli.doctor.backup.history.success.undated = 最後に成功したコピー(履歴): スナップショット{ $snapshot }({ $date }、経過時間不明); 現在のデータのカバー範囲と検証状況は不明
+journal.cli.doctor.backup.history.success.undated = 最後に成功したコピー (履歴): スナップショット{ $snapshot } ({ $date }、経過時間不明); 現在のデータのカバー範囲と検証状況は不明
 
 journal.cli.doctor.backup.history.unknown = 最後に成功したコピーは不明
 
-journal.cli.doctor.backup.invalid.history = バックアップはオン; 残っているステータスは利用できません; { $history }
+journal.cli.doctor.backup.invalid.history = バックアップはオン; 保存されているステータスは利用できません; { $history }
 
-journal.cli.doctor.backup.paused.history = { $date }から自分でバックアップを一時停止中; { $history }
+journal.cli.doctor.backup.paused.history = バックアップは所有者が一時停止中 ({ $date }から); { $history }
 
 journal.cli.doctor.backup.see.status = エラーを確認するには`{ $command_status }`を実行してください
 
@@ -225,7 +225,7 @@ journal.cli.doctor.brain.no.component = なし
 
 journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
 
-journal.cli.doctor.brain.unknown = 不明: 頭脳の状態を利用できません
+journal.cli.doctor.brain.unknown = 不明: 頭脳の状態は利用できません
 
 journal.cli.doctor.brain.unknown.reason = 不明: { $reason }
 
@@ -237,24 +237,24 @@ journal.cli.doctor.capture.health.inspect = 各デバイスを調べるには{ $
 
 journal.cli.doctor.capture.health.no.senders = { $rollup }; { $brand }アプリはまだジャーナルに何も追加していません
 
-journal.cli.doctor.capture.health.quiet = { $rollup }; 拒否されたアップロードはありません; 最終配信日時はdevicesで確認してください
+journal.cli.doctor.capture.health.quiet = { $rollup }; 拒否されたアップロードはありません; 最終配信日時はデバイスページで確認してください
 
 journal.cli.doctor.capture.health.registry.unavailable = { $rollup }; デバイス一覧は利用できません
 
 journal.cli.doctor.capture.recent = { $client }上の{ $brand }アプリが最後にデータを追加したのは{ $hours }時間前です
 
 journal.cli.doctor.capture.recent.sources = { $quantity ->
-   *[other] { $client }上の{ $brand }アプリが最後にデータを追加したのは{ $hours }時間前です({ $sources }は確認が必要です)
+   *[other] { $client }上の{ $brand }アプリが最後にデータを追加したのは{ $hours }時間前です ({ $sources }は確認が必要です)
 }
 
 journal.cli.doctor.capture.rollup = { $rollup }; { $devices }
 
-journal.cli.doctor.capture.sources = { $client }上の{ $brand }アプリは{ $sources }の追加に問題が発生しています
+journal.cli.doctor.capture.sources = { $client }上の{ $brand }アプリで、{ $sources }の追加に問題が発生しています
 
-journal.cli.doctor.capture.trouble = { $client }上の{ $brand }アプリはデータの追加に問題が発生しています
+journal.cli.doctor.capture.trouble = { $client }上の{ $brand }アプリで、データの追加に問題が発生しています
 
 journal.cli.doctor.capture.trouble.sources = { $quantity ->
-   *[other] { $client }上の{ $brand }アプリはデータの追加に問題が発生しています({ $sources }は確認が必要です)
+   *[other] { $client }上の{ $brand }アプリで、データの追加に問題が発生しています ({ $sources }は確認が必要です)
 }
 
 journal.cli.doctor.check.deferred = 延期されたチェックセット: { $set }
@@ -269,7 +269,7 @@ journal.cli.doctor.client.delivery.stall.list.unavailable = デバイス一覧�
 
 journal.cli.doctor.client.delivery.stall.no.senders = { $brand }アプリはまだジャーナルに何も追加していません
 
-journal.cli.doctor.client.delivery.stall.quiet = 拒否されたアップロードはありません; 最終配信日時はdevicesで確認してください
+journal.cli.doctor.client.delivery.stall.quiet = 拒否されたアップロードはありません; 最終配信日時はデバイスページで確認してください
 
 journal.cli.doctor.client.ingest.health.healthy = 取り込み処理に失敗しているデバイスはありません
 
@@ -281,13 +281,13 @@ journal.cli.doctor.client.transport.refusal.healthy = 過去7日間にリクエ�
 
 journal.cli.doctor.client.transport.refusal.repair = 接続が失われたのではなく、混み合っている状態です。続く場合は報告してください
 
-journal.cli.doctor.clients.ledger.unavailable = 許可されたクライアントの台帳を利用できません: { $reason }
+journal.cli.doctor.clients.ledger.unavailable = 承認済みクライアントの台帳は利用できません: { $reason }
 
 journal.cli.doctor.config.dir.readable.config.unwritable = サービスの構成ディレクトリに書き込めません: { $path }
 
 journal.cli.doctor.config.dir.readable.config.will.create = ホームディレクトリは書き込み可能です; インストール時に{ $path }を作成します
 
-journal.cli.doctor.config.dir.readable.config.writable = ホームディレクトリとサービスの構成ディレクトリは書き込み可能です({ $path })
+journal.cli.doctor.config.dir.readable.config.writable = ホームディレクトリとサービスの構成ディレクトリは書き込み可能です ({ $path })
 
 journal.cli.doctor.config.dir.readable.home.missing = ホームディレクトリが存在しません: { $path }
 
@@ -297,7 +297,7 @@ journal.cli.doctor.config.dir.readable.owner.unavailable = ホームディレク
 
 journal.cli.doctor.config.dir.readable.owner.windows = WindowsのホームディレクトリはWindows上でのみ読み取れます
 
-journal.cli.doctor.config.restore = バックアップから{ $config_file }を修復または復元してください
+journal.cli.doctor.config.restore = { $config_file }を修復するか、バックアップから復元してください
 
 journal.cli.doctor.context.failed = doctorはコンテキストを解決できませんでした: { $error }
 
@@ -312,7 +312,7 @@ journal.cli.doctor.default.stt.ready.unsupported = parakeetはこのプラット
 journal.cli.doctor.delivery.rejected = ジャーナルが{ $client }からのアップロードを拒否しました
 
 journal.cli.doctor.delivery.rejected.sources = { $quantity ->
-   *[other] ジャーナルが{ $client }からのアップロードを拒否しました({ $sources }は確認が必要です)
+   *[other] ジャーナルが{ $client }からのアップロードを拒否しました ({ $sources }は確認が必要です)
 }
 
 journal.cli.doctor.device.day.listing.chronicle.error = デバイスのストリームは利用できません: chronicleを読み取れません: { $error }
@@ -331,7 +331,7 @@ journal.cli.doctor.device.day.listing.record.malformed = デバイスのスト�
 
 journal.cli.doctor.device.day.listing.registry.error = デバイスのストリームは利用できません: ストリームの登録簿を読み取れません: { $error }
 
-journal.cli.doctor.device.day.listing.repair = その日を同期するデバイスにはジャーナルが読み取れないことが伝えられます; 2026-09の修正より古い{ $brand }アプリではオフラインと表示されます; 指定されたストリームディレクトリの区間とその{ $events_file }を調べてください
+journal.cli.doctor.device.day.listing.repair = その日を同期するデバイスには、ジャーナルがその日を読み取れないと伝えられます; 2026-09の修正より古い{ $brand }アプリではオフラインと表示されます; 指定されたストリームディレクトリの区間とその{ $events_file }を調べてください
 
 journal.cli.doctor.device.day.listing.streams.unbound = 紐付け済みのデバイスストリームはありません
 
@@ -355,7 +355,7 @@ journal.cli.doctor.disk.space.size.overflow = { $path }でインストールデ�
 
 journal.cli.doctor.disk.space.size.unreadable = { $path }のインストールディレクトリツリーを測定できませんでした: { $error }
 
-journal.cli.doctor.disk.space.space.available = { $path }を含むファイルシステムの空き容量は{ $free_gib } { $gib }です({ $required_gib } { $gib }は現在のインストールの2つ目のコピーと余裕分)
+journal.cli.doctor.disk.space.space.available = { $path }を含むファイルシステムの空き容量は{ $free_gib } { $gib }です ({ $required_gib } { $gib }は現在のインストールの2つ目のコピーと余裕分)
 
 journal.cli.doctor.disk.space.space.inspect = { $path }の空き容量を調べられませんでした: { $error }
 
@@ -363,66 +363,66 @@ journal.cli.doctor.disk.space.space.low = { $path }を含むファイルシス�
 
 journal.cli.doctor.disk.space.space.unreadable = { $path }で空き容量を読み取れません
 
-journal.cli.doctor.durability.action.recovered = 操作は不要です: 復旧したレコードは元のファイルの横に残っており、ここに一覧表示されます
+journal.cli.doctor.durability.action.recovered = 操作は不要です: 復旧したレコードは元のファイルと同じ場所に残っており、ここに一覧表示されます
 
 journal.cli.doctor.durability.action.refused = この問題が解消されるまでジャーナルは起動しません; 上の各行に、コンピューターの再起動で解消するか、サポートが必要かが示されています
 
-journal.cli.doctor.durability.action.restored = 復元時に録音と照合できなかったファイルを元に戻すか削除するには、サポートに相談してください
+journal.cli.doctor.durability.action.restored = 復元時に録音や画面収録と照合できなかったファイルを元に戻すか削除するには、サポートに相談してください
 
-journal.cli.doctor.durability.action.unreadable = '調べられませんでした'の下のパスを確認してください; 復旧したレコードは元のファイルの横に残っており、ここに一覧表示されます
+journal.cli.doctor.durability.action.unreadable = '調べられませんでした'という見出しの下にあるパスを確認してください; 復旧したレコードは元のファイルと同じ場所に残っており、ここに一覧表示されます
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
     [exited] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、終了済み
-    [escalated] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、停止済み(escalated: true)
+    [escalated] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、停止済み (escalated: true)
     [retired] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、停止済み
     [unacknowledged] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、未応答
     [spawn] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、起動失敗
     [unidentified] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、特定不可
     [rejected] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、拒否・回収済み
-   *[reused] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、別ユーザーにPIDを再利用済み
+   *[reused] 世代{ $generation } 受け入れ判定{ $admission }: ヘルパー{ $identity }、別のユーザーがPIDを再利用済み
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
     [exited] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、終了済み
-    [escalated] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、停止済み(escalated: true)
+    [escalated] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、停止済み (escalated: true)
     [retired] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、停止済み
     [unacknowledged] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、未応答
     [spawn] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、起動失敗
     [unidentified] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、特定不可
     [rejected] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、拒否・回収済み
-   *[reused] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、別ユーザーにPIDを再利用済み
+   *[reused] 世代{ $generation } 受け入れ判定{ $admission }: サービス{ $identity }、別のユーザーがPIDを再利用済み
 }
 
 journal.cli.doctor.durability.clean = 報告する復旧履歴はありません
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-   *[other] 報告する復旧履歴はありません; 最新の実行(世代{ $generation })に未処理の起動が{ $launches }件残っています
+   *[other] 報告する復旧履歴はありません; 最新の実行 (世代{ $generation })に未処理の起動が{ $launches }件残っています
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] 世代{ $generation }は世代{ $successor }になった起動({ $time })によって閉じられました: 受け入れ判定{ $total }件、すでに終了済み{ $exited }件、ジャーナルが停止{ $retired }件、受け入れられなかったもの{ $never }件
+   *[other] 世代{ $generation }は世代{ $successor }になった起動 ({ $time })によって閉じられました: 受け入れ判定{ $total }件、すでに終了済み{ $exited }件、ジャーナルが停止{ $retired }件、受け入れられなかったもの{ $never }件
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] 世代{ $generation }は世代{ $successor }になった起動({ $time })によって閉じられました: 受け入れ判定{ $total }件、すでに終了済み{ $exited }件、ジャーナルが停止{ $retired }件、受け入れられなかったもの{ $never }件; その間にコンピューターが再起動されました
+   *[other] 世代{ $generation }は世代{ $successor }になった起動 ({ $time })によって閉じられました: 受け入れ判定{ $total }件、すでに終了済み{ $exited }件、ジャーナルが停止{ $retired }件、受け入れられなかったもの{ $never }件; その間にコンピューターが再起動されました
 }
 
-journal.cli.doctor.durability.heading.aside = 別に取り分けた内部ファイル({ $count }件):
+journal.cli.doctor.durability.heading.aside = 別に取り分けた内部ファイル ({ $count }個):
 
-journal.cli.doctor.durability.heading.closed = あとの起動によって閉じられた実行({ $count }件):
+journal.cli.doctor.durability.heading.closed = あとの起動によって閉じられた実行 ({ $count }件):
 
-journal.cli.doctor.durability.heading.refused = 拒否された起動({ $count }件):
+journal.cli.doctor.durability.heading.refused = 拒否された起動 ({ $count }件):
 
-journal.cli.doctor.durability.heading.restored = 復元時に録音と照合できなかったファイル({ $count }件):
+journal.cli.doctor.durability.heading.restored = 復元時に録音や画面収録と照合できなかったファイル ({ $count }個):
 
-journal.cli.doctor.durability.heading.unreadable = 調べられませんでした({ $count }件):
+journal.cli.doctor.durability.heading.unreadable = 調べられませんでした ({ $count }件):
 
-journal.cli.doctor.durability.heading.unresolved = 正常に停止しなかった実行({ $count }件):
+journal.cli.doctor.durability.heading.unresolved = 正常に停止しなかった実行 ({ $count }件):
 
 journal.cli.doctor.durability.more = ... ほか{ $count }件
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-   *[other] 最新の実行(世代{ $generation })に未処理の起動が{ $launches }件残っています
+   *[other] 最新の実行 (世代{ $generation })に未処理の起動が{ $launches }件残っています
 }
 
 journal.cli.doctor.durability.refusal.restart = 世代{ $generation }: 停止処理で起動されたプロセスの記録が失われているため、ジャーナルは起動しません; コンピューターを再起動すると解消します
@@ -441,7 +441,7 @@ journal.cli.doctor.facet.fix = { $unrouted_quantity ->
    *[other] 該当する区間はアクティビティ一覧から抜けています。`{ $doctor_command }`で分野の宣言を、`{ $logs_command }`で最近のsenseの実行を確認してください
 }
 
-journal.cli.doctor.facet.no.active = 最新の日々にアクティブな区間はありません
+journal.cli.doctor.facet.no.active = 最近の日にアクティブな区間はありません
 
 journal.cli.doctor.facet.routed = { $active_quantity ->
    *[other] { $since }以降のアクティブな区間{ $active }個中{ $routed }個が分野に分類済み
@@ -453,7 +453,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
     }
 }
 
-journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand }の診断を実行します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent }{ $help_option }{ $help_gap }このヘルプを表示して終了する{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }すべてのチェック結果を表示する{ $line_break }{ $indent }{ $json_option }{ $json_gap }テキストの代わりにJSONを出力する{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }テキストの代わりに1行1JSONのイベントを出力する{ $line_break }{ $indent }{ $port_option }{ $port_gap }接続テストするポート(デフォルト: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }セットアップ準備状況チェックを実行する{ $line_break }{ $line_break }'{ $command }'が利用できない場合は、このGitのチェックアウトからネイティブのdoctorをビルドしてください:{ $line_break }{ $build_command }
+journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand }の診断を実行します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent }{ $help_option }{ $help_gap }このヘルプを表示して終了する{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }すべてのチェック結果を表示する{ $line_break }{ $indent }{ $json_option }{ $json_gap }テキストの代わりにJSONを出力する{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }テキストの代わりに1行1JSONのイベントを出力する{ $line_break }{ $indent }{ $port_option }{ $port_gap }接続テストするポート (デフォルト: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }セットアップ準備状況チェックを実行する{ $line_break }{ $line_break }'{ $command }'が利用できない場合は、このGitのチェックアウトからネイティブのdoctorをビルドしてください:{ $line_break }{ $build_command }
 
 journal.cli.doctor.holds.partition = 保留中のパーティション{ $partition }
 
@@ -469,7 +469,7 @@ journal.cli.doctor.holds.record.stray = スコープディレクトリ内にレ�
 
 journal.cli.doctor.holds.record.unreadable = レコードを読み取れません: { $error }
 
-journal.cli.doctor.holds.remove = { $path }を外してください: 中には何も保持されていません
+journal.cli.doctor.holds.remove = { $path }を削除してください: 何も保留していません
 
 journal.cli.doctor.holds.scope.unknown = 認識できないスコープディレクトリの形式です; ジャーナルは中に残っているタスクを引き続き保留にします
 
@@ -481,7 +481,7 @@ journal.cli.doctor.holds.unreadable = 実行中の保留ディレクトリを一
 
 journal.cli.doctor.index.fix.checking = 検索自体がこれを確認しており、破損が確認された場合は再構築します; 詳細は{ $command }を実行してください
 
-journal.cli.doctor.index.fix.deletions = 検索はこれらの削除を再試行し続けます; 詳細は{ $command }を実行してください
+journal.cli.doctor.index.fix.deletions = 検索は索引からのこれらの除外を再試行し続けます; 詳細は{ $command }を実行してください
 
 journal.cli.doctor.index.fix.errors = { $command }を実行してエラーを確認してください
 
@@ -517,9 +517,9 @@ journal.cli.doctor.journal.caught.up.facets.day.unavailable = 完全には判定
 
 journal.cli.doctor.journal.caught.up.facets.unavailable = 完全には判定できませんでした; 分野の読み取りに失敗しました: { $error }
 
-journal.cli.doctor.journal.caught.up.inspect = 待機中の処理や費用の確認を見るには状態を開いてください; 過去の日を今日より後の優先度で再処理できます
+journal.cli.doctor.journal.caught.up.inspect = 待機中の処理や費用の確認を見るには状態ページを開いてください; 過去の日を再処理すると、今日の次に優先されます
 
-journal.cli.doctor.journal.caught.up.inventory.fix = 待機中の処理と次の手順を見るには状態を開いてください
+journal.cli.doctor.journal.caught.up.inventory.fix = 待機中の処理と次の手順を見るには状態ページを開いてください
 
 journal.cli.doctor.journal.caught.up.inventory.unavailable = ジャーナル全体の検査は利用できません: { $error }
 
@@ -541,7 +541,7 @@ journal.cli.doctor.journal.caught.up.units.entry.unavailable = 完全には判�
 
 journal.cli.doctor.journal.caught.up.units.unavailable = 完全には判定できませんでした; { $day }のdaily-unitsディレクトリの読み取りに失敗しました: { $error }
 
-journal.cli.doctor.journal.dir.writable.move = { $path }を移動または外してから、再実行してください
+journal.cli.doctor.journal.dir.writable.move = { $path }を移動または削除してから、再実行してください
 
 journal.cli.doctor.journal.dir.writable.not.directory = ジャーナルのパスは存在しますが、ディレクトリではありません: { $path }
 
@@ -555,11 +555,11 @@ journal.cli.doctor.journal.dir.writable.writable = ジャーナルのディレ�
 
 journal.cli.doctor.journal.sources.readable.healthy = 最後のスキャンで読み取れない日は見つかりませんでした
 
-journal.cli.doctor.journal.sources.readable.inspect.folders = 上で示された日付のフォルダを確認してください。カレンダー上の日付でない名前はジャーナルが処理できない日です
+journal.cli.doctor.journal.sources.readable.inspect.folders = 上で示された日付のフォルダを確認してください。名前が実際の日付になっていないフォルダは、ジャーナルでは日として処理できません
 
-journal.cli.doctor.journal.sources.readable.repair.files = 上で示されたファイルを修復してから、すでに終わった一覧の各日に対して{ $reprocess_command }を実行してください
+journal.cli.doctor.journal.sources.readable.repair.files = 上で示されたファイルを修復してから、一覧にある日のうち、すでに終わった各日に対して{ $reprocess_command }を実行してください
 
-journal.cli.doctor.journal.sources.readable.reprocess = すでに終わった一覧の各日に対して{ $reprocess_command }を実行してください
+journal.cli.doctor.journal.sources.readable.reprocess = 一覧にある日のうち、すでに終わった各日に対して{ $reprocess_command }を実行してください
 
 journal.cli.doctor.journal.sources.readable.stats.invalid = 確認できませんでした: 統計を読み取れません
 
@@ -573,11 +573,11 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plistに{ $plist_argu
 
 journal.cli.doctor.launchd.stale.plist.invalid = plistを解析できませんでした: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair.managed = この古くなったplistを外すには{ $uninstall_command }を実行してから、journalアプリを開いてください
+journal.cli.doctor.launchd.stale.plist.repair.managed = { $uninstall_command }を実行してこの古くなったplistを削除してから、journalアプリを開いてください
 
-journal.cli.doctor.launchd.stale.plist.repair.manual = { $path }を調べて、何によって作成されたか不明な場合は元の場所のままにしてください; { $uninstall_command }が外せるのは想定された形式に一致する通常のXML plistだけです
+journal.cli.doctor.launchd.stale.plist.repair.manual = { $path }を調べて、何によって作成されたか不明な場合は元の場所のままにしてください; { $uninstall_command }が削除するのは、想定された形式に一致する通常のXML plistだけです
 
-journal.cli.doctor.launchd.stale.plist.target.exists = launchdのplistの対象が存在します({ $path })
+journal.cli.doctor.launchd.stale.plist.target.exists = launchdのplistの対象が存在します ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plistが存在しない実行ファイルを指しています: { $path }
 
@@ -587,13 +587,13 @@ journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path }が見�
 
 journal.cli.doctor.local.bin.solstone.reachable.path.absent = { $brand }は{ $path_variable }に含まれていません
 
-journal.cli.doctor.local.bin.solstone.reachable.path.mismatch = { $path_variable }の{ $brand }は{ $resolved }に解決されます(想定: { $expected })
+journal.cli.doctor.local.bin.solstone.reachable.path.mismatch = { $path_variable }の{ $brand }は{ $resolved }に解決されます (想定: { $expected })
 
 journal.cli.doctor.local.bin.solstone.reachable.path.ready = { $wrapper_path }は{ $path_variable }上の{ $path }にあります
 
 journal.cli.doctor.local.bin.solstone.reachable.path.repair = { $bin_dir }を{ $path_variable }の前の方に配置するか、{ $setup_command }を実行して管理対象のラッパーの向き先を直してください
 
-journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path }は{ $path_variable }の{ $brand }({ $path })へのシンボリックリンクです
+journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path }は{ $path_variable }の{ $brand } ({ $path })へのシンボリックリンクです
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = { $path_variable }で{ $install_dir }を{ $other_dir }より前に配置してください
 
@@ -606,24 +606,24 @@ journal.cli.doctor.local.bin.solstone.reachable.windows.terminal = 新しいタ�
 journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = 管理対象の{ $brand }ラッパーをインストールするには{ $setup_command }を実行してください
 
 journal.cli.doctor.orphan.pdf.found = { $quantity ->
-   *[other] 読み取れるドキュメントの文字起こしがない元のPDFファイルが{ $count }個あります: { $paths }
+   *[other] 読み取れる書類の文字起こしがない元のPDFファイルが{ $count }個あります: { $paths }
 }
 
-journal.cli.doctor.orphan.segment.pdf.chronicle.unavailable = chronicleディレクトリを利用できません
+journal.cli.doctor.orphan.segment.pdf.chronicle.unavailable = chronicleディレクトリは利用できません
 
-journal.cli.doctor.orphan.segment.pdf.clear = すべての元のPDFファイルに読み取れるドキュメントの文字起こしがあります
+journal.cli.doctor.orphan.segment.pdf.clear = すべての元のPDFファイルに読み取れる書類の文字起こしがあります
 
-journal.cli.doctor.orphan.segment.pdf.repair = 元のPDFファイルの横に読み取れる{ $transcript_file }を追加してから、{ $doctor_command }を再実行してください
+journal.cli.doctor.orphan.segment.pdf.repair = 元のPDFファイルと同じ場所に読み取れる{ $transcript_file }を追加してから、{ $doctor_command }を再実行してください
 
 journal.cli.doctor.package.executable.parent = 実行ファイルに親ディレクトリがありません
 
-journal.cli.doctor.package.layout = 実行ファイルのディレクトリ{ $directory }からパッケージ済みの処理モジュールルートが見つかりませんでした{ $newline }確認した上位のディレクトリ: { $ancestor }{ $newline }site-packages候補: { $site }{ $newline }チェックアウト候補({ $pyproject } + { $git_dir }): { $checkout }{ $newline }レイアウトの共有アンカー{ $bundle }、{ $layout }、{ $template }: { $install }{ $newline }Appleバンドル{ $journal_payload }候補: { $embedded }
+journal.cli.doctor.package.layout = 実行ファイルのディレクトリ{ $directory }からパッケージ済みの処理モジュールルートが見つかりませんでした{ $newline }確認した上位のディレクトリ: { $ancestor }{ $newline }site-packages候補: { $site }{ $newline }チェックアウト候補 ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }レイアウトの共有アンカー{ $bundle }、{ $layout }、{ $template }: { $install }{ $newline }Appleバンドル{ $journal_payload }候補: { $embedded }
 
 journal.cli.doctor.package.missing = インストールルート{ $root }にディレクトリ{ $path }がありません
 
 journal.cli.doctor.package.none = なし
 
-journal.cli.doctor.package.target = { $newline }Cargoのターゲットディレクトリ{ $target }はどのチェックアウトの外にもあります: そこでビルドしたバイナリはペイロードを見つけられないため、{ $target_env }はチェックアウト内に置いてください
+journal.cli.doctor.package.target = { $newline }Cargoのターゲットディレクトリ{ $target }は、どのチェックアウトの中にもありません: そこでビルドしたバイナリはペイロードを見つけられないため、{ $target_env }はチェックアウト内に置いてください
 
 journal.cli.doctor.package.unavailable = 実行ファイルのディレクトリ{ $directory }からパッケージ済みの処理モジュールルートが見つかりませんでした
 
@@ -659,13 +659,13 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name }は準備できていません: { $provider_command }で音声認識モデルをダウンロードするか、同梱ヘルパーがない場合はジャーナルを再インストールしてください
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name }の準備完了(ヘルパーとモデルが署名済みパッケージと一致し、ヘルパーに接続可能)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name }の準備完了 (ヘルパーとモデルが署名済みパッケージと一致し、ヘルパーに接続可能)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name }の準備完了(同梱ヘルパーあり、モデルインストール済み、ヘルパーに接続可能)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name }の準備完了 (同梱ヘルパーあり、モデルインストール済み、ヘルパーに接続可能)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file }を提供するシステムの{ $openmp }ランタイムをインストールしてから、{ $doctor_command }を再実行してください
 
-journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name }を起動できません: { $openmp }ランタイムが利用できません({ $runtime_file })
+journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name }を起動できません: { $openmp }ランタイムは利用できません ({ $runtime_file })
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name }はlinuxとwindowsでのみ対応しています
 
@@ -689,9 +689,9 @@ journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
 
 journal.cli.doctor.parakeet.helper.unreachable = { $parakeet }ヘルパーに接続できません: { $error }
 
-journal.cli.doctor.parakeet.reinstall = ジャーナルを再インストールする
+journal.cli.doctor.parakeet.reinstall = ジャーナルを再インストールしてください
 
-journal.cli.doctor.path.repair = { $path }の所有者/権限を修正する
+journal.cli.doctor.path.repair = { $path }の所有者/権限を修正してください
 
 journal.cli.doctor.platform.unsupported = { $platform }では対応していません
 
@@ -705,22 +705,22 @@ journal.cli.doctor.search.log.unavailable = 検索の索引のステータスは
 
 journal.cli.doctor.search.log.work = 検索の処理リストを読み取れませんでした: { $error }
 
-journal.cli.doctor.sense.dispatch.capped.reason = 前回のハンドラー同期以降、Senseのディスパッチエラーが99件以上あります; 最新の理由: { $reason }
+journal.cli.doctor.sense.dispatch.capped.reason = 最後に成功したハンドラー同期以降、Senseのディスパッチエラーが99件以上あります; 最新の理由: { $reason }
 
-journal.cli.doctor.sense.dispatch.capped.unknown = 前回のハンドラー同期以降、Senseのディスパッチエラーが99件以上あります; 最新の理由は利用できません
+journal.cli.doctor.sense.dispatch.capped.unknown = 最後に成功したハンドラー同期以降、Senseのディスパッチエラーが99件以上あります; 最新の理由は利用できません
 
-journal.cli.doctor.sense.dispatch.clear = 前回のハンドラー同期以降、Senseのディスパッチエラーはありません
+journal.cli.doctor.sense.dispatch.clear = 最後に成功したハンドラー同期以降、Senseのディスパッチエラーはありません
 
 journal.cli.doctor.sense.dispatch.count.invalid = Senseのステータスが不完全です: 有効な非負のディスパッチエラー件数がありません
 
 journal.cli.doctor.sense.dispatch.count.out.of.range = Senseのステータスが不完全です: ディスパッチエラー件数が対応範囲外です
 
 journal.cli.doctor.sense.dispatch.errors.reason = { $quantity ->
-   *[other] 前回のハンドラー同期以降、Senseのディスパッチエラーが{ $count }件あります; 最新の理由: { $reason }
+   *[other] 最後に成功したハンドラー同期以降、Senseのディスパッチエラーが{ $count }件あります; 最新の理由: { $reason }
 }
 
 journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
-   *[other] 前回のハンドラー同期以降、Senseのディスパッチエラーが{ $count }件あります; 最新の理由は利用できません
+   *[other] 最後に成功したハンドラー同期以降、Senseのディスパッチエラーが{ $count }件あります; 最新の理由は利用できません
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
@@ -745,7 +745,7 @@ journal.cli.doctor.service.identity.target.absent = サービスユニットの�
 
 journal.cli.doctor.service.identity.target.current = サービスの対象は現在のインストールと一致しています: { $raw } -> { $path }
 
-journal.cli.doctor.service.identity.target.mismatch = サービスの対象が一致しません: { $raw }は{ $resolved }に解決されます(想定: { $expected })
+journal.cli.doctor.service.identity.target.mismatch = サービスの対象が一致しません: { $raw }は{ $resolved }に解決されます (想定: { $expected })
 
 journal.cli.doctor.service.identity.windows.current = サービスの対象は現在のインストールと一致しています: { $command }
 
@@ -754,10 +754,10 @@ journal.cli.doctor.service.identity.windows.mismatch = サービスの対象が�
 journal.cli.doctor.service.registration.unreadable = ジャーナルのサービス登録を読み取れませんでした: { $reason }
 
 journal.cli.doctor.service.restart.attempts = { $quantity ->
-   *[other] { $name }(再起動の試行{ $attempts }回)
+   *[other] { $name } (再起動の試行{ $attempts }回)
 }
 
-journal.cli.doctor.service.running.logs = { $logs_command }を実行する
+journal.cli.doctor.service.running.logs = { $logs_command }を実行してください
 
 journal.cli.doctor.service.running.pid.invalid = プローブの子PIDがプロセスグループIDに収まりません
 
@@ -767,7 +767,7 @@ journal.cli.doctor.service.running.restart = { $restart_command }を実行して
 
 journal.cli.doctor.service.running.running = ジャーナルサービスは実行中です
 
-journal.cli.doctor.service.running.start = { $start_command }を実行する
+journal.cli.doctor.service.running.start = { $start_command }を実行してください
 
 journal.cli.doctor.service.running.stopped = サービスはインストールされていますが実行されていません
 
@@ -783,11 +783,11 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
 
 journal.cli.doctor.skill.state.checkout.required = ルーターskillの状態はGitのチェックアウトからのみ利用できます
 
-journal.cli.doctor.skill.state.directories.missing = ルーターskillのディレクトリを利用できません
+journal.cli.doctor.skill.state.directories.missing = ルーターskillのディレクトリは利用できません
 
-journal.cli.doctor.skill.state.install = { $skills_command }を実行する
+journal.cli.doctor.skill.state.install = { $skills_command }を実行してください
 
-journal.cli.doctor.skill.state.link.foreign = { $skill }は{ $path }で別の場所を指しています
+journal.cli.doctor.skill.state.link.foreign = { $path }の{ $skill }は別の場所を指しています
 
 journal.cli.doctor.skill.state.link.missing = { $path }に{ $skill }がありません
 
@@ -800,7 +800,7 @@ journal.cli.doctor.source.default = デフォルト
 journal.cli.doctor.sources.days.more = { $days }、ほか{ $more }日
 
 journal.cli.doctor.sources.fold.failed = { $quantity ->
-   *[other] { $count }日分の処理が終了しませんでした({ $days })
+   *[other] { $count }日分の処理が終了しませんでした ({ $days })
 }
 
 journal.cli.doctor.sources.statistics.refresh = { $command }を実行してください; 続く場合はジャーナルのログを確認してください
@@ -808,24 +808,24 @@ journal.cli.doctor.sources.statistics.refresh = { $command }を実行してく�
 journal.cli.doctor.sources.statistics.stale = 確認できませんでした: 統計は{ $hours }時間前のものです
 
 journal.cli.doctor.sources.unreadable = { $quantity ->
-   *[other] { $count }日分をスキャンできませんでした({ $days })
+   *[other] { $count }日分をスキャンできませんでした ({ $days })
 }
 
 journal.cli.doctor.sources.unreadable.cause = { $quantity ->
-   *[other] { $count }日分をスキャンできませんでした({ $days }): { $day }: { $cause }
+   *[other] { $count }日分をスキャンできませんでした ({ $days }): { $day }: { $cause }
 }
 
 journal.cli.doctor.sources.unreadable.undated = { $quantity ->
-   *[other] { $count }日分をスキャンできませんでした({ $days }): その日: { $cause }
+   *[other] { $count }日分をスキャンできませんでした ({ $days }): その日: { $cause }
 }
 
-journal.cli.doctor.speakers.installation.app = { $speakers_name }のインストールが不完全です({ $detail })。修復方法: journalアプリを再インストールしてください。
+journal.cli.doctor.speakers.installation.app = { $speakers_name }のインストールが不完全です ({ $detail })。修復方法: journalアプリを再インストールしてください。
 
-journal.cli.doctor.speakers.installation.journal = { $speakers_name }のインストールが不完全です({ $detail })。修復方法: ジャーナルを再インストールしてください。
+journal.cli.doctor.speakers.installation.journal = { $speakers_name }のインストールが不完全です ({ $detail })。修復方法: ジャーナルを再インストールしてください。
 
 journal.cli.doctor.speakers.ready = { $command }のインストールは準備完了です
 
-journal.cli.doctor.speakers.reinstall.app = journalアプリを再インストールする
+journal.cli.doctor.speakers.reinstall.app = journalアプリを再インストールしてください
 
 journal.cli.doctor.speakers.unavailable = { $command }のインストールは利用できません
 
@@ -841,7 +841,7 @@ journal.cli.doctor.status.warn = 警告
 
 journal.cli.doctor.storage.inspection.log = ストレージのプライバシー: { $error }
 
-journal.cli.doctor.storage.privacy.choice = このコンピューターのほかのアカウントからジャーナルを読まれる可能性があります。このドライブ上では、ジャーナルのフォルダを非公開にできませんでした。このままこのドライブに残すことも、フォルダを非公開にできるドライブへ移動することもできます。このドライブに残す場合は、ジャーナルの状態ページでそれを選択してください。
+journal.cli.doctor.storage.privacy.choice = このコンピューターのほかのアカウントが、ジャーナルを読める可能性があります。このドライブ上では、ジャーナルのフォルダを非公開にできませんでした。このままこのドライブに残すことも、フォルダを非公開にできるドライブへ移動することもできます。このドライブに残す場合は、ジャーナルの状態ページでそれを選択してください。
 
 journal.cli.doctor.summary = { $total_quantity ->
    *[other] doctor: チェック{ $total }件、失敗{ $failed }件、{ $warning_quantity ->
@@ -851,10 +851,10 @@ journal.cli.doctor.summary = { $total_quantity ->
     }{ $errors }件
 }
 
-journal.cli.doctor.supervisor.conflict.clear = macOSのスーパーバイザー競合はありません(ネイティブチェック: 別のランチャーのスキャンのみ; 競合するKeepAliveランチャーは見つかりませんでした)
+journal.cli.doctor.supervisor.conflict.clear = macOSのスーパーバイザー競合はありません (ネイティブチェック: 別のランチャーのスキャンのみ; 競合するKeepAliveランチャーは見つかりませんでした)
 
 journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
-   *[other] { $app_path }を対象にする別のランチャーを外してください: { $commands }。その後、{ $doctor_command }を再実行してください
+   *[other] { $app_path }を対象にする別のランチャーを削除してください: { $commands }。その後、{ $doctor_command }を再実行してください
 }
 
 journal.cli.doctor.supervisor.conflict.report = { $quantity ->
@@ -862,7 +862,7 @@ journal.cli.doctor.supervisor.conflict.report = { $quantity ->
 }
 
 journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
-   *[other] 先にmacOSのスーパーバイザー競合を解決してください: { $app_path }を対象にする別のランチャーを外してください: { $commands }。その後、{ $doctor_command }を再実行してください
+   *[other] 先にmacOSのスーパーバイザー競合を解決してください: { $app_path }を対象にする別のランチャーを削除してください: { $commands }。その後、{ $doctor_command }を再実行してください
 }
 
 journal.cli.doctor.supervisor.conflict.unsupported = windowsでは対応していません
@@ -877,15 +877,15 @@ journal.cli.doctor.sync.entry.replaced = 検査中に変更されたか、なく
 
 journal.cli.doctor.sync.entry.unsafe = インストール: 確認が必要です{ $newline }安全に確認できない項目がジャーナルに含まれています。{ $newline }詳細に表示されている項目をジャーナルの`{ $sync_folder }`フォルダの外へ移動してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }パス: { $path }{ $newline }種類: { $entry_type }{ $newline }理由: { $reason }
 
-journal.cli.doctor.sync.entry.unsafe.bytes = インストール: 確認が必要です{ $newline }安全に確認できない項目がジャーナルに含まれています。{ $newline }詳細に表示されている項目をジャーナルの`{ $sync_folder }`フォルダの外へ移動してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }パス: { $path }{ $newline }種類: { $entry_type }{ $newline }理由: { $reason }{ $newline }名前のバイト数: { $bytes }
+journal.cli.doctor.sync.entry.unsafe.bytes = インストール: 確認が必要です{ $newline }安全に確認できない項目がジャーナルに含まれています。{ $newline }詳細に表示されている項目をジャーナルの`{ $sync_folder }`フォルダの外へ移動してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }パス: { $path }{ $newline }種類: { $entry_type }{ $newline }理由: { $reason }{ $newline }名前のバイト列: { $bytes }
 
 journal.cli.doctor.sync.entry.vanished = 一覧表示中にフラットディレクトリの項目がなくなりました: { $path }
 
 journal.cli.doctor.sync.file.required = フラットディレクトリの項目が通常のファイルではありません: { $path }
 
-journal.cli.doctor.sync.folder.full = インストール: 確認が必要です{ $newline }ジャーナルに安全に確認できないほど多くの項目があります。{ $newline }ジャーナルの`{ $sync_folder }`フォルダ内の項目を確認してください。関係のないとわかっている項目だけを256件以下になるまで移動してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }フォルダ: { $folder }{ $newline }見つかった項目: 256件を超えています{ $newline }確認する上限: 256件
+journal.cli.doctor.sync.folder.full = インストール: 確認が必要です{ $newline }ジャーナルに安全に確認できないほど多くの項目があります。{ $newline }ジャーナルの`{ $sync_folder }`フォルダ内の項目を確認してください。そこに属さないとわかっている項目だけを、256件以下になるまで移動してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }フォルダ: { $folder }{ $newline }見つかった項目: 256件を超えています{ $newline }確認する上限: 256件
 
-journal.cli.doctor.sync.folder.unsafe = インストール: 確認が必要です{ $newline }ジャーナルの一部を安全に確認できません。{ $newline }詳細に表示されているパスを確認してください。もう一度試す前に、ジャーナル内の開ける通常のフォルダである必要があります。{ $newline }{ $newline }詳細:{ $newline }パス: { $path }{ $newline }理由: { $reason }
+journal.cli.doctor.sync.folder.unsafe = インストール: 確認が必要です{ $newline }ジャーナルの一部を安全に確認できません。{ $newline }詳細に表示されているパスを調べ、ジャーナル内にある、開くことのできる通常のフォルダになっていることを確認してから、もう一度お試しください。{ $newline }{ $newline }詳細:{ $newline }パス: { $path }{ $newline }理由: { $reason }
 
 journal.cli.doctor.sync.heartbeat = インストール: 確認が必要です{ $newline }別の実行からの最近の定期シグナルがあります。{ $newline }少し待ってから、もう一度お試しください。
 
@@ -909,25 +909,25 @@ journal.cli.doctor.sync.kind.socket = Unixソケット
 
 journal.cli.doctor.sync.kind.symlink = シンボリックリンク
 
-journal.cli.doctor.sync.local = このコンピューターのみ({ $host })
+journal.cli.doctor.sync.local = このコンピューターのみ ({ $host })
 
 journal.cli.doctor.sync.path.invalid = フラットディレクトリのパス{ $path }が無効です: { $reason }
 
-journal.cli.doctor.sync.peer.legacy = このコンピューターのみ({ $host }){ $newline }  前回の別の書き込み側: { $writer }(以前の形式のマシン{ $prefix }...)
+journal.cli.doctor.sync.peer.legacy = このコンピューターのみ ({ $host }){ $newline }  直近のほかの書き込み側: { $writer } (以前の形式のマシン{ $prefix }...)
 
-journal.cli.doctor.sync.peer.unknown = このコンピューターのみ({ $host }){ $newline }  前回の別の書き込み側: { $writer }(特定できない定期シグナル)
+journal.cli.doctor.sync.peer.unknown = このコンピューターのみ ({ $host }){ $newline }  直近のほかの書き込み側: { $writer } (特定できない定期シグナル)
 
-journal.cli.doctor.sync.peer.writer = このコンピューターのみ({ $host }){ $newline }  前回の別の書き込み側: { $writer }(書き込み側{ $prefix }... 実行{ $run })
+journal.cli.doctor.sync.peer.writer = このコンピューターのみ ({ $host }){ $newline }  直近のほかの書き込み側: { $writer } (書き込み側{ $prefix }... 実行{ $run })
 
 journal.cli.doctor.sync.reason.disappeared = 確認中に項目がなくなりました
 
-journal.cli.doctor.sync.reason.nonregular = 通常のファイルではありません({ $kind })
+journal.cli.doctor.sync.reason.nonregular = 通常のファイルではありません ({ $kind })
 
 journal.cli.doctor.sync.reason.oversized = 通常のファイルのサイズは{ $size }バイトで、上限は{ $limit }バイトです
 
 journal.cli.doctor.sync.reason.read = 確認したファイルを読み取れませんでした
 
-journal.cli.doctor.sync.size = 大きすぎて確認できません: { $path }({ $kind })は{ $size }バイトで、上限の{ $limit }バイトを超えています
+journal.cli.doctor.sync.size = 大きすぎて確認できません: { $path } ({ $kind })は{ $size }バイトで、上限の{ $limit }バイトを超えています
 
 journal.cli.doctor.sync.symlink = フラットディレクトリ配下の項目がシンボリックリンクです: { $path }
 
@@ -949,15 +949,15 @@ journal.cli.doctor.task.queue.holds.absent = 実行中または保留中のタ�
 
 journal.cli.doctor.task.queue.holds.clear = すべてのタスクパーティションレコードは正常です
 
-journal.cli.doctor.tasks.duration = { $task }(上限{ $limit }秒中{ $seconds }秒)
+journal.cli.doctor.tasks.duration = { $task } (上限{ $limit }秒中{ $seconds }秒)
 
 journal.cli.doctor.tasks.long = 実行が長引いています: { $tasks }
 
 journal.cli.doctor.transcription.unretryable = { $quantity ->
-   *[other] ジャーナルが自動では再試行しない録音{ $count }件({ $handler_key }: { $handler }、{ $reason_key }: { $reason_code }): { $identities }
+   *[other] ジャーナルが自動では再試行しない録音{ $count }件 ({ $handler_key }: { $handler }、{ $reason_key }: { $reason_code }): { $identities }
 }
 
-journal.cli.doctor.unretryable.transcribe.input.clear = ジャーナルが自動では再試行しない録音0件(ハンドラー: { $handler }、{ $reason_key }: { $reason_code })
+journal.cli.doctor.unretryable.transcribe.input.clear = ジャーナルが自動では再試行しない録音0件 (ハンドラー: { $handler }、{ $reason_key }: { $reason_code })
 
 journal.cli.doctor.unretryable.transcribe.input.days.unreadable = chronicleの日付の読み取りに失敗しました: { $error }
 
@@ -973,15 +973,15 @@ journal.cli.doctor.unretryable.transcribe.input.open = { $path }を開けませ�
 
 journal.cli.doctor.unretryable.transcribe.input.read = { $path }を読み取れません: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path }の最初の行が有効なutf-8ではありません: { $error }
+journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path }の最初の行が有効なUTF-8ではありません: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.json = { $path }の最初の行が有効なjsonではありません: { $error }
+journal.cli.doctor.unretryable.transcribe.input.row.json = { $path }の最初の行が有効なJSONではありません: { $error }
 
 journal.cli.doctor.unretryable.transcribe.input.row.large = { $path }の最初の行がバイト数の上限を超えています
 
 journal.cli.doctor.unretryable.transcribe.input.row.unavailable = { $path }の最初の行を特定できないか、バイト数の上限を超えています
 
-journal.cli.doctor.unretryable.transcribe.input.scan.failed = ジャーナルが自動では再試行しない録音の件数を判定できませんでした({ $reason })
+journal.cli.doctor.unretryable.transcribe.input.scan.failed = ジャーナルが自動では再試行しない録音の件数を判定できませんでした ({ $reason })
 
 journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = 日付{ $day }の区間の一覧取得に失敗しました: { $error }
 
@@ -991,7 +991,7 @@ journal.cli.doctor.usage.formats = usage: { $syntax }{ $line_break }{ $command }
 
 journal.cli.doctor.usage.port = usage: { $syntax }{ $line_break }{ $command }: エラー: { $port_flag }には整数が必要です
 
-journal.cli.doctor.vad.contract = { $vad }ヘルパーは実行されましたが、closed-stdinの使い方コントラクトを報告しませんでした(終了コード{ $exit_code }): { $stderr }
+journal.cli.doctor.vad.contract = { $vad }ヘルパーは実行されましたが、closed-stdinの使い方コントラクトを報告しませんでした (終了コード{ $exit_code }): { $stderr }
 
 journal.cli.doctor.vad.executable = { $vad }ヘルパーの現在の実行ファイルを特定できませんでした: { $error }
 
@@ -1005,7 +1005,7 @@ journal.cli.doctor.vad.parent = 現在の実行ファイルに{ $vad }ヘルパ�
 
 journal.cli.doctor.vad.probe.log = { $vad }ヘルパーのプローブに失敗しました: { $error }
 
-journal.cli.doctor.vad.ready = { $vad }ヘルパーは起動可能です(closed-stdinの使い方コントラクト)
+journal.cli.doctor.vad.ready = { $vad }ヘルパーは起動可能です (closed-stdinの使い方コントラクト)
 
 journal.cli.doctor.vad.repair.install = ジャーナルを再インストールしてから、{ $doctor_command }を再実行してください
 
@@ -1021,7 +1021,7 @@ journal.cli.doctor.vad.timeout = { $vad }ヘルパーが{ $timeout }以内に終
 
 journal.cli.doctor.vad.unresolved = { $vad }ヘルパーのパスを解決できませんでした: { $cause }
 
-journal.cli.doctor.windows.onnx.helper = { $onnx }ヘルパーは署名済みアプリペイロードに宣言されたメンバーではありません
+journal.cli.doctor.windows.onnx.helper = { $onnx }ヘルパーは署名済みアプリペイロードに宣言されたファイルではありません
 
 journal.cli.doctor.windows.onnx.member = 署名済み{ $onnx }アプリペイロードが{ $member }を拒否しました: { $error }
 
@@ -1055,9 +1055,9 @@ journal.cli.importer.arg.error = solstone journal importer: エラー: { $detail
 
 journal.cli.importer.arg.expected.one = 引数{ $argument }: 1個の引数が必要です
 
-journal.cli.importer.arg.facet.scope = --facetは1個の音声ファイルまたはテキストファイルのインポート、またはからだのデータインポートでのみ有効です
+journal.cli.importer.arg.facet.scope = --facetは1個の音声ファイルまたはテキストファイルのインポート、またはからだのデータのインポートでのみ有効です
 
-journal.cli.importer.arg.invalid.int = 引数{ $flag }: 無効な整数値: '{ $value }'
+journal.cli.importer.arg.invalid.int = 引数{ $flag }: 整数値'{ $value }'は無効です
 
 journal.cli.importer.arg.media.required = 次の引数が必要です: media
 
@@ -1080,12 +1080,12 @@ journal.cli.importer.audio.archive.complete.line2 = { $tiles }に{ $parts }を�
 journal.cli.importer.audio.archive.complete.run = { $operation ->
     [new] 新しい音声のコレクションの実行: { $run_id }
     [resume] 再開した音声のコレクションの実行: { $run_id }
-   *[unchanged] 音声のコレクションの実行(保存するものは残っていません): { $run_id }
+   *[unchanged] 音声のコレクションの実行 (保存するものは残っていません): { $run_id }
 }
 
 journal.cli.importer.audio.archive.dry.run.resume = 受け入れ済みの実行を調べるには--audio-archive-statusを使ってください
 
-journal.cli.importer.audio.archive.failed = 音声のコレクションに失敗しました: { $error }
+journal.cli.importer.audio.archive.failed = 音声のコレクションのインポートに失敗しました: { $error }
 
 journal.cli.importer.audio.archive.folder.needs.zone = フォルダには--source-zoneが必要です
 
@@ -1102,7 +1102,7 @@ journal.cli.importer.audio.archive.left.out.reason = { $reason ->
     [changed] 最初の読み取り後にファイルが変更されました
     [bad_duration] 録音が空です
     [unsettled_time] 開始時刻が不明です
-    [nonexistent_local_time] 時刻の変更でスキップされた開始時刻です
+    [nonexistent_local_time] 開始時刻が、時計の切り替えで飛ばされた時刻にあたります
     [conflicting_evidence] 開始時刻が一致しません
     [interval_conflict] ほかの録音と重なっています
     [held_by_existing_run] すでに別の実行に含まれています
@@ -1111,17 +1111,17 @@ journal.cli.importer.audio.archive.left.out.reason = { $reason ->
    *[other] そのほかの理由
 }
 
-journal.cli.importer.audio.archive.members.failed = 音声のコレクションのメンバー取得に失敗しました: { $error }
+journal.cli.importer.audio.archive.members.failed = 音声のコレクションのファイル一覧の取得に失敗しました: { $error }
 
-journal.cli.importer.audio.archive.members.included = 含む
+journal.cli.importer.audio.archive.members.included = 含まれています
 
-journal.cli.importer.audio.archive.members.row = { $name }({ $bytes }バイト、{ $duration } ms): { $state }
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes }バイト、{ $duration } ms): { $state }
 
-journal.cli.importer.audio.archive.members.summary = 音声のコレクションのメンバー: run_id={ $run_id } offset={ $offset } count={ $count }
+journal.cli.importer.audio.archive.members.summary = 音声のコレクションのファイル: run_id={ $run_id } offset={ $offset } count={ $count }
 
 journal.cli.importer.audio.archive.preview.line1 = 音声のコレクションのプレビュー: { $members }、{ $source_bytes }、{ $days }、{ $tiles }
 
-journal.cli.importer.audio.archive.progress.saved = { $total }中{ $saved }を保存しました({ $tiles })
+journal.cli.importer.audio.archive.progress.saved = { $total }中{ $saved }を保存しました ({ $tiles })
 
 journal.cli.importer.audio.archive.span.line = 期間: { $span }
 
@@ -1137,19 +1137,19 @@ journal.cli.importer.audio.archive.zone.changed = プレビュー後にタイム
 
 journal.cli.importer.audio.complete = 汎用音声インポート完了: { $outcome }
 
-journal.cli.importer.audio.dropped.notice = この録音の一部をインポートできませんでした: 録音の開始から{ $ranges }。ほかの部分はジャーナルに入っており、ファイルをもう一度インポートすると2回追加されます。
+journal.cli.importer.audio.dropped.notice = この録音の一部をインポートできませんでした: 録音の開始から{ $ranges }。ほかの部分はジャーナルに入っており、ファイルをもう一度インポートすると二重に追加されます。
 
 journal.cli.importer.audio.dropped.range = { $start }～{ $end }
 
 journal.cli.importer.audio.failed = 音声インポートに失敗しました: { $error }
 
-journal.cli.importer.audio.manifest.failed = 音声インポートはジャーナルに保存されましたが、このファイルをインポート済みと印を付けられなかったため、もう一度インポートすると2回追加されます: { $error }
+journal.cli.importer.audio.manifest.failed = 音声インポートはジャーナルに保存されましたが、このファイルをインポート済みとして登録できなかったため、もう一度インポートすると二重に追加されます: { $error }
 
 journal.cli.importer.audio.processing.failed = 音声インポートの処理に失敗しました: { $segments }
 
 journal.cli.importer.audio.processing.stalled = インポーターの待機終了時点でも音声インポートをまだ処理中です: { $segments }
 
-journal.cli.importer.audio.runtime.failed = 音声インポートのランタイムに失敗しました: { $error }
+journal.cli.importer.audio.runtime.failed = 音声インポートのランタイムが失敗しました: { $error }
 
 journal.cli.importer.backends.header = 同期可能なサービス:
 
@@ -1157,7 +1157,7 @@ journal.cli.importer.blog.by = 投稿者: { $value }
 
 journal.cli.importer.blog.choose = 選択…
 
-journal.cli.importer.blog.clock = 時計が戻ったとき、これらの項目にはどちらの時刻を使いますか？
+journal.cli.importer.blog.clock = 時計が戻って同じ時刻が2回あるとき、これらの項目にはどちらを使いますか？
 
 journal.cli.importer.blog.comments = コメントを投稿者付きで含める
 
@@ -1187,7 +1187,7 @@ journal.cli.importer.blog.missingdate = 使える日付がない項目
 
 journal.cli.importer.blog.missingid = IDがない項目
 
-journal.cli.importer.blog.name = このブログの名前(ほかのエクスポートでも同じ名前を使ってください)
+journal.cli.importer.blog.name = このブログの名前 (ほかのエクスポートでも同じ名前を使ってください)
 
 journal.cli.importer.blog.no = いいえ
 
@@ -1237,7 +1237,7 @@ journal.cli.importer.body.apple.preview.span = 期間は{ $first }～{ $last }�
 
 journal.cli.importer.body.apple.reads.daily = 歩数や距離などの1日の合計
 
-journal.cli.importer.body.apple.reads.logged = 食事や症状などの手入力の項目
+journal.cli.importer.body.apple.reads.logged = 食事や症状などの入力された項目
 
 journal.cli.importer.body.apple.reads.mindful = マインドフル時間
 
@@ -1306,7 +1306,7 @@ journal.cli.importer.connect.oura.scopes = 要求した権限: { $scopes }
 journal.cli.importer.connect.unknown.backend = 不明な接続サービスです: { $backend }
 
 journal.cli.importer.count.attendee = { $quantity ->
-   *[other] 出席者{ $count }人(重複なし)
+   *[other] 出席者{ $count }人 (重複なし)
 }
 
 journal.cli.importer.count.calendar.event = { $quantity ->
@@ -1338,11 +1338,11 @@ journal.cli.importer.count.facet = { $quantity ->
 }
 
 journal.cli.importer.count.logged.entry = { $quantity ->
-   *[other] 手入力の項目{ $count }件
+   *[other] 入力された項目{ $count }件
 }
 
 journal.cli.importer.count.member = { $quantity ->
-   *[other] メンバー{ $count }個
+   *[other] ファイル{ $count }個
 }
 
 journal.cli.importer.count.message = { $quantity ->
@@ -1407,13 +1407,13 @@ journal.cli.importer.error.apple.inspect = Apple Healthのエクスポートを�
 
 journal.cli.importer.error.facet.not.unmuted = "{ $facet }"はオンになっている分野に含まれていないため、何もインポートされませんでした。オンの分野: { $enabled }
 
-journal.cli.importer.error.facet.scope = --facetは音声ファイル、プレーンテキストファイル、またはからだのデータインポートにのみ適用されるため、何もインポートされませんでした; --facetなしでインポートしてください
+journal.cli.importer.error.facet.scope = --facetは音声ファイル、プレーンテキストファイル、またはからだのデータのインポートにのみ適用されるため、何もインポートされませんでした; --facetなしでインポートしてください
 
 journal.cli.importer.error.facets.unreadable = 分野を読み取れなかったため、何もインポートされませんでした: { $error }
 
 journal.cli.importer.error.no.facet.conflict = 引数--no-facet: 引数--facetとは同時に指定できません
 
-journal.cli.importer.error.no.facet.scope = --no-facetはからだのデータインポートにのみ適用されるため、何もインポートされませんでした; --no-facetなしでインポートしてください
+journal.cli.importer.error.no.facet.scope = --no-facetはからだのデータのインポートにのみ適用されるため、何もインポートされませんでした; --no-facetなしでインポートしてください
 
 journal.cli.importer.error.preview.failed = インポートをプレビューできませんでした: { $error }
 
@@ -1431,7 +1431,7 @@ journal.cli.importer.facebook.added = 追加した項目: { $value }
 
 journal.cli.importer.facebook.album = Facebookに追加された画像
 
-journal.cli.importer.facebook.albumpicturesadded = アルバムのみにある画像を含めました(それぞれFacebookに追加された日に配置): { $value }
+journal.cli.importer.facebook.albumpicturesadded = アルバムのみにある画像を含めました (それぞれFacebookに追加された日に配置): { $value }
 
 journal.cli.importer.facebook.albumpicturesleft = 投稿にもあるものか判定できなかったため除外したアルバムの画像: { $value }
 
@@ -1445,9 +1445,9 @@ journal.cli.importer.facebook.chatpicturesheld = 画像またはそのメッセ�
 
 journal.cli.importer.facebook.chatpicturesleft = どのチャットまたはメッセージのものか確定できなかったため除外したチャットの画像: { $value }
 
-journal.cli.importer.facebook.chatpicturesover = チャットのどの5分間からも20枚までしか取り込めないため除外した画像: { $value }
+journal.cli.importer.facebook.chatpicturesover = チャットの5分間につき20枚までしか取り込めないため除外した画像: { $value }
 
-journal.cli.importer.facebook.chats = Messengerチャット(取り込んでいません): { $value }
+journal.cli.importer.facebook.chats = Messengerチャット (取り込んでいません): { $value }
 
 journal.cli.importer.facebook.comment = Facebookのコメント
 
@@ -1467,7 +1467,7 @@ journal.cli.importer.facebook.group = グループ: { $value }
 
 journal.cli.importer.facebook.groupcomment = Facebookグループのコメント
 
-journal.cli.importer.facebook.groupjoin = Facebookグループに参加
+journal.cli.importer.facebook.groupjoin = Facebookグループに参加しました
 
 journal.cli.importer.facebook.grouppost = Facebookグループの投稿
 
@@ -1475,7 +1475,7 @@ journal.cli.importer.facebook.held = これはすでに取り込んだチャッ�
 
 journal.cli.importer.facebook.heldchoose = 未回答、含めない
 
-journal.cli.importer.facebook.heldlater = 確認が必要なチャットがほかにもあります(いったん除外): { $value }。回答するにはこのエクスポートをもう一度インポートしてください。
+journal.cli.importer.facebook.heldlater = 確認が必要なチャットがほかにもあります (いったん除外): { $value }。回答するにはこのエクスポートをもう一度インポートしてください。
 
 journal.cli.importer.facebook.heldseparate = いいえ、別のチャットです
 
@@ -1489,7 +1489,7 @@ journal.cli.importer.facebook.html = このエクスポートはHTML形式です
 
 journal.cli.importer.facebook.inalbum = アルバム: { $value }
 
-journal.cli.importer.facebook.media = 画像、動画、音声ファイル(取り込んでいません): { $value }
+journal.cli.importer.facebook.media = 画像、動画、音声ファイル (取り込んでいません): { $value }
 
 journal.cli.importer.facebook.mediaonly = このZIPには画像と動画しかありません。インポート画面で、まず投稿やチャットが入ったZIPから始め、インポートを開始する前にこのZIPを追加してください。
 
@@ -1507,11 +1507,11 @@ journal.cli.importer.facebook.newchats = 追加するメッセージがあるMes
 
 journal.cli.importer.facebook.nothing = このエクスポートには取り込める投稿、コメント、イベント、チャットがありません。
 
-journal.cli.importer.facebook.notyours = 一度も書き込んでいないチャット(除外): { $value }
+journal.cli.importer.facebook.notyours = 自分が一度も書き込んでいないチャット (除外): { $value }
 
 journal.cli.importer.facebook.otherpage = ほかのページまたはプロフィール上のFacebook投稿
 
-journal.cli.importer.facebook.otherpeople = ほかの人が自分のタイムラインに書いた投稿(除外): { $value }
+journal.cli.importer.facebook.otherpeople = ほかの人が自分のタイムラインに書いた投稿 (除外): { $value }
 
 journal.cli.importer.facebook.partial = 読み取れなかったファイルを含めずに続ける
 
@@ -1519,7 +1519,7 @@ journal.cli.importer.facebook.picturechoice = 投稿とアルバムの画像
 
 journal.cli.importer.facebook.picturechoicechats = このエクスポートの画像
 
-journal.cli.importer.facebook.pictures = 画像と動画(取り込んでいません): { $value }
+journal.cli.importer.facebook.pictures = 画像と動画 (取り込んでいません): { $value }
 
 journal.cli.importer.facebook.picturesadded = 投稿と一緒に含めた画像: { $value }
 
@@ -1537,7 +1537,7 @@ journal.cli.importer.facebook.picturesnoroom = ジャーナルが動いている
 
 journal.cli.importer.facebook.picturesonposts = 投稿とアルバムにある画像の小さなコピーを取り込む
 
-journal.cli.importer.facebook.picturesover = 投稿のどの5分間からも20枚までしか取り込めないため除外した画像: { $value }
+journal.cli.importer.facebook.picturesover = 投稿の5分間につき20枚までしか取り込めないため除外した画像: { $value }
 
 journal.cli.importer.facebook.picturesposts = 小さなコピーを取り込む
 
@@ -1569,15 +1569,15 @@ journal.cli.importer.facebook.several = このZIPには複数のFacebookエク�
 
 journal.cli.importer.facebook.small = リアクション、新しい友達、参加したグループを含める
 
-journal.cli.importer.facebook.smallfound = リアクション、新しい友達、参加したグループ(除外): { $value }
+journal.cli.importer.facebook.smallfound = リアクション、新しい友達、参加したグループ (除外): { $value }
 
 journal.cli.importer.facebook.span = このエクスポートの日付範囲: { $value }
 
 journal.cli.importer.facebook.story = Facebookのストーリーズ
 
-journal.cli.importer.facebook.trash = Facebookのゴミ箱内の投稿(除外): { $value }
+journal.cli.importer.facebook.trash = Facebookのゴミ箱内の投稿 (除外): { $value }
 
-journal.cli.importer.facebook.twoyou = 同じ名前の人が2人いるため除外したチャット: { $value }
+journal.cli.importer.facebook.twoyou = 自分と同じ名前の人が2人いるため除外したチャット: { $value }
 
 journal.cli.importer.facebook.undated = 使える日付がないため除外した項目: { $value }
 
@@ -1587,19 +1587,19 @@ journal.cli.importer.facebook.unreadable = 読み取れなかったファイル:
 
 journal.cli.importer.facebook.unrecognized = ジャーナルがまだ読み取れないため除外した項目: { $value }
 
-journal.cli.importer.facebook.unsent = 送信を取り消したメッセージ(除外): { $value }
+journal.cli.importer.facebook.unsent = 送信を取り消したメッセージ (除外): { $value }
 
-journal.cli.importer.facebook.upcoming = まだ開催されていないイベント(除外): { $value }。追加するには後のエクスポートをインポートしてください。
+journal.cli.importer.facebook.upcoming = まだ開催されていないイベント (除外): { $value }。追加するには、あとで作成したエクスポートをインポートしてください。
 
 journal.cli.importer.facebook.who = これらのチャットで自分の名前はどれですか？
 
 journal.cli.importer.facebook.whochoose = 自分の名前を選択
 
-journal.cli.importer.facebook.whosure = { $value }(すべてのチャット)
+journal.cli.importer.facebook.whosure = { $value } (すべてのチャット)
 
 journal.cli.importer.facebook.with = タグ付け: { $value }
 
-journal.cli.importer.facebook.wordless = 画像やスタンプなど、文字のないメッセージ(除外): { $value }
+journal.cli.importer.facebook.wordless = 画像やスタンプなど、文字のないメッセージ (除外): { $value }
 
 journal.cli.importer.facebook.yourname = これらのチャットでの自分の名前: { $value }
 
@@ -1613,7 +1613,7 @@ journal.cli.importer.generic.text.untimed.line1 = このファイルに話した
 
 journal.cli.importer.generic.text.untimed.line2 = 文字起こしの時刻表記にジャーナルがまだ対応していない場合は、対応の追加をsol pbcに依頼してください: { $url }
 
-journal.cli.importer.help.opt.archive.members = { $indent }音声のコレクションの実行のメンバーを一覧表示する(--offsetと--limitを併用)
+journal.cli.importer.help.opt.archive.members = { $indent }音声のコレクションの実行に含まれるファイルを一覧表示する (--offsetと--limitを併用)
 
 journal.cli.importer.help.opt.archive.status = { $indent }音声のコレクションの実行の簡易ステータスを表示する
 
@@ -1623,7 +1623,7 @@ journal.cli.importer.help.opt.audio.archive.line2 = { $indent }フォルダ: Lim
 
 journal.cli.importer.help.opt.audio.archive.line3 = { $indent }マニフェスト: { $example }
 
-journal.cli.importer.help.opt.audio.archive.line4 = { $indent }またはメンバーの時刻にlocal_civilとsource_zoneを使います。
+journal.cli.importer.help.opt.audio.archive.line4 = { $indent }またはファイルの時刻にlocal_civilとsource_zoneを使います。
 
 journal.cli.importer.help.opt.audio.archive.line5 = { $indent }パスは絶対パス、またはマニフェストからの相対パスです。
 
@@ -1641,17 +1641,17 @@ journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   �
 
 journal.cli.importer.help.opt.debug = { $indent }-d, --debug            デバッグログを有効にする
 
-journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ファイルから日付を読み取れない場合、失敗させずにスキップする(終了コード0)
+journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ファイルから日付を読み取れない場合、失敗とせずに
 
-journal.cli.importer.help.opt.deterministic.line2 = { $indent }(失敗させる代わり)
+journal.cli.importer.help.opt.deterministic.line2 = { $indent }スキップする (終了コード0)
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             ジャーナルに書き込まずにインポート内容を表示する
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         この音声/テキストファイルまたはからだのデータインポートをFACETに分類する
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         この音声/テキストファイルまたはからだのデータのインポートをFACETに分類する
 
 journal.cli.importer.help.opt.facet.line2 = { $indent }(ジャーナルに選ばせる代わりに、オンになっている分野の1つを指定)
 
-journal.cli.importer.help.opt.facet.line3 = { $indent }(からだのデータインポートの場合: 記憶している分野、またはなし)
+journal.cli.importer.help.opt.facet.line3 = { $indent }(からだのデータのインポートの場合: 記憶している分野、またはなし)
 
 journal.cli.importer.help.opt.force = { $indent }--force               もう一度インポートする; 録音の以前の区間は残るため二重に保管される; からだのデータのソースは別インポートを作成する
 
@@ -1659,27 +1659,27 @@ journal.cli.importer.help.opt.help = { $indent }-h, --help            このヘ�
 
 journal.cli.importer.help.opt.json.line1 = { $indent }--json                結果をJSONで出力する; コレクションの保存では進行状況オブジェクトと
 
-journal.cli.importer.help.opt.json.line2 = { $indent }最終結果を1行1JSONオブジェクトで出力します。
+journal.cli.importer.help.opt.json.line2 = { $indent }最終結果を1行1JSONオブジェクトで出力する
 
-journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         一覧表示するメンバーの上限(デフォルト100、最大1000)
+journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         一覧表示するファイルの上限 (デフォルト100、最大1000)
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      利用可能なファイルインポーターを一覧表示する
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            記憶しているデフォルトにかかわらず、このからだのデータインポートを
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            記憶しているデフォルトにかかわらず、このからだのデータのインポートを
 
 journal.cli.importer.help.opt.no.facet.line2 = { $indent }どの分野にも分類しない
 
-journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       メンバー一覧の開始オフセット
+journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       ファイル一覧の開始オフセット
 
 journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    音声のコレクションの確定したプランで未保存の部分を埋める
 
-journal.cli.importer.help.opt.save = { $indent }--save                --sync併用時: 新しいファイルをダウンロードしてインポートする(デフォルトは予行)
+journal.cli.importer.help.opt.save = { $indent }--save                --sync併用時: 新しいファイルをダウンロードしてインポートする (デフォルトは予行)
 
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       分類済みの形式(ics、チャットエクスポート、画像、PDF)に必要
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       分類済みの形式 (ics、チャットエクスポート、画像、PDF)に必要
 
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    フォルダの音声コレクションまたは現地時刻用のタイムゾーン(例: America/New_York)
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    フォルダの音声コレクションまたは現地時刻用のタイムゾーン (例: America/New_York)
 
-journal.cli.importer.help.opt.timestamp = { $indent }汎用の.txt/.mdではこれを使うか、--autoで検出したタイムスタンプを採用する(--timestamp YYYYMMDD_HHMMSS、または2025-11-02T01:30:00-07:00のようなオフセット付きの日時)
+journal.cli.importer.help.opt.timestamp = { $indent }汎用の.txt/.mdではこれを使うか、--autoで検出したタイムスタンプを採用する (--timestamp YYYYMMDD_HHMMSS、または2025-11-02T01:30:00-07:00のようなオフセット付きの日時)
 
 journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         詳細出力を有効にする
 
@@ -1797,7 +1797,7 @@ journal.cli.importer.linkedin.career = LinkedInプロフィール
 
 journal.cli.importer.linkedin.careernote = { $value }時点でプロフィールに掲載されていた内容であり、その日に起きたできごとではありません
 
-journal.cli.importer.linkedin.chats = LinkedInチャット(取り込んでいません): { $value }
+journal.cli.importer.linkedin.chats = LinkedInチャット (取り込んでいません): { $value }
 
 journal.cli.importer.linkedin.comment = LinkedInのコメント
 
@@ -1811,11 +1811,11 @@ journal.cli.importer.linkedin.course = 完了したLinkedIn Learningコース
 
 journal.cli.importer.linkedin.description = LinkedInのエクスポートから投稿、コメント、つながり、イベント、メッセージを取り込みます
 
-journal.cli.importer.linkedin.drafts = 記事の下書き(除外): { $value }
+journal.cli.importer.linkedin.drafts = 記事の下書き (除外): { $value }
 
 journal.cli.importer.linkedin.edited = 最初に取り込んだあとに編集されたため、そのまま残したもの: { $value }
 
-journal.cli.importer.linkedin.endorsementgiven = 贈ったLinkedInのスキル推薦
+journal.cli.importer.linkedin.endorsementgiven = 自分が提供したLinkedInのスキル推薦
 
 journal.cli.importer.linkedin.endorsementreceived = 受け取ったLinkedInのスキル推薦
 
@@ -1823,17 +1823,17 @@ journal.cli.importer.linkedin.event = LinkedInのイベント
 
 journal.cli.importer.linkedin.eventnote = LinkedInのイベント一覧に掲載されています。エクスポートには参加したかどうかは含まれていません。
 
-journal.cli.importer.linkedin.facts = 人のページで、つながった時期と、エクスポートに含まれる場合はLinkedInに掲載されていた職種を表示します
+journal.cli.importer.linkedin.facts = 人のページで、つながった時期と、エクスポートに含まれる場合はLinkedInに掲載されていた仕事を表示します
 
 journal.cli.importer.linkedin.jobapplication = LinkedInの求人応募
 
 journal.cli.importer.linkedin.jobs = 応募または保存した求人を含める
 
-journal.cli.importer.linkedin.jobsfound = 応募または保存した求人(除外): { $value }
+journal.cli.importer.linkedin.jobsfound = 応募または保存した求人 (除外): { $value }
 
 journal.cli.importer.linkedin.left = このエクスポート内の開かなかったそのほかのファイル: { $value }
 
-journal.cli.importer.linkedin.listedthen = LinkedInの掲載内容({ $day }時点): { $value }
+journal.cli.importer.linkedin.listedthen = LinkedInの掲載内容 ({ $day }時点): { $value }
 
 journal.cli.importer.linkedin.matched = つながりと氏名が同じジャーナル内の人: { $value }。この結果はジャーナル内の人の変更に応じて変わります。
 
@@ -1841,7 +1841,7 @@ journal.cli.importer.linkedin.media = これに添付されていた画像また
 
 journal.cli.importer.linkedin.memberfollow = LinkedInのフォロー
 
-journal.cli.importer.linkedin.messagedrafts = メッセージの下書き(除外): { $value }
+journal.cli.importer.linkedin.messagedrafts = メッセージの下書き (除外): { $value }
 
 journal.cli.importer.linkedin.messagesadded = 追加したメッセージ: { $value }
 
@@ -1859,25 +1859,25 @@ journal.cli.importer.linkedin.reach = LinkedInのメッセージをどこまで�
 
 journal.cli.importer.linkedin.reaction = LinkedInのリアクション
 
-journal.cli.importer.linkedin.reactioncelebrate = リアクション: 称賛
+journal.cli.importer.linkedin.reactioncelebrate = リアクション: 拍手！
 
 journal.cli.importer.linkedin.reactioncurious = リアクション: 興味深い
 
 journal.cli.importer.linkedin.reactionfunny = リアクション: 面白い
 
-journal.cli.importer.linkedin.reactioninsightful = リアクション: 参考になる
+journal.cli.importer.linkedin.reactioninsightful = リアクション: 名案ですね
 
-journal.cli.importer.linkedin.reactionlike = リアクション: いいね
+journal.cli.importer.linkedin.reactionlike = リアクション: いいね！
 
-journal.cli.importer.linkedin.reactionlove = リアクション: 愛情
+journal.cli.importer.linkedin.reactionlove = リアクション: 素晴らしい
 
-journal.cli.importer.linkedin.reactionsupport = リアクション: 応援
+journal.cli.importer.linkedin.reactionsupport = リアクション: 応援します
 
 journal.cli.importer.linkedin.receivedfrom = { $value }から自分について書かれた内容:
 
-journal.cli.importer.linkedin.recommendationgiven = 書いたLinkedInの推薦状
+journal.cli.importer.linkedin.recommendationgiven = 自分が書いたLinkedInの推薦
 
-journal.cli.importer.linkedin.recommendationreceived = 自分についてのLinkedInの推薦状
+journal.cli.importer.linkedin.recommendationreceived = 自分についてのLinkedInの推薦
 
 journal.cli.importer.linkedin.repost = LinkedInの再投稿
 
@@ -1903,7 +1903,7 @@ journal.cli.importer.linkedin.several = このZIPには複数のLinkedInエク�
 
 journal.cli.importer.linkedin.small = リアクション、アンケートの投票、フォロー、スキル推薦、完了したコースを含める
 
-journal.cli.importer.linkedin.smallfound = リアクション、アンケートの投票、フォロー、スキル推薦、完了したコース(除外): { $value }
+journal.cli.importer.linkedin.smallfound = リアクション、アンケートの投票、フォロー、スキル推薦、完了したコース (除外): { $value }
 
 journal.cli.importer.linkedin.span = このエクスポートの日付範囲: { $value }
 
@@ -1921,7 +1921,7 @@ journal.cli.importer.linkedin.unplacedmessages = どのチャットに属する�
 
 journal.cli.importer.linkedin.unreadable = 読み取れなかったファイル: { $value }
 
-journal.cli.importer.linkedin.upcoming = まだ開催されていないイベント(除外): { $value }。追加するには後のエクスポートをインポートしてください。
+journal.cli.importer.linkedin.upcoming = まだ開催されていないイベント (除外): { $value }。追加するには、あとで作成したエクスポートをインポートしてください。
 
 journal.cli.importer.linkedin.vote = LinkedInのアンケート投票
 
@@ -1949,9 +1949,9 @@ journal.cli.importer.list.desc.image = 1枚の画像をインポートし、画�
 
 journal.cli.importer.list.desc.journal.archive = エクスポートされたジャーナルアーカイブを現在のジャーナルに統合する
 
-journal.cli.importer.list.desc.oura = Oura API v2のJSONドキュメントをプレビューする(合成データ; 保存処理は今後の制限付き段階)
+journal.cli.importer.list.desc.oura = Oura API v2のJSONドキュメントをプレビューする (合成データ; 保存処理は今後の制限付き段階)
 
-journal.cli.importer.list.desc.strava = Stravaのダウンロードのワークアウト(activities.csvのみ読み取り)
+journal.cli.importer.list.desc.strava = Stravaのダウンロードのワークアウト (activities.csvのみ読み取り)
 
 journal.cli.importer.list.header = ファイルインポーター:
 
@@ -1973,7 +1973,7 @@ journal.cli.importer.mem.linked = リンクされたファイル{ $value }より
 
 journal.cli.importer.mem.nothing = これは、Memでコンピューターへエクスポートしたときに作成されるZIPではないようです。Memで新しいエクスポートを開始し、"My Computer"を選んで、そのZIPをそのまま取り込んでください。
 
-journal.cli.importer.mem.recordings = 除外した音声と動画の録音: { $value }
+journal.cli.importer.mem.recordings = 除外した録音と録画: { $value }
 
 journal.cli.importer.mem.span = これらのメモの日付: { $value }
 
@@ -2039,7 +2039,7 @@ journal.cli.importer.plaud.connect.done.account = { $provider }が{ $account }�
 
 journal.cli.importer.plaud.connect.failed = { $provider }を接続できませんでした: { $detail }
 
-journal.cli.importer.plaud.connect.next = 今すぐ録音を取り込むには{ $command }を実行するか、設定で1時間ごとの同期をオンにしてください。
+journal.cli.importer.plaud.connect.next = 今すぐ録音を取り込むには{ $command }を実行してください。または、設定で1時間ごとの同期をオンにしてください。
 
 journal.cli.importer.plaud.connect.open = { $provider }でサインインするには、このリンクを開いてください:
 
@@ -2069,7 +2069,7 @@ journal.cli.importer.plaud.sync.missing.credential = Plaudの認証情報が設�
 
 journal.cli.importer.plaud.sync.operation = Plaud { $detail }
 
-journal.cli.importer.plaud.sync.state.failed = Plaudの同期状態に失敗しました: { $message }
+journal.cli.importer.plaud.sync.state.failed = Plaudの同期状態を保存できませんでした: { $message }
 
 journal.cli.importer.preview.chatgpt = ChatGPTのエクスポートから{ $messages }
 
@@ -2079,7 +2079,7 @@ journal.cli.importer.preview.document.counts = { $documents }、{ $pages }
 
 journal.cli.importer.preview.document.none = 書類は見つかりませんでした
 
-journal.cli.importer.preview.document.unreadable = { $documents }、{ $pages }; { $unreadable }件読み取れません({ $failures })
+journal.cli.importer.preview.document.unreadable = { $documents }、{ $pages }; { $unreadable }件読み取れません ({ $failures })
 
 journal.cli.importer.preview.gemini = Geminiのエクスポートから{ $messages }
 
@@ -2089,19 +2089,19 @@ journal.cli.importer.preview.ics.no.events = ICSデータに予定は見つか�
 
 journal.cli.importer.preview.ics.none = ICSデータは見つかりませんでした
 
-journal.cli.importer.preview.image.one = 画像1枚({ $format }、{ $width }×{ $height })
+journal.cli.importer.preview.image.one = 画像1枚 ({ $format }、{ $width }×{ $height })
 
-journal.cli.importer.registry.archive.error.and.record.failed = { $source }のインポートに失敗しました: { $error }; 試行の残しにも失敗しました: { $record_error }
+journal.cli.importer.registry.archive.error.and.record.failed = { $source }のインポートに失敗しました: { $error }; 試行の情報も保存できませんでした: { $record_error }
 
 journal.cli.importer.registry.archive.missing.facts = { $source }のインポートに失敗しました: { $attempt }の試行情報がありません
 
 journal.cli.importer.registry.archive.missing.provenance = { $source }のインポートに失敗しました: 試行{ $attempt }の由来がありません
 
-journal.cli.importer.registry.archive.record.attempt.failed = { $source }のインポートに失敗しました: 試行を残すことに失敗しました: { $error }
+journal.cli.importer.registry.archive.record.attempt.failed = { $source }のインポートに失敗しました: 試行の情報を保存できませんでした: { $error }
 
-journal.cli.importer.registry.archive.record.completed.failed = { $source }のインポートに失敗しました: 完了した試行を残すことに失敗しました: { $error }
+journal.cli.importer.registry.archive.record.completed.failed = { $source }のインポートに失敗しました: 完了した試行の情報を保存できませんでした: { $error }
 
-journal.cli.importer.registry.archive.record.merge.failed = { $source }のインポートに失敗しました: 統合結果を残すことに失敗しました: { $error }
+journal.cli.importer.registry.archive.record.merge.failed = { $source }のインポートに失敗しました: 統合結果を保存できませんでした: { $error }
 
 journal.cli.importer.registry.attempt.superseded = { $source }のインポートに失敗しました: 試行{ $import_id }:{ $generation }は置き換え済みです
 
@@ -2119,7 +2119,7 @@ journal.cli.importer.registry.originals.keep.failed = 元のファイルのコ�
 
 journal.cli.importer.registry.preview.failed = インポートのプレビューに失敗しました: { $error }
 
-journal.cli.importer.registry.strava.discard.failed = 準備済みのStravaダウンロードを外せませんでした: { $error }
+journal.cli.importer.registry.strava.discard.failed = 準備済みのStravaダウンロードを削除できませんでした: { $error }
 
 journal.cli.importer.registry.strava.filing.failed = { $source }のインポートに失敗しました: ワークアウトを分野に分類できませんでした: { $error }
 
@@ -2157,7 +2157,7 @@ journal.cli.importer.source.failed = { $source }のインポートに失敗し�
 
 journal.cli.importer.source.preview = { $source }のプレビュー: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
 
-journal.cli.importer.summary.archive = ジャーナルのエクスポート: { $days }、{ $entities }、{ $facets }({ $warnings })
+journal.cli.importer.summary.archive = ジャーナルのエクスポート: { $days }、{ $entities }、{ $facets } ({ $warnings })
 
 journal.cli.importer.summary.conversations = { $days }にわたる{ $conversations }から{ $messages }をインポートしました
 
@@ -2173,7 +2173,7 @@ journal.cli.importer.summary.ics.reason.no.change = 変更時刻なし{ $count }
 
 journal.cli.importer.summary.ics.reason.unknown.zone = 不明なタイムゾーン{ $count }件
 
-journal.cli.importer.summary.ics.skipped = ; 発生日別に一覧に表示されなかったもの{ $skipped }件({ $reasons })
+journal.cli.importer.summary.ics.skipped = ; 発生日別に一覧に表示されなかったもの{ $skipped }件 ({ $reasons })
 
 journal.cli.importer.summary.ics.truncated.series = { $quantity ->
    *[other] ; 繰り返しの予定{ $count }件は直近の{ $limit }日分のみ一覧表示されます
@@ -2191,7 +2191,7 @@ journal.cli.importer.sync.complete = { $backend }の同期完了: saved={ $saved
 
 journal.cli.importer.sync.unknown.backend = 不明な同期サービスです: { $backend }
 
-journal.cli.importer.telegram.actions = グループへの参加など、Telegramから除外した通知: { $value }
+journal.cli.importer.telegram.actions = 除外したTelegramからの通知 (グループへの参加など): { $value }
 
 journal.cli.importer.telegram.edits = 同じメッセージの文面が異なる場合、ジャーナルは両方のバージョンを残します。
 
@@ -2231,27 +2231,27 @@ journal.cli.importer.text.failed = テキストのインポートに失敗しま
 
 journal.cli.importer.text.unconfirmed = テキストのインポートはジャーナルに保存されましたが、項目が検索できる状態になったか確認できませんでした; もう一度実行してください
 
-journal.cli.importer.tiktok.activity = 追加するコメントとリンク({ $value })
+journal.cli.importer.tiktok.activity = 追加するコメントとリンク ({ $value })
 
-journal.cli.importer.tiktok.chats = 除外したTikTokチャット({ $value })
+journal.cli.importer.tiktok.chats = 除外したTikTokチャット ({ $value })
 
 journal.cli.importer.tiktok.comment = 自分のコメント
 
-journal.cli.importer.tiktok.favorites = お気に入りへのリンクを取り込む({ $value })
+journal.cli.importer.tiktok.favorites = お気に入りへのリンクを取り込む ({ $value })
 
-journal.cli.importer.tiktok.fields = ジャーナルが除外した項目({ $value })
+journal.cli.importer.tiktok.fields = ジャーナルが除外した項目 ({ $value })
 
-journal.cli.importer.tiktok.files = 画像と動画を含む、除外したそのほかのファイル({ $value })
+journal.cli.importer.tiktok.files = 画像と動画を含む、除外したそのほかのファイル ({ $value })
 
 journal.cli.importer.tiktok.json = TikTokのJSONファイル、またはそのJSONファイルが入ったZIPを選んでください。テキストファイルしかない場合は、TikTokにデータのエクスポートをもう一度依頼し、JSONを選んでください。
 
 journal.cli.importer.tiktok.liked = いいねした動画
 
-journal.cli.importer.tiktok.likes = いいねした動画へのリンクを取り込む({ $value })
+journal.cli.importer.tiktok.likes = いいねした動画へのリンクを取り込む ({ $value })
 
-journal.cli.importer.tiktok.newchats = 追加するメッセージがあるTikTokチャット({ $value })
+journal.cli.importer.tiktok.newchats = 追加するメッセージがあるTikTokチャット ({ $value })
 
-journal.cli.importer.tiktok.outside = 今日より後のため除外した項目({ $value })
+journal.cli.importer.tiktok.outside = 今日より後のため除外した項目 ({ $value })
 
 journal.cli.importer.tiktok.post = 投稿した動画
 
@@ -2259,13 +2259,13 @@ journal.cli.importer.tiktok.reach = TikTokチャットをどこまでさかの�
 
 journal.cli.importer.tiktok.saved = お気に入り
 
-journal.cli.importer.tiktok.sections = ジャーナルが除外したセクション({ $value })
+journal.cli.importer.tiktok.sections = ジャーナルが除外したセクション ({ $value })
 
 journal.cli.importer.tiktok.several = このZIPには複数のTikTokエクスポートが含まれています。JSONファイルを一度に1つずつ選んでください。
 
-journal.cli.importer.tiktok.unreadable = ジャーナルが読み取れなかった項目({ $value })
+journal.cli.importer.tiktok.unreadable = ジャーナルが読み取れなかった項目 ({ $value })
 
-journal.cli.importer.tiktok.watch = 視聴履歴を取り込む({ $value })
+journal.cli.importer.tiktok.watch = 視聴履歴を取り込む ({ $value })
 
 journal.cli.importer.tiktok.watched = 視聴した動画
 
@@ -2309,9 +2309,9 @@ journal.cli.setup.clean.child.exited = サービスのアンインストール�
 
 journal.cli.setup.clean.child.exited.detail = サービスのアンインストールが終了コード{ $code }で終了しました: { $detail }
 
-journal.cli.setup.clean.child.timed.out = サービスのアンインストールが終了コード{ $code }で終了しました(タイムアウト)
+journal.cli.setup.clean.child.timed.out = サービスのアンインストールが終了コード{ $code }で終了しました (タイムアウト)
 
-journal.cli.setup.clean.child.timed.out.detail = サービスのアンインストールが終了コード{ $code }で終了しました(タイムアウト): { $detail }
+journal.cli.setup.clean.child.timed.out.detail = サービスのアンインストールが終了コード{ $code }で終了しました (タイムアウト): { $detail }
 
 journal.cli.setup.clean.config.invalid.toml = 構成ファイルは有効なTOMLではありません
 
@@ -2349,7 +2349,7 @@ journal.cli.setup.clean.confirm.marker.retain = 保持
 
 journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] サービス: { $path }
 
-journal.cli.setup.clean.confirm.service.unavailable = { $indent }サービスの場所を利用できません: { $error }
+journal.cli.setup.clean.confirm.service.unavailable = { $indent }サービスの場所は利用できません: { $error }
 
 journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ラッパー: { $path }
 
@@ -2367,9 +2367,9 @@ journal.cli.setup.clean.outcome.complete = 完全なアンインストール完�
 
 journal.cli.setup.clean.outcome.no.eligible = 削除対象のセットアップファイルはありません
 
-journal.cli.setup.clean.outcome.not.tty = ttyではありません; 非対話で続行するには--yesを付けて再実行してください(キャンセルされました)
+journal.cli.setup.clean.outcome.not.tty = ttyではありません; 非対話で続行するには--yesを付けて再実行してください (キャンセルされました)
 
-journal.cli.setup.clean.outcome.service.unavailable = サービスの場所を利用できません: { $error }
+journal.cli.setup.clean.outcome.service.unavailable = サービスの場所は利用できません: { $error }
 
 journal.cli.setup.clean.outcome.stopped.failed = 失敗したステップのあと、完全なアンインストールを停止しました
 
@@ -2409,7 +2409,7 @@ journal.cli.setup.clean.reason.skipped.after.failure = 前の失敗のあと、�
 
 journal.cli.setup.clean.reason.wrapper.cross.repo = エイリアスが{ $target }を指しているため、削除しません
 
-journal.cli.setup.clean.reason.wrapper.dangling = エイリアスのリンク先が切れています(対象{ $target }がありません)ので、削除しません
+journal.cli.setup.clean.reason.wrapper.dangling = エイリアスのリンク先が切れているため (対象{ $target }がありません)、削除しません
 
 journal.cli.setup.clean.reason.wrapper.foreign = エイリアスが管理対象のシンボリックリンクではないため、削除しません
 
@@ -2437,13 +2437,13 @@ journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial
 
 journal.cli.setup.host.journal.binding.changed = ジャーナルの紐付けが変更されました
 
-journal.cli.setup.host.packaged.speech.unavailable = パッケージ済みの音声認識の証明を利用できません
+journal.cli.setup.host.packaged.speech.unavailable = パッケージ済みの音声認識の証明は利用できません
 
 journal.cli.setup.identity.adopted.no.marker = 引き継ぎ済みのレコードに引き継ぎのマーカーがありません
 
 journal.cli.setup.identity.changed.retry = ジャーナルフォルダの変更中にインストールが変更されました; もう一度お試しください
 
-journal.cli.setup.identity.executable.unavailable = 現在の実行ファイルを利用できません
+journal.cli.setup.identity.executable.unavailable = 現在の実行ファイルは利用できません
 
 journal.cli.setup.identity.finish.recovery.first = ジャーナルフォルダを変更する前に、セットアップまたは復旧を完了してください
 
@@ -2461,7 +2461,7 @@ journal.cli.setup.identity.generation.range = 世代が範囲外です
 
 journal.cli.setup.identity.guard.duplicate = アイデンティティ保護情報{ $field }が重複しています
 
-journal.cli.setup.identity.guard.incomplete = 成果物の保護情報が完全な一致アイデンティティではありません
+journal.cli.setup.identity.guard.incomplete = 成果物の保護情報が完全に一致するアイデンティティではありません
 
 journal.cli.setup.identity.guard.invalid = アイデンティティ保護情報{ $field }が無効です
 
@@ -2475,9 +2475,9 @@ journal.cli.setup.identity.guarded.no.record = 既存のラッパーまたはサ
 
 journal.cli.setup.identity.home.unset = HOMEが設定されていません
 
-journal.cli.setup.identity.io.create.home = セットアップ用ホームディレクトリの作成: { $error }
+journal.cli.setup.identity.io.create.home = セットアップ用ホームディレクトリを作成できませんでした: { $error }
 
-journal.cli.setup.identity.legacy.manifest.invalid = 以前の形式のマニフェストの証拠が不正または読み取れません
+journal.cli.setup.identity.legacy.manifest.invalid = 以前の形式のマニフェストの証拠の形式が正しくないか、読み取れません
 
 journal.cli.setup.identity.legacy.needs.manifest = 以前の形式の成果物には、プロバイダー指定のない有効なschema-v1マニフェストが必要です
 
@@ -2487,7 +2487,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = 既存の成果物に有効�
 
 journal.cli.setup.identity.not.found = インストールのアイデンティティが存在しません
 
-journal.cli.setup.identity.owner.root.changed = ロック中に所有者の受け入れ判定ルートが変更されました
+journal.cli.setup.identity.owner.root.changed = ロック中に所有元の受け入れ判定ルートが変更されました
 
 journal.cli.setup.identity.path.outside = PATHがV2インストールの外に解決されます
 
@@ -2501,7 +2501,7 @@ journal.cli.setup.identity.record.stage.malformed = レコードの段階の形�
 
 journal.cli.setup.identity.record.stage.stale = 古くなったレコードの段階が名前と一致しません
 
-journal.cli.setup.identity.root.unavailable = インストールルートを利用できません
+journal.cli.setup.identity.root.unavailable = インストールルートは利用できません
 
 journal.cli.setup.identity.tombstoned.no.marker = 削除の印付きレコードに引き継ぎのマーカーがありません
 
@@ -2509,25 +2509,25 @@ journal.cli.setup.identity.uncertain.artifacts = 成果物の紐付けが不正�
 
 journal.cli.setup.identity.windows.path.odd = Windowsのパスのバイト数が奇数です
 
-journal.cli.setup.identity.windows.platform.mismatch = 所有者のプラットフォームがこのWindowsビルドと一致しません
+journal.cli.setup.identity.windows.platform.mismatch = 所有元のプラットフォームがこのWindowsビルドと一致しません
 
-journal.cli.setup.identity.wrapper.journal.unsafe = 有効なジャーナルのパスは管理対象のラッパー内で安全に表現できません
+journal.cli.setup.identity.wrapper.journal.unsafe = 実際に使われるジャーナルのパスは、管理対象のラッパー内で安全に表現できません
 
 journal.cli.setup.narrate.artifacts.header = 成果物:
 
 journal.cli.setup.narrate.artifacts.none = { $indent }なし
 
-journal.cli.setup.narrate.close.finish.unix = セットアップを完了: solstone journal open /init
+journal.cli.setup.narrate.close.finish.unix = セットアップを完了するには: solstone journal open /init
 
-journal.cli.setup.narrate.close.finish.url = セットアップを完了: { $url }/init
+journal.cli.setup.narrate.close.finish.url = セットアップを完了するには: { $url }/init
 
 journal.cli.setup.narrate.close.open.unix = ジャーナルを開く: solstone journal open
 
 journal.cli.setup.narrate.close.open.url = ジャーナルを開く: { $url }
 
-journal.cli.setup.narrate.close.skip.service.unix = ジャーナルが実行されたら、次のコマンドで開いてください: solstone journal open
+journal.cli.setup.narrate.close.skip.service.unix = ジャーナルが起動したら、次のコマンドで開いてください: solstone journal open
 
-journal.cli.setup.narrate.close.skip.service.url = ジャーナルが実行されたら、{ $url }で開いてください
+journal.cli.setup.narrate.close.skip.service.url = ジャーナルが起動したら、{ $url }で開いてください
 
 journal.cli.setup.narrate.complete.counts = { $total }個中{ $skipped }個のステップが完了済み; { $ran }個を実行しました
 
@@ -2539,17 +2539,17 @@ journal.cli.setup.narrate.model.recovery.direct = モデルのインストール
 
 journal.cli.setup.narrate.model.recovery.installer = モデルのインストールが完了しませんでした。{ $journal } install-models --variant { $variant }を実行してください。
 
-journal.cli.setup.narrate.prior.clean.force = solstone journal setupは前回{ $completed_at }に正常に完了しました; すべてのステップを再実行します(--force)。
+journal.cli.setup.narrate.prior.clean.force = solstone journal setupは前回{ $completed_at }に正常に完了しました; すべてのステップを再実行します (--force)。
 
 journal.cli.setup.narrate.prior.clean.verify = solstone journal setupは前回{ $completed_at }に正常に完了しました; 現在の状態を確認しています。
 
 journal.cli.setup.narrate.prior.force.hint = すべてのステップを無条件に再実行するには--forceを使ってください。
 
-journal.cli.setup.narrate.prior.incomplete.header = solstone journal setupの前回の実行({ $started_at })で、次のステップが未完了でした:
+journal.cli.setup.narrate.prior.incomplete.header = solstone journal setupの前回の実行 ({ $started_at })で、次のステップが未完了でした:
 
-journal.cli.setup.narrate.prior.incomplete.hint = 再実行すると、状態を確認し、未完了の手順をもう一度実行します。
+journal.cli.setup.narrate.prior.incomplete.hint = 再実行すると、状態を確認し、未完了のステップをもう一度実行します。
 
-journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name }(失敗)
+journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (失敗)
 
 journal.cli.setup.narrate.sol.keeps.journal = このMac上のsolstoneがこのジャーナルをすでに管理しているため、セットアップはバックグラウンドランチャーをインストールしませんでした。{ $line_break }何かおかしい場合はsolstone journal doctorを実行してください。
 
@@ -2569,11 +2569,11 @@ journal.cli.setup.parser.path.encoding = { $journal_flag }を解決できませ�
 
 journal.cli.setup.parser.path.resolve = { $journal_flag }を解決できませんでした: { $error }
 
-journal.cli.setup.parser.port = { $port_flag }は{ $range }の範囲内である必要があります(入力値: { $value })
+journal.cli.setup.parser.port = { $port_flag }は{ $range }の範囲内である必要があります (入力値: { $value })
 
 journal.cli.setup.parser.sign.in.encoding = 引数{ $sign_in_flag }: { $on_value }または{ $off_value }を指定してください
 
-journal.cli.setup.parser.sign.in.invalid = 引数{ $sign_in_flag }: 無効な選択です: { $value }({ $choices }から選んでください)
+journal.cli.setup.parser.sign.in.invalid = 引数{ $sign_in_flag }: 無効な選択です: { $value } ({ $choices }から選んでください)
 
 journal.cli.setup.parser.sign.in.repeated = 引数{ $sign_in_flag }: 複数回指定できません
 
@@ -2581,7 +2581,7 @@ journal.cli.setup.parser.timeout = 引数{ $timeout_flag }: 無効な整数値�
 
 journal.cli.setup.parser.unknown = 認識できない引数です
 
-journal.cli.setup.parser.variant = 引数{ $variant_flag }: 無効な選択です: { $value }({ $choices }から選んでください)
+journal.cli.setup.parser.variant = 引数{ $variant_flag }: 無効な選択です: { $value } ({ $choices }から選んでください)
 
 journal.cli.setup.path.added = path: ~/.local/binをシェルのPATHに追加しました
 
@@ -2591,7 +2591,7 @@ journal.cli.setup.path.already = path: ~/.local/binはすでにPATHに含まれ�
 
 journal.cli.setup.path.manual = path: ~/.local/binをPATHに自動では追加できませんでした。この行をシェルのrcに手動で追加してください: export PATH="$HOME/.local/bin:$PATH"
 
-journal.cli.setup.path.windows = Windowsパッケージはsolstoneを直接公開するため、POSIXのPATHラッパーはインストールされませんでした。
+journal.cli.setup.path.windows = Windowsパッケージではsolstoneを直接使えるため、POSIXのPATHラッパーはインストールされませんでした。
 
 journal.cli.setup.plan.brain = このコンピューターでローカルモデルを実行できる場合はローカルプロバイダーのオプションを設定し、妨げるものがなければブートストラップします
 
@@ -2605,13 +2605,13 @@ journal.cli.setup.plan.identity.admission = アイデンティティの受け入
 
 journal.cli.setup.plan.install.models = 実行予定: { $binary } journal install-models --variant { $variant }
 
-journal.cli.setup.plan.journal = { $indent }ジャーナル: { $path }({ $source })
+journal.cli.setup.plan.journal = { $indent }ジャーナル: { $path } ({ $source })
 
 journal.cli.setup.plan.mode = { $indent }モード: { $mode }
 
-journal.cli.setup.plan.model.download.default = { $indent }モデルのダウンロード: セットアップの時間制限なし(デフォルト)
+journal.cli.setup.plan.model.download.default = { $indent }モデルのダウンロード: セットアップの時間制限なし (デフォルト)
 
-journal.cli.setup.plan.port = { $indent }ポート: { $value }({ $source })
+journal.cli.setup.plan.port = { $indent }ポート: { $value } ({ $source })
 
 journal.cli.setup.plan.service = ジャーナルサービスをインストールして起動する予定
 
@@ -2625,13 +2625,13 @@ journal.cli.setup.plan.source.checkout.true = { $indent }Gitのチェックア�
 
 journal.cli.setup.plan.step.header = [ステップ{ $index }/{ $total }] { $name }
 
-journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value }({ $source })
+journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value } ({ $source })
 
-journal.cli.setup.plan.variant = { $indent }variant: { $value }({ $source })
+journal.cli.setup.plan.variant = { $indent }variant: { $value } ({ $source })
 
 journal.cli.setup.plan.wrapper.unix = 管理対象のsolstoneおよびjournalラッパーを同一プロセス内で準備予定
 
-journal.cli.setup.plan.wrapper.windows = POSIXラッパーの準備をスキップ予定; Windowsパッケージはコマンドを直接公開します
+journal.cli.setup.plan.wrapper.windows = POSIXラッパーの準備をスキップ予定; Windowsパッケージではコマンドを直接使えます
 
 journal.cli.setup.plan.write.config = 書き込み予定: { $path }
 
@@ -2699,7 +2699,7 @@ journal.cli.speakers.pool.refusal.pool.write.failed = 声の一覧の遅れを�
 
 journal.cli.speakers.pool.refusal.pool.write.failed.kept = 声の一覧の遅れを取り戻す処理を拒否しました: 声の一覧を書き込めませんでした; 追加された分は残っています
 
-journal.cli.speakers.pool.refusal.progress.invalid = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルが無効です; ジャーナルからawareness/speaker_candidates_backfill.jsonを外すと安全に再開できます
+journal.cli.speakers.pool.refusal.progress.invalid = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルが無効です; ジャーナルからawareness/speaker_candidates_backfill.jsonを削除すると、安全に最初からやり直せます
 
 journal.cli.speakers.pool.refusal.progress.unreadable = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルを読み取れませんでした; ジャーナルのawarenessフォルダが読み取れるか確認してください
 
@@ -2709,7 +2709,7 @@ journal.cli.speakers.pool.refusal.progress.write.failed.kept = 声の一覧の�
 
 journal.cli.think.activity.blocked = アクティビティはブロックされています
 
-journal.cli.think.activity.body.data = このアクティビティはからだのデータである{ $provider }のワークアウトから来ています; これ以上の処理は行われません。
+journal.cli.think.activity.body.data = このアクティビティの元は、からだのデータである{ $provider }のワークアウトです; これ以上の処理は行われません。
 
 journal.cli.think.activity.day.missing = アクティビティの日付ファイルがありません: { $path }
 
@@ -2747,7 +2747,7 @@ journal.cli.think.activity.routing = 宣言を修正してから、この元の�
 
 journal.cli.think.activity.row.missing = アクティビティの行がありません: { $path }
 
-journal.cli.think.activity.settled = { $facet }/{ $activity }は確定しました: このアクティビティはからだのデータである{ $provider }のワークアウトから来ています; これ以上の処理は行われません。
+journal.cli.think.activity.settled = { $facet }/{ $activity }は確定しました: このアクティビティの元は、からだのデータである{ $provider }のワークアウトです; これ以上の処理は行われません。
 
 journal.cli.think.activity.state = アクティビティの状態を保存できませんでした: { $error }
 
@@ -2775,11 +2775,11 @@ journal.cli.think.daily.blockers.more = { $names }、ほか{ $count }件
 
 journal.cli.think.daily.incomplete = { $units ->
    *[other] { $blockers ->
-       *[other] { $phase }(1日単位の処理{ $units }件が未完了; 区間のブロッカー{ $blockers }件が残っています{ $details })
+       *[other] { $phase } (1日単位の処理{ $units }件が未完了; 区間のブロッカー{ $blockers }件が残っています{ $details })
     }
 }
 
-journal.cli.think.daily.incomplete.record = { $phase }(1日単位の処理{ $units }件が未完了; 区間のブロッカー{ $blockers }件が残っています{ $details })
+journal.cli.think.daily.incomplete.record = { $phase } (1日単位の処理{ $units }件が未完了; 区間のブロッカー{ $blockers }件が残っています{ $details })
 
 journal.cli.think.daily.inputs.changed = 1日全体の処理中に元の入力が変更されました
 
@@ -2791,7 +2791,7 @@ journal.cli.think.daily.snapshot.changed = 準備前に日次の証拠が変更�
 
 journal.cli.think.daily.snapshot.changed.after = 準備中に日次の証拠またはコントラクトが変更されました
 
-journal.cli.think.daily.snapshot.freeze = 日次入力の準備: { $error }
+journal.cli.think.daily.snapshot.freeze = 日次の入力を準備できませんでした: { $error }
 
 journal.cli.think.daily.snapshot.parent = 処理モジュールルートに親ディレクトリがありません
 
@@ -2801,13 +2801,13 @@ journal.cli.think.error = { $command }: { $message }
 
 journal.cli.think.error.with.log = { $primary }; { $log }
 
-journal.cli.think.health.day.invalid = 無効な日付{ $day }; 想定形式: { $date_format }
+journal.cli.think.health.day.invalid = 日付{ $day }は無効です; 想定形式: { $date_format }
 
 journal.cli.think.health.directory = ディレクトリ{ $path }を読み取れません: { $detail }
 
 journal.cli.think.health.marker = システムの状態マーカーエラー: { $detail }
 
-journal.cli.think.health.marker.atomic = システムの状態マーカーの公開に失敗しました: { $error }
+journal.cli.think.health.marker.atomic = システムの状態マーカーの反映に失敗しました: { $error }
 
 journal.cli.think.health.marker.fingerprint = システムの状態マーカーのフィンガープリント読み取りに失敗しました: { $detail }
 
@@ -2829,7 +2829,7 @@ journal.cli.think.health.source = 状態ログのソースエラー: { $detail }
 
 journal.cli.think.help = usage: { $syntax }
 
-journal.cli.think.host.sense.missing = ホスト型のSense実行プログラムを利用できません
+journal.cli.think.host.sense.missing = ホスト型のSense実行プログラムは利用できません
 
 journal.cli.think.intent.gone = 破壊的な依頼はもう待機中ではありません
 
@@ -2837,9 +2837,9 @@ journal.cli.think.log.activity.join = { $command }: 遅れて届いた{ $day }/{
 
 journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment }はリアルタイムのアクティビティ状態を進めません
 
-journal.cli.think.log.activity.replay = { $command }: 遅れて届いた{ $day }/{ $segment }をストリームの日付で再生し直します
+journal.cli.think.log.activity.replay = { $command }: 遅れて届いた{ $day }/{ $segment }をストリームの日付で処理し直します
 
-journal.cli.think.log.activity.turn = 順番なしで{ $stream }のアクティビティ状態を進めています: { $error }
+journal.cli.think.log.activity.turn = 順番を確保できないまま、{ $stream }のアクティビティ状態を進めています: { $error }
 
 journal.cli.think.log.budget = 思考の結果が動作ログのレコード上限を超えています
 
@@ -2855,31 +2855,31 @@ journal.cli.think.log.day.local = 無効なローカルの日付です
 
 journal.cli.think.log.display.metadata = { $path }の表示メタデータを保存できませんでした: { $error }
 
-journal.cli.think.log.failed = 思考の実行ログ{ $path }に失敗しました: { $detail }
+journal.cli.think.log.failed = 思考の実行ログ{ $path }でエラーが発生しました: { $detail }
 
 journal.cli.think.log.failure.lock = 思考の実行ログの失敗ロックが破損扱いです
 
-journal.cli.think.log.held.release = { $segment }の保留中{ $name }を解除できませんでした: { $error }
+journal.cli.think.log.held.release = { $segment }の保留中の{ $name }を解除できませんでした: { $error }
 
 journal.cli.think.log.lock = 思考の実行ログのロックが破損扱いです
 
 journal.cli.think.log.name.answers = 名前の回答: 変更{ $answers }件、再判定したアクティビティ{ $judged }件、変更{ $changed }件、待機中{ $waiting }件
 
 journal.cli.think.log.provider = { $left ->
-   *[other] 思考プロバイダーを利用できません; 区間{ $left }個が次回の実行を待っています
+   *[other] 思考プロバイダーは利用できません; 区間{ $left }個が次回の実行を待っています
 }
 
-journal.cli.think.log.provider.record = 思考プロバイダーを利用できません; 区間{ $left }個が次回の実行を待っています
+journal.cli.think.log.provider.record = 思考プロバイダーは利用できません; 区間{ $left }個が次回の実行を待っています
 
 journal.cli.think.log.reconciliation = 再試行の照合に失敗しました: { $error }
 
-journal.cli.think.log.segment.turn = 順番なしで{ $day }/{ $segment }を思考しています: { $error }
+journal.cli.think.log.segment.turn = 順番を確保できないまま、{ $day }/{ $segment }を思考しています: { $error }
 
-journal.cli.think.log.work.discovery = 処理の発見: { $days }日中{ $inspected }日を{ $elapsed } msで走査し、{ $handed }件のタスクを順番待ちへランク付けしました
+journal.cli.think.log.work.discovery = 処理の発見: { $days }日中{ $inspected }日を{ $elapsed } msで走査し、順番待ちに入れるタスク{ $handed }件に優先順位を付けました
 
 journal.cli.think.markdown.entities = Senseエンティティ
 
-journal.cli.think.markdown.entity = { $kind }: { $name }(役割={ $role }、ソース={ $source }): { $context }
+journal.cli.think.markdown.entity = { $kind }: { $name } (役割={ $role }、ソース={ $source }): { $context }
 
 journal.cli.think.markdown.object.both = { $frames ->
    *[other] { $photos ->
@@ -2889,7 +2889,7 @@ journal.cli.think.markdown.object.both = { $frames ->
 
 journal.cli.think.markdown.object.both.maximum = { $frames ->
    *[other] { $photos ->
-       *[other] { $class }: 画面の画像{ $frames }枚と写真{ $photos }枚(同時最大{ $most })
+       *[other] { $class }: 画面の画像{ $frames }枚と写真{ $photos }枚 (同時最大{ $most })
     }
 }
 
@@ -2898,7 +2898,7 @@ journal.cli.think.markdown.object.frames = { $frames ->
 }
 
 journal.cli.think.markdown.object.frames.maximum = { $frames ->
-   *[other] { $class }: 画面の画像{ $frames }枚(同時最大{ $most })
+   *[other] { $class }: 画面の画像{ $frames }枚 (同時最大{ $most })
 }
 
 journal.cli.think.markdown.object.photos = { $photos ->
@@ -2906,7 +2906,7 @@ journal.cli.think.markdown.object.photos = { $photos ->
 }
 
 journal.cli.think.markdown.object.photos.maximum = { $photos ->
-   *[other] { $class }: 写真{ $photos }枚(同時最大{ $most })
+   *[other] { $class }: 写真{ $photos }枚 (同時最大{ $most })
 }
 
 journal.cli.think.markdown.objects = オブジェクト
@@ -2915,7 +2915,7 @@ journal.cli.think.markdown.partial.counts = 含めなかったもの: { $details
 
 journal.cli.think.markdown.partial.input = 含めなかったもの: 一部の入力が収まりませんでした。この結果は入力の一部から作成されました。
 
-journal.cli.think.markdown.partial.story = この内容と、一緒に保存されたものは、アクティビティの全体ではなく一部から作成されました。
+journal.cli.think.markdown.partial.story = このまとめの文章と、一緒に保存されたものは、アクティビティの全体ではなく一部から作成されました。
 
 journal.cli.think.markdown.quotes = 引用
 
@@ -2950,7 +2950,7 @@ journal.cli.think.plan.activity.count = 区間: { $segments }
 journal.cli.think.plan.activity.empty = アクティビティの種類'{ $kind }'に一致するエージェントはありません
 
 journal.cli.think.plan.activity.heading = { $operation ->
-    [refresh] 日付{ $day } { $activity_flag } { $activity } { $facet_flag } { $facet }(更新)
+    [refresh] 日付{ $day } { $activity_flag } { $activity } { $facet_flag } { $facet } (更新)
    *[ordinary] 日付{ $day } { $activity_flag } { $activity } { $facet_flag } { $facet }
 }
 
@@ -2970,15 +2970,15 @@ journal.cli.think.plan.cadence.fire.record = 実行  { $name }: 期間: 区間{ 
 
 journal.cli.think.plan.cadence.idle = 処理なし { $name }: 前回の定期実行以降の新しい処理はありません
 
-journal.cli.think.plan.cadence.skip = スキップ  { $name }: 間隔未経過({ $seconds }秒 < { $minutes }分)
+journal.cli.think.plan.cadence.skip = スキップ  { $name }: 間隔未経過 ({ $seconds }秒 < { $minutes }分)
 
 journal.cli.think.plan.day = 日付{ $day }
 
-journal.cli.think.plan.day.refresh = 日付{ $day }(更新)
+journal.cli.think.plan.day.refresh = 日付{ $day } (更新)
 
 journal.cli.think.plan.day.segment = 日付{ $day } 区間{ $segment }
 
-journal.cli.think.plan.day.segment.refresh = 日付{ $day } 区間{ $segment }(更新)
+journal.cli.think.plan.day.segment.refresh = 日付{ $day } 区間{ $segment } (更新)
 
 journal.cli.think.plan.empty.cadence = スケジュール{ $cadence }のプロンプトはありません
 
@@ -2993,9 +2993,9 @@ journal.cli.think.plan.flush.talent = { $kind ->
    *[agent] エージェント  { $name }
 }
 
-journal.cli.think.plan.idle = 操作なしの区間: スタブのみ書き込む({ $refresh_flag }指定時を除く)
+journal.cli.think.plan.idle = 操作なしの区間: スタブのみ書き込む ({ $refresh_flag }指定時を除く)
 
-journal.cli.think.plan.orchestrator = Senseオーケストレーター(線形):
+journal.cli.think.plan.orchestrator = Senseオーケストレーター (線形):
 
 journal.cli.think.plan.post.indexer = 後処理: { $command }
 
@@ -3013,57 +3013,57 @@ journal.cli.think.plan.reprocess.record = 日付{ $day }: 区間{ $count }個を
 
 journal.cli.think.plan.schedule.empty = スケジュール{ $schedule }のプロンプトはありません
 
-journal.cli.think.plan.segment.row = [{ $index }/{ $total }] { $segment }({ $start }-{ $end }) stream={ $stream }
+journal.cli.think.plan.segment.row = [{ $index }/{ $total }] { $segment } ({ $start }-{ $end }) stream={ $stream }
 
 journal.cli.think.plan.skip = スキップ { $name }: アクティビティなし: { $facets }
 
 journal.cli.think.plan.state = アクティビティの状態マシン: 区間ごとに更新
 
 journal.cli.think.plan.step.entities = { $presence ->
-    [existing] { $step }. { $name }({ $kind }/{ $format })(既存): 操作なし以外では常に実行
-    [new] { $step }. { $name }({ $kind }/{ $format })(新規): 操作なし以外では常に実行
-   *[plain] { $step }. { $name }({ $kind }/{ $format }): 操作なし以外では常に実行
+    [existing] { $step }. { $name } ({ $kind }/{ $format })(既存): 操作なし以外では常に実行
+    [new] { $step }. { $name } ({ $kind }/{ $format })(新規): 操作なし以外では常に実行
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }): 操作なし以外では常に実行
 }
 
 journal.cli.think.plan.step.possible = { $presence ->
-    [existing] { $step }. { $name }({ $kind }/{ $format })(既存): 発話の文字起こしがある場合(区間の条件にはなりません)
-    [new] { $step }. { $name }({ $kind }/{ $format })(新規): 発話の文字起こしがある場合(区間の条件にはなりません)
-   *[plain] { $step }. { $name }({ $kind }/{ $format }): 発話の文字起こしがある場合(区間の条件にはなりません)
+    [existing] { $step }. { $name } ({ $kind }/{ $format })(既存): 発話の文字起こしがある場合 (区間の条件にはなりません)
+    [new] { $step }. { $name } ({ $kind }/{ $format })(新規): 発話の文字起こしがある場合 (区間の条件にはなりません)
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }): 発話の文字起こしがある場合 (区間の条件にはなりません)
 }
 
 journal.cli.think.plan.step.screen = { $presence ->
-    [existing] { $step }. { $name }({ $kind }/{ $format })(既存): { $recommend_screen_record }の場合
-    [new] { $step }. { $name }({ $kind }/{ $format })(新規): { $recommend_screen_record }の場合
-   *[plain] { $step }. { $name }({ $kind }/{ $format }): { $recommend_screen_record }の場合
+    [existing] { $step }. { $name } ({ $kind }/{ $format })(既存): { $recommend_screen_record }の場合
+    [new] { $step }. { $name } ({ $kind }/{ $format })(新規): { $recommend_screen_record }の場合
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }): { $recommend_screen_record }の場合
 }
 
 journal.cli.think.plan.step.sense = { $presence ->
-    [existing] { $step }. { $name }({ $kind }/{ $format })(既存): 必須
-    [new] { $step }. { $name }({ $kind }/{ $format })(新規): 必須
-   *[plain] { $step }. { $name }({ $kind }/{ $format }): 必須
+    [existing] { $step }. { $name } ({ $kind }/{ $format })(既存): 必須
+    [new] { $step }. { $name } ({ $kind }/{ $format })(新規): 必須
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }): 必須
 }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name }({ $kind }/{ $format })(既存): 音声の埋め込みベクトルがある場合
-    [new] { $step }. { $name }({ $kind }/{ $format })(新規): 音声の埋め込みベクトルがある場合
-   *[plain] { $step }. { $name }({ $kind }/{ $format }): 音声の埋め込みベクトルがある場合
+    [existing] { $step }. { $name } ({ $kind }/{ $format })(既存): 音声の埋め込みベクトルがある場合
+    [new] { $step }. { $name } ({ $kind }/{ $format })(新規): 音声の埋め込みベクトルがある場合
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }): 音声の埋め込みベクトルがある場合
 }
 
 journal.cli.think.plan.table.facet = { $row ->
-    [generator_existing] 生成  { $name }/{ $facet }(既存)
-    [generator_new] 生成  { $name }/{ $facet }(新規)
+    [generator_existing] 生成  { $name }/{ $facet } (既存)
+    [generator_new] 生成  { $name }/{ $facet } (新規)
     [generator_plain] 生成  { $name }/{ $facet }
-    [agent_existing] エージェント  { $name }/{ $facet }(既存)
-    [agent_new] エージェント  { $name }/{ $facet }(新規)
+    [agent_existing] エージェント  { $name }/{ $facet } (既存)
+    [agent_new] エージェント  { $name }/{ $facet } (新規)
    *[agent_plain] エージェント  { $name }/{ $facet }
 }
 
 journal.cli.think.plan.table.talent = { $row ->
-    [generator_existing] 生成  { $name }(既存)
-    [generator_new] 生成  { $name }(新規)
+    [generator_existing] 生成  { $name } (既存)
+    [generator_new] 生成  { $name } (新規)
     [generator_plain] 生成  { $name }
-    [agent_existing] エージェント  { $name }(既存)
-    [agent_new] エージェント  { $name }(新規)
+    [agent_existing] エージェント  { $name } (既存)
+    [agent_new] エージェント  { $name } (新規)
    *[agent_plain] エージェント  { $name }
 }
 
@@ -3075,7 +3075,7 @@ journal.cli.think.plan.total.record = 合計: エージェント{ $total }件
 
 journal.cli.think.plan.weekly = 日付{ $day }: 週次エージェント
 
-journal.cli.think.preflight.disk = ジャーナルがあるディスクの空き容量が不足しています({ $detail })。修復方法: そのディスクの空き容量を増やしてから、ジャーナルをもう一度起動してください。
+journal.cli.think.preflight.disk = ジャーナルがあるディスクの空き容量が不足しています ({ $detail })。修復方法: そのディスクの空き容量を増やしてから、ジャーナルをもう一度起動してください。
 
 journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; 管理された経路を使うか、そのプロセスを正常に停止してください
 
@@ -3133,7 +3133,7 @@ journal.cli.think.retry.raw.receipt.changed = ネイティブの完了の控え�
 
 journal.cli.think.retry.raw.receipt.missing = ネイティブの完了の控えがありません
 
-journal.cli.think.retry.raw.receipt.unpublished = ネイティブの書き込み側がこの再試行の完了の控えをまだ公開していません
+journal.cli.think.retry.raw.receipt.unpublished = ネイティブの書き込み側がこの再試行の完了の控えをまだ反映していません
 
 journal.cli.think.retry.raw.receipt.unreadable = ネイティブの完了の控えを読み取れません
 
@@ -3159,7 +3159,7 @@ journal.cli.think.retry.talent.skipped = 保留中の処理モジュールを再
 
 journal.cli.think.routing.log.malformed = 形式が正しくない状態ログから経路の復旧を読み取れません
 
-journal.cli.think.routing.source.invalid = 残っている経路のソースが無効です
+journal.cli.think.routing.source.invalid = 保存されている経路のソースが無効です
 
 journal.cli.think.segment.ambiguous = { $count ->
    *[other] あいまいな区間{ $day }/{ $segment }: { $count }件のストリームがこの名前を共有しています
@@ -3169,7 +3169,7 @@ journal.cli.think.sense.complete = バッチ処理が完了しました
 
 journal.cli.think.sense.config.concurrency = sense: 無効な{ $handler }.{ $setting }です; デフォルトの1を使います
 
-journal.cli.think.sense.config.read = sense: ジャーナルの構成を利用できません: { $error }
+journal.cli.think.sense.config.read = sense: ジャーナルの構成は利用できません: { $error }
 
 journal.cli.think.sense.config.runtime = sense: 無効な{ $handler }.{ $setting }です; デフォルトの{ $seconds }秒を使います
 
@@ -3186,7 +3186,7 @@ journal.cli.think.sense.deferred = { $quantity ->
 journal.cli.think.sense.dry.empty = 未処理のファイルは見つかりませんでした
 
 journal.cli.think.sense.dry.would.process = { $quantity ->
-   *[other] { $count }個のファイルを処理する予定です({ $breakdown }):
+   *[other] { $count }個のファイルを処理する予定です ({ $breakdown }):
 }
 
 journal.cli.think.sense.error.delete = { $path }を削除できませんでした: { $error }
@@ -3201,14 +3201,14 @@ journal.cli.think.sense.error.join = Senseワーカーが正常に停止しま�
 
 journal.cli.think.sense.error.lease = senseバッチリースエラー: { $error }
 
-journal.cli.think.sense.error.runtime = バッチのcallosumランタイムを利用できません
+journal.cli.think.sense.error.runtime = バッチのcallosumランタイムは利用できません
 
 journal.cli.think.sense.error.scan = { $path }をスキャンできませんでした: { $error }
 
 journal.cli.think.sense.error.timeout = senseバッチが{ $duration }後にタイムアウトしました
 
 journal.cli.think.sense.files = { $quantity ->
-   *[other] 処理対象の未処理ファイルが{ $count }個見つかりました({ $extensions })
+   *[other] 処理対象の未処理ファイルが{ $count }個見つかりました ({ $extensions })
 }
 
 journal.cli.think.sense.interrupted.write = { $path }への{ $event }イベントの保存に失敗しました: { $error }
@@ -3224,7 +3224,7 @@ journal.cli.think.sense.processing.day = { $quantity ->
 }
 
 journal.cli.think.sense.processing.segment = { $quantity ->
-   *[other] 日付{ $day }(区間: { $segment })のファイルを並列ジョブ{ $jobs }件で処理しています
+   *[other] 日付{ $day } (区間: { $segment })のファイルを並列ジョブ{ $jobs }件で処理しています
 }
 
 journal.cli.think.sense.refused = senseバッチを拒否しました: { $reason }
@@ -3259,13 +3259,13 @@ journal.cli.think.sense.retry.mismatch = ネイティブ失敗ハンドラーが
 
 journal.cli.think.sense.worker.authority = { $handler }の起動権限が管理されていませんでした
 
-journal.cli.think.sense.worker.deferred = 延期(終了コード{ $code })
+journal.cli.think.sense.worker.deferred = 延期 (終了コード{ $code })
 
 journal.cli.think.sense.worker.detail = sense: day={ $day } stream={ $stream } segment={ $segment } file={ $file } error={ $error }
 
 journal.cli.think.sense.worker.exit = { $handler } 終了コード{ $code }
 
-journal.cli.think.sense.worker.failed = 失敗(終了コード{ $code })
+journal.cli.think.sense.worker.failed = 失敗 (終了コード{ $code })
 
 journal.cli.think.sense.worker.launch = { $handler }の起動に失敗しました
 
@@ -3275,15 +3275,15 @@ journal.cli.think.sense.worker.log.tail = sense: ハンドラー診断 log={ $lo
 
 journal.cli.think.sense.worker.log.unreadable = sense: ハンドラー診断 log={ $log } 読み取り不可: { $error }
 
-journal.cli.think.sense.worker.output.incomplete = { $handler }は終了コード0で終了しましたが、出力が未完了です(解析出力が不完全): { $path }
+journal.cli.think.sense.worker.output.incomplete = { $handler }は終了コード0で終了しましたが、出力が未完了です (解析出力が不完全): { $path }
 
 journal.cli.think.sense.worker.output.nonregular = { $handler }は終了コード0で終了しましたが、通常の出力ファイルがありません: { $path }
 
-journal.cli.think.sense.worker.output.unfinished = { $handler }は終了コード0で終了しましたが、出力が未完了です({ $reason }): { $path }
+journal.cli.think.sense.worker.output.unfinished = { $handler }は終了コード0で終了しましたが、出力が未完了です ({ $reason }): { $path }
 
 journal.cli.think.sense.worker.output.unreadable = { $handler }は終了コード0で終了しましたが、読み取れる出力{ $path }がありません: { $error }
 
-journal.cli.think.sense.worker.pool = { $handler }プールを利用できません
+journal.cli.think.sense.worker.pool = { $handler }プールは利用できません
 
 journal.cli.think.sense.worker.program.executable = { $handler }ディスパッチャーのcurrent_exeに失敗しました: { $error }
 
@@ -3305,7 +3305,7 @@ journal.cli.think.sense.worker.watchdog = ウォッチドッグまたはプロ�
 
 journal.cli.think.settle.save = アクティビティの確定状態を保存できませんでした: { $error }
 
-journal.cli.think.updated.capability = このプラットフォームでは遅れを取り戻す機能を利用できません
+journal.cli.think.updated.capability = このプラットフォームでは遅れを取り戻す機能は利用できません
 
 journal.cli.think.updated.conflict = { $updated_flag }は{ $options }と同時に指定できません
 
