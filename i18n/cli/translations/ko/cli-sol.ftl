@@ -156,7 +156,7 @@ journal.cli.backup.offload.restore.day.required = 날짜 또는 { $all_flag } �
 
 journal.cli.backup.offload.restore.heading = 백업으로 옮긴 파일 복원:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = 내 저널이 일부 파일이 어느 백업에 있는지 알 수 없어 그 파일은 복원하지 않았습니다
+journal.cli.backup.offload.restore.reason.archive.unbound = 일부 파일이 어느 백업에 있는지 내 저널이 알 수 없어 그 파일은 복원하지 않았습니다
 
 journal.cli.backup.offload.restore.reason.auth.failed = 내 저널이 사용하는 키로 백업을 열지 못했습니다
 
@@ -200,7 +200,7 @@ journal.cli.backup.offload.restore.reason.restore.held = 내 저널이 복원을
 
 journal.cli.backup.offload.restore.reason.restore.not.published = 이번에는 파일 하나 이상을 내 저널에 되돌려 놓지 못했고 그 자리에 아무것도 넣지 않았습니다. 나중에 다시 시도하세요
 
-journal.cli.backup.offload.restore.reason.segment.identity = 내 저널이 일부 파일이 저널의 어느 녹음·녹화에 속하는지 찾지 못해 그 파일은 복원하지 않았습니다
+journal.cli.backup.offload.restore.reason.segment.identity = 일부 파일이 저널의 어느 녹음·녹화에 속하는지 내 저널이 찾지 못해 그 파일은 복원하지 않았습니다
 
 journal.cli.backup.offload.restore.reason.segment.missing = 일부 파일이 속한 녹음·녹화가 더 이상 내 저널에 없어 그 파일은 복원하지 않았습니다
 
@@ -228,11 +228,11 @@ journal.cli.backup.output.json = { $json_format } 출력을 만들지 못했습�
 
 journal.cli.backup.pause.already = 백업이 이미 일시 중지되어 있습니다.
 
-journal.cli.backup.pause.complete = 백업을 일시 중지했습니다. 다시 시작하려면 `{ $command_resume }` 명령을 실행하세요.
+journal.cli.backup.pause.complete = 백업을 일시 중지했습니다. 재개하려면 `{ $command_resume }` 명령을 실행하세요.
 
 journal.cli.backup.pause.off = 백업이 꺼져 있어 일시 중지할 것이 없습니다.
 
-journal.cli.backup.paused = 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 다시 시작하려면 `{ $resume }` 명령을 실행하세요.
+journal.cli.backup.paused = 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 재개하려면 `{ $resume }` 명령을 실행하세요.
 
 journal.cli.backup.payload.backend = 저장소 유형이 없습니다.
 
@@ -376,7 +376,7 @@ journal.cli.backup.restore.failure.timeout = 복원 실패: 실행 시간이 너
 
 journal.cli.backup.restore.failure.unknown.code = 복원 실패: 이유를 남기지 않고 중지되었습니다({ $code }). { $counters }.
 
-journal.cli.backup.restore.hosted.choose.ambiguous = 스냅샷 '{ $snapshot }'에 일치하는 백업이 둘 이상이어서 복원 대상으로 선택할 수 없습니다.
+journal.cli.backup.restore.hosted.choose.ambiguous = '{ $snapshot }' 스냅샷과 일치하는 백업이 둘 이상이어서 복원 대상으로 선택할 수 없습니다.
 
 journal.cli.backup.restore.hosted.choose.cancelled = 백업을 선택하기 전에 복원이 취소되었습니다.
 
@@ -386,7 +386,7 @@ journal.cli.backup.restore.hosted.choose.heading = 사용 가능한 백업:
 
 journal.cli.backup.restore.hosted.choose.invalid = 목록의 번호나 스냅샷 ID를 입력하세요. 취소하려면 { $quit } 키를 입력하세요.
 
-journal.cli.backup.restore.hosted.choose.missing = 스냅샷 '{ $snapshot }'에 일치하는 백업을 찾지 못했습니다.
+journal.cli.backup.restore.hosted.choose.missing = '{ $snapshot }' 스냅샷과 일치하는 백업을 찾지 못했습니다.
 
 journal.cli.backup.restore.hosted.choose.noninteractive = 사용 가능한 백업이 여러 개 있습니다. { $flag } 옵션을 붙여 다시 실행해 하나를 선택하세요.
 
@@ -418,7 +418,7 @@ journal.cli.backup.restore.hosted.error.subscription = 암호화 백업이 아�
 
 journal.cli.backup.restore.hosted.error.timeout = 복원 승인을 기다리다가 시간이 초과되었습니다.
 
-journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }{ $company }가 운영하는 암호화 백업을 초기 설정 중에 또는 그 백업의 복구가 일시 중지된 동안 복원합니다. 실행 중인 저널의 로컬 연결을 사용합니다.{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_file }  파일에서 복구 키 읽기{ $line_break }  { $flag_stdin }        표준 입력에서 복구 키 읽기{ $line_break }  { $flag_snap }           복원할(복구에서는 확인할) 스냅샷 ID{ $line_break }  { $flag_sub }       예상 하위 트리 확인{ $line_break }  { $flag_wait }       서비스 포털 승인을 기다리는 초(기본값 900){ $line_break }  { $flag_poll }      상태 확인 사이의 초(기본값 2){ $line_break }  { $flag_no_qr }                     터미널 QR 코드 출력 건너뛰기{ $line_break }  { $flag_ascii }                  터미널 QR 코드를 일반 ASCII로 그리기{ $line_break }  { $flag_json }                      JSON 결과 하나 출력(승인 링크는 stderr로 출력)
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }{ $company }가 운영하는 암호화 백업을 초기 설정 중에 또는 그 백업의 복구가 일시 중지된 동안 복원합니다. 실행 중인 저널의 로컬 연결을 사용합니다.{ $line_break }{ $line_break }옵션:{ $line_break }  { $flag_file }  파일에서 복구 키 읽기{ $line_break }  { $flag_stdin }        표준 입력에서 복구 키 읽기{ $line_break }  { $flag_snap }           복원할(복구에서는 확인할) 스냅샷 ID{ $line_break }  { $flag_sub }       예상 하위 트리 확인{ $line_break }  { $flag_wait }       서비스 포털 승인 대기 시간(초, 기본값 900){ $line_break }  { $flag_poll }      상태 확인 간격(초, 기본값 2){ $line_break }  { $flag_no_qr }                     터미널 QR 코드 출력 건너뛰기{ $line_break }  { $flag_ascii }                  터미널 QR 코드를 일반 ASCII로 그리기{ $line_break }  { $flag_json }                      JSON 결과 하나 출력(승인 링크는 stderr로 출력)
 
 journal.cli.backup.restore.hosted.portal = 서비스 포털에서 복원을 승인하세요(어떤 브라우저든 가능): { $url }
 
@@ -1326,7 +1326,7 @@ journal.cli.segment.path.syntax = 구간 경로는 { $path_form } 형식이어�
 
 journal.cli.segment.relocation.deleted = 소유자가 구간을 삭제했습니다
 
-journal.cli.segment.relocation.glow = 이것은 glow입니다. glow는 새 위치로 옮길 수 없고 처음 있던 곳으로만 되돌릴 수 있습니다. 아무것도 변경하지 않았습니다.
+journal.cli.segment.relocation.glow = 이 구간은 glow입니다. glow는 새 위치로 옮길 수 없고 처음 있던 곳으로만 되돌릴 수 있습니다. 아무것도 변경하지 않았습니다.
 
 journal.cli.segment.relocation.location = 구간 위치가 계획한 이동과 일치하지 않습니다
 
@@ -1406,7 +1406,7 @@ journal.cli.sol.call.body.coverage = 데이터 범위: { $start }~{ $end }
 
 journal.cli.sol.call.body.day = 날짜: { $day }
 
-journal.cli.sol.call.body.days = 날짜: { $days }
+journal.cli.sol.call.body.days = 일수: { $days }
 
 journal.cli.sol.call.body.entries = 항목: { $count }
 
@@ -1680,7 +1680,7 @@ journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
 
 journal.cli.sol.entities.network.seen.seen = seen={ $day }
 
-journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }'에 저장된 순간을 읽지 못했습니다. 파일의 { $line_str }번째 줄이 올바르지 않습니다. 아무것도 변경하지 않았습니다.
+journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }'의 저장된 순간을 읽지 못했습니다. 파일의 { $line_str }번째 줄이 올바르지 않습니다. 아무것도 변경하지 않았습니다.
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
    *[other] '{ $facet }' 패싯에 있는 '{ $name }'의 순간 { $total }개, 최신순:
@@ -1784,7 +1784,7 @@ journal.cli.sol.entities.search.facets = { $spacing_4 }패싯: { $facets }
 
 journal.cli.sol.entities.search.index.busy = 색인이 진행 중인 동안에는 개체 검색을 사용할 수 없습니다. 색인이 끝나면 다시 시도하세요.
 
-journal.cli.sol.entities.search.index.stale = 개체 검색 색인이 오래되었습니다. `{ $command }` 명령을 실행하고 다시 시도하세요.
+journal.cli.sol.entities.search.index.stale = 개체 검색 색인이 최신이 아닙니다. `{ $command }` 명령을 실행하고 다시 시도하세요.
 
 journal.cli.sol.entities.search.index.unavailable = 개체 검색 색인을 사용할 수 없습니다. `{ $command }` 명령을 실행하고 다시 시도하세요.
 
