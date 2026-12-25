@@ -36,6 +36,10 @@
   // one that then says a name.
   let unnamedOn = null;
   let unproved = false;
+  // The stream on which the journal last said whose it is.
+  let heardOn = null;
+  let hearTimer = null;
+  let hearWait = 0;
   let checked = 0;
   let lastClock = Date.now();
   let sequence = 0;
@@ -533,8 +537,9 @@
   // It has no name while its identity can't be read, and that is no other one.
   function answeredBy(name) {
     if (!name) return;
+    const stream = window.appEvents?.openStream?.() || null;
+    if (name !== 'unmarked' || !journal) heardOn = stream;
     if (!journal) {
-      const stream = window.appEvents?.openStream?.() || null;
       if (!unnamedOn && window.appEvents?.streams?.() === 1 && (journalName === null || name === 'unmarked')) unnamedOn = stream;
       // Without a stream an answer with no name settles nothing yet.
       if (journalName !== null && (stream ? stream !== unnamedOn : name !== 'unmarked')) unproved = true;
@@ -545,6 +550,17 @@
     journal = name;
     if (!another) return;
     startOver('/');
+  }
+  // Behind a new stream there can be another journal. The page asks as the stream
+  // opens, and when that gets no usable answer it goes on asking, less and less often,
+  // or it would stay on the screen as the old one's until the owner's next move.
+  function hearAgain() {
+    clearTimeout(hearTimer);
+    const stream = window.appEvents?.openStream?.() || null;
+    if (!stream || stream === heardOn) hearWait = 0;
+    if (!stream || stream === heardOn || left || suspended || document.hidden) return;
+    hearWait = Math.min(hearWait * 2 || 2000, 60000);
+    hearTimer = setTimeout(() => { if (!refresh(true)) hearAgain(); }, hearWait);
   }
   // Leaves everything of this page's journal behind and opens `path` in a new page.
   function startOver(path) {
@@ -704,6 +720,7 @@
         if (ticket === sequence && (policy?.enabled || covered())) failed(false);
       } finally {
         if (ticket === sequence) pending = null;
+        hearAgain();
       }
     })();
     pending = job;

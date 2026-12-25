@@ -350,8 +350,13 @@
   function dialogOnTop() {
     const native = Array.from(document.querySelectorAll('dialog[open]')).filter((node) => node.id !== 'dashboard-lock-screen').pop();
     const dialog = native || document.querySelector('[data-convey-active-dialog]');
-    return dialog && !dialog.closest('.sol-glance') ? dialog : null;
+    return dialog && !dialog.closest('.sol-glance') && !cameByLink(dialog) ? dialog : null;
   }
+
+  // A narrow page opens a detail in a sheet. The one a link opened is the page the
+  // owner came to, with the way back in its head, and no layer over it.
+  const cameByLink = (dialog) => !!dialog.querySelector('[data-view-return]')
+    && window.solPlaces.linkFrom(position) === position - 1;
 
   // As Escape does it. A script's Escape closes no native dialog, so that one is
   // asked, and can say no as it does to the key.

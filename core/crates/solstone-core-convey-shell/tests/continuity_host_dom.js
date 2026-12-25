@@ -643,6 +643,40 @@ test('journal: what comes out of the page\'s memory goes on only in the journal 
   assert.deepStrictEqual(page.assigned, ['/']);
 });
 
+test('journal: behind a new stream the page asks until the journal has said its name', async () => {
+  for (const [how, answers] of [
+    ['no answer', (call) => call.respond(503)],
+    ['an answer without its name', (call, page) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: 'unmarked' }))]
+  ]) {
+    const page = await pageOf('one');
+    const quiet = policyReads(page);
+    await page.clock.advance(10_000);
+    assert.strictEqual(policyReads(page), quiet, `${how}: nothing is asked on a stream it was heard on`);
+    page.policyAnswers = false;
+    page.sources[0].onerror({});
+    await page.clock.advance(1000);
+    page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200));
+    await page.clock.advance(1000);
+    assert.strictEqual(page.sources.length, 2, how);
+    page.sources[1].open();
+    const open = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+    for (const wait of [0, 2000, 4000]) {
+      await page.clock.advance(wait);
+      assert.strictEqual(open().length, 1, `${how}, after ${wait}`);
+      open().forEach((call) => answers(call, page));
+      await flush();
+      assert.deepStrictEqual(page.left, [], how);
+    }
+    page.policyAnswers = true;
+    page.policy.journal_id = 'two';
+    await page.clock.advance(8000);
+    assert.deepStrictEqual([page.left, page.assigned], [[0], ['/']], how);
+    const over = policyReads(page);
+    await page.clock.advance(120_000);
+    assert.strictEqual(policyReads(page), over, `${how}: and then no more`);
+  }
+});
+
 test('journal: one that never had a name is known by the page\'s first stream alone', async () => {
   // Each step is a new stream ('open'), its end ('cut'), or a name it answers with.
   // The last is what is said of it, now and from then on.

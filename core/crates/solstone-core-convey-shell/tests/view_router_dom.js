@@ -6971,6 +6971,47 @@ asyncCase('a phone\'s Back: a view\'s own dialog hears it with nothing in focus'
   assert.ok(!dialog.isConnected);
 });
 
+asyncCase('a phone\'s Back: the sheet a link opened goes back along the link, and one opened there closes first', async () => {
+  const page = await keeperPage();
+  const router = page.window.solRouter;
+  const sheet = (withReturn) => {
+    const node = page.document.createElement('div');
+    node.setAttribute('data-convey-active-dialog', '');
+    if (withReturn) {
+      const slot = page.document.createElement('div');
+      slot.setAttribute('data-view-return', '');
+      node.appendChild(slot);
+    }
+    page.main().appendChild(node);
+    return node;
+  };
+  await page.press('/app/agents/?about=3');
+  const linked = sheet(true);
+  // A question over it, or a glance, is a layer as ever.
+  linked.removeAttribute('data-convey-active-dialog');
+  const over = sheet(false);
+  assert.strictEqual(router.backState(), 'layer');
+  over.remove();
+  linked.setAttribute('data-convey-active-dialog', '');
+  const close = router.holdBack(() => {});
+  assert.strictEqual(router.backState(), 'layer');
+  close();
+  await page.clock.advance(50);
+  assert.deepStrictEqual([router.backState(), router.back()], ['link', true]);
+  await page.clock.advance(50);
+  assert.strictEqual(page.address(), '/app/support/');
+  // Another dialog over that sheet, and a sheet the owner opened in the view.
+  await page.press('/app/agents/?about=3');
+  sheet(true).remove();
+  page.kept.agents.ctx.history.push('/app/agents/?about=4');
+  const own = sheet(true);
+  assert.strictEqual(router.backState(), 'layer');
+  own.remove();
+  await page.back();
+  sheet(false);
+  assert.strictEqual(router.backState(), 'layer');
+});
+
 asyncCase('a phone\'s Back: a second press before the first has settled does nothing more', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;
