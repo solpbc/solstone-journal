@@ -28030,9 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] questa operazione sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = quando il tuo diario rimuove un'email a cui hai risposto, la tua risposta resta senza il messaggio originale. gli allegati che appartenevano solo all'email rimossa vanno via con essa. il tuo diario non può recuperare né riprovare a recuperare gli allegati per le email salvate prima della versione 2.0.120.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = quando elimini un'email sul tuo server di posta, il tuo diario la rimuove mentre la casella si sincronizza, senza passare dal cestino del diario. le email salvate dal tuo diario prima della versione 2.0.120 restano nel tuo diario. per riportare un'email rimossa, ripristinala sul tuo server finché è ancora lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = controllo della casella per cercare nuovi messaggi.
 

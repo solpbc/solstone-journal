@@ -5155,7 +5155,8 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
        *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change sur ton serveur de messagerie. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = si tu supprimes sur ton serveur un e-mail qui est déjà dans ton journal, la synchronisation le retire du journal sans passer par sa corbeille. récupère-le sur le serveur tant qu’il l’a encore pour le faire revenir.
+journal.window.sources.email.imap.steady.boundary1 = quand tu supprimes un e-mail sur ton serveur de messagerie, ton journal le retire au fil de la synchronisation de ta boîte mail, sans passer par sa corbeille. les e-mails que ton journal a enregistrés avant la version 2.0.120 restent dans ton journal. pour faire revenir un e-mail retiré, restaure-le sur ton serveur tant qu’il s’y trouve encore.
+journal.window.sources.email.imap.steady.boundary.fold.body = quand ton journal retire un e-mail auquel tu as répondu, ta réponse reste sans le message d’origine. les pièces jointes qui n’appartenaient qu’à l’e-mail retiré partent avec lui. ton journal ne peut pas récupérer ni réessayer de récupérer les pièces jointes des e-mails qu’il a enregistrés avant la version 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = recherche de nouveaux messages dans ta boîte mail.
 

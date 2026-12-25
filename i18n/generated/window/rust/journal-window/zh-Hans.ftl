@@ -25252,9 +25252,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。你邮件服务器上的内容不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = 当你的 journal 移除你回复过的一封电子邮件时，你的回复会保留下来，不再包含原始消息。仅属于该已移除电子邮件的附件会随之一并移除。对于在 2.0.120 版本之前保存的电子邮件，你的 journal 无法获取或重试获取其附件。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = 当你在邮件服务器上删除一封电子邮件时，你的 journal 会在邮箱同步时将其移除，不经过 journal 的回收站。你的 journal 在 2.0.120 版本之前保存的电子邮件会留在你的 journal 中。若要取回已移除的电子邮件，趁它仍在服务器上时在服务器上恢复。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = 正在检查你的邮箱是否有新邮件。
 

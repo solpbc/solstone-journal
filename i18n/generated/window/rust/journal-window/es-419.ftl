@@ -28030,9 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] esto mueve { $count } mensajes de correo de la sincronización del { $date } a la papelera de tu diario. no cambia nada en tu servidor de correo. los mensajes se quedan en la papelera hasta que se borren y puedes recuperarlos hasta entonces. los mensajes eliminados no vuelven en una sincronización posterior.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = cuando tu diario quita un correo electrónico al que respondiste, tu respuesta se queda sin el mensaje original. los archivos adjuntos que pertenecían solo al correo quitado se van con él. tu diario no puede obtener ni reintentar archivos adjuntos de los correos que guardó antes de la versión 2.0.120.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = cuando eliminas un correo electrónico en tu servidor de correo, tu diario lo quita mientras se sincroniza tu buzón, sin pasar por la papelera de tu diario. los correos que tu diario guardó antes de la versión 2.0.120 se quedan en tu diario. para recuperar un correo quitado, restáuralo en tu servidor mientras siga ahí.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = revisando si hay mensajes nuevos en tu buzón.
 

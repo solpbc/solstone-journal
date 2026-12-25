@@ -5637,7 +5637,8 @@ journal.window.sources.email.error.sync.incomplete = las últimas sincronizacion
 
 journal.window.sources.email.error.invalid.input = revisa lo que ingresaste y vuelve a intentarlo.
 
-journal.window.sources.email.imap.steady.boundary1 = si eliminas en tu servidor de correo un mensaje que ya está en tu diario, se quita al sincronizar el buzón sin pasar por la papelera del diario. para recuperarlo, restáuralo en el servidor mientras siga ahí.
+journal.window.sources.email.imap.steady.boundary1 = cuando eliminas un correo electrónico en tu servidor de correo, tu diario lo quita mientras se sincroniza tu buzón, sin pasar por la papelera de tu diario. los correos que tu diario guardó antes de la versión 2.0.120 se quedan en tu diario. para recuperar un correo quitado, restáuralo en tu servidor mientras siga ahí.
+journal.window.sources.email.imap.steady.boundary.fold.body = cuando tu diario quita un correo electrónico al que respondiste, tu respuesta se queda sin el mensaje original. los archivos adjuntos que pertenecían solo al correo quitado se van con él. tu diario no puede obtener ni reintentar archivos adjuntos de los correos que guardó antes de la versión 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = revisando si hay mensajes nuevos en tu buzón.
 

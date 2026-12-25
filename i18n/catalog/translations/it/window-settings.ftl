@@ -5636,7 +5636,8 @@ journal.window.sources.email.error.sync.incomplete = le ultime sincronizzazioni 
 
 journal.window.sources.email.error.invalid.input = controlla ciò che hai inserito e riprova.
 
-journal.window.sources.email.imap.steady.boundary1 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
+journal.window.sources.email.imap.steady.boundary1 = quando elimini un'email sul tuo server di posta, il tuo diario la rimuove mentre la casella si sincronizza, senza passare dal cestino del diario. le email salvate dal tuo diario prima della versione 2.0.120 restano nel tuo diario. per riportare un'email rimossa, ripristinala sul tuo server finché è ancora lì.
+journal.window.sources.email.imap.steady.boundary.fold.body = quando il tuo diario rimuove un'email a cui hai risposto, la tua risposta resta senza il messaggio originale. gli allegati che appartenevano solo all'email rimossa vanno via con essa. il tuo diario non può recuperare né riprovare a recuperare gli allegati per le email salvate prima della versione 2.0.120.
 
 journal.window.sources.email.imap.steady.check.started = controllo della casella per cercare nuovi messaggi.
 

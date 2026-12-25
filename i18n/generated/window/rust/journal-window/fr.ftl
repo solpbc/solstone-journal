@@ -28030,9 +28030,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change sur ton serveur de messagerie. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = quand ton journal retire un e-mail auquel tu as répondu, ta réponse reste sans le message d’origine. les pièces jointes qui n’appartenaient qu’à l’e-mail retiré partent avec lui. ton journal ne peut pas récupérer ni réessayer de récupérer les pièces jointes des e-mails qu’il a enregistrés avant la version 2.0.120.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = quand tu supprimes un e-mail sur ton serveur de messagerie, ton journal le retire au fil de la synchronisation de ta boîte mail, sans passer par sa corbeille. les e-mails que ton journal a enregistrés avant la version 2.0.120 restent dans ton journal. pour faire revenir un e-mail retiré, restaure-le sur ton serveur tant qu’il s’y trouve encore.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = recherche de nouveaux messages dans ta boîte mail.
 

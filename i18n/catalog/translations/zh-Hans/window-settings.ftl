@@ -4751,7 +4751,8 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
 
 }
 
-journal.window.sources.email.imap.steady.boundary1 = 如果在邮件服务器上删除了已导入的邮件，下次邮箱同步时，该邮件会直接从 journal 移除，不经过回收站。只要服务器仍保留这封邮件，就可以在服务器上恢复，再同步回 journal。
+journal.window.sources.email.imap.steady.boundary1 = 当你在邮件服务器上删除一封电子邮件时，你的 journal 会在邮箱同步时将其移除，不经过 journal 的回收站。你的 journal 在 2.0.120 版本之前保存的电子邮件会留在你的 journal 中。若要取回已移除的电子邮件，趁它仍在服务器上时在服务器上恢复。
+journal.window.sources.email.imap.steady.boundary.fold.body = 当你的 journal 移除你回复过的一封电子邮件时，你的回复会保留下来，不再包含原始消息。仅属于该已移除电子邮件的附件会随之一并移除。对于在 2.0.120 版本之前保存的电子邮件，你的 journal 无法获取或重试获取其附件。
 
 journal.window.sources.email.imap.steady.check.started = 正在检查你的邮箱是否有新邮件。
 

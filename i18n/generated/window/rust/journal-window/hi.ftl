@@ -26549,9 +26549,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। मेल सर्वर पर कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = when your journal removes an email you replied to, your reply stays without the original message. attachments that belonged only to the removed email go with it. your journal can't fetch or retry attachments for emails it saved before version 2.0.120.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e646172792e666f6c642e626f6479 = जब आपका जर्नल ऐसा ईमेल हटाता है जिसका आपने जवाब दिया था, तो आपका जवाब मूल संदेश के बिना बना रहता है। जो अटैचमेंट सिर्फ़ हटाए गए ईमेल के थे, वे भी उसके साथ हट जाते हैं। आपका जर्नल वर्शन 2.0.120 से पहले सहेजे गए ईमेल के अटैचमेंट ला नहीं सकता और न ही उन्हें दोबारा लाने की कोशिश कर सकता है।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = when you delete an email on your mail server, your journal removes it as your mailbox syncs, skipping your journal's trash. emails your journal saved before version 2.0.120 stay in your journal. to bring a removed email back, restore it on your server while it's still there.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = जब आप अपने मेल सर्वर पर कोई ईमेल मिटाते हैं, तो आपका मेलबॉक्स सिंक होने पर आपका जर्नल उसे अपने ट्रैश में भेजे बिना हटा देता है। आपके जर्नल ने वर्शन 2.0.120 से पहले जो ईमेल सहेजे थे, वे आपके जर्नल में बने रहते हैं। हटाए गए ईमेल को वापस लाने के लिए, जब तक वह आपके सर्वर पर मौजूद है, उसे वहीं से वापस पाएँ।
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = आपके मेलबॉक्स में नए संदेशों की जाँच जारी है।
 
