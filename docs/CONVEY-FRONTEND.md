@@ -603,6 +603,10 @@ under that strip. Everywhere else, all three numbers are 0 and none of this show
 - The sky behind the page is drawn once more over the strip (`#window-top`), so
   nothing shows behind the buttons as the page scrolls. It is under the side menu
   and every dialog.
+- The window's own scroll bar would run up beside the app's buttons, so it is off
+  there and one that starts below the strip stands in for it (`#window-scroll`). The
+  page still scrolls as the window: read `window.scrollY` and call `window.scrollTo`
+  as everywhere.
 - The app can ask for a view by its number in the side menu. The page keeps the last
   one asked for until the menu is drawn, the page is unlocked and on screen. It drops
   it when the window is put away, and ignores one that comes under a dialog.

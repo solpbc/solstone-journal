@@ -338,6 +338,14 @@
         root.style.setProperty(name, room[i] + 'px');
       });
       root.toggleAttribute('data-window-top', room[0] > 0);
+      if (!room[0]) return;
+      // The room a system scroll bar takes here, nothing when it floats. The
+      // page keeps it free for the bar that starts below the strip.
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;visibility:hidden;width:100px;height:100px;overflow:scroll';
+      root.appendChild(probe);
+      root.style.setProperty('--window-bar', probe.offsetWidth - probe.clientWidth + 'px');
+      probe.remove();
     };
     if (window.top === window && window.solstoneJournalHost) {
       window.solWindowRoom(window.solstoneJournalHost.window);
@@ -430,6 +438,7 @@
 </script>
 <div id="sunarc" class="sunarc" aria-hidden="true"></div>
 <div id="window-top" aria-hidden="true"></div>
+<div id="window-scroll" aria-hidden="true" tabindex="-1" hidden><div></div></div>
 <a href="#main-content" class="skip-link">{{journal.window.shell.skip.to.workspace}}</a>
 
 <dialog id="dashboard-lock-screen" aria-labelledby="dashboard-lock-heading">

@@ -50,6 +50,65 @@
   }
   sky?.addEventListener('sunarc-painted', paintStrip);
 
+  // ---- the scroll bar
+  // The window's own runs to the top edge, where the app's buttons are, and it
+  // can't start lower. So it is off, and one that does stands in for it. Each
+  // side hears of its own moves late, when a scroll or a drag has gone on. It
+  // leaves alone the place it was put in, or the two would hold each other back.
+  const root = document.documentElement;
+  const bar = document.getElementById('window-scroll');
+  let spare = 0;
+  let barPut = -1;
+  let pagePut = -1;
+  let still;
+  let measuring = 0;
+  const near = (a, b) => Math.abs(a - b) < 1;
+  const toScroll = () => (root.hasAttribute('data-window-top') && CSS.supports('scrollbar-width', 'none')
+    ? root.scrollHeight - root.clientHeight : 0);
+  function fitBar() {
+    spare = toScroll();
+    bar.hidden = spare < 1;
+    if (bar.hidden) return;
+    bar.firstElementChild.style.height = `${spare + bar.clientHeight}px`;
+    placeBar();
+  }
+  function placeBar() {
+    if (near(window.scrollY, pagePut)) return;
+    pagePut = -1;
+    bar.scrollTop = window.scrollY;
+    barPut = bar.scrollTop;
+  }
+  function pageMoved() {
+    if (toScroll() !== spare) fitBar();
+    else if (!bar.hidden) placeBar();
+    bar.toggleAttribute('data-moving', true);
+    clearTimeout(still);
+    still = setTimeout(() => bar.toggleAttribute('data-moving', false), 900);
+  }
+  // Chromium's floating bar answers only to a wheel turned on the bar itself:
+  // not to the page moving, the pointer, a press or a drag. One the page styles
+  // is a plain bar and does, so there the stylesheet draws it.
+  function drawBar() {
+    if (!('userAgentData' in navigator) || root.style.getPropertyValue('--window-bar') !== '0px') return;
+    bar.toggleAttribute('data-drawn', true);
+    bar.addEventListener('pointerenter', () => bar.toggleAttribute('data-near', true));
+    bar.addEventListener('pointerleave', () => bar.toggleAttribute('data-near', false));
+  }
+  // What hangs below the page, a menu or a view still loading, makes it longer
+  // and leaves its size alone. So each change of the view is measured too.
+  function viewChanged() {
+    measuring ||= requestAnimationFrame(() => {
+      measuring = 0;
+      if (toScroll() !== spare) fitBar();
+    });
+  }
+  function barMoved() {
+    if (bar.hidden || near(bar.scrollTop, barPut)) return;
+    barPut = -1;
+    pagePut = bar.scrollTop;
+    window.scrollTo({ top: pagePut, behavior: 'instant' });
+  }
+
   // ---- the side menu, by number
   const menuLinks = () => Array.from(document.querySelectorAll('#app-rail a[data-app-name]')).slice(0, words.menuMax);
   // A press waits for the page to be there to take it, and only the last one.
@@ -122,7 +181,10 @@
       const said = event.detail;
       if (said?.version !== words.messageVersion) return;
       // The room itself is set in shell.html, which hears this first.
-      if ('strip' in said) paintStrip();
+      if ('strip' in said) {
+        paintStrip();
+        fitBar();
+      }
       if (Number.isInteger(said.open) && said.open >= 1 && said.open <= words.menuMax) {
         asked = said.open;
         openAsked();
@@ -135,6 +197,16 @@
       openAsked();
     });
     window.addEventListener('keydown', pressed, true);
+    drawBar();
+    window.addEventListener('scroll', pageMoved, { passive: true });
+    window.addEventListener('resize', fitBar);
+    bar.addEventListener('scroll', barMoved, { passive: true });
+    // A press on it leaves the typing where it is, as on the window's own.
+    bar.addEventListener('mousedown', event => event.preventDefault());
+    new ResizeObserver(fitBar).observe(document.body);
+    new MutationObserver(viewChanged).observe(document.getElementById('main-content'), {
+      subtree: true, childList: true, attributeFilter: ['class', 'style', 'hidden', 'open']
+    });
   }
 
   window.solWindowHost = { menuDrawn };

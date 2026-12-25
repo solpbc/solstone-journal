@@ -24,7 +24,7 @@ assert.strictEqual(head.length, 1, 'the page sets the room in one script of its 
 function target(extra) {
   const listeners = [];
   return Object.assign(extra, {
-    addEventListener: (type, fn, capture = false) => listeners.push({ type, fn, capture }),
+    addEventListener: (type, fn, options) => listeners.push({ type, fn, capture: options === true || options?.capture === true }),
     removeEventListener: (type, fn, capture = false) => {
       const at = listeners.findIndex(each => each.type === type && each.fn === fn && each.capture === capture);
       if (at >= 0) listeners.splice(at, 1);
@@ -35,7 +35,7 @@ function target(extra) {
   });
 }
 
-function page({ types = [contract.menu, contract.escape], names = [], host = true, room, early } = {}) {
+function page({ types = [contract.menu, contract.escape], names = [], host = true, old = false, barWidth = 0, silent = false, room, early } = {}) {
   const p = { sent: [], pressed: [], room: {}, covered: false, dialog: false, nativeDialog: false, links: [] };
   p.draw = list => {
     p.links = list.map(name => ({
@@ -45,15 +45,27 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
     }));
   };
   p.draw(names);
+  // The page's own scroll place, and the bar the shell draws below the strip.
+  p.scroll = { y: 0, height: 2000, shown: 700, asked: [] };
+  p.main = {};
+  const inner = { style: {} };
+  p.bar = target({
+    hidden: true, scrollTop: 0, clientHeight: 660, firstElementChild: inner, inner, has: {},
+    toggleAttribute: (name, on) => { p.bar.has[name] = on; }
+  });
   const document = {
     documentElement: {
-      hasAttribute: name => name === 'data-dashboard-covered' && p.covered,
+      get scrollHeight() { return p.scroll.height; },
+      get clientHeight() { return p.scroll.shown; },
+      hasAttribute: name => (name === 'data-dashboard-covered' ? p.covered : p.room[name] === true),
       toggleAttribute: (name, on) => { p.room[name] = on; },
-      style: { setProperty: (name, value) => { p.room[name] = value; } }
+      style: { setProperty: (name, value) => { p.room[name] = value; }, getPropertyValue: name => p.room[name] ?? '' },
+      appendChild: () => {}
     },
+    createElement: () => ({ style: {}, offsetWidth: 100, clientWidth: 100 - barWidth, remove: () => {} }),
     body: { classList: { contains: name => name === 'has-managed-dialog' && p.dialog } },
     fullscreenElement: null,
-    getElementById: () => null,
+    getElementById: id => ({ 'window-scroll': p.bar, 'main-content': p.main })[id] ?? null,
     querySelector: selector => {
       if (selector === ':popover-open') throw new Error('an older engine');
       return selector === 'dialog[open]' && p.nativeDialog ? {} : null;
@@ -62,7 +74,9 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   };
   const window = target({
     solstoneWindowContract: contract,
-    solDashboardHost: { onScreen: true }
+    solDashboardHost: { onScreen: true },
+    get scrollY() { return p.scroll.y; },
+    scrollTo: ({ top }) => { p.scroll.asked.push(top); p.scroll.y = top; }
   });
   window.top = window;
   if (host) {
@@ -76,7 +90,7 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   const watching = new Set();
   class MutationObserver {
     constructor(callback) { this.callback = callback; this.records = []; }
-    observe(on, options) { this.options = options; watching.add(this); }
+    observe(on, options) { this.on = on; this.options = options; watching.add(this); }
     disconnect() { watching.delete(this); this.records = []; }
     takeRecords() { return this.records.splice(0); }
   }
@@ -98,10 +112,18 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   const deliver = () => {
     for (const each of watching) if (each.records.length) each.callback(each.takeRecords(), each);
   };
+  // What a view does to itself, without a change of the page's size.
+  p.redrawn = () => {
+    for (const each of watching) if (each.on === p.main) each.callback([], each);
+    p.frame?.();
+  };
   p.window = window;
   p.says = detail => window.heard(contract.event, { detail: { version: contract.messageVersion, ...detail } });
+  class ResizeObserver { constructor(callback) { p.resized = callback; } observe() {} }
   const context = vm.createContext({
-    window, document, MutationObserver, HTMLCanvasElement: class {}, Promise, Object, Array, Number, JSON, Math
+    window, document, MutationObserver, ResizeObserver, CSS: { supports: () => !old }, HTMLCanvasElement: class {},
+    navigator: silent ? { userAgentData: {} } : {}, setTimeout: fn => { p.later = fn; }, clearTimeout: () => {},
+    requestAnimationFrame: fn => { p.frame = () => { p.frame = null; fn(); }; return 1; }, Promise, Object, Array, Number, JSON, Math
   });
   vm.runInContext(head[0], context);
   if (early) p.says(early);
@@ -202,6 +224,84 @@ const cases = {
     // Before a PIN only the page's head is there to hear it.
     const locked = page({ room: { version, strip: 32, start: 0, end: 32 }, early: { strip: 40, start: 0, end: 40 } });
     assert.deepStrictEqual(sizes(locked), ['40px', '0px', '40px']);
+  },
+  'the scroll bar starts below the strip, and each side leaves alone the moves it caused'() {
+    const version = contract.messageVersion;
+    const p = page({ barWidth: 17, room: { version, strip: 32, start: 0, end: 32 } });
+    assert.strictEqual(p.room['--window-bar'], '17px', 'its room is kept before the page is drawn');
+    const page_moves = y => { p.scroll.y = y; p.window.heard('scroll', {}); };
+    const bar_moves = y => { p.bar.scrollTop = y; p.bar.heard('scroll', {}); };
+    p.resized();
+    assert.strictEqual(p.bar.hidden, false);
+    assert.strictEqual(p.bar.inner.style.height, `${2000 - 700 + 660}px`, 'as far to go as the page has');
+    page_moves(120);
+    assert.strictEqual(p.bar.scrollTop, 120);
+    // The page has gone on by the time the bar says it moved.
+    p.scroll.y = 180;
+    p.bar.heard('scroll', {});
+    assert.deepStrictEqual(p.scroll.asked, [], 'a scroll under way is not pulled back');
+    page_moves(180);
+    bar_moves(400);
+    assert.deepStrictEqual(p.scroll.asked, [400]);
+    // And the hand on the bar has gone on by the time the page says it moved.
+    p.bar.scrollTop = 460;
+    p.window.heard('scroll', {});
+    assert.strictEqual(p.bar.scrollTop, 460, 'a drag is not pulled back');
+    p.bar.heard('scroll', {});
+    page_moves(460);
+    page_moves(300);
+    page_moves(460);
+    assert.strictEqual(p.bar.scrollTop, 460);
+    p.scroll.height = 700;
+    p.resized();
+    assert.strictEqual(p.bar.hidden, true, 'nothing to scroll');
+    // A menu hangs below the page: longer, with no change of size to hear of.
+    p.scroll.height = 900;
+    page_moves(40);
+    assert.strictEqual(p.bar.hidden, false);
+    assert.strictEqual(p.bar.inner.style.height, `${900 - 700 + 660}px`);
+    assert.strictEqual(p.bar.scrollTop, 40);
+    // And it closes again, or a view that hung over while it loaded settles.
+    p.scroll.height = 700;
+    p.redrawn();
+    assert.strictEqual(p.bar.hidden, true, 'no bar is left on a page that fits');
+    p.scroll.height = 900;
+    p.redrawn();
+    assert.strictEqual(p.bar.hidden, false);
+    let kept = false;
+    p.bar.heard('mousedown', { preventDefault: () => { kept = true; } });
+    assert.ok(kept, 'a press on it leaves the typing where it is');
+    p.says({ strip: 0, start: 0, end: 0 });
+    assert.strictEqual(p.bar.hidden, true);
+  },
+  'where a floating bar would not answer the page draws it, and nowhere else'() {
+    const room = { version: contract.messageVersion, strip: 32, start: 0, end: 32 };
+    const p = page({ silent: true, room });
+    p.resized();
+    assert.strictEqual(p.bar.has['data-drawn'], true);
+    assert.ok(!p.bar.has['data-moving'], 'not before the page moves');
+    p.scroll.y = 120;
+    p.window.heard('scroll', {});
+    assert.strictEqual(p.bar.has['data-moving'], true);
+    p.later();
+    assert.strictEqual(p.bar.has['data-moving'], false, 'gone once the page is still');
+    p.bar.heard('pointerenter', {});
+    assert.strictEqual(p.bar.has['data-near'], true);
+    p.bar.heard('pointerleave', {});
+    assert.strictEqual(p.bar.has['data-near'], false);
+    for (const other of [{ silent: true, barWidth: 15, room }, { room }, { silent: true, host: false }]) {
+      const q = page(other);
+      q.resized?.();
+      assert.ok(!q.bar.has['data-drawn'], 'the system draws its own');
+    }
+  },
+  'a window whose bar cannot be turned off, and a browser, keep their own'() {
+    for (const other of [{ old: true, room: { version: contract.messageVersion, strip: 32, start: 0, end: 32 } }, { host: false }]) {
+      const p = page(other);
+      p.resized?.();
+      p.window.heard('scroll', {});
+      assert.strictEqual(p.bar.hidden, true);
+    }
   },
   'Escape is told only when the page had no use for it'() {
     const p = page();

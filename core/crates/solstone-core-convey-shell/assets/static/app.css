@@ -93,6 +93,7 @@ html {
   --window-strip: 0px;
   --window-start: 0px;
   --window-end: 0px;
+  --window-bar: 0px;
   /* Where the page starts below them. The side menu is under the ones at the
      left, so they count only where there is no side menu. */
   --window-top: max(var(--window-strip), var(--window-end));
@@ -196,6 +197,80 @@ html[data-window-top] #window-top {
 }
 #window-top :is(.sunarc-twilight, .sunarc-glow, .sunarc-sun) {
   position: absolute;
+}
+
+/* The window's own scroll bar runs to its top edge, beside the app's close
+   button and over the sky. So it is off there from the first paint, its room is
+   kept, and one that starts lower stands in for it (window_host.js). Dialogs are
+   above it. */
+@supports (scrollbar-width: none) {
+  html[data-window-top] {
+    scrollbar-width: none;
+  }
+  html[data-window-top] body {
+    padding-right: var(--window-bar);
+  }
+}
+#window-scroll {
+  position: fixed;
+  top: var(--window-top);
+  right: 0;
+  bottom: 0;
+  /* As wide as the system's bar, or as one that floats and takes no room. */
+  min-width: 16px;
+  z-index: calc(var(--z-bars) - 1);
+  overflow: hidden scroll;
+}
+/* Beside a bar that takes all the room, a box without a width has no height
+   to scroll either. */
+#window-scroll > div {
+  width: 1px;
+}
+@media (max-width: 700px) {
+  #window-scroll {
+    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom));
+  }
+}
+/* Where the system's floating bar would not answer (window_host.js), this one
+   looks like it: a thin handle while the page moves, a wide one to take hold of. */
+#window-scroll[data-drawn]::-webkit-scrollbar {
+  width: 15px;
+}
+#window-scroll[data-drawn]::-webkit-scrollbar-track {
+  margin-block: 3px;
+}
+#window-scroll[data-drawn]::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  border: solid transparent;
+  border-width: 0 3px 0 8px;
+  border-radius: 10px 5px 5px 10px / 2px;
+  background-clip: padding-box;
+}
+#window-scroll[data-drawn]:is([data-moving], [data-near])::-webkit-scrollbar-thumb,
+#window-scroll[data-drawn]::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+#window-scroll[data-drawn][data-near]::-webkit-scrollbar-thumb,
+#window-scroll[data-drawn]::-webkit-scrollbar-thumb:active {
+  border-width: 0 3px;
+  border-radius: 7px / 4px;
+}
+@media (forced-colors: active) {
+  #window-scroll[data-drawn] {
+    forced-color-adjust: none;
+  }
+  #window-scroll[data-drawn]:is([data-moving], [data-near])::-webkit-scrollbar-thumb,
+  #window-scroll[data-drawn]::-webkit-scrollbar-thumb:active {
+    background-color: CanvasText;
+  }
+}
+@media print {
+  #window-scroll {
+    display: none;
+  }
+  html[data-window-top] body {
+    padding-right: 0;
+  }
 }
 #window-top :is(.sunarc-twilight, .sunarc-glow) { border-radius: 50%; }
 
