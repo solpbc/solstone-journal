@@ -1,0 +1,16 @@
+{
+  "description": "A new title the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new title\" (review.title).",
+  "context": "Journal window. A new title the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new title\" (review.title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2e8da983a1d75994e070a2acce59061f4a504e63077fafad0d7359b665f3caf9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

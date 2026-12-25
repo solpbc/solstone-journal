@@ -1,0 +1,463 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! What the journal wrote into a shared experience, and which of it waits for
+//! the owner to look before it goes.
+//!
+//! What a share leaves out is saved by name, so it can't tell when a rewrite says
+//! the same thing in other words: in the summary, or in a moment beside it. So for
+//! a share that leaves something out, everything the journal writes waits, and the
+//! same goes once the owner took a moment out of the experience itself. A share of
+//! the whole experience waits only for what the journal added by itself, for what
+//! it was still writing when the share was made, and for new pictures. Whatever the
+//! owner writes goes at once, and so does anything that is taken away.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use serde_json::{Value, json};
+use solstone_core_facets::{
+    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, HydratedActivity,
+    HydratedExperience, JournalAddition, ShareDetailPolicy, compute_activities_span,
+    hydrate_experience, moment_taken_out,
+};
+
+use crate::experience::{Mask, has_activity};
+
+/// What a share was last saved with, as far as waiting goes.
+#[derive(Clone, Copy)]
+pub(crate) struct Reviewed<'a> {
+    pub tier: &'a str,
+    pub mask: &'a Mask,
+    /// The experience's revision when the owner last looked it over for this share.
+    pub revision: u64,
+    /// The journal was still writing the experience when it was shared.
+    pub unfinished: bool,
+    /// As [`Self::sent_unseen`] found, once it was worked out.
+    pub unseen: Option<bool>,
+}
+
+type ActivityKey = (String, String, String, String);
+
+fn key(primary: &str, act: &ActivityRef) -> ActivityKey {
+    let (day, facet, stream, id) = act.key(primary);
+    (day.into(), facet.into(), stream.into(), id.into())
+}
+
+fn live(h: &HydratedExperience) -> impl Iterator<Item = &HydratedActivity> {
+    let activities = h.hydrated.activities.iter();
+    activities.filter(|a| !a.missing && !a.hidden)
+}
+
+fn reads_alike(a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
+    a.id == b.id
+        && a.summary == b.summary
+        && a.started_at == b.started_at
+        && a.ended_at == b.ended_at
+}
+
+impl Reviewed<'_> {
+    /// Whether what the journal writes next will wait, whatever set it off.
+    pub fn holds_the_next(self, exp: &ExperienceRecord) -> bool {
+        self.unfinished || self.is_partial(exp) || !self.waiting(exp).is_empty()
+    }
+
+    /// Whether there is something the owner doesn't want this share to tell.
+    fn is_partial(self, exp: &ExperienceRecord) -> bool {
+        self.mask.left_out() > 0 || moment_taken_out(exp).is_some()
+    }
+
+    /// What this share waits for: the first addition it has to, and every one
+    /// after, since those were written over it.
+    fn waiting(self, exp: &ExperienceRecord) -> &[JournalAddition] {
+        let all = &exp.journal_additions;
+        let any = self.unfinished || self.mask.left_out() > 0;
+        // The composer isn't told which moment they took out, so it can write it
+        // again. What it wrote before that is not to be taken back.
+        let taken_out = moment_taken_out(exp).unwrap_or(u64::MAX);
+        all.iter()
+            .position(|add| {
+                add.revision > self.revision
+                    && (any || !add.owner_started || add.revision > taken_out)
+            })
+            .map_or(&[], |first| &all[first..])
+    }
+
+    /// Whether an older journal wrote the experience again since the owner chose
+    /// what to leave out, and sent that as it was. Until 2.0.122 it recorded a
+    /// compose only after detection, and each one numbered the moments again, so
+    /// that a number the owner left out can name another moment now.
+    ///
+    /// Not every change leaves an edit to count, so this is worked out once, when
+    /// this journal first sees the share, and kept until the owner looks again.
+    pub fn sent_unseen(self, exp: &ExperienceRecord) -> bool {
+        if let Some(known) = self.unseen {
+            return known;
+        }
+        if self.mask.left_out() == 0 {
+            return false;
+        }
+        // Lower than it was: it was deleted, and made again.
+        let Some(since) = exp.revision.checked_sub(self.revision) else {
+            return true;
+        };
+        let of = |edit: &Value, add: &JournalAddition| edit["timestamp"] == add.timestamp.as_str();
+        let additions = &exp.journal_additions;
+        // Detection leaves an addition and no edit.
+        let detected: BTreeSet<_> = additions
+            .iter()
+            .filter(|add| add.revision > self.revision)
+            .filter(|add| !exp.edits.iter().any(|edit| of(edit, add)))
+            .map(|add| add.revision)
+            .collect();
+        let since = usize::try_from(since).unwrap_or(usize::MAX);
+        let since = since.saturating_sub(detected.len());
+        exp.edits.iter().rev().take(since).any(|edit| {
+            edit["actor"] == solstone_core_facets::COMPOSE_ACTOR
+                && edit.get("revision").is_none()
+                && !additions.iter().any(|add| of(edit, add))
+        })
+    }
+
+    /// Pictures the journal put in since the owner last looked.
+    fn new_media(self, exp: &ExperienceRecord) -> BTreeSet<String> {
+        if ShareDetailPolicy::parse_tier(self.tier) == Some(ShareDetailPolicy::OverviewOnly) {
+            return BTreeSet::new();
+        }
+        let since: Vec<_> = exp
+            .journal_additions
+            .iter()
+            .filter(|add| add.revision > self.revision)
+            .collect();
+        let seen = since.first().and_then(|add| add.prior.as_ref());
+        let seen = seen.map_or_else(BTreeSet::new, |prior| self.pictures(&prior.moments));
+        since
+            .iter()
+            .flat_map(|add| &add.media_refs)
+            .filter(|media| !seen.contains(media.as_str()))
+            .cloned()
+            .collect()
+    }
+
+    /// The experience as this share may send it now, and what waits, if anything.
+    ///
+    /// When all a rewrite did was take things away, there is nothing to look at,
+    /// and it goes.
+    pub fn split(
+        self,
+        root: &Path,
+        h: &HydratedExperience,
+    ) -> (Box<HydratedExperience>, Option<Value>) {
+        let exp = &h.experience;
+        let waiting = self.waiting(exp);
+        let unseen = self.sent_unseen(exp);
+        let new_media = self.new_media(exp);
+        if waiting.is_empty() && !unseen && new_media.is_empty() {
+            return (Box::new(h.clone()), None);
+        }
+        let mut rec = match waiting {
+            [] => exp.clone(),
+            [first, ..] => match &first.prior {
+                Some(prior) => self.as_reviewed(root, exp, waiting, prior),
+                None => self.without(exp, waiting),
+            },
+        };
+        if unseen {
+            // Only a moment that was the owner's by then has kept its number.
+            let edited = &exp.owner_edit_revisions.moment_ids;
+            rec.moments.retain(|moment| {
+                exp.owner_holds.moment_ids.contains(&moment.id)
+                    && edited
+                        .get(&moment.id)
+                        .is_some_and(|at| *at <= self.revision)
+            });
+            drop_words(&mut rec);
+        }
+        for moment in &mut rec.moments {
+            moment.media_refs.retain(|media| !new_media.contains(media));
+        }
+        let ready = hydrate_experience(root, rec, None);
+        match self.pending(h, &ready, unseen) {
+            Some(pending) => (Box::new(ready), Some(pending)),
+            None => (Box::new(h.clone()), None),
+        }
+    }
+
+    /// The experience before the first thing that waits, with what the owner did
+    /// to it since.
+    fn as_reviewed(
+        self,
+        root: &Path,
+        exp: &ExperienceRecord,
+        waiting: &[JournalAddition],
+        prior: &ExperienceWordsSnapshot,
+    ) -> ExperienceRecord {
+        let primary = &exp.primary_facet;
+        let since = waiting[0].revision;
+        let owner = &exp.owner_edit_revisions;
+        let holds = &exp.owner_holds;
+        let mut rec = exp.clone();
+        rec.started_at.clone_from(&prior.started_at);
+        rec.ended_at.clone_from(&prior.ended_at);
+        rec.title.clone_from(&prior.title);
+        rec.summary.clone_from(&prior.summary);
+        rec.locations.clone_from(&prior.locations);
+        rec.entity_refs.clone_from(&prior.entity_refs);
+        rec.moments.clone_from(&prior.moments);
+        rec.activities.clone_from(&prior.activities);
+
+        let now: BTreeSet<_> = exp.activities.iter().map(|act| key(primary, act)).collect();
+        rec.activities
+            .retain(|act| now.contains(&key(primary, act)));
+        if owner.activities >= since {
+            let added: BTreeSet<_> = waiting
+                .iter()
+                .flat_map(|add| &add.activities)
+                .map(|act| key(primary, act))
+                .collect();
+            for act in &exp.activities {
+                let act_key = key(primary, act);
+                if !added.contains(&act_key)
+                    && !rec
+                        .activities
+                        .iter()
+                        .any(|had| key(primary, had) == act_key)
+                {
+                    rec.activities.push(act.clone());
+                }
+            }
+            rec.activities.sort();
+        }
+        if rec.activities != prior.activities && !rec.activities.is_empty() {
+            (rec.started_at, rec.ended_at) =
+                compute_activities_span(root, primary, &rec.activities);
+        }
+
+        // How the owner left the places and the list of moments, before the
+        // journal wrote over them again.
+        let partial = self.is_partial(exp);
+        let left_at = |revision: u64| {
+            waiting
+                .iter()
+                .find(|add| add.revision > revision)
+                .and_then(|add| add.prior.as_ref())
+        };
+        if owner.locations >= since {
+            let left = left_at(owner.locations).map_or(&exp.locations, |at| &at.locations);
+            rec.locations = left
+                .iter()
+                .filter(|place| !partial || prior.locations.contains(*place))
+                .cloned()
+                .collect();
+        }
+        // A rewrite can also be how a deleted recording's places and people go.
+        rec.locations.retain(|place| exp.locations.contains(place));
+        rec.entity_refs.retain(|id| exp.entity_refs.contains(id));
+        if owner.moments >= since {
+            let left = left_at(owner.moments).map_or(&exp.moments, |at| &at.moments);
+            rec.moments
+                .retain(|moment| left.iter().any(|had| had.id == moment.id));
+        }
+        let kept: BTreeSet<_> = rec.activities.iter().map(|act| key(primary, act)).collect();
+        rec.moments.retain_mut(|moment| {
+            let had_refs = !moment.activity_refs.is_empty();
+            moment
+                .activity_refs
+                .retain(|act| kept.contains(&key(primary, act)));
+            !had_refs || !moment.activity_refs.is_empty() || holds.moment_ids.contains(&moment.id)
+        });
+
+        if holds.title && owner.title >= since {
+            rec.title.clone_from(&exp.title);
+        }
+        if holds.summary && owner.summary >= since {
+            rec.summary.clone_from(&exp.summary);
+        }
+        for moment in &exp.moments {
+            if !self.owner_has_since(exp, waiting, moment) {
+                continue;
+            }
+            match rec.moments.iter_mut().find(|had| had.id == moment.id) {
+                Some(had) => had.clone_from(moment),
+                None => rec.moments.push(moment.clone()),
+            }
+        }
+        rec.moments
+            .sort_by(|a, b| a.started_at.cmp(&b.started_at).then(a.id.cmp(&b.id)));
+        rec
+    }
+
+    /// Whether the owner wrote this moment, or over it, since. When the share
+    /// leaves something out, that isn't enough for one the journal wrote over
+    /// first: it can tell what they left out, and they may only have fixed its time.
+    fn owner_has_since(
+        self,
+        exp: &ExperienceRecord,
+        waiting: &[JournalAddition],
+        moment: &ExperienceMoment,
+    ) -> bool {
+        let edited = exp.owner_edit_revisions.moment_ids.get(&moment.id);
+        let journal_wrote = || {
+            waiting
+                .iter()
+                .any(|add| add.moment_ids.contains(&moment.id))
+        };
+        exp.owner_holds.moment_ids.contains(&moment.id)
+            && edited.is_some_and(|at| *at >= waiting[0].revision)
+            && !(self.is_partial(exp) && journal_wrote())
+    }
+
+    /// As [`Self::as_reviewed`], when what was there before was erased with a
+    /// recording: only what is known not to have changed since.
+    fn without(self, exp: &ExperienceRecord, waiting: &[JournalAddition]) -> ExperienceRecord {
+        let primary = &exp.primary_facet;
+        let mut rec = exp.clone();
+        let added: BTreeSet<_> = waiting
+            .iter()
+            .flat_map(|add| &add.activities)
+            .map(|act| key(primary, act))
+            .collect();
+        rec.activities
+            .retain(|act| !added.contains(&key(primary, act)));
+        rec.moments.retain(|moment| {
+            !waiting
+                .iter()
+                .any(|add| add.moment_ids.contains(&moment.id))
+                || self.owner_has_since(exp, waiting, moment)
+        });
+        let last = waiting.iter().rfind(|add| add.rewrote_words);
+        if let Some(last) = last {
+            drop_words(&mut rec);
+            if !self.is_partial(exp) && exp.owner_edit_revisions.locations > last.revision {
+                rec.locations.clone_from(&exp.locations);
+            }
+        }
+        rec
+    }
+
+    /// The pictures of the moments that go. One in a moment that stays out was
+    /// never shown to the owner as something to share.
+    fn pictures(self, moments: &[ExperienceMoment]) -> BTreeSet<&str> {
+        moments
+            .iter()
+            .filter(|moment| !self.mask.moments.contains(&moment.id))
+            .flat_map(|moment| moment.media_refs.iter().map(String::as_str))
+            .collect()
+    }
+
+    /// What the owner's experience has that `ready` doesn't, apart from what this
+    /// share already leaves out. Once it was sent unseen, a moment's number can be
+    /// another's, so none counts as left out.
+    fn pending(
+        self,
+        h: &HydratedExperience,
+        ready: &HydratedExperience,
+        unseen: bool,
+    ) -> Option<Value> {
+        let (exp, mask) = (&h.experience, self.mask);
+        let primary = &exp.primary_facet;
+        let going: BTreeSet<_> = ready
+            .experience
+            .activities
+            .iter()
+            .map(|act| key(primary, act))
+            .collect();
+        let activities: Vec<_> = live(h)
+            .filter(|a| {
+                !going.contains(&key(primary, &a.ref_item))
+                    && !has_activity(&mask.activities, &a.ref_item, primary)
+            })
+            .map(|a| {
+                json!({
+                    "ref": a.ref_item,
+                    "title": a.title,
+                    "started_at": a.started_at,
+                    "ended_at": a.ended_at,
+                })
+            })
+            .collect();
+        let moments: Vec<_> = exp
+            .moments
+            .iter()
+            .filter(|moment| {
+                let sent = &ready.experience.moments;
+                (unseen || !mask.moments.contains(&moment.id))
+                    && !sent.iter().any(|had| reads_alike(had, moment))
+            })
+            .map(|m| json!({"id": m.id, "started_at": m.started_at, "summary": m.summary}))
+            .collect();
+        let sent = self.pictures(&ready.experience.moments);
+        let left_out = |media: &str| !unseen && !self.pictures(&exp.moments).contains(media);
+        let media: Vec<_> = h
+            .hydrated
+            .media
+            .iter()
+            .filter(|m| {
+                m.live
+                    && m.image_url.is_some()
+                    && !sent.contains(m.media_ref.as_str())
+                    && !left_out(&m.media_ref)
+                    && !mask.media.contains(&m.media_ref)
+            })
+            .map(|m| json!({"media_ref": m.media_ref, "alt": m.caption}))
+            .collect();
+        let people: Vec<_> = h
+            .hydrated
+            .people
+            .iter()
+            .filter(|p| {
+                let sent = &ready.hydrated.people;
+                !mask.people.contains(&p.entity_id)
+                    && p.name != p.entity_id
+                    && !sent.iter().any(|had| had.entity_id == p.entity_id)
+            })
+            .map(|p| json!({"entity_id": p.entity_id, "name": p.name}))
+            .collect();
+        let places: Vec<_> = exp
+            .locations
+            .iter()
+            .filter(|name| {
+                !mask.places.contains(*name) && !ready.experience.locations.contains(name)
+            })
+            .collect();
+        let words = |now: &str, sent: &str| {
+            let now = now.trim();
+            (!now.is_empty() && now != sent.trim()).then(|| now.to_owned())
+        };
+        let title = words(&exp.title, &ready.experience.title);
+        let summary = words(&exp.summary, &ready.experience.summary);
+        if activities.is_empty()
+            && moments.is_empty()
+            && media.is_empty()
+            && people.is_empty()
+            && places.is_empty()
+            && title.is_none()
+            && summary.is_none()
+        {
+            return None;
+        }
+        Some(json!({
+            "since_revision": self.revision,
+            "may_have_gone": unseen,
+            "activities": activities,
+            "moments": moments,
+            "media": media,
+            "people": people,
+            "places": places,
+            "title": title,
+            "summary": summary,
+        }))
+    }
+}
+
+/// Take out the words about the whole experience that aren't the owner's own.
+fn drop_words(rec: &mut ExperienceRecord) {
+    if !rec.owner_holds.title {
+        rec.title.clear();
+    }
+    if !rec.owner_holds.summary {
+        rec.summary.clear();
+    }
+    rec.locations.clear();
+    rec.entity_refs.clear();
+}

@@ -2771,6 +2771,25 @@ button[data-exp-open-photo] {
     }
   }
 
+  // The experience as it is now, on the page too, or `null` when the read got no
+  // answer.
+  async function readDetail(exp) {
+    let now = null;
+    try {
+      now = (await current(() => readJson(detailUrl(exp.anchor_day, exp.primary_facet, exp.id), { fresh: true })))?.experience || null;
+    } catch (_) {
+      return null;
+    }
+    if (!now || !live() || now.revision === exp.revision) return now;
+    mergeExperience(now);
+    renderStream();
+    if (state.mode === 'read' && state.detail && expKey(state.detail) === expKey(now)) {
+      state.detail = now;
+      redrawDetail();
+    }
+    return now;
+  }
+
   function scheduleUpdatingPoll(exp, kind) {
     if (!live() || ![state.detail, ...state.experiences].some((one) => expKey(one) === expKey(exp))) return;
     stopPoll();
@@ -3805,6 +3824,7 @@ button[data-exp-open-photo] {
       keepFocus,
       notice,
       detail: () => state.detail,
+      readDetail,
       formatTimeRange,
       formatDayHeading,
       formatStream,

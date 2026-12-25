@@ -1521,7 +1521,13 @@ impl MadeFrom for MadeFromIt {
                         })
                         .collect();
                     match solstone_core_facets::restore_experiences_snapshot(
-                        journal, &copies, &returning,
+                        journal,
+                        &copies,
+                        &returning,
+                        &solstone_core_time::utc_z(
+                            jiff::Timestamp::now(),
+                            solstone_core_time::Precision::Secs,
+                        ),
                     ) {
                         Ok((recompose, changed_files)) => {
                             for path in changed_files {

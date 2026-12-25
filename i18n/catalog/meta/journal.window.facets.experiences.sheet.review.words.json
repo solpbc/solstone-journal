@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet, under new since you shared: a note below the new title, the new summary or both. They have no checkbox, so they always go (sheet.review.words).",
+  "context": "Journal window. Share sheet, under new since you shared: a note below the new title, the new summary or both. They have no checkbox, so they always go (sheet.review.words).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de45b68ea7d8fd9002a4820ddb7f97c238a474f9d2d7a4a7c51cc8119648bd8a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

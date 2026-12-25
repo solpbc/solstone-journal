@@ -8,12 +8,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::{Map, Value, json};
-use solstone_core_format::content::experiences::{ActivityRef, ExperienceMoment, ExperienceRecord};
+use solstone_core_format::content::experiences::{
+    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot,
+};
 
-use super::merge::{ReturningActivities, merged};
+use super::merge::{ReturningActivities, merged, same_addition};
+use super::moments;
 use super::{
     COMPOSE_ACTOR, EDIT_BEFORE, EDIT_SET, ExperienceStoreError, compute_activities_span,
-    cut_recordings, locked_modify_experiences, touched_key,
+    cut_recordings, locked_modify_experiences, shares_of_day, touched_key,
 };
 
 /// What became of the recordings a kept Experience was made from, worked out by
@@ -99,8 +102,7 @@ fn drops_words(kept: &ExperienceRecord, losses: &ExperienceLosses) -> bool {
 
 /// Drop the earlier words each edit and addition recorded that a recording that
 /// is gone can have given: all of them, or for one taken out before the copy was
-/// composed again, all up to that compose if it replaced the title too. An
-/// addition isn't placed among the edits, so its earlier words always go.
+/// composed again, all up to that compose if it replaced the title too.
 fn drop_old_values(
     back: &mut ExperienceRecord,
     kept: &ExperienceRecord,
@@ -109,6 +111,7 @@ fn drop_old_values(
     if !losses.had_a_part && !losses.taken_out_before {
         return;
     }
+    moments::keep_taken_out(back);
     let until = title_composed_at(&back.edits)
         .filter(|_| !drops_words(kept, losses))
         .unwrap_or(back.edits.len());
@@ -125,8 +128,16 @@ fn drop_old_values(
             *set = json!(still_there(set, moments));
         }
     }
+    // What a compose replaced is kept without what had been taken out by then.
+    let since: Vec<u64> = edits
+        .iter()
+        .skip(until)
+        .filter_map(|edit| edit.get("revision")?.as_u64())
+        .collect();
     for addition in &mut back.journal_additions {
-        addition.prior = None;
+        if !since.contains(&addition.revision) {
+            addition.prior = None;
+        }
     }
 }
 
@@ -180,6 +191,17 @@ pub(super) fn title_composed_at(edits: &[Value]) -> Option<usize> {
     names_field(edits.get(last)?, "title").then_some(last)
 }
 
+/// Whether a delete took recordings out of an Experience that had been composed,
+/// and nothing has written it again since. Before 2.0.99 a compose left no edit,
+/// but what it wrote is there.
+pub(super) fn cut_since_composed(row: &ExperienceRecord) -> bool {
+    row.composed_at.is_none()
+        && (row.edits.iter().any(is_compose)
+            || !row.locations.is_empty()
+            || !row.entity_refs.is_empty()
+            || !row.moments.is_empty())
+}
+
 /// Whether the owner, not a compose, was the last to write `field`.
 pub(super) fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
     edits
@@ -211,11 +233,13 @@ fn renumber(back: &mut ExperienceRecord, kept: &ExperienceRecord, shown: &Experi
 /// Put back the Experiences a recovered item kept. What the owner changed in one
 /// meanwhile stays, what another recovered recording gave it stays, and what
 /// recordings that are gone gave it stays out. `returning` names the activities
-/// over the recordings that are back.
+/// over the recordings that are back. What that puts into an Experience that is
+/// shared is recorded at `now_iso`, so the share can wait for the owner to see it.
 pub fn restore_experiences_snapshot(
     root: &Path,
     snapshots: &[(ExperienceRecord, ExperienceLosses)],
     returning: &ReturningActivities,
+    now_iso: &str,
 ) -> Result<(Vec<ExperienceTriple>, Vec<String>), ExperienceStoreError> {
     let mut by_day: BTreeMap<(String, String), Vec<&(ExperienceRecord, ExperienceLosses)>> =
         BTreeMap::new();
@@ -236,6 +260,8 @@ pub fn restore_experiences_snapshot(
         if copies.is_empty() {
             continue;
         }
+        let shared = shares_of_day(root, &facet, &anchor_day).unwrap_or_default();
+        let says = ExperienceWordsSnapshot::from_record;
         locked_modify_experiences(root, &facet, &anchor_day, true, true, |mut rows, _| {
             for (snap, losses, copy) in &copies {
                 let live = rows.iter_mut().find(|row| row.id == snap.id);
@@ -245,6 +271,31 @@ pub fn restore_experiences_snapshot(
                 };
                 drop_old_values(&mut back, snap, losses);
                 renumber(&mut back, snap, live.as_deref().unwrap_or(snap));
+                let reviewed = shared.get(&snap.id);
+                let as_kept = says(&back) == says(snap)
+                    && reviewed.is_none_or(|reviewed| *reviewed <= snap.revision);
+                if as_kept {
+                    // All of it is as it was, so nothing written since is in it.
+                    back.journal_additions.retain(|addition| {
+                        let had = &snap.journal_additions;
+                        had.iter().any(|had| same_addition(had, addition))
+                    });
+                } else if let Some(reviewed) = reviewed {
+                    let prior = match &live {
+                        Some(live) => Some(says(live)),
+                        // Kept before the owner last looked, and every row since is
+                        // gone, so nothing tells what they saw.
+                        None if snap.revision < *reviewed => {
+                            back.revision = back.revision.max(reviewed.saturating_add(1));
+                            Some(moments::nothing_said(&back))
+                        }
+                        None => None,
+                    };
+                    // No share was made with all of this in view.
+                    let came_back =
+                        prior.and_then(|prior| moments::addition(prior, &back, now_iso, false));
+                    back.journal_additions.extend(came_back);
+                }
                 match live {
                     Some(live) => *live = back,
                     None => rows.push(back),

@@ -958,7 +958,8 @@ mod tests {
         assert_eq!(share["pending"]["since_revision"], 0);
         assert_eq!(share["pending"]["activities"][0]["ref"]["id"], "act_two");
         assert_eq!(share["pending"]["activities"][0]["title"], "Errand");
-        assert_eq!(share["pending"]["moments"][0]["id"], "m2");
+        // Written at revision 2, so no earlier moment can have had its id.
+        assert_eq!(share["pending"]["moments"][0]["id"], "m2_1");
         assert_eq!(share["pending"]["moments"][0]["summary"], "Ran an errand.");
 
         // A future reviewed_revision beyond the current experience revision is rejected with 409.

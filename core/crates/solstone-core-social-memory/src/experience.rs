@@ -39,7 +39,11 @@ fn live(h: &HydratedExperience) -> impl Iterator<Item = &HydratedActivity> {
         .filter(|a| !a.missing && !a.hidden)
 }
 
-fn has_activity(set: &BTreeSet<ActivityRef>, target: &ActivityRef, primary: &str) -> bool {
+pub(crate) fn has_activity(
+    set: &BTreeSet<ActivityRef>,
+    target: &ActivityRef,
+    primary: &str,
+) -> bool {
     let key = target.key(primary);
     set.iter().any(|item| item.key(primary) == key)
 }

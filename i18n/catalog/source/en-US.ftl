@@ -29244,15 +29244,23 @@ journal.window.facets.experiences.review.activities = { $quantity ->
        *[other] { $count } activities
     }
 
+journal.window.facets.experiences.review.summary = a new summary
+
+journal.window.facets.experiences.review.title = a new title
+
 journal.window.facets.experiences.shared.action.review = review
 
 journal.window.facets.experiences.shared.state.review = waiting for your review
 
 journal.window.facets.experiences.shared.state.review.body = your journal added { $parts } to this experience. none of it goes to { $name } until you review it.
 
+journal.window.facets.experiences.shared.state.review.sent = an earlier version of your journal may already have sent some of this to { $name }.
+
 journal.window.facets.experiences.sheet.review.heading = new since you shared
 
 journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.
+
+journal.window.facets.experiences.sheet.review.words = these words go to { $name } when you save. to change them first, edit the experience.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
         [one] { $count } activity from { $source }, { $start } to { $end }

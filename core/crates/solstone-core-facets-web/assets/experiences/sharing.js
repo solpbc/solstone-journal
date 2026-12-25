@@ -408,6 +408,7 @@
       + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button></div>` : '')
       + (share.pending ? `<span class="exp-share-srow-state exp-share-srow-review" data-share-review-state>${icon('signin')}<span>${te('shared.state.review')}</span></span>`
         + `<p class="exp-share-srow-body">${app.esc(t('shared.state.review.body', [['parts', list(pendingParts(share.pending))], ['name', name]]))}</p>`
+        + (share.pending.may_have_gone ? `<p class="exp-share-srow-body">${app.esc(t('shared.state.review.sent', [['name', name]]))}</p>` : '')
         + `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-review="${app.esc(share.link_id)}">${te('shared.action.review')}</button></div>` : '')
       + `</div>`
       + `<div class="exp-share-srow-actions">`
@@ -455,13 +456,17 @@
     return mask;
   }
 
-  // What the journal added since the owner last shared, in counts.
+  // What the journal wrote since the owner last shared, in counts.
   function pendingParts(pending) {
     const parts = [];
     const n = (xs) => (Array.isArray(xs) ? xs.length : 0);
     if (n(pending.activities)) parts.push(t('review.activities', count(n(pending.activities))));
     if (n(pending.moments)) parts.push(t('scope.moments', count(n(pending.moments))));
     if (n(pending.media)) parts.push(t('scope.photos', count(n(pending.media))));
+    if (n(pending.people)) parts.push(t('scope.people', count(n(pending.people))));
+    if (n(pending.places)) parts.push(t('scope.places', count(n(pending.places))));
+    if (pending.title) parts.push(t('review.title'));
+    if (pending.summary) parts.push(t('review.summary'));
     return parts;
   }
 
@@ -470,28 +475,35 @@
   function applyShare(sheet, share) {
     sheet.tier = TIERS.includes(share.tier) ? share.tier : sheet.tier;
     sheet.mask = maskFromShare(share, sheet.exp);
+    sheet.leftOut = (share.mask && share.mask.activities) || [];
     sheet.pending = share.pending || null;
-    sheet.revision = share.pending ? share.revision : null;
+    sheet.revision = share.revision;
     const p = sheet.pending;
     if (!p) return;
     (p.activities || []).forEach((a) => a && a.ref && sheet.mask.activities.add(refKey(a.ref, sheet.exp.primary_facet)));
     (p.moments || []).forEach((m) => m && m.id && sheet.mask.moments.add(m.id));
     (p.media || []).forEach((m) => m && m.media_ref && sheet.mask.media.add(m.media_ref));
+    (p.people || []).forEach((one) => one && one.entity_id && sheet.mask.people.add(one.entity_id));
+    (p.places || []).forEach((name) => name && sheet.mask.places.add(name));
   }
 
   function pendingKeys(sheet) {
     const p = sheet.pending;
-    const keys = { activities: new Set(), moments: new Set(), media: new Set() };
+    const keys = { activities: new Set(), moments: new Set(), media: new Set(), people: new Set(), places: new Set() };
     if (!p) return keys;
     (p.activities || []).forEach((a) => a && a.ref && keys.activities.add(refKey(a.ref, sheet.exp.primary_facet)));
     (p.moments || []).forEach((m) => m && m.id && keys.moments.add(m.id));
     (p.media || []).forEach((m) => m && m.media_ref && keys.media.add(m.media_ref));
+    (p.people || []).forEach((one) => one && one.entity_id && keys.people.add(one.entity_id));
+    (p.places || []).forEach((name) => name && keys.places.add(name));
     return keys;
   }
 
   function maskForWire(sheet) {
     const exp = sheet.exp;
     const refs = new Map();
+    // One it already leaves out stays out, whether or not it's here to be seen.
+    sheet.leftOut.forEach((ref) => refs.set(refKey(ref, exp.primary_facet), ref));
     liveActivities(exp).forEach((a) => refs.set(refKey(a.ref, exp.primary_facet), a.ref));
     ((sheet.pending && sheet.pending.activities) || []).forEach((a) => a && a.ref && refs.set(refKey(a.ref, exp.primary_facet), a.ref));
     return {
@@ -522,12 +534,13 @@
     const exp = app.detail();
     if (!exp) return;
     const existing = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
-    S.sheet = {
+    const sheet = {
       exp,
       link: linkId || null,
       editing: Boolean(existing),
       tier: 'moments',
       mask: emptyMask(),
+      leftOut: [], // the activities its share leaves out, as the share has them
       pending: null,
       revision: null,
       actOpen: new Set(),
@@ -541,13 +554,21 @@
       opener: opener || null,
       loading: true,
     };
-    if (existing) applyShare(S.sheet, existing);
+    S.sheet = sheet;
+    if (existing) applyShare(sheet, existing);
     renderOverlay();
-    await Promise.all([loadStatus(), loadLinks(), loadShares(exp)]);
-    if (!S.sheet || S.sheet.exp !== exp) return;
-    S.sheet.loading = false;
+    // One that is shared is read again, and so is the experience: what is known
+    // here can be from before the journal's last rewrite.
+    const [now] = await Promise.all([linkId && app.readDetail(exp), loadStatus(), loadLinks(), loadShares(exp, Boolean(linkId))]);
+    // It can have been closed since, and another opened: that one reads its own.
+    if (S.sheet !== sheet) return;
+    if (now) sheet.exp = now;
+    const share = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
+    sheet.editing = Boolean(share);
+    if (share) applyShare(sheet, share);
+    sheet.loading = false;
     renderOverlay(true);
-    loadPreview(S.sheet.tier);
+    loadPreview(sheet.tier);
   }
 
   async function loadPreview(tier) {
@@ -583,7 +604,7 @@
     const preview = entry && entry.data;
     if (!preview) return null;
     const exp = sheet.exp;
-    const leftOutNames = new Set((exp.hydrated?.people || [])
+    const leftOutNames = new Set([...(exp.hydrated?.people || []), ...((sheet.pending && sheet.pending.people) || [])]
       .filter((p) => sheet.mask.people.has(p.entity_id))
       .map((p) => p.name));
     const record = {
@@ -653,15 +674,17 @@
   }
 
   // What is sent for the sheet as it stands, with each photo's description as
-  // it was shown, or empty for one without. The journal sends no other.
+  // it was shown, or empty for one without. The journal sends no other. The
+  // revision says how much was shown, and what is later waits: the lower one, when
+  // the experience and its share were read on either side of a rewrite.
   function choiceOf(sheet) {
-    const choice = {
+    const shown = sheet.exp.revision || 0;
+    return {
       tier: sheet.tier,
       mask: maskForWire(sheet),
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
+      reviewed_revision: Math.min(shown, sheet.revision ?? shown),
     };
-    if (sheet.pending && sheet.revision !== null && sheet.revision !== undefined) choice.reviewed_revision = sheet.revision;
-    return choice;
   }
 
   // The record is the journal's to write, so it is asked for what it would
@@ -792,6 +815,18 @@
         + `<input type="radio" name="exp-share-tier" value="${id}" data-share-tier data-share-focus="tier-${id}"${sheet.tier === id ? ' checked' : ''}>`
         + `<span class="exp-share-inc-main"><span class="exp-share-tier-name">${te(`sheet.tier.${id}`)}</span><span class="exp-share-muted">${te(help)}</span></span></label>`;
     };
+    const people = exp.hydrated?.people || [];
+    const personRow = (p) => {
+      const kept = !sheet.mask.people.has(p.entity_id);
+      const first = String(p.name || '').split(/\s+/)[0];
+      const note = kept ? '' : namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
+      return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
+    };
+    const placeRow = (name) => {
+      const kept = !sheet.mask.places.has(name);
+      const note = kept ? te('sheet.place.help') : (namedNoteHtml(sheet, name, [name]) || te('sheet.place.help'));
+      return checkRow('places', name, app.esc(name), note, kept);
+    };
     const groups = [];
     const waiting = pendingKeys(sheet);
     if (sheet.pending) {
@@ -812,28 +847,29 @@
         if (!m || !m.media_ref) return;
         rows.push(photoRow(sheet, m.media_ref, m.alt));
       });
+      (p.people || []).forEach((one) => {
+        if (!one || !one.entity_id) return;
+        rows.push(personRow(people.find((known) => known.entity_id === one.entity_id) || one));
+      });
+      (p.places || []).filter(Boolean).forEach((name) => rows.push(placeRow(name)));
+      const whom = [['name', who || t('sheet.them')]];
+      const help = rows.length ? `<p class="exp-share-muted">${app.esc(t('sheet.review.help', whom))}</p>` : '';
+      // The words about the whole experience can't be left out, only changed.
+      const words = [['field.title', p.title], ['field.summary', p.summary]].filter(([, text]) => text);
+      words.forEach(([label, text]) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${te(label)}</span><p>${app.esc(text)}</p></div>`));
+      if (words.length) rows.push(`<p class="exp-share-muted">${app.esc(t('sheet.review.words', whom))}</p>`);
       if (rows.length) {
         groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group><span class="exp-share-inc-h">${te('sheet.review.heading')}</span>`
-          + `<p class="exp-share-muted">${app.esc(t('sheet.review.help', [['name', who || t('sheet.them')]]))}</p>${rows.join('')}</div>`);
+          + `${help}${rows.join('')}</div>`);
       }
     }
-    const people = exp.hydrated?.people || [];
-    if (people.length) {
-      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.people')}</span>${people.map((p) => {
-        const kept = !sheet.mask.people.has(p.entity_id);
-        const first = String(p.name || '').split(/\s+/)[0];
-        let note = '';
-        if (!kept) note = namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
-        return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
-      }).join('')}</div>`);
+    const seen = people.filter((p) => !waiting.people.has(p.entity_id));
+    if (seen.length) {
+      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.people')}</span>${seen.map(personRow).join('')}</div>`);
     }
-    const places = Array.isArray(exp.locations) ? exp.locations.filter(Boolean) : [];
+    const places = (Array.isArray(exp.locations) ? exp.locations : []).filter((name) => name && !waiting.places.has(name));
     if (places.length) {
-      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.places')}</span>${places.map((name) => {
-        const kept = !sheet.mask.places.has(name);
-        const note = kept ? te('sheet.place.help') : (namedNoteHtml(sheet, name, [name]) || te('sheet.place.help'));
-        return checkRow('places', name, app.esc(name), note, kept);
-      }).join('')}</div>`);
+      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.places')}</span>${places.map(placeRow).join('')}</div>`);
     }
     if (sheet.tier !== 'overview') {
       const moments = (Array.isArray(exp.moments) ? exp.moments : []).filter((m) => !waiting.moments.has(m.id));
@@ -1306,7 +1342,7 @@
       const meta = [rangeOf(it.started_at, it.ended_at), t('meta.moments.count', count((it.moments || []).length))].filter(Boolean);
       return `<button type="button" class="exp-card${sel === it ? ' exp-card--selected' : ''}" aria-pressed="${sel === it}" data-share-recv="${app.esc(it.id)}" data-share-focus="recv-${app.esc(it.id)}">`
         + `<span class="exp-card-top">${avatar(it.by?.name)}<span>${app.esc(by.join(' · '))}</span></span>`
-        + `<span class="exp-card-title">${app.esc(it.title || '')}</span>`
+        + `<span class="exp-card-title">${app.esc(it.title || dayOf(it.started_at))}</span>`
         + `<span class="exp-card-summary">${app.esc(it.summary || '')}</span>`
         + `<span class="exp-card-foot">${app.esc(meta.join(' · '))}</span></button>`;
     }).join('');
@@ -1327,7 +1363,7 @@
       + `</div></div>`
       + (lost ? `<div class="exp-status-banner exp-status-banner--hidden" role="status">${app.esc(t('received.lost', [['name', name]]))}</div>` : '')
       + `<p class="exp-detail-meta">${app.esc([dayOf(it.started_at), rangeOf(it.started_at, it.ended_at)].filter(Boolean).join(' · '))}</p>`
-      + `<h2 class="exp-detail-title" id="exp-share-recv-h">${app.esc(it.title || '')}</h2>`
+      + `<h2 class="exp-detail-title" id="exp-share-recv-h">${app.esc(it.title || dayOf(it.started_at))}</h2>`
       + (it.summary ? `<p class="exp-summary">${app.esc(it.summary)}</p>` : '');
     if (moments.length) {
       html += `<section class="exp-section"><h3 class="exp-section-heading">${te('heading.moments')}</h3><ol class="exp-moments-list">${moments.map((m) => `<li class="exp-moment">`
@@ -2657,6 +2693,8 @@
 .exp-share-review > .exp-share-muted { margin: 0 0 0.25rem; }
 .exp-share-review .exp-share-inc--out { opacity: 1; }
 .exp-share-review .exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: none; }
+.exp-share-review-words { padding: 0.25rem 0; }
+.exp-share-review-words p { margin: 0; }
 .exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
 .exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; box-sizing: border-box; }

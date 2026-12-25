@@ -18,6 +18,7 @@ use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, JournalAddition, MembershipSource,
 };
 
+use super::moments::{moment_taken_out, says_the_same};
 use super::restore::{drop_before, is_compose, names_field, owner_wrote_last, title_composed_at};
 use super::{
     EDIT_BEFORE, EDIT_SET, ExperienceLosses, compute_activities_span, owned_key, touched_key,
@@ -227,8 +228,17 @@ impl Merge<'_> {
         self.join_additions(&mut out.journal_additions, nothing_out);
         self.join_moments(&mut out);
         self.join_edits(&mut out.edits, nothing_out);
+        let taken_out = [base, other].into_iter().filter_map(moment_taken_out).min();
+        if moment_taken_out(&out) != taken_out {
+            out.owner_edit_revisions.moment_taken_out = taken_out.unwrap_or_default();
+        }
 
-        if self.base == Which::Live || out != *base {
+        // What the other side was still waiting to have looked at is no words of its own.
+        let additions = std::mem::take(&mut out.journal_additions);
+        out.journal_additions.clone_from(&base.journal_additions);
+        let changed = out != *base;
+        out.journal_additions = additions;
+        if self.base == Which::Live || changed {
             // Words of one side beside words of the other: nothing wrote them together.
             out.composed_at = None;
             out.updated_at = base.updated_at.clone().max(other.updated_at.clone());
@@ -314,6 +324,7 @@ impl Merge<'_> {
             add_missing(&mut mine.moment_ids, &theirs.moment_ids);
             add_missing(&mut mine.media_refs, &theirs.media_refs);
             mine.rewrote_words |= theirs.rewrote_words;
+            mine.owner_started &= theirs.owner_started;
             mine.prior = on_both(mine.prior.take(), theirs.prior.as_ref(), nothing_out);
         }
         if out.len() > had {
@@ -534,8 +545,10 @@ impl Merge<'_> {
         let mut moment = moment.clone();
         let id = moment.id.clone();
         if live.iter().any(|had| had.id == id) {
-            // A compose since has given the number to another moment.
+            // An older journal's compose has given the number to another moment.
+            let (copy, now) = (self.copy.row.revision, self.live.row.revision);
             moment.id = next_free_id(
+                copy.max(now).saturating_add(1),
                 live.iter()
                     .chain(&self.copy.row.moments)
                     .chain(&joined.moments),
@@ -581,22 +594,20 @@ impl Which {
     }
 }
 
-fn next_free_id<'a>(taken: impl Iterator<Item = &'a ExperienceMoment>) -> String {
-    let last = taken
-        .filter_map(|moment| moment.id.strip_prefix('m')?.parse::<u64>().ok())
-        .max()
-        .unwrap_or(0);
-    format!("m{}", last.saturating_add(1))
+/// A number no moment of either side has had: a share's leave-outs may still name
+/// one that is gone.
+fn next_free_id<'a>(
+    revision: u64,
+    taken: impl Iterator<Item = &'a ExperienceMoment> + Clone,
+) -> String {
+    (1u64..)
+        .map(|n| format!("m{revision}_{n}"))
+        .find(|id| taken.clone().all(|moment| moment.id != *id))
+        .unwrap_or_default()
 }
 
-/// The same words at the same time are one moment, whatever it is linked to: two
-/// deletes can each have left it only the other's recording.
-fn says_the_same(a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
-    a.summary == b.summary && a.started_at == b.started_at && a.ended_at == b.ended_at
-}
-
-/// Whether two moments of one number can be one. A compose numbers its moments
-/// from the start again, so the number alone doesn't say.
+/// Whether two moments of one number can be one. Until 2.0.122 a compose numbered
+/// its moments from the start again, so the number alone doesn't say.
 fn same_number(row: &ExperienceRecord, a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
     let facet = &row.primary_facet;
     let shares = || {
@@ -609,7 +620,7 @@ fn same_number(row: &ExperienceRecord, a: &ExperienceMoment, b: &ExperienceMomen
     a.id == b.id && (a.activity_refs.is_empty() || b.activity_refs.is_empty() || shares())
 }
 
-fn same_addition(a: &JournalAddition, b: &JournalAddition) -> bool {
+pub(super) fn same_addition(a: &JournalAddition, b: &JournalAddition) -> bool {
     a.revision == b.revision && a.timestamp == b.timestamp
 }
 

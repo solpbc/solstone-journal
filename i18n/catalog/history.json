@@ -78591,6 +78591,30 @@
       }
     },
     {
+      "id": "journal.window.facets.experiences.review.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e73756d6d617279",
+      "namespace": "journal.window.facets.experiences.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.review.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e7469746c65",
+      "namespace": "journal.window.facets.experiences.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.facets.experiences.scope.activities",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573",
       "namespace": "journal.window.facets.experiences.scope",
@@ -78914,6 +78938,26 @@
           "min": null,
           "max": null
         },
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.shared.state.review.sent",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e73656e74",
+      "namespace": "journal.window.facets.experiences.shared.state.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
         {
           "name": "name",
           "type": "string",
@@ -79586,6 +79630,26 @@
     {
       "id": "journal.window.facets.experiences.sheet.review.help",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
+      "namespace": "journal.window.facets.experiences.sheet.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.sheet.review.words",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e776f726473",
       "namespace": "journal.window.facets.experiences.sheet.review",
       "owner": "journal",
       "tombstone": false,

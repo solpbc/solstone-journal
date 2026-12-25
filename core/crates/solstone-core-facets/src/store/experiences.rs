@@ -31,9 +31,11 @@ use super::paths::{FacetContentKind, content_file_path, experiences_dir};
 use super::publication;
 
 mod merge;
+mod moments;
 mod restore;
 
 pub use merge::ReturningActivities;
+pub use moments::moment_taken_out;
 pub use restore::{ExperienceLosses, restore_experiences_snapshot};
 
 /// Errors returned by Experience store reads and mutations.
@@ -754,6 +756,7 @@ pub fn create_owner_experience(
                 id = format!("{base_id}_{suffix}");
                 suffix += 1;
             }
+            let revision = revision_after_shares(root, primary_facet, &anchor_day, &id);
             let mut owner_holds = OwnerHolds {
                 activities: true,
                 title: !title_clean.is_empty(),
@@ -800,7 +803,7 @@ pub fn create_owner_experience(
                 composed_at: None,
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
-                revision: 0,
+                revision,
                 journal_additions: Vec::new(),
                 detect_recompose_pending: false,
                 owner_edit_revisions: OwnerEditRevisions::default(),
@@ -1137,6 +1140,7 @@ pub fn upsert_detected_experience_outcome(
                         moment_ids: Vec::new(),
                         media_refs: Vec::new(),
                         rewrote_words: span_changed,
+                        owner_started: false,
                         prior: Some(prior),
                     });
                     existing.detect_recompose_pending = true;
@@ -1177,6 +1181,7 @@ pub fn upsert_detected_experience_outcome(
             if rows.iter().any(|existing| existing.id == id) {
                 return Ok((rows, false, DetectedUpsert::Withheld));
             }
+            let revision = revision_after_shares(root, primary_facet, anchor_day, &id);
 
             // As above: the candidate's times can come from an activity left out of it here.
             let (started_at, ended_at) = (filtered.len() < offered)
@@ -1190,7 +1195,7 @@ pub fn upsert_detected_experience_outcome(
                 })
                 .unwrap_or_else(|| (started_at.to_owned(), ended_at.to_owned()));
 
-            let record = ExperienceRecord {
+            let mut record = ExperienceRecord {
                 id,
                 primary_facet: primary_facet.to_owned(),
                 destination_id: Some(facet_id.to_owned()),
@@ -1211,11 +1216,17 @@ pub fn upsert_detected_experience_outcome(
                 composed_at: None,
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
-                revision: 0,
+                revision,
                 journal_additions: Vec::new(),
                 detect_recompose_pending: false,
                 owner_edit_revisions: OwnerEditRevisions::default(),
             };
+            if revision > 0 {
+                // A share still names the one that was here, and this is all new to it.
+                let nothing = moments::nothing_said(&record);
+                let made = moments::addition(nothing, &record, now_iso, false);
+                record.journal_additions.extend(made);
+            }
             rows.push(record.clone());
             Ok((rows, true, DetectedUpsert::Written(record)))
         },
@@ -1235,11 +1246,21 @@ fn detection_may_replace(row: &ExperienceRecord, shared: &BTreeSet<String>) -> b
 /// Ids of this day's Experiences in `facet` that a share names, or `None`
 /// when the share record exists but cannot be read.
 fn shared_experience_ids(root: &Path, facet: &str, anchor_day: &str) -> Option<BTreeSet<String>> {
+    Some(
+        shares_of_day(root, facet, anchor_day)?
+            .into_keys()
+            .collect(),
+    )
+}
+
+/// As [`shared_experience_ids`], each with the latest revision the owner looked
+/// over for any of its shares.
+fn shares_of_day(root: &Path, facet: &str, anchor_day: &str) -> Option<BTreeMap<String, u64>> {
     let path = root.join("social/sent/experience-shares.json");
     let bytes = match std::fs::read(&path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Some(BTreeSet::new());
+            return Some(BTreeMap::new());
         }
         Err(_) => return None,
     };
@@ -1247,18 +1268,31 @@ fn shared_experience_ids(root: &Path, facet: &str, anchor_day: &str) -> Option<B
     let shares = value
         .as_array()
         .or_else(|| value.get("shares").and_then(Value::as_array))?;
-    Some(
-        shares
-            .iter()
-            .filter_map(|share| share.get("address"))
-            .filter(|address| {
-                address.get("facet").and_then(Value::as_str) == Some(facet)
-                    && address.get("anchor_day").and_then(Value::as_str) == Some(anchor_day)
-            })
-            .filter_map(|address| address.get("exp_id").and_then(Value::as_str))
-            .map(str::to_owned)
-            .collect(),
-    )
+    let mut out = BTreeMap::new();
+    for share in shares {
+        let Some(address) = share.get("address") else {
+            continue;
+        };
+        let is = |part, name| address.get(part).and_then(Value::as_str) == Some(name);
+        if is("facet", facet)
+            && is("anchor_day", anchor_day)
+            && let Some(id) = address.get("exp_id").and_then(Value::as_str)
+        {
+            let reviewed = share.get("reviewed_revision").and_then(Value::as_u64);
+            let latest = out.entry(id.to_owned()).or_insert(0);
+            *latest = reviewed.unwrap_or(0).max(*latest);
+        }
+    }
+    Some(out)
+}
+
+/// The revision a row made again under `id` starts from. A share outlives the row
+/// it was made from: from zero, what is written next would pass for what the owner
+/// looked over before, and a moment could get an id they left out.
+fn revision_after_shares(root: &Path, facet: &str, anchor_day: &str, id: &str) -> u64 {
+    shares_of_day(root, facet, anchor_day)
+        .and_then(|shares| shares.get(id).copied())
+        .map_or(0, |reviewed| reviewed.saturating_add(1))
 }
 
 /// Replace this day's automatic Experiences in `primary_facet` with what a
@@ -1355,15 +1389,17 @@ pub fn day_holds_oversized_auto_experience(
     })
 }
 
+/// A stored time to the minute: `YYYY-MM-DD HH:MM`, or an ISO-8601 local time.
+fn civil_minute(value: &str) -> Option<jiff::civil::DateTime> {
+    let value = value.trim().trim_end_matches('Z');
+    let value = value.get(..16).unwrap_or(value).replace(' ', "T");
+    format!("{value}:00").parse().ok()
+}
+
 fn span_hours(started_at: &str, ended_at: &str) -> Option<i64> {
-    let parse = |value: &str| -> Option<jiff::civil::DateTime> {
-        let value = value.trim().trim_end_matches('Z');
-        let value = value.get(..16).unwrap_or(value).replace(' ', "T");
-        format!("{value}:00").parse().ok()
-    };
     Some(
-        parse(started_at)?
-            .duration_until(parse(ended_at)?)
+        civil_minute(started_at)?
+            .duration_until(civil_minute(ended_at)?)
             .as_secs()
             / 3600,
     )
@@ -1395,13 +1431,11 @@ pub fn apply_composed_experience(
         if existing != loaded {
             return Ok((rows, false, None));
         }
-        let prior = ExperienceWordsSnapshot::from_record(existing);
-        let prev_moments = existing.moments.clone();
-        let prev_media: BTreeSet<String> = existing
-            .moments
-            .iter()
-            .flat_map(|m| m.media_refs.iter().cloned())
-            .collect();
+        let mut prior = ExperienceWordsSnapshot::from_record(existing);
+        // A delete left words here that this compose is to put right.
+        let cut = restore::cut_since_composed(existing);
+        let written_before = cut || existing.composed_at.is_some();
+        let owner_started = written_before && !existing.detect_recompose_pending;
         let live_keys: BTreeSet<(String, String, String, String)> = existing
             .activities
             .iter()
@@ -1437,15 +1471,9 @@ pub fn apply_composed_experience(
             })
             .cloned()
             .collect();
-        let held_ids: BTreeSet<String> = held_moments.iter().map(|m| m.id.clone()).collect();
-        let mut merged_moments = held_moments;
-        for moment in composed.moments {
-            if !held_ids.contains(&moment.id) {
-                merged_moments.push(moment);
-            }
-        }
-        merged_moments.sort_by(|a, b| a.started_at.cmp(&b.started_at).then(a.id.cmp(&b.id)));
-        existing.moments = merged_moments;
+        existing.revision = existing.revision.saturating_add(1);
+        existing.moments =
+            moments::settled(existing, held_moments, composed.moments, existing.revision);
 
         if let Some(started) = composed.started_at
             && !started.is_empty()
@@ -1457,59 +1485,19 @@ pub fn apply_composed_experience(
         {
             existing.ended_at = ended;
         }
-        existing.revision = existing.revision.saturating_add(1);
-        if existing.detect_recompose_pending {
-            existing.detect_recompose_pending = false;
-            let mut added_moment_ids = Vec::new();
-            let mut seen_moments = BTreeSet::new();
-            for moment in &existing.moments {
-                if existing.owner_holds.moment_ids.contains(&moment.id) {
-                    continue;
-                }
-                let unchanged = prev_moments.iter().any(|pm| {
-                    pm.id == moment.id
-                        && pm.started_at == moment.started_at
-                        && pm.ended_at == moment.ended_at
-                        && pm.summary == moment.summary
-                });
-                if !unchanged && seen_moments.insert(moment.id.clone()) {
-                    added_moment_ids.push(moment.id.clone());
-                }
-            }
-            let mut added_media_refs = Vec::new();
-            let mut seen_media = BTreeSet::new();
-            for moment in &existing.moments {
-                for mref in &moment.media_refs {
-                    if !prev_media.contains(mref) && seen_media.insert(mref.clone()) {
-                        added_media_refs.push(mref.clone());
-                    }
-                }
-            }
-            let rewrote_words = existing.title != prior.title
-                || existing.summary != prior.summary
-                || existing.locations != prior.locations
-                || existing.entity_refs != prior.entity_refs
-                || existing.moments != prior.moments
-                || existing.started_at != prior.started_at
-                || existing.ended_at != prior.ended_at;
-            if !added_moment_ids.is_empty() || !added_media_refs.is_empty() || rewrote_words {
-                existing.journal_additions.push(JournalAddition {
-                    revision: existing.revision,
-                    timestamp: now_iso.to_owned(),
-                    activities: Vec::new(),
-                    moment_ids: added_moment_ids,
-                    media_refs: added_media_refs,
-                    rewrote_words,
-                    prior: Some(prior),
-                });
-            }
+        existing.detect_recompose_pending = false;
+        if cut {
+            moments::drop_gone(&mut prior, existing);
         }
+        let wrote = moments::addition(prior, existing, now_iso, owner_started);
+        existing.journal_additions.extend(wrote);
         existing.composed_at = Some(now_iso.to_owned());
         existing.updated_at = Some(now_iso.to_owned());
         existing.edits.push(json!({
             "timestamp": now_iso,
             "actor": COMPOSE_ACTOR,
-            "fields": fields
+            "fields": fields,
+            "revision": existing.revision
         }));
         let out = existing.clone();
         Ok((rows, true, Some(out)))
@@ -1551,6 +1539,7 @@ pub fn update_experience_direct(
             let mut edited_summary = false;
             let mut edited_locations = false;
             let mut edited_moments = false;
+            let mut took_one_out = false;
             let mut changed_moment_ids: Vec<String> = Vec::new();
             let mut surviving_moment_ids: Option<BTreeSet<String>> = None;
 
@@ -1607,6 +1596,7 @@ pub fn update_experience_direct(
                         changed_moment_ids.push(moment.id.clone());
                     }
                 }
+                took_one_out = prev_by_id.keys().any(|id| !new_ids.contains(id));
                 surviving_moment_ids = Some(new_ids);
                 edited_moments = true;
                 set.insert("moments".to_owned(), json!(new_moments));
@@ -1665,6 +1655,10 @@ pub fn update_experience_direct(
             }
             if edited_locations {
                 existing.owner_edit_revisions.locations = rev;
+            }
+            moments::keep_taken_out(existing);
+            if took_one_out && existing.owner_edit_revisions.moment_taken_out == 0 {
+                existing.owner_edit_revisions.moment_taken_out = rev;
             }
             if let Some(new_ids) = surviving_moment_ids {
                 existing.owner_edit_revisions.moments = rev;
@@ -1846,7 +1840,7 @@ pub fn set_experience_hidden(
 }
 
 /// The actor an Experience's history names for what its composer wrote.
-const COMPOSE_ACTOR: &str = "experience_compose";
+pub const COMPOSE_ACTOR: &str = "experience_compose";
 
 /// The stream the Experience composer writes into `segment_refs`/`media_refs`
 /// for an activity that names no stream.
@@ -2049,6 +2043,11 @@ fn cut_recordings(
             if !exp.owner_holds.summary {
                 prior.summary.clear();
             }
+            // The row keeps its title until it's written again, but a share may be
+            // sending this one until the owner looks.
+            if !exp.owner_holds.title {
+                prior.title.clear();
+            }
         }
     }
     true
@@ -2073,6 +2072,7 @@ pub fn scrub_experience_edit_befores(
             locked_modify_experiences(root, &facet, &anchor_day, false, true, |mut rows, _| {
                 let mut modified = false;
                 for row in rows.iter_mut().filter(|row| ids.contains(&row.id)) {
+                    moments::keep_taken_out(row);
                     for edit in &mut row.edits {
                         if let Some(obj) = edit.as_object_mut() {
                             let ts = obj.get("timestamp").and_then(Value::as_str).unwrap_or("");

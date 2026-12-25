@@ -1,0 +1,16 @@
+{
+  "description": "A new summary the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new summary\" (review.summary).",
+  "context": "Journal window. A new summary the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new summary\" (review.summary).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74e8ec7ac47596a55ea934a4d16683a38ef5407c917883affbacf17a41edcfea",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

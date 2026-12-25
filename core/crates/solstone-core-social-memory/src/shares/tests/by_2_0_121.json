@@ -1,0 +1,275 @@
+{
+ "shared": {
+  "id": "exp_20261120_de3eebf5",
+  "primary_facet": "personal",
+  "destination_id": "6990a9ee-1fb6-40fc-8bc4-97fc900b48e6",
+  "anchor_day": "20261120",
+  "started_at": "2026-11-20T11:00:00",
+  "ended_at": "2026-11-20T13:30:00",
+  "membership_source": "auto",
+  "hidden": false,
+  "owner_holds": {
+   "activities": false,
+   "title": false,
+   "summary": false,
+   "moment_ids": [],
+   "excluded_activities": []
+  },
+  "edits": [
+   {
+    "timestamp": "2026-11-20T14:01:00Z",
+    "actor": "experience_compose",
+    "fields": [
+     "title",
+     "summary",
+     "locations",
+     "entity_refs",
+     "moments"
+    ]
+   }
+  ],
+  "title": "Errands",
+  "summary": "A day of errands.",
+  "locations": [],
+  "activities": [
+   {
+    "day": "20261120",
+    "stream": "watch",
+    "id": "act_clinic"
+   },
+   {
+    "day": "20261120",
+    "stream": "watch",
+    "id": "act_pharmacy"
+   }
+  ],
+  "entity_refs": [],
+  "moments": [
+   {
+    "id": "m1",
+    "started_at": "2026-11-20 11:00",
+    "ended_at": "2026-11-20 11:30",
+    "summary": "PRIVATE clinic",
+    "activity_refs": [
+     {
+      "day": "20261120",
+      "stream": "watch",
+      "id": "act_clinic"
+     }
+    ],
+    "segment_refs": [],
+    "media_refs": []
+   },
+   {
+    "id": "m2",
+    "started_at": "2026-11-20 13:00",
+    "ended_at": "2026-11-20 13:30",
+    "summary": "Pharmacy stop",
+    "activity_refs": [
+     {
+      "day": "20261120",
+      "stream": "watch",
+      "id": "act_pharmacy"
+     }
+    ],
+    "segment_refs": [],
+    "media_refs": []
+   }
+  ],
+  "composed_at": "2026-11-20T14:01:00Z",
+  "created_at": "2026-11-20T14:00:00Z",
+  "updated_at": "2026-11-20T14:01:00Z",
+  "revision": 1
+ },
+ "written_again": {
+  "id": "exp_20261120_de3eebf5",
+  "primary_facet": "personal",
+  "destination_id": "6990a9ee-1fb6-40fc-8bc4-97fc900b48e6",
+  "anchor_day": "20261120",
+  "started_at": "2026-11-20T09:00:00",
+  "ended_at": "2026-11-20T13:30:00",
+  "membership_source": "owner",
+  "hidden": false,
+  "owner_holds": {
+   "activities": true,
+   "title": false,
+   "summary": false,
+   "moment_ids": [],
+   "excluded_activities": []
+  },
+  "edits": [
+   {
+    "timestamp": "2026-11-20T14:01:00Z",
+    "actor": "experience_compose",
+    "fields": [
+     "title",
+     "summary",
+     "locations",
+     "entity_refs",
+     "moments"
+    ]
+   },
+   {
+    "timestamp": "2026-11-20T15:00:00Z",
+    "actor": "owner",
+    "fields": [
+     "activities"
+    ],
+    "before": {
+     "activities": [
+      {
+       "day": "20261120",
+       "stream": "watch",
+       "id": "act_clinic"
+      },
+      {
+       "day": "20261120",
+       "stream": "watch",
+       "id": "act_pharmacy"
+      }
+     ]
+    },
+    "set": {
+     "activities": [
+      {
+       "day": "20261120",
+       "stream": "watch",
+       "id": "act_clinic"
+      },
+      {
+       "day": "20261120",
+       "stream": "watch",
+       "id": "act_coffee"
+      },
+      {
+       "day": "20261120",
+       "stream": "watch",
+       "id": "act_pharmacy"
+      }
+     ]
+    }
+   },
+   {
+    "timestamp": "2026-11-20T15:01:00Z",
+    "actor": "experience_compose",
+    "fields": [
+     "title",
+     "summary",
+     "locations",
+     "entity_refs",
+     "moments"
+    ]
+   }
+  ],
+  "title": "Errands",
+  "summary": "A day of errands.",
+  "locations": [],
+  "activities": [
+   {
+    "day": "20261120",
+    "stream": "watch",
+    "id": "act_clinic"
+   },
+   {
+    "day": "20261120",
+    "stream": "watch",
+    "id": "act_coffee"
+   },
+   {
+    "day": "20261120",
+    "stream": "watch",
+    "id": "act_pharmacy"
+   }
+  ],
+  "entity_refs": [],
+  "moments": [
+   {
+    "id": "m1",
+    "started_at": "2026-11-20 09:00",
+    "ended_at": "2026-11-20 09:30",
+    "summary": "Morning coffee",
+    "activity_refs": [
+     {
+      "day": "20261120",
+      "stream": "watch",
+      "id": "act_coffee"
+     }
+    ],
+    "segment_refs": [],
+    "media_refs": []
+   },
+   {
+    "id": "m2",
+    "started_at": "2026-11-20 11:00",
+    "ended_at": "2026-11-20 11:30",
+    "summary": "PRIVATE clinic",
+    "activity_refs": [
+     {
+      "day": "20261120",
+      "stream": "watch",
+      "id": "act_clinic"
+     }
+    ],
+    "segment_refs": [],
+    "media_refs": []
+   },
+   {
+    "id": "m3",
+    "started_at": "2026-11-20 13:00",
+    "ended_at": "2026-11-20 13:30",
+    "summary": "Pharmacy stop",
+    "activity_refs": [
+     {
+      "day": "20261120",
+      "stream": "watch",
+      "id": "act_pharmacy"
+     }
+    ],
+    "segment_refs": [],
+    "media_refs": []
+   }
+  ],
+  "composed_at": "2026-11-20T15:01:00Z",
+  "created_at": "2026-11-20T14:00:00Z",
+  "updated_at": "2026-11-20T15:01:00Z",
+  "revision": 3,
+  "owner_edit_revisions": {
+   "activities": 2
+  }
+ },
+ "shares": [
+  {
+   "address": {
+    "anchor_day": "20261120",
+    "exp_id": "exp_20261120_de3eebf5",
+    "facet": "personal"
+   },
+   "approved": {
+    "activities": [],
+    "segments": {}
+   },
+   "created_at": "2026-12-25T17:14:44.698593033Z",
+   "digest": "f60ef93187d14b7d696bc9b6964109d0f40cf960fa073495670bc41afb861aa6",
+   "link_id": "link-a",
+   "mask": {
+    "activities": [],
+    "activity_text": [],
+    "media": [],
+    "moments": [
+     "m1"
+    ],
+    "people": [],
+    "places": [],
+    "segment_text": []
+   },
+   "omitted_photos": 0,
+   "put_pending": false,
+   "remove": false,
+   "reviewed_revision": 1,
+   "rkey": "3n5j3uxnoj34y",
+   "state": "up_to_date",
+   "tier": "moments",
+   "updated_at": "2026-12-25T17:14:44.702793996Z"
+  }
+ ]
+}

@@ -50,8 +50,8 @@ pub use experiences::{
     ExperienceHydrationContext, HydratedActivity, HydratedExperience, HydratedMedia,
     HydratedPerson, HydratedRefs, HydratedSegmentEvidence, NearbyCandidateActivity,
     ShareProjectedExperience, ShareProjectedMoment, extract_compact_image_caption,
-    hydrate_experience, hydrate_experience_with, hydrate_experiences, nearby_candidate_activities,
-    project_experience_for_share,
+    hydrate_experience, hydrate_experience_with, hydrate_experiences, merge_survivors,
+    nearby_candidate_activities, project_experience_for_share,
 };
 pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_links};
 pub use moment_copies::{Moment, merge_moment_copies, moment_key};
@@ -164,17 +164,17 @@ pub use store::{
     write_body_record_with,
 };
 pub use store::{
-    ComposedExperienceUpdate, DetectedUpsert, ExperienceActivitiesMutation,
+    COMPOSE_ACTOR, ComposedExperienceUpdate, DetectedUpsert, ExperienceActivitiesMutation,
     ExperienceCascadeResult, ExperienceCompositionInputs, ExperienceDirectPatch, ExperienceLosses,
     ExperienceStoreError, ReturningActivities, STREAMLESS_REF_STREAM, adopt_moved_experience_rows,
     apply_composed_experience, cascade_experiences_for_removed_segments, compute_activities_span,
     create_owner_experience, day_holds_oversized_auto_experience, deterministic_experience_id,
     experience_composition_inputs, experience_needs_composition, get_experience,
     list_experience_day_stems, list_experiences_in_range, load_experiences,
-    load_experiences_overlapping_day, mutate_experience_activities, read_experience_file,
-    restore_experiences_snapshot, retire_regrouped_auto_experiences, scrub_experience_edit_befores,
-    set_experience_hidden, update_experience_direct, upsert_detected_experience,
-    upsert_detected_experience_outcome, write_experience_file,
+    load_experiences_overlapping_day, moment_taken_out, mutate_experience_activities,
+    read_experience_file, restore_experiences_snapshot, retire_regrouped_auto_experiences,
+    scrub_experience_edit_befores, set_experience_hidden, update_experience_direct,
+    upsert_detected_experience, upsert_detected_experience_outcome, write_experience_file,
 };
 pub use store::{
     DetectedNameDays, NameDaysBasis, detected_name_days, detected_name_days_with_basis,

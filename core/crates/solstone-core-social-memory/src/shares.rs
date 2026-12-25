@@ -9,6 +9,7 @@ use crate::{
     experience::{ApprovedWords, Mask, project},
     links::{self, Error, Link},
     photo::Uploads,
+    review::Reviewed,
     space::{Session, delete_record, put_record},
     store,
 };
@@ -17,12 +18,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_facets::{
-    ActivityRef, HydratedExperience, HydratedMedia, ShareDetailPolicy, get_experience,
-    hydrate_experience,
+    HydratedExperience, HydratedMedia, ShareDetailPolicy, get_experience, hydrate_experience,
+    merge_survivors,
 };
-use solstone_core_system::owner_ask;
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use solstone_core_system::owner_ask::{self, OwnerAsk};
+use std::{collections::BTreeMap, path::Path};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Address {
@@ -50,6 +50,14 @@ pub struct Share {
     omitted_photos: usize,
     #[serde(default)]
     reviewed_revision: u64,
+    /// Made while the journal was still writing the experience, so what it goes on
+    /// to write waits for the owner, even when they leave nothing out.
+    #[serde(default)]
+    unfinished: bool,
+    /// Whether an older journal sent something here the owner hadn't seen. `None`
+    /// when it was saved by one, and that is still to be worked out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    unseen: Option<bool>,
 }
 
 /// What the owner chose in the share sheet.
@@ -64,293 +72,25 @@ pub struct Selection {
     pub reviewed_revision: Option<u64>,
 }
 
-fn owned_activity_key(primary: &str, act: &ActivityRef) -> (String, String, String, String) {
-    let (day, facet, stream, id) = act.key(primary);
-    (
-        day.to_owned(),
-        facet.to_owned(),
-        stream.to_owned(),
-        id.to_owned(),
-    )
-}
-
-fn has_activity(set: &BTreeSet<ActivityRef>, target: &ActivityRef, primary: &str) -> bool {
-    let key = target.key(primary);
-    set.iter().any(|item| item.key(primary) == key)
-}
-
-fn pending_view(h: &HydratedExperience, s: &Share) -> Option<Value> {
-    let exp = &h.experience;
-    let unreviewed: Vec<_> = exp
-        .journal_additions
-        .iter()
-        .filter(|add| add.revision > s.reviewed_revision)
-        .collect();
-    if unreviewed.is_empty() {
-        return None;
-    }
-    let primary = &exp.primary_facet;
-
-    let mut seen_acts = BTreeSet::new();
-    let mut activities = Vec::new();
-    for add in &unreviewed {
-        for act_ref in &add.activities {
-            let key = owned_activity_key(primary, act_ref);
-            if !seen_acts.insert(key.clone()) || has_activity(&s.mask.activities, act_ref, primary)
-            {
-                continue;
-            }
-            if let Some(live) = h.hydrated.activities.iter().find(|a| {
-                !a.missing && !a.hidden && owned_activity_key(primary, &a.ref_item) == key
-            }) {
-                activities.push(json!({
-                    "ref": live.ref_item,
-                    "title": live.title,
-                    "started_at": live.started_at,
-                    "ended_at": live.ended_at,
-                }));
-            }
-        }
-    }
-
-    let mut moment_latest_rev: BTreeMap<&str, u64> = BTreeMap::new();
-    for add in &unreviewed {
-        for mid in &add.moment_ids {
-            moment_latest_rev
-                .entry(mid.as_str())
-                .and_modify(|r| *r = (*r).max(add.revision))
-                .or_insert(add.revision);
-        }
-    }
-    let mut seen_moments = BTreeSet::new();
-    let mut moments = Vec::new();
-    for add in &unreviewed {
-        for mid in &add.moment_ids {
-            if !seen_moments.insert(mid.clone()) || s.mask.moments.contains(mid) {
-                continue;
-            }
-            let add_rev = moment_latest_rev.get(mid.as_str()).copied().unwrap_or(0);
-            let owner_rev = exp
-                .owner_edit_revisions
-                .moment_ids
-                .get(mid)
-                .copied()
-                .unwrap_or(0);
-            if owner_rev >= add_rev && exp.owner_holds.moment_ids.contains(mid) {
-                continue;
-            }
-            if let Some(m) = exp.moments.iter().find(|m| &m.id == mid) {
-                moments.push(json!({
-                    "id": m.id,
-                    "started_at": m.started_at,
-                    "summary": m.summary,
-                }));
-            }
-        }
-    }
-
-    let mut seen_media = BTreeSet::new();
-    let mut media = Vec::new();
-    for add in &unreviewed {
-        for mref in &add.media_refs {
-            if !seen_media.insert(mref.clone()) || s.mask.media.contains(mref) {
-                continue;
-            }
-            if let Some(item) = h
-                .hydrated
-                .media
-                .iter()
-                .find(|m| m.live && m.image_url.is_some() && &m.media_ref == mref)
-            {
-                media.push(json!({
-                    "media_ref": item.media_ref,
-                    "alt": item.caption,
-                }));
-            }
-        }
-    }
-
-    if activities.is_empty() && moments.is_empty() && media.is_empty() {
-        return None;
-    }
-
-    Some(json!({
-        "since_revision": s.reviewed_revision,
-        "activities": activities,
-        "moments": moments,
-        "media": media,
-    }))
-}
-
-enum EffectiveExperience {
-    Ready(Box<HydratedExperience>),
-    Hold,
-}
-
-/// Build the experience state that may be published to `s` right now.
-///
-/// Any journal-made addition (detection fold-in or detection-triggered recompose)
-/// with `revision > s.reviewed_revision` is held off the wire — including rewritten
-/// title, summary, locations, people, timestamps, and moments ("words wait too").
-/// Direct owner edits and deletions still flow live on top of the pre-addition state.
-fn effective_for_share(root: &Path, h: &HydratedExperience, s: &Share) -> EffectiveExperience {
-    let exp = &h.experience;
-    let unreviewed: Vec<_> = exp
-        .journal_additions
-        .iter()
-        .filter(|add| add.revision > s.reviewed_revision)
-        .collect();
-    if unreviewed.is_empty() {
-        return EffectiveExperience::Ready(Box::new(h.clone()));
-    }
-    let first = unreviewed[0];
-    let max_words_rev = unreviewed
-        .iter()
-        .filter(|add| add.rewrote_words)
-        .map(|add| add.revision)
-        .max()
-        .unwrap_or(0);
-    let primary = &exp.primary_facet;
-    let pending_act_keys: BTreeSet<_> = unreviewed
-        .iter()
-        .flat_map(|add| add.activities.iter())
-        .map(|act| owned_activity_key(primary, act))
-        .collect();
-
-    let pending_media_refs: BTreeSet<&str> = unreviewed
-        .iter()
-        .flat_map(|add| add.media_refs.iter().map(String::as_str))
-        .collect();
-    let Some(prior) = first.prior.as_ref() else {
-        // Pre-addition snapshot was scrubbed on permanent trash erase. Never leak
-        // unreviewed rewritten prose; hold until the owner reviews.
-        if max_words_rev > 0 {
-            return EffectiveExperience::Hold;
-        }
-        let pending_moment_ids: BTreeSet<&str> = unreviewed
-            .iter()
-            .flat_map(|add| add.moment_ids.iter().map(String::as_str))
-            .collect();
-        let mut rec = exp.clone();
-        rec.activities
-            .retain(|act| !pending_act_keys.contains(&owned_activity_key(primary, act)));
-        rec.moments.retain_mut(|m| {
-            if pending_moment_ids.contains(m.id.as_str()) {
-                return false;
-            }
-            m.media_refs
-                .retain(|mref| !pending_media_refs.contains(mref.as_str()));
-            true
-        });
-        return EffectiveExperience::Ready(Box::new(hydrate_experience(root, rec, None)));
-    };
-
-    let mut rec = exp.clone();
-    rec.started_at = prior.started_at.clone();
-    rec.ended_at = prior.ended_at.clone();
-    rec.title = prior.title.clone();
-    rec.summary = prior.summary.clone();
-    rec.locations = prior.locations.clone();
-    rec.entity_refs = prior.entity_refs.clone();
-    rec.moments = prior.moments.clone();
-    rec.activities = prior.activities.clone();
-
-    // Honor live activity removals/deletions from the current record.
-    let current_act_keys: BTreeSet<_> = exp
-        .activities
-        .iter()
-        .map(|act| owned_activity_key(primary, act))
-        .collect();
-    rec.activities
-        .retain(|act| current_act_keys.contains(&owned_activity_key(primary, act)));
-
-    // Honor owner-added activities (non-pending) added at or after the hold started.
-    let owner_revs = &exp.owner_edit_revisions;
-    if owner_revs.activities >= first.revision {
-        for act in &exp.activities {
-            let key = owned_activity_key(primary, act);
-            if !pending_act_keys.contains(&key)
-                && !rec
-                    .activities
-                    .iter()
-                    .any(|cur| owned_activity_key(primary, cur) == key)
-            {
-                rec.activities.push(act.clone());
-            }
-        }
-        rec.activities.sort();
-    }
-    if rec.activities != prior.activities && !rec.activities.is_empty() {
-        let (started_at, ended_at) =
-            solstone_core_facets::compute_activities_span(root, primary, &rec.activities);
-        rec.started_at = started_at;
-        rec.ended_at = ended_at;
-    }
-
-    let effective_act_keys: BTreeSet<_> = rec
-        .activities
-        .iter()
-        .map(|act| owned_activity_key(primary, act))
-        .collect();
-    let current_moment_ids: BTreeSet<&str> = exp.moments.iter().map(|m| m.id.as_str()).collect();
-    rec.moments.retain_mut(|moment| {
-        if owner_revs.moments > max_words_rev && !current_moment_ids.contains(moment.id.as_str()) {
-            return false;
-        }
-        let had_refs = !moment.activity_refs.is_empty();
-        moment
-            .activity_refs
-            .retain(|act| effective_act_keys.contains(&owned_activity_key(primary, act)));
-        !had_refs
-            || !moment.activity_refs.is_empty()
-            || exp.owner_holds.moment_ids.contains(&moment.id)
-    });
-
-    // Overlay direct owner edits so the owner's own words still flow live without
-    // exposing unreviewed journal-recomposed fields or unreviewed journal-added photos.
-    if exp.owner_holds.title && owner_revs.title >= first.revision {
-        rec.title = exp.title.clone();
-    }
-    if exp.owner_holds.summary && owner_revs.summary >= first.revision {
-        rec.summary = exp.summary.clone();
-    }
-    if owner_revs.locations > max_words_rev {
-        rec.locations = exp.locations.clone();
-    }
-    let prior_media_refs: BTreeSet<&str> = prior
-        .moments
-        .iter()
-        .flat_map(|m| m.media_refs.iter().map(String::as_str))
-        .collect();
-    for moment in &exp.moments {
-        if exp.owner_holds.moment_ids.contains(&moment.id)
-            && owner_revs.moment_ids.get(&moment.id).copied().unwrap_or(0) >= first.revision
-        {
-            let mut filtered = moment.clone();
-            filtered.media_refs.retain(|mref| {
-                prior_media_refs.contains(mref.as_str())
-                    || !pending_media_refs.contains(mref.as_str())
-            });
-            if let Some(slot) = rec.moments.iter_mut().find(|m| m.id == moment.id) {
-                *slot = filtered;
-            } else {
-                rec.moments.push(filtered);
-            }
-        }
-    }
-    rec.moments
-        .sort_by(|a, b| a.started_at.cmp(&b.started_at).then(a.id.cmp(&b.id)));
-
-    EffectiveExperience::Ready(Box::new(hydrate_experience(root, rec, None)))
-}
-
 impl Share {
-    pub fn view(&self) -> Value {
-        self.view_with(None)
+    fn reviewed(&self) -> Reviewed<'_> {
+        Reviewed {
+            tier: &self.tier,
+            mask: &self.mask,
+            revision: self.reviewed_revision,
+            unfinished: self.unfinished,
+            unseen: self.unseen,
+        }
     }
 
-    pub fn view_with(&self, hydrated: Option<&HydratedExperience>) -> Value {
-        let pending = hydrated.and_then(|h| pending_view(h, self));
+    fn work_out_unseen(&mut self, h: Option<&HydratedExperience>) {
+        if let Some(h) = h {
+            self.unseen = Some(self.reviewed().sent_unseen(&h.experience));
+        }
+    }
+
+    pub fn view_with(&self, root: &Path, hydrated: Option<&HydratedExperience>) -> Value {
+        let pending = hydrated.and_then(|h| self.reviewed().split(root, h).1);
         let revision = hydrated.map_or(self.reviewed_revision, |h| h.experience.revision);
         json!({
             "link_id": self.link_id,
@@ -365,13 +105,24 @@ impl Share {
         })
     }
 
+    /// Whether what the journal is writing goes out as soon as it's written, so
+    /// that sending can wait for it.
+    fn takes_the_next(&self, h: Option<&HydratedExperience>) -> bool {
+        h.is_none_or(|h| !self.reviewed().holds_the_next(&h.experience))
+    }
+
     pub fn is_live_sent(&self) -> bool {
         !self.remove && self.digest.is_some()
     }
 }
 
 pub fn list(root: &Path) -> Result<Vec<Share>, Error> {
-    Ok(store::read(&root.join("social/sent/experience-shares.json"))?.unwrap_or_default())
+    let path = root.join("social/sent/experience-shares.json");
+    let mut all: Vec<Share> = store::read(&path)?.unwrap_or_default();
+    for share in &mut all {
+        share.mask.people = merge_survivors(root, &share.mask.people);
+    }
+    Ok(all)
 }
 fn save(root: &Path, values: &[Share]) -> Result<(), Error> {
     Ok(store::write(
@@ -396,14 +147,14 @@ pub fn views(root: &Path, address: &Address) -> Result<Vec<Value>, Error> {
     }
     let hydrated = hydrate(root, address)?;
     let signed = crate::cli::DashboardAccount::new(root.to_owned()).status()?["signed_in"] == true;
-    let composing = signed && pending_owner_compose(root, address)?;
+    let composing = signed && composing(root, address, owner_started)?;
     Ok(selected
         .into_iter()
         .map(|s| {
-            let mut row = s.view_with(hydrated.as_ref());
+            let mut row = s.view_with(root, hydrated.as_ref());
             if !signed {
                 row["state"] = "signin".into();
-            } else if composing && !s.remove {
+            } else if composing && !s.remove && s.takes_the_next(hydrated.as_ref()) {
                 row["state"] = "updating".into();
             }
             row
@@ -423,7 +174,16 @@ fn hydrate(root: &Path, address: &Address) -> Result<Option<HydratedExperience>,
     )
 }
 
-fn pending_owner_compose(root: &Path, address: &Address) -> Result<bool, Error> {
+fn owner_started(ask: &OwnerAsk) -> bool {
+    ask.cause.as_deref() != Some(owner_ask::DETECT_CAUSE)
+}
+
+/// Whether the journal still has this experience to write, for an ask that `counts`.
+fn composing(
+    root: &Path,
+    address: &Address,
+    counts: impl Fn(&OwnerAsk) -> bool,
+) -> Result<bool, Error> {
     let asks = owner_ask::read(root).map_err(|_| {
         Error(
             500,
@@ -431,7 +191,7 @@ fn pending_owner_compose(root: &Path, address: &Address) -> Result<bool, Error> 
         )
     })?;
     Ok(asks.values().any(|ask| {
-        ask.cause.as_deref() != Some(owner_ask::DETECT_CAUSE)
+        counts(ask)
             && ask.experiences.iter().any(|e| {
                 e.facet == address.facet
                     && e.anchor_day == address.anchor_day
@@ -470,9 +230,11 @@ fn put_with(
             "journal.window.facets.experiences.error.link.sharing.access",
         ));
     }
+    // Asked before it's read: one that finishes in between is still news.
+    let composing = composing(root, &address, |_| true)?;
     let h = shareable(root, &address)?;
     let mut all = list(root)?;
-    let (idx, is_new) = stage(root, &mut all, &h, address, id, choice)?;
+    let (idx, is_new) = stage(root, &mut all, &h, address, id, choice, composing)?;
     save(root, &all)?;
     if let Err(err) = deliver(root, link, &mut all[idx]) {
         if is_new && all[idx].digest.is_none() && !all[idx].put_pending {
@@ -482,7 +244,7 @@ fn put_with(
         return Err(err);
     }
     save(root, &all)?;
-    Ok(all[idx].view_with(Some(&h)))
+    Ok(all[idx].view_with(root, Some(&h)))
 }
 
 fn shareable(root: &Path, address: &Address) -> Result<HydratedExperience, Error> {
@@ -506,7 +268,8 @@ fn shareable(root: &Path, address: &Address) -> Result<HydratedExperience, Error
 }
 
 /// Puts what the owner chose on the share it is for, and says which one that is
-/// and whether it is new. Nothing is saved.
+/// and whether it is new. `composing` says the journal was writing the
+/// experience when `h` was read. Nothing is saved.
 fn stage(
     root: &Path,
     all: &mut Vec<Share>,
@@ -514,6 +277,7 @@ fn stage(
     address: Address,
     id: &str,
     choice: Selection,
+    composing: bool,
 ) -> Result<(usize, bool), Error> {
     let policy = ShareDetailPolicy::parse_tier(&choice.tier).ok_or(Error(
         400,
@@ -565,26 +329,35 @@ fn stage(
                 put_pending: false,
                 remove: false,
                 omitted_photos: 0,
-                reviewed_revision: reviewed_revision.unwrap_or(h.experience.revision),
+                reviewed_revision: 0,
+                unfinished: false,
+                unseen: Some(false),
             });
             (all.len() - 1, true)
         }
     };
     let s = &mut all[idx];
-    if !is_new {
+    let current = h.experience.revision;
+    if is_new || s.remove {
+        s.reviewed_revision = reviewed_revision.unwrap_or(current);
+        s.unfinished = composing || s.reviewed_revision < current;
+    } else {
+        // What the owner chose is about the revision they were shown: anything
+        // later waits again, even if another window has looked at it since.
         if let Some(rev) = reviewed_revision {
-            s.reviewed_revision = s.reviewed_revision.max(rev);
-        } else if pending_view(h, s).is_none() {
-            s.reviewed_revision = s.reviewed_revision.max(h.experience.revision);
+            s.reviewed_revision = rev;
+        } else if s.reviewed().split(root, h).1.is_none() {
+            s.reviewed_revision = current;
         }
+        s.unfinished &= composing;
+    }
+    if s.reviewed_revision == current {
+        s.unseen = Some(false);
     }
     s.tier = policy.tier_token().into();
     s.mask = mask;
-    s.approved = match effective_for_share(root, h, s) {
-        EffectiveExperience::Ready(ref effective) => ApprovedWords::selected(&s.mask, effective),
-        EffectiveExperience::Hold => ApprovedWords::selected(&s.mask, h),
-    }
-    .with_photo_text(&photo_text, h);
+    s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
+        .with_photo_text(&photo_text, h);
     s.state = "updating".into();
     s.remove = false;
     Ok((idx, is_new))
@@ -598,20 +371,24 @@ pub fn record(
     id: Option<&str>,
     choice: Selection,
 ) -> Result<Value, Error> {
+    let composing = composing(root, &address, |_| true)?;
     let h = shareable(root, &address)?;
     let photos_go = links::list(root)?
         .iter()
         .find(|link| Some(link.id.as_str()) == id)
         .is_none_or(|link| crate::cli::photo_grant(root, &link.account));
     let mut all = list(root)?;
-    let (idx, _) = stage(root, &mut all, &h, address, id.unwrap_or_default(), choice)?;
+    let (idx, _) = stage(
+        root,
+        &mut all,
+        &h,
+        address,
+        id.unwrap_or_default(),
+        choice,
+        composing,
+    )?;
     let s = &mut all[idx];
-    let EffectiveExperience::Ready(h) = effective_for_share(root, &h, s) else {
-        return Err(Error(
-            409,
-            "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
-        ));
-    };
+    let (h, _) = s.reviewed().split(root, &h);
     let mut record = compose(root, s, &h, |media| {
         Ok((photos_go && crate::photo::stored(root, media).is_some())
             .then(|| json!({"$type": "app.solstone.memory.defs#image", "mimeType": "image/jpeg"})))
@@ -659,6 +436,7 @@ fn compose(
 
 fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
     let h = hydrate(root, &s.address)?;
+    s.work_out_unseen(h.as_ref());
     let hide = s.remove
         || h.as_ref().is_none_or(|h| {
             h.experience.hidden
@@ -677,7 +455,10 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
     if hide && !s.remove && s.digest.is_none() && s.state == "up_to_date" {
         return Ok(());
     }
-    if !hide && pending_owner_compose(root, &s.address)? {
+    // A share that will take what is being written waits for it, so the other
+    // person gets it whole. What was deleted doesn't stay there meanwhile.
+    let wait_for = |ask: &OwnerAsk| owner_started(ask) && !ask.from_trash();
+    if !hide && s.takes_the_next(h.as_ref()) && composing(root, &s.address, wait_for)? {
         s.state = "updating".into();
         return Ok(());
     }
@@ -715,10 +496,7 @@ fn push_with_session(
         404,
         "journal.window.facets.experiences.error.find.experience",
     ))?;
-    let effective = match effective_for_share(root, h, s) {
-        EffectiveExperience::Ready(effective) => effective,
-        EffectiveExperience::Hold => return Ok(()),
-    };
+    let (effective, _) = s.reviewed().split(root, h);
     if !effective
         .hydrated
         .activities
@@ -895,9 +673,11 @@ pub fn sync(root: &Path) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
+    mod leave_outs;
+
     use super::*;
     use solstone_core_facets::{
-        ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceDirectPatch,
+        ActivityRef, ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceDirectPatch,
         ExperienceMoment, append_activity_record, apply_composed_experience, create_facet,
         mutate_experience_activities, set_experience_hidden, update_experience_direct,
         upsert_detected_experience,
@@ -906,7 +686,7 @@ mod tests {
         atproto::DpopKeyPair,
         ssrf::{HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError},
     };
-    use std::sync::Mutex;
+    use std::{collections::BTreeSet, sync::Mutex};
 
     struct MockSpaceServer {
         lose_put_reply: std::sync::atomic::AtomicBool,
@@ -1114,6 +894,7 @@ mod tests {
         for share in &mut all {
             let link = all_links.iter().find(|l| l.id == share.link_id).unwrap();
             let h = hydrate(root, &share.address).unwrap();
+            share.work_out_unseen(h.as_ref());
             let hide = share.remove
                 || h.as_ref().is_none_or(|h| {
                     h.experience.hidden
@@ -1285,7 +1066,7 @@ mod tests {
         // Both shares expose pending review matching backend-contract.md.
         let h_now = hydrate(root, &addr).unwrap().unwrap();
         for share in list(root).unwrap() {
-            let v = share.view_with(Some(&h_now));
+            let v = share.view_with(root, Some(&h_now));
             assert_eq!(v["revision"], rev_after_a2);
             let p = &v["pending"];
             assert_eq!(p["since_revision"], base_rev);
@@ -1453,7 +1234,11 @@ mod tests {
                 .len(),
             1
         );
-        assert_eq!(reviewed_a_stale["pending"]["moments"][0]["id"], "m3");
+        let pharmacy = &after_a3.moments[2];
+        assert_eq!(
+            reviewed_a_stale["pending"]["moments"][0]["id"],
+            pharmacy.id.as_str()
+        );
         assert!(
             reviewed_a_stale["pending"]["media"]
                 .as_array()
@@ -1470,7 +1255,7 @@ mod tests {
             .into_iter()
             .find(|s| s.link_id == link_b.id)
             .unwrap();
-        let view_b_pending = share_b.view_with(Some(&h_latest));
+        let view_b_pending = share_b.view_with(root, Some(&h_latest));
         assert_eq!(view_b_pending["pending"]["since_revision"], base_rev);
         assert_eq!(
             view_b_pending["pending"]["activities"]
@@ -1483,7 +1268,7 @@ mod tests {
         // 7. Link A finishes reviewing `rev_after_a3`, leaving `a3` and `m3` unchecked in mask.
         let mut final_mask = stale_mask;
         final_mask.activities.insert(a3.clone());
-        final_mask.moments.insert("m3".into());
+        final_mask.moments.insert(pharmacy.id.clone());
         let reviewed_a_final = put_with(
             root,
             addr.clone(),
@@ -1843,6 +1628,19 @@ mod tests {
         )
         .unwrap()
         .unwrap();
+        // Written once before it is shared, so what follows is a rewrite.
+        let first = ComposedExperienceUpdate {
+            title: "Morning coffee".into(),
+            summary: "Coffee at the cafe.".into(),
+            locations: vec![],
+            entity_refs: vec![],
+            moments: vec![],
+            started_at: None,
+            ended_at: None,
+        };
+        apply_composed_experience(root, &initial, first, "2026-11-20T10:01:00Z")
+            .unwrap()
+            .unwrap();
         let addr = Address {
             facet: "personal".into(),
             anchor_day: "20261120".into(),
@@ -1920,7 +1718,7 @@ mod tests {
         .unwrap();
         let h_now = hydrate(root, &addr).unwrap().unwrap();
         let share = list(root).unwrap().remove(0);
-        assert!(share.view_with(Some(&h_now))["pending"].is_null());
+        assert!(share.view_with(root, Some(&h_now))["pending"].is_null());
         sync_all_with(root, &session);
         let writes = server.take_writes();
         assert_eq!(writes.len(), 1);

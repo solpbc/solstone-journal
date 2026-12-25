@@ -1,0 +1,21 @@
+{
+  "description": "An experience's detail: under what waits for review, when an earlier version of the journal may already have sent some of it to this person or group (shared.state.review.sent).",
+  "context": "Journal window. An experience's detail: under what waits for review, when an earlier version of the journal may already have sent some of it to this person or group (shared.state.review.sent).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "70d227ec7d5de740df83cd393c076e96c07cb727c14302256d1ba67a0aa19ecd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

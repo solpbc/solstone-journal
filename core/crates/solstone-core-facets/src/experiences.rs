@@ -183,6 +183,20 @@ pub fn hydrate_experience(
     hydrate_experience_with(journal_root, experience, include_nearby, &context)
 }
 
+/// `people` by the ids an Experience names them by now: whoever was merged into
+/// another is named as them.
+pub fn merge_survivors(journal_root: &Path, people: &BTreeSet<String>) -> BTreeSet<String> {
+    let map = (!people.is_empty()).then(|| read_identity_map(journal_root).ok());
+    let Some(map) = map.flatten() else {
+        return people.clone();
+    };
+    let now = |id: &String| live_merge_successor_in(journal_root, &map, id);
+    people
+        .iter()
+        .map(|id| now(id).unwrap_or_else(|| id.clone()))
+        .collect()
+}
+
 /// The journal's entity state an Experience hydration reads: hidden ids, live
 /// names and types, and the identity map merges are followed through. Each load
 /// reads every entity, so a caller hydrating many Experiences loads it once.

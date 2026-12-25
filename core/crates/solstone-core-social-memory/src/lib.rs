@@ -30,6 +30,8 @@ mod photo;
 pub mod received;
 pub mod record;
 mod record_content;
+#[cfg(feature = "dev-command")]
+mod review;
 #[cfg(feature = "rig")]
 pub mod rig;
 #[cfg(feature = "dev-command")]

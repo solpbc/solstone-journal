@@ -1,0 +1,1400 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! What an owner leaves out of a shared experience stays out, whatever makes the
+//! journal write it again.
+
+use super::*;
+use solstone_core_facets::{
+    ExperienceLosses, ExperienceRecord, cascade_experiences_for_removed_segments,
+    restore_experiences_snapshot, scrub_experience_edit_befores,
+};
+
+use solstone_core_journal_io::durability::{ArtifactId, artifact};
+
+const PRIVATE: &str = "PRIVATE clinic";
+const PHOTO: &str = "20261120/photos/111500_0";
+
+struct Shared {
+    dir: tempfile::TempDir,
+    server: MockSpaceServer,
+    key: DpopKeyPair,
+    link: Link,
+    addr: Address,
+    coffee: ActivityRef,
+    clinic: ActivityRef,
+    pharmacy: ActivityRef,
+}
+
+fn moment(from: &str, to: &str, words: &str, act: &ActivityRef) -> ExperienceMoment {
+    ExperienceMoment {
+        id: "m1".into(),
+        started_at: format!("2026-11-20 {from}"),
+        ended_at: format!("2026-11-20 {to}"),
+        summary: words.into(),
+        activity_refs: vec![act.clone()],
+        segment_refs: vec![],
+        media_refs: vec![],
+    }
+}
+
+fn overview(title: &str, summary: &str, places: &[&str]) -> ComposedExperienceUpdate {
+    ComposedExperienceUpdate {
+        title: title.into(),
+        summary: summary.into(),
+        locations: places.iter().map(|place| (*place).to_owned()).collect(),
+        entity_refs: vec![],
+        moments: vec![],
+        started_at: None,
+        ended_at: None,
+    }
+}
+
+impl Shared {
+    /// An experience over the clinic and the pharmacy, not written yet.
+    fn unwritten() -> Self {
+        let (dir, link, _, coffee, clinic, pharmacy) = setup_journal();
+        let row = upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20261120",
+            None,
+            "Errands",
+            None,
+            vec![clinic.clone(), pharmacy.clone()],
+            "2026-11-20T11:00:00",
+            "2026-11-20T13:30:00",
+            "2026-11-20T14:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        Self {
+            addr: Address {
+                facet: "personal".into(),
+                anchor_day: "20261120".into(),
+                exp_id: row.id,
+            },
+            server: MockSpaceServer::new(),
+            key: DpopKeyPair::generate().unwrap(),
+            dir,
+            link,
+            coffee,
+            clinic,
+            pharmacy,
+        }
+    }
+
+    /// As [`Self::unwritten`], once the journal wrote its two moments.
+    fn written() -> Self {
+        let shared = Self::unwritten();
+        shared.compose(
+            overview("Errands", "A day of errands.", &["Pharmacy"]),
+            vec![
+                moment("11:00", "11:30", PRIVATE, &shared.clinic),
+                moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+            ],
+            "2026-11-20T14:01:00Z",
+        );
+        shared
+    }
+
+    /// As [`Self::written`], and shared without the clinic.
+    fn without_the_clinic() -> Self {
+        let shared = Self::written();
+        let mut mask = Mask::default();
+        mask.moments.insert(shared.id_of(PRIVATE));
+        shared.save(mask, Some(shared.row().revision));
+        let sent = shared.sent().expect("the first share goes out");
+        assert_eq!(sent["moments"].as_array().unwrap().len(), 1);
+        assert!(!sent.to_string().contains(PRIVATE));
+        shared
+    }
+
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn session(&self) -> Session<'_> {
+        Session {
+            http: &self.server,
+            did: "did:plc:owner",
+            pds: "https://owner.test",
+            access_token: "tok",
+            dpop_key: &self.key,
+            now_unix: 100,
+            nonce: Default::default(),
+        }
+    }
+
+    fn row(&self) -> ExperienceRecord {
+        get_experience(self.root(), "personal", "20261120", &self.addr.exp_id)
+            .unwrap()
+            .unwrap()
+    }
+
+    fn id_of(&self, words: &str) -> String {
+        let row = self.row();
+        let mut found = row.moments.iter().filter(|m| m.summary == words);
+        found.next().expect("the moment is there").id.clone()
+    }
+
+    /// Write over the row, numbering the moments from the start as the composer does.
+    fn compose(
+        &self,
+        mut words: ComposedExperienceUpdate,
+        moments: Vec<ExperienceMoment>,
+        now: &str,
+    ) -> ExperienceRecord {
+        words.moments = moments;
+        for (at, moment) in words.moments.iter_mut().enumerate() {
+            moment.id = format!("m{}", at + 1);
+        }
+        apply_composed_experience(self.root(), &self.row(), words, now)
+            .unwrap()
+            .unwrap()
+    }
+
+    fn save(&self, mask: Mask, revision: Option<u64>) -> Value {
+        let session = self.session();
+        put_with(
+            self.root(),
+            self.addr.clone(),
+            &self.link.id,
+            full(mask, revision),
+            deliver_for(&session),
+        )
+        .unwrap()
+    }
+
+    /// What the last send put on the host, if anything was sent.
+    fn sent(&self) -> Option<Value> {
+        self.server.take_writes().pop().map(|(_, record)| record)
+    }
+
+    fn sync(&self) -> Option<Value> {
+        sync_all_with(self.root(), &self.session());
+        self.sent()
+    }
+
+    fn pending(&self) -> Value {
+        let h = hydrate(self.root(), &self.addr).unwrap();
+        let share = list(self.root()).unwrap().remove(0);
+        share.view_with(self.root(), h.as_ref())["pending"].take()
+    }
+
+    fn change_activities(&self, add: &[&ActivityRef], remove: &[&ActivityRef], now: &str) {
+        let each = |acts: &[&ActivityRef]| acts.iter().map(|act| (*act).clone()).collect();
+        let change = ExperienceActivitiesMutation {
+            add: each(add),
+            remove: each(remove),
+            note: None,
+        };
+        mutate_experience_activities(
+            self.root(),
+            "personal",
+            "20261120",
+            &self.addr.exp_id,
+            change,
+            "owner",
+            now,
+        )
+        .unwrap();
+    }
+
+    fn edit(&self, patch: ExperienceDirectPatch, now: &str) {
+        update_experience_direct(
+            self.root(),
+            "personal",
+            "20261120",
+            &self.addr.exp_id,
+            patch,
+            "owner",
+            now,
+        )
+        .unwrap();
+    }
+
+    /// Delete the recording under `act`, which is all it is over. Gives the copy the
+    /// trash keeps.
+    fn delete(&self, act: &ActivityRef, segment: &str, now: &str) -> ExperienceRecord {
+        let of = (
+            act.day.clone(),
+            "personal".into(),
+            act.stream.clone(),
+            act.id.clone(),
+        );
+        let segments = [("20261120".into(), "watch".into(), segment.into())];
+        let mut out =
+            cascade_experiences_for_removed_segments(self.root(), &segments, &[of], &[], now)
+                .unwrap();
+        out.snapshots.remove(0)
+    }
+
+    fn recover(
+        &self,
+        kept: ExperienceRecord,
+        losses: ExperienceLosses,
+        act: &ActivityRef,
+        now: &str,
+    ) {
+        let returning = [("20261120".into(), "personal".into(), act.id.clone())];
+        restore_experiences_snapshot(self.root(), &[(kept, losses)], &returning.into(), now)
+            .unwrap();
+    }
+
+    /// Detection finds the coffee was part of it too.
+    fn detects_the_coffee(&self, now: &str) {
+        upsert_detected_experience(
+            self.root(),
+            "personal",
+            "20261120",
+            None,
+            "Errands",
+            None,
+            vec![
+                self.coffee.clone(),
+                self.clinic.clone(),
+                self.pharmacy.clone(),
+            ],
+            "2026-11-20T09:00:00",
+            "2026-11-20T13:30:00",
+            now,
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    fn take_out(&self, words: &str, now: &str) {
+        let mut moments = self.row().moments;
+        moments.retain(|moment| moment.summary != words);
+        let patch = ExperienceDirectPatch {
+            moments: Some(moments),
+            ..Default::default()
+        };
+        self.edit(patch, now);
+    }
+
+    fn asks_to_be_written(&self, cause: &str) {
+        let asked = owner_ask::AskedExperience {
+            facet: self.addr.facet.clone(),
+            anchor_day: self.addr.anchor_day.clone(),
+            experience_id: self.addr.exp_id.clone(),
+        };
+        owner_ask::record_experiences(self.root(), "20261120", &[asked], Some(cause), 1).unwrap();
+    }
+
+    fn is_written(&self) {
+        let asks = owner_ask::read(self.root()).unwrap();
+        assert!(!asks.is_empty());
+        let asks = artifact(ArtifactId::OwnerAsks).path;
+        std::fs::remove_file(self.root().join(asks)).unwrap();
+        assert!(owner_ask::read(self.root()).unwrap().is_empty());
+    }
+
+    /// The clinic never went out, by its words or anyone else's.
+    fn kept_out(sent: Option<&Value>) {
+        if let Some(record) = sent {
+            let text = record.to_string().to_lowercase();
+            assert!(!text.contains("clinic"), "it went out: {text}");
+        }
+    }
+}
+
+fn summaries(record: &Value) -> Vec<&str> {
+    let moments = record["moments"].as_array().into_iter().flatten();
+    moments.filter_map(|m| m["summary"].as_str()).collect()
+}
+
+fn waiting<'a>(pending: &'a Value, part: &str, field: &str) -> Vec<&'a str> {
+    let items = pending[part].as_array().into_iter().flatten();
+    items.filter_map(|item| item[field].as_str()).collect()
+}
+
+#[test]
+fn an_activity_the_owner_adds_brings_nothing_back_and_its_words_wait() {
+    let shared = Shared::without_the_clinic();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    let mut coffee = moment("09:00", "09:30", "Morning coffee", &shared.coffee);
+    coffee.media_refs = vec![PHOTO.into()];
+    let row = shared.compose(
+        overview(
+            "Coffee, clinic, pharmacy",
+            "Coffee, then the clinic.",
+            &["Cafe", "Pharmacy"],
+        ),
+        vec![
+            coffee,
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+
+    // The activity is the owner's own, so it goes. What was written about it doesn't.
+    let sent = shared.sync().expect("the activity goes");
+    Shared::kept_out(Some(&sent).filter(|r| r["title"] == "Errands"));
+    assert_eq!(sent["title"], "Errands");
+    assert_eq!(sent["summary"], "A day of errands.");
+    assert_eq!(sent["activities"].as_array().unwrap().len(), 3);
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(!sent["locations"].to_string().contains("Cafe"));
+    assert!(!sent.to_string().contains("media"));
+
+    let pending = shared.pending();
+    assert_eq!(pending["title"], "Coffee, clinic, pharmacy");
+    assert_eq!(pending["summary"], "Coffee, then the clinic.");
+    assert_eq!(pending["places"], json!(["Cafe"]));
+    assert_eq!(waiting(&pending, "moments", "summary"), ["Morning coffee"]);
+    assert_eq!(waiting(&pending, "media", "media_ref"), [PHOTO]);
+
+    // The owner looks, and takes all of it. The clinic is still out, and they
+    // didn't have to say so again.
+    let mask = list(shared.root()).unwrap()[0].mask.clone();
+    let saved = shared.save(mask, Some(row.revision));
+    assert!(saved["pending"].is_null());
+    let sent = shared.sent().expect("what was reviewed goes");
+    assert_eq!(sent["title"], "Coffee, clinic, pharmacy");
+    assert_eq!(summaries(&sent), ["Morning coffee", "Pharmacy stop"]);
+    assert!(sent["locations"].to_string().contains("Cafe"));
+    assert!(!sent.to_string().contains(PRIVATE));
+}
+
+#[test]
+fn removing_an_activity_brings_nothing_back() {
+    let shared = Shared::written();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T14:02:00Z");
+    shared.compose(
+        overview("Errands", "A day of errands.", &[]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T14:03:00Z",
+    );
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(shared.row().revision));
+    Shared::kept_out(shared.sent().as_ref().map(|r| &r["moments"]));
+
+    shared.change_activities(&[], &[&shared.coffee], "2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    let sent = shared.sync().expect("the removal goes");
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert_eq!(sent["title"], "Errands");
+    assert_eq!(shared.pending()["title"], "Clinic and pharmacy");
+}
+
+#[test]
+fn deleting_a_recording_goes_at_once_and_recovering_it_waits() {
+    let shared = Shared::written();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T14:02:00Z");
+    let mut coffee = moment("09:00", "09:30", "Morning coffee", &shared.coffee);
+    coffee.segment_refs = vec!["20261120/watch/090000_1800".into()];
+    shared.compose(
+        overview(
+            "Coffee and errands",
+            "A day of errands.",
+            &["Cafe", "Pharmacy"],
+        ),
+        vec![
+            coffee,
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T14:03:00Z",
+    );
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(shared.row().revision));
+    let sent = shared.sent().unwrap();
+    assert_eq!(summaries(&sent), ["Morning coffee", "Pharmacy stop"]);
+
+    // The recording under the coffee is deleted, and the journal still has to
+    // write the experience again. The other person's copy doesn't wait for that.
+    let coffee = &shared.coffee;
+    let out = cascade_experiences_for_removed_segments(
+        shared.root(),
+        &[("20261120".into(), "watch".into(), "090000_1800".into())],
+        &[(
+            coffee.day.clone(),
+            "personal".into(),
+            coffee.stream.clone(),
+            coffee.id.clone(),
+        )],
+        &[],
+        "2026-11-20T15:00:00Z",
+    )
+    .unwrap();
+    assert_eq!(out.snapshots.len(), 1);
+    shared.asks_to_be_written("trash:one");
+    assert!(
+        !list(shared.root()).unwrap()[0]
+            .takes_the_next(hydrate(shared.root(), &shared.addr).unwrap().as_ref())
+    );
+    let sent = shared.sync().expect("the delete goes");
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(sent.get("summary").is_none());
+
+    let row = shared.compose(
+        overview(
+            "Pharmacy and a visit",
+            "A visit, then the pharmacy.",
+            &["Pharmacy"],
+        ),
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    // The words the recording gave are gone from their copy, and from what the
+    // journal keeps to send meanwhile, so an erase has nothing left to find.
+    let sent = shared.sync().expect("so do the words about it");
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(sent["locations"].to_string().contains("Pharmacy"));
+    let kept = serde_json::to_string(&row.journal_additions.last().unwrap().prior).unwrap();
+    for text in [sent.to_string(), kept] {
+        assert!(!text.to_lowercase().contains("coffee"), "{text}");
+        assert!(!text.contains("Cafe"), "{text}");
+    }
+    assert_eq!(shared.pending()["title"], "Pharmacy and a visit");
+
+    // The owner takes that, so the coffee is news to them when it is recovered.
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(shared.row().revision));
+    shared.sent();
+    let returning = [("20261120".into(), "personal".into(), coffee.id.clone())];
+    let kept: Vec<_> = out
+        .snapshots
+        .into_iter()
+        .map(|row| {
+            let back = ["20261120/watch/090000_1800".to_owned()].into();
+            let losses = ExperienceLosses {
+                back,
+                all_here: true,
+                nothing_out: true,
+                ..Default::default()
+            };
+            (row, losses)
+        })
+        .collect();
+    restore_experiences_snapshot(
+        shared.root(),
+        &kept,
+        &returning.into(),
+        "2026-11-20T16:00:00Z",
+    )
+    .unwrap();
+    assert!(shared.row().moments.len() > 2);
+    Shared::kept_out(shared.sync().as_ref());
+    assert!(waiting(&shared.pending(), "moments", "summary").contains(&"Morning coffee"));
+
+    shared.compose(
+        overview("Coffee, clinic, pharmacy", "All three.", &[]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T16:01:00Z",
+    );
+    Shared::kept_out(shared.sync().as_ref());
+}
+
+#[test]
+fn letting_the_journal_write_it_again_brings_nothing_back() {
+    let shared = Shared::without_the_clinic();
+    let release = ExperienceDirectPatch {
+        summary: Some("Just errands.".into()),
+        ..Default::default()
+    };
+    shared.edit(release, "2026-11-20T14:30:00Z");
+    assert_eq!(shared.sync().unwrap()["summary"], "Just errands.");
+    let release = ExperienceDirectPatch {
+        release_holds: vec!["summary".into()],
+        ..Default::default()
+    };
+    shared.edit(release, "2026-11-20T15:00:00Z");
+    // This time it splits the pharmacy in two, so every number after it moves.
+    shared.compose(
+        overview("Errands", "The clinic, then the pharmacy.", &[]),
+        vec![
+            moment("11:00", "11:10", "Arrived at the clinic", &shared.clinic),
+            moment("11:10", "11:30", "Saw the clinic doctor", &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(
+        shared.pending()["summary"],
+        "The clinic, then the pharmacy."
+    );
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["Arrived at the clinic", "Saw the clinic doctor"]
+    );
+}
+
+#[test]
+fn what_the_journal_is_still_writing_waits_on_a_new_share() {
+    for cause in [owner_ask::DETECT_CAUSE, "owner"] {
+        let shared = Shared::unwritten();
+        shared.asks_to_be_written(cause);
+        shared.save(Mask::default(), Some(shared.row().revision));
+        let sent = shared.sent().expect("what the owner saw goes");
+        assert!(sent.get("moments").is_none());
+
+        shared.compose(
+            overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+            vec![
+                moment("11:00", "11:30", PRIVATE, &shared.clinic),
+                moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+            ],
+            "2026-11-20T14:01:00Z",
+        );
+        shared.is_written();
+        assert!(shared.sync().is_none());
+        let pending = shared.pending();
+        assert_eq!(pending["moments"].as_array().unwrap().len(), 2);
+        assert_eq!(pending["title"], "Clinic and pharmacy");
+
+        // Once they have looked, a rewrite they set off goes straight away again.
+        let saved = shared.save(Mask::default(), Some(shared.row().revision));
+        assert!(saved["pending"].is_null());
+        assert_eq!(shared.sent().unwrap()["title"], "Clinic and pharmacy");
+        shared.compose(
+            overview("Two errands", "Both of them.", &[]),
+            vec![],
+            "2026-11-20T14:05:00Z",
+        );
+        assert_eq!(shared.sync().unwrap()["title"], "Two errands");
+    }
+}
+
+#[test]
+fn a_share_made_from_an_older_screen_waits_for_what_it_did_not_show() {
+    let shared = Shared::unwritten();
+    let shown = shared.row().revision;
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T14:01:00Z",
+    );
+    let saved = shared.save(Mask::default(), Some(shown));
+    assert_eq!(saved["pending"]["title"], "Clinic and pharmacy");
+    let sent = shared.sent().unwrap();
+    assert!(sent.get("moments").is_none());
+    assert_eq!(sent["title"], "Errands");
+}
+
+#[test]
+fn sharing_again_during_a_rewrite_waits_too() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    shared.asks_to_be_written("owner");
+    save(shared.root(), &[]).unwrap();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.compose(
+        overview("Rewritten", "Rewritten.", &[]),
+        vec![moment("09:00", "09:30", "Morning coffee", &shared.coffee)],
+        "2026-11-20T15:01:00Z",
+    );
+    shared.is_written();
+    let sent = shared.sync().expect("a place it no longer names goes");
+    assert_eq!(sent["title"], "Errands");
+    assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy stop"]);
+    assert_eq!(shared.pending()["title"], "Rewritten");
+}
+
+#[test]
+fn a_new_picture_waits_even_when_nothing_is_left_out() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    let mut coffee = moment("09:00", "09:30", "Morning coffee", &shared.coffee);
+    coffee.media_refs = vec![PHOTO.into()];
+    shared.compose(
+        overview("Rewritten", "Rewritten.", &[]),
+        vec![coffee],
+        "2026-11-20T15:01:00Z",
+    );
+    let sent = shared.sync().unwrap();
+    assert_eq!(sent["title"], "Rewritten");
+    assert_eq!(summaries(&sent), ["Morning coffee"]);
+    assert!(sent["moments"][0].get("media").is_none());
+    let pending = shared.pending();
+    assert_eq!(waiting(&pending, "media", "media_ref"), [PHOTO]);
+    assert!(pending["title"].is_null() && pending["moments"] == json!([]));
+}
+
+#[test]
+fn a_moment_made_from_the_left_out_one_waits_even_after_the_owner_fixes_a_word() {
+    let shared = Shared::without_the_clinic();
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy"]),
+        vec![moment(
+            "11:00",
+            "13:30",
+            "PRIVATE clinc, then pharmacy",
+            &shared.pharmacy,
+        )],
+        "2026-11-20T15:01:00Z",
+    );
+    let mut fixed = shared.row().moments;
+    fixed[0].summary = "PRIVATE clinic, then pharmacy".into();
+    let own = moment("14:00", "14:10", "Walked home", &shared.pharmacy);
+    fixed.push(ExperienceMoment {
+        id: "mhand_0".into(),
+        ..own
+    });
+    let patch = ExperienceDirectPatch {
+        moments: Some(fixed),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T15:05:00Z");
+    let sent = shared.sync().expect("the moment they wrote goes");
+    Shared::kept_out(Some(&sent));
+    assert!(summaries(&sent).contains(&"Walked home"));
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["PRIVATE clinic, then pharmacy"]
+    );
+}
+
+#[test]
+fn what_the_owner_took_out_while_it_waited_does_not_come_back() {
+    let shared = Shared::without_the_clinic();
+    let again = |title: &str, places: &[&str], now: &str| {
+        shared.compose(
+            overview(title, "A day of errands.", places),
+            vec![
+                moment("11:00", "11:30", PRIVATE, &shared.clinic),
+                moment("13:00", "13:30", "Pharmacy stop, by car", &shared.pharmacy),
+            ],
+            now,
+        );
+    };
+    again("Second", &["Pharmacy"], "2026-11-20T15:00:00Z");
+    let mut moments = shared.row().moments;
+    moments.retain(|moment| moment.summary == PRIVATE);
+    let patch = ExperienceDirectPatch {
+        locations: Some(vec![]),
+        moments: Some(moments),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T15:01:00Z");
+    let sent = shared.sync().expect("what they took out goes");
+    assert!(sent.get("moments").is_none() && sent.get("locations").is_none());
+    again("Third", &["Pharmacy"], "2026-11-20T15:02:00Z");
+    assert!(shared.sync().is_none());
+}
+
+#[test]
+fn a_rewrite_that_only_takes_away_goes() {
+    let shared = Shared::without_the_clinic();
+    shared.compose(
+        overview("Errands", "A day of errands.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T15:01:00Z",
+    );
+    assert!(shared.pending().is_null());
+    let sent = shared.sync().expect("less goes out");
+    assert!(sent.get("moments").is_none() && sent.get("locations").is_none());
+}
+
+#[test]
+fn an_older_choice_from_another_window_holds_what_came_since() {
+    let shared = Shared::without_the_clinic();
+    let shown = shared.row().revision;
+    let mask = list(shared.root()).unwrap()[0].mask.clone();
+    let row = shared.compose(
+        overview("Second", "The clinic too.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T15:01:00Z",
+    );
+    shared.save(mask.clone(), Some(row.revision));
+    assert_eq!(shared.sent().unwrap()["title"], "Second");
+    let saved = shared.save(mask, Some(shown));
+    assert_eq!(saved["pending"]["title"], "Second");
+    assert_eq!(shared.sent().unwrap()["title"], "Errands");
+}
+
+/// What 2.0.121 wrote: an experience `shared` without the clinic, its `m1`, and
+/// `written_again` after the owner added the coffee, which made the clinic `m2`.
+/// `mask` is what the owner left out instead, if not the clinic.
+fn left_by_2_0_121(at: &str, mask: Option<Mask>) -> Shared {
+    let shared = Shared::unwritten();
+    let mut kept: Value = serde_json::from_str(include_str!("by_2_0_121.json")).unwrap();
+    if let Some(mask) = mask {
+        kept["shares"][0]["mask"] = serde_json::to_value(mask).unwrap();
+    }
+    assert_eq!(kept[at]["id"], shared.addr.exp_id.as_str());
+    assert_eq!(kept["shares"][0]["link_id"], shared.link.id.as_str());
+    let row = shared
+        .root()
+        .join("facets/personal/experiences/20261120.jsonl");
+    std::fs::write(row, format!("{}\n", kept[at])).unwrap();
+    let sent = shared.root().join("social/sent");
+    std::fs::create_dir_all(&sent).unwrap();
+    std::fs::write(
+        sent.join("experience-shares.json"),
+        kept["shares"].to_string(),
+    )
+    .unwrap();
+    shared
+}
+
+#[test]
+fn a_leave_out_saved_by_an_older_journal_still_holds() {
+    // The next rewrite is this journal's: the number stays with the clinic.
+    let shared = left_by_2_0_121("shared", None);
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Coffee, clinic, pharmacy", "The clinic too.", &["Clinic"]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    assert_eq!(shared.id_of(PRIVATE), "m1");
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["Morning coffee"]
+    );
+
+    // It was 2.0.121's: `m1` is the coffee now, and the clinic is `m2`.
+    let shared = left_by_2_0_121("written_again", None);
+    assert_eq!(shared.id_of(PRIVATE), "m2");
+    let sent = shared.sync().expect("the copy is put right");
+    Shared::kept_out(Some(&sent));
+    assert!(sent.get("moments").is_none() && sent.get("locations").is_none());
+    let pending = shared.pending();
+    assert_eq!(pending["moments"].as_array().unwrap().len(), 3);
+    assert_eq!(pending["title"], "Errands");
+    assert_eq!(pending["may_have_gone"], true);
+
+    // They look again, and that is that.
+    let mut mask = Mask::default();
+    mask.moments.insert("m2".into());
+    let saved = shared.save(mask, Some(shared.row().revision));
+    assert!(saved["pending"].is_null());
+    assert_eq!(
+        summaries(&shared.sent().unwrap()),
+        ["Morning coffee", "Pharmacy stop"]
+    );
+}
+
+#[test]
+fn what_was_there_before_can_be_erased_and_nothing_unseen_goes() {
+    let shared = Shared::without_the_clinic();
+    let before = shared.row();
+    shared.compose(
+        overview(
+            "Clinic and pharmacy",
+            "The clinic, then the pharmacy.",
+            &["Clinic"],
+        ),
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+            moment("13:40", "13:50", "Back past the clinic", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    scrub_experience_edit_befores(shared.root(), &[before], "2026-11-20T16:00:00Z").unwrap();
+    let last = shared.row().journal_additions.pop().unwrap();
+    assert!(last.prior.is_none());
+    let sent = shared.sync().expect("only what is known goes");
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(sent.get("title").is_none() && sent.get("summary").is_none());
+    assert!(sent.get("locations").is_none());
+    assert_eq!(shared.pending()["title"], "Clinic and pharmacy");
+}
+
+#[test]
+fn a_change_to_a_photo_or_time_does_not_send_the_words_beside_it() {
+    let shared = Shared::without_the_clinic();
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy"]),
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment(
+                "13:00",
+                "13:30",
+                "Pharmacy stop after the clinic",
+                &shared.pharmacy,
+            ),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    let mut moments = shared.row().moments;
+    moments[1].ended_at = "2026-11-20 13:25".into();
+    let patch = ExperienceDirectPatch {
+        moments: Some(moments),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T15:05:00Z");
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["Pharmacy stop after the clinic"]
+    );
+}
+
+#[test]
+fn a_moment_the_owner_deleted_is_not_sent_when_the_journal_writes_it_again() {
+    let shared = Shared::written();
+    let mut moments = shared.row().moments;
+    moments.retain(|moment| moment.summary != PRIVATE);
+    let patch = ExperienceDirectPatch {
+        moments: Some(moments),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T14:10:00Z");
+    shared.save(Mask::default(), Some(shared.row().revision));
+    assert_eq!(summaries(&shared.sent().unwrap()), ["Pharmacy stop"]);
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy"]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    assert_eq!(summaries(&shared.sync().unwrap()), ["Pharmacy stop"]);
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["Morning coffee", PRIVATE]
+    );
+}
+
+#[test]
+fn a_picture_of_a_left_out_moment_is_new_wherever_it_turns_up() {
+    let shared = Shared::unwritten();
+    let mut clinic = moment("11:00", "11:30", PRIVATE, &shared.clinic);
+    clinic.media_refs = vec![PHOTO.into()];
+    shared.compose(
+        overview("Errands", "A day of errands.", &[]),
+        vec![
+            clinic,
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T14:01:00Z",
+    );
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(shared.row().revision));
+    assert!(!shared.sent().unwrap().to_string().contains("media"));
+
+    let mut pharmacy = moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    pharmacy.media_refs = vec![PHOTO.into()];
+    shared.compose(
+        overview("Errands", "A day of errands.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic), pharmacy],
+        "2026-11-20T15:01:00Z",
+    );
+    assert!(shared.sync().is_none());
+    assert_eq!(waiting(&shared.pending(), "media", "media_ref"), [PHOTO]);
+
+    // A fixed time doesn't take it along, and neither does an erase of what was
+    // there before.
+    let mut moments = shared.row().moments;
+    let at = moments.iter().position(|m| m.summary == "Pharmacy stop");
+    moments[at.unwrap()].ended_at = "2026-11-20 13:25".into();
+    let patch = ExperienceDirectPatch {
+        moments: Some(moments),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T15:05:00Z");
+    shared.sync();
+    assert_eq!(waiting(&shared.pending(), "media", "media_ref"), [PHOTO]);
+    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:10:00Z").unwrap();
+    shared.sync();
+    assert_eq!(waiting(&shared.pending(), "media", "media_ref"), [PHOTO]);
+}
+
+#[test]
+fn one_recovered_from_before_the_last_look_waits_whole() {
+    let shared = Shared::written();
+    let older = shared.row();
+    shared.compose(
+        overview("Second", "A day of errands.", &["Pharmacy"]),
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T14:30:00Z",
+    );
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    let reviewed = shared.row().revision;
+    shared.save(mask, Some(reviewed));
+    shared.sent();
+
+    // Everything it was made from is deleted, and one of them is recovered.
+    let day = "facets/personal/experiences/20261120.jsonl";
+    std::fs::write(shared.root().join(day), "").unwrap();
+    assert!(shared.sync().is_none());
+    restore_experiences_snapshot(
+        shared.root(),
+        &[(older, ExperienceLosses::default())],
+        &BTreeSet::new(),
+        "2026-11-20T16:00:00Z",
+    )
+    .unwrap();
+    assert!(shared.row().revision > reviewed);
+    assert!(shared.sync().is_none());
+    assert_eq!(shared.pending()["moments"].as_array().unwrap().len(), 1);
+    shared.compose(
+        overview("Third", "The clinic, then the pharmacy.", &[]),
+        vec![moment(
+            "11:00",
+            "13:30",
+            "PRIVATE clinic, then pharmacy",
+            &shared.clinic,
+        )],
+        "2026-11-20T16:01:00Z",
+    );
+    assert!(shared.sync().is_none());
+    assert_eq!(shared.pending()["title"], "Third");
+}
+
+#[test]
+fn one_made_again_after_its_share_starts_after_what_was_reviewed() {
+    let shared = Shared::without_the_clinic();
+    let reviewed = shared.row().revision;
+    let day = "facets/personal/experiences/20261120.jsonl";
+    std::fs::write(shared.root().join(day), "").unwrap();
+    let again = upsert_detected_experience(
+        shared.root(),
+        "personal",
+        "20261120",
+        None,
+        "Clinic visit",
+        None,
+        vec![shared.clinic.clone(), shared.pharmacy.clone()],
+        "2026-11-20T11:00:00",
+        "2026-11-20T13:30:00",
+        "2026-11-20T16:00:00Z",
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(again.id, shared.addr.exp_id);
+    assert!(again.revision > reviewed);
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(shared.pending()["title"], "Clinic visit");
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T16:01:00Z",
+    );
+    Shared::kept_out(shared.sync().as_ref());
+}
+
+#[test]
+fn a_left_out_person_stays_out_under_the_name_they_are_merged_into() {
+    let shared = Shared::unwritten();
+    let person = |id: &str, name: &str| {
+        let dir = shared.root().join("entities").join(id);
+        std::fs::create_dir_all(&dir).unwrap();
+        let entity = json!({"id": id, "name": name, "type": "Person"});
+        std::fs::write(dir.join("entity.json"), entity.to_string()).unwrap();
+    };
+    person("sam", "Sam");
+    let mut words = overview("Errands", "A day of errands.", &[]);
+    words.entity_refs = vec!["sam".into()];
+    shared.compose(words, vec![], "2026-11-20T14:01:00Z");
+    let mut mask = Mask::default();
+    mask.people.insert("sam".into());
+    shared.save(mask, Some(shared.row().revision));
+    assert!(shared.sent().unwrap().get("people").is_none());
+
+    person("samuel", "Samuel Ortiz");
+    std::fs::remove_dir_all(shared.root().join("entities/sam")).unwrap();
+    std::fs::write(
+        shared.root().join("entities/retired.json"),
+        json!({"ids": {"sam": {"state": "merged", "dir": "sam", "successor": "samuel"}}})
+            .to_string(),
+    )
+    .unwrap();
+    let h = hydrate(shared.root(), &shared.addr).unwrap().unwrap();
+    assert_eq!(h.hydrated.people[0].name, "Samuel Ortiz");
+    assert!(shared.sync().is_none());
+    assert_eq!(list(shared.root()).unwrap()[0].mask.left_out(), 1);
+}
+
+#[test]
+fn a_recording_deleted_and_recovered_untouched_needs_no_second_look() {
+    let shared = Shared::without_the_clinic();
+    let pharmacy = &shared.pharmacy;
+    let out = cascade_experiences_for_removed_segments(
+        shared.root(),
+        &[("20261120".into(), "watch".into(), "130000_1800".into())],
+        &[(
+            pharmacy.day.clone(),
+            "personal".into(),
+            pharmacy.stream.clone(),
+            pharmacy.id.clone(),
+        )],
+        &[],
+        "2026-11-20T15:00:00Z",
+    )
+    .unwrap();
+    let sent = shared.sync().expect("the delete goes");
+    assert!(sent.get("moments").is_none());
+    let losses = ExperienceLosses {
+        all_here: true,
+        nothing_out: true,
+        ..Default::default()
+    };
+    let kept = out.snapshots.into_iter().map(|row| (row, losses.clone()));
+    let returning = [("20261120".into(), "personal".into(), pharmacy.id.clone())];
+    restore_experiences_snapshot(
+        shared.root(),
+        &kept.collect::<Vec<_>>(),
+        &returning.into(),
+        "2026-11-20T16:00:00Z",
+    )
+    .unwrap();
+    assert_eq!(summaries(&shared.sync().unwrap()), ["Pharmacy stop"]);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn words_an_older_journal_sent_unseen_are_taken_back_whatever_was_left_out() {
+    let mut place = Mask::default();
+    place.places.insert("Clinic".into());
+    let mut person = Mask::default();
+    person.people.insert("sam".into());
+    for mask in [place, person] {
+        let shared = left_by_2_0_121("written_again", Some(mask));
+        let sent = shared.sync().expect("the copy is put right");
+        assert!(sent.get("moments").is_none() && sent.get("summary").is_none());
+        assert_eq!(shared.pending()["may_have_gone"], true);
+    }
+
+    // With nothing left out there is nothing to take back.
+    let shared = left_by_2_0_121("written_again", Some(Mask::default()));
+    assert_eq!(summaries(&shared.sync().unwrap()).len(), 3);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn a_moment_the_owner_deleted_stays_out_once_that_edit_is_erased() {
+    let shared = Shared::written();
+    shared.take_out(PRIVATE, "2026-11-20T14:10:00Z");
+    // As an older journal left it: only the edit says so.
+    let mut row = serde_json::to_value(shared.row()).unwrap();
+    let marks = row["owner_edit_revisions"].as_object_mut().unwrap();
+    assert!(marks.remove("moment_taken_out").is_some());
+    let day = shared
+        .root()
+        .join("facets/personal/experiences/20261120.jsonl");
+    std::fs::write(day, format!("{row}\n")).unwrap();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T14:30:00Z").unwrap();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T15:01:00Z",
+    );
+    Shared::kept_out(shared.sync().as_ref());
+    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z").unwrap();
+    let edits = serde_json::to_string(&shared.row().edits).unwrap();
+    assert!(!edits.contains("before"), "the edit no longer says so");
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(waiting(&shared.pending(), "moments", "summary"), [PRIVATE]);
+}
+
+#[test]
+fn taking_a_moment_out_takes_nothing_else_back() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Coffee and errands", "Coffee, then errands.", &[]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    assert_eq!(shared.sync().unwrap()["title"], "Coffee and errands");
+    shared.take_out(PRIVATE, "2026-11-20T15:10:00Z");
+    let sent = shared.sync().expect("the moment is taken out of the copy");
+    assert_eq!(sent["title"], "Coffee and errands");
+    assert_eq!(summaries(&sent), ["Morning coffee", "Pharmacy stop"]);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn fixing_a_word_in_a_moment_an_older_journal_numbered_again_does_not_send_it() {
+    let shared = left_by_2_0_121("written_again", None);
+    shared.sync();
+    let mut moments = shared.row().moments;
+    let at = moments.iter().position(|m| m.summary == PRIVATE).unwrap();
+    moments[at].summary = "PRIVATE clinic, fixed".into();
+    let patch = ExperienceDirectPatch {
+        moments: Some(moments),
+        ..Default::default()
+    };
+    shared.edit(patch, "2026-11-20T16:00:00Z");
+    Shared::kept_out(shared.sync().as_ref());
+    assert!(waiting(&shared.pending(), "moments", "summary").contains(&"PRIVATE clinic, fixed"));
+}
+
+#[test]
+fn an_older_share_is_only_taken_back_for_what_an_older_journal_sent() {
+    let shared = left_by_2_0_121("shared", None);
+    shared.sync();
+    // Neither of these leaves an edit to tell it by.
+    shared.detects_the_coffee("2026-11-20T15:00:00Z");
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| summaries(&sent) == ["Pharmacy stop"]));
+    shared.delete(&shared.coffee, "090000_1800", "2026-11-20T15:10:00Z");
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| summaries(&sent) == ["Pharmacy stop"]));
+    // The title goes with a delete, as it can tell what was deleted.
+    let pending = shared.pending();
+    assert_eq!(pending["may_have_gone"], false);
+    assert!(pending["moments"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn a_recording_deleted_before_the_share_was_made_waits_when_it_comes_back_alone() {
+    let shared = Shared::written();
+    let kept = shared.delete(&shared.clinic, "110000_1800", "2026-11-20T14:10:00Z");
+    let mut mask = Mask::default();
+    mask.places.insert("Pharmacy".into());
+    shared.save(mask, Some(shared.row().revision));
+    let sent = shared.sent().unwrap();
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    let day = shared
+        .root()
+        .join("facets/personal/experiences/20261120.jsonl");
+    shared.delete(&shared.pharmacy, "130000_1800", "2026-11-20T14:20:00Z");
+    assert!(std::fs::read_to_string(day).unwrap().trim().is_empty());
+    shared.sync();
+
+    let losses = ExperienceLosses {
+        activities_gone: [shared.pharmacy.clone()].into(),
+        had_a_part: true,
+        ..Default::default()
+    };
+    shared.recover(kept, losses, &shared.clinic, "2026-11-20T16:00:00Z");
+    assert!(!shared.id_of(PRIVATE).is_empty());
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(waiting(&shared.pending(), "moments", "summary"), [PRIVATE]);
+}
+
+#[test]
+fn what_the_journal_added_by_itself_still_waits_when_it_is_recovered() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.detects_the_coffee("2026-11-20T15:00:00Z");
+    let both = || {
+        vec![
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ]
+    };
+    let mut all = both();
+    all.push(moment("09:00", "09:30", "Morning coffee", &shared.coffee));
+    shared.compose(
+        overview("Coffee and errands", "Coffee, then errands.", &[]),
+        all,
+        "2026-11-20T15:01:00Z",
+    );
+    let kept = shared.delete(&shared.coffee, "090000_1800", "2026-11-20T15:10:00Z");
+    shared.compose(
+        overview("Errands", "A day of errands.", &[]),
+        both(),
+        "2026-11-20T15:11:00Z",
+    );
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    let losses = ExperienceLosses {
+        all_here: true,
+        nothing_out: true,
+        ..Default::default()
+    };
+    shared.recover(kept, losses, &shared.coffee, "2026-11-20T16:00:00Z");
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| !sent.to_string().to_lowercase().contains("coffee")));
+    assert_eq!(
+        waiting(&shared.pending(), "moments", "summary"),
+        ["Morning coffee"]
+    );
+}
+
+#[test]
+fn the_first_words_wait_on_a_share_made_before_them() {
+    // Nothing says the journal is writing it: the last try had failed.
+    let shared = Shared::unwritten();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T14:01:00Z",
+    );
+    assert!(shared.sync().is_none());
+    assert_eq!(waiting(&shared.pending(), "moments", "summary"), [PRIVATE]);
+}
+
+#[test]
+fn sharing_again_before_an_unshare_got_through_is_a_new_share() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    let mut all = list(shared.root()).unwrap();
+    all[0].remove = true;
+    save(shared.root(), &all).unwrap();
+    shared.asks_to_be_written("owner_release_hold");
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.compose(
+        overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
+        vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)],
+        "2026-11-20T15:01:00Z",
+    );
+    shared.is_written();
+    shared.sync();
+    assert_eq!(shared.pending()["title"], "Clinic and pharmacy");
+}
+
+#[test]
+fn a_photo_in_a_moment_that_stays_out_holds_nothing_up() {
+    let shared = Shared::unwritten();
+    let clinic = || {
+        let mut clinic = moment("11:00", "11:30", PRIVATE, &shared.clinic);
+        clinic.media_refs = vec![PHOTO.into()];
+        clinic
+    };
+    let pharmacy = || moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy", "Park"]),
+        vec![clinic(), pharmacy()],
+        "2026-11-20T14:01:00Z",
+    );
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(shared.row().revision));
+    shared.sent();
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy"]),
+        vec![clinic(), pharmacy()],
+        "2026-11-20T15:01:00Z",
+    );
+    let sent = shared.sync().expect("a place it no longer names goes");
+    assert!(!sent["locations"].to_string().contains("Park"));
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn a_recording_recovered_into_what_an_older_journal_wrote_waits() {
+    let shared = left_by_2_0_121("shared", Some(Mask::default()));
+    let kept = shared.delete(&shared.clinic, "110000_1800", "2026-11-20T14:10:00Z");
+    shared.compose(
+        overview("Pharmacy", "A stop at the pharmacy.", &[]),
+        vec![moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy)],
+        "2026-11-20T14:11:00Z",
+    );
+    shared.save(Mask::default(), Some(shared.row().revision));
+    Shared::kept_out(shared.sent().as_ref());
+    let losses = ExperienceLosses {
+        all_here: true,
+        nothing_out: true,
+        ..Default::default()
+    };
+    shared.recover(kept, losses, &shared.clinic, "2026-11-20T16:00:00Z");
+    assert!(!shared.id_of(PRIVATE).is_empty());
+    Shared::kept_out(shared.sync().as_ref());
+    assert_eq!(waiting(&shared.pending(), "moments", "summary"), [PRIVATE]);
+}
+
+#[test]
+fn a_shared_photo_that_moved_is_not_taken_back_once_an_erase_forgets_where_it_was() {
+    let shared = Shared::unwritten();
+    let with_photo = |mut moment: ExperienceMoment| {
+        moment.media_refs = vec![PHOTO.into()];
+        moment
+    };
+    let pharmacy = || moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    let words = || overview("Errands", "A day of errands.", &[]);
+    let clinic = moment("11:00", "11:30", "At the clinic", &shared.clinic);
+    shared.compose(
+        words(),
+        vec![with_photo(clinic.clone()), pharmacy()],
+        "2026-11-20T14:01:00Z",
+    );
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    shared.compose(
+        words(),
+        vec![clinic, with_photo(pharmacy())],
+        "2026-11-20T15:01:00Z",
+    );
+    shared.sync();
+    assert!(shared.pending().is_null());
+    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z").unwrap();
+    shared.sync();
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn an_older_share_is_not_taken_back_for_what_detection_found() {
+    let shared = left_by_2_0_121("shared", None);
+    // Two changes, and only the second leaves an edit. The one before that is from
+    // when the owner chose.
+    shared.detects_the_coffee("2026-11-20T15:00:00Z");
+    shared.compose(
+        overview("Coffee and errands", "Coffee, then errands.", &[]),
+        vec![
+            moment("09:00", "09:30", "Morning coffee", &shared.coffee),
+            moment("11:00", "11:30", PRIVATE, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ],
+        "2026-11-20T15:01:00Z",
+    );
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| summaries(&sent) == ["Pharmacy stop"]));
+    let pending = shared.pending();
+    assert_eq!(pending["may_have_gone"], false);
+    assert_eq!(waiting(&pending, "moments", "summary"), ["Morning coffee"]);
+}
+
+#[test]
+fn a_new_share_does_not_say_an_older_journal_sent_some_of_it() {
+    let shared = left_by_2_0_121("written_again", None);
+    save(shared.root(), &[]).unwrap();
+    let behind = shared.row().revision - 1;
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.save(mask, Some(behind));
+    shared.sync();
+    assert_ne!(shared.pending()["may_have_gone"], true);
+}

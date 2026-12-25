@@ -107,7 +107,9 @@ impl OwnerHolds {
 /// One chronological narrative moment within an Experience (many-to-many with `activities`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExperienceMoment {
-    /// Stable moment identifier within the Experience (for example `m1`, `m2`).
+    /// Moment identifier within the Experience (for example `m1` or `m7_2`). It
+    /// names one moment for good: a rewrite keeps it for the same moment and
+    /// never gives it to another, because a share's leave-outs are saved by it.
     pub id: String,
     /// Start timestamp (`YYYY-MM-DD HH:MM` or ISO-8601 local timestamp).
     pub started_at: String,
@@ -172,8 +174,9 @@ impl ExperienceWordsSnapshot {
     }
 }
 
-/// One journal-initiated addition (detection fold-in or its follow-up recompose)
-/// stamped with the monotonic Experience revision that introduced it.
+/// One thing the journal wrote into an Experience (a detection fold-in, a compose,
+/// or a recovery from the trash), stamped with the monotonic Experience revision
+/// that introduced it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JournalAddition {
     pub revision: u64,
@@ -188,6 +191,11 @@ pub struct JournalAddition {
     /// True when this revision also rewrote derived prose, metadata, or span.
     #[serde(default, skip_serializing_if = "is_false")]
     pub rewrote_words: bool,
+    /// True when it followed something the owner did, such as adding an activity.
+    /// A share that leaves nothing out gets those words as soon as they are
+    /// written; any other share waits for the owner's review.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub owner_started: bool,
     /// Experience state immediately before this revision ran. Scrubbed on
     /// permanent trash erase alongside `edits[].before`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -210,6 +218,10 @@ pub struct OwnerEditRevisions {
     pub moments: u64,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub moment_ids: BTreeMap<String, u64>,
+    /// When the owner first took a moment out. Kept once what the edit replaced is
+    /// erased, since the composer can write that moment again.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub moment_taken_out: u64,
 }
 
 impl OwnerEditRevisions {
@@ -221,6 +233,7 @@ impl OwnerEditRevisions {
             && self.activities == 0
             && self.moments == 0
             && self.moment_ids.is_empty()
+            && self.moment_taken_out == 0
     }
 }
 
@@ -286,8 +299,8 @@ pub struct ExperienceRecord {
     /// journal-made additions per share until the owner reviews them.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub revision: u64,
-    /// Journal-initiated additions (detection fold-ins and their follow-up
-    /// recompositions) with their revision and pre-addition snapshot.
+    /// What the journal wrote into this Experience, each with its revision and
+    /// the state before it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub journal_additions: Vec<JournalAddition>,
     /// True after detection folds activities into an existing Experience until

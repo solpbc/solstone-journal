@@ -2103,6 +2103,7 @@ fn seed_streamless_experience(rp: &Path) -> solstone_core_facets::ExperienceReco
                     moment_ids: vec!["m1".to_owned()],
                     media_refs: vec![],
                     rewrote_words: true,
+                    owner_started: false,
                     prior: Some(prior),
                 });
         },
@@ -2458,6 +2459,7 @@ fn seed_over(
                     moment_ids: vec!["m2".to_owned()],
                     media_refs: vec![],
                     rewrote_words: true,
+                    owner_started: false,
                     prior: Some(prior),
                 });
             shape(row);
@@ -3869,12 +3871,27 @@ fn a_moment_the_owner_reworded_after_taking_it_out_elsewhere_stays() {
 
 #[test]
 fn a_moment_that_took_anothers_number_is_not_taken_for_it() {
+    // Until 2.0.122 a compose numbered its moments from the start again.
+    for number in ["m1", "m2"] {
+        moments_stay_apart_when_the_live_one_is(number);
+    }
+}
+
+fn moments_stay_apart_when_the_live_one_is(number: &str) {
     let root = separate_activities();
     let rp = root.path();
     let seeded = seed_over_two(rp);
     let a = delete(rp, A, &MadeFromIt::new());
     compose(rp, &seeded.id, &[("bravo", D)], &after_the_delete());
-    reworded(rp, &seeded.id, "m1", "My talk.", &after_the_delete());
+    let mut row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(moment_ids(&row), ["m2"]);
+    row.moments[0].id = number.to_owned();
+    write(
+        rp,
+        &format!("facets/work/experiences/{DAY}.jsonl"),
+        format!("{}\n", serde_json::to_string(&row).unwrap()).as_bytes(),
+    );
+    reworded(rp, &seeded.id, number, "My talk.", &after_the_delete());
     recover(rp, &a);
     let back = experience(rp, &seeded.id).unwrap();
     let find = |words: &str| {
@@ -3884,10 +3901,10 @@ fn a_moment_that_took_anothers_number_is_not_taken_for_it() {
         one
     };
     let mine = find("My talk.");
-    assert_eq!(mine.id, "m1");
+    assert_eq!(mine.id, number);
     assert_eq!(mine.activity_refs, [exp_ref("laptop", "bravo")]);
     assert_eq!(mine.segment_refs, [at(D)]);
-    assert!(back.owner_holds.moment_ids.contains("m1"));
+    assert!(back.owner_holds.moment_ids.contains(number));
     let planning = find("Planning.");
     assert_eq!(planning.activity_refs, [exp_ref("laptop", "alpha")]);
     assert_eq!(planning.segment_refs, [at(A)]);
