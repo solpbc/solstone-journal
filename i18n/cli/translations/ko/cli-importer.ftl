@@ -1163,7 +1163,7 @@ journal.cli.importer.blog.comments = 댓글을 작성자와 함께 포함
 
 journal.cli.importer.blog.conflict = 이 버전의 { $value } 항목도 내 저널에 추가하시겠습니까?
 
-journal.cli.importer.blog.current.mood = 기록된 기분: { $value }
+journal.cli.importer.blog.current.mood = 저장된 기분: { $value }
 
 journal.cli.importer.blog.current.music = 음악: { $value }
 
@@ -1747,7 +1747,7 @@ journal.cli.importer.keep.description = Google 테이크아웃 ZIP에서 Google 
 
 journal.cli.importer.keep.keep.attachments = 첨부 파일의 사본 보관
 
-journal.cli.importer.keep.labels = 이 내보내기 파일의 라벨: { $value }
+journal.cli.importer.keep.labels = 이 내보내기 파일의 레이블: { $value }
 
 journal.cli.importer.keep.match = 저널이 { $value } 메모를 어떻게 추가하게 하시겠습니까?
 
@@ -2931,7 +2931,7 @@ journal.cli.think.markdown.speaker = 화자 { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · 터미널
 
-journal.cli.think.markdown.terminal.notice = 터미널에 표시된 텍스트입니다. 무엇이 보였는지를 나타내며, 무엇을 읽거나 입력하거나 했는지를 나타내지 않습니다. 비밀번호와 기타 비밀 정보를 가리는 일은 가능한 범위에서만 이루어지며, 화면 설명에서 제외한 내용이 이 텍스트에서 제거되지는 않습니다.
+journal.cli.think.markdown.terminal.notice = 터미널에 표시된 텍스트입니다. 화면에 보였던 내용이며, 읽거나 입력하거나 한 행동을 뜻하지 않습니다. 비밀번호 및 기타 비밀 정보 가림 처리는 가능한 범위에서 수행되며, 화면 설명에서 제외한 내용은 이 텍스트에서 제거되지 않습니다.
 
 journal.cli.think.markdown.topics = 주제
 
