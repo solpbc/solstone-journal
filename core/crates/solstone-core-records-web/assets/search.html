@@ -30,7 +30,7 @@
  function isTransaction(hit){return /\/transaction_(rows\.jsonl|summary\.md|transcript\.md)$/.test(hit.path||'');}
  function hasSearch(state){return Boolean(state.q.trim()||state.transactions);}
  function node(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;}
- function dayLink(day){const a=node('a','',window.JournalFormat.day(day));a.href='/app/memories/'+encodeURIComponent(day);return a;}
+ function dayLink(day){const a=node('a','',window.JournalFormat.day(day));a.href='/app/memories/'+encodeURIComponent(day);a.setAttribute('data-place','day '+day);return a;}
  // G2-53: a whole-journal search rendered data.days in whatever order the
  // API returned it, which put every future-dated day (G2-52: a clock error
  // or imported content, not a defect on its own) above today — the answer
@@ -201,6 +201,8 @@
  }
  function renderHit(hit,dayHref){
   const card=node('article','search-result');const meta=node('div','search-meta');
+  // What finds this match again when the owner comes back to the search.
+  if(hit.id)card.setAttribute('data-place',String(hit.id));
   if(isGlowHit(hit)){
    const i18n=window.JournalI18n;
    const modality=String(hit.modality||'');
@@ -226,7 +228,7 @@
    card.append(text);
    const actions=node('div','search-actions');
    const a=node('a','search-link',sourceLabel(hit));
-   a.href=sourceLink(hit);
+   a.href=sourceLink(hit);a.setAttribute('data-place-part','open');
    actions.append(a);
    card.append(actions);
    return card;
@@ -305,13 +307,13 @@
   // A message or an extracted file opens at its own place in the moment.
   const passage=hit.attachment_url||passageLink(hit);
   const actions=node('div','search-actions');const destination=passage?null:sourceLink(hit);
-  if(destination){const a=node('a','search-link',sourceLabel(hit));a.href=destination;actions.append(a);}
-  else if(hit.week_url){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.week'));a.href=hit.week_url;actions.append(a);}
+  if(destination){const a=node('a','search-link',sourceLabel(hit));a.href=destination;a.setAttribute('data-place-part','open');actions.append(a);}
+  else if(hit.week_url){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.week'));a.href=hit.week_url;a.setAttribute('data-place-part','open');actions.append(a);}
   // G2-B09: this link goes exactly where the day heading above it already
   // goes, so on a page of five results per day it was the same link a hundred
   // times over, teaching the eye to skip the one control the card has. Offer
   // it only when the day heading is not already carrying it.
-  else if(hit.day){const href='/app/memories/'+encodeURIComponent(hit.day);if(href!==dayHref){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.day'));a.href=href;actions.append(a);}}
+  else if(hit.day){const href='/app/memories/'+encodeURIComponent(hit.day);if(href!==dayHref){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.day'));a.href=href;a.setAttribute('data-place-part','day');actions.append(a);}}
   const socialHref=social?safeHttpsUrl(social.source_url):null;
   if(socialHref){
    const k=String(social.item_kind||'post');
@@ -326,11 +328,11 @@
   }
   const path=String(hit.path||'');
   if(passage){
-   const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.transcript'));a.href=passage;actions.append(a);card.append(actions);
+   const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.transcript'));a.href=passage;a.setAttribute('data-place-part','open');actions.append(a);card.append(actions);
   }else if((social||transaction)&&destination){
    if(actions.childNodes.length)card.append(actions);
   }else if(path&&!path.startsWith('entity_search:')&&hit.entry_id){
-   const button=node('button','',window.JournalI18n.render('journal.window.search.entry.open'));button.type='button';button.setAttribute('aria-expanded','false');const content=node('div','search-source');content.hidden=true;
+   const button=node('button','',window.JournalI18n.render('journal.window.search.entry.open'));button.type='button';button.setAttribute('data-place-part','entry');button.setAttribute('aria-expanded','false');const content=node('div','search-source');content.hidden=true;
    ENTRIES.set(button,{path,idx:String(hit.idx),entry_id:String(hit.entry_id),content});
    actions.append(button);card.append(actions,content);
   }else{
@@ -344,7 +346,7 @@
  // The person or project the whole search names: one line that opens their page.
  function renderEntity(entity){
   const row=node('div','search-entity');
-  const link=node('a','',entity.name);link.href='/app/entities/#'+encodeURIComponent(entity.id);
+  const link=node('a','',entity.name);link.href='/app/entities/#'+encodeURIComponent(entity.id);link.setAttribute('data-place','entity '+entity.id);
   row.append(link);
   const meta=node('div','search-meta');
   if(entity.type)meta.append(node('span','',entity.type));
@@ -375,6 +377,8 @@
  function heldFor(id,url){const entry=id?held.get(id):null;return entry&&entry.url===url?entry.data:null;}
  // Where each of search's own history entries was scrolled to.
  const SCROLL_LIMIT=50;const scrolls=new Map();
+ // They end with the journal they came from.
+ window.addEventListener('sol-dashboard-journal-left',()=>{held.clear();scrolls.clear();});
  function keepScroll(id){if(!id)return;scrolls.delete(id);scrolls.set(id,window.scrollY||0);while(scrolls.size>SCROLL_LIMIT)scrolls.delete(scrolls.keys().next().value);}
  function entryId(){return window.history.state&&window.history.state.solRoute?window.history.state.solRoute.id:null;}
  function stateOf(search){
@@ -434,6 +438,8 @@
   // while a back to another view waits for its page, it already names that one.
   const live=(mine)=>mine===epoch&&!ctx.disposed;
   let moves=0;let heldStatus=null;
+  // What the owner left here that the address doesn't say, until it is drawn.
+  let left=ctx.place||null;
 
   function fill(state){
    // Keep date range collapsed unless a date filter is active so the first
@@ -448,6 +454,9 @@
   let progressTimeout=0;let progressInterval=0;
   function stopProgress(){if(progressTimeout){ctx.clearTimeout(progressTimeout);progressTimeout=0;}if(progressInterval){ctx.clearInterval(progressInterval);progressInterval=0;}}
   function abortRunning(){if(running)running.abort();}
+  // Said once, with the results. It goes when the fields are as they were searched,
+  // and typing never brings it back: that would say it again at each key.
+  function dropChanged(){if(formShows(shown))status.querySelector('[data-search-changed]')?.remove();}
   function stopStatusPoll(){if(stopPolling){stopPolling();stopPolling=null;}}
   function abortStatusRead(){if(statusAbort){statusAbort.abort();statusAbort=null;}}
   function fmtCount(n){return Number(n).toLocaleString(window.JournalI18n.formatLocale);}
@@ -620,7 +629,17 @@
    status.textContent=data.total?matchesStatus(data.total,data.total_days):found(data)?'':window.JournalI18n.render('journal.window.search.status.none');
    if(data.rebuilding)status.append(node('p','',window.JournalI18n.render('journal.window.search.status.index.rebuilding')));
    if(data.relaxed&&data.total)status.append(node('p','',window.JournalI18n.render('journal.window.search.status.relaxed')));
+   // The words in the box can be others than were searched: typed and left there,
+   // or typed while the answer was on its way.
+   if(!formShows(state)){
+    // The line has its own quotes, so an exact phrase goes in without them.
+    const words=state.q.trim().replace(/^"([^"]*)"$/,'$1');
+    const said=words?window.JournalI18n.render('journal.window.search.status.changed',[['query',words]]):window.JournalI18n.render('journal.window.search.status.changed.no.words');
+    const line=node('p','',said);line.setAttribute('data-search-changed','');status.append(line);
+   }
    const hasSocial=Array.isArray(data.days)&&data.days.some((d)=>Array.isArray(d.results)&&d.results.some((h)=>Boolean(h&&(h.social_item||String(h.stream||'').startsWith('import.bluesky.')))));
+   // With none there, the filter's buttons aren't either.
+   if(!hasSocial)socialFilter='all';
    const entities=Array.isArray(data.entities)?data.entities:[];
    const renderList=()=>{
     results.replaceChildren(...entities.map(renderEntity));
@@ -698,12 +717,20 @@
   // Draws `state` whole, with its answer or its failure when it had one to
   // read, and scrolls to `scroll`. Words typed since the last search stay.
   function place(state,{id=entryId(),url='',data=null,error=null,moved=false,scroll=null}={}){
-   epoch+=1;running=null;heldStatus=null;stopProgress();root.removeAttribute('aria-busy');socialFilter='all';
+   epoch+=1;running=null;heldStatus=null;stopProgress();root.removeAttribute('aria-busy');
+   const back=data?left:null;if(data)left=null;
+   socialFilter=back?.social||'all';
    if(formShows(shown)||formShows(state))fill(state);
    shown=state;
    results.replaceChildren();paging.replaceChildren();status.classList.remove('search-error');
    let ready='content';
-   if(data){hold(id,url,data);draw(state,data);ready=found(data)?'content':'empty';}
+   if(data){
+    hold(id,url,data);draw(state,data);ready=found(data)?'content':'empty';
+    for(const button of back?.open?.length?results.querySelectorAll('[data-place-part="entry"]'):[]){
+     // Read again since, the same place in a file can hold another passage.
+     if(back.open.includes(openId(button)))toggleEntry(button);
+    }
+   }
    else if(error){drawFailure(state,error);ready='error';}
    else if(!hasSearch(state))status.textContent=initialStatus;
    else if(datesCross(state)){status.textContent=window.JournalI18n.render('journal.window.search.date.invalid');status.classList.add('search-error');ready='error';}
@@ -723,6 +750,7 @@
    if(!heldStatus)return;
    status.replaceChildren(...heldStatus.nodes);status.classList.toggle('search-error',heldStatus.error);
    heldStatus=null;root.removeAttribute('aria-busy');
+   dropChanged();
   }
 
   // Reads the search the page is on, where it is: the first one, one that
@@ -774,6 +802,7 @@
   // matches, the empty search, or back and forward between them. The page it
   // leaves stays until the next is read, and stays if that fails.
   async function go(state,mode,{focus=true,scroll=null}={}){
+   left=null;
    const id=mode==='pop'?entryId():null;const mine=++moves;
    // The page's own first search has drawn nothing worth keeping.
    const unread=Boolean(running);
@@ -844,7 +873,11 @@
   // the view, has gone draws nothing.
   results.addEventListener('click',(event)=>{
    const button=event.target&&event.target.closest?event.target.closest('button'):null;
-   const entry=button&&ENTRIES.get(button);
+   if(button)toggleEntry(button);
+  });
+  function openId(button){const entry=ENTRIES.get(button);return entry?JSON.stringify([entry.path,entry.idx,entry.entry_id]):'';}
+  function toggleEntry(button){
+   const entry=ENTRIES.get(button);
    if(!entry)return;
    const content=entry.content;
    if(!content.hidden){content.hidden=true;button.setAttribute('aria-expanded','false');button.textContent=window.JournalI18n.render('journal.window.search.entry.open');return;}
@@ -872,14 +905,27 @@
      }
     }
    );
-  });
-  transactions.addEventListener('change',abortRunning);
-  query.addEventListener('input',abortRunning);from.addEventListener('input',abortRunning);to.addEventListener('input',abortRunning);
+  }
+  const edited=()=>{abortRunning();dropChanged();};
+  transactions.addEventListener('change',edited);
+  query.addEventListener('input',edited);from.addEventListener('input',edited);to.addEventListener('input',edited);
   ctx.onDispose(()=>{abortRunning();running=null;abortStatusRead();stopStatusPoll();epoch+=1;});
   // The index may have moved on, and a search may still be waiting for it.
   ctx.onReturn(()=>{if(!stopPolling)return fetchIndexStatus();});
 
+  // Another view takes the page. What was typed and not searched yet stays with
+  // the search it was typed over.
+  ctx.keep?.({save:()=>({state:{
+   q:query.value,from:from.value,to:to.value,transactions:transactions.checked,dates:dateOptions.open,
+   social:left?.social||socialFilter,
+   open:left?.open||Array.from(results.querySelectorAll('[data-place-part="entry"][aria-expanded="true"]'),openId).filter(Boolean)
+  }})});
+
   fill(shown);
+  if(left){
+   query.value=left.q||'';from.value=left.from||'';to.value=left.to||'';transactions.checked=Boolean(left.transactions);
+   dateOptions.open=Boolean(left.dates);
+  }
   void load({restore:true});
   void fetchIndexStatus();
   return {dispose(){}};

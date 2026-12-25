@@ -1,0 +1,16 @@
+{
+  "description": "Said when the fields have changed since the search the results are from, and that search had no words.",
+  "context": "Journal window, search view. Under the count of results, which came from a search for transactions with no words.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e5e15a94b6d72db1e240ce61e596c5c9f167ee204a56515b002b697e0a04841f",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

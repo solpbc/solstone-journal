@@ -445,6 +445,8 @@ function makePage(options = {}) {
     CustomEvent: win.CustomEvent,
     URLSearchParams,
     URL,
+    TextEncoder,
+    TextDecoder,
     ...timing,
     navigator: win.navigator,
     fetch: win.fetch,
@@ -1973,7 +1975,6 @@ async function main() {
     const p = glancePage();
     const asked = [];
     p.win.location = { href: 'http://journal.test/app/curation/' };
-    p.win.AppServices.renderMarkdown = (text) => `<p>${text}</p>`;
     p.win.SolStore = Object.assign({}, p.win.SolStore, {
       scope: () => ({ read: async (url) => {
         asked.push(url);
@@ -2028,6 +2029,76 @@ async function main() {
     assert.strictEqual(who[0], 'Mia');
     assert.ok(who[1].includes('Mia') && who[1] !== 'Mia', 'a likely name is not stated as known');
     assert.strictEqual(who[2], '');
+  });
+
+  await test('a passage is found in any writing, and in a long message', async () => {
+    const show = async (text, find) => {
+      const at = Buffer.byteLength(text.slice(0, text.indexOf(find)));
+      const ends = text.split('\n\n').reduce((all, part) => { const start = all.length ? all[all.length - 1].end + 2 : 0; return all.concat({ start, end: start + Buffer.byteLength(part) }); }, []);
+      const seen = await memoryPage(`${MEMORY}?stream=import.claude&turn=b&at=${at}#101500_300/transcript`, {
+        '/app/transcripts/api/segment/20260309/import.claude/101500_300': { chunks: [{ type: 'transcript', time: null, text, message: { turn_id: 'b', blocks: ends } }] },
+      });
+      return seen.here[0];
+    };
+    assert.strictEqual(await show('Résumé — ça va 👋\n\nsecond part here', 'second'), '…\n\nsecond part here');
+    assert.strictEqual(await show('これは最初の段落です。\n\n次の段落です。', '次の'), '…\n\n次の段落です。');
+    const long = 'première ligne ici. '.repeat(400);
+    assert.ok((await show(`${long}the needle is here. ${long}`, 'needle')).includes('needle'));
+    const dense = '長い文章'.repeat(3000);
+    const seen = await show(`${dense}ここです${dense}`, 'ここです');
+    assert.ok(seen.includes('ここです') && seen.length < 2000 && !seen.includes('\uFFFD'), 'cut in writing without spaces, between letters');
+  });
+
+  await test('a second in one tab is a line of that tab, and a message that is gone is not another one', async () => {
+    const address = '/app/transcripts/api/segment/20260309/desk/090000_300';
+    const frame = (time) => ({ type: 'screen', time, timestamp: 0, markdown: `### ${time}\n\n**an editor** with [a file](x)` });
+    const chunks = [said('09:00:10', 'spoken'), frame('09:00:12'), frame('09:00:20'), said('09:00:30', 'later')];
+    const seen = await memoryPage(`${MEMORY}?stream=desk#090000_300/audio/090020`, { [address]: { chunks } });
+    assert.deepStrictEqual(seen.here, ['spoken']);
+    const screen = await memoryPage(`${MEMORY}?stream=desk#090000_300/screen/090020`, { [address]: { chunks } });
+    assert.deepStrictEqual(screen.here, ['an editor with a file'], 'its marks and its own time are off');
+    const lost = await memoryPage(`${MEMORY}?stream=desk&turn=x&at=3#090000_300/transcript`, { [address]: { chunks: [said('09:00:10', 'another')] } });
+    assert.strictEqual(lost.lines.length, 0);
+    assert.ok(!lost.p.part('body').textContent.includes('another'));
+  });
+
+  await test('a glow, whose words are kept another way, shows them', async () => {
+    const picks = encodeURIComponent(JSON.stringify([['glow.phone', '090000_300']]));
+    const seen = await memoryPage(`${MEMORY}?stream=glow.phone#090000_300`, {
+      '/app/transcripts/api/segment/20260309/glow.phone/090000_300': { kind: 'glow', chunks: [] },
+      [`/app/transcripts/api/browser/window/20260309?mode=picks&picks=${picks}`]: { items: [{ lines: [{ text: 'a thought', clock: '09:00:04' }] }] },
+    });
+    assert.deepStrictEqual(seen.lines.map((line) => line.querySelector('.sol-memory-text').textContent), ['a thought']);
+  });
+
+  await test('a link marked for a look opens one, a press for a new tab does not, and focus finds it redrawn', async () => {
+    const p = glancePage();
+    p.win.location = { href: 'http://journal.test/app/curation/' };
+    p.win.SolStore = Object.assign({}, p.win.SolStore, { scope: () => ({ read: () => new Promise(() => {}) }) });
+    const root = p.doc.createElement('div');
+    p.el('main-content').append(root);
+    const draw = () => {
+      root.replaceChildren(...['one', 'two'].map((id) => {
+        const row = p.doc.createElement('article');
+        row.setAttribute('data-place', id);
+        row.innerHTML = `<a data-look="moment" data-place-part="evidence" href="${MEMORY}?stream=desk#0${id === 'one' ? 8 : 9}0000_300">${id}</a>`;
+        return row;
+      }));
+      return root.querySelectorAll('a')[1];
+    };
+    const ends = new AbortController();
+    p.win.SolGlance.listen(root, { signal: ends.signal });
+    const press = (link, keys = {}) => { const event = { type: 'click', bubbles: true, button: 0, ...keys }; p.doc.dispatch(link, event); return event; };
+    let link = draw();
+    press(link, { metaKey: true });
+    press(link, { button: 1 });
+    assert.strictEqual(p.layer(), null);
+    press(link);
+    assert.strictEqual(p.part('full').getAttribute('href'), `${MEMORY}?stream=desk#090000_300`);
+    link = draw();
+    p.key('Escape');
+    await settle();
+    assert.ok(p.doc.activeElement === link, 'the same link, in the list as it is now');
   });
 
   await test('an entry that is gone offers its day, and a read that fails can be tried again', async () => {

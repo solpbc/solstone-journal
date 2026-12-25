@@ -434,6 +434,24 @@ window.SolGlance.open({
   Every `pointerdown` in a glance reaches the document. So do clicks on its links and
   buttons, because the router and the shared states need them.
 
+**An entry in Memories** has a glance of its own (`static/memory_preview.js`), so every
+view shows a recording, a page or a message the same way:
+
+```js
+window.SolGlance.listen(root, { signal: ctx.signal }); // <a data-look="moment" href="…">
+window.SolMemoryPreview.open({ href, opener: button, signal: ctx.signal });
+```
+
+Give such a link `aria-haspopup="dialog"`. This file loads after the first view is up,
+so a view never calls `SolMemoryPreview` while it mounts. Until then the link is the
+plain link it is.
+
+`href` is the link to it: `/app/memories/{day}?stream={stream}#{segment}`, with
+`/{tab}/{HHMMSS}` after it for a second, or `turn` and `at` in the query for a message.
+Always send `stream`: two devices can have an entry of the same time. The glance reads
+that entry, shows the lines around what the link names, and links to exactly `href`. An
+entry that is gone says so and offers its day.
+
 **The return button** (`static/return.js`) is drawn by the shell above a view that was
 opened by a link from a task. A view never draws its own.
 

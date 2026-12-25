@@ -409,6 +409,8 @@ class Element {
     }
   }
 
+  click() { this.dispatchEvent({ type: 'click' }); }
+
   dispatchEvent(event) {
     event.target ||= this;
     event.currentTarget = this;
@@ -1318,7 +1320,12 @@ async function createEnvironment(
     encodeURIComponent,
     IntersectionObserver: class {
       constructor(fn) { this.fn = fn; }
-      observe(target) { if (options.visibleTiles) this.fn([{ target, isIntersecting: true }]); }
+      // The browser tells it later, once what is watched is in the page.
+      observe(target) {
+        const tell = () => this.fn([{ target, isIntersecting: true }]);
+        if (options.visibleTiles === 'later') setTimeout(tell, 0);
+        else if (options.visibleTiles) tell();
+      }
       unobserve() {}
       disconnect() {}
     },
@@ -1358,7 +1365,17 @@ async function createEnvironment(
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/transcripts/day-browser.js'), 'utf8'), context);
   const needs = {};
   const { register } = windowObj.SolViews;
-  windowObj.SolViews.register = (name, view) => { needs[name] = view.needs; register(name, view); };
+  // What the shell gives a view that keeps its place, and what the view answers.
+  let kept = null;
+  windowObj.SolViews.register = (name, view) => {
+    needs[name] = view.needs;
+    register(name, Object.assign({}, view, {
+      mount: ctx => view.mount(Object.assign(ctx, { sameJournal: options.sameJournal || (async () => true), place: options.place || null, keep: (hooks) => {
+        kept = hooks;
+        ctx.onDispose(() => { kept = null; });
+      } })),
+    }));
+  };
   vm.runInContext(scriptSource, context);
   let mounted = await vm.runInContext("window.SolViews.mount(window.SolViews.routeOf(window.location).view)", context);
 
@@ -1373,6 +1390,8 @@ async function createEnvironment(
   await new Promise((r) => setTimeout(r, 10));
 
   const environment = {
+    // Through JSON, as the shell keeps it.
+    left: () => JSON.parse(JSON.stringify(kept.save())),
     needs,
     doc,
     window: windowObj,
@@ -2098,6 +2117,104 @@ test('case 4: same key across different streams disambiguates and fires popstate
   await env.releasePendingSegmentGets();
   assert.strictEqual(isDeleteBtnVisible(env.doc), true);
   assert.ok(env.window.location.search.includes('stream=room'));
+});
+
+// A back to another entry reads it only once the journal has said it is still this
+// one. Where it is another, nothing of the entry is asked for.
+test('case 4b: a back reads its entry once the journal has said who it is', async () => {
+  for (const same of [true, false]) {
+    let say = null;
+    let asked = 0;
+    const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => { asked += 1; return new Promise((done) => { say = done; }); } });
+    const pills = getZoomPills(env.doc);
+    pills[0].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets();
+    pills[2].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets();
+    assert.strictEqual(asked, 0, 'an entry the owner opens is read at once');
+    const before = env.segmentGetRequests.length;
+    env.history.back();
+    await env.flushHashchanges();
+    assert.strictEqual(env.segmentGetRequests.length, before);
+    say(same);
+    await new Promise((done) => setTimeout(done, 10));
+    assert.strictEqual(env.segmentGetRequests.length, before + (same ? 1 : 0));
+    if (!same) {
+      env.window.dispatchEvent({ type: 'click' });
+      env.doc.querySelector('.surface-state-retry').dispatchEvent({ type: 'click' });
+      assert.strictEqual(env.segmentGetRequests.length, before, 'a press asks who answers again');
+      say(true);
+      await new Promise((done) => setTimeout(done, 10));
+      assert.strictEqual(env.segmentGetRequests.length, before + 1);
+    }
+    await env.releasePendingSegmentGets();
+  }
+});
+
+// The keys of the two entries differ, so the back is told twice.
+test('case 4d: one back asks who answers once, and a no is not asked again until the owner presses', async () => {
+  for (const same of [true, false]) {
+    const asks = [];
+    const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => new Promise((done) => { asks.push(done); }) });
+    const pills = getZoomPills(env.doc);
+    pills[0].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets();
+    pills[1].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets();
+    const told = env.history.hashchangeCount;
+    const before = env.segmentGetRequests.length;
+    env.history.back();
+    assert.strictEqual(asks.length, 1, 'asked as the back is told');
+    await env.flushHashchanges();
+    assert.strictEqual(env.history.hashchangeCount, told + 1, 'control: told again for its hash');
+    asks[0](same);
+    await new Promise((done) => setTimeout(done, 10));
+    assert.strictEqual(env.segmentGetRequests.length, before + (same ? 1 : 0));
+    if (same) {
+      // The entry couldn't be read. Once the link is back it is read again.
+      env.segmentGetRequests[before].resolveStatus(500);
+      await new Promise((done) => setTimeout(done, 10));
+      await env.returned();
+      assert.strictEqual(env.segmentGetRequests.length, before + 2);
+      assert.strictEqual(asks.length, 1);
+    } else {
+      env.window.dispatchEvent({ type: 'click' });
+      await env.returned();
+      await new Promise((done) => setTimeout(done, 10));
+      assert.strictEqual(asks.length, 1, 'nothing asks by itself, whatever was pressed before');
+      const retry = env.doc.querySelector('.surface-state-retry');
+      retry.dispatchEvent({ type: 'click' });
+      assert.strictEqual(asks.length, 2, 'a press asks again');
+      asks[1](true);
+      await new Promise((done) => setTimeout(done, 10));
+      assert.strictEqual(env.segmentGetRequests.length, before + 1);
+    }
+    await env.releasePendingSegmentGets();
+  }
+});
+
+test('case 4c: a back while the entry it leaves is still loading opens the one before, at its own address', async () => {
+  let say = null;
+  const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => new Promise((done) => { say = done; }) });
+  const pills = getZoomPills(env.doc);
+  pills[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  const address = env.window.location.href;
+  pills[2].dispatchEvent({ type: 'click' });
+  assert.notStrictEqual(env.window.location.href, address, 'control: another entry');
+  env.history.back();
+  await env.flushHashchanges();
+  // The answer for the entry that was left comes before the journal's name.
+  await env.releasePendingSegmentGets();
+  assert.strictEqual(env.window.location.href, address);
+  const before = env.segmentGetRequests.length;
+  say(true);
+  await new Promise((done) => setTimeout(done, 10));
+  assert.strictEqual(env.segmentGetRequests.length, before + 1);
+  assert.ok(env.segmentGetRequests[before].url.includes('/room/'));
+  await env.releasePendingSegmentGets();
+  assert.strictEqual(env.window.location.href, address);
+  assert.strictEqual(isDeleteBtnVisible(env.doc), true);
 });
 
 // 5. Boot with https://journal.example/app/transcripts/20200115?ref=keep&stream=room#114500_300/audio.
@@ -3378,6 +3495,53 @@ test('a linked moment cues its line without playing and stays in the address', a
   page.entries[2].dispatchEvent({ type: 'click' });
   assert.strictEqual(page.audio.currentTime, 170);
   assert.ok(page.audio._playing);
+});
+
+test('coming back to a recording opens what was open in it, its player set where it was and silent', async () => {
+  const chunks = Array.from({ length: 12 }, (_, i) => ({ type: 'audio', time: `11:45:${10 + i}`, timestamp: 10000 + i * 1000, markdown: `line ${i}` }));
+  const open = async (place) => {
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?stream=room#114500_300/transcript', 'analyzed', false, null, { place });
+    const waiting = env.left();
+    await env.releasePendingSegmentGets('analyzed', { audio_file: MOMENT_AUDIO, chunks });
+    return { env, waiting, audio: env.doc.querySelector('audio[data-role="segment-audio"]'), more: env.doc.querySelector('.tr-entry-more') };
+  };
+  const before = await open();
+  assert.strictEqual(before.more.getAttribute('aria-expanded'), 'false');
+  before.more.dispatchEvent({ type: 'click' });
+  before.audio.currentTime = 7.5;
+  const { state } = before.env.left();
+
+  const after = await open(state);
+  assert.deepStrictEqual(after.waiting.state.entry, state.entry, 'left again before it was drawn, it is still known');
+  assert.strictEqual(after.more.getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(after.audio.currentTime, 7.5);
+  assert.ok(!after.audio._playing);
+  const names = after.env.doc.querySelectorAll('.tr-entry-audio').map((entry) => entry.dataset.place);
+  assert.strictEqual(new Set(names).size, 12, 'each line is found again by a name of its own');
+
+  // Set back, it doesn't bring its line into view. Moved by the owner, it does.
+  const mockScroll = Element.prototype.scrollIntoView;
+  let scrolled = 0;
+  Element.prototype.scrollIntoView = () => { scrolled += 1; };
+  try {
+    after.audio.paused = true;
+    after.audio.dispatchEvent({ type: 'timeupdate' });
+    assert.strictEqual(scrolled, 0);
+    after.audio.currentTime = 9.5;
+    after.audio.dispatchEvent({ type: 'timeupdate' });
+    assert.strictEqual(scrolled, 1);
+  } finally {
+    Element.prototype.scrollIntoView = mockScroll;
+  }
+
+  // A tab the owner chooses is what they are on now.
+  const chosen = await open({ ...state, entry: { ...state.entry, tab: 'screen' } });
+  assert.notStrictEqual(chosen.env.left().state.entry.tab, 'screen');
+
+  // Another recording opened first ends it.
+  state.entry.key = '101500_300';
+  const other = await open(state);
+  assert.strictEqual(other.audio.currentTime, 0);
 });
 
 test('a linked moment survives the duration fix-up, and another moment cues again', async () => {
@@ -5986,12 +6150,13 @@ test('on a short rail no hour label runs into the one at the end of the day', as
   }
 });
 
-async function liveToday() {
+async function liveToday(options = {}) {
   const live = { audio: [{ start: '00:30', end: '23:30', streams: ['room', 'desk'], state: 'analyzed' }], screen: [], segments: [...TODAY_SEGMENTS] };
   const env = await createEnvironment(undefined, 'analyzed', false, TODAY_SEGMENTS, {
     journalFormat: deviceFormat(),
     journalClock: clockAt(),
     dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }),
+    ...options,
   });
   const tick = async () => {
     for (const callback of env.intervals.values()) callback();
@@ -6026,6 +6191,27 @@ test('on today a tick reads the day again and draws what arrived, keeping the ra
   assert.strictEqual(selWrap.style.height, before.height);
   assert.strictEqual(env.doc.activeElement.dataset.stream, 'desk', 'the focus stays on the block it was on');
   assert.notStrictEqual(env.doc.activeElement, env.doc.body);
+});
+
+test('after a back the journal did not answer for, a tick asks and reads nothing, whatever the owner presses', async () => {
+  const asks = [];
+  const { env, tick, dayReads } = await liveToday({ sameJournal: () => new Promise((done) => { asks.push(done); }) });
+  const pills = getZoomPills(env.doc);
+  for (const pill of [pills[0], pills[1]]) {
+    pill.dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets();
+  }
+  await tick();
+  const before = dayReads();
+  assert.ok(before > 1, 'control: a tick reads the day');
+  env.history.back();
+  await env.flushHashchanges();
+  asks[0](false);
+  await new Promise((done) => setTimeout(done, 10));
+  env.window.dispatchEvent({ type: 'click' });
+  await tick();
+  assert.strictEqual(asks.length, 1);
+  assert.strictEqual(dayReads(), before);
 });
 
 test('a tick on an unchanged today redraws nothing, and a hidden page does not read', async () => {
@@ -10634,6 +10820,27 @@ test('a photo opens on its photos from the list and from the strip', async () =>
   }
 });
 
+test('after a back, no small picture is asked for before the journal has said who it is', async () => {
+  const asks = [];
+  const env = await createEnvironment(MEMORIES + '?view=list&from=660', 'analyzed', false, [PHOTO_SEGMENT],
+    { visibleTiles: 'later', sameJournal: () => new Promise((done) => { asks.push(done); }) });
+  await new Promise((done) => setTimeout(done, 10));
+  const pictures = () => env.doc.querySelectorAll('#trBrowse .tr-b-photo');
+  const asked = () => pictures().filter((picture) => picture.src).length;
+  assert.ok(asked() > 0, 'control: a day the owner opens shows them at once');
+  env.doc.querySelector('#trBrowse .tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', PHOTO_PAYLOAD);
+  env.history.back();
+  await env.flushHashchanges();
+  await new Promise((done) => setTimeout(done, 10));
+  assert.strictEqual(asks.length, 1);
+  assert.ok(pictures().length > 0);
+  assert.strictEqual(asked(), 0);
+  asks[0](true);
+  await new Promise((done) => setTimeout(done, 10));
+  assert.strictEqual(asked(), pictures().length);
+});
+
 test('a tab shows when it holds something, is still arriving or failed, and an entry always has one', async () => {
   const speech = { type: 'audio', time: '11:45:00', timestamp: 0, text: 'hello' };
   const screen = { type: 'screen', time: '11:45:00', timestamp: 0, markdown: 'a window' };
@@ -10991,6 +11198,25 @@ test('one chosen entry is one delete, and what could not be deleted stays chosen
   await settle();
   assert.strictEqual(chosenRows(env).length, 1);
   assert.strictEqual(chosenRows(env)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.busy);
+});
+
+test('entries being chosen are chosen again on the way back, and one deleted meanwhile is not', async () => {
+  const env = await memoriesOf(pickDay(), '?view=list&from=540', PICK_BODY);
+  assert.strictEqual(env.left().unfinished, false);
+  env.press('.tr-b-select');
+  env.press('.tr-b-all');
+  const left = env.left();
+  assert.strictEqual(left.unfinished, true);
+  assert.strictEqual(left.state.picks.length, 3);
+
+  const live = pickDay();
+  live.segments.shift();
+  const back = await memoriesOf(live, '?view=list&from=540', { ...PICK_BODY, place: left.state });
+  assert.strictEqual(chosenRows(back).length, 2);
+  assert.ok(back.doc.querySelector('.tr-b-remove'));
+  back.press('.tr-b-done');
+  assert.strictEqual(back.left().state.picks, null);
+  assert.strictEqual(back.left().unfinished, false);
 });
 
 test('an entry that is no longer listed is no longer chosen', async () => {

@@ -13190,6 +13190,10 @@ journal.window.search.status.progress.all.days = still searching…{ $slot1 }{ $
 
 journal.window.search.status.relaxed = nothing matched your exact search, so these are broader matches.
 
+journal.window.search.status.changed = this search was for "{ $query }". you've changed it since, so search again.
+
+journal.window.search.status.changed.no.words = you've changed this search since it ran, so search again.
+
 journal.window.search.status.retry = try again
 
 journal.window.search.status.search.failed.other = couldn't search your journal.{ $slot1 }{ $detail }
@@ -29740,6 +29744,8 @@ journal.window.items.loading = loading items…
 journal.window.items.loading.detail = loading item…
 
 journal.window.items.show.more = show more ({ $remaining } left)
+
+journal.window.items.show.newer = show newer ({ $remaining } left)
 
 journal.window.items.reader.open.day = open in memories
 

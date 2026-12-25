@@ -1,0 +1,21 @@
+{
+  "description": "Says which search the results are from, when the words or dates in the fields have changed since.",
+  "context": "Journal window, search view. Under the count of results.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6a206b7e48a346c7e3260558824693e701c91f53411f1291de41129457c17e3d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

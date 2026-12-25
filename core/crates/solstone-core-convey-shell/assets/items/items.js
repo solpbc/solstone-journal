@@ -16,6 +16,8 @@
   const PAGE_LIMIT = 200;
   const PHONE_PAGE_LIMIT = 50;
   const GALLERY_PAGE_LIMIT = 48;
+  // The most rows the journal gives in one answer.
+  const MOST_ROWS = 500;
 
   const KINDS = ['documents', 'notes', 'transcripts', 'photos', 'screenshots'];
   const SUBS = {
@@ -91,20 +93,32 @@
       && global.matchMedia('(max-width: 820px)').matches;
   }
 
-  function listApiUrl(state, offset) {
+  function pageLimit(kind) {
+    if (kind === 'photos' || kind === 'screenshots') return GALLERY_PAGE_LIMIT;
+    const narrowViewport = typeof global.matchMedia === 'function'
+      && global.matchMedia('(max-width: 640px)').matches;
+    return narrowViewport ? PHONE_PAGE_LIMIT : PAGE_LIMIT;
+  }
+
+  // `holding` is an item the answer must have in it, however far down it is.
+  function listApiUrl(state, offset, { limit = pageLimit(state.kind), holding = null } = {}) {
     const params = new URLSearchParams();
     if (state.scope && state.scope !== 'all') params.set('scope', state.scope);
     if (state.kind) params.set('kind', state.kind);
     if (state.sub && state.sub !== 'all') params.set('sub', state.sub);
     if (state.q) params.set('q', state.q);
-    const narrowViewport = typeof global.matchMedia === 'function'
-      && global.matchMedia('(max-width: 640px)').matches;
-    const limit = (state.kind === 'photos' || state.kind === 'screenshots')
-      ? GALLERY_PAGE_LIMIT
-      : (narrowViewport ? PHONE_PAGE_LIMIT : PAGE_LIMIT);
     params.set('limit', String(limit));
     if (offset > 0) params.set('offset', String(offset));
+    if (holding) params.set('item', holding);
     return `${LIST_API}?${params.toString()}`;
+  }
+
+  // The first read of a list: the page with the item the address names, or as
+  // much as was loaded where the owner left it.
+  function firstListUrl(state, place) {
+    if (!place) return listApiUrl(state, 0, { holding: state.item });
+    const limit = Math.min(MOST_ROWS, Math.max(pageLimit(state.kind), Number(place.loaded) || 0));
+    return listApiUrl(state, Number(place.start) || 0, { limit, holding: state.item || place.row || null });
   }
 
   function itemApiUrl(id) {
@@ -315,12 +329,16 @@
     if (detailState.status === 'error' || !detailState.data) {
       const box = el(doc, 'div', 'items-state');
       box.setAttribute('role', 'alert');
-      box.appendChild(el(doc, 'p', '', t('journal.window.items.error.item')));
+      box.appendChild(el(doc, 'p', '', t(detailState.gone
+        ? 'journal.window.items.response.error.item.not.found'
+        : 'journal.window.items.error.item')));
       const actions = el(doc, 'div', 'items-state-actions');
-      const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
-      retry.setAttribute('type', 'button');
-      retry.addEventListener('click', () => opts.retryItem());
-      actions.appendChild(retry);
+      if (!detailState.gone) {
+        const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
+        retry.setAttribute('type', 'button');
+        retry.addEventListener('click', () => opts.retryItem());
+        actions.appendChild(retry);
+      }
       const closeBtn = makeCloseBtn();
       if (closeBtn) actions.appendChild(closeBtn);
       box.appendChild(actions);
@@ -364,6 +382,7 @@
         : 'journal.window.items.reader.open.photo.day';
       const dayLink = el(doc, 'a', 'items-day-link', t(openKey));
       dayLink.setAttribute('href', d.day_href);
+      dayLink.setAttribute('data-place-part', 'day');
       actions.appendChild(dayLink);
     }
     const closeBtn = makeCloseBtn();
@@ -587,6 +606,23 @@
     retry.addEventListener('click', () => opts.reload());
     box.appendChild(retry);
     return box;
+  }
+
+  // Rows before the first one loaded, when the list was opened further down.
+  function addNewer(doc, parent, model, opts) {
+    if (!model.start || model.listStatus === 'error') return;
+    const button = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.newer', [['remaining', formatCount(model.start)]]));
+    button.setAttribute('type', 'button');
+    button.setAttribute('data-focus-key', 'newer');
+    button.addEventListener('click', () => opts.loadNewer());
+    parent.appendChild(button);
+    if (model.loadMoreError === 'newer') parent.appendChild(moreError(doc));
+  }
+
+  function moreError(doc) {
+    const note = el(doc, 'p', 'items-more-error', t('journal.window.items.error.more'));
+    note.setAttribute('role', 'alert');
+    return note;
   }
 
   function render(doc, root, model, opts) {
@@ -819,6 +855,7 @@
         inspectorSlot.appendChild(inspector);
       }
       wrap.appendChild(inspectorSlot);
+      addNewer(doc, wrap, model, opts);
       const grid = el(doc, 'div', 'items-gallery');
       grid.setAttribute('role', 'listbox');
       grid.setAttribute('aria-label', t('journal.window.items.list.label'));
@@ -829,6 +866,7 @@
         tile.setAttribute('type', 'button');
         tile.setAttribute('role', 'option');
         tile.setAttribute('data-item-id', item.id);
+        tile.setAttribute('data-place', item.id);
         tile.setAttribute('aria-selected', item.id === model.selectedId ? 'true' : 'false');
         const media = el(doc, 'div', 'items-tile-media');
         if (item.media_url) {
@@ -855,17 +893,13 @@
       });
       wrap.appendChild(grid);
       if (payload.has_more && model.listStatus !== 'error') {
-        const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
+        const remaining = Math.max(0, Number(payload.total_matching || 0) - (model.start || 0) - items.length);
         const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
         moreBtn.setAttribute('type', 'button');
         moreBtn.setAttribute('data-focus-key', 'more');
         moreBtn.addEventListener('click', () => opts.loadMore());
         wrap.appendChild(moreBtn);
-        if (model.loadMoreError) {
-          const errP = el(doc, 'p', 'items-more-error', t('journal.window.items.error.more'));
-          errP.setAttribute('role', 'alert');
-          wrap.appendChild(errP);
-        }
+        if (model.loadMoreError === 'more') wrap.appendChild(moreError(doc));
       }
       root.appendChild(wrap);
       return 'content';
@@ -877,12 +911,15 @@
     const listCol = el(doc, 'div', 'items-list-col');
     listCol.setAttribute('role', 'listbox');
     listCol.setAttribute('aria-label', t('journal.window.items.list.label'));
+    listCol.setAttribute('data-place-scroll', 'list');
+    addNewer(doc, listCol, model, opts);
     const folderFor = sharedTitleFolders(items);
     items.forEach((item) => {
       const row = el(doc, 'button', 'items-row');
       row.setAttribute('type', 'button');
       row.setAttribute('role', 'option');
       row.setAttribute('data-item-id', item.id);
+      row.setAttribute('data-place', item.id);
       row.setAttribute('aria-selected', item.id === model.selectedId ? 'true' : 'false');
 
       const top = el(doc, 'div', 'items-row-top');
@@ -911,17 +948,13 @@
     });
 
     if (payload.has_more && model.listStatus !== 'error') {
-      const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
+      const remaining = Math.max(0, Number(payload.total_matching || 0) - (model.start || 0) - items.length);
       const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
       moreBtn.setAttribute('type', 'button');
       moreBtn.setAttribute('data-focus-key', 'more');
       moreBtn.addEventListener('click', () => opts.loadMore());
       listCol.appendChild(moreBtn);
-      if (model.loadMoreError) {
-        const errP = el(doc, 'p', 'items-more-error', t('journal.window.items.error.more'));
-        errP.setAttribute('role', 'alert');
-        listCol.appendChild(errP);
-      }
+      if (model.loadMoreError === 'more') listCol.appendChild(moreError(doc));
     }
 
     const reader = el(doc, 'article', 'items-reader');
@@ -938,7 +971,7 @@
     return 'content';
   }
 
-  const needs = (route, read) => read(listApiUrl(stateFromSearch(route.search), 0));
+  const needs = (route, read) => read(firstListUrl(stateFromSearch(route.search), route.place));
 
   function mount(ctx) {
     const doc = global.document;
@@ -947,12 +980,20 @@
 
     let state = stateFromSearch(global.location.search);
     let listStatus = 'loading';
-    let loadMoreError = false;
+    // Which end of the list couldn't be read, if one couldn't.
+    let loadMoreError = null;
     let payload = null;
     let items = [];
+    // How many rows of the list come before the first one loaded.
+    let start = 0;
+    // The list the rows are of, and the one the address asks for.
+    let drawnList = null;
+    const listNow = () => listApiUrl(state, 0, { limit: 0 });
+    // Where the owner left this view, until its list is read.
+    let place = ctx.place || null;
     let selectedId = state.item;
     let detail = { status: 'idle', id: null, data: null };
-    let filtersOpen = false;
+    let filtersOpen = Boolean(place && place.filters);
     let listSerial = 0;
     let itemSerial = 0;
     let debounceTimer = 0;
@@ -980,6 +1021,7 @@
       const named = (name) => root.querySelector(`[data-focus-key="${name}"]`);
       const candidates = [key, ...nearest].map(named);
       if (key === 'more') candidates.push(root.querySelectorAll('[data-item-id]')[items.length - 1]);
+      if (key === 'newer') candidates.push(root.querySelector('[data-item-id]'));
       candidates.push(named(`kind:${state.kind || (payload && payload.kind)}`), root);
       candidates.some((node) => {
         if (!node || typeof node.focus !== 'function') return false;
@@ -988,8 +1030,43 @@
       });
     }
 
-    function paint() {
+    const rowOf = (id) => Array.from(root.querySelectorAll('[data-item-id]'))
+      .find((node) => node.getAttribute('data-item-id') === id);
+
+    // The list beside its reader scrolls by itself on a wide screen. Elsewhere
+    // the page does.
+    function ownScroller() {
+      const list = root.querySelector('.items-list-col');
+      return list && list.scrollHeight > list.clientHeight + 1 ? list : null;
+    }
+
+    function firstRowInView() {
+      if (typeof global.innerHeight !== 'number') return null;
+      const top = ownScroller() ? ownScroller().getBoundingClientRect().top : topEdge();
+      return Array.from(root.querySelectorAll('[data-item-id]'))
+        .find((node) => node.getBoundingClientRect().bottom > top) || null;
+    }
+
+    // The first row in view keeps its place when the same list is drawn anew. At
+    // the top there is nothing to keep, unless rows go in above it.
+    function holdRows(above) {
+      const row = drawnList === listNow() ? firstRowInView() : null;
+      const own = Boolean(ownScroller());
+      if (!row || !(above || (own ? ownScroller().scrollTop : global.scrollY))) return () => {};
+      const id = row.getAttribute('data-item-id');
+      const from = row.getBoundingClientRect().top;
+      return () => {
+        const now = rowOf(id);
+        const by = now ? now.getBoundingClientRect().top - from : 0;
+        if (!by) return;
+        if (ownScroller()) ownScroller().scrollTop += by;
+        else if (!own) global.scrollBy(0, by);
+      };
+    }
+
+    function paint({ above = false } = {}) {
       if (ctx.disposed) return;
+      const letGo = holdRows(above);
       const activeEl = doc.activeElement;
       const focusKey = activeEl && activeEl.getAttribute ? activeEl.getAttribute('data-focus-key') : null;
       const selStart = focusKey === 'query' ? activeEl.selectionStart : null;
@@ -1003,10 +1080,12 @@
         loadMoreError,
         payload,
         items,
+        start,
         selectedId,
         detail,
         filtersOpen,
       }, opts);
+      letGo();
 
       markStale();
       if (focusKey) restoreFocus(focusKey);
@@ -1062,7 +1141,9 @@
       return false;
     }
 
-    async function fetchDetail(id) {
+    // After a back another journal may answer at this address by now, so the page
+    // hears that it is still this one before the item is asked for.
+    async function fetchDetail(id, { nameFirst = false } = {}) {
       if (!id) {
         itemSerial += 1;
         detail = { status: 'idle', id: null, data: null };
@@ -1075,15 +1156,21 @@
       }
       itemSerial += 1;
       const ask = itemSerial;
-      detail = { status: 'loading', id, data: null };
+      detail = { status: 'loading', id, data: null, nameFirst };
       if (!paintDetailOnly()) paint();
       try {
+        if (nameFirst) {
+          const same = await ctx.sameJournal();
+          if (ctx.disposed || ask !== itemSerial) return;
+          if (!same) throw new TypeError('the journal has not said its name');
+          nameFirst = false;
+        }
         const body = await ctx.read(itemApiUrl(id));
         if (ctx.disposed || ask !== itemSerial) return;
         detail = { status: 'ready', id, data: body };
-      } catch (_) {
+      } catch (error) {
         if (ctx.disposed || ask !== itemSerial) return;
-        detail = { status: 'error', id, data: null };
+        detail = { status: 'error', id, data: null, nameFirst, gone: ['item_not_found', 'invalid_item'].includes(error?.reasonCode) };
       }
       if (!paintDetailOnly()) paint();
     }
@@ -1129,19 +1216,35 @@
       cutListRead();
       payload = body;
       setListStatus('ready');
-      loadMoreError = false;
+      loadMoreError = null;
       if (!state.kind && body.kind) {
         defaultKind = body.kind;
         state = Object.assign({}, state, { kind: body.kind });
       }
       items = (body.items || []).slice();
-      if (!selectedId || !items.some((row) => row.id === selectedId)) selectedId = unopened();
+      start = Number(body.offset) || 0;
+      place = null;
+      // What the address names opens, in this list or not.
+      if (state.item) selectedId = state.item;
+      else if (!selectedId || !items.some((row) => row.id === selectedId)) selectedId = unopened();
       paint();
+      drawnList = listNow();
+      if (state.item) showRow(state.item);
       if (selectedId) fetchDetail(selectedId);
       else {
         itemSerial += 1;
         detail = { status: 'idle', id: null, data: null };
       }
+    }
+
+    // Brings a row into the list beside its reader. The page itself stays.
+    function showRow(id) {
+      const list = root.querySelector('.items-list-col');
+      const row = list && rowOf(id);
+      if (!row || typeof row.getBoundingClientRect !== 'function' || list.scrollHeight <= list.clientHeight) return;
+      const box = list.getBoundingClientRect();
+      const { top, bottom, height } = row.getBoundingClientRect();
+      if (top < box.top || bottom > box.bottom) list.scrollTop += top - box.top - (box.height - height) / 2;
     }
 
     // Reads the list for the state as it is. What is drawn stays until the
@@ -1152,7 +1255,7 @@
       cutListRead();
       const reading = global.SolStore.createAbort();
       listRead = reading;
-      loadMoreError = false;
+      loadMoreError = null;
       const noted = listStatus === 'error';
       setListStatus('loading');
       if (!payload || noted) paint();
@@ -1166,9 +1269,14 @@
       try {
         // A read that was cut off can still be on its way out for these words,
         // so this one never shares another's answer.
-        const body = await ctx.read(listApiUrl(state, 0), { signal: reading.signal, fresh: true });
+        const body = await ctx.read(firstListUrl(state, place), { signal: reading.signal, fresh: true });
         if (ctx.disposed || ask !== listSerial) return;
         listRead = null;
+        // The list no longer reaches as far as the owner had read.
+        if (place && !body.items?.length && body.total_matching > 0) {
+          place = null;
+          return void readList();
+        }
         takeList(body);
       } catch (error) {
         if (ctx.disposed || ask !== listSerial) return;
@@ -1188,17 +1296,102 @@
       if (listStatus !== 'ready') return;
       listSerial += 1;
       const ask = listSerial;
-      loadMoreError = false;
+      loadMoreError = null;
+      const size = pageLimit(state.kind);
+      const last = items.length - 1;
+      const anchor = items[last]?.id;
+      const had = new Set(items.map((row) => row.id));
+      const late = () => ctx.disposed || ask !== listSerial;
       try {
-        const body = await ctx.read(listApiUrl(state, items.length));
-        if (ctx.disposed || ask !== listSerial) return;
+        // Goes on from the last row here, wherever the list has it by now. What has
+        // arrived above it waits under "show newer".
+        let from = Math.max(0, start + last);
+        let body;
+        let at;
+        for (let tries = 0; ; tries += 1) {
+          body = await ctx.read(listApiUrl(state, from, { limit: size + 1, holding: anchor }));
+          if (late()) return;
+          from = Number(body.offset ?? from);
+          at = (body.items || []).findIndex((row) => row.id === anchor);
+          // With that row at the end of the answer, what follows is in the next one.
+          if (at < 0 || at < body.items.length - 1 || !body.has_more || tries) break;
+          from += at;
+        }
+        const now = at < 0 ? -1 : from + at;
+        let first = start;
+        if (now > start + last) {
+          // What has arrived is above the first row here, or between two of these.
+          const top = await ctx.read(listApiUrl(state, start, { limit: 1, holding: items[0].id }), { fresh: true });
+          if (late()) return;
+          if (top.items?.[0]?.id === items[0].id) first = Number(top.offset ?? start);
+        }
+        if (now >= 0 && now === first + last) {
+          start = first;
+          items = items.concat(body.items.slice(at + 1).filter((row) => !had.has(row.id)));
+        } else {
+          // Rows have gone from here, or come in between. Reads what is loaded
+          // again, and a page more.
+          const end = Math.max(start + items.length, now + 1) + size;
+          const limit = Math.min(MOST_ROWS, end - first);
+          from = end - limit;
+          body = await ctx.read(listApiUrl(state, from, { limit }), { fresh: true });
+          if (late()) return;
+          if (!body.items?.length) return void readList();
+          start = Number(body.offset ?? from);
+          items = body.items.slice();
+        }
         payload = body;
-        items = items.concat(body.items || []);
       } catch (_) {
         if (ctx.disposed || ask !== listSerial) return;
-        loadMoreError = true;
+        loadMoreError = 'more';
       }
+      const pressed = doc.activeElement?.getAttribute?.('data-focus-key') === 'more';
       paint();
+      if (pressed && !loadMoreError) goOnFrom(items[items.map((row) => had.has(row.id)).lastIndexOf(true) + 1]);
+    }
+
+    // The new rows start where the button was, and so does the focus. The button is
+    // now past all of them.
+    function goOnFrom(row) {
+      const node = row && rowOf(row.id);
+      if (!node) return;
+      node.focus({ preventScroll: true });
+      if (node.matches?.(':focus-visible')) node.scrollIntoView?.({ block: 'nearest' });
+    }
+
+    async function readNewer() {
+      if (listStatus !== 'ready' || !start) return;
+      listSerial += 1;
+      const ask = listSerial;
+      loadMoreError = null;
+      const first = items[0]?.id;
+      const place = (rows) => (rows || []).findIndex((row) => row.id === first);
+      try {
+        // Read down to the first row here, so what has arrived or gone since
+        // leaves no gap between them.
+        for (let at = start, tries = 0; ; tries += 1) {
+          const from = Math.max(0, at - pageLimit(state.kind));
+          let body = await ctx.read(listApiUrl(state, from, { limit: at - from + 1 }), { fresh: true });
+          if (ctx.disposed || ask !== listSerial) return;
+          let held = place(body.items);
+          if (held > 0 || (held === 0 && !from) || tries) {
+            if (held < 0) return void readList();
+            items = body.items.slice(0, held).concat(items);
+            start = from;
+            payload = Object.assign({}, payload, { total_matching: body.total_matching });
+            break;
+          }
+          body = await ctx.read(listApiUrl(state, 0, { holding: first }), { fresh: true });
+          if (ctx.disposed || ask !== listSerial) return;
+          held = place(body.items);
+          if (held < 0) return void readList();
+          at = (Number(body.offset) || 0) + held;
+        }
+      } catch (_) {
+        if (ctx.disposed || ask !== listSerial) return;
+        loadMoreError = 'newer';
+      }
+      paint({ above: true });
     }
 
     function stopTyping() {
@@ -1213,6 +1406,7 @@
     // never put anything over the text being typed.
     function filterNow() {
       stopTyping();
+      place = null;
       selectedId = null;
       opened = null;
       ctx.history.replace(urlFor(state));
@@ -1226,7 +1420,7 @@
       let label = null;
       if (next.kind) label = next.sub === 'all' ? kindLabel(next.kind) : subLabel(next.kind, next.sub);
       const result = await ctx.move(urlFor(next), { mode, label }, async (move) => {
-        const body = await move.read(listApiUrl(next, 0));
+        const body = await move.read(firstListUrl(next, null));
         if (!move.commit()) return;
         stopTyping();
         // Words typed while this waited are looked for in what it opens.
@@ -1257,17 +1451,16 @@
 
     // Puts the opened item away: the list as it was, where the owner was in it,
     // on the item they opened.
-    function returnToList() {
+    function returnToList({ nameFirst = false } = {}) {
       const from = opened || { id: selectedId, y: null };
       opened = null;
       itemSerial += 1;
       detail = { status: 'idle', id: null, data: null };
       selectedId = unopened();
       if (!paintDetailOnly()) paint();
-      if (selectedId) fetchDetail(selectedId);
+      if (selectedId) fetchDetail(selectedId, { nameFirst });
       if (from.y !== null && typeof global.scrollTo === 'function') global.scrollTo(0, from.y);
-      const node = Array.from(root.querySelectorAll('[data-item-id]'))
-        .find((each) => each.getAttribute('data-item-id') === from.id);
+      const node = rowOf(from.id);
       if (!node) return;
       if (typeof node.getBoundingClientRect === 'function' && typeof node.scrollIntoView === 'function') {
         const { top, bottom } = node.getBoundingClientRect();
@@ -1290,12 +1483,12 @@
       if (next.item === state.item) return;
       state = Object.assign({}, state, { item: next.item });
       if (!next.item) {
-        returnToList();
+        returnToList({ nameFirst: true });
         return;
       }
       opened = { id: next.item, y: global.scrollY || 0, step: true };
       selectedId = next.item;
-      fetchDetail(next.item);
+      fetchDetail(next.item, { nameFirst: true });
       showReader();
     }
 
@@ -1334,7 +1527,8 @@
         else opened = { id, y: swaps ? null : scrollY || 0, step: !swaps };
         state = Object.assign({}, state, { item: id });
         if (swaps) ctx.history.replace(urlFor(state));
-        else ctx.history.push(urlFor(state));
+        // Where the reader takes the list's place, a phone's Back undoes it.
+        else ctx.history.push(urlFor(state), { link: isNarrowListViewport() });
         selectedId = id;
         fetchDetail(id);
         showReader();
@@ -1345,29 +1539,48 @@
         const step = Boolean(opened && opened.step) && !(moving && !moving.committed);
         state = Object.assign({}, state, { item: null });
         if (!step) ctx.history.replace(urlFor(state));
-        returnToList();
+        // Still not known whose journal answers: the list's own item waits too.
+        returnToList({ nameFirst: detail.nameFirst });
         if (step) global.history.back();
       },
       loadMore() {
         readMore();
+      },
+      loadNewer() {
+        readNewer();
       },
       reload() {
         readList();
       },
       retryItem() {
         if (selectedId) {
+          const { nameFirst } = detail;
           detail = { status: 'idle', id: null, data: null };
-          fetchDetail(selectedId);
+          fetchDetail(selectedId, { nameFirst });
         }
       },
     };
 
     ctx.on(global, 'popstate', onPop);
 
-    // What had no answer is asked again once the journal answers.
+    // What brings this view back as it was left. The address has the rest.
+    ctx.keep?.({
+      save: () => {
+        const open = state.item ? items.findIndex((item) => item.id === state.item) : -1;
+        // While another list is on its way, these rows are of the one before.
+        const rows = drawnList === listNow() ? { start, loaded: items.length, row: firstRowInView()?.getAttribute('data-item-id') || null } : {};
+        return {
+          state: Object.assign({ filters: filtersOpen }, rows),
+          position: open < 0 ? null : { at: start + open + 1, of: Number(payload?.total_matching) },
+        };
+      },
+    });
+
+    // What had no answer is asked again once the journal answers. An item that waits
+    // for the journal's name may end in a question, so only a press asks for it again.
     ctx.onReturn(() => {
       if (payload && listStatus === 'error') readList();
-      else if (selectedId && detail.status === 'error') fetchDetail(selectedId);
+      else if (selectedId && detail.status === 'error' && !detail.nameFirst) fetchDetail(selectedId);
     });
 
     readList();

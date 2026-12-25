@@ -106,6 +106,7 @@
     const nav = byId('trBrowseNav');
     const nearby = byId('trBrowseNearby');
     const reader = byId('trContent');
+    reader.dataset.placeScroll = 'reader';
     const overview = box('aside');
     const header = reader.querySelector('.tr-header');
     const momentBar = byId('trMomentBar');
@@ -203,6 +204,9 @@
     }
     let reading = false, returnWindow = null;
     let scroll = 0, stripLeft = 0, stripWindow = '';
+    // Where the owner was in the list when another view took the page, until the
+    // day is read again.
+    let left = host.place;
     let weekRead;
     let retriedRevision = '';
     const preview = new Map();
@@ -613,8 +617,10 @@
     const stills = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting || !target.isConnected) continue;
-        stills.unobserve(target);
-        target.src = target.dataset.src;
+        host.whenNamed(() => {
+          stills.unobserve(target);
+          if (target.isConnected) target.src = target.dataset.src;
+        });
       }
     });
     function thumbnail(parent, r) {
@@ -644,6 +650,8 @@
       if (choice(r)) b.setAttribute('aria-current', 'true');
       b.dataset.kind = r.kind;
       b.dataset.row = r.id;
+      // The list's own row for it. A strip or the reader can show it as well.
+      if (style !== 'thumb' && !keep) b.dataset.place = r.id;
       const media = element('span', 'media');
       thumbnail(media, r);
       // While choosing, a card stands for its own entry alone.
@@ -1065,6 +1073,12 @@
       if (strip && strip.clientWidth) stripLeft = strip.scrollLeft;
     }
 
+    function place() {
+      if (left) return left;
+      remember();
+      return { scroll, stripLeft, returnWindow, untimed: Boolean(root.querySelector('.tr-b-untimed')?.open) };
+    }
+
     // Only a day that lists nothing asks, and only once.
     function readEmptiness() {
       if (rows.length || blank?.day === displayDay) return;
@@ -1121,12 +1135,12 @@
         if (kept) next.scrollTop += now.get(kept.id).getBoundingClientRect().top - next.getBoundingClientRect().top - kept.from;
       };
     }
-    function draw(reset = false, reveal = false) {
+    function draw(reset = false, reveal = false, untimedOpen = false) {
       const state = host.state();
       picking = state.picking;
       const refocus = !reset && focusHeld();
       const keepPlace = !reset && !reveal && placeHeld();
-      const expanded = !reset && root.querySelector('.tr-b-untimed')?.open;
+      const expanded = untimedOpen || (!reset && root.querySelector('.tr-b-untimed')?.open);
       if (!reset) remember();
       cancelPreviews();
       root.replaceChildren();
@@ -1215,6 +1229,7 @@
       failed.hidden = true;
       root.append(failed);
       const list = box('scroll');
+      list.dataset.placeScroll = 'list';
       const incomplete = state.locationLoad !== 'ready';
       if (incomplete) {
         list.append(state.locationLoad === 'error'
@@ -1335,7 +1350,13 @@
       } else reading = false;
       if (reason === 'ready' && !current) openDay(data);
       if (reason === 'receipt') scroll = 0;
-      draw(changed || reason === 'receipt' || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
+      const back = data.dayLoad === 'ready' && left;
+      if (back) {
+        ({ scroll, stripLeft, returnWindow } = back);
+        left = null;
+      }
+      draw(changed || Boolean(back) || reason === 'receipt' || reason === 'selection',
+        changed || reason === 'selection' || reason === 'history' || reason === 'ready', back?.untimed);
       if (data.dayLoad === 'ready') readEmptiness();
     }
     ctx.onDispose(() => {
@@ -1343,7 +1364,7 @@
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, again, resetFilm, placeFilm, back, gone, indexMinutes, revealMoment, scrollToEntry, burst, step,
+    return { sync, again, place, resetFilm, placeFilm, back, gone, indexMinutes, revealMoment, scrollToEntry, burst, step,
       placeNow, focusTime, focusFoot, busy: () => dialog.open };
   }
 

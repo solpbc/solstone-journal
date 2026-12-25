@@ -1,0 +1,21 @@
+{
+  "description": "Button label to load the items that are newer than the first one shown.",
+  "context": "Journal window, items view. Shown above the list when it was opened further down.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "remaining",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "70de4de7439d223bb244350f4ead25732e78c2fbfb90896482fd2996d88b897f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -434,8 +434,44 @@
         (error) => (asked === dayEpoch ? Promise.reject(error) : unsettled())
       );
     };
-    const dayFetch = (url, init) => forTheDay(fetch(url, dayInit(init)));
-    const dayRead = (url, opts) => forTheDay(apiJson(url, dayInit(opts)));
+    // After a Back another journal may answer at this address by now, so what is read
+    // next waits until this one has said that it is still the same. Asking may end in
+    // a question to the owner. After a no, only a read they press for asks again, and
+    // nothing timed or told by the link does.
+    let named = true;
+    let naming = null;
+    let refused = false;
+    let pressed = false;
+    for (const type of ['click', 'keydown']) {
+      // The answer to that question is no press on this page.
+      ctx.on(window, type, (event) => { pressed ||= !event.target?.closest?.('.convey-question'); }, true);
+    }
+    function askName() {
+      named = false;
+      refused = false;
+      pressed = false;
+      const asked = ctx.sameJournal().then((same) => {
+        if (naming === asked) {
+          named = same;
+          refused = !same;
+        }
+        return same;
+      });
+      naming = asked;
+      return asked;
+    }
+    const onceNamed = async (read) => {
+      if (refused && pressed) askName();
+      if (await naming) return read();
+      if (ctx.disposed) return unsettled();
+      throw new TypeError('the journal has not said its name');
+    };
+    const readOfDay = (via) => (url, init) => {
+      const own = dayInit(init);
+      return forTheDay(named ? via(url, own) : onceNamed(() => via(url, own)));
+    };
+    const dayFetch = readOfDay(fetch);
+    const dayRead = readOfDay(apiJson);
 
     // A change made on this page, sent once. `segment` is where it was made:
     // what becomes of it is drawn only while that is still what is open.
@@ -3264,6 +3300,67 @@
     // its line shows. The moment stays in the address while that recording is
     // open, and its line is cued once, without playing.
     let linkedMoment = null;
+    // What the owner had open here when another view took the page, until the
+    // entry and the day it belongs to are drawn again.
+    let left = ctx.place?.entry || null;
+    let leftPicks = ctx.place?.picks || null;
+    const audioUrl = audio => audio.dataset.audioUrl || audio.dataset.src || '';
+
+    function entryNow() {
+      const pane = selectedSegment && tabPanes[activeTab];
+      if (!pane) return null;
+      return {
+        stream: selectedSegment.stream, key: selectedSegment.key, tab: activeTab,
+        all: Boolean(pane.querySelector('.tr-entry-more[aria-expanded="true"]')),
+        outputs: Array.from(pane.querySelectorAll('.tr-pre-toggle'), (toggle, i) => (toggle.getAttribute('aria-expanded') === 'true' ? i : -1)).filter(i => i >= 0),
+        heard: Array.from(pane.querySelectorAll('audio'), audio => ({ url: audioUrl(audio), at: audio.currentTime })).filter(({ url, at }) => url && at > 0),
+      };
+    }
+
+    // Opens the folds the owner had open and sets each player where it was. It
+    // stays paused.
+    function putEntryBack(pane, tabId) {
+      const was = left;
+      if (!was || was.tab !== tabId || !selectedSegment) return;
+      left = null;
+      if (was.key !== selectedSegment.key || was.stream !== selectedSegment.stream) return;
+      if (was.all) pane.querySelector('.tr-entry-more[aria-expanded="false"]')?.click();
+      const outputs = pane.querySelectorAll('.tr-pre-toggle');
+      was.outputs.forEach(i => outputs[i]?.click());
+      pane.querySelectorAll('audio').forEach(audio => {
+        const heard = was.heard.find(({ url }) => url === audioUrl(audio));
+        if (!heard) return;
+        audio._keptSecond = heard.at;
+        audio.currentTime = heard.at;
+      });
+    }
+
+    // Entries chosen to delete are chosen again, once all the day lists is here
+    // to find them in. What is no longer listed isn't.
+    function putPicksBack() {
+      if (!leftPicks || dayLoad !== 'ready' || locationLoad === 'pending') return;
+      const kept = new Set(leftPicks);
+      leftPicks = null;
+      segPick.on = true;
+      for (const seg of [...allSegments, ...locationSegments]) {
+        if (kept.has(segmentChoiceId(seg))) segPick.chosen.set(segmentChoiceId(seg), seg);
+      }
+    }
+
+    ctx.keep?.({
+      save() {
+        const picks = leftPicks || (browser && segPick.on ? [...segPick.chosen.keys()] : null);
+        return { state: { entry: left || entryNow(), picks, list: browser?.place() || null }, unfinished: Boolean(picks?.length) };
+      },
+    });
+
+    // Without room for both (the width in workspace.html), an entry takes the list's
+    // place, and a phone's Back then gives the list back.
+    const opensAsPage = () => {
+      const wrap = document.querySelector('.tr-wrap');
+      const { paddingLeft, paddingRight } = getComputedStyle(wrap);
+      return { link: wrap.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) < 684 };
+    };
 
     function hashLocation() {
       const [segKey, tab, moment] = window.location.hash.slice(1).split('/', 3);
@@ -3296,6 +3393,7 @@
     function selectSegment(seg, updateHash = true, requestedTabId = null, keepMoment = false) {
       const previous = selectedSegment;
       trashLink = null;
+      if (left && (left.key !== seg.key || left.stream !== seg.stream)) left = null;
       selectedSegment = seg;
       segmentPicker.value = segmentChoiceId(seg);
 
@@ -3329,7 +3427,7 @@
         if (!samePair && !keepMoment) linkedMoment = null;
         const url = segmentLocation(seg, tab);
         if (samePair) ctx.history.replace(url);
-        else ctx.history.push(url);
+        else ctx.history.push(url, opensAsPage());
       }
 
       // Update active state in zoom view
@@ -3571,7 +3669,7 @@
         if (!samePair) linkedMoment = null;
         const url = segmentLocation(seg, tab);
         if (samePair) ctx.history.replace(url);
-        else ctx.history.push(url);
+        else ctx.history.push(url, opensAsPage());
       }
 
       zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
@@ -3915,6 +4013,8 @@
       if (!segmentData || tabId === activeTab) {
         return;
       }
+      // Another tab than the one left open: the owner's choice, or that one is gone.
+      if (left && left.tab !== tabId) left = null;
 
       tabsContainer.querySelectorAll('.tr-tab').forEach(tab => {
         const isActive = tab.dataset.tab === tabId;
@@ -4004,6 +4104,7 @@
               if (browser && activeTab === tabId && linkedMoment && !linkedMoment.cued) {
                 browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
               }
+              if (activeTab === tabId) putEntryBack(pane, tabId);
             })
             .catch(() => {
               if (!selectedSegment || selectedSegment.key !== segmentToken) {
@@ -4047,6 +4148,7 @@
         else linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
         linkedMoment.reveal = null;
       }
+      if (tabId !== 'screen') putEntryBack(pane, tabId);
       // A cached pane is not re-rendered, so restore the count it reported.
       updateSegmentEntryCount(tabEntryCounts[tabId] ?? null);
       activeTab = tabId;
@@ -7677,8 +7779,7 @@
           if (!Number.isFinite(audioEl.duration) || audioEl.duration === 0) {
             return;
           }
-          const cueSec = targetEl ? targetEl._speechCueSeconds : null;
-          audioEl.currentTime = cueSec ?? 0;
+          audioEl.currentTime = audioEl._keptSecond ?? targetEl?._speechCueSeconds ?? 0;
           audioEl.removeEventListener('durationchange', handleDurationChange);
         };
         audioEl.addEventListener('durationchange', handleDurationChange);
@@ -7732,7 +7833,10 @@
         if (best) {
           revealBoundedEntry(targetEl, best);
           best.classList.add('tr-entry-active');
-          best.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          // A player set back where it was leaves the page where it is.
+          if (!audioEl.paused || !(Math.abs(audioEl.currentTime - audioEl._keptSecond) <= 0.5)) {
+            best.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         }
       });
 
@@ -9016,6 +9120,7 @@
         } else {
           return;
         }
+        targetAudio._keptSecond = undefined;
         targetAudio.currentTime = offsetSec;
         targetEl._speechCueSeconds = play ? null : offsetSec;
         if (targetEl._activeAudioEntry && targetEl._activeAudioEntry !== entry) {
@@ -9628,7 +9733,17 @@
     function boundEntryList(targetEl) {
       const list = targetEl.querySelector('.tr-unified');
       if (!list) return;
-      const items = Array.from(list.querySelectorAll(':scope > [role="listitem"]'));
+      const items = Array.from(list.children).filter(item => item.getAttribute('role') === 'listitem');
+      // An entry is found again by its time in this tab. Its number moves when
+      // the recording is read again.
+      const tab = targetEl.closest('.tr-tab-pane')?.getAttribute('aria-labelledby') || '';
+      const times = new Map();
+      for (const item of items) {
+        const time = item.dataset.timestamp || item.dataset.type || '';
+        const nth = times.get(time) || 0;
+        times.set(time, nth + 1);
+        item.dataset.place = `${tab}/${time}/${nth}`;
+      }
       const rest = items.slice(TR_ENTRY_VISIBLE_MAX);
       if (rest.length === 0) return;
 
@@ -10308,7 +10423,7 @@
     // while the owner is mid-action.
     const dayURL = (on = day) => dayAddress(ctx.route.view, on);
     function readTodayAgain() {
-      if (document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || (!browser && ownerMidAction())) return;
+      if (refused || document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || (!browser && ownerMidAction())) return;
       readDayAgain();
     }
 
@@ -10611,6 +10726,7 @@
         reportTranscriptsReady(allSegments.length || (browser && locationSegments.length) ? 'content' : 'empty');
         refreshUnselectedLocation(null);
 
+        putPicksBack();
         browser?.sync('ready');
         // Check for hash fragment to auto-select segment
         const { segKey, tab: tabIdFromHash, moment } = hashLocation();
@@ -10932,6 +11048,7 @@
           }
           refreshUnselectedLocation(null);
           restoreLocationLink();
+          putPicksBack();
           browser?.sync('location');
         });
     }
@@ -10966,11 +11083,13 @@
       return shouldOmitStreamType(seg.stream, type) ? device : device + ' · ' + segmentTypeLabel(type);
     }
     const browser = ctx.route.view === 'memories' ? window.TranscriptBrowser.mount(ctx, {
+      place: ctx.place?.list || null,
       state: () => ({
         day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
         groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
       }),
       clock: (m, second) => readerClock(hhmm(m) + (second === undefined ? '' : ':' + String(second).padStart(2, '0'))), clockLabel, shortClock, clockValue: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
+      whenNamed: (draw) => (named ? draw() : onceNamed(draw).catch(() => {})),
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
       kindLabel: kind => {
         const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo', screenshots: 'screen' })[kind] || kind;
@@ -11024,6 +11143,7 @@
       },
       open(seg, tab, clock) {
         if (seg.locationRow) return selectLocationSegment(seg);
+        left = null;
         linkMoment(seg, clock);
         selectSegment(seg, true, tab, true);
       },
@@ -11097,11 +11217,12 @@
     browser?.sync('history');
     // What had no answer is asked for again once the journal answers.
     ctx.onReturn(() => {
+      if (refused) return;
       browser?.again();
       return Promise.all([
         locationLoad === 'error' && loadLocationData(),
         trashLink?.failed && showSegmentInTrash(trashLink.stream, trashLink.key),
-        selectedSegment && segmentAgain?.(),
+        named && selectedSegment && segmentAgain?.(),
       ]);
     });
 
@@ -11198,7 +11319,10 @@
         selectSegment(seg, false, wantedTab);
       }
 
-      ctx.on(window, 'popstate', restoreHistoryLocation);
+      ctx.on(window, 'popstate', () => {
+        askName();
+        restoreHistoryLocation();
+      });
       ctx.on(window, 'hashchange', restoreHistoryLocation);
     }
 
@@ -11213,6 +11337,7 @@
       dayScope.abort();
       dayScope = window.SolStore.createAbort();
       dayEpoch += 1;
+      leftPicks = null;
       if (currentSegmentAbort) currentSegmentAbort.abort();
       closeOpenImageModal?.();
       if (deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
@@ -12639,6 +12764,7 @@
       trashLink = null;
       selectedSegment = null;
       linkedMoment = null;
+      left = null;
       segmentPicker.value = '';
       segmentData = null;
       currentVideoFiles = {};

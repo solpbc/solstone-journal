@@ -447,6 +447,7 @@ function viewCtx(answer, extra) {
     ready: () => {},
     on: (target, type, fn) => { if (type === 'popstate') listeners.push(fn); },
     onReturn: (fn) => { ctx.returned = fn; },
+    sameJournal: async () => true,
     entries,
     setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; },
     clearTimeout: () => {},
@@ -904,9 +905,11 @@ const PHOTOS = Object.assign({}, SAMPLE_LIST, {
     id: name, kind: 'photos', sub: 'devices', title: name, source_kind: 'device', source_label: 'Photos', day: '20261201', time: '14:04', media_url: `/${name}.jpg`,
   })),
 });
+// What the journal answers from the last of those on.
 const MORE_PHOTOS = Object.assign({}, PHOTOS, {
   has_more: false,
-  items: ['meadow', 'summit'].map((name) => Object.assign({}, PHOTOS.items[0], { id: name, title: name })),
+  offset: 1,
+  items: ['creek', 'meadow', 'summit'].map((name) => Object.assign({}, PHOTOS.items[0], { id: name, title: name })),
 });
 
 // The photos tab with its second page loaded and the page scrolled down.
@@ -963,6 +966,84 @@ test('closing a photo and going back both return to it in the list as it was', a
   }
   delete globalThis.scrollY;
   delete globalThis.scrollTo;
+});
+
+test('a step to an item reads it once the journal has said it is still this one, and not when it is another', async () => {
+  for (const same of [true, false]) {
+    const { root, ctx, tile } = await photosPage('?kind=photos');
+    tile('summit').click();
+    await ticks();
+    tile('ridge').click();
+    await ticks();
+    globalThis.history.back();
+    await ticks();
+    let say = null;
+    ctx.sameJournal = () => new Promise((done) => { say = done; });
+    ctx.entries[1] = ctx.entries[1].replace('ridge', 'summit');
+    const read = () => ctx.asked.filter((url) => url.startsWith('/app/items/api/item?')).length;
+    const before = read();
+    globalThis.history.forward();
+    await ticks();
+    assert.ok(root.querySelector('.items-inspector'), 'it opens at once');
+    assert.strictEqual(read(), before, 'and asks for nothing yet');
+    say(same);
+    await ticks();
+    assert.strictEqual(read(), before + (same ? 1 : 0));
+    if (same) continue;
+    ctx.returned();
+    await ticks();
+    assert.strictEqual(read(), before, 'the link coming back asks nothing by itself');
+    root.querySelector('.items-inspector').querySelector('.items-state-actions').querySelector('.items-btn').click();
+    await ticks();
+    assert.strictEqual(read(), before, 'a press asks who answers again');
+    say(true);
+    await ticks();
+    assert.strictEqual(read(), before + 1);
+  }
+});
+
+test('a step back to the list beside its reader waits for the journal before it reads the first item', async () => {
+  const root = page('?kind=documents');
+  const ctx = viewCtx(deepAnswer);
+  items.mount(ctx);
+  await ticks();
+  root.querySelector('[data-item-id="doc-3"]').click();
+  await ticks();
+  let say = null;
+  ctx.sameJournal = () => new Promise((done) => { say = done; });
+  const read = () => ctx.asked.filter((url) => url.startsWith('/app/items/api/item?')).length;
+  const before = read();
+  globalThis.history.back();
+  await ticks();
+  assert.ok(say, 'it asks who answers');
+  assert.strictEqual(read(), before);
+  say(true);
+  await ticks();
+  assert.strictEqual(read(), before + 1);
+});
+
+test('closing an item before the journal has said who it is reads the first one only after that', async () => {
+  const root = page('?kind=documents');
+  const ctx = viewCtx(deepAnswer);
+  items.mount(ctx);
+  await ticks();
+  root.querySelector('[data-item-id="doc-3"]').click();
+  await ticks();
+  globalThis.history.back();
+  await ticks();
+  const says = [];
+  ctx.sameJournal = () => new Promise((done) => { says.push(done); });
+  const read = () => ctx.asked.filter((url) => url.startsWith('/app/items/api/item?')).length;
+  const before = read();
+  globalThis.history.forward();
+  await ticks();
+  root.querySelector('.items-reader-close').click();
+  await ticks();
+  assert.strictEqual(says.length, 2, 'control: both were waiting');
+  assert.strictEqual(read(), before);
+  for (const say of says) say(true);
+  await ticks();
+  assert.strictEqual(read(), before + 1);
 });
 
 test('going from one open photo to another is no extra step back', async () => {
@@ -1097,6 +1178,190 @@ test('the text in a screenshot waits in a fold, which stays as the owner left it
   root.querySelector('.items-more-btn').click();
   await ticks();
   assert.strictEqual(fold().open, true);
+});
+
+// Rows answered a page at a time as the journal does: at the place asked for, or
+// where the row it names is.
+function pageOf(rows, url, base) {
+  const asked = new URL(url, 'https://journal.example').searchParams;
+  const limit = Number(asked.get('limit'));
+  let offset = Number(asked.get('offset')) || 0;
+  const index = rows.findIndex((row) => row.id === asked.get('item'));
+  if (index >= 0 && (index < offset || index >= offset + limit)) offset = Math.floor(index / limit) * limit;
+  const page = rows.slice(offset, offset + limit);
+  return Object.assign({}, base, { offset, items: page, total_matching: rows.length, has_more: offset + page.length < rows.length });
+}
+const DEEP = Array.from({ length: 300 }, (_, n) => Object.assign({}, SAMPLE_LIST.items[0], { id: `doc-${n}`, title: `Plan ${n}` }));
+function deepAnswer(url) {
+  if (isList(url)) return pageOf(DEEP, url, SAMPLE_LIST);
+  const found = DEEP.find((row) => row.id === new URL(url, 'https://journal.example').searchParams.get('id'));
+  if (!found) throw Object.assign(lost('failed'), { reasonCode: 'item_not_found' });
+  return Object.assign({}, SAMPLE_DETAIL, found);
+}
+const loaded = (root) => root.querySelectorAll('.items-row').map((row) => row.getAttribute('data-item-id'));
+
+test('an address that names an item further down opens that item, in its place in the list', async () => {
+  for (const narrow of [false, true]) {
+    globalThis.matchMedia = () => ({ matches: narrow });
+    const root = page('?kind=documents&item=doc-260');
+    const ctx = viewCtx(deepAnswer);
+    items.mount(ctx);
+    await ticks();
+    assert.strictEqual(root.querySelector('.items-reader-title').textContent, 'Plan 260');
+    const row = root.querySelector('[data-item-id="doc-260"]');
+    assert.strictEqual(row.getAttribute('aria-selected'), 'true');
+    const first = Number(loaded(root)[0].slice(4));
+    assert.ok(first > 0);
+
+    // The rows before it are there to be asked for, down to the first.
+    for (let press = 0; press < 6 && root.querySelector('[data-focus-key="newer"]'); press += 1) {
+      root.querySelector('[data-focus-key="newer"]').click();
+      await ticks();
+    }
+    assert.strictEqual(loaded(root)[0], 'doc-0');
+    assert.strictEqual(new Set(loaded(root)).size, loaded(root).length);
+    assert.strictEqual(root.querySelector('.items-reader-title').textContent, 'Plan 260');
+  }
+  delete globalThis.matchMedia;
+});
+
+test('an item that is gone says so, and no other opens in its place', async () => {
+  const root = page('?kind=documents&item=doc-gone');
+  const ctx = viewCtx(deepAnswer);
+  items.mount(ctx);
+  await ticks();
+  const said = root.querySelector('.items-reader').querySelector('[role="alert"]');
+  assert.ok(said);
+  assert.strictEqual(root.querySelector('.items-reader-title'), null);
+  assert.ok(!ctx.asked.some((url) => url.includes('id=doc-0')));
+  assert.strictEqual(loaded(root).length, 200);
+});
+
+test('coming back reads as much of the list as was loaded, in one read', async () => {
+  const root = page('?kind=documents&item=doc-240');
+  const place = { start: 0, loaded: 300, row: 'doc-235', filters: true };
+  const ctx = viewCtx(deepAnswer, { place });
+  items.mount(ctx);
+  await ticks();
+  assert.strictEqual(loaded(root).length, 300);
+  assert.strictEqual(root.querySelector('.items-reader-title').textContent, 'Plan 240');
+  assert.strictEqual(root.querySelector('#items-controls').getAttribute('data-open'), 'true');
+  assert.strictEqual(ctx.asked.filter(isList).length, 1);
+  assert.deepStrictEqual(await firstReads((route, read) => items.needs({ ...route, place }, read), '/app/items/?kind=documents&item=doc-240'), ctx.asked.slice(0, 1));
+});
+
+test('the open item is counted in the whole list, not in what is loaded of it', async () => {
+  const saved = async (search) => {
+    const root = page(search);
+    let hooks = null;
+    const ctx = Object.assign(viewCtx(deepAnswer), { keep: (given) => { hooks = given; } });
+    items.mount(ctx);
+    await ticks();
+    assert.ok(loaded(root).length > 0);
+    return hooks.save().position;
+  };
+  assert.deepStrictEqual(await saved('?kind=documents&item=doc-260'), { at: 261, of: 300 });
+  // One that is gone has no place in it.
+  assert.strictEqual(await saved('?kind=documents&item=doc-gone'), null);
+});
+
+test('what arrives between two reads leaves no gap and hides nothing', async () => {
+  let rows = DEEP;
+  const list = (url) => (isList(url) ? pageOf(rows, url, SAMPLE_LIST) : deepAnswer(url));
+  const arrive = (n, name) => { rows = Array.from({ length: n }, (_, i) => Object.assign({}, DEEP[0], { id: `${name}-${i}`, title: `New ${i}` })).concat(rows); };
+  const whole = (root) => {
+    const first = rows.findIndex((row) => row.id === loaded(root)[0]);
+    assert.deepStrictEqual(loaded(root), rows.slice(first, first + loaded(root).length).map((row) => row.id));
+  };
+  const press = async (root, key) => { root.querySelector(`[data-focus-key="${key}"]`).click(); await ticks(); };
+
+  // Above the first row loaded, as many as a page and more.
+  for (const arrived of [1, 3, 250]) {
+    rows = DEEP;
+    const root = page('?kind=documents&item=doc-260');
+    items.mount(viewCtx(list));
+    await ticks();
+    arrive(arrived, `a${arrived}`);
+    for (let i = 0; i < 6 && root.querySelector('[data-focus-key="newer"]'); i += 1) { await press(root, 'newer'); whole(root); }
+    assert.strictEqual(loaded(root)[0], rows[0].id);
+  }
+  // One press on "show more" shows more, whatever came or went since the last read.
+  const many = Array.from({ length: 1000 }, (_, n) => Object.assign({}, DEEP[0], { id: `doc-${n}` }));
+  const without = (...gone) => { rows = rows.filter((row) => !gone.includes(row.id)); };
+  const between = (...at) => { rows = rows.slice(); at.forEach((n) => rows.splice(n, 0, Object.assign({}, DEEP[0], { id: `between-${n}` }))); };
+  const since = {
+    'nothing': [DEEP, () => {}],
+    'a page exactly': [DEEP, () => arrive(200, 'b')],
+    'a page and the row after it': [DEEP, () => arrive(201, 'b')],
+    'more than a page': [DEEP, () => arrive(230, 'b')],
+    'two gone above': [DEEP, () => without('doc-3', 'doc-4')],
+    'the last row gone': [DEEP, () => without('doc-199')],
+    'the last row and two above': [DEEP, () => without('doc-3', 'doc-4', 'doc-199')],
+    'one in between': [DEEP, () => between(100)],
+    'one in between, and three above': [DEEP, () => { between(100); arrive(3, 'c'); }],
+    'one in between, and the first gone': [DEEP, () => { between(100, 120); without('doc-0'); }],
+    'one in between more than one answer holds': [many, () => between(100), 3],
+    'two gone from more than one answer holds': [many, () => without('doc-3', 'doc-4'), 2],
+  };
+  for (const [what, [from, happen, pages = 0]] of Object.entries(since)) {
+    rows = from;
+    const root = page('?kind=documents');
+    items.mount(viewCtx(list));
+    await ticks();
+    for (let i = 0; i < pages; i += 1) await press(root, 'more');
+    const end = Number(loaded(root).at(-1).slice(4));
+    happen();
+    await press(root, 'more');
+    whole(root);
+    assert.ok(Number(loaded(root).at(-1).slice(4)) > end, what);
+  }
+});
+
+test('show more leaves the focus on the first new row, and only where the button had it', async () => {
+  for (const [total, from] of [[1000, 'more'], [300, 'more'], [1000, 'query']]) {
+    const rows = Array.from({ length: total }, (_, n) => Object.assign({}, DEEP[0], { id: `doc-${n}` }));
+    const root = page('?kind=documents');
+    const doc = globalThis.document;
+    const { createElement } = doc;
+    doc.createElement = (tag) => {
+      const node = createElement(tag);
+      node.focus = () => { doc.activeElement = node; };
+      return node;
+    };
+    items.mount(viewCtx((url) => (isList(url) ? pageOf(rows, url, SAMPLE_LIST) : deepAnswer(url))));
+    await ticks();
+    const had = loaded(root).length;
+    root.querySelector(`[data-focus-key="${from}"]`).focus();
+    root.querySelector('[data-focus-key="more"]').click();
+    await ticks();
+    assert.ok(loaded(root).length > had);
+    assert.strictEqual(Boolean(root.querySelector('[data-focus-key="more"]')), total === 1000, 'control: whether there is more');
+    const on = doc.activeElement;
+    if (from === 'more') assert.strictEqual(on.getAttribute('data-item-id'), `doc-${had}`);
+    else assert.strictEqual(on.getAttribute('data-focus-key'), from);
+  }
+});
+
+test('a place is never kept from one list for another, and one that has shrunk opens at its start', async () => {
+  const root = page('?kind=documents&item=doc-260');
+  let hooks = null;
+  let hold = null;
+  const ctx = Object.assign(viewCtx((url) => (isList(url) && url.includes('q=') ? new Promise((done) => { hold = done; }) : deepAnswer(url))), { keep: (given) => { hooks = given; } });
+  items.mount(ctx);
+  await ticks();
+  assert.ok(hooks.save().state.start > 0);
+  const query = root.querySelector('#items-filter');
+  query.value = 'plan';
+  query.fire('input');
+  await ticks();
+  assert.ok(hold, 'the filtered list is on its way');
+  assert.strictEqual(hooks.save().state.start, undefined, 'the rows on the page are of the list before');
+
+  const few = page('?kind=documents');
+  const short = Object.assign({}, SAMPLE_LIST, { total_matching: SAMPLE_LIST.items.length, has_more: false });
+  items.mount(viewCtx((url) => (!isList(url) ? deepAnswer(url) : Number(new URL(url, 'https://journal.example').searchParams.get('offset')) ? Object.assign({}, short, { offset: 200, items: [] }) : Object.assign({}, short, { offset: 0 })), { place: { start: 200, loaded: 100, row: 'doc-gone' } }));
+  await ticks();
+  assert.strictEqual(loaded(few).length, SAMPLE_LIST.items.length);
 });
 
 test('what it needs to open is the list it then asks for', async () => {

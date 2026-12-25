@@ -11,6 +11,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, a note in two facets now counts once in the list, just as it does when you open the name. before, the count could drop when you opened it.
 - on the stats view, the charts now explain what they count, including how overlapping audio and screen time add up. the settings view makes it clearer that muting a facet keeps your past moments and notes.
 - on linux, a new journal now keeps running after you log out, and starts when the computer does. before, it stopped when you logged out, and after a restart it stayed off until you logged in. a journal you already have doesn't change: `solstone journal service status` says if yours stops when you log out, and how to keep it running.
+- on the search, items and memories views, the side rail or bottom bar now brings you back to what you had open, where you left it: the same search, item or entry. a recording waits where it stopped. this lasts while the dashboard stays open. before, each view started over.
+- on the items view, choosing "show more" with the keyboard now puts you on the first new item. before, you stayed on the button, past everything it had added.
 - on the more view, what you type to filter the views is still there when you come back from most views. before, it was cleared each time you left.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
 - on the suggestions view, a suggestion you answer now stays where it is until you open the view again, and says what you chose. before, the next one moved up under your finger, so a second tap could answer it by mistake.
@@ -172,6 +174,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, the line about your journal's last update now counts in days once it's two days old. before, it could say "8,617 hours ago".
 - on the status view, when no integrity check has run yet, it no longer shows a date from 1970.
 - on the experiences view on a phone, the button that makes an experience from a day's activities now fits its card in every language. before, in German it ran off the screen.
+- on the items view, a link to an item now opens it however far down the list it is. if the item is gone, the view says so. before, if it wasn't one of the newest, another item could open in its place.
 
 ## [2.0.121] - 2026-12-25
 

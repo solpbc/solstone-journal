@@ -433,6 +433,8 @@ function makePage({ manifestDir, searchHtml, dateFormatSource }, address = '/app
     register(name, Object.assign({}, view, {
       mount(ctx) {
         moves = addMoves(Object.create(ctx));
+        moves.place = page.place;
+        moves.keep = (hooks) => { page.kept = hooks; };
         return view.mount(moves);
       },
     }));
@@ -443,6 +445,7 @@ function makePage({ manifestDir, searchHtml, dateFormatSource }, address = '/app
 
   const ready = [];
   const page = {
+    place: null, kept: null,
     needs, window, doc, main, clock, calls, marks, notices, questions, entries, location, ready, loadedQuietly,
     index: () => index,
     cancelMove: () => moves.cancelMove(),
@@ -566,6 +569,26 @@ module.exports = async function searchContractCases(env) {
     await settle();
     assert.strictEqual(alone.q('.search-results').querySelectorAll('.search-entity').length, 1);
     assert.deepStrictEqual(alone.ready, ['content']);
+  });
+
+  await test('every link out of the answers can be found again on the way back', async () => {
+    const p = page('/app/search/?q=ada');
+    await p.mount();
+    const hit = (more) => Object.assign({ id: more.path, stream: 'ja1r', day: '20260403', text: 'a', entry_id: 'e', idx: 0 }, more);
+    p.searches()[0].answer(answer([Object.assign(day('20260403', 1), { results: [
+      hit({ path: '20260403/ja1r/090000_300/audio.jsonl' }),
+      hit({ path: 'reflections/weekly/20260403.md', week_url: '/app/home/week/20260403' }),
+      hit({ path: 'elsewhere', day: '20260401', stream: null }),
+    ] })], { entities: [{ id: 'ada', name: 'Ada', type: 'Person', other_name: null }] }));
+    await settle();
+    const links = p.q('.search-results').querySelectorAll('a').filter((a) => new URL(a.href, p.location.href).pathname !== '/app/search/');
+    const named = links.map((a) => {
+      const row = a.closest('[data-place]');
+      return [row?.getAttribute('data-place') || null, row === a ? '' : a.getAttribute('data-place-part')];
+    });
+    assert.ok(named.length >= 5, String(named.length));
+    for (const [row, part] of named) assert.ok(row && part !== null, JSON.stringify(named));
+    assert.strictEqual(new Set(named.map(String)).size, named.length, 'each by a name of its own');
   });
 
   await test('transactions can be browsed without search words', async () => {
@@ -846,6 +869,23 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.marks.length, 3, 'each restore is marked ready');
   });
 
+  await test('an answer held for a back goes with the journal it came from', async () => {
+    const p = page('/app/search/?q=alpha&from=&to=');
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    p.q('[name=q]').value = 'beta';
+    p.submit();
+    await settle();
+    p.searches()[1].answer(BETA);
+    await settle();
+    p.window.fire({ type: 'sol-dashboard-journal-left' });
+    p.window.history.back();
+    await settle();
+    assert.strictEqual(p.searches().length, 3, 'it is asked for again');
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 1, 'and not drawn from memory');
+  });
+
   await test('back to unfiltered results checks purchases again before displaying them', async () => {
     const p = page('/app/search/?q=cedar');
     await p.mount();
@@ -1002,6 +1042,8 @@ module.exports = async function searchContractCases(env) {
 
   await test('a social filter counts what it leaves on the page, against the same total', async () => {
     const p = page('/app/search/?q=alpha');
+    // Words typed and not searched yet don't keep it from what is on the page.
+    p.place = { q: 'alpha rain' };
     await p.mount();
     const post = (i, item_kind) => ({
       path: `20260403/import.bluesky.a/14000${i}_0/social_transcript.md`, stream: 'import.bluesky.a',
@@ -1023,6 +1065,8 @@ module.exports = async function searchContractCases(env) {
       assert.strictEqual(p.q('.search-day').querySelector('p.search-meta').textContent, count(shown), filter);
       assert.strictEqual(more(), wholeDay, filter);
     }
+    assert.ok(p.q('.search-status').querySelector('[data-search-changed]'));
+    assert.strictEqual(p.searches().length, 1);
   });
 
   await test('an entry read in flight across a move, or a new search, draws nothing', async () => {
@@ -1177,6 +1221,94 @@ module.exports = async function searchContractCases(env) {
     parseInto(p.doc, main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
     await p.mount();
     assert.strictEqual(p.searches().length, 2, 'a forward arrival reads');
+  });
+
+  await test('coming back opens the search as it was left, words not searched yet and open entries too', async () => {
+    const ids = (d) => Object.assign({}, d, { results: d.results.map((hit) => Object.assign({ id: `${hit.path}:${hit.idx}` }, hit)) });
+    const found = answer([ids(day('20260403', 2, 9)), ids(day('20260402', 1))]);
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    p.searches()[0].answer(found);
+    await settle();
+    const buttons = () => p.q('.search-results').querySelectorAll('[data-place-part="entry"]');
+    p.doc.dispatch(buttons()[1], { type: 'click', button: 0 });
+    const changed = () => p.q('.search-status').querySelector('[data-search-changed]');
+    assert.ok(!changed(), 'the words in the box are the ones that were searched');
+    p.type('q', 'alpha and beta');
+    p.type('from', '2026-04-01');
+    // What the shell does with it: a copy through JSON.
+    p.place = JSON.parse(JSON.stringify(p.kept.save().state));
+
+    p.leave('/app/home/');
+    p.replaceView();
+    p.leave('/app/search/?q=alpha');
+    p.main.replaceChildren();
+    parseInto(p.doc, p.main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
+    await p.mount();
+    // Left again before its answer came, it still knows what was open.
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(p.kept.save().state)), p.place);
+    assert.strictEqual(p.searches().length, 2, 'read again, never drawn from what was kept');
+    p.searches()[1].answer(found);
+    await settle();
+    assert.strictEqual(p.q('[name=q]').value, 'alpha and beta');
+    assert.strictEqual(p.q('[name=from]').value, '2026-04-01');
+    assert.strictEqual(p.location.search, '?q=alpha', 'nothing typed is in the address');
+    // The results are for other words than the box has, and the page names them.
+    assert.ok(changed().textContent.includes('alpha') && !changed().textContent.includes('alpha and beta'));
+    assert.strictEqual(p.searches().length, 2, 'and what was typed was not searched');
+    assert.deepStrictEqual(buttons().map((button) => button.getAttribute('aria-expanded')), ['false', 'true', 'false']);
+    // Indexed again meanwhile, the same place in a file is another passage.
+    p.place = JSON.parse(JSON.stringify(p.kept.save().state));
+    p.place.social = 'reactions';
+    p.leave('/app/home/');
+    p.replaceView();
+    p.leave('/app/search/?q=alpha');
+    p.main.replaceChildren();
+    parseInto(p.doc, p.main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
+    await p.mount();
+    const again = JSON.parse(JSON.stringify(found));
+    again.days.forEach((d) => d.results.forEach((hit) => { hit.entry_id = `${hit.entry_id} read again`; }));
+    p.searches()[2].answer(again);
+    await settle();
+    assert.deepStrictEqual(buttons().map((button) => button.getAttribute('aria-expanded')), ['false', 'false', 'false'], 'every result is there, and none is open');
+    // A new search starts clean.
+    assert.ok(changed());
+    p.submit();
+    await settle();
+    p.searches()[3].answer(found);
+    await settle();
+    assert.ok(p.location.search.includes('q=alpha+and+beta') && p.searches()[3].url.includes('q=alpha+and+beta'), p.location.search);
+    assert.ok(!changed(), 'the results are for the words in the box again');
+    assert.deepStrictEqual(buttons().map((button) => button.getAttribute('aria-expanded')), ['false', 'false', 'false']);
+  });
+
+  await test('results under other words than were searched say so until the fields are as they were', async () => {
+    const tick = (p, on) => { const box = p.q('[name=transactions]'); box.checked = on; p.doc.dispatch(box, { type: 'change' }); };
+    const cases = [
+      ['words', '?q=alpha', { q: 'alphabet' }, (p) => p.type('q', 'alphabe'), (p) => p.type('q', 'alpha')],
+      ['a date only', '?q=alpha', { q: 'alpha', from: '2026-04-01' }, (p) => p.type('from', '2026-04-02'), (p) => p.type('from', '')],
+      ['the box only', '?q=alpha', { q: 'alpha', transactions: true }, (p) => p.type('to', '2026-04-02'), (p) => { p.type('to', ''); tick(p, false); }],
+      ['a search with no words', '?transactions=true', { q: 'rent', transactions: true }, (p) => tick(p, false), (p) => { p.type('q', ''); tick(p, true); }],
+    ];
+    for (const [what, search, place, edit, undo] of cases) {
+      const p = page(`/app/search/${search}`);
+      p.place = place;
+      await p.mount();
+      p.searches()[0].answer(ALPHA);
+      await settle();
+      const note = () => p.q('.search-status').querySelector('[data-search-changed]');
+      const said = note();
+      assert.ok(said, what);
+      assert.strictEqual(said.textContent.includes('alpha'), search.includes('alpha'), what);
+      edit(p);
+      assert.strictEqual(note(), said, `${what}: still changed, and not said again`);
+      undo(p);
+      assert.strictEqual(note(), null, `${what}: as it was searched`);
+      assert.ok(p.q('.search-status').textContent, `${what}: the count stays`);
+      edit(p);
+      assert.strictEqual(note(), null, `${what}: typing says nothing`);
+      assert.strictEqual(p.searches().length, 1, `${what}: and searches nothing`);
+    }
   });
 
   await test('on a first load the answer is held under the id the router gives the entry after the mount', async () => {

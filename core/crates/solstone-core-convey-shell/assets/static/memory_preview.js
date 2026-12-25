@@ -14,6 +14,8 @@
   const BEFORE = 2, AFTER = 3, OPENING = 6;
   // A note or a page can run on. What's left of it is behind the link.
   const TEXT_MAX = 1500;
+  // How much of a long message comes before the passage a link names, in bytes.
+  const LEAD = 300;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -25,10 +27,10 @@
   function targetOf(href) {
     const url = new URL(href, global.location.href);
     const day = /^\/app\/(?:memories|transcripts)\/(\d{8})\/?$/.exec(url.pathname)?.[1] || null;
-    const [key, , clock] = url.hash.slice(1).split('/', 3).map(decodeURIComponent);
+    const [key, tab, clock] = url.hash.slice(1).split('/', 3).map(decodeURIComponent);
     const at = url.searchParams.get('at');
     return {
-      day, key,
+      day, key, tab,
       stream: url.searchParams.get('stream'),
       clock: /^\d{6}$/.test(clock || '') ? clock : null,
       turn: url.searchParams.get('turn'),
@@ -64,6 +66,7 @@
     const conversation = global.JournalFormat.conversationItem((data.conversation_items || [])[0] || {});
     const item = conversation || (data.item ? global.JournalFormat.importItem(data.item) : '');
     if (item) return { kind: item, says: true };
+    if (data.kind === 'glow') return { kind: words('journal.window.search.glow.label'), says: false };
     const has = new Set((data.chunks || []).map(({ type }) => type));
     if (data.audio_file) has.add('audio');
     const kind = has.has('audio') && has.has('screen') ? words('journal.window.transcripts.kind.audio.plus.screen')
@@ -84,7 +87,7 @@
   }
 
   // Who said it. A name the journal isn't sure of says so, as in Memories.
-  function speakerOf({ message, speaker, owner_line_label: own, speaker_label: label, speaker_candidate: candidate, speaker_attribution: said }) {
+  function speakerOf({ message, owner_line_label: own, speaker_label: label, speaker_candidate: candidate }) {
     if (message) {
       if (message.is_owner === true) return words('journal.window.transcripts.message.you');
       if (message.role === 'assistant' && (!message.author || message.author === 'Assistant')) return words('journal.window.transcripts.message.assistant');
@@ -92,7 +95,7 @@
     }
     const who = label || candidate;
     if (own && !own.speaker) return '';
-    if (!who) return speaker || said || '';
+    if (!who) return '';
     if (who.confidence_state === 'unknown' && !own) return '';
     const name = who.is_owner ? words('journal.window.transcripts.message.you') : String(who.name || '');
     if (!name || own) return name;
@@ -105,18 +108,42 @@
       : words('journal.window.transcripts.speaker.chip.probable.name', [['speaker_name', name]]);
   }
 
-  // Cut where a paragraph ends, so a mark that opens in it closes in it.
+  // Cut where a paragraph ends, or a word, or anywhere in writing without spaces.
   function cut(text) {
     if (text.length <= TEXT_MAX) return text;
-    const end = text.lastIndexOf('\n\n', TEXT_MAX);
-    return `${end > TEXT_MAX / 3 ? text.slice(0, end) : text.slice(0, text.lastIndexOf(' ', TEXT_MAX)).trimEnd()}\n\n…`;
+    const near = [text.lastIndexOf('\n\n', TEXT_MAX), text.lastIndexOf(' ', TEXT_MAX)].find((at) => at > TEXT_MAX / 3);
+    return `${text.slice(0, near ?? TEXT_MAX).replace(/[\uD800-\uDBFF]$/, '').trimEnd()}…`;
   }
 
-  // The block of a message the passage starts in, and what follows it.
+  // A message from its passage on: the block it is in, or a little before it when
+  // that block is long. The journal counts in bytes, and this page in letters.
   function passageOf(chunk, at) {
     const text = textOf(chunk);
     const block = at === null ? null : (chunk.message?.blocks || []).find(({ start, end }) => at >= start && at < end);
-    return block?.start > 0 ? `…\n\n${text.slice(block.start)}` : text;
+    if (!block) return text;
+    const bytes = new TextEncoder().encode(text);
+    const inside = at - block.start > LEAD;
+    let from = inside ? at - LEAD : block.start;
+    if (!from) return text;
+    while ((bytes[from] & 0xC0) === 0x80) from += 1;
+    const rest = new TextDecoder().decode(bytes.subarray(from));
+    return inside ? `… ${rest.replace(/^\S{0,40}\s+/, '')}` : `…\n\n${rest}`;
+  }
+
+  // The journal's own notes on a screen, a page or a file are markdown. The view
+  // under this may not have what draws it, so its marks are taken off.
+  function unmarked(markdown) {
+    return markdown
+      // The time a screen was seen, which the line above it already says.
+      .replace(/^\s*#{1,6}\s+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*$/m, '')
+      .replace(/^\s*(?:```|~~~).*$/gm, '')
+      .replace(/^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-*:?\s*$/gm, '')
+      .replace(/^\s{0,3}(?:#{1,6}|>)\s+/gm, '')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/(\*\*|__)(?=\S)(.+?)\1/g, '$2')
+      .replace(/`([^`\n]+)`/g, '$1')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   }
 
   function line(chunk, target, here, images) {
@@ -138,14 +165,9 @@
       image.src = url;
       row.append(image);
     }
-    const text = cut(here ? passageOf(chunk, target.at) : textOf(chunk));
-    if (!text) return row;
-    const body = element('div', 'sol-memory-text');
-    // Spoken and written words are shown as they are. Pages, screens and notes
-    // are the journal's own markdown.
-    if (chunk.type === 'audio' || chunk.type === 'transcript') body.textContent = text;
-    else body.innerHTML = global.AppServices.renderMarkdown(text);
-    row.append(body);
+    const spoken = chunk.type === 'audio' || chunk.type === 'transcript';
+    const text = cut(spoken ? here ? passageOf(chunk, target.at) : textOf(chunk) : unmarked(textOf(chunk)));
+    if (text) row.append(element('div', 'sol-memory-text', text));
     return row;
   }
 
@@ -190,6 +212,12 @@
           node: element('p', '', words('journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash'))
         };
       }
+      // A glow or a purchase says what it holds in the lines the day's list shows.
+      if (!(data.chunks || []).length) {
+        const picks = encodeURIComponent(JSON.stringify([[stream, target.key]]));
+        const listed = await read(`/app/transcripts/api/browser/window/${target.day}?mode=picks&picks=${picks}`);
+        data.chunks = (listed.items?.[0]?.lines || []).map(({ text, clock, tab }) => ({ type: 'transcript', text, time: clock, tab }));
+      }
       if (global.JournalFormat.needsStreamLabel(stream)) await global.JournalFormat.beginStreamLabels();
       return draw(data, target, stream);
     } catch (error) {
@@ -199,10 +227,13 @@
   }
 
   function draw(data, target, stream) {
-    const chunks = data.chunks || [];
+    // One part of a recording runs beside another. The link's tab says which.
+    const part = data.chunks.filter(({ type }) => type === target.tab);
+    const chunks = part.length ? part : data.chunks;
     const at = named(chunks, target);
     const from = Math.max(0, at - BEFORE);
-    const shown = at < 0 ? chunks.slice(0, OPENING) : chunks.slice(from, at + AFTER + 1);
+    // A message that is gone isn't answered with another one.
+    const shown = at >= 0 ? chunks.slice(from, at + AFTER + 1) : target.turn ? [] : chunks.slice(0, OPENING);
     const heard = player(data, chunks[at]);
     const { kind, says } = kindOf(data);
     const head = {
@@ -228,10 +259,12 @@
       opener,
       kind,
       load: ({ read }) => load(target, read),
-      empty: words('journal.window.home.originals.row.says.not.read'),
+      empty: words('journal.window.shared.import.item.text.unavailable'),
       full: { label: words('journal.window.search.link.transcript'), href }
     });
   }
 
+  // Links marked `data-look="moment"` open here.
+  global.SolGlance.looks.moment = open;
   global.SolMemoryPreview = { open };
 })(window);

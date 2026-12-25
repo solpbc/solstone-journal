@@ -420,6 +420,10 @@ async fn list_route(
         .get("offset")
         .and_then(|v| v.parse::<usize>().ok())
         .unwrap_or(0);
+    let holding = query
+        .get("item")
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
     let locale_owned = locale.to_owned();
     let ClientGone(stop) = client.map(|Extension(gone)| gone).unwrap_or_default();
 
@@ -435,6 +439,7 @@ async fn list_route(
             q.as_deref(),
             limit,
             offset,
+            holding.as_deref(),
             &locale_owned,
             RowDetail::Keys,
             Some(&state.scan_cache),
@@ -1950,6 +1955,7 @@ fn build_list_response_cached(
         query_text,
         limit,
         offset,
+        None,
         locale,
         RowDetail::Keys,
         scan_cache,
@@ -1981,6 +1987,7 @@ fn build_list_response_scanning(
         query_text,
         limit,
         offset,
+        None,
         locale,
         scan_detail,
         None,
@@ -2005,6 +2012,7 @@ fn build_list_response_until(
     query_text: Option<&str>,
     limit: usize,
     offset: usize,
+    holding: Option<&str>,
     locale: &str,
     scan_detail: RowDetail,
     scan_cache: Option<&Mutex<ItemsScanCache>>,
@@ -2058,6 +2066,7 @@ fn build_list_response_until(
             "sub_counts": {},
             "total_all": total_all,
             "total_matching": 0,
+            "offset": 0,
             "has_more": false,
             "degraded": degraded,
             "items": [],
@@ -2235,11 +2244,17 @@ fn build_list_response_until(
     }
     let total_all: usize = counts.values().sum();
 
-    // An address that names no kind opens on the newest thing there is.
+    // An address that names no kind opens on the item it names, or else on the
+    // newest thing there is.
     let active_kind = requested_kind.unwrap_or_else(|| {
         matched_scope
             .iter()
-            .max_by(|a, b| newest_first(&b.row, &a.row))
+            .find(|item| holding == Some(item.row.id.as_str()))
+            .or_else(|| {
+                matched_scope
+                    .iter()
+                    .max_by(|a, b| newest_first(&b.row, &a.row))
+            })
             .map_or("documents", |item| item.row.kind)
     });
     let active_sub = normalize_sub(active_kind, requested_sub);
@@ -2262,6 +2277,11 @@ fn build_list_response_until(
 
     kind_items.sort_by(|a, b| newest_first(&a.row, &b.row));
     let total_matching = kind_items.len();
+    // The page asked for, or the one further down that holds the named item.
+    let offset = holding
+        .and_then(|id| kind_items.iter().position(|item| item.row.id == id))
+        .filter(|index| limit > 0 && !(offset..offset.saturating_add(limit)).contains(index))
+        .map_or(offset, |index| index / limit * limit);
     let page: Vec<ScannedRow> = kind_items.into_iter().skip(offset).take(limit).collect();
     let has_more = offset.saturating_add(page.len()) < total_matching;
     let page_items: Vec<ItemRow> = match scan_detail {
@@ -2318,6 +2338,7 @@ fn build_list_response_until(
         "sub_counts": sub_counts,
         "total_all": total_all,
         "total_matching": total_matching,
+        "offset": offset,
         "has_more": has_more,
         "degraded": degraded,
         "items": page_items,
@@ -7340,6 +7361,52 @@ mod tests {
             );
         }
 
+        // Naming an item answers with the page that holds it, however far down.
+        let holding = |kind, id: &str, limit, offset| {
+            build_list_response_until(
+                root,
+                today,
+                &ScopeQuery::All,
+                kind,
+                None,
+                None,
+                limit,
+                offset,
+                Some(id),
+                "en",
+                RowDetail::Keys,
+                None,
+                &AtomicBool::new(false),
+            )
+            .unwrap()
+        };
+        let ids = |body: &Value| -> Vec<String> {
+            let rows = body["items"].as_array().unwrap();
+            rows.iter()
+                .map(|row| row["id"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        let all = holding(Some("transcripts"), "", 200, 0);
+        let order = ids(&all);
+        assert!(order.len() > 7, "got {}", order.len());
+        assert_eq!(all["offset"], 0);
+        let deep = holding(Some("transcripts"), &order[7], 3, 0);
+        assert_eq!(deep["offset"], 6);
+        assert_eq!(ids(&deep), order[6..order.len().min(9)]);
+        // One the page already holds moves nothing, nor does one that is gone.
+        assert_eq!(
+            ids(&holding(Some("transcripts"), &order[1], 3, 0)),
+            order[..3]
+        );
+        assert_eq!(
+            ids(&holding(Some("transcripts"), "gone", 3, 3)),
+            order[3..6]
+        );
+        // With no kind in the address, the item's own kind opens.
+        let own = holding(None, &order[7], 3, 0);
+        assert_eq!(own["kind"], "transcripts");
+        assert!(ids(&own).contains(&order[7]));
+
         // The page itself is rebuilt in full.
         let body = build_list_response(
             root,
@@ -7550,6 +7617,7 @@ mod tests {
                     None,
                     200,
                     0,
+                    None,
                     "en",
                     detail,
                     cache,
@@ -7591,6 +7659,7 @@ mod tests {
             Some("talk"),
             200,
             0,
+            None,
             "en",
             RowDetail::Keys,
             Some(&cache),
