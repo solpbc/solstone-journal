@@ -1263,50 +1263,16 @@ pub(crate) fn retry_talent(
         },
     );
     if result.failed != 0 && is_tracked_nongating {
-        if let Some((use_id, outcome)) = &observed_outcome {
-            let state = match outcome {
-                DrainOutcome::Fail { state, .. } => *state,
-                DrainOutcome::Finish => "",
-            };
-            let reason_code = terminal_error_reason_code(&context.journal, use_id);
-            let is_cancelled = state == "cancelled"
-                || reason_code.as_deref() == Some("cancelled")
-                || context.checkpoint().is_err();
-            if is_cancelled {
-                return Ok(result);
+        if let Some((use_id, DrainOutcome::Fail { state, .. })) = &observed_outcome {
+            match classify_optional_failure(context, use_id, state) {
+                OptionalFailure::Cancelled | OptionalFailure::ProviderWait => {}
+                OptionalFailure::Busy => return Ok(ModeResult::deferred_empty()),
+                OptionalFailure::Hold(reason) => {
+                    if is_automatic_transient {
+                        observe_nongating_hold_unit_with_fallback(context, unit, &reason);
+                    }
+                }
             }
-            if matches!(
-                reason_code.as_deref(),
-                Some("trust_lock_busy" | "unit_claimed")
-            ) {
-                return Ok(ModeResult::deferred_empty());
-            }
-            let is_provider_deferral = reason_code
-                .as_deref()
-                .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
-                || is_retryable_capacity_exhausted(&context.journal, use_id, outcome);
-            if is_provider_deferral {
-                return Ok(result);
-            }
-            if is_automatic_transient {
-                let fallback = if state == "timeout" {
-                    "timeout"
-                } else {
-                    "worker_failed"
-                };
-                observe_nongating_hold_unit_with_fallback(
-                    context,
-                    unit,
-                    reason_code.as_deref().unwrap_or(fallback),
-                );
-            }
-        } else if is_automatic_transient && context.checkpoint().is_ok() {
-            let fallback = if result.timed_out {
-                "timeout"
-            } else {
-                "worker_failed"
-            };
-            observe_nongating_hold_unit_with_fallback(context, unit, fallback);
         }
         return Ok(result);
     }
@@ -1525,20 +1491,82 @@ fn has_audio_embeddings(segment_dir: &std::path::Path) -> bool {
     })
 }
 
-fn terminal_error_reason_code(journal: &std::path::Path, use_id: &str) -> Option<String> {
-    let events = solstone_core_cortex_client::read_use_events(journal, use_id).ok()?;
-    let event = events
-        .iter()
+/// The use's last event marked terminal, when that event is an error. An error
+/// with no mark is one Cortex wrote for a worker that never answered, so it
+/// isn't the worker's own reason.
+fn terminal_error(journal: &std::path::Path, use_id: &str) -> Option<Value> {
+    solstone_core_cortex_client::read_use_events(journal, use_id)
+        .ok()?
+        .into_iter()
         .rev()
-        .find(|event| event.get("terminal").and_then(Value::as_bool) == Some(true))?;
-    if event.get("event").and_then(Value::as_str) != Some("error") {
-        return None;
-    }
-    event
+        .find(|event| event.get("terminal").and_then(Value::as_bool) == Some(true))
+        .filter(|event| event.get("event").and_then(Value::as_str) == Some("error"))
+}
+
+fn error_reason_code(error: &Value) -> Option<&str> {
+    error
         .get("reason_code")
         .and_then(Value::as_str)
         .filter(|code| !code.is_empty())
-        .map(str::to_owned)
+}
+
+/// The local model was full and asked to be tried again. `state` is the drain's
+/// own word for how the use ended: only a use that ended in an error counts.
+fn is_retryable_capacity(state: &str, error: &Value) -> bool {
+    state == "error"
+        && error_reason_code(error) == Some("local_capacity_exhausted")
+        && error.get("retryable").and_then(Value::as_bool) == Some(true)
+}
+
+fn is_retryable_capacity_exhausted(
+    journal: &std::path::Path,
+    use_id: &str,
+    outcome: &DrainOutcome,
+) -> bool {
+    let DrainOutcome::Fail { state, .. } = outcome else {
+        return false;
+    };
+    terminal_error(journal, use_id).is_some_and(|error| is_retryable_capacity(state, &error))
+}
+
+/// What a failed use of a retry-tracked optional talent means for its next try.
+enum OptionalFailure {
+    /// The worker said it was cancelled, or this run was stopped. Neither says
+    /// anything about the work.
+    Cancelled,
+    /// Another writer has the unit or the entities it writes.
+    Busy,
+    /// The provider can't take the work now, and its own state says when to ask again.
+    ProviderWait,
+    /// Anything else, a use that ended without the worker's own reason
+    /// included: set it aside under this reason.
+    Hold(String),
+}
+
+/// The one set of rules for a first attempt, an immediate second attempt and a
+/// targeted retry. Each caller decides what to do with the answer.
+fn classify_optional_failure(context: &ThinkContext, use_id: &str, state: &str) -> OptionalFailure {
+    let error = terminal_error(&context.journal, use_id);
+    let reason = error.as_ref().and_then(error_reason_code);
+    if reason == Some("cancelled") || context.checkpoint().is_err() {
+        return OptionalFailure::Cancelled;
+    }
+    if matches!(reason, Some("trust_lock_busy" | "unit_claimed")) {
+        return OptionalFailure::Busy;
+    }
+    if reason.is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
+        || error
+            .as_ref()
+            .is_some_and(|error| is_retryable_capacity(state, error))
+    {
+        return OptionalFailure::ProviderWait;
+    }
+    let fallback = if state == "timeout" {
+        "timeout"
+    } else {
+        "worker_failed"
+    };
+    OptionalFailure::Hold(reason.unwrap_or(fallback).to_owned())
 }
 
 fn observe_nongating_hold_unit_with_fallback(
@@ -1622,29 +1650,6 @@ fn observe_nongating_hold(
     observe_nongating_hold_unit_with_fallback(context, &unit, reason);
 }
 
-fn is_retryable_capacity_exhausted(
-    journal: &std::path::Path,
-    use_id: &str,
-    outcome: &DrainOutcome,
-) -> bool {
-    if !matches!(outcome, DrainOutcome::Fail { state, .. } if *state == "error") {
-        return false;
-    }
-    let Ok(events) = solstone_core_cortex_client::read_use_events(journal, use_id) else {
-        return false;
-    };
-    let Some(event) = events
-        .iter()
-        .rev()
-        .find(|event| event.get("terminal").and_then(Value::as_bool) == Some(true))
-    else {
-        return false;
-    };
-    event.get("event").and_then(Value::as_str) == Some("error")
-        && event.get("reason_code").and_then(Value::as_str) == Some("local_capacity_exhausted")
-        && event.get("retryable").and_then(Value::as_bool) == Some(true)
-}
-
 #[allow(clippy::too_many_arguments)]
 fn drain_selected(
     context: &ThinkContext,
@@ -1663,6 +1668,8 @@ fn drain_selected(
     if pending.is_empty() {
         return;
     }
+    let blocks = |talent: &str| !SEGMENT_NONGATING_TALENTS.contains(&talent);
+    let failure_blocks = |item: &PendingUse| blocks(&item.name);
     let mut observed_outcomes = Vec::new();
     let batch_result = drain_with_failure_policy(
         context,
@@ -1674,15 +1681,13 @@ fn drain_selected(
             let label = crate::dispatch::item_label(&item.name, item.facet.as_deref());
             observed_outcomes.push((label, item.name.clone(), item.use_id.clone(), outcome));
         },
-        &|item| !SEGMENT_NONGATING_TALENTS.contains(&item.name.as_str()),
+        &failure_blocks,
     );
     let mut retried_successes = Vec::new();
     let mut retried_failures_removed = Vec::new();
     let mut blocked = Vec::new();
     for (label, name, use_id, outcome) in observed_outcomes {
-        if matches!(outcome, DrainOutcome::Fail { .. })
-            && !SEGMENT_NONGATING_TALENTS.contains(&name.as_str())
-        {
+        if matches!(outcome, DrainOutcome::Fail { .. }) && blocks(&name) {
             blocked.push((label.clone(), use_id.clone()));
         }
         let mut effective_use_id = use_id.clone();
@@ -1715,7 +1720,7 @@ fn drain_selected(
                     retry_terminal = Some(r_outcome.clone());
                     log_use_terminal(log, context, segment, stream, r_item, r_outcome);
                 },
-                &|item| !SEGMENT_NONGATING_TALENTS.contains(&item.name.as_str()),
+                &failure_blocks,
             );
             total.timed_out |= retry_result.timed_out;
             if retry_result.failed == 0 && retry_result.success != 0 && !retry_result.timed_out {
@@ -1728,7 +1733,7 @@ fn drain_selected(
             }
         }
         if !retry_succeeded
-            && SEGMENT_NONGATING_TALENTS.contains(&name.as_str())
+            && !blocks(&name)
             && matches!(effective_outcome, DrainOutcome::Fail { .. })
         {
             total.nonblocking_failed_names.push(name.clone());
@@ -1736,37 +1741,10 @@ fn drain_selected(
         if !retry_succeeded
             && SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&name.as_str())
             && let DrainOutcome::Fail { state, .. } = effective_outcome
+            && let OptionalFailure::Hold(reason) =
+                classify_optional_failure(context, &effective_use_id, state)
         {
-            let reason_code = terminal_error_reason_code(&context.journal, &effective_use_id);
-            let skip_hold = state == "cancelled"
-                || context.checkpoint().is_err()
-                || matches!(
-                    reason_code.as_deref(),
-                    Some("trust_lock_busy" | "unit_claimed" | "cancelled")
-                )
-                || reason_code
-                    .as_deref()
-                    .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
-                || is_retryable_capacity_exhausted(
-                    &context.journal,
-                    &effective_use_id,
-                    &effective_outcome,
-                );
-            if !skip_hold {
-                let fallback = if state == "timeout" {
-                    "timeout"
-                } else {
-                    "worker_failed"
-                };
-                observe_nongating_hold(
-                    context,
-                    None,
-                    segment,
-                    stream,
-                    &name,
-                    reason_code.as_deref().unwrap_or(fallback),
-                );
-            }
+            observe_nongating_hold(context, None, segment, stream, &name, &reason);
         }
     }
     let mut final_result = batch_result;
@@ -11481,6 +11459,363 @@ mod transient_detection_retry_tests {
                 .unwrap()
                 .is_pending_transient_retry()
         );
+    }
+
+    /// How the wait reports one use.
+    #[derive(Clone, Copy)]
+    enum End {
+        Finish,
+        Error,
+        Timeout,
+        Lost,
+        WaitFails,
+    }
+
+    /// Uses that end one after another as written: the last line each use's log
+    /// gets, if any, and how its wait ends. One dispatch too many panics.
+    struct Attempts {
+        journal: PathBuf,
+        left: Mutex<VecDeque<(Option<Value>, End)>>,
+        ends: Mutex<BTreeMap<String, End>>,
+    }
+
+    impl Attempts {
+        fn install(
+            ctx: &mut ThinkContext,
+            attempts: impl IntoIterator<Item = (Option<Value>, End)>,
+        ) -> Arc<Self> {
+            let cortex = Arc::new(Self {
+                journal: ctx.journal.clone(),
+                left: Mutex::new(attempts.into_iter().collect()),
+                ends: Mutex::default(),
+            });
+            ctx.cortex = cortex.clone();
+            cortex
+        }
+
+        fn dispatched(&self) -> usize {
+            self.ends.lock().unwrap().len()
+        }
+    }
+
+    impl CortexBoundary for Attempts {
+        fn dispatch(
+            &self,
+            _runtime: &tokio::runtime::Runtime,
+            request: &CortexRequest,
+        ) -> Result<String, DispatchFailure> {
+            let (line, end) = self.left.lock().unwrap().pop_front().expect("one use left");
+            let mut ends = self.ends.lock().unwrap();
+            let use_id = format!("use-{}", ends.len() + 1);
+            let logs = self
+                .journal
+                .join("talents")
+                .join(request.name.replace(':', "--"));
+            std::fs::create_dir_all(&logs).unwrap();
+            let mut log = format!(
+                "{}\n",
+                serde_json::json!({"event":"request","use_id":use_id})
+            );
+            if let Some(line) = line {
+                log.push_str(&format!("{line}\n"));
+            }
+            std::fs::write(logs.join(format!("{use_id}.jsonl")), log).unwrap();
+            ends.insert(use_id.clone(), end);
+            Ok(use_id)
+        }
+
+        fn dispatch_prepared(
+            &self,
+            _: &tokio::runtime::Runtime,
+            _: &CortexRequest,
+            _: Option<&str>,
+            _: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+        ) -> Result<String, DispatchFailure> {
+            unreachable!("segment talents dispatch directly")
+        }
+
+        fn wait(
+            &self,
+            _runtime: &tokio::runtime::Runtime,
+            use_ids: &[String],
+            _deadline: Option<Duration>,
+        ) -> Result<WaitForUsesReport, String> {
+            let mut report = WaitForUsesReport::default();
+            for use_id in use_ids.iter().cloned() {
+                let end_state = match self.ends.lock().unwrap()[&use_id] {
+                    End::Finish => UseEndState::Finish,
+                    End::Error => UseEndState::Error,
+                    End::Timeout => {
+                        report
+                            .timed_out
+                            .push(TimedOutUse::GenuineTimeout { use_id });
+                        continue;
+                    }
+                    End::Lost => {
+                        report
+                            .timed_out
+                            .push(TimedOutUse::LostAtDeadline { use_id });
+                        continue;
+                    }
+                    End::WaitFails => return Err("the wait failed".into()),
+                };
+                let finish_fields = FinishFields::default();
+                report.completed.insert(
+                    use_id,
+                    UseCompletion {
+                        end_state,
+                        finish_fields,
+                    },
+                );
+            }
+            Ok(report)
+        }
+    }
+
+    fn refusal(reason_code: &str, retryable: bool) -> Value {
+        serde_json::json!({
+            "event": "error", "terminal": true, "error": "refused",
+            "reason_code": reason_code, "retryable": retryable,
+        })
+    }
+
+    /// A segment whose entity detection is waiting for its scheduled retry.
+    fn scheduled_detection() -> (tempfile::TempDir, ThinkContext, Unit) {
+        let (root, ctx, unit, _) =
+            setup_retry_context("20261209", "desktop", "090000_60", false, true);
+        let input = work_retry::input::current(&ctx.journal, &unit).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx.journal,
+            &unit,
+            &input,
+            "trust_lock_busy",
+            1_760_000_000_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        (root, ctx, unit)
+    }
+
+    fn held_reason(ctx: &ThinkContext, unit: &Unit) -> Option<String> {
+        let record = work_retry::read(&ctx.journal, &unit.id().unwrap());
+        record
+            .unwrap()
+            .filter(|record| record.held)
+            .map(|record| record.reason)
+    }
+
+    /// Dispatch one selected talent and drain it, second attempt included.
+    fn drain_one(ctx: &ThinkContext, talent: &str) -> ModeResult {
+        let runtime = crate::dispatch::runtime().unwrap();
+        let mut log = RunLogWriter::open(&ctx.journal, &ctx.day, "segment");
+        let by_name = solstone_core_talent_config::load_talent_configs_in(
+            ctx.locale(),
+            &ctx.talent_root,
+            &ctx.apps_root,
+            None,
+            TalentFilter {
+                r#type: None,
+                schedule: Some("segment"),
+                include_disabled: false,
+            },
+        )
+        .unwrap()
+        .into_iter()
+        .map(|config| (config.key.clone(), config))
+        .collect::<BTreeMap<_, _>>();
+        let Ok(AgentDispatch::Pending(item)) = dispatch_agent(
+            ctx,
+            &runtime,
+            &by_name[talent],
+            "090000_60",
+            false,
+            Some("desktop"),
+            false,
+            &[],
+            &mut log,
+        ) else {
+            panic!("{talent} is dispatched");
+        };
+        let mut total = ModeResult::default();
+        drain_selected(
+            ctx,
+            &runtime,
+            &mut vec![item],
+            Some(Duration::from_secs(10)),
+            &mut total,
+            &by_name,
+            "090000_60",
+            false,
+            Some("desktop"),
+            false,
+            &[],
+            &mut log,
+        );
+        total
+    }
+
+    /// An optional failure means the same on a first attempt, on the second one a
+    /// full local model earns, and on a later targeted retry.
+    #[test]
+    fn an_optional_failure_is_judged_the_same_on_every_attempt() {
+        enum Means {
+            Busy,
+            NotTheWork,
+            Held(&'static str),
+        }
+        use Means::{Busy, Held, NotTheWork};
+        let full = || (Some(refusal("local_capacity_exhausted", true)), End::Error);
+        let unmarked = serde_json::json!({
+            "event": "error", "error": "exited", "reason_code": "talent_exited_without_finish",
+        });
+        let rows = [
+            (Some(refusal("trust_lock_busy", false)), End::Error, Busy),
+            (Some(refusal("unit_claimed", false)), End::Error, Busy),
+            (Some(refusal("cancelled", false)), End::Error, NotTheWork),
+            (
+                Some(refusal("confidential_access_ended", false)),
+                End::Error,
+                NotTheWork,
+            ),
+            (
+                Some(refusal("attestation_failed", true)),
+                End::Error,
+                NotTheWork,
+            ),
+            (full().0, End::Error, NotTheWork),
+            (
+                Some(refusal("local_capacity_exhausted", false)),
+                End::Error,
+                Held("local_capacity_exhausted"),
+            ),
+            (full().0, End::WaitFails, Held("local_capacity_exhausted")),
+            (
+                Some(refusal("provider_response_invalid", true)),
+                End::Error,
+                Held("provider_response_invalid"),
+            ),
+            (None, End::Timeout, Held("timeout")),
+            (None, End::Lost, Held("worker_failed")),
+            (None, End::Error, Held("worker_failed")),
+            (Some(unmarked), End::Error, Held("worker_failed")),
+            (Some(refusal("", false)), End::Error, Held("worker_failed")),
+        ];
+        let mut wrong = Vec::new();
+        for (index, (line, end, means)) in rows.into_iter().enumerate() {
+            let held = match means {
+                Held(reason) => Some(reason.to_owned()),
+                Busy | NotTheWork => None,
+            };
+            // A model that is still full on the first attempt earns the second one.
+            let full_again = line == full().0 && matches!(end, End::Error);
+            for second in [false, true] {
+                let (_root, mut ctx, unit) = scheduled_detection();
+                let failure = (line.clone(), end);
+                let attempts = if second || full_again {
+                    vec![full(), failure]
+                } else {
+                    vec![failure]
+                };
+                let expected = attempts.len();
+                let cortex = Attempts::install(&mut ctx, attempts);
+                let total = drain_one(&ctx, "entities:detection");
+                let seen = (
+                    held_reason(&ctx, &unit),
+                    cortex.dispatched(),
+                    total.failed,
+                    total.timed_out,
+                    total.nonblocking_failed_names,
+                );
+                let want = (
+                    held.clone(),
+                    expected,
+                    0,
+                    false,
+                    vec!["entities:detection".to_owned()],
+                );
+                if seen != want {
+                    wrong.push(format!(
+                        "row {index}, second={second}: {seen:?} not {want:?}"
+                    ));
+                }
+            }
+            let (_root, mut ctx, unit) = scheduled_detection();
+            let cortex = Attempts::install(&mut ctx, [(line, end)]);
+            let mut log = RunLogWriter::open(&ctx.journal, &ctx.day, "retry");
+            let result = retry_talent(&ctx, &mut log, &unit).unwrap();
+            let seen = (
+                held_reason(&ctx, &unit),
+                cortex.dispatched(),
+                result.failed,
+                result.deferred_exit,
+            );
+            let busy = matches!(means, Busy);
+            let want = (held, 1, usize::from(!busy), busy);
+            if seen != want {
+                wrong.push(format!("row {index}, targeted: {seen:?} not {want:?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_stopped_targeted_retry_is_not_put_off_as_busy() {
+        let (_root, mut ctx, unit) = scheduled_detection();
+        Attempts::install(
+            &mut ctx,
+            [(Some(refusal("unit_claimed", false)), End::Error)],
+        );
+        ctx.cancel_checkpoint = Arc::new(|| true);
+        let mut log = RunLogWriter::open(&ctx.journal, &ctx.day, "retry");
+        let result = retry_talent(&ctx, &mut log, &unit).unwrap();
+        assert_eq!((result.failed, result.deferred_exit), (1, false));
+        assert_eq!(held_reason(&ctx, &unit), None);
+    }
+
+    /// The worker can put a granted retry back on the schedule and then end
+    /// without an answer. The schedule stands.
+    #[test]
+    fn a_granted_retry_that_ends_silently_leaves_the_schedule_alone() {
+        let (_root, mut ctx, unit) = scheduled_detection();
+        let input = work_retry::input::current(&ctx.journal, &unit).unwrap();
+        let grant = work_retry::Attempt {
+            cause: "owner:1".into(),
+            input,
+            reason: "worker_failed".into(),
+        };
+        ctx.retry = Some((unit.clone(), grant));
+        Attempts::install(&mut ctx, [(None, End::Timeout)]);
+        let mut log = RunLogWriter::open(&ctx.journal, &ctx.day, "retry");
+        let result = retry_talent(&ctx, &mut log, &unit).unwrap();
+        assert_eq!(result.failed, 1);
+        let record = work_retry::read(&ctx.journal, &unit.id().unwrap()).unwrap();
+        assert!(record.unwrap().is_pending_transient_retry());
+    }
+
+    #[test]
+    fn a_required_talents_first_refusal_blocks_the_provider_unless_the_second_succeeds() {
+        let mut blocking = refusal("local_capacity_exhausted", true);
+        blocking["blocking"] = Value::Bool(true);
+        let finish = serde_json::json!({"event":"finish","terminal":true});
+        let failed = || (refusal("provider_response_invalid", false), End::Error);
+        for (talent, (second, end), blocked) in [
+            ("documents", failed(), true),
+            ("documents", (finish, End::Finish), false),
+            ("entities:detection", failed(), false),
+        ] {
+            let (_root, mut ctx, _unit) = scheduled_detection();
+            std::fs::write(
+                ctx.talent_root.join("documents.md"),
+                "{\n\"type\":\"generate\",\"schedule\":\"segment\",\"priority\":10,\"output\":\"json\",\"max_output_tokens\":1024\n}\nprompt",
+            )
+            .unwrap();
+            let attempts = [(Some(blocking.clone()), End::Error), (Some(second), end)];
+            let cortex = Attempts::install(&mut ctx, attempts);
+            let total = drain_one(&ctx, talent);
+            assert_eq!(cortex.dispatched(), 2);
+            assert_eq!(total.provider_blocked, blocked);
+            assert_eq!(total.failed, usize::from(blocked));
+        }
     }
 
     #[test]
