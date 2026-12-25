@@ -229,19 +229,7 @@ pub fn reconcile_daylio_operation_marker(
             )
             .map_err(|e| format!("failed writing segment at {}: {e}", note_path.display()))?;
 
-            let kind_path = seg_dir.join(solstone_core_format::content::IMPORT_KIND_FILENAME);
-            let kind_bytes = serde_json::to_vec(&serde_json::json!({
-                "kind": "notes",
-                "ruleset_version": solstone_core_import::triage::RULESET_VERSION,
-                "reasons": ["note_default"]
-            }))
-            .unwrap_or_default();
-            solstone_core_journal_io::atomic_replace(
-                &kind_path,
-                &kind_bytes,
-                solstone_core_journal_io::AtomicWriteOptions { mode: Some(0o600) },
-            )
-            .map_err(|e| e.to_string())?;
+            solstone_core_import_sources::daylio::write_note_kind(&seg_dir)?;
         }
     }
 

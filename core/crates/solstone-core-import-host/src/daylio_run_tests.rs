@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use solstone_core_import::RegistrySource;
+use solstone_core_import::{RegistrySource, stretch_trash, trash_kinds};
 use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker, NullWireClient};
+use solstone_core_removals::{Action, Surface, Unit};
+use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 use tempfile::TempDir;
 
 use super::{IndexScan, SourceSeams, run_with_seams};
@@ -690,6 +692,446 @@ fn a_whole_daylio_import_recovers_with_its_records() {
     .unwrap();
     assert_eq!(records(), 1);
     assert_eq!(note_text(root, "20260407"), note);
+}
+
+/// A move that stops part way: before any file moves, or once they all have and
+/// nothing that names them is told yet.
+struct Stops<'a> {
+    kind: &'a dyn Kind,
+    moves: bool,
+}
+
+impl Kind for Stops<'_> {
+    fn handles(&self, unit: &Unit) -> bool {
+        self.kind.handles(unit)
+    }
+    fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
+        if self.moves {
+            self.kind.hold(journal, item)
+        } else {
+            Err("stopped".to_owned())
+        }
+    }
+    fn present(&self, journal: &Path, path: &str) -> bool {
+        self.kind.present(journal, path)
+    }
+    fn current_paths(&self, journal: &Path, unit: &Unit, _: &[String]) -> Option<Vec<String>> {
+        self.kind.current_paths(journal, unit, &[])
+    }
+    fn references(&self, _: &Path, _: &Item, _: Change, _: &[String]) -> Result<(), String> {
+        Err("stopped".to_owned())
+    }
+}
+
+/// Run `act` with every kind the trash holds, each one stopping.
+fn stopping<T>(root: &Path, moves: bool, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {
+    trash_kinds::with_kinds(root, |kinds| {
+        let stops: Vec<Stops> = kinds.iter().map(|&kind| Stops { kind, moves }).collect();
+        let stops: Vec<&dyn Kind> = stops.iter().map(|kind| kind as &dyn Kind).collect();
+        act(&stops)
+    })
+}
+
+fn delete_import(root: &Path, id: &str) -> Result<String, TrashError> {
+    solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(root, id, Action::ImportDelete, Surface::Cli)
+    .map(|item| item.id)
+}
+
+fn recover(root: &Path, kinds: &[&dyn Kind], id: &str) -> Result<Item, TrashError> {
+    solstone_core_trash::attach(root, kinds, id, Action::Recover, Surface::Cli)
+}
+
+/// How many things are on their way into the trash or out of it.
+fn moving(root: &Path) -> usize {
+    solstone_core_trash::moving(root).unwrap().len()
+}
+
+/// Which of `words` the note of `segment` on 2026-04-07 holds.
+fn words_in<const N: usize>(root: &Path, segment: &str, words: [&str; N]) -> [bool; N] {
+    let note = format!("chronicle/20260407/import.daylio/{segment}/note_transcript.md");
+    let note = fs::read_to_string(root.join(note)).unwrap_or_default();
+    words.map(|word| note.contains(word))
+}
+
+/// An entry three minutes after [`FIRST_DAY`]'s, so in its note, and one at noon.
+const SAME_NOTE_AND_NOON: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:18,rad,coding,Second Occ,Second body
+2026-04-07,April 7,Tuesday,12:00,rad,coding,Noon Occ,Noon body
+";
+
+/// Two imports with an entry each in one note, both deleted: the items, the
+/// first import's then the second's.
+fn two_deleted_imports_of_one_note(root: &Path) -> [String; 2] {
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    ["20260407_100000", "20260407_110000"].map(|id| delete_import(root, id).unwrap())
+}
+
+fn erase(root: &Path, id: &str) {
+    trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::erase(root, kinds, id, Action::Erase, Surface::Cli)
+    })
+    .unwrap();
+}
+
+const SHARED_NOTE: &str = "chronicle/20260407/import.daylio/091500_300";
+
+/// What says a note is one, and its place in Daylio's stream.
+fn note_records(root: &Path) -> [Option<Vec<u8>>; 2] {
+    ["import_kind.json", "stream.json"].map(|name| fs::read(root.join(SHARED_NOTE).join(name)).ok())
+}
+
+/// How often 2026-04-07 was marked changed, and whether recovering `item` asked for it to be
+/// thought about again.
+fn day_queued(root: &Path, item: &str) -> (u64, bool) {
+    let marker = solstone_core_journal_io::read_health_marker(
+        root,
+        "20260407",
+        solstone_core_journal_io::HealthMarkerKind::Stream,
+    );
+    let marked = match marker.unwrap() {
+        solstone_core_journal_io::HealthMarkerState::Versioned { marker, .. } => marker.generation,
+        _ => 0,
+    };
+    let cause = format!("trash:recover:{item}");
+    let asks = solstone_core_system::owner_ask::read(root).unwrap();
+    let asked = asks
+        .values()
+        .any(|ask| ask.day == "20260407" && ask.cause.as_ref() == Some(&cause));
+    (marked, asked)
+}
+
+/// The first import is back and nothing else is, and Daylio imports go on.
+fn only_the_first_import_is_back(root: &Path) {
+    let bodies = ["First body", "Second body"];
+    assert_eq!(words_in(root, "091500_300", bodies), [true, false]);
+    assert!(note_records(root).iter().all(Option::is_some));
+    // Its own note, and no other place the erased import left.
+    let noon = root.join("chronicle/20260407/import.daylio/120000_300");
+    assert!(solstone_core_segment::owner_deleted(&noon).unwrap());
+    assert_eq!(moving(root), 0);
+    assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 1);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
+#[test]
+fn a_daylio_import_recovers_after_the_other_one_in_its_note_was_erased() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    only_the_first_import_is_back(root);
+}
+
+#[test]
+fn a_stopped_recovery_into_an_erased_daylio_note_is_finished_by_the_sweep() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    stopping(root, true, |kinds| recover(root, kinds, &first)).unwrap_err();
+    assert_eq!(moving(root), 1);
+
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    only_the_first_import_is_back(root);
+}
+
+/// The first import's only entry is in the note the other one took, so nothing else of it can mark
+/// the day.
+#[test]
+fn a_daylio_recovery_queues_the_day_of_the_note_it_shares() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    let (marked, asked) = day_queued(root, &first);
+    assert!(!asked);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert_eq!(day_queued(root, &first), (marked + 1, true));
+}
+
+#[test]
+fn a_daylio_recovery_stopped_before_its_day_was_queued_queues_it_on_the_next_try() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    // A folder where the day's marker goes, so the note is whole again and its day isn't marked.
+    let marker = root.join("chronicle/20260407/health/stream.updated");
+    let aside = root.join("marker");
+    fs::rename(&marker, &aside).unwrap();
+    fs::create_dir(&marker).unwrap();
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap_err();
+    assert!(note_records(root).iter().all(Option::is_some));
+    assert_eq!(moving(root), 1);
+
+    fs::remove_dir(&marker).unwrap();
+    fs::rename(&aside, &marker).unwrap();
+    let (marked, asked) = day_queued(root, &first);
+    assert!(!asked);
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(day_queued(root, &first), (marked + 1, true));
+    only_the_first_import_is_back(root);
+}
+
+#[test]
+fn a_daylio_recovery_that_cannot_give_its_note_a_place_in_the_stream_is_tried_again() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    let stream = root.join("streams/import.daylio.json");
+    let kept = fs::read(&stream).unwrap();
+    fs::write(&stream, "{").unwrap();
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap_err();
+    assert_eq!(moving(root), 1);
+    assert_eq!(words_in(root, "091500_300", ["First body"]), [true]);
+    assert_eq!(note_records(root)[1], None);
+    assert_ne!(import_csv(root, NEXT_DAY, "20260408_090000").0, 0);
+
+    fs::write(&stream, kept).unwrap();
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    only_the_first_import_is_back(root);
+}
+
+/// The first import with its entry back in the journal, and only a removal's marker where its note
+/// was.
+fn an_entry_back_without_its_note(root: &Path) {
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    stopping(root, true, |kinds| recover(root, kinds, &first)).unwrap_err();
+    assert_eq!(moving(root), 1);
+}
+
+fn recompose(root: &Path, segments: &[&str], every: bool) -> Result<(), String> {
+    let segments: Vec<String> = segments.iter().map(|&segment| segment.into()).collect();
+    let returned = [SHARED_NOTE.to_owned()];
+    solstone_core_import_sources::daylio::recompose_daylio_segments(
+        root, &segments, &returned, every,
+    )
+}
+
+#[test]
+fn an_unreadable_daylio_entry_stops_a_returned_note_with_its_marker_in_place() {
+    let journal = test_journal();
+    let root = journal.path();
+    an_entry_back_without_its_note(root);
+    let damaged = root.join("config/daylio-imports/entries/ab_0.json");
+    fs::write(&damaged, "{").unwrap();
+    recompose(root, &[SHARED_NOTE], true).unwrap_err();
+    assert!(solstone_core_segment::owner_deleted(&root.join(SHARED_NOTE)).unwrap());
+    assert!(!root.join(SHARED_NOTE).join("note_transcript.md").exists());
+
+    fs::remove_file(&damaged).unwrap();
+    recompose(root, &[SHARED_NOTE], true).unwrap();
+    assert_eq!(words_in(root, "091500_300", ["First body"]), [true]);
+}
+
+/// An entry can say where it belongs and still not be one that can be read. Its folder keeps the
+/// marker, with nothing beside it, and the import's other note comes back.
+#[test]
+fn a_damaged_daylio_entry_leaves_its_marker_and_the_import_still_recovers() {
+    let journal = test_journal();
+    let root = journal.path();
+    let first =
+        format!("{FIRST_DAY}2026-04-07,April 7,Tuesday,12:00,good,work,Noon Occ,First noon\n");
+    assert_eq!(import_csv(root, &first, "20260407_100000").0, 0);
+    let second = SAME_NOTE_AND_NOON.replace("12:00", "12:03");
+    assert_eq!(import_csv(root, &second, "20260407_110000").0, 0);
+    let [first, second] =
+        ["20260407_100000", "20260407_110000"].map(|id| delete_import(root, id).unwrap());
+    erase(root, &second);
+
+    let entries = Path::new("config/daylio-imports/entries");
+    let held = root.join(".trash").join(&first).join("files").join(entries);
+    let entry = fs::read_dir(&held)
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .find(|entry| {
+            let text = fs::read_to_string(entry.path()).unwrap();
+            text.contains("091500_300")
+        })
+        .unwrap();
+    let damaged = r#"{"day":"20260407","segment":"091500_300","import_id":"20260407_100000"}"#;
+    fs::write(entry.path(), damaged).unwrap();
+
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert_eq!(moving(root), 0);
+    let back = fs::read_to_string(root.join(entries).join(entry.file_name())).unwrap();
+    assert_eq!(back, damaged);
+    let folder = root.join(SHARED_NOTE);
+    assert!(solstone_core_segment::owner_deleted(&folder).unwrap());
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+    let noon = ["First noon", "Noon body"];
+    assert_eq!(words_in(root, "120000_300", noon), [true, false]);
+    for name in ["import_kind.json", "stream.json"] {
+        let noon = root.join("chronicle/20260407/import.daylio/120000_300");
+        assert!(noon.join(name).is_file(), "{name}");
+    }
+}
+
+/// Delete a stretch of 2026-04-07 that holds `notes` notes, and say its id.
+fn delete_notes(root: &Path, from: &str, to: &str, notes: usize) -> String {
+    let at = |time: &str| stretch_trash::parse_wall(&format!("2026-04-07T{time}")).unwrap();
+    let outcome = stretch_trash::trash(root, at(from), at(to), Surface::Cli, false)
+        .unwrap()
+        .unwrap();
+    assert_eq!((outcome.moved, outcome.refused.len()), (notes, 0));
+    outcome.stretch.id
+}
+
+#[test]
+fn a_daylio_import_recovers_into_a_note_deleted_and_erased_on_its_own() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    let first = delete_import(root, "20260407_100000").unwrap();
+    let stretch = delete_notes(root, "09:10", "09:20", 1);
+    let note = &solstone_core_trash::stretch_members(root, &stretch).unwrap()[0];
+    assert!(matches!(note.unit, Unit::Segment { .. }));
+    erase(root, &note.id);
+
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    let bodies = ["First body", "Second body"];
+    assert_eq!(words_in(root, "091500_300", bodies), [true, false]);
+    assert!(note_records(root).iter().all(Option::is_some));
+    assert_eq!(words_in(root, "120000_300", ["Noon body"]), [true]);
+    assert_eq!(moving(root), 0);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
+#[test]
+fn a_recovered_daylio_import_gives_a_note_without_its_kind_one() {
+    let journal = test_journal();
+    let root = journal.path();
+    let (id, _, _) = two_imports_sharing_a_segment(root);
+    fs::remove_file(root.join(SHARED_NOTE).join("import_kind.json")).unwrap();
+    let item = delete_import(root, &id).unwrap();
+    assert!(note_records(root)[0].is_none());
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &item)).unwrap();
+    assert!(note_records(root).iter().all(Option::is_some));
+}
+
+#[test]
+fn a_returned_daylio_note_with_something_beside_its_marker_changes_no_note() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+    an_entry_back_without_its_note(root);
+    let beside = root.join(SHARED_NOTE).join("audio.flac");
+    fs::write(&beside, "left").unwrap();
+    let live = "chronicle/20260408/import.daylio/091500_300";
+    let note = root.join(live).join("note_transcript.md");
+    fs::write(&note, "as it was").unwrap();
+    recompose(root, &[live, SHARED_NOTE], true).unwrap_err();
+    assert_eq!(fs::read_to_string(&note).unwrap(), "as it was");
+    assert!(beside.exists());
+    assert!(!root.join(SHARED_NOTE).join("note_transcript.md").exists());
+}
+
+#[test]
+fn a_daylio_import_back_in_a_live_note_changes_only_its_words() {
+    let journal = test_journal();
+    let root = journal.path();
+    let (id, _, note) = two_imports_sharing_a_segment(root);
+    // As an earlier version wrote it.
+    fs::write(root.join(SHARED_NOTE).join("import_kind.json"), "{}").unwrap();
+    let records = note_records(root);
+    assert!(records.iter().all(Option::is_some));
+    let bodies = ["First body", "Second body"];
+    let item = delete_import(root, &id).unwrap();
+    assert_eq!(words_in(root, "091500_300", bodies), [false, true]);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &item)).unwrap();
+    assert_eq!(note_text(root, "20260407"), note);
+    assert_eq!(note_records(root), records);
+}
+
+#[test]
+fn erasing_a_daylio_import_leaves_the_note_it_only_shares() {
+    let journal = test_journal();
+    let root = journal.path();
+    let (id, _, _) = two_imports_sharing_a_segment(root);
+    let item = delete_import(root, &id).unwrap();
+    let (note, records) = (note_text(root, "20260407"), note_records(root));
+    assert!(note.contains("Second body"));
+    assert!(records.iter().all(Option::is_some));
+    // What the owner said of something in that note.
+    solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+    let activity = serde_json::json!({
+        "id": "walk",
+        "title": "Walk",
+        "activity": "walk",
+        "segments": ["091500_300"],
+        "media_corrections": [{
+            "key": {
+                "day": "20260407",
+                "stream": "import.daylio",
+                "segment": "091500_300",
+                "artifact_selector": "photo.jpg",
+            },
+            "action": "pinned",
+            "timestamp": "2026-04-07T10:00:00Z",
+        }],
+    });
+    let activities = root.join("facets/work/activities/20260407.jsonl");
+    fs::create_dir_all(activities.parent().unwrap()).unwrap();
+    fs::write(&activities, format!("{activity}\n")).unwrap();
+    erase(root, &item);
+    let kept = fs::read_to_string(&activities).unwrap();
+    assert!(kept.contains("photo.jpg"), "{kept}");
+    assert_eq!(note_text(root, "20260407"), note);
+    assert_eq!(note_records(root), records);
+}
+
+#[test]
+fn a_daylio_import_waits_for_the_other_one_in_its_note_still_in_the_trash() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    let bodies = ["First body", "Second body"];
+    let back = |id: &str| trash_kinds::with_kinds(root, |kinds| recover(root, kinds, id));
+    assert!(matches!(back(&first), Err(TrashError::Held(_))));
+    assert_eq!(moving(root), 0);
+    assert_eq!(words_in(root, "091500_300", bodies), [false, false]);
+    back(&second).unwrap();
+    assert_eq!(words_in(root, "091500_300", bodies), [false, true]);
+    back(&first).unwrap();
+    assert_eq!(words_in(root, "091500_300", bodies), [true, true]);
+}
+
+#[test]
+fn a_recovered_daylio_import_joins_what_a_newer_import_put_in_its_note() {
+    let journal = test_journal();
+    let root = journal.path();
+    let [first, second] = two_deleted_imports_of_one_note(root);
+    erase(root, &second);
+    // The same entry again, and another in the same note.
+    let newer = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,First Occ,First body
+2026-04-07,April 7,Tuesday,09:19,good,work,Newer Occ,Newer body
+";
+    let again = import_csv(root, newer, "20260407_120000");
+    assert_eq!(again.0, 0, "{}", again.1);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    let note = note_text(root, "20260407");
+    assert_eq!(
+        ["First body", "Newer body", "Second body"].map(|body| note.matches(body).count()),
+        [1, 1, 0]
+    );
+    assert_eq!(moving(root), 0);
 }
 
 #[test]

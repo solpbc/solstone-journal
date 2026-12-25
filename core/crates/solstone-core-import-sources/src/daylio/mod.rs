@@ -463,11 +463,30 @@ fn stored_entries(dir: &std::path::Path, every: bool) -> Result<Vec<StoredOccurr
     Ok(entries)
 }
 
+/// Say in a note's own folder that it is a note.
+pub fn write_note_kind(segment: &std::path::Path) -> Result<(), String> {
+    let bytes = serde_json::to_vec(&serde_json::json!({
+        "kind": "notes",
+        "ruleset_version": solstone_core_import::triage::RULESET_VERSION,
+        "reasons": ["note_default"]
+    }))
+    .map_err(|error| error.to_string())?;
+    solstone_core_journal_io::atomic_replace(
+        segment.join(solstone_core_format::content::IMPORT_KIND_FILENAME),
+        &bytes,
+        solstone_core_journal_io::AtomicWriteOptions { mode: Some(0o600) },
+    )
+    .map_err(|error| error.to_string())
+}
+
 /// Recompose journal chronicle files for Daylio segments from remaining occurrence files.
-/// With `every`, an entry that can't be read stops it before any note changes.
+/// With `every`, an entry that can't be read stops it before any note changes. `returned` are the
+/// segments a recovered import has a place in again: the marker of a removal gives way there to a
+/// note.
 pub fn recompose_daylio_segments(
     journal: &std::path::Path,
     segments: &[String],
+    returned: &[String],
     every: bool,
 ) -> Result<(), String> {
     use std::fs;
@@ -478,6 +497,24 @@ pub fn recompose_daylio_segments(
             .entry((stored.day, stored.segment))
             .or_default()
             .push(stored.occurrence);
+    }
+
+    for segment in returned {
+        // With no entry that can be read there is no note to put back, and a marker stays.
+        let has_entry = segment
+            .strip_prefix("chronicle/")
+            .and_then(|place| place.split_once(&format!("/{STREAM}/")))
+            .is_some_and(|(day, key)| occs_by_seg.contains_key(&(day.into(), key.into())));
+        if !has_entry {
+            continue;
+        }
+        // Free and live places are written as they are. One still being removed, or with
+        // something beside its marker, stops this before any note changes.
+        let arrival = solstone_core_segment::reclaim_for_arrival(&journal.join(segment))
+            .map_err(|error| error.to_string())?;
+        if arrival == solstone_core_segment::Arrival::Removing {
+            return Err(format!("{segment} is still being removed"));
+        }
     }
 
     for segment_path in segments {
@@ -507,6 +544,14 @@ pub fn recompose_daylio_segments(
                         file.display_receipt.as_deref(),
                     )
                     .map_err(|e| e.detail)?;
+                }
+                // A folder that was emptied lost its kind too.
+                let kind = seg_dir.join(solstone_core_format::content::IMPORT_KIND_FILENAME);
+                if returned.contains(segment_path)
+                    && !solstone_core_journal_io::paths::path_lexists(&kind)
+                        .map_err(|error| error.to_string())?
+                {
+                    write_note_kind(&seg_dir)?;
                 }
             }
             _ => {
