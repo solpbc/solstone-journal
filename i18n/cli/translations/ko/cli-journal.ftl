@@ -1462,7 +1462,7 @@ journal.cli.journal.facet.doctor.references.command = 다시 찾을 수 있게 �
 
 journal.cli.journal.facet.doctor.references.failed = 참조를 스캔하지 못했습니다: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = 구간에 다음 패싯의 이름이 있지만, 이 패싯들은 존재하지 않으며 더 이상 쓰지 않는 이름으로 기록되어 있지도 않습니다. 선택한 패싯만 볼 수 있는 에이전트는 이 자료를 볼 수 없지만, 그 밖에는 모두 볼 수 있습니다:
+journal.cli.journal.facet.doctor.references.missing = 구간에 다음 패싯의 이름이 있지만, 이 패싯들은 존재하지 않으며 더 이상 쓰지 않는 이름으로 기록되어 있지도 않습니다. 이 자료를 볼 수 없는 것은 선택한 패싯만 보도록 제한된 에이전트뿐입니다:
 
 journal.cli.journal.facet.doctor.registered.none = 등록한 선언 없는 패싯이 없습니다.
 
