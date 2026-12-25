@@ -1673,7 +1673,7 @@
   color: var(--ink-soft);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 960px) {
   .act-media-card { background: var(--cream-bright); }
 }
 
@@ -2013,8 +2013,16 @@
     }
   }
 
-  function isMobile() {
-    return window.matchMedia ? window.matchMedia('(max-width: 700px)').matches : false;
+  // Up to here the panel is a sheet over the list, as the styles above draw it.
+  const SHEET_WIDTH = '(max-width: 960px)';
+  const PHONE_WIDTH = '(max-width: 700px)';
+
+  function opensAsSheet() {
+    return window.matchMedia ? window.matchMedia(SHEET_WIDTH).matches : false;
+  }
+
+  function onPhone() {
+    return window.matchMedia ? window.matchMedia(PHONE_WIDTH).matches : false;
   }
 
   function renderInlineBackticks(value) {
@@ -2412,7 +2420,7 @@
     const wrap = document.querySelector('[data-timeline-wrap]');
     if (!wrap) return;
     const lanes = Number(wrap.getAttribute('data-lanes')) || 1;
-    const narrow = window.matchMedia?.('(max-width: 960px)').matches;
+    const narrow = opensAsSheet();
     wrap.classList.toggle('act-timeline-wrap--stacked', narrow || (wrap.clientWidth - 50) / lanes < 240);
   }
 
@@ -2523,7 +2531,7 @@
     }
 
     // Time scale calculation
-    const hourHeight = isMobile() ? 70 : 78;
+    const hourHeight = onPhone() ? 70 : 78;
     let minMinute = 8 * 60;
     let maxMinute = 18 * 60;
 
@@ -2804,7 +2812,7 @@
     if (!panelArea) return;
 
     const items = state.view?.items || [];
-    const mobile = isMobile();
+    const sheet = opensAsSheet();
 
     const backdrop = document.querySelector('[data-panel-backdrop]');
     const syncBackdrop = (show) => {
@@ -2812,7 +2820,7 @@
     };
 
     // Reconcile dialog role
-    if (mobile && state.selectedId) {
+    if (sheet && state.selectedId) {
       panelArea.setAttribute('role', 'dialog');
       panelArea.setAttribute('aria-modal', 'true');
     } else {
@@ -2821,13 +2829,13 @@
     }
 
     if (openForm()) {
-      syncBackdrop(mobile);
+      syncBackdrop(sheet);
       return;
     }
 
     if (!state.selectedId || (!items.length && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
       syncBackdrop(false);
-      if (mobile) {
+      if (sheet) {
         panelArea.hidden = true;
         panelArea.innerHTML = '';
       } else {
@@ -2847,13 +2855,14 @@
     const item = found || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
     if (!item) {
       syncBackdrop(false);
+      panelArea.hidden = sheet;
       panelArea.innerHTML = '';
       return;
     }
-    syncBackdrop(mobile);
+    syncBackdrop(sheet);
 
     let phtml = '';
-    if (mobile) {
+    if (sheet) {
       phtml += `<div class="act-panel-top"><div class="act-panel-grab"></div><button type="button" class="act-btn" data-copy-key="sheet-close" data-close-sheet>${esc(STRINGS['sheet-close'])}</button></div>`;
     }
     phtml += `<div class="act-panel-scroll">`;
@@ -2959,7 +2968,7 @@
     if (item.segments?.length) {
       const count = item.segments.length;
       const shown = state.expandedEvidence ? item.segments : item.segments.slice(0, 4);
-      const openKey = mobile ? 'evidence-open-narrow' : 'evidence-open';
+      const openKey = onPhone() ? 'evidence-open-narrow' : 'evidence-open';
       let eitems = '';
       shown.forEach(seg => {
         const key = seg.key || '';
@@ -3250,7 +3259,7 @@
   }
 
   function panelStepHtml(html) {
-    const top = isMobile() ? '<div class="act-panel-top"><div class="act-panel-grab"></div></div>' : '';
+    const top = opensAsSheet() ? '<div class="act-panel-top"><div class="act-panel-grab"></div></div>' : '';
     return `${top}<div class="act-panel-step">${html}</div>`;
   }
 
@@ -4694,7 +4703,7 @@
     historyPush(window.location.pathname + window.location.search + hash);
     keepingPlace(document.querySelector('.act-main'), renderMain);
     renderPanel();
-    if (isMobile()) {
+    if (opensAsSheet()) {
       document.querySelector('[data-panel-area]')?.focus();
     } else if (byKeyboard) {
       document.querySelector('[data-panel-area]')?.focus({ preventScroll: true });
@@ -4793,13 +4802,15 @@
 
     // Media query listener
     if (window.matchMedia) {
-      const mql = window.matchMedia('(max-width: 700px)');
       const onMediaChange = () => { if (live()) renderPanel(); };
-      if (typeof mql.addEventListener === 'function') {
-        ctx.on(mql, 'change', onMediaChange);
-      } else if (typeof mql.addListener === 'function') {
-        mql.addListener(onMediaChange);
-        ctx.onDispose(() => mql.removeListener?.(onMediaChange));
+      for (const width of [SHEET_WIDTH, PHONE_WIDTH]) {
+        const mql = window.matchMedia(width);
+        if (typeof mql.addEventListener === 'function') {
+          ctx.on(mql, 'change', onMediaChange);
+        } else if (typeof mql.addListener === 'function') {
+          mql.addListener(onMediaChange);
+          ctx.onDispose(() => mql.removeListener?.(onMediaChange));
+        }
       }
     }
 
@@ -4846,7 +4857,7 @@
         return;
       }
 
-      // Backdrop click on mobile sheet. A tap inside the panel often
+      // Backdrop click on the sheet. A tap inside the panel often
       // re-renders it before this runs, detaching the tapped element, so
       // where the tap landed is read from the path the event took, not from
       // the target's current ancestors. A click the router has already taken
@@ -4856,7 +4867,7 @@
       // they are opening.
       const path = e.composedPath();
       const landedIn = (sel) => path.some((node) => typeof node.matches === 'function' && node.matches(sel));
-      if (isMobile() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('.act-media-viewer') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
+      if (opensAsSheet() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('.act-media-viewer') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
         closePanel();
       }
     });

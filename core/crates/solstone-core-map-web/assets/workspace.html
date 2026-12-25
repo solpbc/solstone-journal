@@ -37,6 +37,26 @@
   font-size: 20px;
 }
 
+/* The map's own buttons and scale come drawn for a light page. */
+@media (prefers-color-scheme: dark) {
+  .map-canvas .leaflet-bar a {
+    background-color: var(--paper);
+    border-bottom-color: var(--hairline-2);
+    color: var(--ink);
+  }
+  .map-canvas .leaflet-bar a:hover,
+  .map-canvas .leaflet-bar a:focus {
+    background-color: var(--orange-wash);
+  }
+  .map-canvas .leaflet-bar a.leaflet-disabled {
+    background-color: var(--cream-bright);
+    color: var(--ink-faint);
+  }
+  .map-canvas .leaflet-control-scale-line {
+    text-shadow: none;
+  }
+}
+
 .map-page-head {
   margin: 0 0 var(--space-4);
   display: flex;
@@ -1290,18 +1310,37 @@ button.map-month-row:hover { background: var(--cream); }
     return notes;
   }
 
+  const isPhotoDevice = (device) => device.platform === "photo" || device.word_key === "photo";
+
+  // Photos can reach a day from more than one library. Where they were taken is
+  // one thing to the owner, so the day has one card for all of them.
+  function withPhotosTogether(devices) {
+    const photos = devices.filter(isPhotoDevice);
+    if (photos.length < 2) return devices;
+    const total = (key) => photos.reduce((sum, device) => sum + Number(device[key] || 0), 0);
+    const times = (key) => photos.map((device) => device[key]).filter(Boolean).sort((a, b) => Date.parse(a.utc) - Date.parse(b.utc));
+    const together = {
+      ...photos[0],
+      readings: total("readings"),
+      visits: total("visits"),
+      interrupted_segments: total("interrupted_segments"),
+      first: times("first")[0],
+      last: times("last").pop(),
+    };
+    return devices.flatMap((device) => (device === photos[0] ? together : isPhotoDevice(device) ? [] : device));
+  }
+
   function renderDevice(device, day) {
     const counts = [];
     if (device.readings) counts.push(plural(device.readings, "reading"));
     // The heading already counts check-ins, which are not visits.
-    const photos = device.platform === "photo" || device.word_key === "photo";
-    if (device.visits && device.platform !== "check_in") counts.push(plural(device.visits, photos ? "photo" : "visit"));
+    const isPhoto = isPhotoDevice(device);
+    if (device.visits && device.platform !== "check_in") counts.push(plural(device.visits, isPhoto ? "photo" : "visit"));
     if (device.first && device.last && device.readings > 1) {
       const displayDay = rangeDay(device.first, device.last, day);
       counts.push(window.JournalI18n.render('journal.window.map.date.time.range', [['first', String(moment(device.first, displayDay))], ['last', String(moment(device.last, displayDay))]]));
     }
     const notes = deviceNotes(device).map((note) => `<p class="map-muted">${note}</p>`).join("");
-    const isPhoto = device.platform === "photo" || device.word_key === "photo";
     const isCheckIn = device.platform === "check_in";
     const photoCount = Math.max(1, Number(device.visits || 0) + Number(device.readings || 0));
     const heading = escapeHtml(
@@ -1965,7 +2004,7 @@ button.map-month-row:hover { background: var(--cream); }
           ${data.unread ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.window.explanation.your.journal.couldn.t.read.part')}</p>` : ""}
         </section>
       </div>
-      ${devices.map((device) => renderDevice(device, data.day)).join("")}
+      ${withPhotosTogether(devices).map((device) => renderDevice(device, data.day)).join("")}
       ${accuracy}
       <section class="map-card"><details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.this.is.drawn')}</summary>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.your.journal.draws.this.from.the')}</p>

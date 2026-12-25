@@ -111,7 +111,7 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, views = {}, language = '', undatedLanguage = '' }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, views = {}, language = '', undatedLanguage = '' }) {
   const doc = new Document();
   if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
@@ -153,7 +153,9 @@ async function createPage({ items, url = `https://journal.example/app/activities
     removeEventListener(type, fn) { winListeners[type] = (winListeners[type] || []).filter((l) => l !== fn); },
     dispatchEvent(event) { (winListeners[event.type] || []).forEach((fn) => fn(event)); },
     matchMedia: (query) => ({
-      matches: narrow && query.includes('max-width'),
+      matches: width === null
+        ? narrow && query.includes('max-width')
+        : (query.includes('max-width') ? width <= parseFloat(query.split(':')[1]) : width >= parseFloat(query.split(':')[1])),
       addEventListener: (_, fn) => turns.push(fn),
       removeEventListener() {},
     }),
@@ -759,6 +761,25 @@ test('on a narrow screen, a tap outside the sheet still closes it', async () => 
   await env.click(env.doc.body);
   assert.strictEqual(env.panel().querySelector('[data-action-correct]'), null);
   assert.strictEqual(env.win.location.hash, '');
+});
+
+test('at tablet width the opened activity is a sheet with its own way to close, and nothing is left when it closes', async () => {
+  const env = await createPage({ items: [activity()], width: 834 });
+  const backdrop = env.doc.querySelector('[data-panel-backdrop]');
+  assert.strictEqual(backdrop.hidden, false, 'the list behind is dimmed');
+  assert.strictEqual(env.panel().getAttribute('aria-modal'), 'true');
+  await env.click(env.panel().querySelector('[data-close-sheet]'));
+  assert.strictEqual(env.win.location.hash, '', 'the activity is closed');
+  assert.strictEqual(backdrop.hidden, true);
+  assert.strictEqual(env.panel().hidden, true, 'no empty panel stays over the list');
+});
+
+test('on a desktop the panel stays beside the list, with nothing dimmed', async () => {
+  const env = await createPage({ items: [activity()], width: 1280 });
+  assert.strictEqual(env.doc.querySelector('[data-panel-backdrop]').hidden, true);
+  assert.strictEqual(env.panel().querySelector('[data-close-sheet]'), null);
+  await env.click(env.doc.body);
+  assert.strictEqual(env.win.location.hash, '#work/standup', 'a click elsewhere leaves it open');
 });
 
 test('on a narrow screen, a tap the page is already leaving on leaves the sheet', async () => {

@@ -118,6 +118,12 @@ input, select, textarea, button {
   border: 1px solid var(--hairline);
 }
 
+/* A browser's own hint grey is fixed, and too dark to read on a dark field. */
+::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
 input[type="checkbox"], input[type="radio"], input[type="range"] {
   accent-color: var(--orange-ink);
 }
@@ -251,11 +257,11 @@ body.has-managed-dialog .workspace {
 }
 
 #status-instrument .status-icon:hover {
-  background: color-mix(in srgb, var(--surface-dark) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 #status-instrument .status-icon:active {
-  background: color-mix(in srgb, var(--surface-dark) 10%, transparent);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 #status-instrument .status-icon.error {
@@ -298,11 +304,11 @@ body.has-managed-dialog .workspace {
 }
 
 .status-pane-footer-link:hover {
-  background: color-mix(in srgb, var(--surface-dark) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .status-pane-footer-link:active {
-  background: color-mix(in srgb, var(--surface-dark) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* Diagnostic console opens inside the wide-layout content rectangle. */
@@ -373,7 +379,7 @@ body.has-managed-dialog .workspace {
 
 .diagnostic-console-actions button:hover,
 .diagnostic-console-entry button:hover {
-  background: color-mix(in srgb, var(--surface-dark) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .diagnostic-console-close {
@@ -408,7 +414,7 @@ body.has-managed-dialog .workspace {
 }
 
 .diagnostic-console-tabs button[aria-selected="true"] {
-  background: color-mix(in srgb, var(--surface-dark) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   border-color: var(--ink-faint);
 }
 
@@ -571,11 +577,11 @@ body.has-managed-dialog .workspace {
 }
 
 .status-pane-history-item:hover {
-  background: color-mix(in srgb, var(--surface-dark) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .status-pane-history-item:active {
-  background: color-mix(in srgb, var(--surface-dark) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* X-09: 12x15 on a phone. The one control in this block gets a real target. */
@@ -665,12 +671,12 @@ body.has-managed-dialog .workspace {
 
 .app-rail-link:hover,
 .app-dock-link:hover {
-  background: color-mix(in srgb, var(--surface-dark) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .app-rail-link:active,
 .app-dock-link:active {
-  background: color-mix(in srgb, var(--surface-dark) 10%, transparent);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .app-rail-link.is-current,
@@ -2767,6 +2773,16 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
   .facet-mark:not(.facet-mark--dot) {
     background: color-mix(in srgb, var(--fc, var(--orange)) 24%, var(--paper));
     border-color: color-mix(in srgb, var(--fc, var(--orange)) 52%, var(--hairline-2));
+  }
+  /* A facet can be nearly black. The ring is what shows its dot on a dark page. */
+  .facet-mark--dot,
+  .act-block-dot,
+  .act-scope-dot,
+  .entity-facet-dot,
+  .entity-hero-facet-dot,
+  .exp-facet-dot,
+  .week-facet-dot {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
   }
 }
 

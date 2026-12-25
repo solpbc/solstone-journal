@@ -2662,7 +2662,7 @@
 .exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
 .exp-share-overlay[hidden] { display: none; }
 .exp-share-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); }
-.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
 .exp-share-sheet--compact { width: min(560px, 100%); }
 .exp-share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
 .exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; }
@@ -2726,7 +2726,7 @@
 .exp-share-signin { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; max-width: 520px; }
 .exp-share-signin h3 { margin: 0; }
 .exp-share-signin p { margin: 0; line-height: 1.45; }
-.exp-share-dialog { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-dialog { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
 .exp-share-dialog h2 { margin: 0; font-size: 1.05rem; }
 .exp-share-join { width: min(520px, calc(100% - 2rem)); }
 .exp-share-join-title { overflow-wrap: anywhere; }

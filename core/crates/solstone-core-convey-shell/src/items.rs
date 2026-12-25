@@ -4797,7 +4797,16 @@ fn extract_import_segment_items(
                 snippet,
                 media_url: None,
                 audio_url,
-                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+                day_href: day_href_for(
+                    day,
+                    stream,
+                    seg_key,
+                    Some(if is_audio_stream {
+                        "audio"
+                    } else {
+                        "transcript"
+                    }),
+                ),
             }]
         }
         _ => Vec::new(),
@@ -5191,7 +5200,7 @@ fn extract_live_generic_items(
             snippet,
             media_url: None,
             audio_url,
-            day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            day_href: day_href_for(day, stream, seg_key, Some("audio")),
         });
     }
 
@@ -6674,7 +6683,7 @@ mod tests {
         );
         assert_eq!(
             direct_row["day_href"],
-            "/app/memories/20261201?stream=_default#090000_300/transcript"
+            "/app/memories/20261201?stream=_default#090000_300/audio"
         );
         assert!(trs.iter().any(|r| r["source_label"] == "Granola"));
 

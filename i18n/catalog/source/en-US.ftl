@@ -2290,9 +2290,9 @@ journal.window.entities.window.explanation.look.like.an.id = look like an ID
 
 journal.window.facets.activities.calendar.scheduled.title = on your calendar then: { $meeting_title }
 
-journal.window.facets.activities.edit.scope.helper = stays as you wrote it, applies to overlapping activities in other facets, and updates their write-ups and this day's daily briefing.
+journal.window.facets.activities.edit.scope.helper = what you write here stays as you wrote it. saving updates this day's briefing. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
 
-journal.window.facets.activities.edit.scope.helper.body = stays as you wrote it.
+journal.window.facets.activities.edit.scope.helper.body = what you write here stays as you wrote it.
 
 journal.window.facets.activities.empty.facet.day = nothing in { $facet_name } on this day
 

@@ -991,6 +991,18 @@ test('a stop off the map says so, a photo says it is one, and a record to look i
   assert.ok(unreadable.querySelector('.map-link') && !unreadable.querySelector('.map-link').closest('details'));
 });
 
+test("photos from two libraries share one card, and a day's other devices keep theirs", async () => {
+  const photo = (visits) => ({ phrase: 'a photo', word: 'photo', word_key: 'photo', platform: 'photo', readings: 0, visits });
+  const { elements, page } = await run({ pathname: '/app/map/20261002', responses: {
+    '/app/map/api/day/20261002': { ...day, devices: [photo(1), day.devices[0], photo(4)] },
+  } });
+  const heads = [...elements['map-view-root'].querySelectorAll('.map-device-head')].map(shownText);
+  assert.strictEqual(heads.length, 2);
+  const count = (n) => page.JournalI18n.render('journal.window.map.device.from.photo', [['quantity', page.JournalI18n.cardinalQuantity(n)]]);
+  assert.ok(heads[0].includes(count(5)) && heads[0].includes('5'), heads[0]);
+  assert.ok(!heads[1].includes(count(5)) && !heads[1].includes(count(1)), heads[1]);
+});
+
 test('a stop that rests on many entries keeps their links behind one more line', async () => {
   const segments = (count) => Array.from({ length: count }, (_, index) => readingsAt(clockAt(index * 5)).segments[0]);
   const links = async (count) => {

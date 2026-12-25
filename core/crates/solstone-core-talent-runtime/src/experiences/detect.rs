@@ -25,8 +25,9 @@ use crate::{
 };
 
 use super::prefilter::{
-    DayPool, OpenPrevExperience, PoolItem, format_hm, format_iso_day, humanize_stream_label,
-    is_computer_activity, load_day_multi_facet_pool, strip_location_preposition, truncate_chars,
+    DayPool, OpenPrevExperience, PoolItem, collapse_whitespace, format_hm, format_iso_day,
+    humanize_stream_label, is_computer_activity, load_day_multi_facet_pool,
+    strip_location_preposition, truncate_chars,
 };
 
 /// Path under `chronicle/<day>/health/experience-candidates/<facet>.json`.
@@ -1027,17 +1028,86 @@ fn derive_split_title_hint(subgroup: &[PoolItem], fallback: &str) -> String {
     if raw.is_empty() {
         return fallback.to_owned();
     }
-    let first_clause = raw
-        .split(['.', '!', '?', '\n'])
-        .next()
-        .unwrap_or(&raw)
-        .trim();
-    let words: Vec<&str> = first_clause.split_whitespace().take(8).collect();
-    if words.is_empty() {
+    let title = first_phrases(&raw, 72);
+    if title.is_empty() {
         fallback.to_owned()
     } else {
-        truncate_chars(&words.join(" "), 72)
+        title
     }
+}
+
+/// A period after one of these belongs to the name that follows it.
+const NAME_TITLES: &[&str] = &["dr", "mr", "mrs", "ms", "prof", "st"];
+
+/// Words that lead on to something, so a title never stops on one.
+const LEADING_ON: &str = "a about after an and as at before between but by during for from her his in \
+    including into its my of on or our over that the their then through to via when where which \
+    while who whose with your";
+
+/// The first sentence, whole when it fits. A longer one ends at its last comma
+/// that fits, or, with none far enough in, at a word, and then says it was cut.
+fn first_phrases(text: &str, max_chars: usize) -> String {
+    // A shorter opening ("On Friday,") says too little to be a title.
+    const MIN_PHRASE_CHARS: usize = 24;
+
+    let line = text.trim().lines().next().unwrap_or_default();
+    let ends_sentence = |at: usize, mark: char| {
+        let rest = &line[at + mark.len_utf8()..];
+        match mark {
+            '。' | '！' | '？' => true,
+            '!' | '?' => rest.is_empty() || rest.starts_with(char::is_whitespace),
+            // Not the period in a number, an address, "p.m." or a name.
+            '.' => {
+                let word = line[..at].split_whitespace().next_back().unwrap_or("");
+                rest.is_empty()
+                    || rest.starts_with(char::is_whitespace)
+                        && !rest.trim_start().starts_with(char::is_lowercase)
+                        && word.chars().count() > 1
+                        && !NAME_TITLES.contains(&word.to_lowercase().as_str())
+            }
+            _ => false,
+        }
+    };
+    let end = line
+        .char_indices()
+        .find(|(at, c)| ends_sentence(*at, *c))
+        .map_or(line.len(), |(at, _)| at);
+    let sentence = collapse_whitespace(&line[..end]);
+    if sentence.chars().count() <= max_chars {
+        return sentence;
+    }
+
+    // One character past the limit, so a comma or space right there still counts.
+    let fits: Vec<char> = sentence.chars().take(max_chars + 1).collect();
+    let phrase_end = (MIN_PHRASE_CHARS..fits.len())
+        .rev()
+        .find(|&at| match fits[at] {
+            '，' | '；' => true,
+            ',' | ';' => sentence.chars().nth(at + 1).is_none_or(char::is_whitespace),
+            _ => false,
+        });
+    if let Some(at) = phrase_end {
+        return fits[..at].iter().collect::<String>().trim_end().to_owned();
+    }
+
+    // Room for the mark that says it goes on.
+    let Some(space) = fits[..max_chars].iter().rposition(|c| *c == ' ') else {
+        return truncate_chars(&sentence, max_chars);
+    };
+    let mut words: Vec<String> = fits[..space]
+        .iter()
+        .collect::<String>()
+        .split(' ')
+        .map(str::to_owned)
+        .collect();
+    while words.len() > 1
+        && words
+            .last()
+            .is_some_and(|word| LEADING_ON.split(' ').any(|on| on == word.to_lowercase()))
+    {
+        words.pop();
+    }
+    format!("{}…", words.join(" "))
 }
 
 /// Deterministic Stage 1A post-processor enforcing single-facet scope,
@@ -2672,6 +2742,50 @@ mod tests {
     // ---- An all-empty Stage 1A replaces the day's untouched automatic rows.
 
     const EMPTY_DAY: &str = "20260304";
+
+    #[test]
+    fn a_title_taken_from_a_description_ends_where_a_phrase_does() {
+        let title = |description: &str| {
+            let item = sample_item(
+                "PE01",
+                "personal",
+                "watch-audio",
+                "social",
+                12 * 3600,
+                13 * 3600,
+                vec![],
+                description,
+            );
+            derive_split_title_hint(&[item], "fallback")
+        };
+        for (description, expected) in [
+            // The first sentence, whole when it fits.
+            (
+                "Planned the spring garden with Maya over a long lunch. Then walked home.",
+                "Planned the spring garden with Maya over a long lunch",
+            ),
+            // A period in a number, a time or a name doesn't end it.
+            (
+                "Met Dr. Rosa T. Alvarez at 4.30 p.m. to go over the plan. She agreed.",
+                "Met Dr. Rosa T. Alvarez at 4.30 p.m. to go over the plan",
+            ),
+            // A longer one ends at its last comma that fits.
+            (
+                "Walked the harbor with Maya and her sister, stopping for coffee and photos along the old pier.",
+                "Walked the harbor with Maya and her sister",
+            ),
+            // An opening of a word or two isn't a title, and neither is a stop on "with the".
+            (
+                "On Friday, compared two kitchen layouts and the drawers with the installer from the shop",
+                "On Friday, compared two kitchen layouts and the drawers…",
+            ),
+            ("  ", "fallback"),
+        ] {
+            let got = title(description);
+            assert_eq!(got, expected, "{description}");
+            assert!(got.chars().count() <= 72, "{got}");
+        }
+    }
 
     fn empty_day_ref(id: &str) -> ActivityRef {
         ActivityRef {

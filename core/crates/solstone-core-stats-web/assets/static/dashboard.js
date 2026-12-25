@@ -54,7 +54,7 @@
     'var(--gold)',
     'var(--orange)',
     'var(--danger)',
-    'var(--surface-dark)',
+    'var(--ink)',
     'var(--success)',
     'var(--ink-soft)'
   ];
@@ -474,7 +474,7 @@
     const base = WARM_CATEGORICAL_BASE[index % WARM_CATEGORICAL_BASE.length];
     if (cycle === 0) return base;
     const percent = Math.max(25, 100 - Math.ceil(cycle / 2) * 18);
-    const target = cycle % 2 === 1 ? 'var(--surface-dark)' : 'var(--paper)';
+    const target = cycle % 2 === 1 ? 'var(--ink)' : 'var(--paper)';
     return `color-mix(in srgb, ${base} ${percent}%, ${target})`;
   }
 

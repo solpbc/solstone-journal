@@ -506,8 +506,8 @@
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--surface-dark);
-  color: var(--ink-on-dark);
+  background: var(--ink);
+  color: var(--paper);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 0.75em;
@@ -630,8 +630,8 @@
   bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--surface-dark);
-  color: var(--ink-on-dark);
+  background: var(--ink);
+  color: var(--paper);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 0.75em;
@@ -1056,6 +1056,14 @@
   width: 14px;
   height: 14px;
   border-radius: 2px;
+}
+
+/* A facet's own color can be nearly black. The edge is what shows it on a dark page. */
+@media (prefers-color-scheme: dark) {
+  .stack-segment:not(.input, .reasoning, .output, .audio, .screen),
+  .legend-color {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
 }
 
 /* Responsive */

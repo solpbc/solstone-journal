@@ -68,6 +68,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the status view, if you'd replaced a damaged original with a good copy, "move original file to the trash" could still move the good copy until your journal's next check. now your journal checks the file again when you press the button, and moves it only if it's damaged.
 - in Burmese, a heading that takes more than one line now has clear space between its lines. before, the marks under one line could run into the marks above the next.
 - on a phone, in Burmese, the marks above and below the letters in the bar at the bottom are no longer cut off.
+- on a tablet or in a narrow window, an activity you open on the activities view now has a close button, the list behind it is dimmed, and a tap outside closes it. before, only the back button or the escape key did, and with nothing open, a strip of the empty panel covered the last row.
+- in dark mode, marks that were drawn nearly black now show: a dark facet's bars on the stats view, its dot on the entities view and in "your week", and the voice quality dots on the speakers view. before, those dots read backwards, with the filled ones darker than the empty ones.
+- in dark mode, the map view's zoom buttons are no longer bright white, and the share screen no longer has a pale glow around it. hints inside empty fields are easier to read.
+- in dark mode, the folder you chose on the entities view now stands out, and an item in the side rail changes shade as you press it.
+- on the memories view, dragging from the side rail or the edge of the screen could slide an open entry away and leave the page blank. now it stays put.
+- on the items view, opening a recording in the memories view now shows what was said. before, it could open on a description of your screen.
+- until its story is written, an experience can have a title taken from one of its activities. that title now ends at a sentence or a comma where it can, and shows "…" when it's cut short. before, it stopped after eight words, sometimes in the middle of a name.
+- on the map view, a day's photos are now on one card with the total. before, photos from two libraries made two cards.
+- when you edit an activity, the note above the form now says which of your changes carry over to overlapping activities in other facets. before, it read as if all of them did.
 
 ## [2.0.121] - 2026-12-25
 
