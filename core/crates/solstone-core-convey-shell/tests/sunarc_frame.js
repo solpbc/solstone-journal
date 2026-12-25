@@ -6,6 +6,7 @@
 // checked against the worked numbers the in-browser smoke page (assets/static/tests/sunarc.html)
 // also carries. The smoke page stays the place for DOM, timers and listeners.
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

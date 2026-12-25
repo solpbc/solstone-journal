@@ -7,6 +7,7 @@
 // before the target's), focus that moves only to shown elements, and a moved
 // clock. The view's lifetime is the real view contract's (store.js, views.js).
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');

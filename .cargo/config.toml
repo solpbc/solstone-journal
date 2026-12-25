@@ -1,5 +1,6 @@
 # Every node process a cargo test starts preloads the test guard: bounded
-# assertion messages, and a watchdog that kills a runaway harness. See
+# assertion messages, and a watchdog that kills a runaway harness. A harness
+# also loads it itself, for a run straight from node. See
 # tests/node/solstone-node-test-guard.js. A NODE_OPTIONS or NODE_PATH already
 # set in the environment wins.
 [env]

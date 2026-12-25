@@ -5,6 +5,10 @@
 // A harness runs the page's own read store and view contract beside home's
 // source, then mounts home the way the page does.
 
+// Every harness that loads this file gets the test guard, also when it is run
+// straight from node instead of through cargo.
+require('../../../../tests/node/solstone-node-test-guard.js');
+
 const fs = require('fs');
 const path = require('path');
 

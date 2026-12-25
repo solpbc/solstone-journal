@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+// Every harness that loads this file gets the test guard, also when it is run
+// straight from node instead of through cargo.
+require('../../../../tests/node/solstone-node-test-guard.js');
+
 const { webcrypto } = require('crypto');
 const fs = require('node:fs');
 const path = require('node:path');

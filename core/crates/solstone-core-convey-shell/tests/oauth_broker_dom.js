@@ -3,6 +3,7 @@
 
 'use strict';
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

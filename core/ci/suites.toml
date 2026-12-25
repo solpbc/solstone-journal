@@ -5967,6 +5967,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-repository-contracts::repository_node_harness_guard"
+package = "solstone-core-repository-contracts"
+target = "repository_node_harness_guard"
+set = "policy"
+areas = ["repository"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-repository-contracts::repository_payload_inventory"
 package = "solstone-core-repository-contracts"
 target = "repository_payload_inventory"

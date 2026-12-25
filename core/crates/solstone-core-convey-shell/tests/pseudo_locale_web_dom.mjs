@@ -5,6 +5,7 @@
 // dashboard (shell chrome, copy tables, all 26 APP_REGISTRY views, agents,
 // and /init) plus non-default Fluent select branches and dynamic JS probes.
 
+import '../../../../tests/node/solstone-node-test-guard.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

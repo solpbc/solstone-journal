@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-// Preloaded into every node process a cargo test starts, through NODE_OPTIONS
-// in .cargo/config.toml. It keeps a failing or runaway DOM harness from taking
-// the machine down with it:
+// Loaded by every node process a cargo test starts, through NODE_OPTIONS in
+// .cargo/config.toml, and by the harnesses themselves, so one run straight from
+// node has it too. journal_catalog_dom.js and view_runtime.js load it for the
+// harnesses that use them; any other harness requires it before node's assert.
+// It keeps a failing or runaway DOM harness from taking the machine down:
 //
 // - A failed strict assertion reports a bounded description of its values.
 //   node's own message inspects both sides 1000 levels deep, and a fake DOM

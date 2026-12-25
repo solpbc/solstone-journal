@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! The node test guard (`tests/node/solstone-node-test-guard.js`, preloaded
-//! through `.cargo/config.toml`) keeps a failing or runaway DOM harness from
-//! exhausting the machine. Each script here is bounded on its own, so a missing
-//! guard fails these tests instead of taking the host down.
+//! The node test guard (`tests/node/solstone-node-test-guard.js`) keeps a
+//! failing or runaway DOM harness from exhausting the machine. Cargo preloads it
+//! through `.cargo/config.toml`, and each harness loads it for a run straight
+//! from node. Each script here is bounded on its own, so a missing guard fails
+//! these tests instead of taking the host down.
 
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};

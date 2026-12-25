@@ -8,6 +8,7 @@
 // emits all rendered DOM text nodes, aria/title/placeholder/alt attrs, and
 // document metadata as JSON for strict unbracketed-text checking.
 
+import '../../../../tests/node/solstone-node-test-guard.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

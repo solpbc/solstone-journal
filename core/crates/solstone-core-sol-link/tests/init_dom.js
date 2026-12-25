@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const nodeAssert = require('assert');
 const fs = require('fs');
 const path = require('path');

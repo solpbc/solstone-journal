@@ -9,6 +9,7 @@
 // Every compare of two elements is `assert.ok(a === b, …)`: a failing case
 // reports a line, never a diff of the page.
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
