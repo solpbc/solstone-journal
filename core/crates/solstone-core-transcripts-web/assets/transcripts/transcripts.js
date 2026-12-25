@@ -6216,7 +6216,7 @@
       const calendarEvents = Array.isArray(calendar.events) ? calendar.events : [];
       if (calendarEvents.length > 0) {
         const items = calendarEvents.slice(0, 12).map(event => {
-          const when = `${signalTimestampLabel(event.dtStart)}${event.dtEnd ? ' - ' + signalTimestampLabel(event.dtEnd) : ''}`;
+          const when = window.JournalFormat.clockSpan(signalTimestampLabel(event.dtStart), signalTimestampLabel(event.dtEnd));
           const timing = event.seen_count > 1
             ? window.JournalI18n.render('journal.window.transcripts.signals.calendar.repeated', [
               ...transcriptCount('visits', event.seen_count), ['range', when],

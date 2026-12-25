@@ -1100,7 +1100,7 @@ async function main() {
   const deepDay = deferred();
   dayResponses.push(deepDay.promise);
   outputResponses.push(Promise.resolve({format: 'md', content: 'saved output', display_content: 'localized output'}));
-  runResponses.push(Promise.resolve({id: 'with-output', day: '20260109', name: 'talent', output_file: 'saved.txt', events: []}));
+  runResponses.push(Promise.resolve({id: 'with-output', day: '20260109', name: 'talent', output_file: 'saved.txt', events: [{event: 'finish'}]}));
   const deepDayRequests = requests.filter((url) => url.startsWith('/app/thinking/api/talents/20260109')).length;
   window.location.hash = '#runs/20260109/talent/with-output';
   thinking.routeThinkingHash('history');
@@ -1128,7 +1128,7 @@ async function main() {
   assert.strictEqual(outputTab.hidden, true, 'day-only route hides prior output tab');
   assert.strictEqual(words.hidden, true, 'day-only route hides the prior run words');
 
-  runResponses.push(Promise.resolve({id: 'same-run', day: '20260113', name: 'talent-a', output_file: 'same.txt', events: []}));
+  runResponses.push(Promise.resolve({id: 'same-run', day: '20260113', name: 'talent-a', output_file: 'same.txt', events: [{event: 'finish'}]}));
   window.location.hash = '#runs/20260113/talent-a/same-run';
   thinking.routeThinkingHash('history');
   await settle();
@@ -1230,7 +1230,7 @@ async function main() {
   nodes.get('thinkingRunsPromptClose').emit('click');
   assert.strictEqual((documentListeners.keydown || []).length, 0, 'close button removes the Escape listener');
 
-  runResponses.push(Promise.resolve({id: 'output-before-failure', day: '20260103', name: 'talent', output_file: 'old.txt', events: []}));
+  runResponses.push(Promise.resolve({id: 'output-before-failure', day: '20260103', name: 'talent', output_file: 'old.txt', events: [{event: 'finish'}]}));
   window.location.hash = '#runs/20260103/talent/output-before-failure';
   thinking.routeThinkingHash('history');
   await settle();
@@ -1787,10 +1787,37 @@ async function main() {
   assert.ok(order.every((at, index) => at > (index ? order[index - 1] : -1)), 'in reading order');
   assert.ok(!/confidence|a1/.test(words.innerHTML), 'without the scores and ids');
   assert.ok(oneByTag(nodes.get('thinkingRunsOutputPanel'), 'pre').textContent.includes('confidence'), 'which stay in the stored text');
+  assert.ok(!nodes.get('thinkingRunsLogPanel').textContent.includes('no log'), 'nothing says a run that wrote left nothing');
+  assert.strictEqual(logTab.hidden, true, 'an empty log has no tab');
+  assert.strictEqual(outputTab.attributes['aria-selected'], 'true', 'so the stored text is the open one');
   technical.open = true;
   thinking.routeThinkingHash('history');
   await settle();
   assert.strictEqual(technical.open, true, 'the same run drawn again keeps the details open');
+
+  // Every run of a kind on a day saves to the same place, so the file can hold
+  // a later run's words.
+  for (const [id, run, file, shown] of [
+    ['failed-then-retried', {failed: true, output_file: 'a.md', events: [{event: 'error', error: 'provider unavailable'}]}, 'the retry wrote this', ''],
+    ['skipped-then-run', {output_file: 'b.md', events: [{event: 'finish', skip_reason: 'no_input'}]}, 'a later run wrote this', ''],
+    ['written-over', {output_file: 'c.md', events: [{event: 'finish', output: 'the first run wrote this'}]}, 'the second run wrote this', 'the first run wrote this'],
+    ['still-its-own', {output_file: 'd.md', events: [{event: 'finish', output: 'its own words\n'}]}, 'its own words', 'in the journal language'],
+    ['kept-no-words', {output_file: 'e.md', events: [{event: 'finish'}]}, 'only in the file', 'in the journal language'],
+  ]) {
+    const before = outputResponses.length;
+    outputResponses.push(Promise.resolve({format: 'md', content: file, display_content: 'in the journal language'}));
+    runResponses.push(Promise.resolve({id, day: '20260204', name: 'talent', status: 'completed', failed: false, ...run}));
+    window.location.hash = `#runs/20260204/talent/${id}`;
+    thinking.routeThinkingHash('history');
+    for (let i = 0; i < 4; i += 1) await settle();
+    assert.strictEqual(words.hidden ? '' : words.innerHTML, shown, id);
+    assert.ok(!nodes.get('thinkingRunsOutputPanel').textContent.includes(shown ? 'second run' : 'wrote this'), `${id}: the stored text is its own too`);
+    if (outputResponses.length > before) outputResponses.pop();
+  }
+  window.location.hash = '#runs/20260204/pulse/wrote-words';
+  thinking.routeThinkingHash('history');
+  await settle();
+  await settle();
   for (const [stored, shown] of [
     ['', ''], ['plain words', 'plain words'], ['[a note](/x) and more', '[a note](/x) and more'],
     ['{"title":"cut sho', ''], ['[{"id":1}]', ''], ['{"decisions":[]}', ''],
@@ -1799,7 +1826,7 @@ async function main() {
   // A saved text that arrives after another run opened belongs to neither.
   const lateOutput = deferred();
   outputResponses.push(lateOutput.promise);
-  runResponses.push(Promise.resolve({id: 'slow-text', day: '20260204', name: 'talent', output_file: 'slow.md', events: []}));
+  runResponses.push(Promise.resolve({id: 'slow-text', day: '20260204', name: 'talent', output_file: 'slow.md', events: [{event: 'finish'}]}));
   window.location.hash = '#runs/20260204/talent/slow-text';
   thinking.routeThinkingHash('history');
   await settle();

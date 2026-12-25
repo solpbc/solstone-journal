@@ -889,6 +889,9 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   });
   context.self = window;
   loadWindowCatalog(context);
+  const plainFormat = window.JournalFormat;
+  vm.runInContext(fs.readFileSync(path.join(env.shellDir, 'date_format.js'), 'utf8'), context);
+  window.JournalFormat = { ...plainFormat, clockSpan: window.JournalFormat.clockSpan };
   for (const name of ['api.js', 'store.js', 'continuity.js', 'moves.js', 'views.js', 'writes.js', 'router.js', 'focus.js', 'journal-web-host.js']) {
     // The router needs it where the shell has it.
     if (name === 'moves.js' && !fs.existsSync(path.join(env.shellDir, name))) continue;

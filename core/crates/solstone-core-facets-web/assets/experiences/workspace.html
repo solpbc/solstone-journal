@@ -3551,6 +3551,7 @@
       // Create cancel
       if (target.closest('[data-exp-create-cancel]')) {
         closeForm();
+        focusInSight('[data-exp-back]', '[data-exp-new]');
         return;
       }
     });

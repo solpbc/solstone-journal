@@ -3038,16 +3038,35 @@ window.SolViews.register('thinking', (() => {
       }
       panel.appendChild(item);
     });
-    if (!panel.children.length) {
+    if (!panel.children.length && !thinkingRunWritten(run) && !thinkingRunFiled(run)) {
       const empty = document.createElement('p');
       empty.textContent = window.JournalI18n.render('journal.window.thinking.tooltip.this.run.left.no.log');
       panel.appendChild(empty);
     }
   }
 
+  function thinkingRunLast(run) {
+    return Array.isArray(run.events)
+      ? run.events.findLast((event) => event.event === 'error' || event.event === 'finish')
+      : undefined;
+  }
+
+  // A saved file has one place, and a later run writes over it. Only a run
+  // that finished may speak from it.
+  function thinkingRunFiled(run) {
+    const last = thinkingRunLast(run);
+    return Boolean(run.output_file) && run.failed !== true && last?.event === 'finish' && !last.skip_reason;
+  }
+
+  // What the run itself wrote, kept in its last event.
+  function thinkingRunWritten(run) {
+    const output = thinkingRunLast(run)?.output;
+    return typeof output === 'string' ? output.trim() : '';
+  }
+
   // A structured answer's own words, in reading order. The rest of it, such as
   // scores and the ids it chose, stays in the stored text.
-  const RUN_WORD_FIELDS = ['title', 'one_sentence', 'summary', 'activity_summary', 'narrative', 'body', 'full_details', 'yesterday', 'needs_you', 'needs_attention'];
+  const RUN_WORD_FIELDS = ['title', 'one_sentence', 'summary', 'activity_summary', 'overview', 'narrative', 'body', 'full_details', 'points', 'yesterday', 'needs_you', 'needs_attention'];
   const RUN_WORD_HEADINGS = {
     yesterday: 'journal.window.date.yesterday',
     needs_you: 'journal.window.thinking.copy.needs.attention',
@@ -3067,10 +3086,12 @@ window.SolViews.register('thinking', (() => {
       const value = answer?.[field];
       const text = typeof value === 'string' ? value.trim() : '';
       if (text) return [field === 'title' ? `### ${text}` : text];
-      const lines = Array.isArray(value) && RUN_WORD_HEADINGS[field]
-        ? value.map((line) => String((typeof line === 'string' ? line : line?.text) || '').trim()).filter(Boolean)
+      const lines = Array.isArray(value)
+        ? value.map((line) => String((typeof line === 'string' ? line : line?.text ?? line?.point) || '').trim()).filter(Boolean)
         : [];
-      return lines.length ? [`#### ${window.JournalI18n.render(RUN_WORD_HEADINGS[field])}`, lines.map((line) => `- ${line}`).join('\n')] : [];
+      if (!lines.length) return [];
+      const heading = RUN_WORD_HEADINGS[field];
+      return [...(heading ? [`#### ${window.JournalI18n.render(heading)}`] : []), lines.map((line) => `- ${line}`).join('\n')];
     }).join('\n\n');
   }
 
@@ -3097,24 +3118,24 @@ window.SolViews.register('thinking', (() => {
   // The words a run wrote, or why there are none yet. A run that failed for a
   // reason only its log gives opens the log.
   function renderThinkingRunOutcome(run) {
-    const events = Array.isArray(run.events) ? run.events : [];
-    const last = events.findLast((event) => event.event === 'error' || event.event === 'finish');
-    const written = typeof last?.output === 'string' ? last.output : '';
+    const last = thinkingRunLast(run);
+    const written = thinkingRunWritten(run);
+    const filed = thinkingRunFiled(run);
     const truncated = run.failed === true && typeof last?.error === 'string'
       && last.error.endsWith('the model reached its output ceiling before its JSON answer was complete');
     const technical = $('thinkingRunsTechnical');
     technical.hidden = false;
     technical.open = run.failed === true && !truncated;
-    $('thinkingRunsOutputTab').hidden = !run.output_file && !written;
+    $('thinkingRunsOutputTab').hidden = !filed && !written;
     renderThinkingStoredText(written);
     if (run.status === 'running') {
       showThinkingRunNotes('journal.window.thinking.visible.text.this.run.is.still.in.progress', 'journal.window.thinking.visible.text.check.back.soon');
     } else if (truncated) {
       showThinkingRunNotes('journal.window.thinking.runs.answer.truncated');
-    } else if (run.output_file) {
-      loadThinkingOutput();
     } else {
       showThinkingRunWords(thinkingRunWords(written));
+      // A document's file also has it in the journal's language.
+      if (filed && (!written || /\.md$/i.test(run.output_file))) loadThinkingOutput(written);
     }
   }
 
@@ -3167,7 +3188,9 @@ window.SolViews.register('thinking', (() => {
     if (again) return;
     renderThinkingRunOutcome(run);
     renderThinkingRunLog(run);
-    activateThinkingRunDetailTab('thinkingRunsLogTab', 'history');
+    const logged = $('thinkingRunsLogPanel').children.length > 0;
+    $('thinkingRunsLogTab').hidden = !logged;
+    activateThinkingRunDetailTab(logged ? 'thinkingRunsLogTab' : 'thinkingRunsOutputTab', 'history');
   }
 
   function clearThinkingRunRenderState() {
@@ -3252,32 +3275,35 @@ window.SolViews.register('thinking', (() => {
     $('thinkingRunsOutputPanel')?.replaceChildren(text);
   }
 
-  function renderThinkingOutput(payload) {
+  function renderThinkingOutput(payload, written = '') {
     const raw = String(payload.content || '');
+    const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
+    // The file says something else now: a later run wrote it.
+    if (written && body(raw).trim() !== body(written).trim()) return;
     renderThinkingStoredText(raw);
-    showThinkingRunWords(payload.format === 'md'
-      ? (payload.display_content ?? raw).replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
-      : thinkingRunWords(raw));
+    showThinkingRunWords(payload.format === 'md' ? body(payload.display_content ?? raw) : thinkingRunWords(raw));
   }
 
-  function loadThinkingOutput() {
+  // The words in the run's saved file. A run that kept its own words, passed
+  // here, shows those until the file proves to be the same text.
+  function loadThinkingOutput(written = '') {
     const run = state.runsDetail;
     if (!run?.output_file || !run.day) return;
     const key = thinkingCacheKey('output', {day: run.day, file: run.output_file});
     const cached = readThinkingCache('output', key);
     if (cached) {
-      renderThinkingOutput(cached);
+      renderThinkingOutput(cached, written);
       return;
     }
-    showThinkingRunNotes('journal.window.thinking.visible.text.loading.output');
+    if (!written) showThinkingRunNotes('journal.window.thinking.visible.text.loading.output');
     const encoded = String(run.output_file).split('/').map(encodeThinkingSegment).join('/');
     // Another run can be open by the time the text arrives.
     const current = () => state.runsDetail === run;
     loadThinkingRequest(
       'output', key,
       () => ctx.read(`/app/thinking/api/output/${run.day}/${encoded}?presentation=owner`),
-      (payload) => { if (current()) renderThinkingOutput(payload); },
-      () => { if (current()) showThinkingRunNotes('journal.window.thinking.visible.text.couldn.t.load.that.output'); },
+      (payload) => { if (current()) renderThinkingOutput(payload, written); },
+      () => { if (current() && !written) showThinkingRunNotes('journal.window.thinking.visible.text.couldn.t.load.that.output'); },
     );
   }
 

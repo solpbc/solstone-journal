@@ -140,6 +140,9 @@ let cases = 0;
 cases += 1;
 {
   const page = journalContext({ document: { documentElement: { lang: 'de' } }, removalDay: (key) => key });
+  for (const file of ['journal_clock.js', 'date_format.js']) {
+    vm.runInContext(fs.readFileSync(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', file), 'utf8'), page, { filename: file });
+  }
   for (const name of ['noticeRegisteredLabel', 'removalSegmentTime', 'stretchWall', 'stretchBounds', 'trashClock', 'trashBackupRetry']) {
     const from = html.indexOf(`function ${name}(`);
     assert.ok(from > 0, `${name} is on the page`);
@@ -149,6 +152,12 @@ cases += 1;
     stretchBounds('2026-12-22T14:05', '2026-12-22T15:35'), stretchBounds('2026-12-22T14:05', '2026-12-23T01:10'),
     trashClock('14:05'), trashBackupRetry('2026-12-22T14:05:00')]`, page);
   for (const time of shown) assert.match(time, /\b14:05\b/);
+  assert.ok(shown[2].endsWith(', 14:05–15:35'), shown[2]);
+  // Where the clock has two halves, a stretch inside one says which once.
+  page.window.JournalI18n.formatLocale = 'en-US';
+  const stretch = (from, to) => vm.runInContext(`stretchBounds('2026-12-22T${from}', '2026-12-22T${to}')`, page);
+  assert.ok(stretch('14:05', '15:35').endsWith(', 2:05–3:35 PM'), stretch('14:05', '15:35'));
+  assert.ok(stretch('11:05', '15:35').endsWith(', 11:05 AM–3:35 PM'), stretch('11:05', '15:35'));
 }
 
 // What erases today or tomorrow is marked as soon in every language.
