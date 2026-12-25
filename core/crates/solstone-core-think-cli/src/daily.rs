@@ -2,9 +2,9 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::{Map, Value};
-use solstone_core_talent_config::TalentFilter;
 #[cfg(test)]
 use solstone_core_talent_config::load_talent_configs;
+use solstone_core_talent_config::{TalentConfig, TalentFilter};
 
 use crate::context::{DispatchFailure, ThinkContext};
 use crate::dispatch::{
@@ -14,73 +14,73 @@ use crate::dispatch::{
 use crate::helpers;
 use crate::run_log::RunLogWriter;
 
-fn skip_historical_entity_daily(
-    context: &ThinkContext,
-    talent_key: &str,
-    facet: &str,
-    from_scratch: bool,
-) -> bool {
-    solstone_core_system::daily_coverage::HISTORICAL_ENTITY_DAILY_TALENTS.contains(&talent_key)
-        && !from_scratch
-        && !context.retry.as_ref().is_some_and(|(unit, _)| {
-            matches!(
-                unit,
-                solstone_core_system::work_retry::Unit::Daily {
-                    talent,
-                    facet: unit_facet,
-                    ..
-                } if talent == talent_key && unit_facet.as_deref() == Some(facet)
-            )
-        })
-        && !solstone_core_system::daily_coverage::historical_entity_daily_applies(
-            &context.journal,
-            &context.day,
-            talent_key,
-            Some(facet),
-        )
+/// The units one daily talent has: each declared facet in turn, or the day once.
+fn units_of<'a>(config: &TalentConfig, facets: &'a [String]) -> Vec<Option<&'a str>> {
+    if config.metadata.get("multi_facet") == Some(&Value::Bool(true)) {
+        facets.iter().map(|facet| Some(facet.as_str())).collect()
+    } else {
+        vec![None]
+    }
 }
 
-fn skip_historical_experience_daily(
+/// Why this run leaves a unit out, or `None` when it doesn't. An owner's
+/// rebuild lists its units by this rule before any of them runs, and every run
+/// asks it again as it comes to each unit. A granted retry is for one unit, and
+/// `queue_daily` drops any other that passes here.
+fn skip_reason(
     context: &ThinkContext,
-    talent_key: &str,
+    config: &TalentConfig,
     facet: Option<&str>,
+    active_facets: &std::collections::BTreeSet<String>,
     from_scratch: bool,
-) -> bool {
-    solstone_core_system::daily_coverage::HISTORICAL_EXPERIENCE_DAILY_TALENTS.contains(&talent_key)
-        && !from_scratch
-        && !context.retry.as_ref().is_some_and(|(unit, _)| {
-            matches!(
-                unit,
-                solstone_core_system::work_retry::Unit::Daily {
-                    talent,
-                    facet: unit_facet,
-                    ..
-                } if talent == talent_key && unit_facet.as_deref() == facet
-            )
-        })
-        && !solstone_core_system::daily_coverage::historical_backfill_daily_applies(
-            &context.journal,
-            &context.day,
-            talent_key,
-            facet,
+) -> Option<&'static str> {
+    use solstone_core_system::daily_coverage;
+    let talent = config.key.as_str();
+    let inactive = match facet {
+        Some(facet) => {
+            config.metadata.get("always") != Some(&Value::Bool(true))
+                && !active_facets.contains(facet)
+        }
+        None => talent == "experiences_detect" && active_facets.is_empty(),
+    };
+    if inactive {
+        return Some("no_active_facets");
+    }
+    // A unit asked for by name, or with the whole day, runs on any day.
+    let retried = context.retry.as_ref().is_some_and(|(unit, _)| {
+        matches!(
+            unit,
+            solstone_core_system::work_retry::Unit::Daily {
+                talent: asked,
+                facet: asked_facet,
+                ..
+            } if asked == talent && asked_facet.as_deref() == facet
         )
-}
-
-/// Whether this run leaves the day's morning briefing alone: the day is one
-/// that is owed none, and nothing asked for it by name.
-fn briefing_not_owed(context: &ThinkContext, from_scratch: bool) -> bool {
-    !from_scratch
-        && !context.retry.as_ref().is_some_and(|(unit, _)| {
-            matches!(
-                unit,
-                solstone_core_system::work_retry::Unit::Daily { talent, .. }
-                    if talent == "morning_briefing"
-            )
-        })
-        && !solstone_core_system::daily_coverage::morning_briefing_applies(
-            &context.journal,
-            &context.day,
-        )
+    });
+    if from_scratch || retried {
+        return None;
+    }
+    let (journal, day) = (&context.journal, &context.day);
+    if facet.is_none()
+        && talent == "morning_briefing"
+        && !daily_coverage::morning_briefing_applies(journal, day)
+    {
+        return Some("historical_day");
+    }
+    // What these days earn is read across all of history at once, when the
+    // walk has no more of it to do.
+    if facet.is_some()
+        && daily_coverage::HISTORICAL_ENTITY_DAILY_TALENTS.contains(&talent)
+        && !daily_coverage::historical_entity_daily_applies(journal, day, talent, facet)
+    {
+        return Some("historical_backfill_span");
+    }
+    if daily_coverage::HISTORICAL_EXPERIENCE_DAILY_TALENTS.contains(&talent)
+        && !daily_coverage::historical_backfill_daily_applies(journal, day, talent, facet)
+    {
+        return Some("historical_backfill");
+    }
+    None
 }
 
 /// Port of `thinking.py:2086-2556`.
@@ -167,44 +167,14 @@ pub(crate) fn run(
             if excluded(config, stream) {
                 continue;
             }
-            if config.metadata.get("multi_facet") == Some(&Value::Bool(true)) {
-                for facet in &facets {
-                    if config.metadata.get("always") == Some(&Value::Bool(true))
-                        || active_facets.contains(facet)
-                    {
-                        if skip_historical_entity_daily(context, &config.key, facet, from_scratch) {
-                            continue;
-                        }
-                        if skip_historical_experience_daily(
-                            context,
-                            &config.key,
-                            Some(facet),
-                            from_scratch,
-                        ) {
-                            continue;
-                        }
-                        rebuild_targets.push(solstone_core_journal_io::DailyUnitIdentity::new(
-                            &context.day,
-                            &config.key,
-                            Some(facet.clone()),
-                        ));
-                    }
+            for facet in units_of(config, &facets) {
+                if skip_reason(context, config, facet, &active_facets, from_scratch).is_none() {
+                    rebuild_targets.push(solstone_core_journal_io::DailyUnitIdentity::new(
+                        &context.day,
+                        &config.key,
+                        facet.map(str::to_owned),
+                    ));
                 }
-            } else {
-                if config.key == "morning_briefing" && briefing_not_owed(context, from_scratch) {
-                    continue;
-                }
-                if config.key == "experiences_detect" && active_facets.is_empty() {
-                    continue;
-                }
-                if skip_historical_experience_daily(context, &config.key, None, from_scratch) {
-                    continue;
-                }
-                rebuild_targets.push(solstone_core_journal_io::DailyUnitIdentity::new(
-                    &context.day,
-                    &config.key,
-                    None,
-                ));
             }
         }
         rebuild_targets.sort();
@@ -242,81 +212,11 @@ pub(crate) fn run(
             if excluded(&config, stream) {
                 continue;
             }
-            if config.metadata.get("multi_facet") == Some(&Value::Bool(true)) {
-                for facet in &facets {
-                    if config.metadata.get("always") != Some(&Value::Bool(true))
-                        && !active_facets.contains(facet)
-                    {
-                        log_skip(log, context, &config.key, "no_active_facets", Some(facet));
-                        continue;
-                    }
-                    // What these days earn is read across all of history at
-                    // once, when the walk has no more of it to do.
-                    if skip_historical_entity_daily(context, &config.key, facet, from_scratch) {
-                        log_skip(
-                            log,
-                            context,
-                            &config.key,
-                            "historical_backfill_span",
-                            Some(facet),
-                        );
-                        continue;
-                    }
-                    if skip_historical_experience_daily(
-                        context,
-                        &config.key,
-                        Some(facet),
-                        from_scratch,
-                    ) {
-                        log_skip(
-                            log,
-                            context,
-                            &config.key,
-                            "historical_backfill",
-                            Some(facet),
-                        );
-                        continue;
-                    }
-                    let queued = queue_daily(
-                        context,
-                        log,
-                        &runtime,
-                        &config,
-                        Some(facet),
-                        from_scratch,
-                        &mut pending,
-                        &mut group_result,
-                    );
-                    if let Err(error) = queued {
-                        record_preparation_failure(
-                            log,
-                            context,
-                            &config.key,
-                            Some(facet),
-                            &error,
-                            &mut group_result,
-                        );
-                    }
-                    drain_if_full(
-                        context,
-                        log,
-                        &runtime,
-                        &mut pending,
-                        &mut group_result,
-                        max_concurrency,
-                    );
-                }
-            } else {
-                if config.key == "morning_briefing" && briefing_not_owed(context, from_scratch) {
-                    log_skip(log, context, &config.key, "historical_day", None);
-                    continue;
-                }
-                if config.key == "experiences_detect" && active_facets.is_empty() {
-                    log_skip(log, context, &config.key, "no_active_facets", None);
-                    continue;
-                }
-                if skip_historical_experience_daily(context, &config.key, None, from_scratch) {
-                    log_skip(log, context, &config.key, "historical_backfill", None);
+            for facet in units_of(&config, &facets) {
+                if let Some(reason) =
+                    skip_reason(context, &config, facet, &active_facets, from_scratch)
+                {
+                    log_skip(log, context, &config.key, reason, facet);
                     continue;
                 }
                 let queued = queue_daily(
@@ -324,7 +224,7 @@ pub(crate) fn run(
                     log,
                     &runtime,
                     &config,
-                    None,
+                    facet,
                     from_scratch,
                     &mut pending,
                     &mut group_result,
@@ -334,7 +234,7 @@ pub(crate) fn run(
                         log,
                         context,
                         &config.key,
-                        None,
+                        facet,
                         &error,
                         &mut group_result,
                     );
@@ -421,7 +321,7 @@ fn queue_daily(
     context: &ThinkContext,
     log: &mut RunLogWriter,
     runtime: &tokio::runtime::Runtime,
-    config: &solstone_core_talent_config::TalentConfig,
+    config: &TalentConfig,
     facet: Option<&str>,
     from_scratch: bool,
     pending: &mut Vec<PendingUse>,
@@ -3929,6 +3829,13 @@ cat "${0%/*}/review-response.json"
 
     const BRIEFING: &str = "morning_briefing";
     const REVIEW: &str = "entities:entities_review";
+    const SUGGEST: &str = "entities:entity_suggest";
+    const OBSERVER: &str = "entities:entity_observer";
+    const BY_FACET: &str = "experiences_detect_facet";
+    const EXPERIENCES: &str = "experiences_detect";
+
+    type Units = std::collections::BTreeSet<(String, Option<String>)>;
+    type LeftOut = (String, Option<String>, String);
 
     /// 2026-01-01, with a facet, whose daily work is a briefing and the
     /// facet's entity review.
@@ -3970,13 +3877,23 @@ cat "${0%/*}/review-response.json"
             let context = ThinkContext::new(
                 journal,
                 "20260101".to_owned(),
-                journal.join("chronicle/20260101"),
+                journal.join("chronicle").join("20260101"),
                 now.parse::<jiff::Timestamp>().unwrap().as_millisecond(),
             )
             .unwrap()
             .with_talent_roots(talents, apps)
             .with_boundary(std::sync::Arc::new(OnlyReserves));
-            let configs = load_talent_configs(
+            let configs = Self::configs(&context);
+            Self {
+                dir,
+                context,
+                configs,
+                runtime: tokio::runtime::Runtime::new().unwrap(),
+            }
+        }
+
+        fn configs(context: &ThinkContext) -> Vec<TalentConfig> {
+            load_talent_configs(
                 &context.talent_root,
                 &context.apps_root,
                 None,
@@ -3986,13 +3903,108 @@ cat "${0%/*}/review-response.json"
                     include_disabled: false,
                 },
             )
-            .unwrap();
-            Self {
-                dir,
-                context,
-                configs,
-                runtime: tokio::runtime::Runtime::new().unwrap(),
+            .unwrap()
+        }
+
+        /// The day with every daily talent, entity suggestions among them for
+        /// each facet whatever it did, two more facets, and a thought segment
+        /// in each stream with the facets it is about.
+        fn with_every_talent(segments: &[(&str, &[&str])]) -> Self {
+            let mut day = Self::at("2026-01-20T09:00:00Z");
+            let journal = day.journal();
+            for facet in ["idle", "mail"] {
+                std::fs::create_dir_all(journal.join("facets").join(facet)).unwrap();
+                std::fs::write(
+                    journal.join("facets").join(facet).join("facet.json"),
+                    json!({"name": facet}).to_string(),
+                )
+                .unwrap();
+                solstone_core_facets::ensure_daily_facet_id(journal, facet).unwrap();
             }
+            for (name, priority, more) in [
+                (SUGGEST, 57, r#""multi_facet":true,"always":true,"#),
+                (OBSERVER, 58, r#""multi_facet":true,"#),
+                (BY_FACET, 60, r#""multi_facet":true,"#),
+                (EXPERIENCES, 65, ""),
+            ] {
+                std::fs::write(
+                    crate::tests::fixture_talent_path(
+                        &day.context.talent_root,
+                        &day.context.apps_root,
+                        name,
+                    ),
+                    format!(
+                        "{{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",{more}\"priority\":{priority},\"output\":\"json\",\"hook\":{{\"pre\":\"{name}\",\"post\":\"{name}\"}}\n}}\nprompt"
+                    ),
+                )
+                .unwrap();
+            }
+            for (stream, facets) in segments {
+                day.thought_segment(stream, facets);
+            }
+            day.configs = Self::configs(&day.context);
+            day
+        }
+
+        fn thought_segment(&self, stream: &str, facets: &[&str]) {
+            let segment = self.context.day_dir.join(stream).join("090000_300");
+            std::fs::create_dir_all(segment.join("talents")).unwrap();
+            std::fs::write(
+                segment.join("audio.jsonl"),
+                "{\"start\":\"00:00:01\",\"text\":\"A garden meeting.\"}\n",
+            )
+            .unwrap();
+            let rows: Vec<Value> = facets.iter().map(|facet| json!({"facet": facet})).collect();
+            std::fs::write(
+                segment.join("talents/facets.json"),
+                Value::from(rows).to_string(),
+            )
+            .unwrap();
+            let mut log = RunLogWriter::open(self.journal(), &self.context.day, "segment");
+            log.log(
+                "sense.complete",
+                jiff::Timestamp::now().as_millisecond() + 3_600_000,
+                Map::from_iter([
+                    ("mode".into(), Value::from("segment")),
+                    ("stream".into(), Value::from(stream)),
+                    ("segment".into(), Value::from("090000_300")),
+                    ("density".into(), Value::from("idle")),
+                ]),
+            );
+            log.finish().unwrap();
+            crate::segment::publish_saved_outputs(&self.context, &segment).unwrap();
+        }
+
+        /// Run the day, and return the units it took up and those it left out
+        /// with the reason it logged for each.
+        fn run_in(&self, context: &ThinkContext, from_scratch: bool) -> (Units, Vec<LeftOut>) {
+            static RUNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let name = format!(
+                "daily{}",
+                RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            );
+            let mut log = RunLogWriter::open(self.journal(), &context.day, &name);
+            let ended = run(context, &mut log, None, from_scratch, 1);
+            log.finish().unwrap();
+            // No model answers here, so a rebuild ends without its results.
+            assert_eq!(ended.is_err(), context.rebuild.is_some());
+            let (mut taken, mut left) = (Units::new(), Vec::new());
+            for row in crate::tests::oplog_records(self.journal(), &context.day, &name) {
+                let text = |key: &str| row[key].as_str().map(str::to_owned);
+                match row["event"].as_str() {
+                    Some("talent.skip") => left.push((
+                        text("name").unwrap(),
+                        text("facet"),
+                        text("reason").unwrap(),
+                    )),
+                    Some("talent.dispatch" | "talent.fail") => {
+                        taken.insert((text("name").unwrap(), text("facet")));
+                    }
+                    _ => {}
+                }
+            }
+            left.sort();
+            (taken, left)
         }
 
         fn journal(&self) -> &std::path::Path {
@@ -4005,7 +4017,7 @@ cat "${0%/*}/review-response.json"
         }
 
         fn identity(&self, talent: &str) -> DailyUnitIdentity {
-            let facet = (talent == REVIEW).then(|| "work".to_owned());
+            let facet = (![BRIEFING, EXPERIENCES].contains(&talent)).then(|| "work".to_owned());
             DailyUnitIdentity::new("20260101", talent, facet)
         }
 
@@ -4067,6 +4079,162 @@ cat "${0%/*}/review-response.json"
         /// How many model calls the day's run would make for the unit.
         fn sent(&self, talent: &str) -> usize {
             self.queue_in(&self.context, talent, false).unwrap().0
+        }
+    }
+
+    /// Every run takes up the units its rule gives it and logs once why it
+    /// leaves each of the others, and an owner's rebuild saves exactly the
+    /// units its run then takes up.
+    #[test]
+    fn a_run_takes_up_the_units_its_rebuild_saved_and_says_why_it_leaves_the_rest() {
+        let inactive = |facets: &[&'static str]| {
+            let mut left = Vec::new();
+            for facet in facets {
+                for talent in [REVIEW, OBSERVER, BY_FACET] {
+                    left.push((talent, Some(*facet), "no_active_facets"));
+                }
+            }
+            left
+        };
+        let history = |facet: &'static str| {
+            vec![
+                (REVIEW, Some(facet), "historical_backfill_span"),
+                (SUGGEST, Some(facet), "historical_backfill_span"),
+                (OBSERVER, Some(facet), "historical_backfill_span"),
+                (BY_FACET, Some(facet), "historical_backfill"),
+            ]
+        };
+        let no_facet = [
+            inactive(&["idle", "mail", "work"]),
+            vec![(EXPERIENCES, None, "no_active_facets")],
+        ]
+        .concat();
+        let imported: &[(&str, &[&str])] = &[("import.email", &["work"])];
+        let quiet: &[(&str, &[&str])] = &[("notes", &[])];
+        let cases = [
+            (
+                "an older day held only by an import",
+                imported,
+                false,
+                [
+                    inactive(&["idle", "mail"]),
+                    history("work"),
+                    vec![
+                        (SUGGEST, Some("idle"), "historical_backfill_span"),
+                        (SUGGEST, Some("mail"), "historical_backfill_span"),
+                        (EXPERIENCES, None, "historical_backfill"),
+                        (BRIEFING, None, "historical_day"),
+                    ],
+                ]
+                .concat(),
+            ),
+            ("its rebuild", imported, true, inactive(&["idle", "mail"])),
+            (
+                "an older day with one facet from an import",
+                &[("notes", &["work"]), ("import.email", &["mail"])],
+                false,
+                [inactive(&["idle"]), history("mail")].concat(),
+            ),
+            ("a day with no active facet", quiet, false, no_facet.clone()),
+            ("its rebuild", quiet, true, no_facet),
+        ];
+        let mut wrong = Vec::new();
+        for (name, segments, rebuild, expected) in cases {
+            let day = PastDay::with_every_talent(segments);
+            let context = if rebuild {
+                crate::daily_rebuild::tests::rebuilding(day.context.clone())
+            } else {
+                day.context.clone()
+            };
+            let (taken, left) = day.run_in(&context, rebuild);
+            let saved: Option<Units> = solstone_core_system::work_intent::read(day.journal())
+                .unwrap()
+                .remove("20260101")
+                .and_then(|intent| intent.rebuild)
+                .and_then(|progress| progress.daily)
+                .map(|targets| {
+                    targets
+                        .into_iter()
+                        .map(|target| (target.identity.name, target.identity.facet))
+                        .collect()
+                });
+            let mut expected: Vec<LeftOut> = expected
+                .into_iter()
+                .map(|(talent, facet, reason)| {
+                    (talent.into(), facet.map(str::to_owned), reason.into())
+                })
+                .collect();
+            expected.sort();
+            let mut units: Units = [(BRIEFING.into(), None), (EXPERIENCES.into(), None)].into();
+            for talent in [REVIEW, SUGGEST, OBSERVER, BY_FACET] {
+                for facet in ["idle", "mail", "work"] {
+                    units.insert((talent.into(), Some(facet.into())));
+                }
+            }
+            for (talent, facet, _) in &expected {
+                units.remove(&(talent.clone(), facet.clone()));
+            }
+            if saved != rebuild.then(|| units.clone()) || taken != units || left != expected {
+                wrong.push(format!(
+                    "{name}:\nsaved {saved:#?}\ntaken {taken:#?}\nleft {left:#?}"
+                ));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
+    }
+
+    /// The owner opens an older day while its run is under way. Work the run
+    /// has yet to come to is asked about then, so it is taken up.
+    #[test]
+    fn a_run_asks_about_each_unit_as_it_comes_to_it() {
+        let day = PastDay::with_every_talent(&[("notes", &["work"]), ("import.email", &["mail"])]);
+        let mail = (REVIEW.to_owned(), Some("mail".to_owned()));
+        assert!(!day.run_in(&day.context, false).0.contains(&mail));
+        let _clear = ClearDailyEvidenceHook;
+        // The briefing is the first unit to be queued, in a group of its own.
+        // The hook also ends each unit's queueing there, so nothing is sent.
+        set_before_daily_evidence(Some(Box::new(|context| {
+            solstone_core_system::owner_ask::record(&context.journal, "20260101", &[], true, 1)
+                .map(|_| ())
+                .map_err(|error| error.to_string())
+        })));
+        let mut log = RunLogWriter::open(day.journal(), &day.context.day, "opened");
+        let result = run(&day.context, &mut log, None, false, 1).unwrap();
+        log.finish().unwrap();
+        assert!(result.applicable_units.contains(&mail));
+    }
+
+    /// A granted retry runs the older day's unit it names, and only that one.
+    #[test]
+    fn a_granted_retry_runs_its_own_unit_of_an_older_imported_day() {
+        for talent in [BRIEFING, REVIEW, SUGGEST, OBSERVER, BY_FACET, EXPERIENCES] {
+            let day = PastDay::with_every_talent(&[("import.email", &["work"])]);
+            let identity = day.identity(talent);
+            let failed = day.unaccepted(
+                talent,
+                solstone_core_journal_io::DailyUnitStatus::Failed,
+                "provider_unavailable",
+            );
+            save_daily_unit_record(day.journal(), &failed).unwrap();
+            assert_eq!(
+                day.run_in(&day.context, false).0,
+                Units::new(),
+                "{talent}: nothing asked for it"
+            );
+            let granted = permit_owner_daily(&day.context, &identity);
+            let (taken, left) = day.run_in(&granted, false);
+            assert_eq!(
+                taken,
+                Units::from([(talent.to_owned(), identity.facet.clone())])
+            );
+            assert!(
+                !left.iter().any(|(_, facet, _)| *facet == identity.facet),
+                "{talent}: {left:?}"
+            );
+            if talent == SUGGEST {
+                let others: Vec<_> = left.iter().map(|(_, facet, _)| facet.as_deref()).collect();
+                assert_eq!(others, [Some("idle"), Some("mail")]);
+            }
         }
     }
 

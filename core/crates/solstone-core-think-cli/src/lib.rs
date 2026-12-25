@@ -1596,7 +1596,7 @@ mod tests {
         run_log::RunLogWriter::open(&context.journal, &context.day, run)
     }
 
-    fn oplog_records(journal: &Path, day: &str, run: &str) -> Vec<Value> {
+    pub(crate) fn oplog_records(journal: &Path, day: &str, run: &str) -> Vec<Value> {
         let day = solstone_core_time::parse_day(day).unwrap();
         catalog_oplogs(JournalRoot::open(journal).unwrap(), &[day])
             .unwrap()

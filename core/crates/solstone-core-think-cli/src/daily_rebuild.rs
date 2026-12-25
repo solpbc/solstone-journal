@@ -296,7 +296,7 @@ pub(crate) fn require_complete(context: &ThinkContext) -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use solstone_core_journal_io::{
         DailyUnitStatus, load_daily_unit_record, save_daily_unit_record,
@@ -320,6 +320,22 @@ mod tests {
     fn context(root: &std::path::Path) -> ThinkContext {
         let day = "20260101";
         std::fs::create_dir_all(root.join("chronicle").join(day)).unwrap();
+        rebuilding(
+            ThinkContext::new(
+                root,
+                day.into(),
+                root.join("chronicle").join(day),
+                1_700_000_000_000,
+            )
+            .unwrap(),
+        )
+    }
+
+    /// The context under an owner's rebuild of its day, with the day's
+    /// segments sealed as they stand.
+    pub(crate) fn rebuilding(mut context: ThinkContext) -> ThinkContext {
+        let (root, day) = (context.journal.clone(), context.day.clone());
+        let (root, day) = (root.as_path(), day.as_str());
         let request = work_intent::register(root, day, true).unwrap();
         let lease = work_intent::begin_rebuild(
             root,
@@ -329,13 +345,6 @@ mod tests {
                 .unwrap()
                 .identity()
                 .observation_id(),
-        )
-        .unwrap();
-        let mut context = ThinkContext::new(
-            root,
-            day.into(),
-            root.join("chronicle").join(day),
-            1_700_000_000_000,
         )
         .unwrap();
         context.rebuild = Some(Arc::new(lease));
