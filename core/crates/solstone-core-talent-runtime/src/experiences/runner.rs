@@ -18,7 +18,7 @@ use solstone_core_talent_config::TalentConfig;
 
 use super::compose::{
     ComposeAudit, apply_deterministic_repair_for_language, build_composer_packet,
-    build_corrective_retry_suffix, postprocess_compose_output,
+    build_corrective_retry_suffix, has_required_compose_fields, postprocess_compose_output,
 };
 use super::detect::{
     DetectedCandidate, Stage1AAudit, Stage1ACandidateFile, Stage1BAudit,
@@ -383,6 +383,9 @@ pub fn run_detect_day(
 /// Run the Experience Composer (`experience_compose`) for one Experience with
 /// grounded locations, clamped moment timestamps, humanized channels, hard
 /// deterministic post-hooks, 1-shot corrective retry, and durable commit respecting `owner_holds`.
+///
+/// Only an answer with everything that saving it would replace is used. Without one this is
+/// an error, and the Experience stays as it was.
 pub fn run_compose_experience(
     journal: &Path,
     facet: &str,
@@ -432,6 +435,7 @@ pub fn run_compose_experience(
         max_out,
     )?;
     let (mut composed, mut audit) = postprocess_compose_output(&raw_1, &packet);
+    let mut complete = has_required_compose_fields(&raw_1);
 
     let mut retried = false;
     if audit.needs_retry {
@@ -448,7 +452,8 @@ pub fn run_compose_experience(
             &schema,
             0.1,
             max_out,
-        ) {
+        ) && has_required_compose_fields(&raw_2)
+        {
             let (composed_2, audit_2) = postprocess_compose_output(&raw_2, &packet);
             // Prefer pass 2 only when it strictly improves audit quality
             // without dropping required structure or trading stylistic echoes
@@ -461,8 +466,16 @@ pub fn run_compose_experience(
             ) {
                 composed = composed_2;
                 audit = audit_2;
+                complete = true;
             }
         }
+    }
+    if !complete {
+        return Err(
+            "experience_compose: the answer was incomplete, so it wasn't saved. \
+             recompose the experience to try again"
+                .to_owned(),
+        );
     }
 
     let mut repaired = false;
@@ -996,5 +1009,204 @@ mod tests {
         assert!(!next.given.lock().unwrap()[0].contains("ACT4"));
         assert_eq!(read().title, "Quarterly planning");
         assert!(!owed());
+    }
+
+    /// A complete answer. The other answers here are this one with something wrong.
+    fn answer() -> Value {
+        json!({
+            "title": "Quarterly planning",
+            "summary": "Alex went over the quarterly plan in several calls.",
+            "locations": [],
+            "people_refs": [],
+            "moments": [{
+                "started_at": "2026-07-04T12:00:00Z",
+                "ended_at": "2026-07-04T12:01:00Z",
+                "summary": "Alex opened the plan.",
+                "activity_handles": ["ACT1"],
+                "segment_refs": [],
+                "media_refs": [],
+            }],
+        })
+    }
+
+    fn answer_with(field: &str, value: Value) -> Value {
+        let mut answer = answer();
+        answer[field] = value;
+        answer
+    }
+
+    fn answer_without(field: &str) -> Value {
+        let mut answer = answer();
+        answer.as_object_mut().unwrap().remove(field);
+        answer
+    }
+
+    /// Compose `exp_id` from `answers` in order; the model refuses any call past them.
+    fn compose_from(
+        root: &Path,
+        exp_id: &str,
+        answers: &[Value],
+    ) -> (Result<ComposeRunResult, String>, usize) {
+        let calls = std::sync::atomic::AtomicUsize::new(0);
+        let model = |req: &GenerateRequest| {
+            let n = calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            match answers.get(n) {
+                Some(answer) => {
+                    let mut response = Answer("").execute(req)?;
+                    if let GenerateResponse::Generated(generated) = &mut response {
+                        generated.text = answer.to_string();
+                    }
+                    Ok(response)
+                }
+                None => Script(Default::default(), &[]).execute(req),
+            }
+        };
+        let result = run_compose_experience(
+            root,
+            "work",
+            DAY,
+            exp_id,
+            &model,
+            &payload("talent"),
+            &payload("apps"),
+        );
+        (result, calls.into_inner())
+    }
+
+    /// `journal_with_whole_day`, with its Experience already written up.
+    fn journal_with_written_experience() -> (tempfile::TempDir, String) {
+        let (dir, exp_id) = journal_with_whole_day();
+        let (first, _) = compose_from(dir.path(), &exp_id, &[answer()]);
+        let mut update = solstone_core_facets::ComposedExperienceUpdate {
+            title: "Plan review".to_owned(),
+            summary: "Alex reviewed the plan at the harbor office.".to_owned(),
+            locations: vec!["Harbor office".to_owned()],
+            entity_refs: Vec::new(),
+            moments: first.unwrap().experience.moments,
+            started_at: None,
+            ended_at: None,
+        };
+        update.moments[0].summary = "Alex marked up the first page.".to_owned();
+        let current = solstone_core_facets::get_experience(dir.path(), "work", DAY, &exp_id)
+            .unwrap()
+            .unwrap();
+        apply_composed_experience(dir.path(), &current, update, "2026-07-05T08:00:00Z")
+            .unwrap()
+            .unwrap();
+        (dir, exp_id)
+    }
+
+    fn work_bytes(root: &Path) -> Vec<u8> {
+        fs::read(root.join(format!("facets/work/experiences/{DAY}.jsonl"))).unwrap()
+    }
+
+    #[test]
+    fn an_answer_missing_something_the_experience_holds_changes_nothing() {
+        let mut wordless = answer();
+        wordless["moments"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("summary");
+        let mut wrong = Vec::new();
+        for (case, incomplete) in [
+            ("nothing", json!({})),
+            ("no title", answer_without("title")),
+            ("no summary", answer_without("summary")),
+            ("no moments", answer_without("moments")),
+            ("moments not a list", answer_with("moments", json!("none"))),
+            ("a moment without words", wordless),
+            ("no locations", answer_without("locations")),
+            (
+                "a location not in words",
+                answer_with("locations", json!([null])),
+            ),
+        ] {
+            let (dir, exp_id) = journal_with_written_experience();
+            let before = work_bytes(dir.path());
+            let (result, calls) = compose_from(dir.path(), &exp_id, &[incomplete]);
+            if result.is_ok() || work_bytes(dir.path()) != before {
+                wrong.push(format!("{case}: saved"));
+            }
+            if calls != 1 {
+                wrong.push(format!("{case}: {calls} calls"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    #[test]
+    fn an_answer_that_found_no_moments_or_locations_is_saved() {
+        let (dir, exp_id) = journal_with_written_experience();
+        let (result, _) = compose_from(dir.path(), &exp_id, &[answer_with("moments", json!([]))]);
+        let saved = result.unwrap().experience;
+        assert_eq!(saved.title, "Quarterly planning");
+        assert!(saved.moments.is_empty());
+        assert!(saved.locations.is_empty());
+    }
+
+    /// Asks for a correction: it speaks as the owner.
+    fn needs_correction(mut answer: Value) -> Value {
+        answer["title"] = json!("Quarterly calls");
+        answer["summary"] = json!("I went over the quarterly plan in several calls.");
+        answer
+    }
+
+    #[test]
+    fn an_incomplete_correction_leaves_the_first_answer_standing() {
+        for field in ["moments", "locations"] {
+            let (dir, exp_id) = journal_with_written_experience();
+            let first = needs_correction(answer_with("moments", json!([])));
+            let (result, calls) =
+                compose_from(dir.path(), &exp_id, &[first, answer_without(field)]);
+            assert_eq!(calls, 2, "{field}");
+            assert_eq!(
+                result.unwrap().experience.title,
+                "Quarterly calls",
+                "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_complete_correction_makes_up_for_an_incomplete_first_answer() {
+        let first = || needs_correction(answer_without("locations"));
+
+        let (dir, exp_id) = journal_with_written_experience();
+        let (result, calls) = compose_from(dir.path(), &exp_id, &[first(), answer()]);
+        assert_eq!(calls, 2);
+        assert_eq!(result.unwrap().experience.title, "Quarterly planning");
+
+        let (dir, exp_id) = journal_with_written_experience();
+        let before = work_bytes(dir.path());
+        let (refused, calls) = compose_from(dir.path(), &exp_id, &[first()]);
+        assert_eq!(calls, 2);
+        assert!(refused.is_err());
+        assert_eq!(work_bytes(dir.path()), before);
+    }
+
+    #[test]
+    fn detection_keeps_what_it_found_when_the_write_up_is_incomplete() {
+        const FOUND: &str = r#"{"experiences": [{"topic_anchor": "quarterly plan", "title_hint": "Quarterly plan calls", "category": "meeting_or_call", "extends_experience_id": null, "activity_handles": ["WO01", "WO02", "WO03", "WO04"]}]}"#;
+        let (dir, _) = journal_with_whole_day();
+        let root = dir.path();
+        detect(root, r#"{"experiences": []}"#).unwrap();
+        let result = run_detect_day(
+            root,
+            DAY,
+            None,
+            true,
+            &Script(Default::default(), &[FOUND, r#"{"verdicts": []}"#, "{}"]),
+            &payload("talent"),
+            &payload("apps"),
+        )
+        .unwrap();
+        let id = &result.committed[0].id;
+        assert!(result.composed.is_empty());
+        assert_eq!(result.compose_errors.len(), 1);
+        assert!(result.compose_errors[0].contains(id));
+        assert_eq!(ids(root), vec![id.clone()]);
+        assert!(
+            solstone_core_facets::experience_needs_composition(root, "work", DAY, id, 1).unwrap()
+        );
     }
 }

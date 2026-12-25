@@ -1976,13 +1976,21 @@ pub fn apply_prompt_override_compose(
     Ok(())
 }
 
-/// Whether a raw composer JSON value carries all required schema fields
-/// (`title` string, `summary` string, and `moments` array) expected by
-/// [`parse_compose`].
+/// Whether a raw composer answer has everything that saving it would replace: a
+/// `title` and a `summary`, `moments` that each have a `summary`, and `locations`.
+/// Empty strings and empty lists count. Anything else would be read as nothing there,
+/// and clear what the Experience already holds.
 pub fn has_required_compose_fields(val: &Value) -> bool {
+    let list_of = |field: &str, valid: fn(&Value) -> bool| {
+        val.get(field)
+            .and_then(Value::as_array)
+            .is_some_and(|items| items.iter().all(valid))
+    };
+    let has_summary = |item: &Value| item.get("summary").is_some_and(Value::is_string);
     val.get("title").is_some_and(Value::is_string)
-        && val.get("summary").is_some_and(Value::is_string)
-        && val.get("moments").is_some_and(Value::is_array)
+        && has_summary(val)
+        && list_of("moments", has_summary)
+        && list_of("locations", Value::is_string)
 }
 
 pub fn parse_compose(

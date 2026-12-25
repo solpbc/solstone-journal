@@ -7227,8 +7227,7 @@ mod entity_detection_trust_retry_tests {
                 journal: journal.to_path_buf(),
             };
             // Pass 1 is valid with moments: [] and a 1st-person violation triggering retry.
-            let pass_1 =
-                r#"{"title":"Morning walk","summary":"I walked around the park.","moments":[]}"#;
+            let pass_1 = r#"{"title":"Morning walk","summary":"I walked around the park.","moments":[],"locations":[]}"#;
             let call_idx = AtomicUsize::new(0);
             let executor = |_: &GenerateRequest| {
                 let text = if call_idx.fetch_add(1, Ordering::SeqCst) == 0 {
