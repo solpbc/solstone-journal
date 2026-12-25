@@ -50,7 +50,7 @@ journal.window.settings.activity.default.coding.description = プログラミン
 
 journal.window.settings.activity.default.coding.name = コーディング
 
-journal.window.settings.activity.default.deadline.description = 取り組んでいる締め切り
+journal.window.settings.activity.default.deadline.description = 間に合わせたい締め切り
 
 journal.window.settings.activity.default.deadline.name = 締め切り
 
@@ -70,7 +70,7 @@ journal.window.settings.activity.default.errand.description = こなす予定の
 
 journal.window.settings.activity.default.errand.name = 用事
 
-journal.window.settings.activity.default.event.description = 参加する予定のできごと
+journal.window.settings.activity.default.event.description = 参加する予定のイベント
 
 journal.window.settings.activity.default.event.name = イベント
 
@@ -100,13 +100,13 @@ journal.window.settings.activity.default.planning.name = 計画
 
 journal.window.settings.activity.default.productivity.description = スプレッドシート、スライド、タスク管理
 
-journal.window.settings.activity.default.productivity.name = 作業効率
+journal.window.settings.activity.default.productivity.name = 仕事効率化
 
 journal.window.settings.activity.default.reading.description = 本、PDF、記事、ハイライト、ドキュメント
 
 journal.window.settings.activity.default.reading.name = 読書
 
-journal.window.settings.activity.default.reminder.description = まもなくあることの通知
+journal.window.settings.activity.default.reminder.description = 今後の予定のリマインダー
 
 journal.window.settings.activity.default.reminder.name = リマインダー
 
@@ -259,7 +259,7 @@ journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
 journal.window.settings.clues.appearance.bridge.review = 手がかりを確認
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
-   *[other] 共有の名前が、有効な分野全体のメモのうち半分を超える分をここに持っていないため、この分野の名前はまだ手がかりとして使われていません。
+   *[other] 共有の名前は、有効な分野全体にあるその名前のメモのうち、ここにあるものが半分以下です。そのため、この分野の名前はまだ手がかりとして使われていません。
 }
 
 journal.window.settings.clues.appearance.bridge.why = 理由を見る
@@ -304,7 +304,7 @@ journal.window.settings.clues.card.meta.listed.waiting = 手がかり{ $listed }
 
 journal.window.settings.clues.card.meta.none.shared = 手がかり0/{ $cap } · 共有{ $shared }
 
-journal.window.settings.clues.card.shift.added = +{ $count }件を追加表示
+journal.window.settings.clues.card.shift.added = +{ $count }件が一覧に入りました
 
 journal.window.settings.clues.detail.desc.edit = 編集
 
@@ -390,11 +390,11 @@ journal.window.settings.clues.ripple.none = どの分野の上位{ $cap }件の�
 
 journal.window.settings.clues.ripple.reason.majority = 残りの有効な分野にあるこの名前のメモ{ $remaining_total }件のうち、{ $other_notes }件が{ $other_facet }のものになります
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet }がこの名前の残りの唯一の有効な分野になります
+journal.window.settings.clues.ripple.reason.only.facet = この名前が残る有効な分野は{ $other_facet }だけになります
 
-journal.window.settings.clues.ripple.reason.only.note = 残りの有効な分野でこの名前の唯一のメモが{ $other_facet }のものになります
+journal.window.settings.clues.ripple.reason.only.note = 残りの有効な分野にあるこの名前のメモは、{ $other_facet }の1件だけになります
 
-journal.window.settings.clues.ripple.waiting = { $other_facet }の待機リスト（{ $cap }位の次）に入ります: { $names }
+journal.window.settings.clues.ripple.waiting = { $other_facet }の待機リスト（{ $cap }位より下）に入ります: { $names }
 
 journal.window.settings.clues.row.hide.split = 内訳を隠す
 
@@ -420,7 +420,7 @@ journal.window.settings.clues.rules.excluded = 表示されないもの: 自分�
 
 journal.window.settings.clues.rules.multi = 複数の有効な分野にある場合: 有効な分野全体で保存されたメモのうち、半分を超える分を持つ分野の下にだけ表示されます。同数の場合やメモがまだない共有の名前は、どの分野の手がかりにも入りません。
 
-journal.window.settings.clues.rules.mute = もう新しい日には使わない分野は一時停止できます。一時停止すると履歴はそのままで、新しい場面がここに入ることも、この分野のメモがほかの有効な分野の共有名を邪魔することもなくなります。
+journal.window.settings.clues.rules.mute = もう新しい日には使わない分野は一時停止できます。一時停止すると履歴はそのままで、新しい場面がここに入ることも、この分野のメモがほかの有効な分野にある共有の名前の妨げになることもなくなります。
 
 journal.window.settings.clues.rules.order = 並び順: その分野に保存されたメモが多い順、次に最新のメモ、最後に名前順。表示されるのは最初の20件だけで、残りは件数だけ数えます。
 
@@ -442,7 +442,7 @@ journal.window.settings.clues.select.done = 完了
 
 journal.window.settings.clues.select.keep.out = 除外
 
-journal.window.settings.clues.select.move = 移動先…
+journal.window.settings.clues.select.move = 移動…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
    *[other] { $other_facet }の手がかり（あちらはメモ{ $total }件中{ $other_notes }件 · ここは{ $here }件）
@@ -456,13 +456,13 @@ journal.window.settings.clues.shared.summary = { $quantity ->
    *[other] { $facet_name }の名前{ $count }件（ここでは手がかりに使われていません）
 }
 
-journal.window.settings.clues.shared.tied = { $facets }で共有 · どこでも手がかりに使われていません
+journal.window.settings.clues.shared.tied = { $facets }で共有 · どの分野でも手がかりに使われていません
 
 journal.window.settings.clues.shared.waiting.in = { $quantity ->
-   *[other] { $other_facet }で{ $cap }位の次に待機中（あちらはメモ{ $total }件中{ $other_notes }件 · ここは{ $here }件）
+   *[other] { $other_facet }で{ $cap }位より下で待機中（あちらはメモ{ $total }件中{ $other_notes }件 · ここは{ $here }件）
 }
 
-journal.window.settings.clues.state.empty = { $facet_name }にはまだ名前がありません。上から主な人、プロジェクト、ツールを追加してすぐにこの分野の目安にするか、日ごとに出てきたときにジャーナルに追加できます。
+journal.window.settings.clues.state.empty = { $facet_name }にはまだ名前がありません。上で主な人、プロジェクト、ツールを追加すると、すぐにこの分野の目安になります。追加しなくても、日々の中で出てきたときにジャーナルが追加します。
 
 journal.window.settings.clues.state.error.body = ジャーナルから手がかりの一覧を読み込めませんでした。もう一度お試しください。
 
@@ -470,13 +470,13 @@ journal.window.settings.clues.state.error.heading = 手がかりを読み込め�
 
 journal.window.settings.clues.state.loading = ジャーナルが手がかりに使う名前を読み込んでいます…
 
-journal.window.settings.clues.state.muted = { $facet_name }は一時停止中です。一時停止中の分野には新しい場面を振り分けず、ほかの分野の手がかりを選ぶときにもメモを数えません。もう一度オンにするには、上から一時停止を解除してください。
+journal.window.settings.clues.state.muted = { $facet_name }は一時停止中です。一時停止中の分野には新しい場面を振り分けず、ほかの分野の手がかりを選ぶときにもメモを数えません。もう一度有効にするには、上で一時停止を解除してください。
 
 journal.window.settings.clues.state.no.match = "{ $query }"に一致する名前はありません。
 
 journal.window.settings.clues.state.retry = 再試行
 
-journal.window.settings.clues.state.shared.only = ここではまだ手がかりとして使われている名前がありません。{ $facet_name }にある共有の名前は、有効な分野全体のメモのうち半分を超える分をここに持っていません。{ $facet_name }だけの名前を追加するか、間違った場所にある名前をほかの分野からここへ移動してください。
+journal.window.settings.clues.state.shared.only = ここではまだ手がかりとして使われている名前がありません。{ $facet_name }にある共有の名前は、有効な分野全体にあるその名前のメモのうち、ここにあるものが半分以下です。{ $facet_name }だけの名前を追加するか、間違った場所にある名前をほかの分野からここへ移動してください。
 
 journal.window.settings.clues.state.single.facet = 現在、有効な分野は1個だけです。別の分野を追加すると、ジャーナルはそれぞれの説明と最大20件の手がかりの名前を読んで見分けます。
 
@@ -491,14 +491,14 @@ journal.window.settings.clues.waiting.next = 上の枠を空けると次に入�
 journal.window.settings.clues.waiting.note = ジャーナルが手がかりとして読むのは最初の{ $cap }件の名前だけです。ここで間違った場所にある名前を移動または除外しておくと、上位{ $cap }件を整理したときに不要な名前が繰り上がらなくなります。
 
 journal.window.settings.clues.waiting.summary = { $quantity ->
-   *[other] ほか{ $count }件が{ $cap }位の次で待機中
+   *[other] ほか{ $count }件が{ $cap }位より下で待機中
 }
 
 journal.window.settings.config.detail.also.removing.erased.things.from.backups = "消去した項目をバックアップからも削除"はオンまたはオフを指定してください
 
 journal.window.settings.config.detail.backend = 無効なバックエンド:{ $slot1 }{ $backend }。次のいずれかを指定してください:{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = ゴミ箱から消去されるまでの日数は{ $slot1 }{ $min }{ $slot2 }から{ $slot3 }{ $max }までの整数にしてください
+journal.window.settings.config.detail.erase.window.days = ゴミ箱から消去されるまでの日数は整数にしてください:{ $slot1 }{ $min }{ $slot2 }～{ $slot3 }{ $max }
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabledはブール値にしてください
 
@@ -540,7 +540,7 @@ journal.window.settings.config.detail.request.must.be.an.object = requestはオ�
 
 journal.window.settings.config.detail.section.must.be.an.object = sectionはオブジェクトにしてください
 
-journal.window.settings.config.detail.transcribe.boolean = { $field }は{ $slot1 }ブール値にしてください
+journal.window.settings.config.detail.transcribe.boolean = ブール値にしてください:{ $slot1 }{ $field }
 
 journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.deviceは次のいずれかにしてください: auto、cpu
 
@@ -568,7 +568,7 @@ journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.
 
 journal.window.settings.consent.facet.delete.copy.list.its.activity.log = 操作ログ
 
-journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = 設定と、検索対象のアクティビティ
+journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = 設定と、この分野で見つけるアクティビティ
 
 journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = 見つかったアクティビティと、それらについて書かれた内容
 
@@ -674,7 +674,7 @@ journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = まもな�
 
 journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = ゴミ箱を読み込めませんでした。ページを再読み込みしてもう一度お試しください。
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = この名前の別の分野が現在ジャーナルにあります。復元すると、その分野は中のすべてと一緒に消去され、こちらの分野に戻ります。
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = この名前の別の分野が現在ジャーナルにあります。復元すると、その分野は中のすべてと一緒に消去され、こちらの分野が戻ります。
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = それらはもうゴミ箱にはありません。
 
@@ -692,15 +692,15 @@ journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from
 
 journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = 元のインポートはゴミ箱にあります。先にインポートを復元してから、これを復元してください。
 
-journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = 各ファイルの場所を残すようになる前にジャーナルがアーカイブしたメディアは、安全に取り出せないため、そのアーカイブに残ります。
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = 各ファイルの場所を控えるようになる前にジャーナルがアーカイブしたメディアは、安全に取り出せないため、そのアーカイブに残ります。
 
 journal.window.settings.consent.trash.copy.location.location = 位置情報
 
 journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = バケットはファイルを削除できないようロックできます。そのため、ロックが終わり該当バージョンを削除するか、プロバイダーのルールで削除されるまで、コピーはそこに残ります。
 
-journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = ジャーナル内のほかの場所でこれらから作られた内容の一部に、まだ触れられていることがあります。
+journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = ジャーナル内のほかの場所でこれらから作られた内容の一部に、まだこれらについて書かれている場合があります。
 
-journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = ジャーナル内のほかの場所でこれから作られた内容の一部に、まだ触れられていることがあります。
+journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = ジャーナル内のほかの場所でこれをもとに作られた内容の一部に、まだこれについて書かれている場合があります。
 
 journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = ジャーナル内のほかの場所でこれらに触れている内容は消去されません。
 
@@ -748,9 +748,9 @@ journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.lead
 
 journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 復元して置き換える
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = この名前の別の分野が現在ジャーナルにあります。復元すると、その分野は中のすべてと一緒に消去され、こちらの分野に戻ります。
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = この名前の別の分野が現在ジャーナルにあります。復元すると、その分野は中のすべてと一緒に消去され、こちらの分野が戻ります。
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 選んだ分野のうち1個には、同じ名前の別の分野が現在ジャーナルにあります。復元すると、そちらは中のすべてと一緒に消去され、こちらの分野に戻ります。
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 選んだ分野のうち1個には、同じ名前の別の分野が現在ジャーナルにあります。復元すると、そちらは中のすべてと一緒に消去され、こちらの分野が戻ります。
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = 復元して置き換えますか？
 
@@ -772,7 +772,7 @@ journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = 残した項目が消去したものと同一（同じファイルのコピーなど）の場合、その部分は残した項目の一部として残ります。
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 以前バックアップを置いていた場所、別のフォルダにあったときにジャーナルが作成したバックアップ、各ファイルの場所を残すようになる前にアーカイブしたメディア、ほかのデバイスが作成したコピー、この機能より前に消去したものには適用されません。
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 以前バックアップを置いていた場所、別のフォルダにあったときにジャーナルが作成したバックアップ、各ファイルの場所を控えるようになる前にアーカイブしたメディア、ほかのデバイスが作成したコピー、この機能より前に消去したものには適用されません。
 
 journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 人の詳細など、残す項目の中にジャーナルが書いたその項目についての記述は、消去前のバックアップに残る場合があります。
 
@@ -792,7 +792,7 @@ journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = ジャーナル内のほかの場所でこれらから作られた要約は消去されず、まだこれらについて書かれている場合があります。
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ジャーナル内のほかの場所でこれから作られた要約は消去されず、まだこれについて書かれている場合があります。
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ジャーナル内のほかの場所でこれをもとに作られた要約は消去されず、まだこれについて書かれている場合があります。
 
 journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = 消去した項目をバックアップから削除する処理が途中で止まりました。ジャーナルが自動で再開します。
 
@@ -812,9 +812,9 @@ journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.impo
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = 同じ場所に別のエンティティがあるため、復元できません。
 
-journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = コピーがなくなっているか、バケットのバージョニング、ライフサイクル、ロック設定を確認してください。
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = コピーがなくなったことを確かめるには、バケットのバージョニング、ライフサイクル、ロック設定を確認してください。
 
-journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = バックアップの保存先にあるファイルに、消去した項目が含まれている可能性があります。残した項目や別のジャーナルのコピーがまだ必要とする可能性があるため、そのファイルは残ります。
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = バックアップの保存先にあるファイルに、消去した項目が含まれている可能性があります。残した項目、またはジャーナルの別のコピーがまだ必要とする可能性があるため、そのファイルは残ります。
 
 journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = 別のジャーナルを統合するためにアップロードしたZIPに、消去した項目が含まれている可能性があります。ZIPから1項目だけを取り出すことはできないため、そのZIPとバックアップ内のコピーはそのまま残ります。
 
@@ -840,7 +840,7 @@ journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = 理由�
 
 journal.window.settings.consent.trash.copy.whyonly.why = 理由
 
-journal.window.settings.credentials.environment.unconfigured = { $environment_variable }は{ $slot1 }設定されていません。
+journal.window.settings.credentials.environment.unconfigured = 環境変数が設定されていません:{ $slot1 }{ $environment_variable }。
 
 journal.window.settings.disclosure.label.how.this.works = 仕組み
 
@@ -852,7 +852,7 @@ journal.window.settings.disclosure.label.installation.and.licenses = インス�
 
 journal.window.settings.faces.state.off.note = プロフィール写真は非表示になり、新しい顔は検出しません。何も消去されていません。いつでもオンに戻して再び表示できます。
 
-journal.window.settings.faces.state.on.note = オフにすると、ジャーナル全体で選択したプロフィール写真が非表示になり、新しい顔の検出が止まります。何も消去されません。
+journal.window.settings.faces.state.on.note = オフにすると、選択したプロフィール写真がジャーナル全体で非表示になり、新しい顔の検出が止まります。何も消去されません。
 
 journal.window.settings.facet.action.labels.activity.add.added.an.activity = アクティビティを追加しました
 
@@ -988,7 +988,7 @@ journal.window.settings.field.label.aliases = 別名
 
 journal.window.settings.field.label.audio.with.no.speech = 発話のない音声
 
-journal.window.settings.field.label.backend = 音声エンジン
+journal.window.settings.field.label.backend = 音声認識エンジン
 
 journal.window.settings.field.label.backend.european.baseline = ヨーロッパ言語のエンジン
 
@@ -1058,7 +1058,7 @@ journal.window.settings.field.label.search.icons = アイコンを検索
 
 journal.window.settings.field.label.speech.processing = 音声処理
 
-journal.window.settings.field.label.spoken.language = 話し言葉の言語
+journal.window.settings.field.label.spoken.language = 話す言語
 
 journal.window.settings.field.label.stream.filter.optional = ストリームフィルター（任意）
 
@@ -1088,11 +1088,11 @@ journal.window.settings.field.placeholder.e.g.a.software.engineer.interested = �
 
 journal.window.settings.field.placeholder.e.g.america.new.york = 例: { $slot1 }
 
-journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = 例: nickname1、nickname2
+journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = 例: nickname1, nickname2
 
 journal.window.settings.field.placeholder.e.g.research = 例: リサーチ
 
-journal.window.settings.field.placeholder.e.g.work.company.com.personal = 例: { $slot1 }、{ $slot2 }
+journal.window.settings.field.placeholder.e.g.work.company.com.personal = 例: { $slot1 }, { $slot2 }
 
 journal.window.settings.field.placeholder.enter.access.token = アクセストークンを入力
 
@@ -1206,7 +1206,7 @@ journal.window.settings.garmin.response.invalidkey = 完全な{ $slot1 } Persona
 
 journal.window.settings.garmin.response.invalidrange = 今日以前で終わる有効な日付範囲を入力してください。
 
-journal.window.settings.garmin.response.key = { $slot1 }はこのキーを受け入れなくなりました。期限切れ、取り消し済み、または新しいキーに置き換えられた可能性があります。続けるには新しいキーを追加してください。
+journal.window.settings.garmin.response.key = { $slot1 }はこのキーを受け入れなくなりました。期限が切れたか、取り消されたか、新しいキーに置き換えられた可能性があります。続けるには新しいキーを追加してください。
 
 journal.window.settings.garmin.response.keyexpiring = { $slot1 }のキーはまもなく期限が切れます。途切れず同期できるよう、{ $slot2 }で新しいキーを作成してここに追加してください。
 
@@ -1338,7 +1338,7 @@ journal.window.settings.granola.response.stopped = 確認が途中で止まり�
 
 journal.window.settings.granola.response.storage = { $slot1 }から受け取ったデータを保存できませんでした。ジャーナルがあるコンピューターの空き容量を確認してください。
 
-journal.window.settings.granola.response.transcript = { $slot1 }にミーティングの文字起こしが含まれていませんでした。ジャーナルは次回の確認時に再試行します。
+journal.window.settings.granola.response.transcript = { $slot1 }に会議の文字起こしが含まれていませんでした。ジャーナルは次回の確認時に再試行します。
 
 journal.window.settings.granola.response.unavailable = { $slot1 }に接続できませんでした。次の確認で再試行します。
 
@@ -1444,9 +1444,9 @@ journal.window.settings.link.label.settings = 設定
 
 journal.window.settings.local.access.bookmark.address = ブックマークから{ $slot1 }{ $journal_address }{ $slot2 }を開くと、journalアプリまたはsolstone journal openでジャーナルを開くよう案内するページが表示されます。このブラウザはジャーナルが再起動するまでアクセスを保ちます。ほかのブラウザには新しいワンタイムリンクが必要です。
 
-journal.window.settings.local.access.open.address = オープン: ジャーナルがあるコンピューターを使う人なら誰でも、またその上で動くどのプログラムからも、{ $slot1 }{ $journal_address }でジャーナルを開けます。
+journal.window.settings.local.access.open.address = 開いています: ジャーナルがあるコンピューターを使う人なら誰でも、またその上で動くどのプログラムからも、{ $slot1 }{ $journal_address }でジャーナルを開けます。
 
-journal.window.settings.logs.class.awareness = バックグラウンドの動作ログ
+journal.window.settings.logs.class.awareness = バックグラウンドのアクティビティログ
 
 journal.window.settings.logs.class.chronicle.health = ジャーナルの状態ログ
 
@@ -1456,7 +1456,7 @@ journal.window.settings.logs.class.cogitate.history = 思考キャッシュ
 
 journal.window.settings.logs.class.config.actions = 設定変更ログ
 
-journal.window.settings.logs.class.facet = 分野のアクティビティログ
+journal.window.settings.logs.class.facet = 分野の操作ログ
 
 journal.window.settings.logs.class.health.diagnostic = 診断ログ
 
@@ -1486,7 +1486,7 @@ journal.window.settings.logs.file.count = { $quantity ->
    *[other] ファイル{ $count }個
 }
 
-journal.window.settings.logs.fold.body = 診断ログやサービスログ、タスクログ、分野のアクティビティログ、設定履歴、トークン使用量ログ、思考ログとキャッシュ、その他の動作ログ。
+journal.window.settings.logs.fold.body = 診断ログ、サービスログ、タスクログ、分野の操作ログ、設定履歴、トークン使用量ログ、思考ログとキャッシュ、その他の動作ログ。
 
 journal.window.settings.logs.fold.summary = 古いログと一緒に消去されるもの
 
@@ -1542,7 +1542,7 @@ journal.window.settings.ocr.packs.error.busy = 今、ジャーナルのコンピ
 
 journal.window.settings.ocr.packs.error.journal.changed = この設定画面は別のジャーナルを表示していました。最新の状態に更新しました。
 
-journal.window.settings.ocr.packs.error.low.disk = ジャーナルのコンピューターに{ $language }の画面とPDFのテキストファイル用の空き容量が足りません。空き容量を増やしてから再試行してください。
+journal.window.settings.ocr.packs.error.low.disk = ジャーナルのコンピューターに{ $language }の画面とPDFの文字認識ファイル用の空き容量が足りません。空き容量を増やしてから再試行してください。
 
 journal.window.settings.ocr.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには"それでもダウンロード"を選択してください。
 
@@ -1550,7 +1550,7 @@ journal.window.settings.ocr.packs.error.notices.unavailable = 今、出典とラ
 
 journal.window.settings.ocr.packs.error.stale.operation = リクエストが届く前にそのダウンロードの状態が変わりました。最新の状態に更新しました。
 
-journal.window.settings.ocr.packs.error.unavailable = 今、ジャーナルのコンピューターの画面とPDFのテキスト設定に接続できませんでした。少し待ってからもう一度お試しください。
+journal.window.settings.ocr.packs.error.unavailable = 今、ジャーナルのコンピューターの画面とPDFの文字認識の設定に接続できませんでした。少し待ってからもう一度お試しください。
 
 journal.window.settings.ocr.packs.meta.downloading = 完了するまでジャーナルはそのまま動作します。ジャーナルを表示しているほかのデバイスにはダウンロードされず、このページを開いたままにする必要もありません。
 
@@ -1574,23 +1574,23 @@ journal.window.settings.ocr.packs.notices.origin = これらのファイルはso
 
 journal.window.settings.ocr.packs.notices.region.label = { $language }の出典とライセンス
 
-journal.window.settings.ocr.packs.receipt.cancelled = ダウンロードをキャンセルしました。このジャーナルでは{ $language }の画面とPDFのテキストの自動ダウンロードがオフになっています。
+journal.window.settings.ocr.packs.receipt.cancelled = ダウンロードをキャンセルしました。このジャーナルでは{ $language }の画面とPDFの文字認識の自動ダウンロードがオフになっています。
 
-journal.window.settings.ocr.packs.receipt.download.started = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルのダウンロードを開始しました。
+journal.window.settings.ocr.packs.receipt.download.started = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルのダウンロードを開始しました。
 
-journal.window.settings.ocr.packs.receipt.ready = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルの準備ができました。
+journal.window.settings.ocr.packs.receipt.ready = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルの準備ができました。
 
-journal.window.settings.ocr.packs.receipt.removed.deferred = このジャーナルで{ $language }の画面とPDFのテキストをオフにしました。次にジャーナルを再起動したとき、コンピューターの空き容量が解放されます。
+journal.window.settings.ocr.packs.receipt.removed.deferred = このジャーナルで{ $language }の画面とPDFの文字認識をオフにしました。次にジャーナルが再起動したときに、ジャーナルのコンピューターの空き容量が増えます。
 
-journal.window.settings.ocr.packs.receipt.removed.freed = { $language }の画面とPDFのテキストファイルを外し、ジャーナルのコンピューターで約{ $reclaimable }の空き容量を増やしました。
+journal.window.settings.ocr.packs.receipt.removed.freed = { $language }の画面とPDFの文字認識ファイルを削除し、ジャーナルのコンピューターの空き容量を約{ $reclaimable }増やしました。
 
-journal.window.settings.ocr.packs.receipt.removed.shared = このジャーナルで{ $language }の画面とPDFのテキストをオフにしました（0 MB解放）。
+journal.window.settings.ocr.packs.receipt.removed.shared = このジャーナルで{ $language }の画面とPDFの文字認識をオフにしました（0 MB解放）。
 
-journal.window.settings.ocr.packs.receipt.removed.shared.journal = このジャーナルで{ $language }の画面とPDFのテキストをオフにしました（0 MB解放。ジャーナルのコンピューター上の別のジャーナルが共有の{ $pack_size }ファイルをまだ使っています）。
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = このジャーナルで{ $language }の画面とPDFの文字認識をオフにしました（0 MB解放。ジャーナルのコンピューター上の別のジャーナルが共有の{ $pack_size }ファイルをまだ使っています）。
 
 journal.window.settings.ocr.packs.remove.confirm.commit = { $language }のファイルを外す
 
-journal.window.settings.ocr.packs.remove.confirm.frees = { $language }の画面とPDFのテキストファイルを外し、ジャーナルのコンピューターで約{ $reclaimable }の空き容量を増やします。
+journal.window.settings.ocr.packs.remove.confirm.frees = { $language }の画面とPDFの文字認識ファイルを削除し、ジャーナルのコンピューターの空き容量を約{ $reclaimable }増やします。
 
 journal.window.settings.ocr.packs.remove.confirm.keep = { $language }のファイルを残す
 
@@ -1598,27 +1598,27 @@ journal.window.settings.ocr.packs.remove.confirm.opt.out = ここでダウンロ
 
 journal.window.settings.ocr.packs.remove.confirm.safe = 画面、PDF、既存の検索用テキストは変更されません。
 
-journal.window.settings.ocr.packs.remove.confirm.shared.generic = このジャーナルで{ $language }の画面とPDFのテキストをオフにします（0 MB解放）。
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = このジャーナルで{ $language }の画面とPDFの文字認識をオフにします（0 MB解放）。
 
-journal.window.settings.ocr.packs.remove.confirm.shared.journal = このジャーナルで{ $language }の画面とPDFのテキストをオフにします。ジャーナルのコンピューター上の別のジャーナルがまだ使っているため、共有の{ $pack_size }ファイルはディスクに残ります（0 MB解放）。
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = このジャーナルで{ $language }の画面とPDFの文字認識をオフにします。ジャーナルのコンピューター上の別のジャーナルがまだ使っているため、共有の{ $pack_size }ファイルはディスクに残ります（0 MB解放）。
 
-journal.window.settings.ocr.packs.remove.confirm.title = { $language }の画面とPDFのテキストファイルを外しますか？
+journal.window.settings.ocr.packs.remove.confirm.title = { $language }の画面とPDFの文字認識ファイルを外しますか？
 
-journal.window.settings.ocr.packs.state.downloading = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルをダウンロードしています（{ $received }/{ $total }）。
+journal.window.settings.ocr.packs.state.downloading = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルをダウンロードしています（{ $received }/{ $total }）。
 
-journal.window.settings.ocr.packs.state.downloading.preparing = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルを準備しています…
+journal.window.settings.ocr.packs.state.downloading.preparing = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを準備しています…
 
-journal.window.settings.ocr.packs.state.downloading.received.only = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルをダウンロードしています（{ $received }ダウンロード済み）。
+journal.window.settings.ocr.packs.state.downloading.received.only = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルをダウンロードしています（{ $received }ダウンロード済み）。
 
-journal.window.settings.ocr.packs.state.failed = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルを準備できませんでした。
+journal.window.settings.ocr.packs.state.failed = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを準備できませんでした。
 
-journal.window.settings.ocr.packs.state.low.disk = { $language }の画面とPDFのテキストファイルには、ジャーナルのコンピューターに約{ $required }の空き容量が必要です（現在の空き容量: { $free }）。
+journal.window.settings.ocr.packs.state.low.disk = { $language }の画面とPDFの文字認識ファイルには、ジャーナルのコンピューターに約{ $required }の空き容量が必要です（現在の空き容量: { $free }）。
 
-journal.window.settings.ocr.packs.state.low.disk.unknown.free = ジャーナルのコンピューターの空き容量を確認できませんでした。{ $language }の画面とPDFのテキストファイルには約{ $required }の空き容量が必要です。
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = ジャーナルのコンピューターの空き容量を確認できませんでした。{ $language }の画面とPDFの文字認識ファイルには約{ $required }の空き容量が必要です。
 
-journal.window.settings.ocr.packs.state.not.installed.auto = { $language }の画面とPDFのテキストファイルは、ジャーナルのコンピューターにまだインストールされていません（約{ $size }）。
+journal.window.settings.ocr.packs.state.not.installed.auto = { $language }の画面とPDFの文字認識ファイルは、ジャーナルのコンピューターにまだインストールされていません（約{ $size }）。
 
-journal.window.settings.ocr.packs.state.not.installed.manual = { $language }の画面とPDFのテキストファイルは、ジャーナルのコンピューターにまだインストールされていません（約{ $size }）。
+journal.window.settings.ocr.packs.state.not.installed.manual = { $language }の画面とPDFの文字認識ファイルは、ジャーナルのコンピューターにまだインストールされていません（約{ $size }）。
 
 journal.window.settings.ocr.packs.state.offline = 一時停止中: ジャーナルのコンピューターがupdates.solstone.appに接続できませんでした（{ $saved }保存済み）。自動で再試行します。
 
@@ -1630,15 +1630,15 @@ journal.window.settings.ocr.packs.state.offline.zero.saved = 一時停止中: �
 
 journal.window.settings.ocr.packs.state.ready = ジャーナルのコンピューターで準備完了（{ $disk_used }）。{ $language }の画面のテキストとスキャンしたPDFでオフライン動作します。
 
-journal.window.settings.ocr.packs.state.removed = このジャーナルでは{ $language }の画面とPDFのテキストファイルがオフになっています。
+journal.window.settings.ocr.packs.state.removed = このジャーナルでは{ $language }の画面とPDFの文字認識ファイルがオフになっています。
 
-journal.window.settings.ocr.packs.state.unknown = 今、ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルを確認できませんでした。
+journal.window.settings.ocr.packs.state.unknown = 今、ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを確認できませんでした。
 
-journal.window.settings.ocr.packs.state.verifying = ジャーナルのコンピューターで{ $language }の画面とPDFのテキストファイルを確認しています…
+journal.window.settings.ocr.packs.state.verifying = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを確認しています…
 
 journal.window.settings.ocr.packs.state.waiting.metered = ジャーナルのコンピューターが従量制課金接続のため一時停止中（約{ $size }）。
 
-journal.window.settings.ocr.packs.title = { $language }の画面とPDFのテキスト
+journal.window.settings.ocr.packs.title = { $language }の画面とPDFの文字認識
 
 journal.window.settings.option.label.about = 情報
 
@@ -1764,7 +1764,7 @@ journal.window.settings.pin.timedesc = ダッシュボードを開いたまま�
 
 journal.window.settings.pin.timetitle = ロック時間を変更
 
-journal.window.settings.pin.timing = タイマーはダッシュボードを離れたとき、または操作をやめたときに始まります。"今すぐ"にすると、離れたとき、または操作のない時間が1分続いたときにロックされます。
+journal.window.settings.pin.timing = タイマーはダッシュボードを離れたとき、または操作をやめたときに始まります。"すぐに"を選ぶと、離れたとき、または操作のない時間が1分続いたときにロックされます。
 
 journal.window.settings.pin.title = ダッシュボードのロック
 
@@ -1776,7 +1776,7 @@ journal.window.settings.pin.wait = { $seconds ->
 
 journal.window.settings.pin.wrong = 現在のPINではありませんでした。
 
-journal.window.settings.pin.zero = 今すぐ
+journal.window.settings.pin.zero = すぐに
 
 journal.window.settings.plaud.action.finish = サインインを完了
 
@@ -1928,54 +1928,54 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
 }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
-   *[none-plain] バックアップから削除しました（一部は古いバックアップに残っています）
-    [none-erasing] バックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [none-except] バックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [none-both] バックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [transcripts-plain] 記憶画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [transcripts-erasing] 記憶画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [transcripts-except] 記憶画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [transcripts-both] 記憶画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [body-plain] からだのデータ画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [body-erasing] からだのデータ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [body-except] からだのデータ画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [body-both] からだのデータ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [import-plain] インポート画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [import-erasing] インポート画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [import-except] インポート画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [import-both] インポート画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [entities-plain] エンティティ画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [entities-erasing] エンティティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [entities-except] エンティティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [entities-both] エンティティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [settings-plain] 設定でバックアップから削除しました（一部は古いバックアップに残っています）
-    [settings-erasing] 設定でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [settings-except] 設定でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [settings-both] 設定でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 今日のページでバックアップから削除しました（一部は古いバックアップに残っています）
-    [home-erasing] 今日のページでバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [home-except] 今日のページでバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [home-both] 今日のページでバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [backup-plain] バックアップから削除しました（一部は古いバックアップに残っています）
-    [backup-erasing] バックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [backup-except] バックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [backup-both] バックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [agents-plain] エージェント画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [agents-erasing] エージェント画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [agents-except] エージェント画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [agents-both] エージェント画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [activities-plain] アクティビティ画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [activities-erasing] アクティビティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [activities-except] アクティビティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [activities-both] アクティビティ画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [speakers-plain] 話者画面でバックアップから削除しました（一部は古いバックアップに残っています）
-    [speakers-erasing] 話者画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [speakers-except] 話者画面でバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [speakers-both] 話者画面でバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [cli-plain] コマンドラインからバックアップから削除しました（一部は古いバックアップに残っています）
-    [cli-erasing] コマンドラインからバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去）
-    [cli-except] コマンドラインからバックアップから削除しました（一部は古いバックアップに残っています）（もうジャーナルにない分野のメモを除く）
-    [cli-both] コマンドラインからバックアップから削除しました（一部は古いバックアップに残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+   *[none-plain] バックアップから削除しました（一部の古いバックアップには残っています）
+    [none-erasing] バックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [none-except] バックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [none-both] バックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [transcripts-plain] 記憶画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [transcripts-erasing] 記憶画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [transcripts-except] 記憶画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [transcripts-both] 記憶画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [body-plain] からだのデータ画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [body-erasing] からだのデータ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [body-except] からだのデータ画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [body-both] からだのデータ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [import-plain] インポート画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [import-erasing] インポート画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [import-except] インポート画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [import-both] インポート画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [entities-plain] エンティティ画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [entities-erasing] エンティティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [entities-except] エンティティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [entities-both] エンティティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [settings-plain] 設定でバックアップから削除しました（一部の古いバックアップには残っています）
+    [settings-erasing] 設定でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [settings-except] 設定でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [settings-both] 設定でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページでバックアップから削除しました（一部の古いバックアップには残っています）
+    [home-erasing] 今日のページでバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [home-except] 今日のページでバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページでバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [backup-plain] バックアップから削除しました（一部の古いバックアップには残っています）
+    [backup-erasing] バックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [backup-except] バックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [backup-both] バックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [agents-plain] エージェント画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [agents-erasing] エージェント画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [agents-except] エージェント画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [agents-both] エージェント画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [activities-plain] アクティビティ画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [activities-erasing] アクティビティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [activities-except] アクティビティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [activities-both] アクティビティ画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [speakers-plain] 話者画面でバックアップから削除しました（一部の古いバックアップには残っています）
+    [speakers-erasing] 話者画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [speakers-except] 話者画面でバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [speakers-both] 話者画面でバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [cli-plain] コマンドラインからバックアップから削除しました（一部の古いバックアップには残っています）
+    [cli-erasing] コマンドラインからバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去）
+    [cli-except] コマンドラインからバックアップから削除しました（一部の古いバックアップには残っています）（もうジャーナルにない分野のメモを除く）
+    [cli-both] コマンドラインからバックアップから削除しました（一部の古いバックアップには残っています）（競合していたものを消去、もうジャーナルにない分野のメモを除く）
 }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
@@ -2313,10 +2313,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [settings-erasing] 設定で外しました（競合していたものを消去）
     [settings-except] 設定で外しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで外しました
-    [home-erasing] 元のファイルページで外しました（競合していたものを消去）
-    [home-except] 元のファイルページで外しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで外しました
+    [home-erasing] 今日のページで外しました（競合していたものを消去）
+    [home-except] 今日のページで外しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で外しました
     [backup-erasing] バックアップ画面で外しました（競合していたものを消去）
     [backup-except] バックアップ画面で外しました（もうジャーナルにない分野のメモを除く）
@@ -2364,10 +2364,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [settings-erasing] 設定で削除しました（競合していたものを消去）
     [settings-except] 設定で削除しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で削除しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで削除しました
-    [home-erasing] 元のファイルページで削除しました（競合していたものを消去）
-    [home-except] 元のファイルページで削除しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで削除しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで削除しました
+    [home-erasing] 今日のページで削除しました（競合していたものを消去）
+    [home-except] 今日のページで削除しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで削除しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で削除しました
     [backup-erasing] バックアップ画面で削除しました（競合していたものを消去）
     [backup-except] バックアップ画面で削除しました（もうジャーナルにない分野のメモを除く）
@@ -2415,10 +2415,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [settings-erasing] 設定で消去しました（競合していたものを消去）
     [settings-except] 設定で消去しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで消去しました
-    [home-erasing] 元のファイルページで消去しました（競合していたものを消去）
-    [home-except] 元のファイルページで消去しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで消去しました
+    [home-erasing] 今日のページで消去しました（競合していたものを消去）
+    [home-except] 今日のページで消去しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で消去しました
     [backup-erasing] バックアップ画面で消去しました（競合していたものを消去）
     [backup-except] バックアップ画面で消去しました（もうジャーナルにない分野のメモを除く）
@@ -2466,10 +2466,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [settings-erasing] 設定で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
     [settings-except] 設定で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで"ほかの人の声を含めない"がオンだったため外しました
-    [home-erasing] 元のファイルページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [home-except] 元のファイルページで"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで"ほかの人の声を含めない"がオンだったため外しました
+    [home-erasing] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
+    [home-except] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました
     [backup-erasing] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
     [backup-except] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
@@ -2517,10 +2517,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [settings-erasing] 設定で消去しました（競合していたものを消去）
     [settings-except] 設定で消去しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで消去しました
-    [home-erasing] 元のファイルページで消去しました（競合していたものを消去）
-    [home-except] 元のファイルページで消去しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで消去しました
+    [home-erasing] 今日のページで消去しました（競合していたものを消去）
+    [home-except] 今日のページで消去しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で消去しました
     [backup-erasing] バックアップ画面で消去しました（競合していたものを消去）
     [backup-except] バックアップ画面で消去しました（もうジャーナルにない分野のメモを除く）
@@ -2568,10 +2568,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [settings-erasing] 設定で期日に消去しました（競合していたものを消去）
     [settings-except] 設定で期日に消去しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で期日に消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで期日に消去しました
-    [home-erasing] 元のファイルページで期日に消去しました（競合していたものを消去）
-    [home-except] 元のファイルページで期日に消去しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで期日に消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで期日に消去しました
+    [home-erasing] 今日のページで期日に消去しました（競合していたものを消去）
+    [home-except] 今日のページで期日に消去しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで期日に消去しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で期日に消去しました
     [backup-erasing] バックアップ画面で期日に消去しました（競合していたものを消去）
     [backup-except] バックアップ画面で期日に消去しました（もうジャーナルにない分野のメモを除く）
@@ -2619,10 +2619,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [settings-erasing] 設定で復元しました（競合していたものを消去）
     [settings-except] 設定で復元しました（もうジャーナルにない分野のメモを除く）
     [settings-both] 設定で復元しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 元のファイルページで復元しました
-    [home-erasing] 元のファイルページで復元しました（競合していたものを消去）
-    [home-except] 元のファイルページで復元しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 元のファイルページで復元しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで復元しました
+    [home-erasing] 今日のページで復元しました（競合していたものを消去）
+    [home-except] 今日のページで復元しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで復元しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
     [backup-plain] バックアップ画面で復元しました
     [backup-erasing] バックアップ画面で復元しました（競合していたものを消去）
     [backup-except] バックアップ画面で復元しました（もうジャーナルにない分野のメモを除く）
@@ -2828,7 +2828,7 @@ journal.window.settings.removal.response.finishing = ゴミ箱に入っていま
 
 journal.window.settings.removal.response.gone = もうゴミ箱にはありません
 
-journal.window.settings.removal.response.missing = ジャーナルに該当する{ $slot1 }{ $kind }{ $slot2 }はありません
+journal.window.settings.removal.response.missing = 該当する項目はジャーナルにありません:{ $slot1 }{ $kind }{ $slot2 }
 
 journal.window.settings.removal.response.unavailable = ゴミ箱を変更できませんでした
 
@@ -2880,15 +2880,15 @@ journal.window.settings.retention.executor.join.failed = 保持ツールを実�
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }{ $slot2 }なし{ $slot3 }
 
-journal.window.settings.retention.executor.override = { $variable }は{ $slot1 }実行ファイルではない{ $slot2 }{ $path }を指しています
+journal.window.settings.retention.executor.override = { $variable }が指すファイルは実行ファイルではありません:{ $slot1 }{ $slot2 }{ $path }
 
-journal.window.settings.retention.executor.path.missing = { $binary }が{ $slot1 }{ $slot2 }にありません。所有者のメディアの削除はすべてこのツールを通るため、これがないと何も削除されません。コアのバイナリをインストールするか、{ $slot3 }{ $variable }を{ $slot4 }絶対パスに設定してください。
+journal.window.settings.retention.executor.path.missing = { $slot2 }に{ $binary }がありません。{ $slot1 }所有者のメディアの削除はすべてこのツールを通るため、これがないと何も削除されません。{ $slot3 }{ $slot4 }コアのバイナリをインストールするか、{ $variable }を絶対パスに設定してください。
 
 journal.window.settings.retention.executor.receipt.not.object = 保持ツールの控えがオブジェクトではありませんでした。
 
-journal.window.settings.retention.executor.receipt.rejected = 保持ツールが拒否されました（終了コード{ $slot1 }{ $code }）:{ $slot2 }{ $receipt }
+journal.window.settings.retention.executor.receipt.rejected = 保持ツールが拒否されました（終了コード:{ $slot1 }{ $code }）:{ $slot2 }{ $receipt }
 
-journal.window.settings.retention.executor.receipt.unreadable = 保持ツールから読み取れる控えが出力されませんでした（終了コード{ $slot1 }{ $code }）:{ $slot2 }{ $detail }。
+journal.window.settings.retention.executor.receipt.unreadable = 保持ツールから読み取れる控えが出力されませんでした（終了コード:{ $slot1 }{ $code }）:{ $slot2 }{ $detail }。
 
 journal.window.settings.retention.executor.refused.without.entry = 保持ツールが項目名なしで拒否しました。
 
@@ -2932,7 +2932,7 @@ journal.window.settings.section.heading.add.custom.activity = カスタムアク
 
 journal.window.settings.section.heading.appearance = 外観
 
-journal.window.settings.section.heading.build.the.list = 確認する元のファイルを一覧表示
+journal.window.settings.section.heading.build.the.list = 確認する元のファイルの一覧表示
 
 journal.window.settings.section.heading.choose.an.icon = アイコンの選択
 
@@ -2940,7 +2940,7 @@ journal.window.settings.section.heading.choose.lucide.icon = lucideアイコン�
 
 journal.window.settings.section.heading.choose.theme.color = テーマカラーの選択
 
-journal.window.settings.section.heading.clean.up.logs = 古いログを消去
+journal.window.settings.section.heading.clean.up.logs = 古いログの消去
 
 journal.window.settings.section.heading.devices = デバイス
 
@@ -3010,7 +3010,7 @@ journal.window.settings.settings.copy.statustext.currently.list.originals.for.re
 
 journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = 顔データを消去できませんでした。
 
-journal.window.settings.settings.copy.text.loading.settings = 設定を読み込み中…
+journal.window.settings.settings.copy.text.loading.settings = 設定を読み込んでいます…
 
 journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = プロフィール写真の提案がオンのため、何も消去されませんでした。先にオフにしてください。
 
@@ -3034,7 +3034,7 @@ journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola
 
 journal.window.settings.settings.feedback.check.now = 今すぐ確認
 
-journal.window.settings.settings.feedback.checking = 確認中…
+journal.window.settings.settings.feedback.checking = 確認しています…
 
 journal.window.settings.settings.feedback.checking.the.key = キーを確認しています…
 
@@ -3090,7 +3090,7 @@ journal.window.settings.settings.feedback.paste.your.personal.api.key.from = 先
 
 journal.window.settings.settings.feedback.personal.api.key = 個人用のAPIキー
 
-journal.window.settings.settings.feedback.remove.failed = 外すことに失敗しました
+journal.window.settings.settings.feedback.remove.failed = 外せませんでした
 
 journal.window.settings.settings.feedback.rule.must.be.characters.or.less = ルールは200文字以下にしてください
 
@@ -3105,7 +3105,7 @@ journal.window.settings.settings.feedback.validation.error = 入力確認のエ�
 journal.window.settings.settings.feedback.your.journal.will.bring.in.your = ジャーナルは1時間以内に{ $slot1 }から会議を取り込みます。
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
-   *[other] 今日除外した音声: { $duration }（録音{ $recordings }件）
+   *[other] 今日除外した発話: { $duration }（録音{ $recordings }件）
 }
 
 journal.window.settings.speech.packs.action.cancel = ダウンロードをキャンセル
@@ -3184,9 +3184,9 @@ journal.window.settings.speech.packs.receipt.install.ready = ジャーナルの�
 
 journal.window.settings.speech.packs.receipt.portable.saved.waiting = この設定はジャーナルに保存されました。準備ができたらジャーナルのコンピューターに適用されます。
 
-journal.window.settings.speech.packs.receipt.removed.deferred = このジャーナルで{ $language }をオフにしました。現在の処理が終わり次第、空き容量が解放されます。
+journal.window.settings.speech.packs.receipt.removed.deferred = このジャーナルで{ $language }をオフにしました。現在の処理が終わり次第、ジャーナルのコンピューターの空き容量が増えます。
 
-journal.window.settings.speech.packs.receipt.removed.freed = { $language }の音声認識ファイルを外し、ジャーナルのコンピューターで約{ $reclaimable }の空き容量を増やしました。
+journal.window.settings.speech.packs.receipt.removed.freed = { $language }の音声認識ファイルを削除し、ジャーナルのコンピューターの空き容量を約{ $reclaimable }増やしました。
 
 journal.window.settings.speech.packs.receipt.removed.shared = このジャーナルで{ $language }をオフにしました（0 MB解放。共有の{ $family_size }モデルファイルは残しています）。
 
@@ -3204,7 +3204,7 @@ journal.window.settings.speech.packs.receipt.update.started = { $language }の�
 
 journal.window.settings.speech.packs.remove.confirm.commit = { $language }を外す
 
-journal.window.settings.speech.packs.remove.confirm.frees = { $language }の音声認識ファイルを外し、ジャーナルのコンピューターで約{ $reclaimable }の空き容量を増やします。
+journal.window.settings.speech.packs.remove.confirm.frees = { $language }の音声認識ファイルを削除し、ジャーナルのコンピューターの空き容量を約{ $reclaimable }増やします。
 
 journal.window.settings.speech.packs.remove.confirm.keep = { $language }を残す
 
@@ -3238,7 +3238,7 @@ journal.window.settings.speech.packs.state.failed = セットアップを完了�
 
 journal.window.settings.speech.packs.state.installed = インストール済み · ジャーナルのコンピューター上で{ $disk_used } · オフラインで動作
 
-journal.window.settings.speech.packs.state.installed.update.failed = インストール済み · ジャーナルのコンピューター上で{ $disk_used } · オフラインで動作（アップデートを完了できませんでした。後で再試行してください）
+journal.window.settings.speech.packs.state.installed.update.failed = インストール済み · ジャーナルのコンピューター上で{ $disk_used } · オフラインで動作（アップデートを完了できませんでした。あとで再試行してください）
 
 journal.window.settings.speech.packs.state.installed.update.metered = インストール済み · ジャーナルのコンピューター上で{ $disk_used } · オフラインで動作（従量制課金接続のためアップデートを一時停止中）
 
@@ -3250,19 +3250,19 @@ journal.window.settings.speech.packs.state.installed.verifying = インストー
 
 journal.window.settings.speech.packs.state.low.disk = ディスクの空き容量不足 · 約{ $required }の空きが必要（現在の空き: { $free }）
 
-journal.window.settings.speech.packs.state.metered.model.only = 一時停止中 · 従量制課金接続（モデルファイル約{ $model_size } + 音声ヘルパー）
+journal.window.settings.speech.packs.state.metered.model.only = 一時停止中 · 従量制課金接続（モデルファイル約{ $model_size } + 音声認識ヘルパー）
 
 journal.window.settings.speech.packs.state.metered.total = 一時停止中 · 従量制課金接続（約{ $total_size }）
 
 journal.window.settings.speech.packs.state.metered.zero.extra = 一時停止中 · 従量制課金接続（追加のダウンロード不要）
 
-journal.window.settings.speech.packs.state.not.installed.auto.model.only = 未インストール · 必要なときに自動ダウンロード（モデルファイル約{ $model_size } + 音声ヘルパー）
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = 未インストール · 必要なときに自動ダウンロード（モデルファイル約{ $model_size } + 音声認識ヘルパー）
 
 journal.window.settings.speech.packs.state.not.installed.auto.total = 未インストール · 必要なときに自動ダウンロード（約{ $total_size }）
 
 journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = 未インストール · 必要なときにジャーナルのコンピューター上の音声認識ファイルを使用（追加のダウンロード不要）
 
-journal.window.settings.speech.packs.state.not.installed.manual.model.only = 未インストール · モデルファイル約{ $model_size } + 音声ヘルパー
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = 未インストール · モデルファイル約{ $model_size } + 音声認識ヘルパー
 
 journal.window.settings.speech.packs.state.not.installed.manual.total = 未インストール · 約{ $total_size }
 
@@ -3276,7 +3276,7 @@ journal.window.settings.speech.packs.state.suppressed = このジャーナルで
 
 journal.window.settings.speech.packs.state.verifying = ファイルを確認しています…
 
-journal.window.settings.speech.packs.tier.pilot = ローカル試験
+journal.window.settings.speech.packs.tier.pilot = ローカル試験版
 
 journal.window.settings.speech.packs.waiting = { $count ->
    *[other] このジャーナルで待機中の録音{ $count }件
@@ -3286,7 +3286,7 @@ journal.window.settings.spoken.language.help = ほかのデバイスやインポ
 
 journal.window.settings.spoken.language.option.follow = ジャーナルの言語に合わせる（{ $language }）
 
-journal.window.settings.spoken.language.option.pilot.suffix = { $language }（ローカル試験）
+journal.window.settings.spoken.language.option.pilot.suffix = { $language }（ローカル試験版）
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（利用できません）
 
@@ -3296,11 +3296,11 @@ journal.window.settings.spoken.language.saved = 保存しました。新しく�
 
 journal.window.settings.spoken.language.saved.follow = 保存しました。新しくジャーナルに入る録音はジャーナルの言語に合わせます。
 
-journal.window.settings.spoken.readiness.auto.model.only = 待機中または新しい{ $language }の録音のために、ジャーナルのコンピューターが{ $language }の音声モデルファイル約{ $model_size }とローカル音声ヘルパーをダウンロードします。ジャーナルを表示しているほかのデバイスにはダウンロードされず、このページを開いたままにする必要もありません。
+journal.window.settings.spoken.readiness.auto.model.only = 待機中または新しい{ $language }の録音のために、ジャーナルのコンピューターが{ $language }の音声認識モデルファイル約{ $model_size }とローカル音声認識ヘルパーをダウンロードします。ジャーナルを表示しているほかのデバイスにはダウンロードされず、このページを開いたままにする必要もありません。
 
 journal.window.settings.spoken.readiness.auto.total = 待機中または新しい{ $language }の録音のために、ジャーナルのコンピューターが{ $language }の音声認識ファイル約{ $total_size }をダウンロードします。ジャーナルを表示しているほかのデバイスにはダウンロードされず、このページを開いたままにする必要もありません。
 
-journal.window.settings.spoken.readiness.auto.zero.extra = { $language }はジャーナルのコンピューター上にある音声モデルファイルを共有するため、追加のモデルダウンロードは不要です。
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language }はジャーナルのコンピューター上にある音声認識モデルファイルを共有するため、追加のモデルダウンロードは不要です。
 
 journal.window.settings.spoken.readiness.downloading = ジャーナルのコンピューターで{ $language }の音声認識ファイルをダウンロードしています（{ $received }/{ $total }）。
 
@@ -3312,7 +3312,7 @@ journal.window.settings.spoken.readiness.failed = ジャーナルのコンピュ
 
 journal.window.settings.spoken.readiness.hindi.script.note = { $language }の発話に含まれる英語は、発音どおりにデーヴァナーガリー文字で表示されます。
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えると、{ $language }のローカル試験を試せます。
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えると、{ $language }のローカル試験版を試せます。
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。
 
@@ -3338,7 +3338,7 @@ journal.window.settings.spoken.readiness.ready.baseline.local = ジャーナル�
 
 journal.window.settings.spoken.readiness.ready.shared = ジャーナルのコンピューターで準備ができています。すでにインストール済みの音声認識ファイルを使うため、追加のダウンロードは不要です。
 
-journal.window.settings.spoken.readiness.ready.update.failed = ジャーナルのコンピューターで準備ができています（インストール済みの{ $language }の音声認識ファイルを使用）。更新を完了できませんでした。下の音声認識パックから再試行してください。
+journal.window.settings.spoken.readiness.ready.update.failed = ジャーナルのコンピューターで準備ができています（インストール済みの{ $language }の音声認識ファイルを使用）。アップデートを完了できませんでした。下の音声認識パックから再試行してください。
 
 journal.window.settings.spoken.readiness.route.local.indic = ジャーナルのコンピューターでの{ $language }の文字起こしには、ParakeetではなくCPU上のIndicConformer 600M音声認識パックを使用します。
 
@@ -3383,10 +3383,10 @@ journal.window.settings.storage.days = 日
 journal.window.settings.storage.history.read = 外した項目の履歴を読み込めませんでした。
 
 journal.window.settings.storage.mark.blocked.count = { $quantity ->
-   *[other] { $count }個の区間がブロックされました。
+   *[other] ブロックされている区間が{ $count }個あります。
 }
 
-journal.window.settings.storage.mark.days = 読み取れない記録の日:{ $slot1 }{ $days }。
+journal.window.settings.storage.mark.days = 読み取れないchronicleの日:{ $slot1 }{ $days }。
 
 journal.window.settings.storage.mark.failure = エラー:{ $slot1 }{ $detail }
 
@@ -3401,12 +3401,12 @@ journal.window.settings.storage.mark.not.ready.count = { $quantity ->
 }
 
 journal.window.settings.storage.mark.review.link = { $count_quantity ->
-   *[other] { $count }件の元のファイルを確認
+   *[other] { $count }個の元のファイルを確認
 }
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
    *[other] { $added }件を追加しました。{ $total_quantity ->
-       *[other] 元のファイルページで確認できる元のファイルが{ $total }件あります。
+       *[other] 元のファイルページで確認できる元のファイルが{ $total }個あります。
     }
 }
 
@@ -3444,15 +3444,15 @@ journal.window.settings.storage.storage.config = ストレージ設定を読み�
 
 journal.window.settings.storage.storage.measure = ストレージの使用量を計測できませんでした。保持設定は引き続き利用できます。
 
-journal.window.settings.storage.warning.disk = ディスクの使用率は{ $slot1 }{ $current }%です（しきい値:{ $slot2 }{ $threshold }%）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
+journal.window.settings.storage.warning.disk = ディスクの使用率:{ $slot1 }{ $current }%（しきい値:{ $slot2 }{ $threshold }%）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
 
-journal.window.settings.storage.warning.media = 元のメディアは{ $slot1 }{ $current }{ $slot2 }{ $slot3 }です（しきい値:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
+journal.window.settings.storage.warning.media = 元のメディア:{ $slot1 }{ $current }{ $slot2 }{ $slot3 }（しきい値:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
 
 journal.window.settings.storage.warning.media.gb = 元のメディアは{ $current } GBです（しきい値: { $threshold } GB）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
 
 journal.window.settings.storage.warning.no.automatic.removal = ジャーナルは元のメディアを常に残す設定になっているため、自動でリストに追加されるものはありません。
 
-journal.window.settings.storage.whole.counting = ジャーナルの残りの容量を計算中…
+journal.window.settings.storage.whole.counting = ジャーナルの残りの容量を計算しています…
 
 journal.window.settings.storage.whole.only = ゴミ箱を除いて合計{ $total }です。完全エクスポートのおおよそのサイズです。
 
@@ -3462,11 +3462,11 @@ journal.window.settings.stream.override.description = 全体の保持モード�
 
 journal.window.settings.stream.override.label = ストリームごとの個別設定
 
-journal.window.settings.stream.override.many = { $count }{ $slot1 }件の個別設定
+journal.window.settings.stream.override.many = 個別設定:{ $slot1 }{ $count }件
 
-journal.window.settings.stream.override.one = { $count }{ $slot1 }件の個別設定
+journal.window.settings.stream.override.one = 個別設定:{ $slot1 }{ $count }件
 
-journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabledは真偽値（boolean）にする必要があります
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabledはブール値にしてください
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaudはオブジェクトにする必要があります
 
@@ -3480,9 +3480,9 @@ journal.window.settings.timezone.save.action = タイムゾーンを保存
 
 journal.window.settings.timezone.saved.receipt = ホームタイムゾーンを{ $tz }に設定しました。バックグラウンドでカレンダーの日付と検索時刻を更新しています。
 
-journal.window.settings.timezone.scope.generic = 保存すると、ジャーナルにすでにあるカレンダーの予定日と検索時刻が選択したタイムゾーンに合わせて更新され、毎日のメンテナンス実行時刻も移動します。何も外されません。
+journal.window.settings.timezone.scope.generic = 保存すると、ジャーナルにすでにあるカレンダーの予定日と検索時刻が選択したタイムゾーンに合わせて更新され、毎日のメンテナンス実行時刻も移動します。何も削除されません。
 
-journal.window.settings.timezone.scope.named = 保存すると、ジャーナルにすでにあるカレンダーの予定日と検索時刻が{ $tz }に合わせて更新され、毎日のメンテナンス実行時刻も移動します。何も外されません。
+journal.window.settings.timezone.scope.named = 保存すると、ジャーナルにすでにあるカレンダーの予定日と検索時刻が{ $tz }に合わせて更新され、毎日のメンテナンス実行時刻も移動します。何も削除されません。
 
 journal.window.settings.tooltip.double.click.to.edit = 選択して編集
 
@@ -3523,16 +3523,16 @@ journal.window.settings.transcribe.language.name.zh.hans = 中国語（簡体字
 journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ビルマ語などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験として利用できます（コンフィデンシャル処理では利用できません）。ほかの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。ほかの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
 }
 
 journal.window.settings.transcribe.languages.detail.list = イタリア語、ウクライナ語、英語、エストニア語、オランダ語、ギリシャ語、クロアチア語、スウェーデン語、スペイン語、スロバキア語、スロベニア語、チェコ語、デンマーク語、ドイツ語、ハンガリー語、フィンランド語、フランス語、ブルガリア語、ポーランド語、ポルトガル語、マルタ語、ラトビア語、リトアニア語、ルーマニア語、ロシア語。
 
-journal.window.settings.transcribe.languages.detail.pilot = 対応コンピューターでのローカル試験: { $pilot_languages }。
+journal.window.settings.transcribe.languages.detail.pilot = 対応コンピューターでのローカル試験版: { $pilot_languages }。
 
 journal.window.settings.transcribe.languages.detail.summary = 対応言語
 
@@ -3540,7 +3540,7 @@ journal.window.settings.transcribe.languages.tell = お使いの言語での文�
 
 journal.window.settings.transcribe.memory.detected = ジャーナルのコンピューターで{ $available }{ $slot1 }{ $slot2 }の空きメモリを検出しました。
 
-journal.window.settings.transcribe.memory.requirement = ローカル文字起こしには約{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }の空きメモリが必要です。
+journal.window.settings.transcribe.memory.requirement = ローカル文字起こしに必要な空きメモリの目安:{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }。
 
 journal.window.settings.transcribe.memory.unknown = ジャーナルのコンピューターの空きメモリを検出できませんでした。
 
@@ -3555,7 +3555,7 @@ journal.window.settings.transcribe.runtime.unsupported = 非対応
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.trash.aside.count = { $quantity ->
-   *[other] ジャーナルの復旧時に録音と照合できず取り分けたファイルが{ $count }件あり、消去済みのもののコピーである可能性があります。
+   *[other] ジャーナルの復旧時に録音と照合できず取り分けたファイルが{ $count }個あり、消去済みのもののコピーである可能性があります。
 }
 
 journal.window.settings.trash.aside.link = バックアップを開いて詳細を見る
@@ -3563,11 +3563,11 @@ journal.window.settings.trash.aside.link = バックアップを開いて詳細�
 journal.window.settings.trash.backup.delete.refused = ストレージに拒否されました。ジャーナルが使っているストレージキーにファイル削除の権限がない場合は、その権限を付与してください。
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
-   *[other] 今回は消去済みの項目{ $erased }件をバックアップから外せませんでした。
+   *[other] 今回は消去済みの項目{ $erased }件をバックアップから削除できませんでした。
 }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
-   *[other] 消去済みの項目{ $erased }件はバックアップから外されましたが、一部の古いバックアップにはまだ残っています。
+   *[other] 消去済みの項目{ $erased }件はバックアップから削除されましたが、一部の古いバックアップにはまだ残っています。
 }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
@@ -3579,7 +3579,7 @@ journal.window.settings.trash.backup.retry.clock = ジャーナルは{ $time }�
 journal.window.settings.trash.backup.retry.later = ジャーナルはあとで再試行します。
 
 journal.window.settings.trash.backup.running.count = { $quantity ->
-   *[other] 消去済みの項目{ $erased }件をバックアップから外しています…
+   *[other] 消去済みの項目{ $erased }件をバックアップから削除しています…
 }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
@@ -3593,7 +3593,7 @@ journal.window.settings.trash.backup.unknown.count = { $quantity ->
 }
 
 journal.window.settings.trash.backup.waiting.count = { $quantity ->
-   *[other] 消去済みの項目{ $waiting }件がバックアップから外されるのを待っています。
+   *[other] 消去済みの項目{ $waiting }件がバックアップからの削除を待っています。
 }
 
 journal.window.settings.trash.body.span = { $first_day }～{ $last_day }
@@ -3684,7 +3684,7 @@ journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity 
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = ゴミ箱は空です。
 
-journal.window.settings.trash.copy.loading.loading = 読み込み中…
+journal.window.settings.trash.copy.loading.loading = 読み込んでいます…
 
 journal.window.settings.trash.copy.selectall.select.all = すべて選択
 
@@ -3829,7 +3829,7 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = 先に{ $facet_name }とほか1個をゴミ箱から復元してから、こちらを復元してください。
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-   *[other] 先に声のデータを消去した元のインポート{ $imports }件を復元してください。ゴミ箱にあります。
+   *[other] 声のデータを消去した対象のインポート{ $imports }件がゴミ箱にあります。先にそちらを復元してから、こちらを復元してください。
 }
 
 journal.window.settings.trash.refusal.people.named = 先に{ $person_name }をゴミ箱から復元してから、こちらを復元してください。
@@ -3841,7 +3841,7 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = 先に{ $person_name }とほか1人をゴミ箱から復元してから、こちらを復元してください。
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-   *[other] 先に声のデータを消去した元の区間{ $segments }個を復元してください。ゴミ箱にあります。
+   *[other] 声のデータを消去した対象の区間{ $segments }個がゴミ箱にあります。先にそちらを復元してから、こちらを復元してください。
 }
 
 journal.window.settings.trash.replace.item.body.dated = 現在ジャーナルにあるコピーを完全に消去し、{ $day }にゴミ箱へ入れたコピーを元の場所に戻します。それ以降に行った変更は失われます。
@@ -3908,11 +3908,11 @@ journal.window.settings.visible.text.action.log = 操作ログ
 
 journal.window.settings.visible.text.add.activity = アクティビティを追加
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = ジャーナルに接続したエージェントは人物のプロフィール写真を受け取れ、提案された写真は提案として印付きで届きます。プロフィール写真はエージェントごとにオフにできます。一部の分野だけを見られる接続済みエージェントには、その分野のミーティングに由来する写真のみ届きます。
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = ジャーナルに接続したエージェントは人物のプロフィール写真を受け取れ、提案された写真は提案として印付きで届きます。プロフィール写真はエージェントごとにオフにできます。一部の分野だけを見られる接続済みエージェントには、その分野の会議に由来する写真のみ届きます。
 
 journal.window.settings.visible.text.ai = AI
 
-journal.window.settings.visible.text.all.default.activities.attached = デフォルトのアクティビティをすべて関連付けました
+journal.window.settings.visible.text.all.default.activities.attached = デフォルトのアクティビティはすべて関連付け済みです
 
 journal.window.settings.visible.text.anyone.using.this.computer.and.any = ジャーナルのコンピューターを使っている人と、その上で動いているすべてのプログラムが、リンクなしでジャーナルを開いて閲覧および変更できるようになります。
 
@@ -3934,7 +3934,7 @@ journal.window.settings.visible.text.brief.description.of.yourself.used.in = 要
 
 journal.window.settings.visible.text.build.the.list.of.original.media = 保持設定に基づいて、外せる元のメディアを一覧表示します。元のファイルページで承認するまで、何も外されません。
 
-journal.window.settings.visible.text.building.the.list = 確認する元のファイルを一覧表示中…
+journal.window.settings.visible.text.building.the.list = 確認する元のファイルを一覧にしています…
 
 journal.window.settings.visible.text.by.class = 種別ごと
 
@@ -3942,11 +3942,11 @@ journal.window.settings.visible.text.by.day = 日ごと
 
 journal.window.settings.visible.text.categories = カテゴリ
 
-journal.window.settings.visible.text.checking = 確認中…
+journal.window.settings.visible.text.checking = 確認しています…
 
 journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 }のアイコンに変更するか、そのまま絵文字を使い続けます
 
-journal.window.settings.visible.text.choose.whether.to.keep.your.original = 元の音声、動画、画面フレームを残すか、処理後に外すリストに載せるかを選びます。
+journal.window.settings.visible.text.choose.whether.to.keep.your.original = 元の音声、動画、画面の画像を残すか、処理後に外すリストに載せるかを選びます。
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = 指定した日数より古い動作ログを整理します。元のメディアやジャーナルには影響しません。
 
@@ -4010,7 +4010,7 @@ journal.window.settings.visible.text.data = データ
 
 journal.window.settings.visible.text.days = 日
 
-journal.window.settings.visible.text.deleting = 削除中…
+journal.window.settings.visible.text.deleting = 削除しています…
 
 journal.window.settings.visible.text.derived.content = 派生コンテンツ
 
@@ -4018,7 +4018,7 @@ journal.window.settings.visible.text.devices = デバイス
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = すでにペアリング済みのデバイスや接続済みのエージェントはアクセスを保ちます。別のアカウントが追加していないか、デバイスとエージェントを確認してください。
 
-journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 接続を解除すると新しいミーティングの取り込みが止まります。すでにジャーナルにあるミーティングは残ります。
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 接続を解除すると新しい会議の取り込みが止まります。すでにジャーナルにある会議は残ります。
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = 選択またはEnterキーを押して編集
 
@@ -4038,19 +4038,19 @@ journal.window.settings.visible.text.errors = エラー
 
 journal.window.settings.visible.text.export = エクスポート
 
-journal.window.settings.visible.text.faces.photos.clear.body = ジャーナルがミーティング録音や写真で見つけたすべての顔データ、人物に選んだプロフィール写真、顔についての回答、顔から作られた統合の提案を、ゴミ箱内のコピーも含めて消去します。この操作は元に戻せません。
+journal.window.settings.visible.text.faces.photos.clear.body = ジャーナルが会議の録音や写真で見つけたすべての顔データ、人物に選んだプロフィール写真、顔についての回答、顔から作られた統合の提案を、ゴミ箱内のコピーも含めて消去します。この操作は元に戻せません。
 
 journal.window.settings.visible.text.faces.photos.clear.stays = 人物とその名前、録音、写真は残ります。これより前に作られたバックアップには顔データが残っている場合があります。
 
-journal.window.settings.visible.text.faces.photos.description = ミーティング録音と写真から顔を探し、ミーティングで認識した人物をそれらの写真に結び付けて、プロフィール写真を提案します。どの写真を使うか、または使わないかは自分で選べます。
+journal.window.settings.visible.text.faces.photos.description = 会議の録音と写真から顔を探し、会議で認識した人物をそれらの写真に結び付けて、プロフィール写真を提案します。どの写真を使うか、または使わないかは自分で選べます。
 
-journal.window.settings.visible.text.faces.photos.how.agents = ジャーナルに接続したエージェントは人物のプロフィール写真を受け取れ、提案された写真は提案として印付きで届きます。プロフィール写真はエージェントごとにオフにできます。一部の分野だけを見られる接続済みエージェントには、その分野のミーティングまたは写真に由来する写真のみ届きます。
+journal.window.settings.visible.text.faces.photos.how.agents = ジャーナルに接続したエージェントは人物のプロフィール写真を受け取れ、提案された写真は提案として印付きで届きます。プロフィール写真はエージェントごとにオフにできます。一部の分野だけを見られる接続済みエージェントには、その分野の会議または写真に由来する写真のみ届きます。
 
-journal.window.settings.visible.text.faces.photos.how.matching = ミーティングでは、顔が名前の横に表示されているか、ビデオタイルに単独で映っている場合にのみ人物と照合します。写真では、ミーティングですでに知っている人物に対してのみ照合します。写真がオンの場合、ほかの人が自分の出来事の近くで撮って保存または共有した写真を取り込むか決める際にもこの照合が使われます。プロフィール写真になるのは自分で選んだときだけです。
+journal.window.settings.visible.text.faces.photos.how.matching = 会議では、顔が名前の横に表示されているか、ビデオタイルに単独で映っている場合にのみ人物と照合します。写真では、会議ですでに知っている人物に対してのみ照合します。写真がオンの場合、ほかの人が自分の出来事の近くで撮って保存または共有した写真を取り込むか決める際にもこの照合が使われます。プロフィール写真になるのは自分で選んだときだけです。
 
-journal.window.settings.visible.text.faces.photos.how.pace = 過去のミーティング録音はジャーナルにある間、バックグラウンドで少しずつ読み込まれ、写真は届くたびに確認されます。
+journal.window.settings.visible.text.faces.photos.how.pace = 過去の会議の録音はジャーナルにある間、バックグラウンドで少しずつ読み込まれ、写真は届くたびに確認されます。
 
-journal.window.settings.visible.text.faces.photos.how.runs = ジャーナルがある場所で、ミーティング録音のフレームと、ジャーナルが確認または保持する写真に対して実行されます。
+journal.window.settings.visible.text.faces.photos.how.runs = ジャーナルがある場所で、会議の録音のフレームと、ジャーナルが確認または保持する写真に対して実行されます。
 
 journal.window.settings.visible.text.facet = 分野
 
@@ -4066,11 +4066,11 @@ journal.window.settings.visible.text.facet.no.description.list.hint = まだ説�
 
 journal.window.settings.visible.text.facets.keep.parts.of.your.life = 分野を使うと、1つのジャーナルの中で生活の側面ごとに情報を分けて保てます。
 
-journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = 分野を使うと、仕事と家庭のように2つのジャーナルを作らなくても、1つのジャーナルの中で生活の側面ごとに情報を分けて保てます。
+journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = 分野を使うと、ジャーナルを2つ作らなくても、仕事や家庭など、生活の側面ごとに情報を1つのジャーナルの中で分けて保てます。
 
 journal.window.settings.visible.text.failed.to.load.facets = 分野を読み込めませんでした。
 
-journal.window.settings.visible.text.from.now.on.after.each.recording = これから、各録音が処理された後に元の音声を完全に削除します。発言内容、時刻、話者の情報は残ります。一部の言葉が抜け落ちる場合があり、抜け落ちた言葉は復元できません。
+journal.window.settings.visible.text.from.now.on.after.each.recording = 今後は、各録音の処理が終わると、ジャーナルによって元の音声が削除され、この先戻ることはありません。自分の発言の内容、時刻、話者の情報は残ります。自分の発言の一部が抜け落ちる場合があり、抜け落ちた発言は元に戻せません。
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = ゴミ箱に入れた項目が消去されるまで待機する日数です。すでに入っている項目の消去日は変わりません。
 
@@ -4086,7 +4086,7 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = 顔が名前の横に表示されているか、ビデオタイルに単独で映っている場合にのみ人物と照合します。プロフィール写真になるのは自分で選んだときだけです。
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ジャーナルのコンピューター上で、ミーティング録音のフレームに対して実行されます。
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ジャーナルのコンピューター上で、会議の録音のフレームに対して実行されます。
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = 自分の発言はジャーナルに残し、ほかの人だけが話している部分を省きます。ほかの人の声が残ったり、自分の発言の一部が抜け落ちたりする場合があります。
 
@@ -4096,15 +4096,15 @@ journal.window.settings.visible.text.list.originals.for.removal.after.processing
 
 journal.window.settings.visible.text.lists.original.media.ready.for.removal = 保持設定に基づいて、外せる元のメディアを一覧表示します。
 
-journal.window.settings.visible.text.loading = 読み込み中…
+journal.window.settings.visible.text.loading = 読み込んでいます…
 
-journal.window.settings.visible.text.loading.settings = 設定を読み込み中…
+journal.window.settings.visible.text.loading.settings = 設定を読み込んでいます…
 
-journal.window.settings.visible.text.loading.storage.settings = ストレージ設定を読み込み中…
+journal.window.settings.visible.text.loading.storage.settings = ストレージ設定を読み込んでいます…
 
-journal.window.settings.visible.text.loading.your.facets = 分野を読み込み中…
+journal.window.settings.visible.text.loading.your.facets = 分野を読み込んでいます…
 
-journal.window.settings.visible.text.loading.your.versions = バージョン一覧を読み込み中…
+journal.window.settings.visible.text.loading.your.versions = バージョン一覧を読み込んでいます…
 
 journal.window.settings.visible.text.local.access.is.closed = ローカルアクセスは閉じています。
 
@@ -4122,7 +4122,7 @@ journal.window.settings.visible.text.manage.what.ai.models.your.journal = ジャ
 
 journal.window.settings.visible.text.manually.clean.up.operational.logs.older = 指定した日数より古い動作ログを確認して消去します。
 
-journal.window.settings.visible.text.measuring.storage.use.you.can.edit = ストレージ使用量を計測中… この間も保持設定を編集できます。
+journal.window.settings.visible.text.measuring.storage.use.you.can.edit = ストレージ使用量を計測しています… この間も保持設定を編集できます。
 
 journal.window.settings.visible.text.muted = 一時停止中
 
@@ -4156,7 +4156,7 @@ journal.window.settings.visible.text.no.paired.devices = ペアリング済み�
 
 journal.window.settings.visible.text.no.redaction.rules.configured = 省く内容はまだ追加されていません。
 
-journal.window.settings.visible.text.no.speech.left.out.today = 今日省かれた発話はありません
+journal.window.settings.visible.text.no.speech.left.out.today = 今日除外した発話はありません
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = リストに追加する新しい項目はありません。
 
@@ -4172,9 +4172,9 @@ journal.window.settings.visible.text.optional = （任意）
 
 journal.window.settings.visible.text.overview = 概要
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 }と音声認識モデルはジャーナルに同梱されており、{ $slot2 }{ $slot3 }ジャーナルのコンピューターのプロセッサ上で動作するため、インストールするものは何もありません。{ $slot4 }を確認してください。
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot2 }{ $slot3 }{ $slot1 }と音声認識モデルはジャーナルに同梱されており、ジャーナルのコンピューターのプロセッサ上で動作するため、インストールするものは何もありません。{ $slot4 }を参照してください。
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 }はMacでは動作しません。ジャーナルのコンピューターで文字起こしするには"{ $slot2 } - ローカル処理"を{ $slot3 }{ $slot4 }選んでください。
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot3 }{ $slot4 }{ $slot1 }はMacでは動作しません。ジャーナルのコンピューターで文字起こしするには"{ $slot2 } - ローカル処理"を選んでください。
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 }はジャーナルに同梱されています。実行する前に、{ $slot3 }からこのジャーナルのプロバイダーキャッシュへ音声認識モデル（{ $slot2 }）を取得します。{ $slot4 }を確認してください。インストール方法:
 
@@ -4234,13 +4234,13 @@ journal.window.settings.visible.text.the.words.are.saved.but.the = 発言の文�
 
 journal.window.settings.visible.text.these.programs.reached.your.journal.without = 起動以降にブラウザなしでジャーナルへアクセスした以下のプログラムは、更新されるまで動作しなくなります:
 
-journal.window.settings.visible.text.things.you.delete.wait.here.until = 削除した項目はここにある日付まで待機し、その後消去されます。復元するとジャーナルに戻ります。
+journal.window.settings.visible.text.things.you.delete.wait.here.until = 削除した項目は、それぞれの横に表示された日付までここで待機し、その後消去されます。復元するとジャーナルに戻ります。
 
 journal.window.settings.visible.text.thinking = 思考
 
 journal.window.settings.visible.text.this.computer = ジャーナルのコンピューター
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = ジャーナルがミーティング録音で見つけたすべての顔、人物に選んだプロフィール写真、顔についての回答、顔から作られた統合の提案を、ゴミ箱内のコピーも含めて消去します。この操作は元に戻せません。
+journal.window.settings.visible.text.this.erases.every.face.your.journal = ジャーナルが会議の録音で見つけたすべての顔、人物に選んだプロフィール写真、顔についての回答、顔から作られた統合の提案を、ゴミ箱内のコピーも含めて消去します。この操作は元に戻せません。
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 音声がジャーナルに届いた後に実行されます。録音が処理されると、自分の声の部分を含め元の音声を削除します。この設定をオンにする前に処理した音声と既存のバックアップは変更されません。処理前に作られたバックアップには元の音声が残っている場合があります。
 
@@ -4284,17 +4284,17 @@ journal.window.settings.visible.text.your.choice.could.not.be.saved = 選択を�
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = 本名または正式な氏名
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 }のミーティングは、開催された時刻で文字起こしやメモとともにジャーナルに入ります。新規および編集されたミーティングは1時間以内に反映されます。
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 }の会議は、開催された時刻で文字起こしやメモとともにジャーナルに入ります。新規および編集された会議は1時間以内に反映されます。
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = 要約、メモ、文字起こしで使うアイデンティティ情報です。
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = ジャーナルはこのキーを保持し、{ $slot1 }からメモを読むためだけに使います。
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = ミーティング録音から顔を探し、登場する人物のプロフィール写真を提案します。どの写真を使うか、または使わないかは自分で選べます。
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = 会議の録音から顔を探し、登場する人物のプロフィール写真を提案します。どの写真を使うか、または使わないかは自分で選べます。
 
-journal.window.settings.visible.text.your.meetings.stay.in.your.journal = ミーティングはジャーナルに残り、同じものが重複して入ることはありません。
+journal.window.settings.visible.text.your.meetings.stay.in.your.journal = 会議はジャーナルに残り、同じものが重複して入ることはありません。
 
-journal.window.settings.visible.text.your.past.meeting.recordings.are.read = 過去のミーティング録音はジャーナルにある間、バックグラウンドで少しずつ読み込まれます。
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = 過去の会議の録音はジャーナルにある間、バックグラウンドで少しずつ読み込まれます。
 
 journal.window.settings.visible.text.your.people.their.names.and.your = 人物とその名前、録音は残ります。これより前に作られたバックアップには顔データが残っている場合があります。
 
@@ -4312,7 +4312,7 @@ journal.window.settings.vision.category.label.gaming = ゲーム
 
 journal.window.settings.vision.category.label.media = メディア
 
-journal.window.settings.vision.category.label.meeting = ミーティング
+journal.window.settings.vision.category.label.meeting = 会議
 
 journal.window.settings.vision.category.label.messaging = メッセージ
 
@@ -4328,11 +4328,11 @@ journal.window.settings.vision.category.label.terminal = ターミナル
 
 journal.window.settings.vision.category.level = { $label }の重要度
 
-journal.window.settings.vision.category.many = { $count }{ $slot1 }件のカテゴリ
+journal.window.settings.vision.category.many = カテゴリ:{ $slot1 }{ $count }件
 
-journal.window.settings.vision.category.one = { $count }{ $slot1 }件のカテゴリ
+journal.window.settings.vision.category.one = カテゴリ:{ $slot1 }{ $count }件
 
-journal.window.settings.vision.category.reset = { $slot1 }{ $label }{ $slot2 }をデフォルトに戻す
+journal.window.settings.vision.category.reset = デフォルトに戻す:{ $slot1 }{ $label }{ $slot2 }
 
 journal.window.settings.vision.detail.categories.must.be.an.object = categoriesはオブジェクトにする必要があります
 
@@ -4340,7 +4340,7 @@ journal.window.settings.vision.detail.category.config.must.be.an.object = カテ
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = 各ルールは200文字以内にする必要があります
 
-journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }の抽出設定は文字列にする必要があります
+journal.window.settings.vision.detail.extraction = 抽出設定は文字列にしてください:{ $slot1 }{ $name }{ $slot2 }
 
 journal.window.settings.vision.detail.importance = { $slot1 }{ $name }の重要度が無効です:{ $slot2 }{ $importance }。次のいずれかにしてください: { $slot3 }
 
