@@ -1426,15 +1426,15 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }현재 페어링 코드를 철회합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
-journal.cli.host.mcp.permission.categories = 범주: { $categories }
+journal.cli.host.mcp.permission.categories = 범주:       { $categories }
 
 journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }한 연결의 권한을 지웁니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }베어러 토큰 연결 (레이블 기준){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } 연결 (클라이언트 ID 기준){ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } 옵션과 함께 사용. 하나의 클라이언트 ID에 부여된 권한이 여러 개일 때 지정{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = 연결 { $connection }의 권한을 지웠습니다.
 
-journal.cli.host.mcp.permission.connection = 연결: { $connection }
+journal.cli.host.mcp.permission.connection = 연결:       { $connection }
 
-journal.cli.host.mcp.permission.generation = 세대: { $generation }
+journal.cli.host.mcp.permission.generation = 세대:       { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }연결 권한을 관리합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $line_break }하위 명령:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }모든 연결 또는 한 연결의 권한 표시{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }한 연결의 권한 설정{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }한 연결의 권한 지우기{ $line_break }
 
@@ -1474,7 +1474,7 @@ journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_m
 
 journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_permission } 관리 기능이 이 빌드에 컴파일되어 있지 않습니다
 
-journal.cli.host.mcp.permission.permission.no.permission.configured = 권한: 설정된 권한 없음
+journal.cli.host.mcp.permission.permission.no.permission.configured = 권한:       설정된 권한 없음
 
 journal.cli.host.mcp.permission.permission.set = { $command_solstone_journal_mcp_permission_set }: { $error }
 
@@ -1490,9 +1490,9 @@ journal.cli.host.mcp.permission.places.precision = 장소 상세 수준: { $prec
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = 읽기:{ $space_7 }설정된 읽기 권한 없음
 
-journal.cli.host.mcp.permission.scope.facets = 읽기 범위: 패싯 ({ $facets })
+journal.cli.host.mcp.permission.scope.facets = 읽기 범위:  패싯 ({ $facets })
 
-journal.cli.host.mcp.permission.scope.whole = 읽기 범위: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = 읽기 범위:  { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } 옵션에는 { $flag_preset } 옵션 또는 최소 하나의 { $flag_category } 옵션이 필요합니다
 
@@ -1515,9 +1515,9 @@ journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_jour
 journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }모든 연결 또는 한 연결의 권한을 표시합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }베어러 토큰 연결 (레이블 기준){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } 연결 (클라이언트 ID 기준){ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } 옵션과 함께 사용. 하나의 클라이언트 ID에 부여된 권한이 여러 개일 때 지정{ $line_break }
 
 journal.cli.host.mcp.permission.status = { $state ->
-        [paused] 상태: 일시 중지됨
-        [active] 상태: 활성
-       *[unknown] 상태: 알 수 없음
+        [paused] 상태:       일시 중지됨
+        [active] 상태:       활성
+       *[unknown] 상태:       알 수 없음
     }
 
 journal.cli.host.mcp.permission.tiles.off = 타일: 꺼짐
