@@ -2589,15 +2589,15 @@ journal.cli.sol.link.serve.warning = 警告: 信頼できるシステムでの�
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }直接接続より確実性が低くなります。
 
-journal.cli.sol.link.sighting.claim.unshown = 応答した側:{ $space_2 }自己申告のアイデンティティを表示できませんでした（自己申告であり、未検証）
+journal.cli.sol.link.sighting.claim.unshown = 応答した側:{ $space_2 } 自己申告のアイデンティティを表示できませんでした（自己申告であり、未検証）
 
-journal.cli.sol.link.sighting.claimed = 応答した側:{ $space_2 }{ $spoken }（自己申告であり、未検証）
+journal.cli.sol.link.sighting.claimed = 応答した側:{ $space_2 } { $spoken }（自己申告であり、未検証）
 
 journal.cli.sol.link.sighting.direct = { $addr }で不明なジャーナルを検出しました:
 
 journal.cli.sol.link.sighting.journal = ジャーナル:{ $space_3 }{ $spoken }
 
-journal.cli.sol.link.sighting.no.identity = 応答した側:{ $space_2 }アイデンティティが提示されませんでした
+journal.cli.sol.link.sighting.no.identity = 応答した側:{ $space_2 } アイデンティティが提示されませんでした
 
 journal.cli.sol.link.sighting.relay = リレー経由で不明なジャーナルを検出しました:
 
@@ -2879,53 +2879,53 @@ journal.cli.sol.speakers.attribute.segment.embeddings = { $quantity ->
 
 journal.cli.sol.speakers.attribute.segment.resolved = 解決済み:{ $spacing_2 }{ $resolved }
 
-journal.cli.sol.speakers.attribute.segment.sentences = 文: { $count }
+journal.cli.sol.speakers.attribute.segment.sentences = 文:        { $count }
 
-journal.cli.sol.speakers.attribute.segment.unmatched = 未一致: { $count }
+journal.cli.sol.speakers.attribute.segment.unmatched = 未一致:    { $count }
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }書き込み済み: { $path }
 
-journal.cli.sol.speakers.backfill.completed.count = 完了件数:{ $spacing_11 }{ $count }
+journal.cli.sol.speakers.backfill.completed.count = 完了件数:{ $spacing_11 }           { $count }
 
-journal.cli.sol.speakers.backfill.elapsed.s = 経過時間:{ $spacing_19 }{ $elapsed }秒
+journal.cli.sol.speakers.backfill.elapsed.s = 経過時間:{ $spacing_19 }   { $elapsed }秒
 
-journal.cli.sol.speakers.backfill.error.count = エラー件数:{ $spacing_15 }{ $count }
+journal.cli.sol.speakers.backfill.error.count = エラー件数:{ $spacing_15 }     { $count }
 
 journal.cli.sol.speakers.backfill.errors.and.more = { $spacing_2 }…ほか{ $count }件
 
-journal.cli.sol.speakers.backfill.failure.detail = 障害の詳細:{ $spacing_12 }{ $detail }
+journal.cli.sol.speakers.backfill.failure.detail = 障害の詳細:{ $spacing_12 }        { $detail }
 
-journal.cli.sol.speakers.backfill.failure.stage = 障害の段階:{ $spacing_13 }{ $stage }
+journal.cli.sol.speakers.backfill.failure.stage = 障害の段階:{ $spacing_13 }       { $stage }
 
 journal.cli.sol.speakers.backfill.last.seen.entities.seen = 確認されたエンティティ:{ $spacing_12 }{ $count }
 
 journal.cli.sol.speakers.backfill.last.seen.pending.by.entity = { $line_break }エンティティ別の未完了:
 
-journal.cli.sol.speakers.backfill.last.seen.rows.pending = 未完了の行:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.rows.pending = 未完了の行:{ $spacing_13 }           { $count }
 
-journal.cli.sol.speakers.backfill.last.seen.rows.written = 書き込み済みの行:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.rows.written = 書き込み済みの行:{ $spacing_13 }     { $count }
 
-journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = 読み取った話者ラベルファイル: { $count }
+journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = 読み取った話者ラベルファイル:      { $count }
 
-journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = スキャンした声紋の行:{ $spacing_2 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = スキャンした声紋の行:{ $spacing_2 }            { $count }
 
 journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = 注: 未処理分の処理{ $id }には変更できないフラグがあります。{ $line_break }互換性のある設定で再開するには、次を試してください:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
-journal.cli.sol.speakers.backfill.operation.id = 処理ID:{ $spacing_14 }{ $op_id }
+journal.cli.sol.speakers.backfill.operation.id = 処理ID:{ $spacing_14 }          { $op_id }
 
-journal.cli.sol.speakers.backfill.pending.count = 未完了件数:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.pending.count = 未完了件数:{ $spacing_13 }       { $count }
 
-journal.cli.sol.speakers.backfill.protected.skipped = 保護済み（スキップ）:{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.protected.skipped = 保護済み（スキップ）:{ $spacing_7 }   { $count }
 
-journal.cli.sol.speakers.backfill.selected.for.backfill = 未処理分の処理の対象:{ $spacing_5 }{ $count }
+journal.cli.sol.speakers.backfill.selected.for.backfill = 未処理分の処理の対象:{ $spacing_5 }     { $count }
 
 journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = 話者の割り当ての未処理分の処理を開始しています…
 
 journal.cli.sol.speakers.backfill.status = ステータス:{ $spacing_20 }{ $status }
 
-journal.cli.sol.speakers.backfill.total.planned.count = 予定合計件数:{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.total.planned.count = 予定合計件数:{ $spacing_7 }           { $count }
 
-journal.cli.sol.speakers.backfill.total.segments.scanned = スキャンした区間の合計:{ $spacing_4 }{ $count }
+journal.cli.sol.speakers.backfill.total.segments.scanned = スキャンした区間の合計:{ $spacing_4 }    { $count }
 
 journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = 単一話者の区間から声紋をブートストラップしています…
 
@@ -3075,13 +3075,13 @@ journal.cli.sol.speakers.reject.owner.error.version.is.required = エラー: { $
 
 journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.call = { $line_break }ステータスを確認するには:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.dry.run.complete = 完了:{ $spacing_2 }{ $complete }
+journal.cli.sol.speakers.repair.dry.run.complete = 完了:{ $spacing_2 }        { $complete }
 
 journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }声紋を削除するエンティティ: { $entities }
 
 journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }検出された抜け: { $gaps }
 
-journal.cli.sol.speakers.repair.dry.run.mode.dry.run = モード:{ $spacing_6 }予行
+journal.cli.sol.speakers.repair.dry.run.mode.dry.run = モード:{ $spacing_6 }  予行
 
 journal.cli.sol.speakers.repair.dry.run.rows = { $quantity ->
    *[other] { $spacing_2 }- { $id } ({ $rows }行)
@@ -3095,7 +3095,7 @@ journal.cli.sol.speakers.repair.refused.run.again = それが修正されたら�
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = 話者の混入修復を開始しています…
 
-journal.cli.sol.speakers.repair.status.clean = 異常なし:{ $spacing_5 }{ $clean }
+journal.cli.sol.speakers.repair.status.clean = 異常なし:{ $spacing_5 } { $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = 最後の失敗: { $stage } ({ $code })
 
