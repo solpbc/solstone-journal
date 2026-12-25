@@ -2409,7 +2409,7 @@ journal.window.home.status.service.restarting = { $service } बार-बार
 
 journal.window.home.status.service.stopped = { $service } रुक गया और अपने आप फिर शुरू नहीं हुआ।
 
-journal.window.home.status.transcripts.today = "यादें" में आज का देखें
+journal.window.home.status.transcripts.today = "यादें" में आज देखें
 
 journal.window.home.text.backup.status.is.unavailable = बैकअप की स्थिति उपलब्ध नहीं है।
 
@@ -3529,7 +3529,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = उसके बाद बैकअप से जर्नल रीस्टोर करने पर भी ये वापस नहीं आएँगे। आपके बैकअप और उनमें मौजूद बाकी सब कुछ रहेगा।
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इसे अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में मिटाएँ।
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इसे अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में पूरी तरह मिटाएँ।
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] सिस्टम के संदेश ({ $count })
@@ -5093,7 +5093,7 @@ journal.window.search.response.segment.several.streams = { $segment } से ए
 
 journal.window.search.response.stream.misplaced = { $slot1 } के लिए { $slot2 } ज़रूरी है और इसे { $slot3 } के साथ इस्तेमाल नहीं किया जा सकता
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इन्हें अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में मिटाएँ।
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका, इसलिए उनमें कोई बदलाव नहीं होगा। इन्हें अपने बैकअप से भी हटाने के लिए, प्रतीक्षा करें और बाद में पूरी तरह मिटाएँ।
 
 journal.window.view.activities.keywords = गतिविधियाँ, दिन, कैलेंडर, पहलू, क्या किया, मीटिंग
 

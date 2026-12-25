@@ -799,7 +799,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e73636f70652e6e6f746
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6e6f742e72656164792e796f75722e6a6f75726e616c2e646f65736e2e742e686176652e697473 = dein Journal hat sein Zertifikat noch nicht.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6f6b2e796f75722e616464726573732e726561636865732e796f75722e6a6f75726e616c2e7468726f756768 = your address reaches your journal through your server. this check runs from your journal's computer, so if an agent still can't connect, check your server's firewall.
+m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6f6b2e796f75722e616464726573732e726561636865732e796f75722e6a6f75726e616c2e7468726f756768 = deine Adresse erreicht dein Journal über deinen Server. die Prüfung läuft vom Computer deines Journals; kann sich ein Agent weiter nicht verbinden, prüfe die Firewall deines Servers.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e756e726561636861626c652e796f75722e616464726573732e646f65736e2e742e72656163682e796f7572 = deine Adresse erreicht dein Journal noch nicht. prüfe, ob Port 443 auf deinem Server und in der Firewall deines Anbieters offen ist.
 
@@ -891,9 +891,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e616761696e2e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e616761696e2e696e737472756374696f6e73 = { $agent_name } erneut eingerichtet oder auf ein anderes Gerät verschoben? verbinde ihn von hier erneut, dann bleibt er dieser Agent, mit seinen Erinnerungen und dem, was er sehen darf. der jetzt verbundene Agent hört auf zu funktionieren, sobald der neue verbunden ist.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e616e642e7468726f756768 = agents on your journal's computer, and through solstone.me, keep working.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e616e642e7468726f756768 = Agenten auf dem Computer deines Journals und über solstone.me funktionieren weiter.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e6b6565702e776f726b696e67 = agents on your journal's computer keep working.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e6b6565702e776f726b696e67 = Agenten auf dem Computer deines Journals funktionieren weiter.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e7468726f7567682e736f6c73746f6e652e6d652e6b6565702e776f726b696e67 = Agenten über solstone.me funktionieren weiter.
 
@@ -1098,16 +1098,16 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e616464726573732e74616b6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e6164647265737365732e6f6e652e74616b656e = an, aber eine Adresse deines Journals ist anderweitig belegt
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = something else on your journal's computer is using { $address }. an agent that uses that address reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $address }, and close any that is open.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = etwas anderes auf dem Computer deines Journals nutzt { $address }. ein Agent, der diese Adresse nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $address } geöffnet ist, und schließe jede, die offen ist.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e6164647265737365732e7761726e696e67 = { $i18nCategory ->
-    [one] something else on your journal's computer is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
-   *[other] something else on your journal's computer is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
+    [one] etwas anderes auf dem Computer deines Journals nutzt diese Adresse. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
+   *[other] etwas anderes auf dem Computer deines Journals nutzt diese Adressen. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf diesem Computer sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e616374696f6e = solstone.me ausschalten
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = any agents on your journal's computer, your wifi or VPN, or your own domain keep working. agents reaching your journal through solstone.me stop connecting, and your journal stays untouched. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = alle Agenten auf dem Computer deines Journals, in deinem WLAN oder VPN oder über deine eigene Domain funktionieren weiter. Agenten, die dein Journal über solstone.me erreichen, verbinden sich nicht mehr, und dein Journal bleibt unberührt. durch das Ausschalten hier ändert sich im Diensteportal nichts.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me ist ausgeschaltet. deine Adresse und die Kopplungen deiner Agenten bleiben erhalten.
 
@@ -1197,7 +1197,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d6f76652e62796f2e72656c61792e61676
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e616d652e74696c65732e72756e = Tiles (tiles.run)
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6e6574776f726b2e63657274696669636174652e6167656e742e7661726961626c6573 = when starting Claude Code, set { $claude_variable } to that file. for Codex CLI, set { $codex_variable } to it. keep TLS verification on. use these settings only for the agent that needs this address: it will trust any certificate your journal's CA signs. these settings do not make your browser trust the CA. if the network address of your journal's computer changes, use the new one; the same CA signs its new certificate.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6e6574776f726b2e63657274696669636174652e6167656e742e7661726961626c6573 = setze beim Start von Claude Code { $claude_variable } auf diese Datei. setze für Codex CLI { $codex_variable } darauf. lass die TLS-Prüfung an. nutze diese Einstellungen nur für den Agenten, der diese Adresse braucht: er vertraut jedem Zertifikat, das die CA deines Journals signiert. diese Einstellungen bringen deinen Browser nicht dazu, der CA zu vertrauen. wenn sich die Netzwerkadresse des Computers deines Journals ändert, nutze die neue; dieselbe CA signiert sein neues Zertifikat.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e6f746963652e636f6e6e65637465642e626f6479 = wenn du ihn verbunden hast, ist nichts zu tun. wenn nicht, trenne ihn in der Ansicht Agenten.
 
@@ -1450,7 +1450,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e706
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e73756767657374696f6e73 = Vorschläge
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = turn off agents on your journal's computer?
+m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = Agenten auf dem Computer deines Journals ausschalten?
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e796f75722e6e6574776f726b = Agenten in deinem Netzwerk ausschalten?
 
@@ -1474,7 +1474,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e616464726573732e6e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e616464726573732e72656675736564 = die Anfrage dieses Journals konnte von { "solstone.me" } nicht verstanden werden. dein Journal zu aktualisieren kann helfen. dein Journal versucht es von selbst weiter.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e626f6f7473747261702e6661696c6564 = your journal couldn't set up its { "solstone.me" } address from what it keeps on its computer. this usually needs a fix, not more time. your journal's log names the step that failed: run { "solstone journal health logs" }.
+m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e626f6f7473747261702e6661696c6564 = dein Journal konnte seine { "solstone.me" }-Adresse aus dem, was es auf seinem Computer behält, nicht einrichten. meist ist eine Korrektur nötig, nicht mehr Zeit. im Protokoll deines Journals steht, welcher Schritt fehlgeschlagen ist: führe { "solstone journal health logs" } aus.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e63657274696669636174652e77616974 = das aktuelle Kontingent der Zertifizierungsstelle ist aufgebraucht. dein Journal ist in der Warteschlange und versucht es von selbst erneut. nichts zu tun; du siehst es hier, wenn es bereit ist.
 
@@ -1486,7 +1486,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e6f66666c696e65 = de
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e7265747279696e67 = das Journal versucht es automatisch weiter
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e73657276696365732e756e617661696c61626c65 = your journal's computer couldn't reach { "services.solstone.app" }; it will try again when the service restarts
+m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e73657276696365732e756e617661696c61626c65 = der Computer deines Journals konnte { "services.solstone.app" } nicht erreichen; er versucht es erneut, wenn der Dienst neu startet
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e737562736372697074696f6e = { "solstone.me" } ist noch nicht an. dein Journal versucht es von selbst weiter. schließ das Einschalten im Diensteportal ab.
 
@@ -1572,9 +1572,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e62757
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e736f6d657468696e672e656c73652e6861732e746865 = an, aber die Adresse ist anderweitig belegt
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e746869732e6465766963652e69736e2e74 = on, but your journal's computer isn't on a network your journal can use
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e746869732e6465766963652e69736e2e74 = an, aber der Computer deines Journals ist nicht in einem Netzwerk, das dein Journal nutzen kann
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e63616e2e74 = on, but your journal can't read its computer's addresses
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e63616e2e74 = an, aber dein Journal kann die Adressen seines Computers nicht lesen
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e636f756c646e2e74 = an, aber die Adressen deines Journals konnten nicht geöffnet werden
 
@@ -1714,9 +1714,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e7468652e73616d652e6465766963652e6173 = Agenten auf demselben Gerät wie dein Journal
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = agents on your journal's computer can't reach your journal. the ones you connected are kept, with what each may see, for when you turn this back on.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = Agenten auf dem Computer deines Journals können dein Journal nicht erreichen. die verbundenen Agenten bleiben samt dem, was jeder sehen darf, erhalten, bis du das wieder einschaltest.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = agents on your journal's computer stop reaching your journal within a few seconds.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = Agenten auf dem Computer deines Journals erreichen dein Journal nach wenigen Sekunden nicht mehr.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e796f75722e6e6574776f726b = Agenten in deinem Netzwerk
 
@@ -1728,7 +1728,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e6f6e2e616e6f746865722e6465766963652e6f6e = ein Agent auf einem anderen Gerät in deinem WLAN oder VPN · nimm die Adresse im selben Netzwerk wie das andere Gerät
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e746861742e757365732e69742e72656163686573 = an agent that uses it reaches whatever is there, not your journal. that may be a journal under another login on your journal's computer, or a program pretending to be your journal.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e746861742e757365732e69742e72656163686573 = ein Agent, der sie nutzt, erreicht, was dort ist, nicht dein Journal. das kann ein Journal unter einem anderen Benutzerkonto auf dem Computer deines Journals sein oder ein Programm, das vorgibt, dein Journal zu sein.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e64 = und
 
@@ -1762,7 +1762,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e66726f6d2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e686f772e796f75722e6167656e74732e72656163682e796f75722e6a6f75726e616c = wie deine Agenten dein Journal erreichen
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e616e6f746865722e6465766963652e63616e2e742e7265616368 = if another device can't reach them, check whether the firewall on your journal's computer is blocking incoming connections.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e616e6f746865722e6465766963652e63616e2e742e7265616368 = kann ein anderes Gerät sie nicht erreichen, prüfe, ob die Firewall auf dem Computer deines Journals eingehende Verbindungen blockiert.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e7468652e6465766963652e72756e6e696e672e796f75722e6a6f75726e616c = wenn das Gerät deines Journals OpenSSH daneben ausführen kann, leite TCP-Port 443 von einem öffentlichen Server, den du kontrollierst, an diese Adresse weiter, die Bytes verschlüsselt und unverändert.
 
@@ -1836,21 +1836,21 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e74686174 = der Teil deines Journals, der Anfragen von Agenten bearbeitet, läuft nicht. deshalb sind diese Adressen geschlossen.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e746861742e76617269616e7432 = the part of your journal that serves agents isn't running, so agents on your journal's computer can't reach it.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e746861742e76617269616e7432 = der Teil deines Journals für Agenten läuft nicht, daher können Agenten auf dem Computer deines Journals es nicht erreichen.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e72656c61792e736f6c2e7062632e72756e732e73656573 = das Relay von { "sol pbc" } sieht die Netzwerkadressen beider Enden, wann sie sich verbinden und wie viele Daten fließen. laut einer veröffentlichten Regel erhält nur dein Journal das Zertifikat für deine Adresse, nicht das Relay. wer solstone.me kontrolliert (heute { "sol pbc" } und Cloudflare), könnte die Regel ändern, ein eigenes Zertifikat ausstellen lassen und lesen, was deine Agenten lesen. { "sol pbc" } tut das nicht. ein neues Zertifikat stünde meist in öffentlichen Zertifikatsprotokollen. so erlangte Zugangsdaten gelten bis zur Trennung des Agenten, ein eigener Schlüssel bis zum Widerruf.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e7365727665722e732e6f70656e7373682e6d7573742e6c6574 = OpenSSH auf dem Server muss die Weiterleitung auf Port 443 öffentlich zulassen. setz GatewayPorts auf yes und nutze ein Konto, das auf diesem Port Verbindungen annehmen darf.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74686573652e6164647265737365732e63616e2e6368616e67652e7768656e2e74686973 = these addresses can change when your journal's computer joins a network again. if one does, give your agent the new one. you may need to connect it again with a new pairing code.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74686573652e6164647265737365732e63616e2e6368616e67652e7768656e2e74686973 = diese Adressen können sich ändern, wenn der Computer deines Journals wieder einem Netzwerk beitritt. ändert sich eine, gib deinem Agenten die neue. eventuell musst du ihn mit einem neuen Kopplungscode erneut verbinden.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e616464726573732e676f65732e696e746f2e7075626c69632e6365727469666963617465 = diese Adresse bleibt dauerhaft in öffentlichen Zertifikatsprotokollen.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e636f64652e69732e6e6f2e6c6f6e6765722e6f70656e = dieser Code ist nicht mehr aktiv. wenn du ihn eingegeben hast, schließ den Vorgang auf der Seite deines Journals in deinem Browser ab.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = your journal's computer has no local network or VPN address your journal can use right now. your journal uses local network and VPN addresses only, not public ones or a cable plugged straight between two devices. it opens its addresses on its own when that computer joins a network it can use.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = der Computer deines Journals hat gerade keine lokale Netzwerk- oder VPN-Adresse, die dein Journal nutzen kann. dein Journal nutzt nur lokale Netzwerk- und VPN-Adressen, keine öffentlichen und kein direkt zwischen zwei Geräten angeschlossenes Kabel. es öffnet seine Adressen von selbst, sobald dieser Computer einem nutzbaren Netzwerk beitritt.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e69736e2e742e7265616368696e672e736f6c73746f6e65 = your journal's computer isn't reaching solstone.me right now, so agents can't reach your journal through it. your journal keeps trying on its own.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e69736e2e742e7265616368696e672e736f6c73746f6e65 = der Computer deines Journals erreicht solstone.me gerade nicht; Agenten können dein Journal darüber nicht erreichen. dein Journal versucht es von selbst weiter.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e69736e2e742e617661696c61626c652e696e2e74686973 = das gibt es in dieser Version deines Journals noch nicht.
 
@@ -1864,7 +1864,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74776f2e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e74686573652e6164647265737365732e73746179 = bis es das kann, bleiben diese Adressen geschlossen. deine verbundenen Agenten und was jeder sehen darf, ändern sich nicht.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = until it can, this stays as it was, and right now agents on your journal's computer can't reach your journal. your connected agents and what each may see don't change.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = bis es das kann, bleibt das, wie es war, und gerade können Agenten auf dem Computer deines Journals dein Journal nicht erreichen. deine verbundenen Agenten und was jeder sehen darf, ändern sich nicht.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e746869732e636c656172732e646f6e2e742e656e746572 = bis das behoben ist, gib keinen Kopplungscode auf einer Seite ein, die über diese Adresse geöffnet wurde, und schließ jede, die offen ist.
 
@@ -1892,7 +1892,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e6f72 = dein Journal kann das Zertifikat für diese Adressen nicht lesen oder erstellen, deshalb hat es sie nicht geöffnet. es versucht es weiter von selbst.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e74686973 = your journal can't read its computer's network addresses right now, so it hasn't opened any. it keeps trying on its own.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e74686973 = dein Journal kann die Netzwerkadressen seines Computers gerade nicht lesen, deshalb hat es keine geöffnet. es versucht es von selbst weiter.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e636f756c646e2e742e6f70656e2e697473 = dein Journal konnte seine Adressen in deinem Netzwerk nicht öffnen. es versucht es weiter von selbst.
 
@@ -1918,7 +1918,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e686173 = in der Einstellungsdatei steht ein Wert, den dein Journal nicht erkennt. deshalb bleibt die Funktion aus. wenn du sie einschaltest, ersetzt du den Wert.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = your journal's settings file has a value for this that it doesn't understand, so agents on your journal's computer are kept out. turning this on replaces that value.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = in der Einstellungsdatei deines Journals steht ein Wert, den es nicht versteht; Agenten auf dem Computer deines Journals bleiben außen vor. Einschalten ersetzt diesen Wert.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e736572766572 = dein Server
 
@@ -2002,9 +2002,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e69732e7573696e672e6974 = etwas anderes nutzt sie
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e6973 = something else on your journal's computer is using your journal's address for agents.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e6973 = etwas anderes auf dem Computer deines Journals nutzt die Adresse deines Journals für Agenten.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e69732e76617269616e7432 = something else on your journal's computer is using one of your journal's addresses for agents on your network.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e69732e76617269616e7432 = etwas anderes auf dem Computer deines Journals nutzt eine der Adressen deines Journals für Agenten in deinem Netzwerk.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7468652e6465766963652e72756e6e696e672e796f75722e6a6f75726e616c = das Gerät, auf dem dein Journal läuft
 
@@ -2020,7 +2020,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e746869732e6d656d6f72792e636f756c646e2e742e62652e72656164 = diese Erinnerung konnte nicht gelesen werden.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = turn off agents on your journal's computer
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = Agenten auf dem Computer deines Journals ausschalten
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7573652e746869732e616464726573732e6f6e6c792e666f722e616e = verwend diese Adresse nur für einen Agenten auf dem Gerät deines Journals. für einen auf einem anderen Gerät schalte Agenten in deinem Netzwerk ein und nimm eine Netzwerkadresse.
 
@@ -2671,11 +2671,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7061727469616c2e63726564656e7469616c73 = gib beide ein, oder lass beide leer, um die Zugangsdaten zu behalten, die du jetzt verwendest.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e616363657373 = your storage refused access, so nothing was saved. check the bucket name, and that these credentials can read, write and delete there.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e616363657373 = dein Speicher hat den Zugriff verweigert, daher wurde nichts gespeichert. prüfe den Bucket-Namen und ob diese Zugangsdaten dort lesen, schreiben und löschen dürfen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e617574682e6661696c6564 = das Ziel hat die Zugangsdaten abgelehnt, also wurde nichts gespeichert. prüfe sie und versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e6261636b75702e6b65792e72656675736564 = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e6261636b75702e6b65792e72656675736564 = dein Speicher hat diese Zugangsdaten akzeptiert, aber der eigene Schlüssel deines Journals konnte die Sicherung dort nicht öffnen, daher wurde nichts gespeichert. hol dir dabei Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e7265667573616c732e6275636b65742e6e6f742e666f756e64 = diese Zugangsdaten können keinen Bucket mit diesem Namen öffnen, also wurde nichts gespeichert. prüfe den Bucket-Namen im Repository.
 
@@ -2745,13 +2745,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6f626a6563742e6c6f636b2e7761726e696e67 = aktiviere Compliance-mode Object Lock am Bucket nicht. es verträgt sich nicht mit dem Ausdünnen der Sicherung und dem Lock-Aufräumen. brauchst du Unveränderlichkeit, verwende Governance mode.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e616363657373 = dein Speicher hat den Zugriff verweigert. prüfe den Bucket-Namen und ob diese Zugangsdaten dort lesen, schreiben und löschen dürfen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e617574682e6661696c6564 = the destination rejected the key or credentials. check the destination details and try again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e617574682e6661696c6564 = das Ziel hat den Schlüssel oder die Zugangsdaten abgelehnt. prüfe die Angaben zum Ziel und versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e6275636b65742e6e6f742e666f756e64 = diese Zugangsdaten können keinen Bucket dieses Namens öffnen. prüfe, ob das Repository den Bucket-Namen nutzt, nicht den deines Speicherschlüssels. fehlt der Bucket noch, erstelle ihn zuerst bei deinem Speicheranbieter.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e63726564656e7469616c732e72656675736564 = the destination rejected the credentials. check them and try again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e63726564656e7469616c732e72656675736564 = das Ziel hat die Zugangsdaten abgelehnt. prüfe sie und versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e726561736f6e2e6c6162656c732e6c6f636b6564 = das Ziel ist beschäftigt. versuch es gleich noch einmal.
 
@@ -2771,7 +2771,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e656475636174652e7374616b6573 = du brauchst deinen Wiederherstellungsschlüssel und entweder die Speicherangaben oder eine Anmeldung am Diensteportal. ohne den Schlüssel kann niemand deine Sicherung wiederherstellen, auch { "sol pbc" } nicht.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6572726f722e696e74726f = that couldn't be finished. try again, and if it happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6572726f722e696e74726f = das konnte nicht abgeschlossen werden. versuch es noch einmal, und falls es erneut passiert, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e686f737465642e6c6f636174696f6e2e64657461696c2e73756d6d617279 = exakter Speicherort
 
@@ -2845,11 +2845,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = deinen Wiederherstellungsschlüssel ersetzen?
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = the change to a new recovery key didn't finish. choose "view recovery key" and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's the one that opens your backup now.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = wähle "Wiederherstellungsschlüssel anzeigen" und speichere den angezeigten Schlüssel. er öffnet jetzt deine Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = your recovery key wasn't replaced. keep the one you saved.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = dein alter Schlüssel funktioniert sofort nicht mehr. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine vorhandenen Sicherungen bleiben intakt und lassen sich mit dem neuen Schlüssel öffnen, ohne alles erneut zu sichern.
 
@@ -2871,7 +2871,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7072756e65 = letztes Aufräumen
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7072756e652e6661696c6564 = didn't finish
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7072756e652e6661696c6564 = nicht abgeschlossen
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6c6173742e7375636365737366756c2e6261636b7570 = letzte erfolgreiche Sicherung
 
@@ -2903,7 +2903,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e726573746f72652e66697273742e616374696f6e = zuerst ältere Originale wiederherstellen
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = media offload couldn't finish that. try again, and get help if it happens again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = die Medienauslagerung konnte das nicht abschließen. versuch es noch einmal und hol dir Hilfe, falls es erneut passiert.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e732e636865636b2e7072657061726174696f6e = Vorbereitung prüfen
 
@@ -2989,21 +2989,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = der Grund ist hier nicht verfügbar.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = your journal can't tell which backup some files are in, so those weren't restored.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = dein Journal kann nicht erkennen, in welcher Sicherung manche Dateien liegen, daher wurden sie nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = the key your journal uses couldn't open your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = der Schlüssel, den dein Journal verwendet, konnte deine Sicherung nicht öffnen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = your backup isn't set up, so nothing can be restored from it.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = deine Sicherung ist nicht eingerichtet, daher kann nichts daraus wiederhergestellt werden.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = your journal couldn't open your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = dein Journal konnte deine Sicherung nicht öffnen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = media restore stopped before it finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = die Medienwiederherstellung hat gestoppt, bevor sie fertig war.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = encrypted backup isn't turned on in the services portal, so media restore stopped.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet, daher hat die Medienwiederherstellung gestoppt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = your journal's computer needs more free space before restoring media.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = der Computer deines Journals braucht mehr freien Speicherplatz, bevor Medien wiederhergestellt werden.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = ein Teil des Datensatzes darüber, was in deiner Sicherung liegt, konnte nicht gelesen werden, daher kann dein Journal nicht erkennen, was wiederhergestellt werden soll.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e726561642e6661696c6564 = die Sicherungskopie der Medien, die eine frühere Version deines Journals ausgelagert hat, ließ sich nicht lesen und wurde nicht wiederhergestellt.
 
@@ -3011,29 +3011,29 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e766572696669636174696f6e2e6661696c6564 = die Sicherungskopie der Medien, die eine frühere Version deines Journals ausgelagert hat, passte nicht zu ihrem Datensatz und wurde nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = your journal or your backup was busy, so media restore stopped. try again in a few minutes, and if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = dein Journal oder deine Sicherung war beschäftigt, daher hat die Medienwiederherstellung gestoppt. versuch es in ein paar Minuten noch einmal, und falls es erneut passiert, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6d697373696e672e66696c652e61667465722e726573746f7265 = die Medienwiederherstellung wurde abgeschlossen, aber eine Datei fehlte noch.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6e6f7468696e672e746f2e726573746f7265 = für diesen Tag gibt es nichts wiederherzustellen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = your journal couldn't find your backup at its destination.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = dein Journal konnte deine Sicherung am Ziel nicht finden.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e636f6e666c696374 = eine andere Datei liegt schon dort, wo ein Teil dieser Medien hingehört, deshalb wurde die Datei dort behalten und die Sicherungskopie nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = your journal couldn't go ahead with media restore.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = dein Journal konnte mit der Medienwiederherstellung nicht fortfahren.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e6e6f742e7075626c6973686564 = einige Medien ließen sich diesmal nicht in dein Journal zurückbringen, und an ihre Stelle kam nichts. versuch es später noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6964656e74697479 = your journal couldn't match some files to one of its recordings, so those weren't restored.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6964656e74697479 = dein Journal konnte manche Dateien keiner seiner Aufnahmen zuordnen, daher wurden sie nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = the recording some files belong to isn't in your journal anymore, so those weren't restored.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = die Aufnahme, zu der manche Dateien gehören, ist nicht mehr in deinem Journal, daher wurden sie nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = your backup took too long to answer, so media restore stopped.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = deine Sicherung hat zu lange nicht geantwortet, daher hat die Medienwiederherstellung gestoppt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = wiederhergestellte Medien passten nicht zur Prüfsumme der Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e616c72656164792e70726573656e74 = already in your journal
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e616c72656164792e70726573656e74 = schon in deinem Journal
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e636f6e666c696374 = vorhandene Datei behalten
 
@@ -3063,19 +3063,19 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = die Medienauslagerung listet dann ältere Originale in der Ansicht Originale auf. vom Computer deines Journals wird nichts entfernt, bis du es dort genehmigst. danach hält deine verschlüsselte Sicherung die einzige Kopie, und nur dein Wiederherstellungsschlüssel kann sie öffnen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = media offload couldn't add older originals to your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = die Medienauslagerung konnte ältere Originale nicht zu deiner Sicherung hinzufügen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = für die Medienauslagerung ist eine aktuelle, erfolgreiche verschlüsselte Sicherung nötig.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = verschlüsselte Sicherung muss die Einrichtung beenden, bevor die Medienauslagerung laufen kann.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = media offload couldn't confirm what's in your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = die Medienauslagerung konnte nicht bestätigen, was in deiner Sicherung liegt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = media offload couldn't read your backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = die Medienauslagerung konnte deine Sicherung nicht lesen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6c6f636b6564 = die Medienauslagerung wartet, bis die Sicherungswartung fertig ist.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = something unexpected stopped media offload.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = etwas Unerwartetes hat die Medienauslagerung gestoppt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = die letzte Sicherungsstichprobe ist fehlgeschlagen. die Medienauslagerung wartet auf eine bestandene.
 
@@ -3089,7 +3089,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7469746c6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e617661696c61626c652e6c656164 = der Auslagerungsstatus kann gerade nicht gelesen werden.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e737570706f72746564 = media offload isn't available for this journal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e737570706f72746564 = Medienauslagerung ist für dieses Journal nicht verfügbar.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e766572696669636174696f6e2e696e746567726974792e6661696c6564 = die Sicherungskopie hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein.
 
@@ -3103,15 +3103,15 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e68656c64 = deine Sicherung hält die einzige Kopie einiger deiner Medien. nichts wurde an ihr geändert. stelle zuerst alles wieder her, dann versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = your backup holds the only copy of some older media that can't be matched to a recording in your journal, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = deine Sicherung enthält die einzige Kopie älterer Medien, die keiner Aufnahme in deinem Journal zugeordnet werden können; sie lassen sich nicht wiederherstellen, und an der Sicherung wurde nichts geändert. wurde dein Journal verschoben oder kopiert, hole fehlende Tage zurück und versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = that couldn't be finished. try again, and if it happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = das konnte nicht abgeschlossen werden. versuch es noch einmal, und falls es erneut passiert, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e706175736564 = Sicherung ist pausiert. setze sie fort, dann versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e72756e6e696e67 = eine Sicherungsaufgabe läuft gerade, daher wurde nichts ausgeschaltet oder gelöscht. warte, bis sie fertig ist, und versuch es dann noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. choose "view recovery key" and save the new key, and keep the old one too. then get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e73657475702e6368616e676564 = die Einrichtung deiner Sicherung hat sich geändert, bevor der Wechsel zu einem neuen Wiederherstellungsschlüssel abgeschlossen war; erneutes Auswechseln kann das nicht beenden. wähle "Wiederherstellungsschlüssel anzeigen", speichere den neuen Schlüssel und behalte den alten auch. hol dir dann Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = der Sicherungsdienst war nicht erreichbar. starte ihn, dann versuch es noch einmal.
 
@@ -3125,21 +3125,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e636c65616e75702e70656e64696e67 = es ließ sich nicht bestätigen, dass die Sicherungsaufgabe gestoppt ist. andere Sicherungsaktionen warten.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = your backup's settings changed while this was running, so it stopped. try again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = die Sicherungseinstellungen haben sich währenddessen geändert, daher wurde gestoppt. versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made. get help with this one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = die Einstellungen deiner Sicherung sind unvollständig, daher kann dein Journal die Sicherung nicht erreichen, und an der Sicherung wurde nichts geändert. hol dir dabei Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e65787069726564 = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6661696c6564 = that couldn't be finished. try again, and if it happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6661696c6564 = das konnte nicht abgeschlossen werden. versuch es noch einmal, und falls es erneut passiert, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = schalte die verschlüsselte Sicherung im Diensteportal ein, dann versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e636f6d706c657465 = die Sicherungsaktion wurde nicht fertig. du kannst es noch einmal versuchen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = your journal was restored, but the backup copy failed its integrity check and may be damaged.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = dein Journal wurde wiederhergestellt, aber die Sicherungskopie hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored, but the check afterward couldn't confirm the backup is intact.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = dein Journal wurde wiederhergestellt, aber die Prüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = verwende nichtnegative ganze Zahlen, dann speichere erneut.
 
@@ -3149,7 +3149,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e726571756573742e76616c7565 = prüfe die Angaben zum Ziel und versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6a6f75726e616c2e62757379 = another change to your journal is still running. try again shortly.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6a6f75726e616c2e62757379 = eine andere Änderung an deinem Journal läuft noch. versuch es gleich noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6c6f636b6564 = das Ziel ist beschäftigt. versuch es gleich noch einmal.
 
@@ -3161,13 +3161,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6f66666c6f61642e7265636f72642e756e617661696c61626c65 = das Verzeichnis der ausgelagerten Medien in deiner Sicherung fehlt oder ist unlesbar. deine Sicherung blieb unverändert. wurde dein Journal verschoben oder kopiert, hol den Ordner health zurück und versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7064732e7265636f766572792e626f756e64 = your recovery key can't be replaced, because your journal's personal data server depends on it.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7064732e7265636f766572792e626f756e64 = dein Wiederherstellungsschlüssel kann nicht ausgewechselt werden, weil der persönliche Datenserver deines Journals von ihm abhängt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e706f7274616c2e6572726f72 = das Diensteportal hat keine Antwort geliefert, die dein Journal nutzen konnte. versuch es gleich noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e6d69736d61746368 = das passt nicht zu deinem Wiederherstellungsschlüssel. gib ihn aus deiner gespeicherten Kopie erneut ein.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e72656675736564 = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265636f766572792e6b65792e72656675736564 = der Wiederherstellungsschlüssel, den dein Journal hat, öffnet diese Sicherung nicht, daher kann er hier nicht ausgewechselt werden. hol dir dabei Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = an diesem Ziel wurde kein Sicherungs-Repository gefunden.
 
@@ -3183,13 +3183,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e73746f726167652e756e72656163686564 = das Ausschalten und Löschen deiner Sicherung wurde gestoppt, und dieser Versuch hat nichts gelöscht. versuch es noch einmal. falls es weiter stoppt, prüfe deine Verbindung und den Speicher deiner Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = turning off and deleting your backup couldn't start. no backup changes were made. try again, and if it still can't start, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = das Ausschalten und Löschen deiner Sicherung konnte nicht starten. an der Sicherung wurde nichts geändert. versuch es noch einmal, und falls es weiter nicht startet, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish. if it stops again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = das Ausschalten und Löschen deiner Sicherung hat unterwegs gestoppt; ein Teil davon oder alles ist möglicherweise gelöscht. falls die Sicherung noch an ist, versuch es noch einmal, um abzuschließen. stoppt es wieder, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = the backup program that comes with your journal can't be used, so no backup changes were made. restart your journal's computer, then try again. if that doesn't help, reinstall your journal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = das Sicherungsprogramm, das zu deinem Journal gehört, kann nicht verwendet werden, daher wurde an der Sicherung nichts geändert. starte den Computer deines Journals neu und versuch es noch einmal. hilft das nicht, installiere dein Journal neu.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = your journal can't tell how far turning off got, so some or all of your backup may be deleted. restart your journal, then open backup again. if backup is still on, try again to finish.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = dein Journal kann nicht erkennen, wie weit das Ausschalten gekommen ist; ein Teil deiner Sicherung oder die ganze Sicherung ist möglicherweise gelöscht. starte dein Journal neu und öffne dann Sicherung erneut. falls die Sicherung noch an ist, versuch es noch einmal, um abzuschließen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74696d656f7574 = das Ziel hat zu lange gebraucht, um zu antworten. versuch es gleich noch einmal.
 
@@ -3245,7 +3245,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e686f73746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e736572766963652e6e616d65 = verschlüsselte Sicherung
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e7374617475732e6c6173742e6261636b75702e6e657665722e72756e = no completed backup recorded on your journal's computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e7374617475732e6c6173742e6261636b75702e6e657665722e72756e = keine abgeschlossene Sicherung auf dem Computer deines Journals verzeichnet
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e64657461696c2e62696e2e6469726563746f7279 = aktuelle Programmdatei ist nicht in einem { "bin" }-Verzeichnis
 
@@ -3315,23 +3315,23 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e636
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e6461792e61636365737369626c652e6e616d65 = diesen Tag wiederherstellen: { $day }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e65666665637473 = { $i18nCategory ->
-    [one] files restored: { $files } · added to your journal's computer: { $size }
-   *[other] files restored: { $files } · added to your journal's computer: { $size }
+    [one] Datei wiederhergestellt: { $files } · zum Computer deines Journals hinzugefügt: { $size }
+   *[other] Dateien wiederhergestellt: { $files } · zum Computer deines Journals hinzugefügt: { $size }
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. try again, and if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = aus deiner Sicherung wurde nichts entfernt. versuch es noch einmal, und falls es erneut passiert, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e636f6e666c696374 = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e636f6e666c696374 = falls die Datei in deinem Journal nicht die gewünschte ist, hol dir Hilfe. lass deine Sicherung bis dahin unverändert.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6b656570 = get help with this one. until then, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6b656570 = hol dir dabei Hilfe. lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere ihr Ziel nicht. sie enthält möglicherweise die einzige Kopie dessen, was nicht zurückkam.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = aus deiner Sicherung wurde nichts entfernt. prüfe, ob der Computer deines Journals online ist, und versuch es noch einmal. falls es erneut passiert, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = schalte sie dort ein und versuch es noch einmal. 30 Tage nachdem die verschlüsselte Sicherung beendet wurde, löscht sol pbc die Sicherung, die es hält.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e72657374617274 = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e72657374617274 = aus deiner Sicherung wurde nichts entfernt. starte dein Journal neu und versuch es noch einmal. falls es erneut passiert, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e7370616365 = nothing was removed from your backup. free up some space on your journal's computer, then try again. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e7370616365 = aus deiner Sicherung wurde nichts entfernt. schaffe auf dem Computer deines Journals etwas Speicherplatz frei und versuch es noch einmal. falls es erneut passiert, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = konnte nicht aus deiner Sicherung gelesen werden
 
@@ -3344,11 +3344,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = wähle "diesen Tag wiederherstellen", um es erneut zu versuchen. falls nicht alles zurückkommt, hol dir Hilfe. lass deine Sicherung unverändert, bis alles zurück ist: schalte sie nicht aus und ändere das Ziel nicht. sie enthält möglicherweise die einzige Kopie dessen, was nicht zurückkam.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = it won't remove an original until its copy in your backup has been checked. it tries again every day. if this stays, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = sie entfernt kein Original, bevor seine Kopie in deiner Sicherung überprüft wurde. sie versucht es jeden Tag erneut. bleibt das so, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = it won't remove an original until its copy in your backup has been checked. get help if this happens again.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = sie entfernt kein Original, bevor seine Kopie in deiner Sicherung überprüft wurde. hol dir Hilfe, falls es erneut passiert.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = a backup can't start because your journal's background service isn't running. restart your journal's computer, then try again. if this stays, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = eine Sicherung kann nicht starten, weil der Hintergrunddienst deines Journals nicht läuft. starte den Computer deines Journals neu und versuch es noch einmal. bleibt das so, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e636f756c646e2e742e62652e736574 = eine Sicherung konnte dort nicht eingerichtet werden. nichts wurde gespeichert.
 
@@ -3370,7 +3370,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e696e76616c69642e726567696f6e = ungültige Region
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6d656469612e6f66666c6f61642e69732e6e6f742e617661696c61626c652e6f6e = media offload isn't available for this journal
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6d656469612e6f66666c6f61642e69732e6e6f742e617661696c61626c652e6f6e = Medienauslagerung ist für dieses Journal nicht verfügbar
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6e6f2e7265636f766572792e6b65792e796574 = noch kein Wiederherstellungsschlüssel
 
@@ -3422,7 +3422,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e61746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e73617665642e776974686f75742e6265696e672e636865636b6564 = gespeichert, aber nicht geprüft: das Sicherungsprogramm startete nicht
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7468652e64657374696e6174696f6e2e726566757365642e616363657373 = the destination refused access
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7468652e64657374696e6174696f6e2e726566757365642e616363657373 = das Ziel hat den Zugriff verweigert
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e64657374696e6174696f6e2e726573756c742e6d6573736167652e7468652e64657374696e6174696f6e2e72656a65637465642e7468652e63726564656e7469616c73 = das Ziel hat die Zugangsdaten abgelehnt
 
@@ -3477,28 +3477,28 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6e672e746172676574 = dein Journal wurde für eine andere Art von Computer gebaut; installiere die Version für diesen neu.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e6173696465 = { $i18nCategory ->
-    [one] restoring your journal set aside { $files } file it couldn't match to a recording. it may be a recording you want back, or a copy of something you've erased since.
-   *[other] restoring your journal set aside { $files } files it couldn't match to a recording. they may be recordings you want back, or copies of something you've erased since.
+    [one] beim Wiederherstellen deines Journals wurde { $files } Datei beiseitegelegt, die sich keiner Aufnahme zuordnen ließ. sie ist vielleicht eine Aufnahme, die du zurückhaben willst, oder eine Kopie von etwas, das du seitdem endgültig gelöscht hast.
+   *[other] beim Wiederherstellen deines Journals wurden { $files } Dateien beiseitegelegt, die sich keiner Aufnahme zuordnen ließen. sie sind vielleicht Aufnahmen, die du zurückhaben willst, oder Kopien von etwas, das du seitdem endgültig gelöscht hast.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746570 = { $i18nCategory ->
-    [one] get help to put it back or remove it.
-   *[other] get help to put them back or remove them.
+    [one] hol dir Hilfe, um sie zurückzulegen oder zu entfernen.
+   *[other] hol dir Hilfe, um sie zurückzulegen oder zu entfernen.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746f726564 = { $i18nCategory ->
-    [one] your backup's storage may still hold it too.
-   *[other] your backup's storage may still hold them too.
+    [one] im Speicher deiner Sicherung liegt sie möglicherweise auch noch.
+   *[other] im Speicher deiner Sicherung liegen sie möglicherweise auch noch.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = hide this
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = ausblenden
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
-   *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegt möglicherweise noch dort.
+   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = Ersteinrichtung der Sicherung: läuft
 
@@ -3838,9 +3838,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e6261636b75702e7374617475732e69732e756e617661696c61626c652e72696768742e6e6f77 = der Status der Sicherung ist gerade nicht verfügbar.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = encrypted backup can't reach storage from your journal's computer.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = die verschlüsselte Sicherung erreicht den Speicher nicht vom Computer deines Journals.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72756e2e6f6e = encrypted backup can't run on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72756e2e6f6e = die verschlüsselte Sicherung kann auf dem Computer deines Journals nicht laufen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e636f756c646e2e742e62652e72656163686564 = die verschlüsselte Sicherung war nicht erreichbar.
 
@@ -3860,7 +3860,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e666f722e61 = das Sicherungswerkzeug ist aus einem Grund gestoppt, den es nicht genannt hat.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e776974682e616e = it stopped with an error.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6261636b75702e746f6f6c2e73746f707065642e776974682e616e = es hat mit einem Fehler gestoppt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e7468652e6c6173742e7265636f726465642e6261636b75702e73706f742e636865636b = die letzte verzeichnete Stichprobe der Sicherung ist nicht gelungen.
 
@@ -3874,9 +3874,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = das hat dein Journal festgehalten, keine neue Prüfung deiner Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = your journal's computer can't set up or restore encrypted backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = der Computer deines Journals kann keine verschlüsselte Sicherung einrichten oder wiederherstellen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e732e6c696e6b2e746f2e656e63727970746564 = your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e732e6c696e6b2e746f2e656e63727970746564 = die Verknüpfung deines Journals mit der verschlüsselten Sicherung wurde abgelehnt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e796f752e7061757365642e6261636b75702e7468652e646174652e69736e = du hast die Sicherung pausiert. das Datum ist nicht bekannt.
 
@@ -7605,9 +7605,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e6c6162656c2e74656d70 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e74656d70 = dem temporären Laufwerk deines Journals
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e626f6479 = another copy is already being prepared or downloaded. try again once it finishes.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e626f6479 = eine andere Kopie wird bereits vorbereitet oder heruntergeladen. versuch es noch einmal, sobald sie fertig ist.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e7469746c65 = another copy is in progress
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e7469746c65 = eine andere Kopie ist in Arbeit
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636865636b73756d2e616374696f6e = erneut speichern
 
@@ -7625,9 +7625,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = Schreiben auf das gewählte Laufwerk nicht abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e626f6479 = the prepared ZIP is gone or can't be read. prepare a new copy, and if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e626f6479 = das vorbereitete ZIP fehlt oder ist nicht lesbar. bereite eine neue Kopie vor, und falls es erneut passiert, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e7469746c65 = couldn't download this copy
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e7469746c65 = diese Kopie ließ sich nicht herunterladen
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e6572617365642e626f6479 = Elemente wurden endgültig aus dem Papierkorb gelöscht. Deshalb wurde auch die zuvor vorbereitete Kopie entfernt. Bereite eine neue Kopie vor, wenn du bereit bist.
 
@@ -7639,7 +7639,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e626f6479 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e7469746c65 = vorbereitete Kopie abgelaufen
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = something interrupted preparation, so no partial ZIP was kept. try again, and if it stops again, get help.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = etwas hat die Vorbereitung unterbrochen, daher wurde kein unvollständiges ZIP behalten. versuch es noch einmal, und falls es wieder stoppt, hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e7469746c65 = diese Kopie konnte nicht vorbereitet werden
 
@@ -7705,9 +7705,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e7374657034 = sobald das n
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e73756d6d617279 = ziehst du mit deinem Journal auf einen neuen Computer um?
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = some older recordings may be only in your backup and not in this ZIP. keep your backup, and get help before you retire this journal.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = einige ältere Aufnahmen liegen möglicherweise nur in deiner Sicherung und nicht in diesem ZIP. behalte deine Sicherung und hol dir Hilfe, bevor du dieses Journal außer Betrieb nimmst.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = couldn't read the full record of what media offload moved
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = der vollständige Datensatz darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626f6479 = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Die Sicherungseinstellungen und das Auslagerungsprotokoll sind enthalten. Ein wiederhergestelltes Journal kann diese Tage zurückholen, wenn du die Sicherung und den Wiederherstellungsschlüssel hast.
 
@@ -7925,7 +7925,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e656
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e656d7074792e746f6461792e68656164696e67 = heute noch nichts
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e = open in memories ›
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e = in Erinnerungen öffnen ›
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e2e6e6172726f77 = öffnen ›
 
@@ -8486,13 +8486,13 @@ m6a6f75726e616c2e77696e646f772e6661636574732e61776172656e6573732e726573706f6e736
 
 m6a6f75726e616c2e77696e646f772e6661636574732e61776172656e6573732e726573706f6e73652e6f6e652e696d706f72742e616e73776572 = genau eines von { "record/declined/nudge" } angeben
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6170706c79 = save
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6170706c79 = speichern
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6e6f = no
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6e6f = nein
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6f726967696e73 = where they came up
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6f726967696e73 = wo sie auftauchten
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6f726967696e732e6f6e65 = where this name came up
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6f726967696e732e6f6e65 = wo dieser Name auftauchte
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = welcher Eintrag stimmt mit "{ $ambiguous_name }" überein?
 
@@ -8512,17 +8512,17 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
    *[other] { $resolved } Auswahlen als { $candidate_name } gespeichert.
 }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e73616d65 = is "{ $ambiguous_name }" the same as { $candidate_name }?
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e73616d65 = ist "{ $ambiguous_name }" dasselbe wie { $candidate_name }?
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e73616d652e706572736f6e = is "{ $ambiguous_name }" the same person as { $candidate_name }?
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e73616d652e706572736f6e = ist "{ $ambiguous_name }" dieselbe Person wie { $candidate_name }?
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e756e7469636b6564 = if you tick some, the rest stay here for later.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e756e7469636b6564 = wenn du einige ankreuzt, bleiben die übrigen für später hier.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77686963682e6e616d6573 = which of these are { $candidate_name }?
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77686963682e6e616d6573 = welche davon sind { $candidate_name }?
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77686963682e7469636b6564 = which one matches the names you tick?
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77686963682e7469636b6564 = welches passt zu den angekreuzten Namen?
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e796573 = yes
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e796573 = ja
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = erneut versuchen
 
@@ -8654,7 +8654,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e616d626967756974792e6f726967696e2e6c6162656c = bemerkt in
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e656d7074792e7374617465 = nothing to review right now.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e656d7074792e7374617465 = gerade gibt es nichts zu prüfen.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e636f70792e656e746974792e62617463682e636f6e6669726d2e6469736d6973732e616374696f6e = alle getrennt lassen
 
@@ -8790,9 +8790,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652e737065616b65722e627573792e64657461696c = die Sprechervorschläge werden gerade bearbeitet. versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e6c656164 = your journal's strongest suggestions come first. the rest can wait, and nothing breaks if you never answer them.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e6c656164 = die stärksten Vorschläge deines Journals stehen zuerst. der Rest kann warten, und nichts geht kaputt, wenn du sie nie beantwortest.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically. nothing here waits for an answer.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = automatisch erledigt oder zurückgestellt. hier wartet nichts auf eine Antwort.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" und "{ $target_name }" könnten derselbe Sprecher sein. sie zusammenführen?
 
@@ -9060,7 +9060,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e616374696f6
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e616374696f6e2e6f70656e2e70686f746f = Foto öffnen
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e616374696f6e2e6f70656e2e7472616e73637269707473 = open in memories
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e616374696f6e2e6f70656e2e7472616e73637269707473 = in Erinnerungen öffnen
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e616374696f6e2e72656d6f7665 = entfernen
 
@@ -10375,7 +10375,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = these counts leave out imports, set-aside items and the last week.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = diese Zahlen lassen Importe, zurückgestellte Elemente und die letzte Woche aus.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6f757470757473 = { $i18nCategory ->
     [one] { $count } Tagesergebnis übrig
@@ -10446,8 +10446,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e666f6c64 = { $i18nCategory ->
-    [one] { $count } leftover facet folder
-   *[other] { $count } leftover facet folders
+    [one] { $count } übrig gebliebener Facettenordner
+   *[other] { $count } übrig gebliebene Facettenordner
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e626f6479 = { $i18nCategory ->
@@ -10497,7 +10497,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e68696464656e = { $day } · ausgeblendet
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c696b65 = move activities to "{ $facet }"
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c696b65 = Aktivitäten in "{ $facet }" verschieben
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c6f61642e6661696c6564 = die Aktivitäten in diesem Ordner konnten nicht aufgelistet werden. versuch es noch einmal; bleibt das so, hol dir Hilfe.
 
@@ -10519,13 +10519,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6e616d65 = Ordner "{ $folder }"
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e7469746c65 = { $i18nCategory ->
-    [one] { $count } folder your journal made
-   *[other] { $count } folders your journal made
+    [one] { $count } Ordner, den dein Journal angelegt hat
+   *[other] { $count } Ordner, die dein Journal angelegt hat
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b65 = named like your facet "{ $facet }"
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b65 = benannt wie deine Facette "{ $facet }"
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b652e6d75746564 = named like your muted facet "{ $facet }"
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b652e6d75746564 = benannt wie deine stummgeschaltete Facette "{ $facet }"
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6e6577657374 = neuester Tag: { $day }
 
@@ -11138,7 +11138,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = der Computer deines Journals konnte updates.solstone.app nicht erreichen. er versucht es automatisch erneut.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e73757070726573736564 = { $language } was removed or cancelled for this journal. install it in transcription settings, or change the language of waiting recordings in the memories view.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e73757070726573736564 = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen oder ändere die Sprache wartender Aufnahmen in der Ansicht Erinnerungen.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = der lokale Status für { $language } konnte gerade nicht gelesen werden.
 
@@ -11154,7 +11154,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7468696e6b696e67 = Denken öffnen
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7472616e73637269707473 = view in memories
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7472616e73637269707473 = in Erinnerungen anzeigen
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e726f772e7469746c65 = Sprachdateien für { $language }
 
@@ -11339,19 +11339,19 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e776f726b696e67 = in B
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e616363657074 = auf diesem Laufwerk behalten
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6163636570746564 = you chose to keep your journal on this drive, where other accounts on your journal's computer may be able to read it.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6163636570746564 = du hast gewählt, dein Journal auf diesem Laufwerk zu behalten, wo andere Benutzerkonten auf dem Computer deines Journals es möglicherweise lesen können.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6368616e676564 = der Speicherort deines Journals hat sich geändert. bitte lade diese Seite neu, bevor du wählst.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e68656164696e67 = Datenschutz des Journalordners
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e70726976617465 = your journal's folder is private to your account on its computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e70726976617465 = der Ordner deines Journals ist auf seinem Computer nur für dein Benutzerkonto zugänglich.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e736176652e6661696c6564 = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e756e617661696c61626c65 = der Datenschutz des Ordners deines Journals konnte nicht geprüft werden.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = other accounts on your journal's computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = andere Benutzerkonten auf dem Computer deines Journals können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gehalten werden. du kannst es auf diesem Laufwerk behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e74616c656e742e6e616d65732e656e7469746965732e646574656374696f6e2e656e746974792e646574656374696f6e = Entitätserkennung
 
@@ -11817,14 +11817,14 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6461792e7374657
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e66696c65732e6173696465 = { $i18nCategory ->
-    [one] { $count } file can't be processed, and trying again won't help.
+    [one] { $count } Datei lässt sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
    *[other] { $i18nCategory-days_quantity ->
-        [one] { $count } files from { $days } day can't be processed, and trying again won't help.
-       *[other] { $count } files from { $days } days can't be processed, and trying again won't help.
+        [one] { $count } Dateien von { $days } Tag lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
+       *[other] { $count } Dateien von { $days } Tagen lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
     }
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6f70656e2e7472616e73637269707473 = open in memories
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6f70656e2e7472616e73637269707473 = in Erinnerungen öffnen
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e70616765 = Seite { $page } von { $pages }
 
@@ -12692,9 +12692,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e6661696c6564 = es ließ sich nicht von der Liste nehmen, also bleibt es. nichts wurde gelöscht.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e65 = the one you chose isn't on the list anymore. it may already have been deleted or kept.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e65 = das gewählte Element steht nicht mehr auf der Liste. es wurde möglicherweise schon gelöscht oder behalten.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e652e736f6d65 = some of the ones you chose aren't on the list anymore, so nothing was changed. choose again from what's left.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e652e736f6d65 = einige der gewählten Elemente stehen nicht mehr auf der Liste, daher wurde nichts geändert. wähle neu aus dem, was übrig ist.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e756e6b6e6f776e = nichts wurde gelöscht. es ist unklar, ob es noch auf der Liste ist.
 
@@ -12933,7 +12933,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e6e6f7468696
    *[other] wenn du sie löschst, wird nichts anderes gelöscht.
 }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e6f70656e2e7472616e73637269707473 = open in memories
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e6f70656e2e7472616e73637269707473 = in Erinnerungen öffnen
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e646573637269626564 = Beschreibung: { $words }
 
@@ -13054,7 +13054,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e736572766963652e726573746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e736572766963652e73746f70706564 = { $service } hat angehalten und ist nicht von selbst neu gestartet.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e7472616e736372697074732e746f646179 = see today in memories
+m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e7472616e736372697074732e746f646179 = heute in Erinnerungen ansehen
 
 m6a6f75726e616c2e77696e646f772e686f6d652e746578742e6261636b75702e7374617475732e69732e756e617661696c61626c65 = Status der Sicherung ist nicht verfügbar.
 
@@ -13723,13 +13723,13 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6d7
    *[other] { $import_count } Importe löschen?
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6d616e79 = they never started, so they brought nothing into your journal.
+m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6d616e79 = sie sind nie gestartet und haben daher nichts in dein Journal gebracht.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f6e65 = it never started, so it brought nothing into your journal.
+m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f6e65 = er ist nie gestartet und hat daher nichts in dein Journal gebracht.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f776e2e6572617365 = this erases any original file each import kept, and its row in your import history.
+m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f776e2e6572617365 = dadurch werden jede Originaldatei, die ein Import behalten hat, und dessen Zeile in deinem Importverlauf endgültig gelöscht.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f776e2e6d6f7665 = this moves any original file each import kept, and its row in your import history.
+m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e6e657665722e737461727465642e6f776e2e6d6f7665 = dadurch werden jede Originaldatei, die ein Import behalten hat, und dessen Zeile in deinem Importverlauf verschoben.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e73656e742e72656d6f76616c2e73746f726167652e746f74616c = Gesamtgröße: { $storage }
 
@@ -13901,18 +13901,18 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65 = Zeitzone
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e = die Zeitzone { $zone } wird nicht erkannt.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e70617274 = { $start } to { $end } into the recording
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e70617274 = { $start } bis { $end } in der Aufnahme
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e7265636f7264696e67 = { $start } to { $end } into the recording from { $recorded }
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e7265636f7264696e67 = { $start } bis { $end } in der Aufnahme vom { $recorded }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e73616964 = { $i18nCategory ->
-    [one] part of a recording couldn't be read, so it isn't in your journal. the rest of the recording is.
-   *[other] parts of { $count } recordings couldn't be read, so they aren't in your journal. the rest of each one is.
+    [one] ein Teil einer Aufnahme konnte nicht gelesen werden und ist daher nicht in deinem Journal. der Rest der Aufnahme schon.
+   *[other] Teile von { $count } Aufnahmen konnten nicht gelesen werden und sind daher nicht in deinem Journal. der Rest jeder Aufnahme schon.
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e737465702e617070 = if the original is still in { $app }, play it there to check what's missing. your journal won't try again.
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e737465702e617070 = falls das Original noch in { $app } ist, spiele es dort ab, um zu prüfen, was fehlt. dein Journal versucht es nicht erneut.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e737465702e66696c65 = if you still have the original, play it to check what's missing. your journal won't try again.
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e617564696f2e6761702e737465702e66696c65 = falls du das Original noch hast, spiele es ab, um zu prüfen, was fehlt. dein Journal versucht es nicht erneut.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573 = { $i18nCategory ->
     [one] { $count } teilnehmende Person
@@ -13951,7 +13951,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f756e742e66696c657
    *[other] { $count } Dateien
 }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e64657461696c732e6c6162656c = details
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e64657461696c732e6c6162656c = Details
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6475726174696f6e2e636f6d706c657465642e646179 = { $i18nCategory ->
     [one] abgeschlossen in { $count } Tag
@@ -14491,8 +14491,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e636f756e742e656e747
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e636f756e742e696d706f727473 = { $i18nCategory ->
-    [one] { $imports } import
-   *[other] { $imports } imports
+    [one] { $imports } Import
+   *[other] { $imports } Importe
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e636f756e742e73756d6d617279 = { $i18nCategory ->
@@ -14595,9 +14595,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7469746c652e796f75722e6a6f75726e616c2e6469646e2e742e616e73776572 = dein Journal hat nicht geantwortet
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6572617365 = this wasn't erased because an import or another delete is still running. try again once it's done.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6d6f7665 = this wasn't moved because an import or another delete is still running. try again once it's done.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e776f726b6f757473756e6b6e6f776e2e7468652e776f726b6f7574732e69742e62726f756768742e696e = die Trainings, die er hereingeholt hat
 
@@ -15020,7 +15020,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e74696d652e7365636
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e74696d652e73746167652e746f74616c = { $stage_time } ({ $total_time } gesamt)
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e646174652e6164646564 = added { $day }
+m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e646174652e6164646564 = hinzugefügt: { $day }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e646174652e696d706f72746564 = importiert: { $day }
 
@@ -16308,13 +16308,13 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6d65726765642e66616c6c6
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6e6f2e6465736372697074696f6e = für dieses Bild ist noch keine Beschreibung gespeichert.
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = open in memories
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = in Erinnerungen öffnen
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = diesen Tag öffnen
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = text in this screenshot
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = Text in diesem Bildschirmfoto
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = this item is large, so only the first part is shown here. open it in the memories view to see the rest.
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = dieses Element ist groß, daher wird hier nur der erste Teil gezeigt. öffne es in der Ansicht Erinnerungen, um den Rest zu sehen.
 
 m6a6f75726e616c2e77696e646f772e6974656d732e726573706f6e73652e6572726f722e696e76616c69642e6974656d = diese Elementadresse wurde nicht erkannt.
 
@@ -16936,8 +16936,8 @@ m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e74696d652e6d697373696e672e617
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e74696d652e6d697373696e672e646570617274757265 = keine Abreise gemeldet
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e7472616e736372697074732e7365676d656e7473 = { $i18nCategory ->
-    [one] open in memories: { $count } segment
-   *[other] open in memories: { $count } segments
+    [one] in Erinnerungen öffnen: { $count } Segment
+   *[other] in Erinnerungen öffnen: { $count } Segmente
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e696e736964652e706c616365 = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt, und all das liegt in { $place }.
@@ -16970,7 +16970,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e6c6561666c65742e7a6f6f6d2e6f7574 = Heraus
 
 m6a6f75726e616c2e77696e646f772e6d61702e6c696e6b2e6c6162656c2e6e6578742e6d6f6e7468 = nächster Monat
 
-m6a6f75726e616c2e77696e646f772e6d61702e6c696e6b2e6c6162656c2e6f70656e2e696e2e7472616e73637269707473 = open in memories
+m6a6f75726e616c2e77696e646f772e6d61702e6c696e6b2e6c6162656c2e6f70656e2e696e2e7472616e73637269707473 = in Erinnerungen öffnen
 
 m6a6f75726e616c2e77696e646f772e6d61702e6c696e6b2e6c6162656c2e6f70656e2e7468652e646179 = den Tag öffnen
 
@@ -17363,7 +17363,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e6e696768742
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e69732e612e73706f742e796f7572 = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Ortsdaten ergeben nie einen Ort.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e6c617374732e61732e6c6f6e672e6173 = a place lasts as long as a segment it came from does. delete those segments in the memories view, and the place and its name go too.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e6c617374732e61732e6c6f6e672e6173 = ein Ort bleibt so lange wie ein Segment, aus dem er kam. lösche diese Segmente in der Ansicht Erinnerungen, dann verschwinden der Ort und sein Name.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e7374617274732e66726f6d2e7669736974732e6f72 = ein Ort entsteht aus Besuchen oder Aufenthalten an zwei oder mehr Tagen, alle innerhalb von 50 m voneinander und mehr als 100 m von jedem anderen Ort entfernt. spätere innerhalb von 50 m von ihm kommen dazu. ein Aufenthalt oder Besuch mit einer Fehlerspanne über 50 m bildet nie einen Ort und kommt nie zu einem dazu.
 
@@ -17383,7 +17383,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e77697
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = jeder Bereich ist etwa 1 km breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = every record above opens in the memories view, where you delete its segments the same way as any other. a deleted segment leaves the map view and search.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Kartenansicht und der Suche.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e66696c6c65642e626172732e6172652e7669736974732e796f75722e70686f6e65 = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat. jeder Messwert steht auf der Seite des jeweiligen Tages.
 
@@ -17443,7 +17443,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732e6e6f2e7374726565742e6d61702e746865 = es gibt keine Straßenkarte. die Namen wurden mit deinem Journal geliefert oder von dir heruntergeladen. an Kartendienste gehen keine Anfragen.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = to remove a visit or stay, open its day and delete its entries in the memories view. a place lasts as long as a visit or stay at it does.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = um einen Besuch oder Aufenthalt zu entfernen, öffne seinen Tag und lösche seine Einträge in der Ansicht Erinnerungen. ein Ort bleibt so lange, wie es dort einen Besuch oder Aufenthalt gibt.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f752e63616c6c2e612e706c6163652e61 = wie du einen Ort nennst, ob mit einem Namen, Zuhause oder Arbeit, nutzt dein Journal bei der Suche und beim eigenen Denken. ein Agent darf den Namen lesen, wenn er die Transkripte im ganzen Journal sehen darf.
 
@@ -17516,7 +17516,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d6
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6e6f2e6e616d65642e746f776e2e6e6561726279 = keine Ortschaft mit Namen in der Nähe
 
-m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6f70656e2e69742e696e2e7472616e736372697074732e746f2e736565 = open it in the memories view to see or delete it
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6f70656e2e69742e696e2e7472616e736372697074732e746f2e736565 = öffne es in der Ansicht Erinnerungen, um es anzusehen oder zu löschen
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e7468652e617265612e776974682e7468652e6d6f73742e64617973 = der Bereich mit den meisten Tagen
 
@@ -19273,11 +19273,11 @@ m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365617263682e666
 
 m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365676d656e742e696e76616c6964 = ungültiger Segmentschlüssel
 
-m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365676d656e742e7365766572616c2e666f6c64657273 = more than one segment matches { $segment }: { $folders }. read a file in one of them by its { "path" }.
+m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365676d656e742e7365766572616c2e666f6c64657273 = mehr als ein Segment passt zu { $segment }: { $folders }. lies eine Datei in einem davon über ihren { "path" }.
 
-m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365676d656e742e7365766572616c2e73747265616d73 = more than one segment matches { $segment }: { $folders }. choose one with { "stream" } ({ $streams }), or read a file in one of them by its { "path" }.
+m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e7365676d656e742e7365766572616c2e73747265616d73 = mehr als ein Segment passt zu { $segment }: { $folders }. wähle eines mit { "stream" } ({ $streams }) oder lies eine Datei in einem davon über ihren { "path" }.
 
-m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e73747265616d2e6d6973706c61636564 = { "stream" } requires { "segment" } and cannot be combined with { "path" }
+m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e73747265616d2e6d6973706c61636564 = { "stream" } erfordert { "segment" } und lässt sich nicht mit { "path" } kombinieren
 
 m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e64657461696c73 = Details
 
@@ -20081,7 +20081,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f746865722e6f746865722e7468696e67732e696e2e796f75722e6a6f75726e616c = andere Dinge in deinem Journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = get help if you need those removed too.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = hol dir Hilfe, falls diese auch entfernt werden sollen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e72616e67652e63686f6f73652e612e6e756d6265722e66726f6d2e746f = wähle eine Zahl von 1 bis 30.
 
@@ -20175,7 +20175,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974627573792e746869732e7374617274732e7768656e2e7468652e6261636b75702e74686174 = das beginnt, wenn die Sicherung fertig ist, die jetzt läuft.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746572726f722e636f756c646e742e726561642e776861742e69742e6e65656473 = your journal couldn't read what's needed to remove them.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746572726f722e636f756c646e742e726561642e776861742e69742e6e65656473 = dein Journal konnte nicht lesen, was zum Entfernen nötig ist.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974696e676f776e6d616e796f6e652e7468652e7365676d656e742e66726f6d2e7468656d2e746861742e7761697473 = das Segment von ihnen, das für sich im Papierkorb wartet, wird mit ihnen zusammen endgültig gelöscht.
 
@@ -20185,7 +20185,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169747061757365642e6261636b75702e69732e7061757365642e736f2e746869732e68617070656e73 = die Sicherung ist pausiert, also passiert das, sobald du sie fortsetzt.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = your journal can't use your backup right now. open backup to check it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = dein Journal kann deine Sicherung gerade nicht nutzen. öffne Sicherung, um sie zu prüfen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = stelle zuerst die Segmente und Importe wieder her, aus denen die Stimmendaten entfernt wurden. sie sind im Papierkorb.
 
@@ -20381,7 +20381,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b65657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c656176652e6f75742e6f746865722e766f69636573 = andere Stimmen auslassen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c6f672e726574656e74696f6e = erase older logs automatically
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c6f672e726574656e74696f6e = ältere Protokolle automatisch endgültig löschen
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c75636964652e69636f6e = Lucide-Symbol
 
@@ -21260,1546 +21260,1546 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e636f70792e6e616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e64657461696c2e7468652e73656c656374696f6e2e636f756c646e2e742e62652e72656164 = die Auswahl konnte nicht gelesen werden
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d706c61696e = removed from your backups
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d706c61696e = aus deinen Sicherungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d65726173696e67 = removed from your backups, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d65726173696e67 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d657863657074 = removed from your backups, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d657863657074 = aus deinen Sicherungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6e6f6e652d626f7468 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d706c61696e = removed from your backups in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d706c61696e = aus deinen Sicherungen in der Ansicht Erinnerungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d65726173696e67 = removed from your backups in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d65726173696e67 = aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d657863657074 = removed from your backups in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d657863657074 = aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d626f7468 = removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v7472616e736372697074732d626f7468 = aus deinen Sicherungen in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d706c61696e = removed from your backups in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d706c61696e = aus deinen Sicherungen im Körper entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d65726173696e67 = removed from your backups in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d65726173696e67 = aus deinen Sicherungen im Körper entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d657863657074 = removed from your backups in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d657863657074 = aus deinen Sicherungen im Körper entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d626f7468 = removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v626f64792d626f7468 = aus deinen Sicherungen im Körper entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = removed from your backups in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d706c61696e = aus deinen Sicherungen im Import entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = removed from your backups in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d65726173696e67 = aus deinen Sicherungen im Import entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = removed from your backups in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d657863657074 = aus deinen Sicherungen im Import entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v696d706f72742d626f7468 = aus deinen Sicherungen im Import entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = removed from your backups in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d706c61696e = aus deinen Sicherungen in Entitäten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = removed from your backups in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d65726173696e67 = aus deinen Sicherungen in Entitäten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = removed from your backups in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d657863657074 = aus deinen Sicherungen in Entitäten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v656e7469746965732d626f7468 = aus deinen Sicherungen in Entitäten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d706c61696e = removed from your backups in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d706c61696e = aus deinen Sicherungen in den Einstellungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d65726173696e67 = removed from your backups in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d65726173696e67 = aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d657863657074 = removed from your backups in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d657863657074 = aus deinen Sicherungen in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d626f7468 = removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v73657474696e67732d626f7468 = aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d706c61696e = removed from your backups on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d706c61696e = aus deinen Sicherungen auf der Seite Heute entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d65726173696e67 = removed from your backups on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d65726173696e67 = aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d657863657074 = removed from your backups on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d657863657074 = aus deinen Sicherungen auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d626f7468 = removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v686f6d652d626f7468 = aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d706c61696e = removed from your backups
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d706c61696e = aus deinen Sicherungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d65726173696e67 = removed from your backups, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d65726173696e67 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d657863657074 = removed from your backups, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d657863657074 = aus deinen Sicherungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6261636b75702d626f7468 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = removed from your backups in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d706c61696e = aus deinen Sicherungen in Agenten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = removed from your backups in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d65726173696e67 = aus deinen Sicherungen in Agenten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = removed from your backups in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d657863657074 = aus deinen Sicherungen in Agenten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v6167656e74732d626f7468 = aus deinen Sicherungen in Agenten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = removed from your backups in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d706c61696e = aus deinen Sicherungen in Aktivitäten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = removed from your backups in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d65726173696e67 = aus deinen Sicherungen in Aktivitäten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = removed from your backups in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d657863657074 = aus deinen Sicherungen in Aktivitäten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v616374697669746965732d626f7468 = aus deinen Sicherungen in Aktivitäten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d706c61696e = removed from your backups in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d706c61696e = aus deinen Sicherungen bei Sprechern entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d65726173696e67 = removed from your backups in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d65726173696e67 = aus deinen Sicherungen bei Sprechern entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d657863657074 = removed from your backups in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d657863657074 = aus deinen Sicherungen bei Sprechern entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d626f7468 = removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v737065616b6572732d626f7468 = aus deinen Sicherungen bei Sprechern entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d706c61696e = removed from your backups from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d706c61696e = aus deinen Sicherungen über die Befehlszeile entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d65726173696e67 = removed from your backups from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d65726173696e67 = aus deinen Sicherungen über die Befehlszeile entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d657863657074 = removed from your backups from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d657863657074 = aus deinen Sicherungen über die Befehlszeile entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d626f7468 = removed from your backups from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d626f7468 = aus deinen Sicherungen über die Befehlszeile entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = removed from your backups, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = removed from your backups, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = removed from your backups, except some older ones that still hold it in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = removed from your backups, except some older ones that still hold it in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = removed from your backups, except some older ones that still hold it in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = in der Ansicht Körper aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = removed from your backups, except some older ones that still hold it in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = removed from your backups, except some older ones that still hold it in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = removed from your backups, except some older ones that still hold it in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = removed from your backups, except some older ones that still hold it in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = in der Ansicht Import aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = removed from your backups, except some older ones that still hold it in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = removed from your backups, except some older ones that still hold it in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = in der Ansicht Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = removed from your backups, except some older ones that still hold it in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = removed from your backups, except some older ones that still hold it in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = in Entitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = removed from your backups, except some older ones that still hold it in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = removed from your backups, except some older ones that still hold it in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = removed from your backups, except some older ones that still hold it in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = removed from your backups, except some older ones that still hold it in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = in den Einstellungen aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = removed from your backups, except some older ones that still hold it in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = removed from your backups, except some older ones that still hold it in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = removed from your backups, except some older ones that still hold it in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = removed from your backups on the today page, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = auf der Seite Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = removed from your backups on the today page, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = removed from your backups, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = removed from your backups, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = removed from your backups, except some older ones that still hold it in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = in der Ansicht Agenten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = removed from your backups, except some older ones that still hold it in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = removed from your backups, except some older ones that still hold it in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = in der Ansicht Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = removed from your backups, except some older ones that still hold it in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = removed from your backups, except some older ones that still hold it in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = in Aktivitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = removed from your backups, except some older ones that still hold it in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = removed from your backups, except some older ones that still hold it in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = removed from your backups, except some older ones that still hold it in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = removed from your backups, except some older ones that still hold it in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = in der Ansicht Sprecher aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = removed from your backups, except some older ones that still hold it in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = removed from your backups, except some older ones that still hold it in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = in der Ansicht Sprecher aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = removed from your backups, except some older ones that still hold it in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = removed from your backups, except some older ones that still hold it from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = über die Befehlszeile aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = removed from your backups, except some older ones that still hold it from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = removed from your backups, except some older ones that still hold it from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = removed from your backups, except some older ones that still hold it from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = removed from your backups in the memories view · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = removed from your backups in the memories view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = removed from your backups in the memories view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = removed from your backups in body · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = im Körper aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = removed from your backups in body, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = im Körper aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = removed from your backups in body, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = im Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = im Körper aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = removed from your backups in import · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = im Import aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = removed from your backups in import, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = im Import aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = removed from your backups in import, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = im Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = im Import aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = in Entitäten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = removed from your backups in entities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = in Entitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = removed from your backups in entities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = in Entitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = in den Einstellungen aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = removed from your backups in settings, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = removed from your backups in settings, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = auf der Seite Heute aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = removed from your backups on the today page, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = removed from your backups on the today page, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = in Agenten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = removed from your backups in agents, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = in Agenten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = removed from your backups in agents, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = in Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = in Agenten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = in Aktivitäten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = removed from your backups in activities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = in Aktivitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = removed from your backups in activities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = in Aktivitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = bei Sprechern aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = removed from your backups in speakers, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = bei Sprechern aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = removed from your backups in speakers, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = bei Sprechern aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = bei Sprechern aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = über die Befehlszeile aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = removed from your backups from the command line, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = removed from your backups from the command line, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = removed from your backups from the command line, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = removed from your backups, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = removed from your backups, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = removed from your backups, but copies may stay in storage in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = removed from your backups, but copies may stay in storage in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = removed from your backups, but copies may stay in storage in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = in der Ansicht Körper aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = removed from your backups, but copies may stay in storage in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = removed from your backups, but copies may stay in storage in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = removed from your backups, but copies may stay in storage in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = removed from your backups, but copies may stay in storage in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = in der Ansicht Import aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = removed from your backups, but copies may stay in storage in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = removed from your backups, but copies may stay in storage in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = in der Ansicht Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = removed from your backups, but copies may stay in storage in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = removed from your backups, but copies may stay in storage in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = in Entitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = removed from your backups, but copies may stay in storage in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = removed from your backups, but copies may stay in storage in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = removed from your backups, but copies may stay in storage in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = removed from your backups, but copies may stay in storage in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = in den Einstellungen aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = removed from your backups, but copies may stay in storage in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = removed from your backups, but copies may stay in storage in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = removed from your backups, but copies may stay in storage in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = removed from your backups on the today page, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = auf der Seite Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = removed from your backups on the today page, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = removed from your backups on the today page, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = removed from your backups on the today page, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = removed from your backups, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = removed from your backups, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = removed from your backups, but copies may stay in storage in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = in der Ansicht Agenten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = removed from your backups, but copies may stay in storage in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = removed from your backups, but copies may stay in storage in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = in der Ansicht Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = removed from your backups, but copies may stay in storage in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = removed from your backups, but copies may stay in storage in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = in Aktivitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = removed from your backups, but copies may stay in storage in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = removed from your backups, but copies may stay in storage in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = removed from your backups, but copies may stay in storage in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = removed from your backups, but copies may stay in storage in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = in der Ansicht Sprecher aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = removed from your backups, but copies may stay in storage in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = removed from your backups, but copies may stay in storage in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = in der Ansicht Sprecher aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = removed from your backups, but copies may stay in storage in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = removed from your backups, but copies may stay in storage from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = über die Befehlszeile aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = removed from your backups, but copies may stay in storage from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = removed from your backups, but copies may stay in storage from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = removed from your backups, but copies may stay in storage from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d706c61696e = deleted when you turned off backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d706c61696e = gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d65726173696e67 = deleted when you turned off backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d65726173696e67 = gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d657863657074 = deleted when you turned off backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d657863657074 = gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d626f7468 = deleted when you turned off backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d626f7468 = gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d706c61696e = deleted when you turned off backup in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d65726173696e67 = deleted when you turned off backup in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d657863657074 = deleted when you turned off backup in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d626f7468 = deleted when you turned off backup in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d706c61696e = deleted when you turned off backup in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d706c61696e = im Körper gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d65726173696e67 = deleted when you turned off backup in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d65726173696e67 = im Körper gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d657863657074 = deleted when you turned off backup in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d657863657074 = im Körper gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d626f7468 = deleted when you turned off backup in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v626f64792d626f7468 = im Körper gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d706c61696e = deleted when you turned off backup in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d706c61696e = im Import gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d65726173696e67 = deleted when you turned off backup in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d65726173696e67 = im Import gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d657863657074 = deleted when you turned off backup in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d657863657074 = im Import gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d626f7468 = deleted when you turned off backup in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v696d706f72742d626f7468 = im Import gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d706c61696e = deleted when you turned off backup in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d706c61696e = in Entitäten gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d65726173696e67 = deleted when you turned off backup in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d65726173696e67 = in Entitäten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d657863657074 = deleted when you turned off backup in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d657863657074 = in Entitäten gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d626f7468 = deleted when you turned off backup in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v656e7469746965732d626f7468 = in Entitäten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d706c61696e = deleted when you turned off backup in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d706c61696e = in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d65726173696e67 = deleted when you turned off backup in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d65726173696e67 = in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d657863657074 = deleted when you turned off backup in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d657863657074 = in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d626f7468 = deleted when you turned off backup in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v73657474696e67732d626f7468 = in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d706c61696e = deleted when you turned off backup on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d706c61696e = auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d65726173696e67 = deleted when you turned off backup on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d65726173696e67 = auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d657863657074 = deleted when you turned off backup on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d657863657074 = auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d626f7468 = deleted when you turned off backup on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v686f6d652d626f7468 = auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d706c61696e = deleted when you turned off backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d706c61696e = gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d65726173696e67 = deleted when you turned off backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d65726173696e67 = gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d657863657074 = deleted when you turned off backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d657863657074 = gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d626f7468 = deleted when you turned off backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6261636b75702d626f7468 = gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d706c61696e = deleted when you turned off backup in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d706c61696e = in Agenten gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d65726173696e67 = deleted when you turned off backup in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d65726173696e67 = in Agenten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d657863657074 = deleted when you turned off backup in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d657863657074 = in Agenten gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d626f7468 = deleted when you turned off backup in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6167656e74732d626f7468 = in Agenten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d706c61696e = deleted when you turned off backup in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d706c61696e = in Aktivitäten gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d65726173696e67 = deleted when you turned off backup in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d65726173696e67 = in Aktivitäten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d657863657074 = deleted when you turned off backup in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d657863657074 = in Aktivitäten gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d626f7468 = deleted when you turned off backup in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v616374697669746965732d626f7468 = in Aktivitäten gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d706c61696e = deleted when you turned off backup in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d706c61696e = bei Sprechern gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d65726173696e67 = deleted when you turned off backup in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d65726173696e67 = bei Sprechern gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d657863657074 = deleted when you turned off backup in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d657863657074 = bei Sprechern gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d626f7468 = deleted when you turned off backup in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v737065616b6572732d626f7468 = bei Sprechern gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d706c61696e = deleted when you turned off backup from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d706c61696e = über die Befehlszeile gelöscht, als du die Sicherung ausgeschaltet hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d65726173696e67 = deleted when you turned off backup from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d65726173696e67 = über die Befehlszeile gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d657863657074 = deleted when you turned off backup from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d657863657074 = über die Befehlszeile gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d626f7468 = deleted when you turned off backup from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v636c692d626f7468 = über die Befehlszeile gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d706c61696e = merged into another facet
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d706c61696e = in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d65726173696e67 = merged into another facet, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d65726173696e67 = in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d657863657074 = merged into another facet, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d657863657074 = in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d626f7468 = merged into another facet, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6e6f6e652d626f7468 = in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d706c61696e = merged into another facet in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d65726173696e67 = merged into another facet in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d657863657074 = merged into another facet in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d626f7468 = merged into another facet in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d706c61696e = merged into another facet in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d706c61696e = im Körper in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d65726173696e67 = merged into another facet in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d65726173696e67 = im Körper in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d657863657074 = merged into another facet in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d657863657074 = im Körper in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d626f7468 = merged into another facet in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v626f64792d626f7468 = im Körper in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d706c61696e = merged into another facet in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d706c61696e = im Import in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d65726173696e67 = merged into another facet in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d65726173696e67 = im Import in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d657863657074 = merged into another facet in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d657863657074 = im Import in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d626f7468 = merged into another facet in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v696d706f72742d626f7468 = im Import in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d706c61696e = merged into another facet in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d706c61696e = in Entitäten in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d65726173696e67 = merged into another facet in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d65726173696e67 = in Entitäten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d657863657074 = merged into another facet in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d657863657074 = in Entitäten in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d626f7468 = merged into another facet in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v656e7469746965732d626f7468 = in Entitäten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d706c61696e = merged into another facet in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d706c61696e = in den Einstellungen in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d65726173696e67 = merged into another facet in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d65726173696e67 = in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d657863657074 = merged into another facet in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d657863657074 = in den Einstellungen in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d626f7468 = merged into another facet in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v73657474696e67732d626f7468 = in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d706c61696e = merged into another facet on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d706c61696e = auf der Seite Heute in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d65726173696e67 = merged into another facet on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d65726173696e67 = auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d657863657074 = merged into another facet on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d657863657074 = auf der Seite Heute in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d626f7468 = merged into another facet on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v686f6d652d626f7468 = auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d706c61696e = merged into another facet in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d706c61696e = in der Sicherung in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d65726173696e67 = merged into another facet in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d65726173696e67 = in der Sicherung in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d657863657074 = merged into another facet in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d657863657074 = in der Sicherung in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d626f7468 = merged into another facet in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6261636b75702d626f7468 = in der Sicherung in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d706c61696e = merged into another facet in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d706c61696e = in Agenten in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d65726173696e67 = merged into another facet in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d65726173696e67 = in Agenten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d657863657074 = merged into another facet in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d657863657074 = in Agenten in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d626f7468 = merged into another facet in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v6167656e74732d626f7468 = in Agenten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d706c61696e = merged into another facet in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d706c61696e = in Aktivitäten in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d65726173696e67 = merged into another facet in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d65726173696e67 = in Aktivitäten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d657863657074 = merged into another facet in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d657863657074 = in Aktivitäten in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d626f7468 = merged into another facet in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v616374697669746965732d626f7468 = in Aktivitäten in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d706c61696e = merged into another facet in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d706c61696e = bei Sprechern in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d65726173696e67 = merged into another facet in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d65726173696e67 = bei Sprechern in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d657863657074 = merged into another facet in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d657863657074 = bei Sprechern in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d626f7468 = merged into another facet in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v737065616b6572732d626f7468 = bei Sprechern in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d706c61696e = merged into another facet from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d706c61696e = über die Befehlszeile in eine andere Facette zusammengeführt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d65726173696e67 = merged into another facet from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d65726173696e67 = über die Befehlszeile in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d657863657074 = merged into another facet from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d657863657074 = über die Befehlszeile in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d626f7468 = merged into another facet from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66616365742e6d65726765_v636c692d626f7468 = über die Befehlszeile in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d706c61696e = finished deleting
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d706c61696e = Löschen abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d65726173696e67 = finished deleting, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d65726173696e67 = Löschen abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d657863657074 = finished deleting, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d657863657074 = Löschen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d626f7468 = finished deleting, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6e6f6e652d626f7468 = Löschen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d706c61696e = finished deleting in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d706c61696e = Löschen in der Ansicht Erinnerungen abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d65726173696e67 = finished deleting in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d65726173696e67 = Löschen in der Ansicht Erinnerungen abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d657863657074 = finished deleting in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d657863657074 = Löschen in der Ansicht Erinnerungen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d626f7468 = finished deleting in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v7472616e736372697074732d626f7468 = Löschen in der Ansicht Erinnerungen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d706c61696e = finished deleting in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d706c61696e = Löschen im Körper abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d65726173696e67 = finished deleting in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d65726173696e67 = Löschen im Körper abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d657863657074 = finished deleting in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d657863657074 = Löschen im Körper abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d626f7468 = finished deleting in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v626f64792d626f7468 = Löschen im Körper abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d706c61696e = finished deleting in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d706c61696e = Löschen im Import abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d65726173696e67 = finished deleting in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d65726173696e67 = Löschen im Import abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d657863657074 = finished deleting in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d657863657074 = Löschen im Import abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d626f7468 = finished deleting in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v696d706f72742d626f7468 = Löschen im Import abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d706c61696e = finished deleting in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d706c61696e = Löschen in Entitäten abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d65726173696e67 = finished deleting in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d65726173696e67 = Löschen in Entitäten abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d657863657074 = finished deleting in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d657863657074 = Löschen in Entitäten abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d626f7468 = finished deleting in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v656e7469746965732d626f7468 = Löschen in Entitäten abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d706c61696e = finished deleting in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d706c61696e = Löschen in den Einstellungen abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d65726173696e67 = finished deleting in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d65726173696e67 = Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d657863657074 = finished deleting in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d657863657074 = Löschen in den Einstellungen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d626f7468 = finished deleting in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v73657474696e67732d626f7468 = Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d706c61696e = finished deleting on the originals page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d706c61696e = Löschen auf der Seite Originale abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d65726173696e67 = finished deleting on the originals page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d65726173696e67 = Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d657863657074 = finished deleting on the originals page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d657863657074 = Löschen auf der Seite Originale abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d626f7468 = finished deleting on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v686f6d652d626f7468 = Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d706c61696e = finished deleting in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d706c61696e = Löschen in der Sicherung abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d65726173696e67 = finished deleting in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d65726173696e67 = Löschen in der Sicherung abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d657863657074 = finished deleting in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d657863657074 = Löschen in der Sicherung abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d626f7468 = finished deleting in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6261636b75702d626f7468 = Löschen in der Sicherung abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d706c61696e = finished deleting in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d706c61696e = Löschen in Agenten abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d65726173696e67 = finished deleting in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d65726173696e67 = Löschen in Agenten abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d657863657074 = finished deleting in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d657863657074 = Löschen in Agenten abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d626f7468 = finished deleting in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v6167656e74732d626f7468 = Löschen in Agenten abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d706c61696e = finished deleting in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d706c61696e = Löschen in Aktivitäten abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d65726173696e67 = finished deleting in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d65726173696e67 = Löschen in Aktivitäten abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d657863657074 = finished deleting in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d657863657074 = Löschen in Aktivitäten abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d626f7468 = finished deleting in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v616374697669746965732d626f7468 = Löschen in Aktivitäten abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d706c61696e = finished deleting in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d706c61696e = Löschen bei Sprechern abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d65726173696e67 = finished deleting in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d65726173696e67 = Löschen bei Sprechern abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d657863657074 = finished deleting in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d657863657074 = Löschen bei Sprechern abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d626f7468 = finished deleting in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v737065616b6572732d626f7468 = Löschen bei Sprechern abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d706c61696e = finished deleting from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d706c61696e = Löschen über die Befehlszeile abgeschlossen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d65726173696e67 = finished deleting from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d65726173696e67 = Löschen über die Befehlszeile abgeschlossen, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d657863657074 = finished deleting from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d657863657074 = Löschen über die Befehlszeile abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d626f7468 = finished deleting from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e66696e6973682e73746f70706564_v636c692d626f7468 = Löschen über die Befehlszeile abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6d61696c626f782e64656c657465 = { $i18nCategory ->
     [one] entfernt, weil es in deinem Postfach gelöscht wurde
    *[other] entfernt, weil sie in deinem Postfach gelöscht wurden
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d706c61696e = removed after you approved it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d706c61696e = entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d65726173696e67 = removed after you approved it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d65726173696e67 = entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d657863657074 = removed after you approved it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d657863657074 = entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d626f7468 = removed after you approved it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6e6f6e652d626f7468 = entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d706c61696e = removed after you approved it in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d65726173696e67 = removed after you approved it in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d657863657074 = removed after you approved it in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d626f7468 = removed after you approved it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d706c61696e = removed after you approved it in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d706c61696e = im Körper entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d65726173696e67 = removed after you approved it in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d65726173696e67 = im Körper entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d657863657074 = removed after you approved it in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d657863657074 = im Körper entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d626f7468 = removed after you approved it in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v626f64792d626f7468 = im Körper entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d706c61696e = removed after you approved it in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d706c61696e = im Import entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d65726173696e67 = removed after you approved it in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d65726173696e67 = im Import entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d657863657074 = removed after you approved it in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d657863657074 = im Import entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d626f7468 = removed after you approved it in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v696d706f72742d626f7468 = im Import entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d706c61696e = removed after you approved it in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d706c61696e = in Entitäten entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d65726173696e67 = removed after you approved it in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d65726173696e67 = in Entitäten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d657863657074 = removed after you approved it in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d657863657074 = in Entitäten entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d626f7468 = removed after you approved it in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v656e7469746965732d626f7468 = in Entitäten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d706c61696e = removed after you approved it in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d706c61696e = in den Einstellungen entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d65726173696e67 = removed after you approved it in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d65726173696e67 = in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d657863657074 = removed after you approved it in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d657863657074 = in den Einstellungen entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d626f7468 = removed after you approved it in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v73657474696e67732d626f7468 = in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d706c61696e = removed after you approved it on the originals page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d706c61696e = auf der Seite Originale entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d65726173696e67 = removed after you approved it on the originals page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d65726173696e67 = auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d657863657074 = removed after you approved it on the originals page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d657863657074 = auf der Seite Originale entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d626f7468 = removed after you approved it on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v686f6d652d626f7468 = auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d706c61696e = removed after you approved it in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d706c61696e = in der Sicherung entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d65726173696e67 = removed after you approved it in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d65726173696e67 = in der Sicherung entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d657863657074 = removed after you approved it in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d657863657074 = in der Sicherung entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d626f7468 = removed after you approved it in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6261636b75702d626f7468 = in der Sicherung entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d706c61696e = removed after you approved it in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d706c61696e = in Agenten entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d65726173696e67 = removed after you approved it in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d65726173696e67 = in Agenten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d657863657074 = removed after you approved it in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d657863657074 = in Agenten entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d626f7468 = removed after you approved it in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v6167656e74732d626f7468 = in Agenten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d706c61696e = removed after you approved it in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d706c61696e = in Aktivitäten entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d65726173696e67 = removed after you approved it in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d65726173696e67 = in Aktivitäten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d657863657074 = removed after you approved it in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d657863657074 = in Aktivitäten entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d626f7468 = removed after you approved it in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v616374697669746965732d626f7468 = in Aktivitäten entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d706c61696e = removed after you approved it in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d706c61696e = bei Sprechern entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d65726173696e67 = removed after you approved it in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d65726173696e67 = bei Sprechern entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d657863657074 = removed after you approved it in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d657863657074 = bei Sprechern entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d626f7468 = removed after you approved it in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v737065616b6572732d626f7468 = bei Sprechern entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d706c61696e = removed after you approved it from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d706c61696e = über die Befehlszeile entfernt, nachdem du es freigegeben hast
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d65726173696e67 = removed after you approved it from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d65726173696e67 = über die Befehlszeile entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d657863657074 = removed after you approved it from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d657863657074 = über die Befehlszeile entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d626f7468 = removed after you approved it from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365_v636c692d626f7468 = über die Befehlszeile entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d706c61696e = removed
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d706c61696e = entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d65726173696e67 = removed, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d65726173696e67 = entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d657863657074 = removed, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d657863657074 = entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d626f7468 = removed, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6e6f6e652d626f7468 = entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d706c61696e = removed in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d65726173696e67 = removed in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d657863657074 = removed in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d626f7468 = removed in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d706c61696e = removed in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d706c61696e = im Körper entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d65726173696e67 = removed in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d65726173696e67 = im Körper entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d657863657074 = removed in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d657863657074 = im Körper entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d626f7468 = removed in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v626f64792d626f7468 = im Körper entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d706c61696e = removed in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d706c61696e = im Import entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d65726173696e67 = removed in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d65726173696e67 = im Import entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d657863657074 = removed in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d657863657074 = im Import entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d626f7468 = removed in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v696d706f72742d626f7468 = im Import entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d706c61696e = removed in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d706c61696e = in Entitäten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d65726173696e67 = removed in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d65726173696e67 = in Entitäten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d657863657074 = removed in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d657863657074 = in Entitäten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d626f7468 = removed in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v656e7469746965732d626f7468 = in Entitäten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d706c61696e = removed in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d706c61696e = in den Einstellungen entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d65726173696e67 = removed in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d65726173696e67 = in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d657863657074 = removed in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d657863657074 = in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d626f7468 = removed in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v73657474696e67732d626f7468 = in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d706c61696e = removed on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d706c61696e = auf der Seite Heute entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d65726173696e67 = removed on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d65726173696e67 = auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d657863657074 = removed on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d657863657074 = auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d626f7468 = removed on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v686f6d652d626f7468 = auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d706c61696e = removed in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d706c61696e = in der Sicherung entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d65726173696e67 = removed in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d65726173696e67 = in der Sicherung entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d657863657074 = removed in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d657863657074 = in der Sicherung entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d626f7468 = removed in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6261636b75702d626f7468 = in der Sicherung entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d706c61696e = removed in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d706c61696e = in Agenten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d65726173696e67 = removed in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d65726173696e67 = in Agenten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d657863657074 = removed in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d657863657074 = in Agenten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d626f7468 = removed in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v6167656e74732d626f7468 = in Agenten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d706c61696e = removed in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d706c61696e = in Aktivitäten entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d65726173696e67 = removed in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d65726173696e67 = in Aktivitäten entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d657863657074 = removed in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d657863657074 = in Aktivitäten entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d626f7468 = removed in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v616374697669746965732d626f7468 = in Aktivitäten entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d706c61696e = removed in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d706c61696e = bei Sprechern entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d65726173696e67 = removed in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d65726173696e67 = bei Sprechern entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d657863657074 = removed in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d657863657074 = bei Sprechern entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d626f7468 = removed in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v737065616b6572732d626f7468 = bei Sprechern entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d706c61696e = removed from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d706c61696e = über die Befehlszeile entfernt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d65726173696e67 = removed from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d65726173696e67 = über die Befehlszeile entfernt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d657863657074 = removed from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d657863657074 = über die Befehlszeile entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d626f7468 = removed from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f74686572_v636c692d626f7468 = über die Befehlszeile entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d706c61696e = deleted
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d706c61696e = gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d65726173696e67 = deleted, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d65726173696e67 = gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d657863657074 = deleted, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d657863657074 = gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d626f7468 = deleted, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6e6f6e652d626f7468 = gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d706c61696e = deleted in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d65726173696e67 = deleted in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d657863657074 = deleted in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d626f7468 = deleted in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d706c61696e = deleted in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d706c61696e = im Körper gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d65726173696e67 = deleted in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d65726173696e67 = im Körper gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d657863657074 = deleted in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d657863657074 = im Körper gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d626f7468 = deleted in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v626f64792d626f7468 = im Körper gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d706c61696e = deleted in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d706c61696e = im Import gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d65726173696e67 = deleted in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d65726173696e67 = im Import gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d657863657074 = deleted in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d657863657074 = im Import gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d626f7468 = deleted in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v696d706f72742d626f7468 = im Import gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d706c61696e = deleted in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d706c61696e = in Entitäten gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d65726173696e67 = deleted in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d65726173696e67 = in Entitäten gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d657863657074 = deleted in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d657863657074 = in Entitäten gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d626f7468 = deleted in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v656e7469746965732d626f7468 = in Entitäten gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d706c61696e = deleted in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d706c61696e = in den Einstellungen gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d65726173696e67 = deleted in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d65726173696e67 = in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d657863657074 = deleted in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d657863657074 = in den Einstellungen gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d626f7468 = deleted in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v73657474696e67732d626f7468 = in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d706c61696e = deleted on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d706c61696e = auf der Seite Heute gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d65726173696e67 = deleted on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d65726173696e67 = auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d657863657074 = deleted on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d657863657074 = auf der Seite Heute gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d626f7468 = deleted on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v686f6d652d626f7468 = auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d706c61696e = deleted in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d706c61696e = in der Sicherung gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d65726173696e67 = deleted in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d65726173696e67 = in der Sicherung gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d657863657074 = deleted in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d657863657074 = in der Sicherung gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d626f7468 = deleted in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6261636b75702d626f7468 = in der Sicherung gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d706c61696e = deleted in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d706c61696e = in Agenten gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d65726173696e67 = deleted in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d65726173696e67 = in Agenten gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d657863657074 = deleted in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d657863657074 = in Agenten gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d626f7468 = deleted in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v6167656e74732d626f7468 = in Agenten gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d706c61696e = deleted in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d706c61696e = in Aktivitäten gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d65726173696e67 = deleted in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d65726173696e67 = in Aktivitäten gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d657863657074 = deleted in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d657863657074 = in Aktivitäten gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d626f7468 = deleted in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v616374697669746965732d626f7468 = in Aktivitäten gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d706c61696e = deleted in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d706c61696e = bei Sprechern gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d65726173696e67 = deleted in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d65726173696e67 = bei Sprechern gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d657863657074 = deleted in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d657863657074 = bei Sprechern gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d626f7468 = deleted in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v737065616b6572732d626f7468 = bei Sprechern gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d706c61696e = deleted from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d706c61696e = über die Befehlszeile gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d65726173696e67 = deleted from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d65726173696e67 = über die Befehlszeile gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d657863657074 = deleted from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d657863657074 = über die Befehlszeile gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d626f7468 = deleted from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e7365676d656e742e64656c657465_v636c692d626f7468 = über die Befehlszeile gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d706c61696e = cleared
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d706c61696e = geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d65726173696e67 = cleared, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d65726173696e67 = geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d657863657074 = cleared, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d657863657074 = geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d626f7468 = cleared, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6e6f6e652d626f7468 = geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d706c61696e = cleared in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d65726173696e67 = cleared in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d657863657074 = cleared in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d626f7468 = cleared in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d706c61696e = cleared in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d706c61696e = im Körper geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d65726173696e67 = cleared in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d65726173696e67 = im Körper geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d657863657074 = cleared in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d657863657074 = im Körper geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d626f7468 = cleared in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v626f64792d626f7468 = im Körper geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d706c61696e = cleared in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d706c61696e = im Import geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d65726173696e67 = cleared in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d65726173696e67 = im Import geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d657863657074 = cleared in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d657863657074 = im Import geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d626f7468 = cleared in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v696d706f72742d626f7468 = im Import geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d706c61696e = cleared in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d706c61696e = in Entitäten geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d65726173696e67 = cleared in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d65726173696e67 = in Entitäten geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d657863657074 = cleared in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d657863657074 = in Entitäten geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d626f7468 = cleared in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v656e7469746965732d626f7468 = in Entitäten geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d706c61696e = cleared in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d706c61696e = in den Einstellungen geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d65726173696e67 = cleared in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d65726173696e67 = in den Einstellungen geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d657863657074 = cleared in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d657863657074 = in den Einstellungen geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d626f7468 = cleared in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v73657474696e67732d626f7468 = in den Einstellungen geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d706c61696e = cleared on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d706c61696e = auf der Seite Heute geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d65726173696e67 = cleared on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d65726173696e67 = auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d657863657074 = cleared on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d657863657074 = auf der Seite Heute geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d626f7468 = cleared on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v686f6d652d626f7468 = auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d706c61696e = cleared in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d706c61696e = in der Sicherung geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d65726173696e67 = cleared in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d65726173696e67 = in der Sicherung geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d657863657074 = cleared in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d657863657074 = in der Sicherung geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d626f7468 = cleared in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6261636b75702d626f7468 = in der Sicherung geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d706c61696e = cleared in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d706c61696e = in Agenten geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d65726173696e67 = cleared in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d65726173696e67 = in Agenten geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d657863657074 = cleared in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d657863657074 = in Agenten geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d626f7468 = cleared in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v6167656e74732d626f7468 = in Agenten geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d706c61696e = cleared in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d706c61696e = in Aktivitäten geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d65726173696e67 = cleared in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d65726173696e67 = in Aktivitäten geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d657863657074 = cleared in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d657863657074 = in Aktivitäten geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d626f7468 = cleared in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v616374697669746965732d626f7468 = in Aktivitäten geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d706c61696e = cleared in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d706c61696e = bei Sprechern geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d65726173696e67 = cleared in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d65726173696e67 = bei Sprechern geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d657863657074 = cleared in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d657863657074 = bei Sprechern geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d626f7468 = cleared in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v737065616b6572732d626f7468 = bei Sprechern geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d706c61696e = cleared from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d706c61696e = über die Befehlszeile geleert
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d65726173696e67 = cleared from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d65726173696e67 = über die Befehlszeile geleert, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d657863657074 = cleared from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d657863657074 = über die Befehlszeile geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d626f7468 = cleared from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d626f7468 = über die Befehlszeile geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d706c61696e = removed because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d706c61696e = entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d65726173696e67 = removed because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d65726173696e67 = entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d657863657074 = removed because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d657863657074 = entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d626f7468 = removed because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d626f7468 = entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d706c61696e = removed because "leave out other voices" was on in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d65726173696e67 = removed because "leave out other voices" was on in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d657863657074 = removed because "leave out other voices" was on in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d626f7468 = removed because "leave out other voices" was on in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d706c61696e = removed because "leave out other voices" was on in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d706c61696e = im Körper entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d65726173696e67 = removed because "leave out other voices" was on in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d65726173696e67 = im Körper entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d657863657074 = removed because "leave out other voices" was on in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d657863657074 = im Körper entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d626f7468 = removed because "leave out other voices" was on in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d626f7468 = im Körper entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = removed because "leave out other voices" was on in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = im Import entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = removed because "leave out other voices" was on in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = im Import entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = removed because "leave out other voices" was on in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = im Import entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = removed because "leave out other voices" was on in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = im Import entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = removed because "leave out other voices" was on in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = in Entitäten entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = removed because "leave out other voices" was on in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = in Entitäten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = removed because "leave out other voices" was on in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = in Entitäten entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = removed because "leave out other voices" was on in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = in Entitäten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d706c61696e = removed because "leave out other voices" was on in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d706c61696e = in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d65726173696e67 = removed because "leave out other voices" was on in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d65726173696e67 = in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d657863657074 = removed because "leave out other voices" was on in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d657863657074 = in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d626f7468 = removed because "leave out other voices" was on in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d626f7468 = in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d706c61696e = removed on the today page because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d706c61696e = auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d65726173696e67 = removed on the today page because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d65726173696e67 = auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d657863657074 = removed on the today page because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d657863657074 = auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d626f7468 = removed on the today page because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d626f7468 = auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = removed because "leave out other voices" was on in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = in der Sicherung entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = removed because "leave out other voices" was on in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = in der Sicherung entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = removed because "leave out other voices" was on in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = in der Sicherung entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = removed because "leave out other voices" was on in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = in der Sicherung entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = removed because "leave out other voices" was on in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = in Agenten entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = removed because "leave out other voices" was on in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = in Agenten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = removed because "leave out other voices" was on in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = in Agenten entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = removed because "leave out other voices" was on in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = in Agenten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = removed because "leave out other voices" was on in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = in Aktivitäten entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = removed because "leave out other voices" was on in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = in Aktivitäten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = removed because "leave out other voices" was on in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = in Aktivitäten entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = removed because "leave out other voices" was on in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = in Aktivitäten entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d706c61696e = removed because "leave out other voices" was on in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d706c61696e = bei Sprechern entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d65726173696e67 = removed because "leave out other voices" was on in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d65726173696e67 = bei Sprechern entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d657863657074 = removed because "leave out other voices" was on in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d657863657074 = bei Sprechern entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d626f7468 = removed because "leave out other voices" was on in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d626f7468 = bei Sprechern entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d706c61696e = removed because "leave out other voices" was on from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d706c61696e = über die Befehlszeile entfernt, weil "andere Stimmen auslassen" an war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d65726173696e67 = removed because "leave out other voices" was on from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d65726173696e67 = über die Befehlszeile entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d657863657074 = removed because "leave out other voices" was on from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d657863657074 = über die Befehlszeile entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d626f7468 = removed because "leave out other voices" was on from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d626f7468 = über die Befehlszeile entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d706c61696e = erased
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d706c61696e = endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d65726173696e67 = erased, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d65726173696e67 = endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d657863657074 = erased, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d657863657074 = endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d626f7468 = erased, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d626f7468 = endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d706c61696e = erased in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d65726173696e67 = erased in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d657863657074 = erased in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d626f7468 = erased in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d706c61696e = erased in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d706c61696e = im Körper endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d65726173696e67 = erased in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d65726173696e67 = im Körper endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d657863657074 = erased in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d657863657074 = im Körper endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d626f7468 = erased in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v626f64792d626f7468 = im Körper endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d706c61696e = erased in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d706c61696e = im Import endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d65726173696e67 = erased in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d65726173696e67 = im Import endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d657863657074 = erased in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d657863657074 = im Import endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d626f7468 = erased in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v696d706f72742d626f7468 = im Import endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d706c61696e = erased in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d706c61696e = in Entitäten endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d65726173696e67 = erased in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d65726173696e67 = in Entitäten endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d657863657074 = erased in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d657863657074 = in Entitäten endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d626f7468 = erased in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v656e7469746965732d626f7468 = in Entitäten endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d706c61696e = erased in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d706c61696e = in den Einstellungen endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d65726173696e67 = erased in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d65726173696e67 = in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d657863657074 = erased in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d657863657074 = in den Einstellungen endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d626f7468 = erased in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v73657474696e67732d626f7468 = in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d706c61696e = erased on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d706c61696e = auf der Seite Heute endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d65726173696e67 = erased on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d65726173696e67 = auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d657863657074 = erased on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d657863657074 = auf der Seite Heute endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d626f7468 = erased on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v686f6d652d626f7468 = auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d706c61696e = erased in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d706c61696e = in der Sicherung endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d65726173696e67 = erased in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d65726173696e67 = in der Sicherung endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d657863657074 = erased in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d657863657074 = in der Sicherung endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d626f7468 = erased in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6261636b75702d626f7468 = in der Sicherung endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d706c61696e = erased in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d706c61696e = in Agenten endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d65726173696e67 = erased in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d65726173696e67 = in Agenten endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d657863657074 = erased in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d657863657074 = in Agenten endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d626f7468 = erased in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6167656e74732d626f7468 = in Agenten endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d706c61696e = erased in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d706c61696e = in Aktivitäten endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d65726173696e67 = erased in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d65726173696e67 = in Aktivitäten endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d657863657074 = erased in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d657863657074 = in Aktivitäten endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d626f7468 = erased in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v616374697669746965732d626f7468 = in Aktivitäten endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d706c61696e = erased in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d706c61696e = bei Sprechern endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d65726173696e67 = erased in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d65726173696e67 = bei Sprechern endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d657863657074 = erased in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d657863657074 = bei Sprechern endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d626f7468 = erased in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v737065616b6572732d626f7468 = bei Sprechern endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d706c61696e = erased from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d706c61696e = über die Befehlszeile endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d65726173696e67 = erased from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d65726173696e67 = über die Befehlszeile endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d657863657074 = erased from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d657863657074 = über die Befehlszeile endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d626f7468 = erased from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d626f7468 = über die Befehlszeile endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = erased on its date
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = erased on its date, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = erased on its date, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = erased on its date, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = erased on its date in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = erased on its date in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = erased on its date in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = erased on its date in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = erased on its date in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = im Körper an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = erased on its date in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = im Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = erased on its date in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = im Körper an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = erased on its date in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = im Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = erased on its date in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = im Import an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = erased on its date in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = im Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = erased on its date in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = im Import an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = erased on its date in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = im Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = erased on its date in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = in Entitäten an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = erased on its date in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = in Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = erased on its date in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = in Entitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = erased on its date in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = in Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = erased on its date in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = in den Einstellungen an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = erased on its date in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = erased on its date in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = in den Einstellungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = erased on its date in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = erased on its date on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = auf der Seite Heute an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = erased on its date on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = erased on its date on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = auf der Seite Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = erased on its date on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = erased on its date in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = in der Sicherung an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = erased on its date in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = in der Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = erased on its date in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = in der Sicherung an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = erased on its date in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = in der Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = erased on its date in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = in Agenten an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = erased on its date in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = in Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = erased on its date in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = in Agenten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = erased on its date in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = in Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = erased on its date in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = in Aktivitäten an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = erased on its date in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = in Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = erased on its date in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = in Aktivitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = erased on its date in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = in Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = erased on its date in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = bei Sprechern an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = erased on its date in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = bei Sprechern an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = erased on its date in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = bei Sprechern an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = erased on its date in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = bei Sprechern an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = erased on its date from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = über die Befehlszeile an seinem Datum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = erased on its date from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = erased on its date from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = über die Befehlszeile an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = erased on its date from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d706c61696e = recovered
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d706c61696e = wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d65726173696e67 = recovered, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d65726173696e67 = wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d657863657074 = recovered, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d657863657074 = wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d626f7468 = recovered, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d626f7468 = wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d706c61696e = recovered in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d65726173696e67 = recovered in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d657863657074 = recovered in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d626f7468 = recovered in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d706c61696e = recovered in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d706c61696e = in der Ansicht Körper wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d65726173696e67 = recovered in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d65726173696e67 = in der Ansicht Körper wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d657863657074 = recovered in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d657863657074 = in der Ansicht Körper wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d626f7468 = recovered in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v626f64792d626f7468 = in der Ansicht Körper wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d706c61696e = recovered in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d706c61696e = in der Ansicht Import wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d65726173696e67 = recovered in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d65726173696e67 = in der Ansicht Import wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d657863657074 = recovered in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d657863657074 = in der Ansicht Import wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d626f7468 = recovered in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v696d706f72742d626f7468 = in der Ansicht Import wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d706c61696e = recovered in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d706c61696e = in Entitäten wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d65726173696e67 = recovered in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d65726173696e67 = in Entitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d657863657074 = recovered in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d657863657074 = in Entitäten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d626f7468 = recovered in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v656e7469746965732d626f7468 = in Entitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d706c61696e = recovered in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d706c61696e = in den Einstellungen wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d65726173696e67 = recovered in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d65726173696e67 = in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d657863657074 = recovered in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d657863657074 = in den Einstellungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d626f7468 = recovered in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v73657474696e67732d626f7468 = in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d706c61696e = recovered on the today page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d706c61696e = auf der Seite Heute wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d65726173696e67 = recovered on the today page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d65726173696e67 = auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d657863657074 = recovered on the today page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d657863657074 = auf der Seite Heute wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d626f7468 = recovered on the today page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v686f6d652d626f7468 = auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d706c61696e = recovered in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d706c61696e = in der Sicherung wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d65726173696e67 = recovered in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d65726173696e67 = in der Sicherung wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d657863657074 = recovered in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d657863657074 = in der Sicherung wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d626f7468 = recovered in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6261636b75702d626f7468 = in der Sicherung wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d706c61696e = recovered in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d706c61696e = in der Ansicht Agenten wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d65726173696e67 = recovered in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d65726173696e67 = in der Ansicht Agenten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d657863657074 = recovered in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d657863657074 = in der Ansicht Agenten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d626f7468 = recovered in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6167656e74732d626f7468 = in der Ansicht Agenten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d706c61696e = recovered in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d706c61696e = in Aktivitäten wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d65726173696e67 = recovered in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d65726173696e67 = in Aktivitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d657863657074 = recovered in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d657863657074 = in Aktivitäten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d626f7468 = recovered in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v616374697669746965732d626f7468 = in Aktivitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d706c61696e = recovered in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d706c61696e = in der Ansicht Sprecher wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d65726173696e67 = recovered in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d65726173696e67 = in der Ansicht Sprecher wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d657863657074 = recovered in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d657863657074 = in der Ansicht Sprecher wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d626f7468 = recovered in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v737065616b6572732d626f7468 = in der Ansicht Sprecher wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d706c61696e = recovered from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d706c61696e = über die Befehlszeile wiederhergestellt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d65726173696e67 = recovered from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d65726173696e67 = über die Befehlszeile wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d657863657074 = recovered from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d657863657074 = über die Befehlszeile wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d626f7468 = recovered from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v636c692d626f7468 = über die Befehlszeile wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d706c61696e = moved to the trash
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d706c61696e = in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d65726173696e67 = moved to the trash, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d65726173696e67 = in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d657863657074 = moved to the trash, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d657863657074 = in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d626f7468 = moved to the trash, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6e6f6e652d626f7468 = in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d706c61696e = moved to the trash in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d65726173696e67 = moved to the trash in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d657863657074 = moved to the trash in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d626f7468 = moved to the trash in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d706c61696e = moved to the trash in body
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d706c61696e = im Körper in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d65726173696e67 = moved to the trash in body, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d65726173696e67 = im Körper in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d657863657074 = moved to the trash in body, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d657863657074 = im Körper in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d626f7468 = moved to the trash in body, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v626f64792d626f7468 = im Körper in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d706c61696e = moved to the trash in import
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d706c61696e = im Import in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d65726173696e67 = moved to the trash in import, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d65726173696e67 = im Import in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d657863657074 = moved to the trash in import, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d657863657074 = im Import in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d626f7468 = moved to the trash in import, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v696d706f72742d626f7468 = im Import in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d706c61696e = moved to the trash in entities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d706c61696e = in Entitäten in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d65726173696e67 = moved to the trash in entities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d65726173696e67 = in Entitäten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d657863657074 = moved to the trash in entities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d657863657074 = in Entitäten in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d626f7468 = moved to the trash in entities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v656e7469746965732d626f7468 = in Entitäten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d706c61696e = moved to the trash in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d706c61696e = in den Einstellungen in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d65726173696e67 = moved to the trash in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d65726173696e67 = in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d657863657074 = moved to the trash in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d657863657074 = in den Einstellungen in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d626f7468 = moved to the trash in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v73657474696e67732d626f7468 = in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d706c61696e = moved to the trash on the originals page
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d706c61696e = auf der Seite Originale in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d65726173696e67 = moved to the trash on the originals page, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d65726173696e67 = auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d657863657074 = moved to the trash on the originals page, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d657863657074 = auf der Seite Originale in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d626f7468 = moved to the trash on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v686f6d652d626f7468 = auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d706c61696e = moved to the trash in backup
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d706c61696e = in der Sicherung in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d65726173696e67 = moved to the trash in backup, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d65726173696e67 = in der Sicherung in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d657863657074 = moved to the trash in backup, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d657863657074 = in der Sicherung in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d626f7468 = moved to the trash in backup, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6261636b75702d626f7468 = in der Sicherung in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d706c61696e = moved to the trash in agents
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d706c61696e = in Agenten in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d65726173696e67 = moved to the trash in agents, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d65726173696e67 = in Agenten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d657863657074 = moved to the trash in agents, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d657863657074 = in Agenten in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d626f7468 = moved to the trash in agents, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v6167656e74732d626f7468 = in Agenten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d706c61696e = moved to the trash in activities
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d706c61696e = in Aktivitäten in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d65726173696e67 = moved to the trash in activities, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d65726173696e67 = in Aktivitäten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d657863657074 = moved to the trash in activities, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d657863657074 = in Aktivitäten in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d626f7468 = moved to the trash in activities, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v616374697669746965732d626f7468 = in Aktivitäten in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d706c61696e = moved to the trash in speakers
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d706c61696e = bei Sprechern in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d65726173696e67 = moved to the trash in speakers, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d65726173696e67 = bei Sprechern in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d657863657074 = moved to the trash in speakers, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d657863657074 = bei Sprechern in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d626f7468 = moved to the trash in speakers, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v737065616b6572732d626f7468 = bei Sprechern in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d706c61696e = moved to the trash from the command line
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d706c61696e = über die Befehlszeile in den Papierkorb gelegt
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d65726173696e67 = moved to the trash from the command line, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d65726173696e67 = über die Befehlszeile in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d657863657074 = moved to the trash from the command line, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d657863657074 = über die Befehlszeile in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d626f7468 = moved to the trash from the command line, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e74726173686564_v636c692d626f7468 = über die Befehlszeile in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e747261736865642e62792e757064617465 = durch eine Aktualisierung in den Papierkorb gelegt
 
@@ -23709,13 +23709,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e746
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e74696d652e77696e646f77732e706172616b6565742e637070 = { "Windows" } { "parakeet.cpp" }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e636f756e74 = { $i18nCategory ->
-    [one] restoring your journal set aside { $count } file it can't match to a recording, and it could be a copy of something you've erased.
-   *[other] restoring your journal set aside { $count } files it can't match to a recording, and any of them could be a copy of something you've erased.
+    [one] beim Wiederherstellen deines Journals wurde { $count } Datei beiseitegelegt, die sich keiner Aufnahme zuordnen lässt, und sie könnte eine Kopie von etwas sein, das du endgültig gelöscht hast.
+   *[other] beim Wiederherstellen deines Journals wurden { $count } Dateien beiseitegelegt, die sich keiner Aufnahme zuordnen lassen, und jede davon könnte eine Kopie von etwas sein, das du endgültig gelöscht hast.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e6c696e6b = open backup to see more
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e6c696e6b = Sicherung öffnen, um mehr zu sehen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e64656c6574652e72656675736564 = your storage said no. if the storage key your journal uses can't delete files, give it that permission.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e64656c6574652e72656675736564 = dein Speicher hat nein gesagt. wenn der Speicherschlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e6661696c65642e636f756e74 = { $i18nCategory ->
     [one] 1 endgültig gelöschter Eintrag konnte diesmal nicht aus deinen Sicherungen entfernt werden.
@@ -23746,7 +23746,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746
    *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = your storage said no, or said yes and kept them. if the storage key your journal uses can't delete files, give it that permission.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = dein Speicher hat nein gesagt oder ja gesagt und sie behalten. wenn der Speicherschlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
     [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen. dein Journal konnte nicht bestätigen, dass die Kopien aus deinem Bucket entfernt wurden.
@@ -24121,8 +24121,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e73656c656374696f6e2
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e756e726561642e636f756e74 = { $i18nCategory ->
-    [one] { $count } thing in the trash can't be read, so your journal can't recover it and won't erase it. get help with it.
-   *[other] { $count } things in the trash can't be read, so your journal can't recover them and won't erase them. get help with them.
+    [one] { $count } Eintrag im Papierkorb lässt sich nicht lesen, daher kann dein Journal ihn nicht wiederherstellen und wird ihn nicht endgültig löschen. hol dir damit Hilfe.
+   *[other] { $count } Einträge im Papierkorb lassen sich nicht lesen, daher kann dein Journal sie nicht wiederherstellen und wird sie nicht endgültig löschen. hol dir damit Hilfe.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76616c69646174696f6e2e696e76616c6964 = ungültig
@@ -24341,7 +24341,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f63616c2e7370656563682e757365732e706172616b656574 = die lokale Spracherkennung nutzt { "Parakeet" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = your journal is keeping all of its logs. to erase older ones, turn on "erase older logs automatically" first.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = dein Journal behält alle seine Protokolle. um ältere endgültig zu löschen, schalte zuerst "ältere Protokolle automatisch endgültig löschen" ein.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6d616b652e616e2e656e637279707465642e636f70792e6f6e6c792e796f75 = eine verschlüsselte Kopie erstellen, die nur du lesen kannst
 
@@ -24643,9 +24643,9 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e7468656e2e726573746f72696e672e796f75722e6a6f75726e616c2e66726f6d2e612e76617269616e7432 = dann kann das Wiederherstellen deines Journals aus einer Sicherung sie nicht zurückbringen. deine Sicherungen bleiben, mit allem anderen darin.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = your journal couldn't check your backups just now, so this leaves them as they are. to remove it from your backups too, wait and erase it later.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um es auch aus deinen Sicherungen zu entfernen, warte und lösche es später endgültig.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = your journal couldn't check your backups just now, so this leaves them as they are. to remove these from your backups too, wait and erase them later.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = dein Journal konnte deine Sicherungen gerade nicht prüfen, daher bleiben sie unverändert. um sie auch aus deinen Sicherungen zu entfernen, warte und lösche sie später endgültig.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 
@@ -25657,7 +25657,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e73696e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e6564697473 = Änderungen an einem Beitrag oder Artikel, der schon in deinem Journal ist, aktualisieren ihn hier. Einträge, die auf Bluesky oder deinem Konto-Host gelöscht oder rückgängig gemacht werden, bleiben in deinem Journal, sobald sie übernommen wurden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e7472617368 = to delete a post, article or action from your journal, open it on its day in the memories view and move it to the trash. deleted items won't come back on a later sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e7472617368 = um einen Beitrag, einen Artikel oder eine Aktion aus deinem Journal zu löschen, öffne den Eintrag am jeweiligen Tag in der Ansicht Erinnerungen und verschiebe ihn in den Papierkorb. gelöschte Einträge kommen bei einem späteren Abgleich nicht zurück.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e61727469636c65 = Standard.site-Artikel
 
@@ -26228,7 +26228,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e7065722e646576696365 = erstelle in den Sicherheitseinstellungen deines Anbieters ein IMAP-Passwort für dieses Gerät und füge es unten ein.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e70726f746f6e2e627269646765 = Proton Mail connects through Proton Mail Bridge on your journal's computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e70726f746f6e2e627269646765 = Proton Mail verbindet sich über Proton Mail Bridge auf dem Computer deines Journals (127.0.0.1:1143 mit STARTTLS); dafür ist kostenpflichtiges Proton Mail nötig. füge das IMAP-Passwort der Bridge unten ein und vertraue ihrem lokalen Zertifikat. kostenlose Proton-Konten können Nachrichten mit dem Proton Mail Export Tool exportieren.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e746974616e = wenn die Anmeldung abgelehnt wird, aktiviere in den Webmail-Einstellungen von Titan E-Mail-Apps von Drittanbietern.
 
@@ -26875,7 +26875,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727932 = Nachrichten, die du im Journal löschst, landen in dessen Papierkorb und kommen bei einem späteren Abgleich nicht zurück.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727933 = to move an email to trash, open it in the memories view and delete it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727933 = um eine E-Mail in den Papierkorb zu verschieben, öffne sie in der Ansicht Erinnerungen und lösche sie.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e636865636b2e73746172746564 = Gmail wird auf neue Nachrichten geprüft.
 
@@ -27993,7 +27993,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e656d7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e68656164696e67 = Fotos in deinem Journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e696e74726f = select one or more photos to move them to your journal's trash. you can also delete any photo from its day in the memories view.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e696e74726f = wähle ein oder mehrere Fotos aus, um sie in den Papierkorb deines Journals zu verschieben. du kannst jedes Foto auch an seinem Tag in der Ansicht Erinnerungen löschen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6c6f61642e6d6f7265 = mehr laden
 
@@ -30862,7 +30862,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = bei ChatGPT abmelden?
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = dein Journal kann seine ChatGPT-Anmeldung gerade nicht öffnen. lade diese Seite neu, um es noch einmal zu versuchen. passiert das weiter, prüfe, ob der Schlüsselspeicher auf dem Computer deines Journals, etwa der Schlüsselbund unter Linux, läuft und entsperrt ist.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = in einem persönlichen ChatGPT-Plan verwendet OpenAI das, was dein Journal sendet, möglicherweise zum Trainieren seiner KI. du kannst "Das Modell für alle verbessern" in den { $controls_start }Datenkontrollen von ChatGPT{ $controls_end } ausschalten, wobei OpenAI nicht sagt, ob das auch für Apps wie diese gilt.
 
@@ -32304,7 +32304,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7374617475732e6368616e6765642e636865636b2e616761696e = der lokale Status hat sich geändert; prüfe erneut
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7468696e6b696e672e63616e2e742e73746172742e6f6e = local thinking can't start on your journal's computer.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7468696e6b696e672e63616e2e742e73746172742e6f6e = lokales Denken kann auf dem Computer deines Journals nicht starten.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6d6f64656c2e6d7573742e62652e612e6e6f6e2e656d707479 = model muss eine nicht leere Zeichenkette sein.
 
@@ -33024,7 +33024,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636f6d70617
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e646179 = ganzer Tag
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6461796572726f72 = couldn't load this day.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6461796572726f72 = dieser Tag konnte nicht geladen werden.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6561726c696572 = früheres Zeitfenster
 
@@ -33035,11 +33035,11 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472696
    *[other] { $count } Einträge
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e616273656e74 = the entry this link points to isn't in your journal.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e616273656e74 = der Eintrag, auf den dieser Link zeigt, ist nicht in deinem Journal.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e6572726f72 = couldn't load this entry.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e6572726f72 = dieser Eintrag konnte nicht geladen werden.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e6c6f6164696e67 = loading entry…
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472792e6c6f6164696e67 = Eintrag wird geladen…
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e66696c7465726564 = hier gibt es nichts aus dieser Quelle
 
@@ -33105,11 +33105,11 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73637265656
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e736f7572636573 = Quellen
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e68656164696e67 = nothing here yet.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e68656164696e67 = hier ist noch nichts.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e696e76697465 = set up the solstone app on a device and it takes in what you share with it. all of it goes into your journal.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e696e76697465 = richte die solstone-App auf einem Gerät ein; sie nimmt entgegen, was du mit ihr teilst. alles davon kommt in dein Journal.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e77616974696e67 = the solstone app is paired. what it takes in goes into your journal, and you'll see it here.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73746172742e77616974696e67 = die solstone-App ist gekoppelt. was sie entgegennimmt, kommt in dein Journal, und du siehst es hier.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e74696d65 = zur Uhrzeit gehen
 
@@ -33215,7 +33215,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e747261736
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e636f70792e666f756e642e64657465637465642e656e7469746965732e64726f702e69742e746f6f2e616e642e76617269616e7432 = erkannte Entitäten verlieren den Bezug, bekannte Stimmen die Stimmproben aus dem Segment. von dir gepflegte Entitäten werden nicht endgültig gelöscht. was dein Journal über sie schrieb, kann das Segment noch erwähnen.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e636f70792e696d706f727465642e636f6e74656e74 = imported content
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e636f70792e696d706f727465642e636f6e74656e74 = importierte Inhalte
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e636f6e73656e742e74726173682e636f70792e6c6561642e746869732e6572617365732e7468652e7365676d656e742e732e6f776e = dies löscht die Daten des Segments endgültig:
 
@@ -34553,7 +34553,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e746f6f6c6f6e672e63686f6f73652e646179732e6f722e6c657373 = wähle 31 Tage oder weniger.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = some of it is still in your journal because an import or another delete is running. delete this stretch again once it's done.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e77616974732e72657374 = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderes Löschen läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c6574652e73746172742e6c6162656c = Zeitspanne löschen, ab { $day }
 
@@ -34702,9 +34702,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e746
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e7469746c652e796f75722e6a6f75726e616c2e6469646e2e742e616e73776572 = dein Journal hat nicht geantwortet
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6572617365 = this wasn't erased because an import or another delete is still running. try again once it's done.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6572617365 = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6d6f7665 = this wasn't moved because an import or another delete is still running. try again once it's done.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e77616974732e6d6f7665 = das wurde nicht verschoben, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e726563656970742e65726173652e6e6f6e652e68656c70 = { $i18nCategory ->
     [one] such es unten oder im Papierkorb.
@@ -34912,7 +34912,7 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f74686
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = was du an jedem Tag getan hast, nach Facette sortiert
 
-m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = day, calendar, facets, did, meetings
+m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = Aktivitäten, Tag, Kalender, Facetten, gemacht, getan, Treffen, Besprechungen, Termine
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6c6162656c = Aktivitäten
 
@@ -34920,7 +34920,7 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e736f75726365 = de
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6465736372697074696f6e = verbinde einen Agenten, der dein Journal nach deinen Vorgaben liest und durchsucht
 
-m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6b6579776f726473 = claude, chatgpt, mcp, connect, solstone.me, ai, assistant, access, privacy
+m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6b6579776f726473 = Agenten, Claude, ChatGPT, MCP, verbinden, solstone.me, KI, Assistent, Zugriff, Datenschutz
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6c6162656c = Agenten
 
@@ -34928,7 +34928,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e736f75726365 = Agenten, d
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = mach dein Journal zu deinem persönlichen Datenserver für Atmosphere oder verbinde ein bestehendes Konto.
 
-m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6b6579776f726473 = Bluesky, PDS, AT Protocol, handle, solstone.me, Spaces
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6b6579776f726473 = Atmosphere, Bluesky, PDS, AT Protocol, Handle, solstone.me, Spaces, Konto
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6c6162656c = Atmosphere
 
@@ -34936,7 +34936,7 @@ m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = de
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6465736372697074696f6e = eine verschlüsselte Kopie deines Journals, die nur du lesen kannst
 
-m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6b6579776f726473 = restore, key, encrypted, copy, recovery, cloud
+m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6b6579776f726473 = Sicherung, Backup, wiederherstellen, Schlüssel, verschlüsselt, Kopie, Wiederherstellung, Cloud
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6c6162656c = Sicherung
 
@@ -34955,7 +34955,7 @@ m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f74686572 = Messwe
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e6465736372697074696f6e = Schlaf, Trainings und Herzmesswerte
 
-m6a6f75726e616c2e77696e646f772e766965772e626f64792e6b6579776f726473 = health, sleep, workout, strava, oura, apple, heart, steps, weight, fitness
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e6b6579776f726473 = Körper, Gesundheit, Schlaf, Training, Strava, Oura, Apple, Herz, Puls, Schritte, Gewicht, Fitness
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e6c6162656c = Körper
 
@@ -34963,7 +34963,7 @@ m6a6f75726e616c2e77696e646f772e766965772e626f64792e736f75726365 = aus deinen ver
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6465736372697074696f6e = Änderungen, die dein Journal vorschlägt, zum Annehmen oder Überspringen
 
-m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6b6579776f726473 = curation, review, suggestions, duplicates, merge
+m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6b6579776f726473 = Vorschläge, Prüfung, prüfen, Duplikate, doppelt, zusammenführen, aufräumen, kuratieren
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = Vorschläge
 
@@ -34971,7 +34971,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = dein J
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = Personen, Firmen, Projekte und Werkzeuge im Journal, zum Bearbeiten, Zusammenführen oder Ausblenden
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = people, names, companies, projects, tools, contacts
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = Entitäten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = Entitäten
 
@@ -34984,7 +34984,7 @@ m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e646174652e636f7
 
 m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6465736372697074696f6e = bemerkenswerte Episoden und Momente, gruppiert aus deinen Aktivitäten
 
-m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6b6579776f726473 = episodes, stories, highlights, moments, days, activities
+m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6b6579776f726473 = Erlebnisse, Episoden, Geschichten, Highlights, Momente, Tage, Aktivitäten
 
 m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6c6162656c = Erlebnisse
 
@@ -34992,7 +34992,7 @@ m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e736f75726365 = 
 
 m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6465736372697074696f6e = ein übertragbares ZIP deines Journals zum Behalten oder für den Umzug auf einen anderen Computer vorbereiten
 
-m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6b6579776f726473 = export, zip, download, move, portable, copy
+m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6b6579776f726473 = Export, exportieren, ZIP, herunterladen, umziehen, verschieben, portabel, Kopie, Archiv
 
 m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6c6162656c = Export
 
@@ -35000,7 +35000,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e736f75726365 = alles, was
 
 m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6465736372697074696f6e = ob dein Journal mithält: Verarbeitung, Geräte, Fehler
 
-m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6b6579776f726473 = status, health, errors, processing, working, problem, broken, slow, update, version
+m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6b6579776f726473 = Zustand, Status, Fehler, Verarbeitung, läuft, Problem, kaputt, langsam, Aktualisierung, Update, Version
 
 m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6c6162656c = Zustand
 
@@ -35008,7 +35008,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = die eigene
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = was heute und gestern passiert ist und was dein Journal von dir braucht
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = today, home, yesterday, briefing, week
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = Heute, Start, gestern, Überblick, Briefing, Woche
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = Heute
 
@@ -35016,7 +35016,7 @@ m6a6f75726e616c2e77696e646f772e766965772e686f6d652e736f75726365 = dein Journal s
 
 m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6465736372697074696f6e = Chats, Kalender, Notizen, Audio und Trainings importieren
 
-m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6b6579776f726473 = upload, chatgpt, claude, gemini, calendar, notes, strava, file, add
+m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6b6579776f726473 = Import, importieren, hochladen, ChatGPT, Claude, Gemini, Kalender, Notizen, Strava, Datei, hinzufügen
 
 m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6c6162656c = Import
 
@@ -35024,7 +35024,7 @@ m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e736f75726365 = Dateien, d
 
 m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6465736372697074696f6e = Dokumente, Notizen, Transkripte, Fotos und Bildschirmfotos in deinem Journal
 
-m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6b6579776f726473 = documents, notes, pdf, photos, screenshots, transcripts, folders, imports, files, images
+m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6b6579776f726473 = Elemente, Dokumente, Notizen, PDF, Fotos, Bildschirmfotos, Screenshots, Transkripte, Ordner, Importe, Dateien, Bilder
 
 m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6c6162656c = Elemente
 
@@ -35043,17 +35043,17 @@ m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f74686572 = Datensä
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e6465736372697074696f6e = wo du warst, Tag für Tag, und die Orte, die du benennst
 
-m6a6f75726e616c2e77696e646f772e766965772e6d61702e6b6579776f726473 = location, places, where, gps, travel, trips
+m6a6f75726e616c2e77696e646f772e766965772e6d61702e6b6579776f726473 = Karte, Ort, Orte, Standort, wo, GPS, Reisen, Ausflüge
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e6c6162656c = Karte
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e736f75726365 = von der solstone-App auf deinem Telefon, sobald dort die Ortserfassung aktiv ist
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e646174652e686f6c6473 = has entries
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e646174652e686f6c6473 = hat Einträge
 
 m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = Fotos, Gespräche und Orte eines Tages in deinem Journal
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6b6579776f726473 = transcripts, day, timeline, photos, conversations, places, audio, screen, recording, said, heard, listen
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6b6579776f726473 = Erinnerungen, Transkripte, Tag, Zeitachse, Fotos, Gespräche, Orte, Audio, Bildschirm, Aufnahme, gesagt, gehört, anhören
 
 m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = Erinnerungen
 
@@ -35063,7 +35063,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6d6f72652e6c6162656c = mehr
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6465736372697074696f6e = koppel ein Telefon oder einen Computer und sieh, wie deine Geräte dein Journal erreichen
 
-m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6b6579776f726473 = devices, pair, phone, computer, private, link, qr, wifi, wi-fi, internet, connection, tablet
+m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6b6579776f726473 = Netzwerk, Geräte, koppeln, Telefon, Handy, Computer, privat, Link, QR, WLAN, Wi-Fi, Internet, Verbindung, Tablet
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6c6162656c = Netzwerk
 
@@ -35071,7 +35071,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e736f75726365 = deine Ge
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6465736372697074696f6e = lies Wochenrückblicke, Zugriffshinweise und Warnungen, die in deinem Journal gespeichert sind.
 
-m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6b6579776f726473 = notices, alerts, history
+m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6b6579776f726473 = Benachrichtigungen, Hinweise, Mitteilungen, Verlauf
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6c6162656c = Benachrichtigungen
 
@@ -35079,7 +35079,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e736f7572636
 
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6465736372697074696f6e = Wörter und Ausdrücke überall in deinem Journal finden
 
-m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6b6579776f726473 = find, look
+m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6b6579776f726473 = Suche, suchen, finden, nachsehen
 
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6c6162656c = Suche
 
@@ -35087,13 +35087,13 @@ m6a6f75726e616c2e77696e646f772e766965772e7365617263682e736f75726365 = alles, was
 
 m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6465736372697074696f6e = dein Profil, Schlüssel, Transkription, Speicher und Facetten
 
-m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6b6579776f726473 = profile, facets, keys, storage, retention, transcription, password, sign in, language, time zone, privacy, delete, trash, logs
+m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6b6579776f726473 = Einstellungen, Profil, Facetten, Schlüssel, Speicher, Aufbewahrung, Transkription, Passwort, Anmeldung, anmelden, Sprache, Zeitzone, Datenschutz, löschen, Papierkorb, Protokolle
 
 m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6c6162656c = Einstellungen
 
 m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6465736372697074696f6e = wann deine Geräte zuletzt etwas zu deinem Journal hinzugefügt haben.
 
-m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6b6579776f726473 = sources, devices, audio, screen, added, microphone, camera, email, browser, phone, privacy
+m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6b6579776f726473 = Quellen, Geräte, Audio, Bildschirm, hinzugefügt, Mikrofon, Kamera, E-Mail, Browser, Telefon, Handy, Datenschutz
 
 m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6c6162656c = Quellen
 
@@ -35112,7 +35112,7 @@ m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e646174652e6f74686572 
 
 m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6465736372697074696f6e = Stimmen im Audio: deine beibringen, andere benennen und korrigieren, wer was gesagt hat
 
-m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6b6579776f726473 = voice, voices, who, said, speaker
+m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6b6579776f726473 = Sprecher, Stimme, Stimmen, wer, gesagt
 
 m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6c6162656c = Sprecher
 
@@ -35120,7 +35120,7 @@ m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e736f75726365 = Stimme
 
 m6a6f75726e616c2e77696e646f772e766965772e73746174732e6465736372697074696f6e = wie viel dein Journal speichert und wie viel es verarbeitet hat
 
-m6a6f75726e616c2e77696e646f772e766965772e73746174732e6b6579776f726473 = usage, tokens, disk, hours, numbers, storage
+m6a6f75726e616c2e77696e646f772e766965772e73746174732e6b6579776f726473 = Statistiken, Nutzung, Tokens, Festplatte, Stunden, Zahlen, Speicher, Speicherplatz
 
 m6a6f75726e616c2e77696e646f772e766965772e73746174732e6c6162656c = Statistiken
 
@@ -35130,13 +35130,13 @@ m6a6f75726e616c2e77696e646f772e766965772e7374617475732e6c6162656c = Status
 
 m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6465736372697074696f6e = eine Meldung erstellen oder ihren Status verfolgen
 
-m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6b6579776f726473 = help, report, bug, problem, contact, question
+m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6b6579776f726473 = Support, Hilfe, melden, Fehler, Bug, Problem, Kontakt, Frage
 
 m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6c6162656c = Support
 
 m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6465736372697074696f6e = wo das Denken stattfindet und welche Läufe es gab
 
-m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6b6579776f726473 = model, ai, processing, local, claude, gemini, gpt, runs, chatgpt, api key, privacy
+m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6b6579776f726473 = Denken, Modell, KI, Verarbeitung, lokal, Claude, Gemini, GPT, Läufe, ChatGPT, API-Schlüssel, Datenschutz
 
 m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6c6162656c = Denken
 
@@ -35144,7 +35144,7 @@ m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e736f75726365 = auf de
 
 m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6465736372697074696f6e = Kacheln in deinem Journal ansehen, hinzufügen und verwalten
 
-m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6b6579776f726473 = tiles, web tiles, views, apps, dasl
+m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6b6579776f726473 = Kacheln, Web-Kacheln, Ansichten, Apps, dasl
 
 m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6c6162656c = Kacheln
 
@@ -35169,7 +35169,7 @@ m6a6f75726e616c2e77696e646f772e766965772e7472616e736372697074732e736f75726365 = 
 
 m6a6f75726e616c2e77696e646f772e766965772e796561722e6465736372697074696f6e = ein ganzes Jahr im Überblick: alle Tage sowie Orte und Namen nach Wochen
 
-m6a6f75726e616c2e77696e646f772e766965772e796561722e6b6579776f726473 = years, calendar, places, people, names, weeks
+m6a6f75726e616c2e77696e646f772e766965772e796561722e6b6579776f726473 = Jahr, Jahre, Kalender, Orte, Personen, Namen, Wochen
 
 m6a6f75726e616c2e77696e646f772e766965772e796561722e6c6162656c = Jahr
 

@@ -5747,4 +5747,4 @@ journal.window.facets.curation.ambiguity.which.ticked = quelle proposition corre
 
 journal.window.facets.curation.ambiguity.yes = oui
 
-journal.window.facets.curation.review.lead = les suggestions les plus pertinentes de ton journal arrivent en premier. les autres peuvent attendre, et rien ne casse si tu n’y réponds jamais.
+journal.window.facets.curation.review.lead = les suggestions les plus fortes de ton journal arrivent en premier. les autres peuvent attendre, et rien ne casse si tu n’y réponds jamais.

@@ -254,7 +254,7 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
 
 journal.window.agents.me.off.confirm.action = desactivar solstone.me
 
-journal.window.agents.me.off.confirm.body = los agentes en la computadora de tu diario, tu red wifi o VPN, o tu propio dominio siguen funcionando. los que se conectan por solstone.me dejan de hacerlo y tu diario queda intacto. desactivar esto aquí no cambia nada en el portal de servicios.
+journal.window.agents.me.off.confirm.body = los agentes en la computadora de tu diario, en tu red wifi o VPN, o en tu propio dominio siguen funcionando. los que se conectan por solstone.me dejan de hacerlo y tu diario queda intacto. desactivar esto aquí no cambia nada en el portal de servicios.
 
 journal.window.agents.me.off.receipt = solstone.me está desactivado. se conservan tu dirección y las vinculaciones de agentes.
 
@@ -316,7 +316,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
    *[other] también tienes solstone.me activado. { $agents } agentes se conectan a través de él: { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = al iniciar Claude Code, asigna ese archivo a { $claude_variable }. para Codex CLI, asígnaselo a { $codex_variable }. mantén activada la verificación TLS. usa esta configuración solo para el agente que necesita esta dirección: confiará en cualquier certificado que firme la CA de tu diario. esta configuración no hace que tu navegador confíe en la CA. si la dirección de red de la computadora de tu diario cambia, usa la nueva; la misma CA firma su certificado nuevo.
+journal.window.agents.network.certificate.agent.variables = al iniciar Claude Code, asigna ese archivo a { $claude_variable }. para Codex CLI, asígnaselo a { $codex_variable }. mantén activada la verificación TLS. usa esta configuración solo para el agente que necesita esta dirección: confiará en cualquier certificado que firme la CA de tu diario. esta configuración no hace que tu navegador confíe en la CA. si la dirección de red de la computadora de tu diario cambia, usa la nueva; la misma CA firma el certificado nuevo de esa dirección.
 
 journal.window.agents.pair.again.check.agent = ingresa el código en esa página, revisa que aparezca { $agent_name } y conecta el agente.
 
@@ -1013,7 +1013,7 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = el código ac
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = la parte de tu diario que atiende a los agentes no se ejecuta, así que estas direcciones están cerradas.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte de tu diario que atiende a los agentes no está activa, así que los de la computadora de tu diario no pueden conectar.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte de tu diario que atiende a los agentes no se está ejecutando, así que los agentes en la computadora de tu diario no pueden conectarse con ella.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = el servidor de retransmisión que { $slot1 } ejecuta ve las direcciones de red de cada extremo, cuando se conectan y cuánto pasa. una regla publicada para tu dirección permite que solo tu diario obtenga su certificado, no el servidor de retransmisión. quien controle el nombre solstone.me (hoy, { $slot2 } y Cloudflare) podría cambiar esa regla, obtener un certificado propio y leer lo que leen tus agentes. { $slot3 } no lo hace. un certificado nuevo normalmente aparecería en los registros públicos de certificados. una credencial vista así permitiría que alguien conecte con tu diario hasta que desconectes el agente; una clave que creaste, hasta que la revoques.
 
@@ -1095,7 +1095,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = el cer
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = el archivo de configuración de tu diario tiene un valor para esto que no entiende, así que lo mantiene desactivado. activar esto reemplaza ese valor.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = el archivo de configuración de tu diario tiene un valor que no entiende, así que bloquea a los agentes en la computadora de tu diario. activar esto reemplaza ese valor.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = el archivo de configuración de tu diario tiene un valor para esto que tu diario no entiende, así que mantiene fuera a los agentes en la computadora de tu diario. activar esto reemplaza ese valor.
 
 journal.window.agents.visible.text.your.server = tu servidor
 
@@ -4177,4 +4177,4 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 
 journal.window.thinking.lane.switch.local.from.endpoint = el procesamiento se ejecutará directamente en la computadora de tu diario. tu endpoint queda guardado. puedes volver al endpoint cuando quieras.
 
-journal.window.thinking.chatgpt.store.unavailable = tu diario no puede abrir su inicio de sesión de ChatGPT ahora. recarga esta página para volver a intentarlo. si sigue pasando, revisa que el almacén de claves en la computadora de tu diario, como el llavero en linux, esté en ejecución y desbloqueado.
+journal.window.thinking.chatgpt.store.unavailable = tu diario no puede abrir su acceso de ChatGPT ahora. recarga esta página para volver a intentarlo. si sigue pasando, revisa que el almacén de claves en la computadora de tu diario, como el llavero en linux, esté en ejecución y desbloqueado.

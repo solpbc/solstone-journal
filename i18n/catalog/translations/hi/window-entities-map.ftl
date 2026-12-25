@@ -5296,7 +5296,7 @@ journal.window.facets.curation.ambiguity.same.person = क्या "{ $ambiguou
 
 journal.window.facets.curation.ambiguity.unticked = कुछ पर टिक लगाने पर बाकी बाद के लिए यहीं रहते हैं।
 
-journal.window.facets.curation.ambiguity.which.names = इनमें से कौन-से नाम { $candidate_name } के हैं?
+journal.window.facets.curation.ambiguity.which.names = इनमें से कौन-से नाम { $candidate_name } हैं?
 
 journal.window.facets.curation.ambiguity.which.ticked = टिक लगाए गए नामों से कौन-सा मेल खाता है?
 

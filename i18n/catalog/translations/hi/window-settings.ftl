@@ -1047,7 +1047,7 @@ journal.window.settings.field.label.keep.originals = मूल प्रति�
 
 journal.window.settings.field.label.leave.out.other.voices = दूसरी आवाज़ें शामिल न करें
 
-journal.window.settings.field.label.log.retention = पुराने लॉग अपने आप मिटाएँ
+journal.window.settings.field.label.log.retention = पुराने लॉग अपने आप पूरी तरह मिटाएँ
 
 journal.window.settings.field.label.lucide.icon = lucide आइकन
 
@@ -3971,7 +3971,7 @@ journal.window.settings.visible.text.local.access.is.open = स्थानी�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = स्थानीय बोली प्रोसेसिंग में { $slot1 } इस्तेमाल होता है।
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = आपका जर्नल सभी लॉग रख रहा है। पुराने मिटाने के लिए पहले "पुराने लॉग अपने आप मिटाएँ" चालू करें।
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = आपका जर्नल सभी लॉग रख रहा है। पुराने पूरी तरह मिटाने के लिए पहले "पुराने लॉग अपने आप पूरी तरह मिटाएँ" चालू करें।
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = ऐसी एन्क्रिप्टेड प्रति बनाएँ जिसे सिर्फ़ आप पढ़ सकें
 

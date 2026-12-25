@@ -6132,7 +6132,7 @@ journal.window.sources.photos.widen.confirm = { $quantity ->
 
 journal.window.sources.photos.picker.heading = foto nel diario
 
-journal.window.sources.photos.picker.intro = seleziona una o più foto da spostare nel cestino del diario. puoi anche eliminare ogni foto dal suo giorno nella vista ricordi.
+journal.window.sources.photos.picker.intro = seleziona una o più foto da spostare nel cestino del diario. puoi anche eliminare qualsiasi foto dal suo giorno nella vista ricordi.
 
 journal.window.sources.photos.picker.month.label = mese
 
@@ -8054,7 +8054,7 @@ journal.window.sources.bluesky.widen.cancel = mantieni la scelta attuale
 
 journal.window.sources.bluesky.footer.edits = le modifiche a un post o a un articolo già nel tuo diario lo aggiornano anche qui. una volta importati, gli elementi eliminati o annullati su Bluesky o sull'host dell'account restano nel tuo diario.
 
-journal.window.sources.bluesky.footer.trash = per eliminare un post, un articolo o un'azione dal tuo diario, aprilo nel suo giorno nella vista ricordi e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
+journal.window.sources.bluesky.footer.trash = per eliminare un post, un articolo o un'azione dal tuo diario, apri l'elemento nel suo giorno nella vista ricordi e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
 
 journal.window.sources.bluesky.disc.title = scollegare { $account }?
 
@@ -8804,9 +8804,9 @@ journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = il tuo diario non può usare il backup ora. apri backup per controllarlo.
 
 journal.window.settings.trash.aside.count = { $quantity ->
-    [one] il ripristino del tuo diario ha messo da parte { $count } file che non può far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
-    [many] il ripristino del tuo diario ha messo da parte { $count } di file che non può far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
-   *[other] il ripristino del tuo diario ha messo da parte { $count } file che non può far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
+    [one] il ripristino del tuo diario ha messo da parte { $count } file, senza poterlo far corrispondere a una registrazione, e potrebbe essere una copia di qualcosa che hai cancellato.
+    [many] il ripristino del tuo diario ha messo da parte { $count } di file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
+   *[other] il ripristino del tuo diario ha messo da parte { $count } file, senza poterli far corrispondere a una registrazione, e ognuno potrebbe essere una copia di qualcosa che hai cancellato.
 }
 
 journal.window.settings.trash.aside.link = apri backup per vedere altro

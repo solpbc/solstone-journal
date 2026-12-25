@@ -5765,10 +5765,10 @@ journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" è 
 
 journal.window.facets.curation.ambiguity.unticked = se ne spunti alcuni, gli altri restano qui per dopo.
 
-journal.window.facets.curation.ambiguity.which.names = quali di questi nomi indicano { $candidate_name }?
+journal.window.facets.curation.ambiguity.which.names = quali di questi nomi sono { $candidate_name }?
 
 journal.window.facets.curation.ambiguity.which.ticked = quale corrisponde ai nomi che spunti?
 
 journal.window.facets.curation.ambiguity.yes = sì
 
-journal.window.facets.curation.review.lead = i suggerimenti più forti del tuo diario vengono per primi. il resto può aspettare e non succede niente se non rispondi mai.
+journal.window.facets.curation.review.lead = i suggerimenti più forti del tuo diario vengono per primi. il resto può aspettare e non si rompe niente se non rispondi mai.

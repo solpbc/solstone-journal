@@ -5979,7 +5979,7 @@ journal.window.transcripts.browse.entry.loading = cargando entrada…
 
 journal.window.transcripts.browse.start.heading = todavía no hay nada aquí.
 
-journal.window.transcripts.browse.start.invite = configura la app de solstone en un dispositivo y recibe lo que compartes con ella. todo va a tu diario.
+journal.window.transcripts.browse.start.invite = configura la app de solstone en un dispositivo y la app recibe lo que compartes con ella. todo va a tu diario.
 
 journal.window.transcripts.browse.start.waiting = la app de solstone está vinculada. lo que recibe va a tu diario y lo verás aquí.
 

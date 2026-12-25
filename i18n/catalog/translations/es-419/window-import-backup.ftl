@@ -171,9 +171,9 @@ journal.window.backup.offload.restore.capacity.expectation = restaurando { $rest
 journal.window.backup.offload.restore.day.accessible.name = restaurar este día: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-    [one] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
-    [many] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
-   *[other] archivos restaurados: { $files } · espacio agregado a la computadora de tu diario: { $size }
+    [one] archivos restaurados: { $files } · agregado a la computadora de tu diario: { $size }
+    [many] archivos restaurados: { $files } · agregado a la computadora de tu diario: { $size }
+   *[other] archivos restaurados: { $files } · agregado a la computadora de tu diario: { $size }
 }
 
 journal.window.backup.status.activity.active.label =
@@ -1707,7 +1707,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confir
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = tu copia de seguridad guarda la única copia de parte de tu contenido multimedia. quedó intacta. restaura todo y vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = tu copia de seguridad guarda la única copia de contenido multimedia anterior que no coincide con ninguna grabación de tu diario, así que no se puede restaurar y no se modificó la copia. si moviste o copiaste tu diario, trae los días faltantes y vuelve a intentarlo.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = tu copia de seguridad guarda la única copia de contenido multimedia anterior que no coincide con ninguna grabación de tu diario, así que no se puede restaurar y esa copia de seguridad no cambió. si tu diario se movió o se copió, trae los días faltantes y vuelve a intentarlo.
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = no se pudo terminar. vuelve a intentarlo y, si vuelve a pasar, pide ayuda.
 
@@ -4438,7 +4438,7 @@ journal.window.export.offload.unreachable.body = { $size } de grabaciones trasla
 
 journal.window.export.offload.degraded.title = no se pudo leer el registro completo de lo que movió el traslado de contenido multimedia
 
-journal.window.export.offload.degraded.body = es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no en este ZIP. conserva tu copia y pide ayuda antes de dejar de usar este diario.
+journal.window.export.offload.degraded.body = es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no en este ZIP. conserva tu copia de seguridad y pide ayuda antes de dejar de usar este diario.
 
 journal.window.export.open.backup = abrir copia de seguridad
 
@@ -5570,12 +5570,12 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ocultar esto
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía esté ahí.
-    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
-   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
+    [one] al restaurar tu diario, { $files } archivo no volvió y tu diario no puede saber si se quitó a propósito. pide ayuda para buscarlo y conserva el almacenamiento de tu copia de seguridad hasta que lo tengas: es posible que todavía esté ahí.
+    [many] al restaurar tu diario, { $files } de archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
+   *[other] al restaurar tu diario, { $files } archivos no volvieron y tu diario no puede saber si se quitaron a propósito. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
 }
 
-journal.window.backup.restored.untold.unknown = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta entonces: es posible que todavía estén ahí.
+journal.window.backup.restored.untold.unknown = al restaurar tu diario, no se pudo revisar si faltan archivos. pide ayuda para buscarlos y conserva el almacenamiento de tu copia de seguridad hasta que los tengas: es posible que todavía estén ahí.
 
 journal.window.export.err.busy.body = ya se está preparando o descargando otra copia. vuelve a intentarlo cuando termine.
 

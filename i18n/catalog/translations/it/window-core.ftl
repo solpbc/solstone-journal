@@ -4848,7 +4848,7 @@ journal.window.items.reader.open.day = apri in ricordi
 
 journal.window.items.reader.screen.text = testo in questo screenshot
 
-journal.window.items.reader.truncated = questo elemento è lungo, quindi qui viene mostrata solo la prima parte. aprilo nella vista ricordi per vedere il resto.
+journal.window.items.reader.truncated = questo elemento è grande, quindi qui viene mostrata solo la prima parte. aprilo nella vista ricordi per vedere il resto.
 
 journal.window.items.response.error.invalid.item = l'indirizzo dell'elemento non è stato riconosciuto.
 
@@ -5643,7 +5643,7 @@ journal.window.view.curation.keywords = suggerimenti, revisione, rivedi, duplica
 
 journal.window.view.entities.keywords = entità, persone, nomi, aziende, progetti, strumenti, contatti
 
-journal.window.view.experiences.keywords = esperienze, episodi, racconti, momenti, giorni, attività, ricordi
+journal.window.view.experiences.keywords = esperienze, episodi, racconti, in evidenza, momenti, giorni, attività
 
 journal.window.view.export.keywords = esportazione, esporta, zip, scarica, sposta, portabile, copia
 
@@ -5659,7 +5659,7 @@ journal.window.view.map.keywords = mappa, posizione, luoghi, dove, gps, viaggi, 
 
 journal.window.view.memories.date.holds = contiene elementi
 
-journal.window.view.memories.keywords = ricordi, trascrizioni, giorno, cronologia, foto, conversazioni, luoghi, audio, schermo, registrazione, detto, ascolto
+journal.window.view.memories.keywords = ricordi, trascrizioni, giorno, cronologia, foto, conversazioni, luoghi, audio, schermo, registrazione, detto, sentito, ascolto
 
 journal.window.view.network.keywords = rete, dispositivi, abbina, telefono, computer, privata, link, qr, wifi, wi-fi, internet, connessione, tablet
 

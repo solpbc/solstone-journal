@@ -5334,9 +5334,9 @@ journal.window.backup.offload.stopped.step.once = non rimuoverà un originale fi
 journal.window.backup.response.destination.result.message.the.destination.refused.access = la destinazione ha rifiutato l'accesso
 
 journal.window.backup.restored.aside = { $files_quantity ->
-    [one] il ripristino del tuo diario ha messo da parte { $files } file che non ha potuto far corrispondere a una registrazione. potrebbe essere una registrazione che vuoi riavere, o una copia di qualcosa che hai cancellato da allora.
-    [many] il ripristino del tuo diario ha messo da parte { $files } di file che non ha potuto far corrispondere a una registrazione. potrebbero essere registrazioni che vuoi riavere, o copie di qualcosa che hai cancellato da allora.
-   *[other] il ripristino del tuo diario ha messo da parte { $files } file che non ha potuto far corrispondere a una registrazione. potrebbero essere registrazioni che vuoi riavere, o copie di qualcosa che hai cancellato da allora.
+    [one] il ripristino del tuo diario ha messo da parte { $files } file, senza poterlo far corrispondere a una registrazione. potrebbe essere una registrazione che vuoi riavere, o una copia di qualcosa che hai cancellato da allora.
+    [many] il ripristino del tuo diario ha messo da parte { $files } di file, senza poterli far corrispondere a una registrazione. potrebbero essere registrazioni che vuoi riavere, o copie di qualcosa che hai cancellato da allora.
+   *[other] il ripristino del tuo diario ha messo da parte { $files } file, senza poterli far corrispondere a una registrazione. potrebbero essere registrazioni che vuoi riavere, o copie di qualcosa che hai cancellato da allora.
 }
 
 journal.window.backup.restored.aside.step = { $files_quantity ->
@@ -5354,12 +5354,12 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = nascondi
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbe essere ancora lì.
-    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
-   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
+    [one] quando il tuo diario è stato ripristinato, { $files } file non è tornato e il tuo diario non può sapere se è stato rimosso di proposito. chiedi aiuto per cercarlo e conserva lo spazio di archiviazione del tuo backup finché non lo hai: potrebbe essere ancora lì.
+    [many] quando il tuo diario è stato ripristinato, { $files } di file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
+   *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
 }
 
-journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non lo hai fatto: potrebbero essere ancora lì.
+journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché non li hai: potrebbero essere ancora lì.
 
 journal.window.export.err.busy.body = un'altra copia è già in preparazione o in scaricamento. riprova quando finisce.
 

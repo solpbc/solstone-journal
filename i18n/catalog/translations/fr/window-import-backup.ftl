@@ -468,7 +468,7 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = le
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = la copie des médias retirés par une ancienne version de ton journal ne correspondait pas à l’inventaire. elle n’a pas été restaurée.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = ton journal ou ta sauvegarde était occupé, la restauration des médias s’est donc arrêtée. réessaie dans quelques minutes, et si cela se reproduit, demande de l’aide.
+journal.window.backup.copy.offload.restore.reason.labels.locked = ton journal était occupé, ou ta sauvegarde l’était, et la restauration des médias s’est donc arrêtée. réessaie dans quelques minutes, et si cela se reproduit, demande de l’aide.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = la restauration des médias a pris fin, mais il manquait encore un fichier.
 
@@ -745,7 +745,7 @@ journal.window.backup.offload.restore.capacity.expectation = restauration de { $
 journal.window.backup.offload.restore.day.accessible.name = restaurer cette journée : { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-    [one] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
+    [one] fichier restauré : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
     [many] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
    *[other] fichiers restaurés : { $files } · ajouté sur l’ordinateur de ton journal : { $size }
 }
@@ -1121,7 +1121,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = l’outil de sauvegarde s’est arrêté sans indiquer de raison.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = elle s’est arrêtée sur une erreur.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = l’outil de sauvegarde s’est arrêté sur une erreur.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = la dernière vérification par échantillonnage a échoué.
 
@@ -5007,7 +5007,7 @@ journal.window.backup.copy.operation.reason.labels.backup.running = une tâche d
 
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = la désactivation et la suppression de ta sauvegarde n’ont pas pu démarrer. aucune modification n’a été apportée à ta sauvegarde. réessaie, et si elles ne démarrent toujours pas, demande de l’aide.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = la désactivation et la suppression de ta sauvegarde se sont arrêtées en cours de route ; une partie ou la totalité a peut-être été supprimée. si la sauvegarde est encore activée, réessaie pour terminer. si cela s’arrête encore, demande de l’aide.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la désactivation et la suppression de ta sauvegarde se sont arrêtées en cours de route ; une partie ou la totalité de ta sauvegarde a peut-être été supprimée. si la sauvegarde est encore activée, réessaie pour terminer. si cela s’arrête encore, demande de l’aide.
 
 journal.window.import.detail.merge.entities.created = { $quantity ->
     [one] { $count } créée
@@ -5326,9 +5326,9 @@ journal.window.backup.offload.restore.step.restart = rien n’a été retiré de
 
 journal.window.backup.offload.restore.step.space = rien n’a été retiré de ta sauvegarde. libère de l’espace sur l’ordinateur de ton journal, puis réessaie. si cela se reproduit, demande de l’aide.
 
-journal.window.backup.offload.stopped.step.daily = elle ne retire aucun original tant que sa copie dans ta sauvegarde n’a pas été vérifiée. elle réessaie chaque jour. si le problème persiste, demande de l’aide.
+journal.window.backup.offload.stopped.step.daily = elle ne retire aucun fichier d’origine tant que sa copie dans ta sauvegarde n’a pas été vérifiée. elle réessaie chaque jour. si le problème persiste, demande de l’aide.
 
-journal.window.backup.offload.stopped.step.once = elle ne retire aucun original tant que sa copie dans ta sauvegarde n’a pas été vérifiée. demande de l’aide si cela se reproduit.
+journal.window.backup.offload.stopped.step.once = elle ne retire aucun fichier d’origine tant que sa copie dans ta sauvegarde n’a pas été vérifiée. demande de l’aide si cela se reproduit.
 
 journal.window.backup.response.destination.result.message.the.destination.refused.access = la destination a refusé l’accès
 
@@ -5353,12 +5353,12 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = masquer ceci
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le retrouver et conserve le stockage de ta sauvegarde d’ici là : il s’y trouve peut-être encore.
-    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les retrouver et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
-   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les retrouver et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
+    [one] lors de la restauration de ton journal, { $files } fichier n’est pas revenu, et ton journal ne peut pas dire s’il a été retiré volontairement. demande de l’aide pour le chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu l’aies : il s’y trouve peut-être encore.
+    [many] lors de la restauration de ton journal, { $files } de fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
+   *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
 }
 
-journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde d’ici là : ils s’y trouvent peut-être encore.
+journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies : ils s’y trouvent peut-être encore.
 
 journal.window.export.err.busy.body = une autre copie est déjà en cours de préparation ou de téléchargement. réessaie une fois qu’elle est terminée.
 

@@ -5438,9 +5438,9 @@ journal.window.home.originals.copy.done.declined.gone = l’élément que tu as 
 
 journal.window.home.originals.copy.done.declined.gone.some = certains des éléments que tu as choisis ne sont plus dans la liste ; rien n’a donc été modifié. choisis à nouveau parmi ceux qui restent.
 
-journal.window.search.response.segment.several.folders = plusieurs segments correspondent à { $segment } : { $folders }. lis un fichier dans l’un d’eux avec { $slot1 }.
+journal.window.search.response.segment.several.folders = plusieurs segments correspondent à { $segment } : { $folders }. lis un fichier dans l’un d’eux par son { $slot1 }.
 
-journal.window.search.response.segment.several.streams = plusieurs segments correspondent à { $segment } : { $folders }. choisis-en un avec { $slot1 } ({ $streams }), ou lis un fichier dans l’un d’eux avec { $slot2 }.
+journal.window.search.response.segment.several.streams = plusieurs segments correspondent à { $segment } : { $folders }. choisis-en un avec { $slot1 } ({ $streams }), ou lis un fichier dans l’un d’eux par son { $slot2 }.
 
 journal.window.search.response.stream.misplaced = { $slot1 } nécessite { $slot2 } et ne peut pas être combiné avec { $slot3 }
 

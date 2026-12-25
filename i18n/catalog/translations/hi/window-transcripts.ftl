@@ -1182,7 +1182,7 @@ journal.window.health.status.working = काम जारी है…
 
 journal.window.health.storage.privacy.accept = इसे इसी ड्राइव पर रखें
 
-journal.window.health.storage.privacy.accepted = आपने अपना जर्नल इस ड्राइव पर रखने का फ़ैसला किया है, जहाँ आपके जर्नल के कंप्यूटर के दूसरे खाते इसे पढ़ सकते हैं।
+journal.window.health.storage.privacy.accepted = आपने अपना जर्नल इस ड्राइव पर रखने का फ़ैसला किया है, जहाँ आपके जर्नल के कंप्यूटर के दूसरे खातों से इसे पढ़ पाना संभव हो सकता है।
 
 journal.window.health.storage.privacy.changed = आपके जर्नल का स्टोरेज बदल गया है। चुनने से पहले यह पेज फिर लोड करें।
 
@@ -1194,7 +1194,7 @@ journal.window.health.storage.privacy.save.failed = आपका विकल्
 
 journal.window.health.storage.privacy.unavailable = आपके जर्नल के फ़ोल्डर की निजता जाँची नहीं जा सकी।
 
-journal.window.health.storage.privacy.warning = आपके जर्नल के कंप्यूटर के दूसरे खाते आपका जर्नल पढ़ सकते हैं। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखा जा सकता है या ऐसी ड्राइव पर ले जाया जा सकता है जो फ़ोल्डर निजी रखती हो।
+journal.window.health.storage.privacy.warning = आपके जर्नल के कंप्यूटर के दूसरे खातों से आपका जर्नल पढ़ पाना संभव हो सकता है। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखा जा सकता है या ऐसी ड्राइव पर ले जाया जा सकता है जो फ़ोल्डर निजी रखती हो।
 
 journal.window.health.talent.names.entities.detection.entity.detection = इकाइयों की पहचान
 

@@ -5942,7 +5942,7 @@ journal.window.sources.photos.picker.empty = aucune photo pour ce mois.
 
 journal.window.sources.photos.picker.heading = photos dans ton journal
 
-journal.window.sources.photos.picker.intro = sélectionne une ou plusieurs photos pour les mettre à la corbeille de ton journal. tu peux aussi supprimer une photo depuis sa journée dans la vue souvenirs.
+journal.window.sources.photos.picker.intro = sélectionne une ou plusieurs photos pour les mettre à la corbeille de ton journal. tu peux aussi supprimer n’importe quelle photo depuis sa journée dans la vue souvenirs.
 
 journal.window.sources.photos.picker.load.more = charger la suite
 
@@ -8282,7 +8282,7 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }ouvre les mots de passe d’application Google{ $link_end } et connecte-toi à ton compte Google.
 
-journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = demande de l’aide si tu dois aussi les retirer.
+journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = demande de l’aide si tu as besoin qu’ils soient retirés aussi.
 
 journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = ton journal n’a pas pu lire ce qu’il faut pour les retirer.
 
@@ -8299,7 +8299,7 @@ journal.window.settings.trash.aside.link = ouvrir la sauvegarde pour en voir plu
 journal.window.settings.trash.backup.delete.refused = ton stockage a refusé. si la clé de stockage de ton journal ne peut pas supprimer de fichiers, accorde-lui cette autorisation.
 
 journal.window.settings.trash.unread.count = { $quantity ->
-    [one] { $count } élément de la corbeille est illisible ; ton journal ne peut ni le récupérer ni l’effacer. demande de l’aide pour cet élément.
-    [many] { $count } d’éléments de la corbeille sont illisibles ; ton journal ne peut ni les récupérer ni les effacer. demande de l’aide pour ces éléments.
-   *[other] { $count } éléments de la corbeille sont illisibles ; ton journal ne peut ni les récupérer ni les effacer. demande de l’aide pour ces éléments.
+    [one] { $count } élément de la corbeille est illisible ; ton journal ne peut pas le récupérer et ne l’effacera pas. demande de l’aide pour cet élément.
+    [many] { $count } d’éléments de la corbeille sont illisibles ; ton journal ne peut pas les récupérer et ne les effacera pas. demande de l’aide pour ces éléments.
+   *[other] { $count } éléments de la corbeille sont illisibles ; ton journal ne peut pas les récupérer et ne les effacera pas. demande de l’aide pour ces éléments.
 }

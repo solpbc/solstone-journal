@@ -5387,7 +5387,7 @@ journal.window.transcripts.browse.start.waiting = die solstone-App ist gekoppelt
 
 journal.window.transcripts.consent.trash.copy.imported.content = importierte Inhalte
 
-journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in deinem Journal, weil noch ein Import oder ein anderes Löschen läuft. lösche diesen Abschnitt erneut, sobald das fertig ist.
+journal.window.transcripts.stretch.copy.waits.rest = ein Teil davon ist noch in deinem Journal, weil ein Import oder ein anderes Löschen läuft. lösche diese Zeitspanne erneut, sobald das fertig ist.
 
 journal.window.transcripts.trash.copy.waits.erase = das wurde nicht endgültig gelöscht, weil noch ein Import oder ein anderes Löschen läuft. versuch es noch einmal, sobald das fertig ist.
 

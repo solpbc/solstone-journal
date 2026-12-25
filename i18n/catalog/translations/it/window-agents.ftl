@@ -266,7 +266,7 @@ journal.window.agents.byo.host.ready = { $domain } è pronto.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = il tuo diario non ha ancora il suo certificato.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = il tuo indirizzo arriva al diario tramite il tuo server. questo controllo parte dal computer del diario: se un agente non si connette ancora, controlla il firewall del server.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = il tuo indirizzo si connette al tuo diario tramite il tuo server. questo controllo parte dal computer del diario: se un agente non si connette ancora, controlla il firewall del server.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = il tuo indirizzo non si connette ancora al tuo diario. controlla che la porta 443 sia aperta sul tuo server e nel firewall del tuo fornitore.
 
@@ -516,12 +516,12 @@ journal.window.agents.local.address.taken = attivo, ma l'indirizzo è già in us
 
 journal.window.agents.local.addresses.one.taken = attivo, ma uno degli indirizzi del tuo diario è già in uso
 
-journal.window.agents.local.taken.address.warning = qualcos'altro sul computer del tuo diario sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
+journal.window.agents.local.taken.address.warning = qualcos'altro sul computer del tuo diario sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-    [many] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-   *[other] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] qualcos'altro sul computer del tuo diario sta usando questo indirizzo. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [many] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+   *[other] qualcos'altro sul computer del tuo diario sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario sotto un altro account su quel computer, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
 }
 
 journal.window.agents.memories.agent.heading = i ricordi di { $agent_name }
@@ -1003,7 +1003,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = gli agenti 
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agenti sullo stesso dispositivo del tuo diario
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti sul computer del diario non possono connettersi. quelli connessi restano salvati, con ciò che ciascuno può vedere, per quando riattivi.
+journal.window.agents.visible.text.agents.on.this.device.can.t = gli agenti sul computer del diario non possono connettersi al tuo diario. quelli che hai connesso sono tenuti, con ciò che ciascuno può vedere, per quando riattivi.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = gli agenti sul computer del tuo diario smettono di connettersi al diario entro pochi secondi.
 
@@ -1051,7 +1051,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = dal di
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = come i tuoi agenti si connettono al tuo diario
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = se un altro dispositivo non ci si connette, controlla se il firewall sul computer del tuo diario blocca le connessioni in entrata.
+journal.window.agents.visible.text.if.another.device.can.t.reach = se un altro dispositivo non può connettersi a essi, controlla se il firewall sul computer del tuo diario blocca le connessioni entranti.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = se il dispositivo su cui gira il tuo diario può eseguire OpenSSH insieme a esso, inoltra la porta TCP 443 da un server pubblico che controlli a questo indirizzo, lasciando intatti i byte cifrati.
 
@@ -1125,13 +1125,13 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = il codice att
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi questi indirizzi sono chiusi.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi gli agenti sul suo computer non possono connettersi.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la parte del diario che serve gli agenti non è in esecuzione, quindi gli agenti sul suo computer non possono connettersi a essa.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = il relay che { $slot1 } esegue vede gli indirizzi di rete a ogni estremità, quando si connettono, e quanto passa. una regola pubblicata per il tuo indirizzo permette solo al tuo diario di ottenere il suo certificato, non al relay. chi controlla il nome solstone.me (oggi, { $slot2 } e Cloudflare) potrebbe cambiare quella regola, ottenere un certificato proprio e leggere ciò che leggono i tuoi agenti. { $slot3 } non lo fa. un nuovo certificato di norma comparirebbe nei registri pubblici dei certificati. una credenziale vista così permetterebbe a qualcuno di connettersi al tuo diario finché non disconnetti l'agente; una chiave che hai creato, finché non la revochi.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = l'OpenSSH del server deve mettere questo inoltro in ascolto pubblico sulla porta 443: imposta GatewayPorts su yes e usa un login che possa farlo su quella porta.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando il computer del diario si riconnette a una rete. se cambia, dai all'agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando il computer del diario rientra in una rete. se uno cambia, dai all'agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = questo indirizzo rimane per sempre nei registri pubblici dei certificati.
 
@@ -1139,7 +1139,7 @@ journal.window.agents.visible.text.this.code.is.no.longer.open = questo codice n
 
 journal.window.agents.visible.text.this.device.has.no.local.network = il computer del tuo diario ora non ha un indirizzo di rete locale o VPN usabile dal diario. il diario usa solo indirizzi di rete locale e VPN, non pubblici né un cavo diretto tra due dispositivi. apre i suoi indirizzi da solo quando quel computer entra in una rete utilizzabile.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = il computer del diario ora non raggiunge solstone.me, quindi gli agenti non possono connettersi da lì. il tuo diario continua a provare da solo.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = il computer del diario ora non raggiunge solstone.me, quindi gli agenti non possono connettersi al tuo diario tramite esso. il diario continua a provare da solo.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = questo non è ancora disponibile in questa versione del tuo diario.
 
@@ -1153,7 +1153,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = due record pre
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = finché non può, questi indirizzi restano chiusi. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = finché non può, questo resta com'era e ora gli agenti sul computer del diario non possono connettersi. gli agenti connessi e ciò che ciascuno può vedere non cambiano.
+journal.window.agents.visible.text.until.it.can.this.stays.as = finché non può, questo resta com'era e ora gli agenti sul computer del diario non possono connettersi al tuo diario. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = finché questo non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite questo indirizzo, e chiudi quelle aperte.
 
@@ -1207,7 +1207,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = il cer
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivato. attivarlo sostituisce quel valore.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi gli agenti sul suo computer restano esclusi. attivarlo sostituisce quel valore.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = il file delle impostazioni del tuo diario ha un valore per questo che il tuo diario non capisce, quindi gli agenti sul suo computer restano esclusi. attivarlo sostituisce quel valore.
 
 journal.window.agents.visible.text.your.server = il tuo server
 

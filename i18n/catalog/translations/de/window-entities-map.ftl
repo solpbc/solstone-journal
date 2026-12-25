@@ -5348,7 +5348,7 @@ journal.window.facets.curation.ambiguity.unticked = wenn du einige ankreuzt, ble
 
 journal.window.facets.curation.ambiguity.which.names = welche davon sind { $candidate_name }?
 
-journal.window.facets.curation.ambiguity.which.ticked = welcher Eintrag passt zu den angekreuzten Namen?
+journal.window.facets.curation.ambiguity.which.ticked = welches passt zu den angekreuzten Namen?
 
 journal.window.facets.curation.ambiguity.yes = ja
 

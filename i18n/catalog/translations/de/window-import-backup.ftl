@@ -558,7 +558,7 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = die vers
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = es ließ sich nicht bestätigen, dass die Sicherungsaufgabe gestoppt ist. andere Sicherungsaktionen warten.
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = die Einstellungen deiner Sicherung sind unvollständig, daher kann dein Journal sie nicht erreichen, und an der Sicherung wurde nichts geändert. hol dir dabei Hilfe.
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = die Einstellungen deiner Sicherung sind unvollständig, daher kann dein Journal die Sicherung nicht erreichen, und an der Sicherung wurde nichts geändert. hol dir dabei Hilfe.
 
 journal.window.backup.copy.operation.reason.labels.expired = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
@@ -1332,7 +1332,7 @@ journal.window.export.move.summary = ziehst du mit deinem Journal auf einen neue
 
 journal.window.export.offload.degraded.body = einige ältere Aufnahmen liegen möglicherweise nur in deiner Sicherung und nicht in diesem ZIP. behalte deine Sicherung und hol dir Hilfe, bevor du dieses Journal außer Betrieb nimmst.
 
-journal.window.export.offload.degraded.title = der vollständige Nachweis darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden
+journal.window.export.offload.degraded.title = der vollständige Datensatz darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden
 
 journal.window.export.offload.healthy.body = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Die Sicherungseinstellungen und das Auslagerungsprotokoll sind enthalten. Ein wiederhergestelltes Journal kann diese Tage zurückholen, wenn du die Sicherung und den Wiederherstellungsschlüssel hast.
 
@@ -5086,8 +5086,8 @@ journal.window.backup.offload.stopped.step.once = sie entfernt kein Original, be
 journal.window.backup.response.destination.result.message.the.destination.refused.access = das Ziel hat den Zugriff verweigert
 
 journal.window.backup.restored.aside = { $files_quantity ->
-    [one] beim Wiederherstellen deines Journals wurde { $files } Datei beiseitegelegt, die sich keiner Aufnahme zuordnen ließ. vielleicht willst du sie zurück, oder sie ist eine Kopie von etwas, das du seitdem endgültig gelöscht hast.
-   *[other] beim Wiederherstellen deines Journals wurden { $files } Dateien beiseitegelegt, die sich keiner Aufnahme zuordnen ließen. vielleicht willst du sie zurück, oder sie sind Kopien von etwas, das du seitdem endgültig gelöscht hast.
+    [one] beim Wiederherstellen deines Journals wurde { $files } Datei beiseitegelegt, die sich keiner Aufnahme zuordnen ließ. sie ist vielleicht eine Aufnahme, die du zurückhaben willst, oder eine Kopie von etwas, das du seitdem endgültig gelöscht hast.
+   *[other] beim Wiederherstellen deines Journals wurden { $files } Dateien beiseitegelegt, die sich keiner Aufnahme zuordnen ließen. sie sind vielleicht Aufnahmen, die du zurückhaben willst, oder Kopien von etwas, das du seitdem endgültig gelöscht hast.
 }
 
 journal.window.backup.restored.aside.step = { $files_quantity ->
@@ -5103,11 +5103,11 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ausblenden
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegt möglicherweise noch dort.
-   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
+    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegt möglicherweise noch dort.
+   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
 }
 
-journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um danach zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
+journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte den Speicher deiner Sicherung, bis du sie hast: sie liegen möglicherweise noch dort.
 
 journal.window.export.err.busy.body = eine andere Kopie wird bereits vorbereitet oder heruntergeladen. versuch es noch einmal, sobald sie fertig ist.
 
@@ -5115,7 +5115,7 @@ journal.window.export.err.busy.title = eine andere Kopie ist in Arbeit
 
 journal.window.export.err.download.body = das vorbereitete ZIP fehlt oder ist nicht lesbar. bereite eine neue Kopie vor, und falls es erneut passiert, hol dir Hilfe.
 
-journal.window.export.err.download.title = diese Kopie konnte nicht geladen werden
+journal.window.export.err.download.title = diese Kopie ließ sich nicht herunterladen
 
 journal.window.import.consent.removal.never.started.many = sie sind nie gestartet und haben daher nichts in dein Journal gebracht.
 

@@ -1279,7 +1279,7 @@ journal.window.health.storage.privacy.save.failed = impossible d’enregistrer t
 
 journal.window.health.storage.privacy.unavailable = impossible de vérifier la confidentialité du dossier de ton journal.
 
-journal.window.health.storage.privacy.warning = d’autres comptes sur l’ordinateur de ton journal peuvent peut-être lire ton journal. impossible de rendre son dossier privé sur ce disque. tu peux le garder sur ce disque ou le déplacer vers un disque qui garde les dossiers privés.
+journal.window.health.storage.privacy.warning = d’autres comptes sur l’ordinateur de ton journal peuvent peut-être lire ton journal. impossible de rendre son dossier privé sur ce disque. tu peux le garder sur ce disque ou le déplacer vers un disque où les dossiers restent privés.
 
 journal.window.health.talent.names.entities.detection.entity.detection = détection d’entités
 
@@ -5862,7 +5862,7 @@ journal.window.transcripts.browse.start.waiting = l’app solstone est associée
 
 journal.window.transcripts.consent.trash.copy.imported.content = contenu importé
 
-journal.window.transcripts.stretch.copy.waits.rest = une partie se trouve encore dans ton journal, car une importation ou une autre suppression est en cours. supprime à nouveau cette période une fois qu’elle est terminée.
+journal.window.transcripts.stretch.copy.waits.rest = une partie se trouve encore dans ton journal, car une importation ou une autre suppression est en cours. supprime à nouveau cette période une fois l’importation ou la suppression terminée.
 
 journal.window.transcripts.trash.copy.waits.erase = cet élément n’a pas été effacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
 
