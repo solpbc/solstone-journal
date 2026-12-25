@@ -1378,6 +1378,45 @@ async function main() {
     }
   });
 
+  const filteredFetch = (journal) => async (url, init) => {
+    const answer = await journal.fetch(url, init);
+    if (!url.includes('unread=1')) return answer;
+    const body = await answer.json();
+    const items = body.items.filter((row) => !row.read && row.kind !== 'test');
+    return jsonResponse(200, { ...body, items, total: items.length });
+  };
+
+  await runner.test('switching to unread drops a read selection without marking anything', async () => {
+    for (const remaining of [[], [makeItem(ID2, { kind: 'windows_offline', state: 'resolved', settled: false })]]) {
+      const journal = noticeJournal([makeItem(ID1, { read: true, state: 'resolved', settled: true }), ...remaining], 'ok');
+      const env = await openFirst(journal, { fetch: filteredFetch(journal) });
+      assert.ok(env.root.querySelector('.notices-message'));
+      const start = env.calls.length;
+      await press(env, 'filter');
+      assert.ok(env.calls.slice(start).some((call) => call.url.includes('unread=1')));
+      assert.ok(env.calls.slice(start).every((call) => call.method === 'GET'));
+      assert.strictEqual(env.ctx.history.pushed.at(-1), '/app/notifications/');
+      assert.strictEqual(env.root.querySelector('.notices-message'), null);
+      assert.deepStrictEqual(env.root.querySelectorAll('.notices-row').map((row) => row.getAttribute('data-id')),
+        remaining.map((row) => row.id));
+      assert.strictEqual(Boolean(env.root.querySelector('[data-action="mark-shown"]')), remaining.length > 0);
+    }
+  });
+
+  await runner.test('selecting unread again keeps the notice being read', async () => {
+    const journal = noticeJournal([makeItem(ID1)], 'ok');
+    const env = mountNotifications({ fetch: filteredFetch(journal) });
+    await flush();
+    await press(env, 'filter');
+    rowOf(env, ID1).click();
+    await flush();
+    await press(env, 'read');
+    assert.ok(journal.rows[0].read);
+    await press(env, 'filter');
+    assert.ok(env.root.querySelector('.notices-message'));
+    assert.ok(rowOf(env, ID1));
+  });
+
   await runner.test('several marked under "unread", the reply lost: a row the filter leaves out is asked about', async () => {
     const journal = noticeJournal([makeItem(ID1)], 'lost');
     const env = mountNotifications({

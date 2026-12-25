@@ -286,6 +286,19 @@ test('screen-text continuation hits retain their segment citation and direct lin
   assert.strictEqual(ordinary.querySelectorAll('a')[0].href, '/app/memories/20260403?stream=ja1r#090000_300');
 });
 
+test('anything kept in a moment opens that moment and says when, whichever file it is in', () => {
+  const env = seededSearch();
+  const card = (path, more) => env.window.renderHit({ path, stream: 'ja1r', text: 'kiln', time: '09:00:00', ...more }, '/app/memories/20260403');
+  for (const file of ['talents/sense.json', 'talents/topics.md', 'talents/activity.md', 'talents/screen.json', 'browser_pages.jsonl', 'audio.jsonl']) {
+    const shown = card('20260403/ja1r/090000_300/' + file);
+    assert.deepStrictEqual(shown.querySelectorAll('a').map((a) => a.href), ['/app/memories/20260403?stream=ja1r#090000_300'], file);
+    assert.strictEqual(shown.querySelector('.search-citation').textContent, env.window.JournalFormat.segmentTimeOfDay('090000'), file);
+  }
+  assert.strictEqual(card('chronicle/20260403/090000_300/talents/activity.md').querySelectorAll('a')[0].href, '/app/memories/20260403#090000_300');
+  // A file of the whole day is in no moment.
+  assert.strictEqual(card('20260403/talents/pulse.jsonl', { time: undefined }).querySelectorAll('a').length, 0);
+});
+
 test('an extracted email file opens its own occurrence inside the exchange', () => {
   const env = seededSearch();
   const url = '/app/memories/20261118?stream=import.email&item=' + 'e'.repeat(64) + '#101600_0/transcript';
@@ -313,7 +326,7 @@ test('a message hit names its item, who wrote it and to whom, and opens the read
   assert.ok(!meta.includes('import.chatgpt'));
   const links = card.querySelectorAll('a');
   assert.strictEqual(links.length, 1);
-  assert.strictEqual(links[0].textContent, env.window.JournalI18n.render('journal.window.search.entry.open'));
+  assert.strictEqual(links[0].textContent, env.window.JournalI18n.render('journal.window.search.link.transcript'));
   const href = new URL(links[0].href, 'https://journal.example');
   assert.strictEqual(href.pathname, '/app/memories/20261117');
   assert.strictEqual(href.searchParams.get('stream'), 'import.chatgpt');

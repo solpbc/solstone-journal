@@ -1,0 +1,21 @@
+{
+  "description": "A read timed out partway through the response.",
+  "context": "Journal window, error details. The wait is in seconds, currently 20, 30 or 60.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "seconds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "416c3a73bd5ba0e78ea6b653251b361337e9ba5110d555d1b777f58713d19806",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

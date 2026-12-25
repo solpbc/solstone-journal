@@ -1,0 +1,30 @@
+{
+  "description": "Standalone count of photos in Map.",
+  "context": "Journal window. How many photos were taken during a visit, or at a place on one day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f6216738c63683fa2e636e44f657dda7adf07e83130bf128ea2fcb7c7b927ed9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

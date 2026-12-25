@@ -1,0 +1,21 @@
+{
+  "description": "Shown on a suggestion about two names once the owner has merged them.",
+  "context": "Journal window, suggestions view. name is the name that was kept. It has been done already.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cd70e6960b97cc104d3825dbb0c201df4c51323a1b5da622d615c465292b2b95",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

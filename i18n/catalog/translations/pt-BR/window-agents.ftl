@@ -980,7 +980,7 @@ journal.window.agents.permission.kind.shared.description = vivências que outras
 
 journal.window.agents.permission.kind.shared.label = lembranças compartilhadas
 
-journal.window.agents.permission.kind.social.description = posts públicos, respostas, citações, reposts, curtidas e artigos do Standard.site de contas conectadas do Bluesky e do Atmosphere, além dos anexos deles.
+journal.window.agents.permission.kind.social.description = posts, artigos, imagens, anexos, comentários, reações, suas conexões, dados de perfil e outras atividades das redes sociais que você adicionou, como Bluesky, Facebook ou LinkedIn. isso inclui o que não era público e qualquer rede social que você adicionar depois. a permissão de mensagens cobre as conversas e a de calendário, os eventos.
 
 journal.window.agents.permission.kind.social.label = redes sociais
 

@@ -3257,7 +3257,7 @@ journal.window.search.link.entity = 打开实体
 
 journal.window.search.link.map = 在地图上打开
 
-journal.window.search.link.transcript = 打开转写
+journal.window.search.link.transcript = 在记忆中打开
 
 journal.window.search.link.week = 打开那一周 →
 

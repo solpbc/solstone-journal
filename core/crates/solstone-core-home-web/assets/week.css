@@ -423,8 +423,7 @@ h2.week-title {
   padding-top: 0.55rem;
 }
 .week-day-activities-summary {
-  display: flex;
-  align-items: center;
+  padding-block: 0.8rem;
   min-height: var(--touch-min, 44px);
   cursor: pointer;
   font-size: 0.85rem;

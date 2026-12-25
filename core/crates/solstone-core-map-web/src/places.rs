@@ -22,7 +22,7 @@ use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_respon
 use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_location::lately::Lately;
 use solstone_core_location::places::{Alias, PlaceStore, clean_name};
-use solstone_core_location::stops::stop_lines;
+use solstone_core_location::stops::{Line, stop_lines, with_photos_folded};
 use solstone_core_location::{OwnerTime, PlaceView};
 use solstone_core_time::day_key;
 
@@ -89,7 +89,9 @@ fn view_json(view: &PlaceView, with_stays: bool, locale: &str) -> Value {
                         "day": stay.day,
                         "start": time(&stay.start),
                         "end": time(&stay.end),
+                        "lasted": stay.lasted,
                         "kind": stay.kind,
+                        "photos": stay.photos,
                     })
                 })
                 .collect(),
@@ -288,7 +290,8 @@ pub(crate) fn build_week_json(
 ) -> Value {
     let mut days = Vec::new();
     for (key, view) in keys.into_iter().zip(views) {
-        let items = day_items(&view, store, lately, locale);
+        let lines = with_photos_folded(stop_lines(&view, store, lately), &view, store);
+        let items = lines_json(&lines, store, locale);
         let mut day = json!({
             "day": key,
             "readings": view.readings(),
@@ -338,6 +341,12 @@ fn device_month_payload(
     })
 }
 
+fn lines_json(lines: &[Line], store: &PlaceStore, locale: &str) -> Vec<Value> {
+    (lines.iter())
+        .map(|line| line_json(line, store, locale))
+        .collect()
+}
+
 /// The day's visits and stays, each stop once however many devices were there.
 fn day_items(
     view: &solstone_core_location::DayLocation,
@@ -345,10 +354,7 @@ fn day_items(
     lately: &Lately<'_>,
     locale: &str,
 ) -> Vec<Value> {
-    stop_lines(view, store, lately)
-        .iter()
-        .map(|line| line_json(line, store, locale))
-        .collect()
+    lines_json(&stop_lines(view, store, lately), store, locale)
 }
 
 fn day_devices(view: &solstone_core_location::DayLocation, locale: &str) -> Vec<Value> {

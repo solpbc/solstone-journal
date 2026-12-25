@@ -976,7 +976,7 @@ journal.window.agents.permission.kind.shared.description = pengalaman yang dibag
 
 journal.window.agents.permission.kind.shared.label = kenangan bersama
 
-journal.window.agents.permission.kind.social.description = postingan publik, balasan, kutipan, posting ulang, suka, dan artikel Standard.site dari akun Bluesky dan Atmosphere yang terhubung, ditambah lampirannya.
+journal.window.agents.permission.kind.social.description = postingan, artikel, gambar, lampiran, komentar, reaksi, orang-orang yang menjadi koneksi Anda, detail profil, dan aktivitas lain dari media sosial yang Anda tambahkan, seperti Bluesky, Facebook, atau LinkedIn. ini mencakup hal-hal yang saat itu tidak terbuka untuk umum serta media sosial apa pun yang Anda tambahkan nanti. obrolan tercakup dalam izin pesan, sedangkan acara tercakup dalam izin kalender.
 
 journal.window.agents.permission.kind.social.label = media sosial
 

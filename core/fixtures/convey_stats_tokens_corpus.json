@@ -344,6 +344,7 @@
           "path": "/app/stats/api/stats",
           "response": {
             "body": {
+              "facet_colors": {},
               "facet_titles": {},
               "generators": {
                 "conversation": {
@@ -1137,6 +1138,7 @@
           "path": "/app/stats/api/stats",
           "response": {
             "body": {
+              "facet_colors": {},
               "facet_titles": {},
               "file_mtime": 1700000000.0,
               "generators": {
@@ -2032,6 +2034,7 @@
           "path": "/app/stats/api/stats",
           "response": {
             "body": {
+              "facet_colors": {},
               "facet_titles": {},
               "file_mtime": 1700000000.0,
               "generators": {
@@ -2928,6 +2931,7 @@
           "path": "/app/stats/api/stats",
           "response": {
             "body": {
+              "facet_colors": {},
               "facet_titles": {},
               "generators": {
                 "conversation": {

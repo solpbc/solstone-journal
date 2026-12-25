@@ -3794,7 +3794,7 @@ journal.window.oauth.step.two.reconnect = దశ 2 / 2 · మళ్ళీ కన
 
 journal.window.agents.permission.kind.social.label = సోషల్ మీడియా
 
-journal.window.agents.permission.kind.social.description = కనెక్ట్ చేసిన Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, రీపోస్ట్‌లు, లైక్‌లు, Standard.site వ్యాసాలు, వాటి జోడింపులు.
+journal.window.agents.permission.kind.social.description = మీరు జర్నల్‌కు జోడించిన Bluesky, Facebook లేదా LinkedIn వంటి సోషల్ మీడియా సేవల నుండి పోస్ట్‌లు, వ్యాసాలు, చిత్రాలు, జోడింపులు, వ్యాఖ్యలు, ప్రతిస్పందనలు, మీ కనెక్షన్‌లు, ప్రొఫైల్ వివరాలు, ఇతర కార్యకలాపాలు. ఆ సమయంలో పబ్లిక్‌గా లేనివి కూడా ఇందులో ఉంటాయి. మీరు తర్వాత జోడించే ప్రతి సోషల్ మీడియా సేవకూ ఇదే అనుమతి వర్తిస్తుంది. చాట్‌లు సందేశాల అనుమతి కిందకు, ఈవెంట్‌లు క్యాలెండర్ అనుమతి కిందకు వస్తాయి.
 
 journal.window.agents.activity.reason.read.social = ఈ కనెక్షన్‌కు సోషల్ మీడియా చదివే అనుమతి లేదు
 

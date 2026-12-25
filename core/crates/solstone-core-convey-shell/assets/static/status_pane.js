@@ -277,8 +277,11 @@ window.whenShellReady(() => {
   }
 
   function revealInitialDestination() {
-    if (!statusPaneOpen || !initialDestinationPending || !initialHealthReady) return;
+    if (!statusPaneOpen || !initialDestinationPending) return;
     const id = window.location.hash.slice(1);
+    // Health may have signalled readiness before this script loaded. The
+    // quiet section is rendered here on mount and needs no health reads.
+    if (!initialHealthReady && id !== 'quiet-notifs-section') return;
     if (!['healthSystemDetails', 'quiet-notifs-section', 'registeredClientsCard'].includes(id)) return;
     // The version can be above the fold: land there, once a status read says so.
     const notice = id === 'healthSystemDetails' ? document.getElementById('healthVersionNotice') : null;
@@ -1041,12 +1044,14 @@ window.whenShellReady(() => {
     const recentCount = window.AppServices?.notifications?.getHistory?.()?.length || 0;
     const bothEmpty = quietCount === 0 && recentCount === 0;
 
-    quietHeading.hidden = bothEmpty;
-    if (quietExplainer) quietExplainer.hidden = bothEmpty;
+    // Settings links here even when the journal has unread notices elsewhere.
+    const compact = bothEmpty && window.location.hash !== '#quiet-notifs-section';
+    quietHeading.hidden = compact;
+    if (quietExplainer) quietExplainer.hidden = compact;
     recentHeading.hidden = bothEmpty;
     history.hidden = bothEmpty;
 
-    if (bothEmpty) {
+    if (compact) {
       quietList.textContent = '';
       // The count above already says there are some to read.
       if (noticeUnread > 0) return;

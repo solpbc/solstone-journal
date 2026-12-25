@@ -398,7 +398,7 @@
       ? `<a class="sg-open" href="${escapeHtml(DUPLICATES_URL)}">${escapeHtml(S.openDuplicates)}</a>`
       : openHtml(card);
     const chip = reason === 'changed' ? `<span class="sg-chip">${escapeHtml(S.staleChip)}</span>` : '';
-    return `<article class="sg-card sg-stale" ${attrs(card)}>
+    return `<article class="sg-card sg-stale" ${attrs(card)} data-phase="stale">
       ${headHtml(card, chip)}
       <p class="sg-stale-lead">${escapeHtml(S.staleSamePerson[reason](names[0] || '', names[1] || '', agentName(card.agent)))}</p>
       <div class="curation-actions">
@@ -410,7 +410,7 @@
 
   function staleCardHtml(card) {
     if (card.kind === 'same_person') return staleSamePersonHtml(card);
-    return `<article class="sg-card sg-stale" ${attrs(card)}>
+    return `<article class="sg-card sg-stale" ${attrs(card)} data-phase="stale">
       ${headHtml(card, `<span class="sg-chip">${escapeHtml(S.staleChip)}</span>`)}
       <p class="sg-stale-lead">${escapeHtml(S.stale(agentName(card.agent)))}</p>
       ${nowRow(card) ? `<dl class="sg-grid">${nowRow(card)}</dl>` : ''}
@@ -497,7 +497,7 @@
       : (isStalePair && card.stale_reason === 'journal_candidate'
         ? `<a href="${escapeHtml(DUPLICATES_URL)}">${escapeHtml(S.open)}</a>`
         : (openUrl(card) ? `<a href="${escapeHtml(openUrl(card))}">${escapeHtml(S.open)}</a>` : ''));
-    return `<li><span class="what"><b>${escapeHtml(S.kind[card.kind] || '')}</b>${subject ? escapeHtml(SEP + subject) : ''}</span><span class="meta">${escapeHtml(meta)}</span>${actions}</li>`;
+    return `<li data-earlier="${escapeHtml(card.id)}"><span class="what"><b>${escapeHtml(S.kind[card.kind] || '')}</b>${subject ? escapeHtml(SEP + subject) : ''}</span><span class="meta">${escapeHtml(meta)}</span>${actions}</li>`;
 
   }
 
@@ -546,7 +546,9 @@
       state.failed = true;
     }
     state.loaded = true;
-    byId.clear();
+    // The lists come a page at a time. One that was answered here and isn't on
+    // them is still what the journal last said it was.
+    byId.forEach((card, id) => { if (card.status === 'pending') byId.delete(id); });
     state.pending.concat(state.earlier).forEach((card) => byId.set(String(card.id), card));
   }
 
@@ -611,7 +613,8 @@
     }
     // The page was drawn again meanwhile, with its own button.
     if (!button.isConnected) return null;
-    const items = (Array.isArray(more?.items) ? more.items : []).filter((card) => !byId.has(String(card.id)));
+    const listed = new Set(state.pending.concat(state.earlier).map((card) => String(card.id)));
+    const items = (Array.isArray(more?.items) ? more.items : []).filter((card) => !listed.has(String(card.id)));
     items.forEach((card) => byId.set(String(card.id), card));
     let first;
     if (earlier) {
@@ -684,12 +687,26 @@
     return byId.get(String(node?.dataset?.suggestionId || '')) || null;
   }
 
+  // What is said of an answered card is as tall as the card was, so the next
+  // one doesn't move up under the finger.
   function replace(node, html) {
     const holder = document.createElement('div');
     holder.innerHTML = html.trim();
     const next = holder.firstElementChild;
+    if (next.matches('.sg-receipt, .sg-stale') && node.offsetHeight) next.style.minHeight = `${node.offsetHeight}px`;
     node.replaceWith(next);
     return next;
+  }
+
+  // Says what became of a card, in each place the page has it: an answered one
+  // is among the earlier ones too.
+  function tell(node, card, phase, note = '') {
+    const group = node.closest('[data-review-group]');
+    const told = replace(node, receiptHtml(card, phase, note));
+    group?.querySelectorAll('[data-agent-suggestion]').forEach((other) => {
+      if (other !== told && other.dataset.suggestionId === told.dataset.suggestionId) replace(other, receiptHtml(card, phase, note));
+    });
+    return told;
   }
 
   function remember(card) {
@@ -698,7 +715,9 @@
       state.pendingTotal = Math.max(0, state.pendingTotal - 1);
     }
     if (card?.id) byId.set(String(card.id), card);
-    state.pending = state.pending.filter((item) => String(item.id) !== String(card?.id) || card.status === 'pending' || card.status === 'stale');
+    const asNow = (item) => (String(item.id) === String(card?.id) ? card : item);
+    state.pending = state.pending.map(asNow).filter((item) => ['pending', 'stale'].includes(item.status));
+    state.earlier = state.earlier.map(asNow);
     return card;
   }
 
@@ -754,13 +773,26 @@
     return ['not_pending', 'not_accepted'].includes(result.error?.reasonCode);
   }
 
+  // It was answered some other way, or what it would change has changed: the
+  // card says so in its place.
+  function tellAsHeld(node, result, card, tools) {
+    const changed = result.error?.reasonCode === 'already_changed' && result.error.payload?.suggestion;
+    const held = changed ? {...changed, status: 'stale'} : answeredElsewhere(result) && result.card;
+    if (!held || held.status === card.status || held.status === 'pending') return false;
+    remember(held);
+    if (held.status === 'stale') replace(node, staleCardHtml(held));
+    else tell(node, held, held.status);
+    if (!changed) tools.reload();
+    return true;
+  }
+
   async function accept(node, value, tools) {
     const card = current(node);
     if (!card) return;
     const held = node.contains(document.activeElement) ? document.activeElement : null;
     // The card itself waits aside, with what was typed and picked in it.
     const waiting = updating(node);
-    const place = (html) => replace(waiting.isConnected ? waiting : node, html);
+    const place = () => (waiting.isConnected ? waiting : node);
     await choose(card, 'accept', {
       tools,
       status: 'accepted',
@@ -768,13 +800,9 @@
       refused: ['invalid_body'],
       body: value === undefined ? {} : {value},
       draw(result) {
-        const stale = result.error?.reasonCode === 'already_changed' && result.error.payload?.suggestion;
         if (result.state === 'saved') {
-          refill(place(receiptHtml(remember(result.card), 'accepted')), tools.onChange);
-        } else if (stale) {
-          remember(stale);
-          place(staleCardHtml(stale));
-        } else {
+          refill(tell(place(), remember(result.card), 'accepted'), tools.onChange);
+        } else if (!tellAsHeld(place(), result, card, tools)) {
           if (waiting.isConnected) waiting.replaceWith(node);
           // Unless the owner has gone on to something else.
           if (held && [null, document.body].includes(document.activeElement)) held.focus({preventScroll: true});
@@ -799,12 +827,12 @@
       draw(result) {
         setBusy(node, false);
         if (result.state === 'saved') {
-          refill(replace(node, receiptHtml(remember(result.card), phase)), tools.onChange);
+          refill(tell(node, remember(result.card), phase), tools.onChange);
         } else if (result.error?.reasonCode === 'undo_refused') {
           // The change stays accepted; the owner's later work is never overwritten.
-          const kept = remember(result.error.payload?.suggestion || {...card, can_undo: false});
-          replace(node, receiptHtml(kept, 'undone', S.undoRefused));
-        } else if (result.state !== 'dropped') {
+          const kept = remember({...(result.error.payload?.suggestion || card), can_undo: false});
+          tell(node, kept, kept.status, S.undoRefused);
+        } else if (result.state !== 'dropped' && !tellAsHeld(node, result, card, tools)) {
           let error = node.querySelector('.curation-item-error');
           if (!error) {
             error = document.createElement('p');
@@ -822,22 +850,50 @@
   }
 
   // After the group is drawn again: a card being edited, one with an answer on
-  // its way and one that says what went wrong stay as they were.
-  function keep(was, now) {
+  // its way and one that says what went wrong stay as they were. `cardAfter`
+  // finds the card that comes after one that was between others.
+  function keep(was, now, cardAfter) {
     if (!was) return;
     const earlier = now.querySelector('.sg-earlier');
     if (earlier && was.querySelector('.sg-earlier')?.open) earlier.open = true;
-    const cards = Array.from(now.querySelectorAll('[data-agent-suggestion]'));
-    was.querySelectorAll('[data-agent-suggestion]').forEach((node) => {
-      const next = cards.find((other) => other.dataset.suggestionId === node.dataset.suggestionId);
-      if (!next) return;
-      const error = node.querySelector('.curation-item-error');
-      if (node.dataset.busy === 'true' || node.querySelector('[data-agent-edit-form], .sg-updating')
-        || (error && !error.hidden && !next.classList.contains('sg-stale'))) next.replaceWith(node);
-    });
+    const idOf = (card) => card.dataset.suggestionId;
+    // One that was answered is listed under the earlier ones too, so a card is
+    // only matched with one of its own list.
+    const cards = [was, now].map((group) => Array.from(group.querySelectorAll('[data-agent-suggestion]'))
+      .filter((card) => !card.closest('.sg-earlier')));
+    const busy = (node) => node.dataset.busy === 'true' || node.querySelector('.sg-updating');
+    // The answer may be on its way from the other place the card is in.
+    const waiting = new Set(Array.from(was.querySelectorAll('[data-agent-suggestion]')).filter(busy).map(idOf));
+    const out = (node) => waiting.has(idOf(node));
     // What was said of one stays, with its undo, for as long as it's so.
-    now.querySelector('.curation-group-items').prepend(...Array.from(was.querySelectorAll('.sg-receipt'))
-      .filter((node) => node.dataset.phase && byId.get(node.dataset.suggestionId)?.status === node.dataset.phase));
+    const said = (node) => node.dataset.phase && byId.get(idOf(node))?.status === node.dataset.phase;
+    const box = now.querySelector('.curation-group-items');
+    const end = box.querySelector('[data-action="agent-more"][data-list="pending"]') || earlier;
+    const ids = cards[0].map(idOf);
+    cards[0].forEach((node, index) => {
+      const same = cards[1].find((other) => idOf(other) === idOf(node));
+      const error = node.querySelector('.curation-item-error');
+      if (same) {
+        if (out(node) || said(node) || node.querySelector('[data-agent-edit-form]')
+          || (error && !error.hidden && !same.classList.contains('sg-stale'))) same.replaceWith(node);
+        return;
+      }
+      // One the list no longer has stays in its place: it is answered, or waits
+      // there for the reply.
+      if (!said(node) && !out(node)) return;
+      const next = cardAfter(cards[1], idOf, {before: ids.slice(0, index), after: ids.slice(index + 1)}) || end;
+      if (next) next.insertAdjacentElement('beforebegin', node);
+      else box.appendChild(node);
+    });
+    const lines = Array.from(now.querySelectorAll('[data-earlier]'));
+    was.querySelectorAll('.sg-earlier [data-agent-suggestion]').forEach((node) => {
+      const error = node.querySelector('.curation-item-error');
+      const line = lines.find((other) => other.dataset.earlier === idOf(node));
+      const failed = error && !error.hidden && byId.get(idOf(node))?.status === 'accepted';
+      if (!line || !(said(node) || busy(node) || failed)) return;
+      line.children[2]?.remove();
+      line.appendChild(node);
+    });
   }
 
   // Handles clicks and submits inside the agents group; returns true when the

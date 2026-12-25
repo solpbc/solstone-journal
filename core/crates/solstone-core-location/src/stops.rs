@@ -24,7 +24,9 @@
 //!   and not leaving is followed by [`crate::lately`], whatever another says;
 //! - a loose reading made during a stop, at its spot, counts with the stop.
 //!
-//! A photo or check-in is one moment somebody recorded, and is never joined.
+//! A photo or check-in is one moment somebody recorded, and never says how long
+//! a stop was. [`with_photos_folded`] lists photos with the stop they were
+//! taken in.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -281,6 +283,9 @@ pub struct Line {
     pub readings: usize,
     /// A visit's place and margin are from a stay worked out from readings.
     pub placed_by_stay: bool,
+    /// When each photo the line stands for was taken, in order. Filled in by
+    /// [`with_photos_folded`].
+    pub photos: Vec<LocalTime>,
 }
 
 impl Line {
@@ -291,6 +296,7 @@ impl Line {
             left_later: BTreeMap::new(),
             readings: 0,
             placed_by_stay: false,
+            photos: Vec::new(),
         }
     }
 }
@@ -350,18 +356,40 @@ fn known_place<'a>(point: &Point, store: &'a PlaceStore) -> Option<&'a crate::pl
         .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
 }
 
-/// Whether two devices put a stop at the same spot. A spot the owner hid is
-/// never the same as one they didn't, so joining can't show what they hid.
+/// A spot with what the owner's places say of it.
+struct Spot<'a> {
+    point: Point,
+    hidden: bool,
+    place: Option<&'a crate::places::Place>,
+}
+
+impl<'a> Spot<'a> {
+    fn of(point: &Point, store: &'a PlaceStore) -> Self {
+        Self {
+            point: *point,
+            hidden: store.hides(point.latitude, point.longitude),
+            place: known_place(point, store),
+        }
+    }
+
+    /// Whether two reports put a stop at the same spot. A spot the owner hid is
+    /// never the same as one they didn't, so joining can't show what they hid.
+    fn is(&self, other: &Self) -> bool {
+        if self.hidden != other.hidden {
+            return false;
+        }
+        if let (Some(a), Some(b)) = (self.place, other.place) {
+            return a.id == b.id;
+        }
+        let (a, b) = (&self.point, &other.point);
+        let margins = a.accuracy_m.unwrap_or(0.0) + b.accuracy_m.unwrap_or(0.0);
+        distance_m(a.latitude, a.longitude, b.latitude, b.longitude)
+            <= margins.clamp(STAY_RADIUS_M, TWIN_DISTANCE_M)
+    }
+}
+
 fn same_spot(a: &Point, b: &Point, store: &PlaceStore) -> bool {
-    if store.hides(a.latitude, a.longitude) != store.hides(b.latitude, b.longitude) {
-        return false;
-    }
-    if let (Some(a), Some(b)) = (known_place(a, store), known_place(b, store)) {
-        return a.id == b.id;
-    }
-    let margins = a.accuracy_m.unwrap_or(0.0) + b.accuracy_m.unwrap_or(0.0);
-    distance_m(a.latitude, a.longitude, b.latitude, b.longitude)
-        <= margins.clamp(STAY_RADIUS_M, TWIN_DISTANCE_M)
+    Spot::of(a, store).is(&Spot::of(b, store))
 }
 
 /// One stop from the reports of it, which index the view's entries.
@@ -477,6 +505,7 @@ fn stop_line(
         reports,
         left_later,
         readings: 0,
+        photos: Vec::new(),
     })
 }
 
@@ -546,6 +575,58 @@ pub fn stop_lines(view: &DayLocation, store: &PlaceStore, lately: &Lately<'_>) -
         }
         lines.extend(stop_line(view, &stop, store, lately));
     }
+    lines.sort_by_key(|line| line.entry.sort_time());
+    lines
+}
+
+/// A day's lines with its photos counted: one taken during a stop at its spot
+/// goes with that stop, and the others at one spot are one line, at the time of
+/// the first.
+pub fn with_photos_folded(lines: Vec<Line>, view: &DayLocation, store: &PlaceStore) -> Vec<Line> {
+    let is_photo = |line: &Line| {
+        matches!(line.entry, Entry::Visit { .. })
+            && view.devices[device_of(&line.entry)].platform == Platform::Photo
+    };
+    let (photos, mut lines): (Vec<Line>, Vec<Line>) = lines.into_iter().partition(is_photo);
+    // Each spot is looked up once: a day can hold hundreds of photos.
+    let ends = |line: &Line| {
+        stop_of(&line.entry).map(|(first, last, point)| (first, last, Spot::of(point, store)))
+    };
+    let stops: Vec<_> = (lines.iter().enumerate())
+        .filter(|(_, line)| !line.reports.is_empty())
+        .filter_map(|(index, line)| Some((index, ends(line)?)))
+        .collect();
+    let mut alone: Vec<(Line, Option<Spot<'_>>)> = Vec::new();
+    for photo in photos {
+        let Some((Some(taken), _, spot)) = ends(&photo) else {
+            alone.push((photo, None));
+            continue;
+        };
+        let stop = (stops.iter())
+            .filter(|(_, (first, last, at))| {
+                first.is_none_or(|first| first.utc <= taken.utc)
+                    && last.is_none_or(|last| taken.utc <= last.utc)
+                    && at.is(&spot)
+            })
+            .map(|&(index, _)| index)
+            .max_by_key(|&index| lines[index].entry.sort_time());
+        let line = if let Some(index) = stop {
+            &mut lines[index]
+        } else if let Some(index) =
+            (alone.iter()).position(|(_, at)| at.as_ref().is_some_and(|at| at.is(&spot)))
+        {
+            &mut alone[index].0
+        } else {
+            let photos = vec![taken];
+            alone.push((Line { photos, ..photo }, Some(spot)));
+            continue;
+        };
+        line.photos.push(taken);
+        if let Entry::Visit { sources, .. } | Entry::Stay { sources, .. } = &mut line.entry {
+            add_sources(sources, photo.entry.sources());
+        }
+    }
+    lines.extend(alone.into_iter().map(|(line, _)| line));
     lines.sort_by_key(|line| line.entry.sort_time());
     lines
 }
@@ -972,6 +1053,148 @@ mod tests {
             let kinds: Vec<&str> = rows.iter().map(|row| row.stay.kind.as_str()).collect();
             assert_eq!(kinds, ["reported", kind]);
         }
+    }
+
+    fn alone(stay: StayRecord) -> crate::places::Joined {
+        crate::places::Joined {
+            reports: vec![stay.clone()],
+            stay,
+        }
+    }
+
+    #[test]
+    fn a_row_of_a_place_is_under_the_first_day_that_lists_it() {
+        // 21:00 on October 7 to 07:00 on October 8 in Tokyo, kept under the 8th.
+        let night = StayRecord {
+            day: "20261008".to_owned(),
+            start: Some(1_791_374_400),
+            end: Some(1_791_410_400),
+            offsets: Some([9 * 3600; 2]),
+            ..stay("phone", None, None)
+        };
+        let open = StayRecord {
+            end: None,
+            ..night.clone()
+        };
+        let no_clock = StayRecord {
+            offsets: None,
+            ..night.clone()
+        };
+        let days = [night, open, no_clock].map(|stay| {
+            let rows = crate::places::with_photos_folded(vec![alone(stay)]);
+            rows[0].day.clone()
+        });
+        assert_eq!(days, ["20261007", "20261008", "20261008"]);
+    }
+
+    #[test]
+    fn photos_go_with_the_stay_they_were_taken_in_and_the_rest_are_one_row_a_day() {
+        let photo = |minute: i64| StayRecord {
+            kind: "photo".to_owned(),
+            ..stay("photos", Some(minute), Some(minute))
+        };
+        let check_in = StayRecord {
+            kind: "check_in".to_owned(),
+            ..stay("phone", Some(650), Some(650))
+        };
+        let stays = vec![
+            photo(500),
+            stay("phone", Some(600), Some(900)),
+            photo(600),
+            check_in,
+            photo(700),
+            photo(900),
+            photo(1000),
+            StayRecord {
+                day: "20261002".to_owned(),
+                ..photo(1500)
+            },
+        ];
+        let rows = crate::places::with_photos_folded(stays.into_iter().map(alone).collect());
+        let brief: Vec<_> = rows
+            .iter()
+            .map(|row| {
+                let minute = |at: Option<i64>| at.unwrap() / 60;
+                let stay = &row.stay;
+                (
+                    stay.kind.as_str(),
+                    minute(stay.start),
+                    minute(stay.end),
+                    row.photos,
+                )
+            })
+            .collect();
+        assert_eq!(
+            brief,
+            [
+                ("photo", 500, 1000, 2),
+                ("reported", 600, 900, 3),
+                ("check_in", 650, 650, 0),
+                ("photo", 1500, 1500, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_photo_goes_with_a_stay_of_no_known_end_only_on_its_own_day() {
+        let photo = |minute: i64, day: &str| StayRecord {
+            kind: "photo".to_owned(),
+            day: day.to_owned(),
+            ..stay("photos", Some(minute), Some(minute))
+        };
+        let stays = vec![
+            stay("phone", Some(600), None),
+            photo(700, DAY),
+            photo(2200, "20261002"),
+        ];
+        let rows = crate::places::with_photos_folded(stays.into_iter().map(alone).collect());
+        let photos: Vec<usize> = rows.iter().map(|row| row.photos).collect();
+        assert_eq!(photos, [1, 1]);
+    }
+
+    #[test]
+    fn a_days_photos_go_with_the_stop_at_their_spot() {
+        const PHOTO: &str = r#"{"schema":"solstone.location.segment/1","kind":"location","source":"photo_exif","platform":"photo","accuracy":"full","fix_count":0,"visit_count":1}"#;
+        let root = tempfile::tempdir().unwrap();
+        let spot = (39.7527, -105.0001);
+        let away = (39.7599, -105.0001);
+        let phone = visit("15:00", Some("17:00"), 10.0, spot);
+        write(
+            root.path(),
+            DAY,
+            PHONE,
+            "140000_300",
+            &format!("{}\n{phone}\n", iphone_header("full", "full")),
+        );
+        for (segment, clock, at) in [
+            ("093000_1", "15:30", spot),
+            ("094000_1", "15:40", away),
+            ("120000_1", "18:00", away),
+            ("130000_1", "19:00", spot),
+        ] {
+            let taken = visit(clock, Some(clock), 10.0, at);
+            write(
+                root.path(),
+                DAY,
+                "photos",
+                segment,
+                &format!("{PHOTO}\n{taken}\n"),
+            );
+        }
+        let zone = solstone_core_time::zone("America/Denver").unwrap();
+        let view = read_day(root.path(), DAY, tier(), None, &directory(), &zone);
+        let store = PlaceStore::default();
+        let now: jiff::Timestamp = "2026-10-02T18:00:00Z".parse().unwrap();
+        let lines = day_lines(&view, &store, &Lately::of(&view, now.as_second()));
+        assert_eq!(lines.len(), 5);
+        let folded = with_photos_folded(lines, &view, &store);
+        let brief: Vec<(usize, usize)> = folded
+            .iter()
+            .map(|line| (line.photos.len(), line.entry.sources().len()))
+            .collect();
+        // The visit with its photo, the two taken away from it, and the one
+        // taken at the spot after it ended.
+        assert_eq!(brief, [(1, 2), (2, 2), (1, 1)]);
     }
 
     fn visit(arrival: &str, departure: Option<&str>, h_acc: f64, at: (f64, f64)) -> String {

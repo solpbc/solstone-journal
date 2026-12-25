@@ -570,7 +570,7 @@ async function entityDeleteCases(workspace) {
   const start = workspace.indexOf('// ========== ENTITY DELETE ==========');
   const end = workspace.indexOf('// ========== END ENTITY DELETE ==========');
   check(start !== -1 && end > start, 'the entity delete block is marked');
-  const listStart = workspace.indexOf('function renderJournalEntities()');
+  const listStart = workspace.indexOf('function renderJournalPanels()');
   const listEnd = workspace.indexOf('function appendTypeIndicator(');
   check(listStart !== -1 && listEnd > listStart, 'the journal list rendering is reachable');
   check(!workspace.includes('deleteJournalEntityModal') && !workspace.includes('cancelJournalEntityDelete')
@@ -595,6 +595,9 @@ async function entityDeleteCases(workspace) {
       // Photos of people are their own cases (entities_faces_dom.js).
       function entityPhotoThumb() { return null; }
       function renderIdsPanel() {}
+      let journalSummaryRequest = 0;
+      const journalSummaryKey = 'current';
+      function journalListStateKey() { return journalSummaryKey; }
       function renderDupsPanel() {}
       function captureIdSelection() {}
       function loadTidyGroups() {}

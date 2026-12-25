@@ -25,7 +25,7 @@ use solstone_core_location::accuracy::{StopWords, margin_m};
 use solstone_core_location::day::{Device, LocalTime, Point};
 use solstone_core_location::lately::Lately;
 use solstone_core_location::places::PlaceStore;
-use solstone_core_location::stops::{Line, day_lines};
+use solstone_core_location::stops::{Line, day_lines, with_photos_folded};
 use solstone_core_location::{
     AreaName, AreaTier, Boundary, Bounds, DayLocation, Entry, Reconciler, SourceRef, TownPoint,
 };
@@ -587,6 +587,9 @@ pub(crate) fn line_json(line: &Line, store: &PlaceStore, locale: &str) -> Value 
     if line.placed_by_stay {
         value["placed_by"] = json!("stay");
     }
+    if !line.photos.is_empty() {
+        value["photos"] = line.photos.iter().map(time_json).collect();
+    }
     if line.reports.len() > 1 {
         value["reports"] = (line.reports.iter())
             .map(|report| {
@@ -745,7 +748,7 @@ fn day_payload(
             .enumerate()
             .map(|(index, device)| device_json(view, index, device, locale))
             .collect::<Vec<_>>(),
-        "entries": day_lines(view, store, lately).iter().map(|line| line_json(line, store, locale)).collect::<Vec<_>>(),
+        "entries": with_photos_folded(day_lines(view, store, lately), view, store).iter().map(|line| line_json(line, store, locale)).collect::<Vec<_>>(),
         "map": map,
         "journal_has_location": !days.is_empty() || !view.is_empty(),
         "nearby": {"previous": previous, "next": next},

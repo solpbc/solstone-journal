@@ -3159,18 +3159,22 @@ asyncCase('a link to the version lands above the fold once the first status read
   }
 });
 
-asyncCase('an empty notification block has no heading', async () => {
+asyncCase('an empty notification block stays compact unless settings linked to it', async () => {
   const quiet = [];
-  const harness = createHarness({});
+  const harness = createHarness({ fetchResponses: {
+    '/api/notifications?limit=1': { status: 200, body: JSON.stringify({ unread_total: 2 }) },
+  } });
   const { document } = harness;
   const pane = document.getElementById('status-pane');
   const parts = {};
-  for (const id of ['quiet-notifs-section', 'quiet-notifs-heading', 'quiet-notifs-list', 'recent-notifs-heading', 'notification-history']) {
+  for (const id of ['notice-history-count', 'quiet-notifs-section', 'quiet-notifs-heading', 'quiet-notifs-list', 'recent-notifs-heading', 'notification-history']) {
     parts[id] = document.createElement('div');
     parts[id].id = id;
     pane.appendChild(parts[id]);
   }
-  parts['quiet-notifs-section'].getBoundingClientRect = () => ({ height: 0 });
+  let landings = 0;
+  parts['quiet-notifs-section'].getBoundingClientRect = () => ({ top: 0, height: 0 });
+  parts['quiet-notifs-section'].scrollIntoView = () => { landings += 1; };
   harness.window.setInterval = () => 0;
   harness.context.setTimeout = () => 0;
   Object.assign(harness.window.AppServices, {
@@ -3182,9 +3186,25 @@ asyncCase('an empty notification block has no heading', async () => {
   });
   await mount();
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  await settle();
+  const count = harness.window.JournalI18n.render('journal.window.notifications.door.count', [['count', 2]]);
+  assert.strictEqual(parts['notice-history-count'].textContent, count);
   assert.strictEqual(parts['quiet-notifs-heading'].hidden, true);
   assert.strictEqual(parts['recent-notifs-heading'].hidden, true);
   assert.notStrictEqual(parts['quiet-notifs-section'].style.display, 'none', 'settings still links to it');
+  harness.window.location.hash = '#quiet-notifs-section';
+  for (let pass = 0; pass < 2; pass += 1) {
+    parts['quiet-notifs-list'].replaceChildren();
+    await mount();
+    await settle();
+    assert.strictEqual(parts['notice-history-count'].textContent, count);
+    assert.strictEqual(parts['quiet-notifs-heading'].hidden, false);
+    assert.strictEqual(parts['quiet-notifs-list'].firstElementChild.textContent,
+      harness.window.JournalI18n.render('journal.window.shared.status.pane.visible.text.no.notifications.held.back'));
+  }
+  assert.strictEqual(landings, 1, 'land once even when the pane missed the initial health event');
+  harness.window.location.hash = '';
   quiet.push({ id: 1, ts: 1, source: 'importer', message: 'an invented error' });
   await mount();
   assert.strictEqual(parts['quiet-notifs-heading'].hidden, false);

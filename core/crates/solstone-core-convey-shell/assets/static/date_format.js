@@ -146,11 +146,12 @@
     });
   }
 
-  // A journal month (`YYYYMM`) by its name, with the year when it isn't this one.
-  function formatMonth(month) {
+  // A journal month (`YYYYMM`) by its name, with the year when it isn't this one
+  // or when `withYear` asks for it.
+  function formatMonth(month, { withYear = false } = {}) {
     const parsed = parseDay(`${month}01`);
     if (!parsed) return String(month ?? '');
-    const year = parsed.getFullYear() === currentJournalYear() ? undefined : 'numeric';
+    const year = !withYear && parsed.getFullYear() === currentJournalYear() ? undefined : 'numeric';
     return window.JournalI18n.formatDate(parsed, { month: 'long', year })
       || window.JournalI18n.render(MONTHS_IDS[parsed.getMonth()]) + (year ? ` ${parsed.getFullYear()}` : '');
   }

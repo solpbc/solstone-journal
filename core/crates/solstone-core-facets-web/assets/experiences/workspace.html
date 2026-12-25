@@ -726,6 +726,16 @@
   font-weight: 500;
 }
 
+button[data-exp-open-photo] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: start;
+}
+#dashboard-lock-photo .exp-btn { display: flex; margin: 0 0 8px auto; min-height: 44px; }
+
 .exp-media-link:hover {
   text-decoration: underline;
 }
@@ -781,6 +791,7 @@
 }
 
 .exp-prov-card {
+  scroll-margin-top: 1rem;
   padding: 0.75rem 0.85rem;
   background: var(--cream-bright);
   border: 1px solid var(--hairline);
@@ -909,6 +920,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.75rem;
+}
+
+/* One line each: an activity's title can be a whole sentence. */
+.exp-moment-from .exp-link-btn {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A long run of one source's activities, folded in the new experience picker */
@@ -1978,10 +1998,7 @@
 
   function photoLink(url, classes) {
     const label = esc(t('action.open.photo'));
-    if (window.solDashboardLock?.enabled && url.startsWith('/app/transcripts/api/serve_file/')) {
-      return `<button type="button" class="${classes}" data-exp-protected-photo="${esc(url)}">${label}</button>`;
-    }
-    return `<a class="${classes}" data-exp-open-photo href="${esc(url)}" target="_blank" rel="noreferrer">${label}</a>`;
+    return `<button type="button" class="${classes}" data-exp-open-photo="${esc(url)}">${label}</button>`;
   }
 
   function renderMomentMediaHtml(moment, mediaByRef) {
@@ -2034,7 +2051,8 @@
       const act = hydratedActs[idx];
       const title = act.title || act.description || act.activity || '';
       if (!title) return;
-      links += `<button type="button" class="exp-link-btn" data-exp-goto-act="${idx}">${esc(t('moment.from', [['activity', title]]))}</button>`;
+      const from = [clockLabel(extractHHMM(act.started_at)), title].filter(Boolean).join(' · ');
+      links += `<button type="button" class="exp-link-btn" data-exp-goto-act="${idx}">${esc(t('moment.from', [['activity', from]]))}</button>`;
     });
     return links ? `<p class="exp-moment-from">${links}</p>` : '';
   }
@@ -2046,7 +2064,7 @@
     renderDetail();
     const card = document.querySelector(`[data-exp-prov-card="${idx}"]`);
     if (!card) return;
-    card.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     card.focus?.({ preventScroll: true });
   }
 
@@ -3255,31 +3273,32 @@
       tipEl.hidden = dismissed;
     }
 
-    ctx.on(window, 'sol-dashboard-policy', () => {
-      root.querySelectorAll('[data-exp-open-photo], [data-exp-protected-photo]').forEach(link => {
-        const url = link.getAttribute('href') || link.dataset.expProtectedPhoto;
-        if (url) link.outerHTML = photoLink(url, link.className);
-      });
-    });
     ctx.on(window, 'resize', fitDetailPane);
 
     ctx.on(root, 'click', (e) => {
       const target = e.target;
 
-      const photoButton = target.closest('[data-exp-protected-photo]');
+      const photoButton = target.closest('[data-exp-open-photo]');
       if (photoButton) {
         const viewer = document.createElement('dialog');
         viewer.id = 'dashboard-lock-photo';
         viewer.setAttribute('aria-label', photoButton.textContent);
         const image = document.createElement('img');
-        image.src = photoButton.dataset.expProtectedPhoto;
+        image.addEventListener('error', () => {
+          const failure = document.createElement('p');
+          failure.setAttribute('role', 'alert');
+          failure.textContent = window.JournalI18n.render('journal.window.facets.activities.media.load.failed');
+          image.replaceWith(failure);
+        });
+        image.src = photoButton.getAttribute('data-exp-open-photo');
         image.alt = photoButton.textContent;
         const close = document.createElement('button');
         close.type = 'button';
+        close.className = 'exp-btn';
         close.textContent = window.JournalI18n.render('journal.window.chrome.console.action.close');
         close.addEventListener('click', () => viewer.close());
         viewer.addEventListener('close', () => viewer.remove(), { once: true });
-        viewer.append(image, close);
+        viewer.append(close, image);
         root.appendChild(viewer);
         viewer.showModal();
         return;

@@ -1,0 +1,34 @@
+{
+  "description": "Count of photos in Map, with the time between the first and the last.",
+  "context": "Journal window. Photos taken at a place on one day. duration is a length already in words, such as 6 hr 10 min: the time between the first photo and the last, not how long the owner was there.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "duration",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c220bbe9255fabb3b0f6e600d788b5fb31c966952c71935fd0f3c104581ec04f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -139,6 +139,14 @@ window.SurfaceState = (() => {
       lines.push(`<div>HTTP ${escapeHtml(detail.status)} ${escapeHtml(detail.statusText)} · ${escapeHtml(detail.url)}</div>`);
     }
 
+    if (detail.name === 'TimeoutError' && Number.isFinite(detail.boundMs) && detail.boundMs > 0
+        && (detail.deadline === 'first-byte' || detail.deadline === 'stall')) {
+      const id = detail.deadline === 'stall'
+        ? 'journal.window.shared.app.timeout.stalled'
+        : 'journal.window.shared.app.timeout.waiting';
+      lines.push(`<div>${window.JournalI18n.renderHtml(id, [['seconds', String(detail.boundMs / 1000)]])}</div>`);
+    }
+
     const reason = hasValue(detail.rawDetail)
       ? detail.rawDetail
       : (hasValue(detail.serverMessage) ? detail.serverMessage : serverMessage);

@@ -3122,7 +3122,7 @@ journal.window.search.link.entity = မှတ်သားထားသည့် �
 
 journal.window.search.link.map = မြေပုံပေါ်တွင် ဖွင့်
 
-journal.window.search.link.transcript = အသံမှ ကူးထားသည့်စာကို ဖွင့်
+journal.window.search.link.transcript = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.search.link.week = ထိုအပတ်ကို ဖွင့် →
 
