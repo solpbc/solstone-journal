@@ -133,8 +133,7 @@ fn read_dir_sorted(dir: &Path) -> Vec<(String, std::path::PathBuf)> {
 /// (`owner_zone`), `chronicle/{day}/health/*`, every stream/segment directory
 /// and direct segment file under `chronicle/{day}` (including
 /// `talents/folder_activity.json`), plus every external input read during
-/// `build_day_overview`: static stream classification (`is_photos_stream` /
-/// `is_screenshots_stream` / `is_email_stream` / `is_folder_stream`),
+/// `build_day_overview`: static stream classifications,
 /// `config/glow/received/<id>`, `facets/<slug>` (for every raw `owner_facet`,
 /// resolved or not), and the Bluesky store when `import.bluesky.*` segments
 /// exist. Mutable stat/last-seen fields on `streams/<stream>.json` and
@@ -201,9 +200,7 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
         }
     }
 
-    // Stream metadata (`streams/<stream>.json`) drives stream classification
-    // (`is_photos_stream`, `is_screenshots_stream`, `is_email_stream`,
-    // `is_folder_stream`). Hash only those semantic classifications, not
+    // Hash only the classifications derived from `streams/<stream>.json`, not
     // file stat timestamps or mutable last-seen/heartbeat fields that change
     // on every live upload to another day.
     for stream in &active_streams {
@@ -222,7 +219,11 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
                 | (u8::from(solstone_core_segment::is_folder_stream(
                     journal_root,
                     stream,
-                )) << 3);
+                )) << 3)
+                | (u8::from(
+                    crate::segment_media::holds_obsidian_notes(journal_root, stream)
+                        .unwrap_or(false),
+                ) << 4);
             hasher.update([flags, 0xff]);
         }
     }

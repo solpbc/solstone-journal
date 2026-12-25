@@ -210,27 +210,42 @@ pub(crate) fn is_imported_image_original(name: &str) -> bool {
         && name.rsplit('.').next().and_then(media_kind) == Some(MediaKind::Image)
 }
 
-pub(crate) fn markdown_only(dir: &Path, stream: &str) -> bool {
-    if !stream.starts_with("import.")
-        && !solstone_core_format::obsidian::is_obsidian_stream_name(stream)
-    {
-        return false;
+pub(crate) fn holds_obsidian_notes(
+    root: &Path,
+    stream: &str,
+) -> Result<bool, solstone_core_segment::SegmentError> {
+    Ok(
+        match solstone_core_segment::bound_stream_source(root, stream)? {
+            Some(source) => source == solstone_core_format::obsidian::OBSIDIAN_SOURCE,
+            // Archive merges keep the named segments without the original registry.
+            None => solstone_core_format::obsidian::is_obsidian_stream_name(stream),
+        },
+    )
+}
+
+pub(crate) fn markdown_only(
+    root: &Path,
+    dir: &Path,
+    stream: &str,
+) -> Result<bool, solstone_core_segment::SegmentError> {
+    if !stream.starts_with("import.") && !holds_obsidian_notes(root, stream)? {
+        return Ok(false);
     }
     let Ok(entries) = fs::read_dir(dir) else {
-        return false;
+        return Ok(false);
     };
     let names = entries
         .flatten()
         .filter_map(|entry| entry.file_name().into_string().ok())
         .collect::<Vec<_>>();
-    names
+    Ok(names
         .iter()
         .any(|name| solstone_core_format::content::markdown_transcript_name(name))
         && !names.iter().any(|name| {
             name.ends_with("audio.jsonl")
                 || name.ends_with("screen.jsonl")
                 || name.ends_with("_transcript.jsonl")
-        })
+        }))
 }
 pub(crate) fn markdown_files(dir: &Path) -> Vec<PathBuf> {
     let mut values = fs::read_dir(dir)

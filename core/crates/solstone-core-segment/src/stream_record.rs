@@ -1955,6 +1955,16 @@ pub(crate) fn stream_record_path(journal: &Path, name: &str) -> PathBuf {
     journal.join("streams").join(format!("{name}.json"))
 }
 
+/// A missing or unbound stream has no source. An unreadable record is an error.
+pub fn bound_stream_source(journal: &Path, name: &str) -> Result<Option<String>, SegmentError> {
+    if !is_safe_stream_component(name) {
+        return Err(SegmentError::StreamInput(
+            "stream must be a plain path component",
+        ));
+    }
+    Ok(read_typed_stream_record(&stream_record_path(journal, name))?.and_then(|r| r.source))
+}
+
 /// Unlink `streams/{name}.json` after the owner has erased that source.
 ///
 /// ⛔ Already-absent is reported as [`Removed::AlreadyAbsent`], never as a

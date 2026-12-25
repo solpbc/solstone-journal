@@ -82,7 +82,8 @@ pub(crate) fn normalize_markdown_only_segments(
         let holds_notes = segment.stream.starts_with("import.")
             || segment.stream == "photos"
             || solstone_core_segment::is_photos_stream(journal_root, &segment.stream)
-            || solstone_core_format::obsidian::is_obsidian_stream_name(&segment.stream);
+            || crate::segment_media::holds_obsidian_notes(journal_root, &segment.stream)
+                .unwrap_or(false);
         if !holds_notes {
             continue;
         }
