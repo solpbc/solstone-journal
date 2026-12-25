@@ -3,6 +3,8 @@
 
 //! Morning-briefing pre-hook.
 
+use std::borrow::Cow;
+
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::{Map, Value, json};
@@ -111,11 +113,7 @@ pub fn build(
         prepared.skip_locale(),
         &day,
         analysis_day,
-        prepared
-            .config
-            .get("model")
-            .and_then(Value::as_str)
-            .unwrap_or("unknown"),
+        configured_model(&prepared.config),
         context,
     )
     .map_err(|error| RuntimeOutcome::Skipped {
@@ -241,7 +239,6 @@ impl BriefingInput {
         }
         let metadata = Value::String(render_metadata(
             &briefing.generated,
-            &briefing.model,
             &briefing.counts,
             briefing.language(),
             &self.gaps,
@@ -258,17 +255,51 @@ impl BriefingInput {
     }
 }
 
+/// What every briefing's request calls its model. The configured name would
+/// make the request longer for some backends than others, and near the limit a
+/// longer request loses a story.
+const REQUEST_MODEL: &str = "solstone";
+/// The longest model name the briefing's schema allows.
+const MODEL_CHARS: usize = 120;
+
+fn configured_model(config: &Map<String, Value>) -> &str {
+    config
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown")
+}
+
+/// The briefing's reply, naming the model its request was prepared for in
+/// place of [`REQUEST_MODEL`]. A request frozen with the real name in it
+/// doesn't carry that word, and its reply stands as it came.
+pub(crate) fn name_model<'a>(reply: &'a str, prepared: &PreparedTalent) -> Cow<'a, str> {
+    let asked = prepared
+        .config
+        .get("briefing_metadata")
+        .and_then(Value::as_str)
+        .and_then(|metadata| serde_json::from_str::<Value>(metadata).ok());
+    if asked.is_none_or(|metadata| metadata["model"] != REQUEST_MODEL) {
+        return Cow::Borrowed(reply);
+    }
+    let Ok(mut briefing) = serde_json::from_str::<Value>(reply) else {
+        return Cow::Borrowed(reply);
+    };
+    let Some(metadata) = briefing.get_mut("metadata").and_then(Value::as_object_mut) else {
+        return Cow::Borrowed(reply);
+    };
+    let name = configured_model(&prepared.config)
+        .chars()
+        .take(MODEL_CHARS)
+        .collect();
+    metadata.insert("model".into(), Value::String(name));
+    Cow::Owned(briefing.to_string())
+}
+
 /// The metadata the briefing is asked to copy into its reply.
-fn render_metadata(
-    generated: &str,
-    model: &str,
-    counts: &Value,
-    language: &str,
-    gaps: &[Gap],
-) -> String {
+fn render_metadata(generated: &str, counts: &Value, language: &str, gaps: &[Gap]) -> String {
     let metadata = json!({
         "generated": generated,
-        "model": model,
+        "model": REQUEST_MODEL,
         "sources": counts,
         "gaps": gap_labels(gaps),
         "coverage_preamble": coverage_preamble(language, gaps),
@@ -340,13 +371,7 @@ fn build_briefing_state_in(
     let counts = json!({"segments": 0});
     let generated = generated_stamp(&home);
     let language = solstone_core_journal_config::read_output_language(&context.journal);
-    let metadata = render_metadata(
-        &generated,
-        model,
-        &counts,
-        language.unwrap_or(ENGLISH),
-        &gaps,
-    );
+    let metadata = render_metadata(&generated, &counts, language.unwrap_or(ENGLISH), &gaps);
     let whole = vec![Kept::Whole; digest_activities.len()];
     let values = Map::from_iter([
         (
@@ -977,6 +1002,32 @@ mod tests {
             values.insert("briefing_metadata".into(), metadata);
         }
         values
+    }
+
+    #[test]
+    fn only_a_briefing_that_can_name_its_model_is_changed() {
+        let metadata = json!({"model": REQUEST_MODEL}).to_string();
+        let config = json!({"output":"json","model":"real","briefing_metadata":metadata});
+        let briefing = PreparedTalent::new(
+            "morning_briefing".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let reply = r#"{"metadata": {"model": "solstone"}}"#;
+        assert_eq!(
+            crate::partial_input::output(reply, &briefing),
+            r#"{"metadata":{"model":"real"}}"#
+        );
+        for reply in [
+            "not json",
+            "[1, 2]",
+            r#"{"yesterday": []}"#,
+            r#"{"metadata": []}"#,
+        ] {
+            assert_eq!(crate::partial_input::output(reply, &briefing), reply);
+        }
+        let config = json!({"output":"json","model":"real"});
+        let other = PreparedTalent::new("sense".to_owned(), config.as_object().unwrap().clone());
+        assert_eq!(crate::partial_input::output(reply, &other), reply);
     }
 
     #[test]

@@ -1498,7 +1498,7 @@ mod tests {
     #[test]
     fn morning_briefing_drops_removable_activity_to_fit_location_coverage() {
         // The German line is a little longer, so its activity is shorter.
-        for (language, words) in LANGUAGES.into_iter().zip([31344, 31304]) {
+        for (language, words) in LANGUAGES.into_iter().zip([31343, 31303]) {
             check_morning_briefing_drops_removable_activity(language, words);
         }
     }
@@ -1676,7 +1676,7 @@ mod tests {
         solstone_core_facets::create_facet(root.path(), "a", "A", "", "", "", None).unwrap();
         solstone_core_facets::create_facet(root.path(), "b", "B", "", "", "", None).unwrap();
 
-        let desc_a = " a".repeat(30733);
+        let desc_a = " a".repeat(30732);
         let story_s = " s".repeat(493);
         let story_t = " t".repeat(493);
 
@@ -2108,6 +2108,81 @@ mod tests {
         let packet = freeze(prepared, &context).unwrap();
         let (thawed, _) = thaw(&packet).unwrap();
         (crate::model_text_parts(&thawed.config), thawed.config)
+    }
+
+    #[test]
+    fn a_briefing_at_the_limit_is_the_same_request_for_every_model() {
+        let long = "a-long-model-name/".repeat(17);
+        for places in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            // Places count from this day on.
+            location_journal(root.path(), if places { LOCATION_DAY } else { "20270101" });
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            let activity = json!({"id":"a","title":"Activity","start":"09:00","story":{"body":" b".repeat(400)}});
+            write(
+                root.path(),
+                &format!("facets/work/activities/{LOCATION_DAY}.jsonl"),
+                &format!("{activity}\n"),
+            );
+            let context = ExecutionContext {
+                journal: root.path().to_owned(),
+            };
+            let ask = |model: &str, filler: usize| {
+                let mut talent = prepared(
+                    "morning_briefing",
+                    LOCATION_DAY,
+                    json!({
+                        "model": model,
+                        "user_instruction": " a".repeat(filler),
+                        "prompt": "$activity_digest\n$briefing_metadata",
+                    }),
+                );
+                let PrePostState::MorningBriefing(mut state) =
+                    crate::morning_briefing::build(&mut talent, &context).unwrap()
+                else {
+                    panic!("not a briefing")
+                };
+                state.generated = "2026-10-02T02:00:00".to_owned();
+                let state = PrePostState::MorningBriefing(state);
+                crate::morning_briefing::apply_prompt_override(&mut talent, &state).unwrap();
+                let PrePostState::MorningBriefing(state) = state else {
+                    unreachable!()
+                };
+                attach_daily_location(
+                    &mut talent,
+                    &mut FrozenState::MorningBriefing(state),
+                    &context,
+                    "morning_briefing",
+                )
+                .unwrap();
+                let left_out = talent
+                    .briefing
+                    .unwrap()
+                    .gaps
+                    .iter()
+                    .any(|gap| matches!(gap, Gap::Stories { .. } | Gap::Location { .. }));
+                (left_out, crate::model_text_parts(&talent.config))
+            };
+            // The fullest request that still holds everything.
+            let (mut fits, mut over) = (0, 32_000);
+            while over - fits > 1 {
+                let middle = (fits + over) / 2;
+                if ask("m", middle).0 {
+                    over = middle;
+                } else {
+                    fits = middle;
+                }
+            }
+            for filler in [fits, over] {
+                let (left_out, text) = ask("m", filler);
+                assert_eq!(left_out, filler == over);
+                assert_eq!(ask(&long, filler), (left_out, text.clone()));
+                let text = text.concat();
+                assert!(text.contains(r#""model": "solstone""#), "{text}");
+                assert!(!text.contains(&long));
+            }
+        }
     }
 
     #[test]

@@ -5731,9 +5731,14 @@ mod tests {
             {"text":"Prepare for today's meeting","source_id":"sol://calendar/meeting"},
             {"text":"Yesterday's audio is still processing","source_id":"sol://chronicle/20251231/audio"}
         ]);
-        let model_output =
-            json!({"metadata":{},"yesterday":[],"needs_attention":attention,"reading":[]})
-                .to_string();
+        fs::create_dir_all(context.journal.join("config")).unwrap();
+        fs::write(
+            context.journal.join("config/journal.json"),
+            r#"{"providers":{"active":{"provider":"test","model":"prepared-model"}}}"#,
+        )
+        .unwrap();
+        let briefing = |model: &str| json!({"metadata":{"model":model},"yesterday":[],"needs_attention":attention,"reading":[]});
+        let model_output = briefing("solstone").to_string();
         let client =
             OneShotClient::at_path(test_support::one_shot_stub(root.path(), &model_output));
         let output_path = context.journal.join("briefing.json");
@@ -5753,11 +5758,7 @@ mod tests {
             panic!("briefing did not finish")
         };
         let result: Value = serde_json::from_str(&output).unwrap();
-        assert_eq!(result["needs_attention"], attention);
-        assert_eq!(
-            result,
-            serde_json::from_str::<Value>(&model_output).unwrap()
-        );
+        assert_eq!(result, briefing("prepared-model"));
         assert_eq!(fs::read_to_string(output_path).unwrap(), output);
         assert_eq!(fs::read(&historical_path).unwrap(), historical.as_bytes());
     }

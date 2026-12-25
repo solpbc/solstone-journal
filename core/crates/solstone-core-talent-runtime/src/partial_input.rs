@@ -74,7 +74,8 @@ pub(crate) fn is_json(prepared: &PreparedTalent) -> bool {
 pub(crate) fn output(text: &str, prepared: &PreparedTalent) -> String {
     let marker = marker(prepared);
     if is_json(prepared) {
-        json_text(text, marker.as_ref())
+        let text = crate::morning_briefing::name_model(text, prepared);
+        json_text(&text, marker.as_ref())
     } else {
         markdown_document(text, marker.as_ref()).into_text()
     }
