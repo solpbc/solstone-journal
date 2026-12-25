@@ -90,6 +90,7 @@ mod source_mutation;
 mod stream_record;
 mod stream_repair;
 mod supervisor;
+mod talent_outputs;
 #[cfg(test)]
 pub(crate) mod test_support;
 pub mod visual_still;
@@ -173,4 +174,5 @@ pub use supervisor::{
     SUPERVISOR_MESSAGE, SupervisorRefusal, is_solstone_up, read_convey_port, require_solstone,
     require_solstone_with,
 };
+pub use talent_outputs::{PriorTalentOutput, PriorTalentOutputStage, prior_talent_output};
 pub use write::{ContentDescriptor, ContentWriteOutcome, write_content};

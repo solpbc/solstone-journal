@@ -14,7 +14,10 @@ use crate::{
     prepare::{self, RuntimePaths},
 };
 use serde_json::{Map, Value};
-use solstone_core_journal_io::paths::Segment;
+use solstone_core_journal_io::{JournalRoot, paths::Segment};
+#[cfg(test)]
+use solstone_core_segment::PriorTalentOutputStage as OutputAbsentHookStage;
+use solstone_core_segment::{PriorTalentOutput, PriorTalentOutputStage, prior_talent_output};
 
 pub(crate) const DETECTION_INPUT_KEY: &str = "_empty_detection_input";
 
@@ -262,13 +265,6 @@ pub fn is_prior_output(request: &Map<String, Value>, name: &str, file: &str) -> 
 }
 
 #[cfg(test)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum OutputAbsentHookStage {
-    AfterSegmentList,
-    AfterTalentsList,
-}
-
-#[cfg(test)]
 type OutputAbsentHook = Box<dyn FnMut(OutputAbsentHookStage)>;
 
 #[cfg(test)]
@@ -300,156 +296,40 @@ fn output_absent_with_hooks(
     segment: &Segment,
     request: &Map<String, Value>,
     name: &str,
-    after_segment_list: impl FnOnce(),
-    after_talents_list: impl FnOnce(),
+    mut after_segment_list: impl FnMut(),
+    mut after_talents_list: impl FnMut(),
 ) -> Result<bool, String> {
-    #[cfg(unix)]
-    use solstone_core_journal_io::{
-        FlatDirectory as Directory, list_flat_directory_matching as list_matching,
-        open_flat_directory_bound as open,
-    };
-    use solstone_core_journal_io::{FlatDirectoryEntry, JournalEntryKind, JournalRoot};
-    #[cfg(windows)]
-    use solstone_core_journal_io::{
-        WindowsFlatDirectory as Directory, list_windows_flat_directory_matching as list_matching,
-        open_windows_flat_directory_bound as open,
-    };
-    fn acquire(root: &JournalRoot, relative: &std::path::Path) -> Result<Directory, String> {
-        root.revalidate().map_err(|e| e.to_string())?;
-        let mut parent: Option<Directory> = None;
-        let mut diagnostic = root.canonical_path().to_path_buf();
-        for part in relative.components() {
-            let std::path::Component::Normal(name) = part else {
-                return Err("invalid conditional output directory".into());
-            };
-            parent = Some(
-                match &parent {
-                    Some(parent) => open(parent, name, &diagnostic),
-                    None => open(root, name, &diagnostic),
-                }
-                .map_err(|e| e.to_string())?
-                .ok_or("conditional output directory disappeared")?,
-            );
-            diagnostic.push(name);
-        }
-        parent.ok_or("empty conditional output directory".into())
-    }
-    fn identity(dir: &Directory) -> solstone_core_journal_io::ObjectIdentity {
-        #[cfg(unix)]
-        {
-            dir.identity()
-        }
-        #[cfg(windows)]
-        {
-            dir.object_identity()
-        }
-    }
-    fn scan_segment_talents(directory: &Directory) -> Result<Option<FlatDirectoryEntry>, String> {
-        let entries = solstone_core_segment::list_segment_inventory(
-            directory,
-            |name| name.to_str().is_none_or(|s| s.to_uppercase() == "TALENTS"),
-            solstone_core_journal_io::UnmatchedEntryPolicy::Skip,
-        )?;
-        // Native case aliases must never become proof that the canonical owner
-        // directory is absent. Refuse noncanonical spellings on every platform.
-        let mut canonical = None;
-        for entry in entries {
-            let spelling = entry
-                .name
-                .to_str()
-                .ok_or("conditional directory name is not UTF-8")?;
-            if spelling != "talents" {
-                return Err("conditional output directory spelling needs reconciliation".into());
-            }
-            if canonical.replace(entry).is_some() {
-                return Err("conditional output parent changed".into());
-            }
-        }
-        Ok(canonical)
-    }
-    fn scan_prior_outputs(
-        directory: &Directory,
-        request: &Map<String, Value>,
-        name: &str,
-    ) -> Result<Vec<FlatDirectoryEntry>, String> {
-        let entries = list_matching(directory, 1024, |entry_name| {
-            entry_name
-                .to_str()
-                .is_none_or(|file| is_prior_output(request, name, file))
-        })
-        .map_err(|e| e.to_string())?
-        .ok_or("conditional output inventory exceeds budget")?;
-        for entry in &entries {
-            entry
-                .name
-                .to_str()
-                .ok_or("conditional output name is not UTF-8")?;
-        }
-        Ok(entries)
-    }
-
     let root = JournalRoot::open(journal).map_err(|e| e.to_string())?;
     let relative = segment
         .path()
         .strip_prefix(journal)
         .map_err(|e| e.to_string())?;
-    let directory = acquire(&root, relative)?;
-    let talents_entry = scan_segment_talents(&directory)?;
-    after_segment_list();
-    #[cfg(test)]
-    fire_output_absent_hook(OutputAbsentHookStage::AfterSegmentList);
-
-    let mut absent = true;
-    let talent_directory = if let Some(entry) = talents_entry {
-        if entry.kind != JournalEntryKind::Directory {
-            return Err("conditional output parent is not a directory".into());
-        }
-        let child = open(&directory, &entry.name, segment.path())
-            .map_err(|e| e.to_string())?
-            .ok_or("conditional output parent disappeared")?;
-        if !child.matches_entry(&entry) {
-            return Err("conditional output parent changed".into());
-        }
-        let matching_children = scan_prior_outputs(&child, request, name)?;
-        absent = matching_children.is_empty();
-        after_talents_list();
-        #[cfg(test)]
-        fire_output_absent_hook(OutputAbsentHookStage::AfterTalentsList);
-        Some((child, matching_children))
-    } else {
-        None
-    };
-
-    let rebound = acquire(&root, relative)?;
-    if identity(&directory) != identity(&rebound) {
-        return Err("conditional output parent changed".into());
+    let parts = relative
+        .components()
+        .map(|part| match part {
+            std::path::Component::Normal(name) => Ok(name),
+            _ => Err("invalid conditional output directory"),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let found = prior_talent_output(
+        &root,
+        &parts,
+        |file| is_prior_output(request, name, file),
+        |stage| {
+            match stage {
+                PriorTalentOutputStage::AfterSegmentList => after_segment_list(),
+                PriorTalentOutputStage::AfterTalentsList => after_talents_list(),
+            }
+            #[cfg(test)]
+            fire_output_absent_hook(stage);
+        },
+    )?;
+    match found {
+        // It was resolved just before this, so it has gone since.
+        PriorTalentOutput::SegmentMissing => Err("conditional output directory disappeared".into()),
+        PriorTalentOutput::Absent => Ok(true),
+        PriorTalentOutput::Present => Ok(false),
     }
-    let dir_talents = scan_segment_talents(&directory)?;
-    let rebound_talents = scan_segment_talents(&rebound)?;
-    let talents_stable = match &talent_directory {
-        Some((child, _)) => {
-            matches!(&dir_talents, Some(entry) if child.matches_entry(entry))
-                && matches!(&rebound_talents, Some(entry) if child.matches_entry(entry))
-        }
-        None => dir_talents.is_none() && rebound_talents.is_none(),
-    };
-    if !talents_stable {
-        return Err("conditional output parent changed".into());
-    }
-
-    if let Some((child, matching_children)) = talent_directory {
-        let current = acquire(&root, &relative.join("talents"))?;
-        if identity(&child) != identity(&current) {
-            return Err("conditional output inventory changed".into());
-        }
-        let current_from_child = scan_prior_outputs(&child, request, name)?;
-        let current_from_rebound = scan_prior_outputs(&current, request, name)?;
-        if current_from_child != matching_children || current_from_rebound != matching_children {
-            return Err("conditional output inventory changed".into());
-        }
-    }
-    root.revalidate().map_err(|e| e.to_string())?;
-    Ok(absent)
 }
 
 /// A stored early skip must contain only its request, start and exact finish.
@@ -1535,6 +1415,29 @@ mod tests {
         )
         .unwrap();
         assert_eq!(absent(), Ok(false));
+    }
+
+    #[test]
+    fn output_absent_refuses_a_resolved_segment_that_is_gone() {
+        let (_root, _paths, context, request) = fixture("documents", "notes");
+        let segment = resolve_fixture_segment(&context, "notes");
+        fs::remove_dir_all(segment.path()).unwrap();
+        assert!(output_absent(&context.journal, &segment, &request, "documents").is_err());
+    }
+
+    #[test]
+    fn output_absent_counts_every_extension_when_the_request_names_no_format() {
+        for file in ["screen", "screen.md", "SCREEN.TXT", "screen.json.lock"] {
+            let (_root, _paths, context, mut request) = fixture("screen", "notes");
+            request.remove("output");
+            request.remove("output_path");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let absent = || output_absent(&context.journal, &segment, &request, "screen");
+            fs::write(segment.path().join("talents/screens.md"), "other").unwrap();
+            assert_eq!(absent(), Ok(true), "{file}");
+            fs::write(segment.path().join("talents").join(file), "prior").unwrap();
+            assert_eq!(absent(), Ok(false), "{file}");
+        }
     }
 
     #[test]

@@ -6,30 +6,29 @@
 
 use std::ffi::OsStr;
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[cfg(unix)]
 use solstone_core_journal_io::{
-    FlatDirectory as BoundDir, list_flat_directory_matching as list_bound_dir_matching,
-    open_flat_directory_bound as open_bound_dir,
+    FlatDirectory as BoundDir, open_flat_directory_bound as open_bound_dir,
 };
 use solstone_core_journal_io::{
-    FlatDirectoryEntry, JournalEntryKind, JournalRoot, LockOptions, ObjectIdentity, Removed,
-    hold_lock, lock_is_held_by_any, read_only_locks_enabled, remove_file_immediate,
+    JournalRoot, LockOptions, Removed, hold_lock, lock_is_held_by_any, read_only_locks_enabled,
+    remove_file_immediate,
 };
 #[cfg(windows)]
 use solstone_core_journal_io::{
-    WindowsFlatDirectory as BoundDir,
-    list_windows_flat_directory_matching as list_bound_dir_matching,
-    open_windows_flat_directory_bound as open_bound_dir,
+    WindowsFlatDirectory as BoundDir, open_windows_flat_directory_bound as open_bound_dir,
 };
+#[cfg(test)]
+use solstone_core_segment::PriorTalentOutputStage as DocumentsAbsentHookStage;
+use solstone_core_segment::{PriorTalentOutput, prior_talent_output};
 
 use super::{Record, Unit, execution_claims_lock_base, input_cause, read, records_lock_base};
 
 const CLASS2_MIN_AGE_MS: i64 = 86_400_000;
 const RECORD_BATCH_SIZE: usize = 32;
 const CLAIM_BATCH_SIZE: usize = 64;
-const TALENTS_LIST_BUDGET: usize = 1024;
 
 /// Counts collected during one `health/work-retry` cleanup pass.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -472,17 +471,6 @@ fn is_inert_class2_candidate(record: &Record, now_ms: i64) -> bool {
             .is_some_and(|ms| now_ms >= ms && now_ms.saturating_sub(ms) >= CLASS2_MIN_AGE_MS)
 }
 
-fn dir_identity(dir: &BoundDir) -> ObjectIdentity {
-    #[cfg(unix)]
-    {
-        dir.identity()
-    }
-    #[cfg(windows)]
-    {
-        dir.object_identity()
-    }
-}
-
 fn revalidate_bound_dir(dir: &BoundDir) -> Result<(), String> {
     #[cfg(unix)]
     {
@@ -494,39 +482,9 @@ fn revalidate_bound_dir(dir: &BoundDir) -> Result<(), String> {
     }
 }
 
-fn open_relative_bound(
-    root: &JournalRoot,
-    components: &[&str],
-) -> Result<Option<(BoundDir, PathBuf)>, String> {
-    root.revalidate().map_err(|error| error.to_string())?;
-    let mut current: Option<BoundDir> = None;
-    let mut diagnostic = root.canonical_path().to_path_buf();
-    for component in components {
-        let name = OsStr::new(component);
-        let next = match &current {
-            Some(parent) => open_bound_dir(parent, name, &diagnostic),
-            None => open_bound_dir(root, name, &diagnostic),
-        }
-        .map_err(|error| error.to_string())?;
-        let Some(dir) = next else {
-            return Ok(None);
-        };
-        diagnostic.push(component);
-        current = Some(dir);
-    }
-    Ok(current.map(|dir| (dir, diagnostic)))
-}
-
 fn is_prior_documents_json_name(file: &str) -> bool {
     let folded = file.to_uppercase();
     folded == "DOCUMENTS.JSON" || folded.starts_with("DOCUMENTS.JSON.")
-}
-
-#[cfg(test)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum DocumentsAbsentHookStage {
-    AfterSegmentList,
-    AfterTalentsList,
 }
 
 #[cfg(test)]
@@ -547,51 +505,9 @@ fn fire_documents_absent_hook(stage: DocumentsAbsentHookStage) {
     });
 }
 
-fn scan_segment_talents(directory: &BoundDir) -> Result<Option<FlatDirectoryEntry>, String> {
-    let entries = solstone_core_segment::list_segment_inventory(
-        directory,
-        |name| name.to_str().is_none_or(|s| s.to_uppercase() == "TALENTS"),
-        solstone_core_journal_io::UnmatchedEntryPolicy::Skip,
-    )?;
-
-    let mut canonical = None;
-    for entry in entries {
-        let spelling = entry
-            .name
-            .to_str()
-            .ok_or_else(|| "segment directory entry name is not UTF-8".to_owned())?;
-        if spelling != "talents" {
-            return Err("non-canonical talents directory spelling".into());
-        }
-        if canonical.replace(entry).is_some() {
-            return Err("segment directory inventory changed".into());
-        }
-    }
-    Ok(canonical)
-}
-
-fn scan_prior_documents_outputs(directory: &BoundDir) -> Result<Vec<FlatDirectoryEntry>, String> {
-    let entries: Vec<FlatDirectoryEntry> =
-        list_bound_dir_matching(directory, TALENTS_LIST_BUDGET, |entry_name| {
-            entry_name.to_str().is_none_or(is_prior_documents_json_name)
-        })
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "talents directory inventory exceeds budget".to_owned())?;
-
-    for entry in &entries {
-        entry
-            .name
-            .to_str()
-            .ok_or_else(|| "talent output name is not UTF-8".to_owned())?;
-    }
-    Ok(entries)
-}
-
-/// Confirm prior `documents` JSON output is absent under `root`, mirroring
-/// `conditional_segment::output_absent` (no-follow bound traversal, bounded
-/// segment and talent listings, UTF-8 checks, non-canonical `TALENTS` refusal, Unicode case-folding on
-/// `DOCUMENTS.JSON` / `DOCUMENTS.JSON.*`, ignoring pre-native `documents.md`,
-/// and post-list identity/inventory stability recheck).
+/// Confirm the segment holds no `documents` JSON output, under any case alias.
+/// The pre-native `documents.md` doesn't count, and a segment that is already
+/// gone holds none. An error is never absence.
 fn documents_output_absent(root: &JournalRoot, unit: &Unit) -> Result<bool, String> {
     let Unit::Segment {
         day,
@@ -603,77 +519,19 @@ fn documents_output_absent(root: &JournalRoot, unit: &Unit) -> Result<bool, Stri
     else {
         return Ok(false);
     };
-    let components: Vec<&str> = if *direct {
-        vec!["chronicle", day.as_str(), segment.as_str()]
-    } else {
-        vec!["chronicle", day.as_str(), stream.as_str(), segment.as_str()]
-    };
-
-    let Some((directory, segment_diag)) = open_relative_bound(root, &components)? else {
-        root.revalidate().map_err(|error| error.to_string())?;
-        return Ok(true);
-    };
-    let talents_entry = scan_segment_talents(&directory)?;
-    #[cfg(test)]
-    fire_documents_absent_hook(DocumentsAbsentHookStage::AfterSegmentList);
-
-    let mut absent = true;
-    let talent_directory = if let Some(entry) = talents_entry {
-        if entry.kind != JournalEntryKind::Directory {
-            return Err("talents entry is not a directory".into());
-        }
-        let child = open_bound_dir(&directory, &entry.name, &segment_diag)
-            .map_err(|error| error.to_string())?
-            .ok_or_else(|| "talents directory disappeared".to_owned())?;
-        if !child.matches_entry(&entry) {
-            return Err("talents directory changed".into());
-        }
-        let matching_children = scan_prior_documents_outputs(&child)?;
-        absent = matching_children.is_empty();
+    let mut parts = vec![OsStr::new("chronicle"), OsStr::new(day)];
+    if !direct {
+        parts.push(OsStr::new(stream));
+    }
+    parts.push(OsStr::new(segment));
+    let found = prior_talent_output(root, &parts, is_prior_documents_json_name, |_stage| {
         #[cfg(test)]
-        fire_documents_absent_hook(DocumentsAbsentHookStage::AfterTalentsList);
-        Some((child, matching_children))
-    } else {
-        None
-    };
-
-    let Some((rebound, _)) = open_relative_bound(root, &components)? else {
-        return Err("segment directory disappeared".into());
-    };
-    if dir_identity(&directory) != dir_identity(&rebound) {
-        return Err("segment directory inventory changed".into());
-    }
-    let dir_talents = scan_segment_talents(&directory)?;
-    let rebound_talents = scan_segment_talents(&rebound)?;
-    let talents_stable = match &talent_directory {
-        Some((child, _)) => {
-            matches!(&dir_talents, Some(entry) if child.matches_entry(entry))
-                && matches!(&rebound_talents, Some(entry) if child.matches_entry(entry))
-        }
-        None => dir_talents.is_none() && rebound_talents.is_none(),
-    };
-    if !talents_stable {
-        return Err("segment directory inventory changed".into());
-    }
-
-    if let Some((child, matching_children)) = talent_directory {
-        let mut talent_components = components.clone();
-        talent_components.push("talents");
-        let Some((current, _)) = open_relative_bound(root, &talent_components)? else {
-            return Err("talents directory disappeared".into());
-        };
-        if dir_identity(&child) != dir_identity(&current) {
-            return Err("talents directory inventory changed".into());
-        }
-        let current_from_child = scan_prior_documents_outputs(&child)?;
-        let current_from_rebound = scan_prior_documents_outputs(&current)?;
-        if current_from_child != matching_children || current_from_rebound != matching_children {
-            return Err("talents directory inventory changed".into());
-        }
-    }
-
-    root.revalidate().map_err(|error| error.to_string())?;
-    Ok(absent)
+        fire_documents_absent_hook(_stage);
+    })?;
+    Ok(match found {
+        PriorTalentOutput::SegmentMissing | PriorTalentOutput::Absent => true,
+        PriorTalentOutput::Present => false,
+    })
 }
 
 #[cfg(test)]
@@ -703,6 +561,7 @@ fn unlink_system_file(path: &Path) -> std::io::Result<Removed> {
 mod tests {
     use std::collections::BTreeSet;
     use std::fs;
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Arc, mpsc};
     use std::time::Duration;
