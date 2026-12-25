@@ -4901,7 +4901,7 @@ journal.window.transcripts.browse.entry.loading = กำลังโหลดร
 
 journal.window.transcripts.browse.start.heading = ยังไม่มีรายการ
 
-journal.window.transcripts.browse.start.invite = ตั้งค่าแอป solstone บนอุปกรณ์ แล้วแอปจะรับสิ่งที่คุณแชร์ โดยทั้งหมดจะเข้าสู่ journal ของคุณ
+journal.window.transcripts.browse.start.invite = ตั้งค่าแอป solstone บนอุปกรณ์ แล้วแอปจะรับสิ่งที่คุณแชร์กับแอป solstone โดยทั้งหมดจะเข้าสู่ journal ของคุณ
 
 journal.window.transcripts.browse.start.waiting = จับคู่แอป solstone แล้ว แอปรับสิ่งที่คุณแชร์เข้าสู่ journal ของคุณ และจะแสดงที่นี่
 

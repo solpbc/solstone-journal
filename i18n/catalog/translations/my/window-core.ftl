@@ -48,7 +48,7 @@ journal.setup.downloads.thinking = စက်တွင်း စဉ်းစာ�
 
 journal.setup.drive.unsupported = ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။
 
-journal.setup.fits.app = ရွေးထားသည့် စက်တိုင်းတွင် လည်ပတ်ပြီး မျှဝေသည့်အရာများကို လက်ခံသည်။ အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
+journal.setup.fits.app = ရွေးထားသည့် စက်တိုင်းတွင် လည်ပတ်ပြီး အက်ပ်နှင့် မျှဝေသည့်အရာများကို လက်ခံသည်။ အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
 journal.setup.fits.app.term = { $platform_name } အက်ပ်
 
@@ -322,7 +322,7 @@ journal.setup.thinking.later = နောက်မှ ဆုံးဖြတ်
 
 journal.setup.thinking.size.unknown = ဒေါင်းလုဒ် အရွယ်အစား မသိရပါ
 
-journal.setup.welcome.body = { $platform_name } အက်ပ်က မျှဝေသည့်အရာများကို လက်ခံပြီး အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
+journal.setup.welcome.body = { $platform_name } အက်ပ်က ၎င်းနှင့် မျှဝေသည့်အရာများကို လက်ခံပြီး အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
 journal.setup.welcome.title = { $platform_name } မှ ကြိုဆိုပါသည်။
 

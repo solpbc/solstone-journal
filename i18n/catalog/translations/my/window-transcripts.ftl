@@ -4911,7 +4911,7 @@ journal.window.transcripts.browse.entry.loading = ထည့်သွင်းခ
 
 journal.window.transcripts.browse.start.heading = ဘာမှ မရှိသေးပါ။
 
-journal.window.transcripts.browse.start.invite = စက်တစ်လုံးတွင် solstone အက်ပ်ကို စီစဉ်သတ်မှတ်ပါ။ ၎င်းသည် သင်မျှဝေသည့် အရာများကို လက်ခံပြီး အားလုံးကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပေးသည်။
+journal.window.transcripts.browse.start.invite = စက်တစ်လုံးတွင် solstone အက်ပ်ကို စီစဉ်သတ်မှတ်ပါ။ အက်ပ်သည် သင်က ၎င်းနှင့် မျှဝေသည့် အရာများကို လက်ခံပြီး အားလုံးကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပေးသည်။
 
 journal.window.transcripts.browse.start.waiting = solstone အက်ပ်ကို တွဲချိတ်ထားပြီးဖြစ်သည်။ ၎င်းလက်ခံသည့် အရာများသည် သင့်ဂျာနယ်ထဲသို့ ဝင်ရောက်မည်ဖြစ်ပြီး ဤနေရာတွင် မြင်ရမည်။
 
