@@ -4205,7 +4205,7 @@ fn an_old_photos_sender_is_known_without_reading_the_other_receipts() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
     let cid = "sha256:phone";
-    let receipt = kept_before_the_segment_index(root, cid);
+    let receipt = kept_before_the_segment_index(root, cid, Some("C"));
     let received = root.join("config/photos/received");
     let other = received.join("ff");
     fs::create_dir_all(&other).unwrap();
@@ -4218,24 +4218,111 @@ fn an_old_photos_sender_is_known_without_reading_the_other_receipts() {
 }
 
 /// One kept photo whose receipt is as it was before the segment index.
-fn kept_before_the_segment_index(root: &Path, cid: &str) -> crate::received::PhotoReceipt {
+fn kept_before_the_segment_index(
+    root: &Path,
+    cid: &str,
+    cloud: Option<&str>,
+) -> crate::received::PhotoReceipt {
     write_authorized_clients(root, &[cid]);
     let detector = empty_detector(root);
-    scan_phone(root, cid, vec![apple_picture("x", "C")]);
+    scan_phone(root, cid, vec![legacy_row(cloud)]);
     choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
-    let raw = accepted_apple(root, cid, "x", Some("C"));
+    let raw = accepted_apple(root, cid, "x", cloud);
     assert!(
         process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false).unwrap()
     );
-    let mut receipt = crate::received::lookup_cloud_only(root, "C")
+    let mut receipt = crate::received::lookup_received(root, "x", cloud)
         .unwrap()
         .unwrap();
     receipt.schema = 1;
     let received = root.join("config/photos/received");
     fs::remove_dir_all(&received).unwrap();
     solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(root)
-        .upsert_legacy_library_receipt("x", Some("C"), &receipt.to_record())
+        .upsert_legacy_library_receipt("x", cloud, &receipt.to_record())
         .unwrap();
     fs::remove_dir_all(received.join("idx")).unwrap();
     receipt
+}
+
+fn legacy_row(cloud: Option<&str>) -> ScanAssetRow {
+    row_with_cloud(
+        "x",
+        cloud,
+        "2026-12-05T12:00:00Z",
+        &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+    )
+}
+
+#[test]
+fn an_old_local_photo_stays_with_its_sender_after_learning_a_cloud_id() {
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+
+    for scenario in ["learned", "previous repair", "missing result"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let cid = "sha256:phone";
+        let original = kept_before_the_segment_index(root, cid, None);
+        scan_phone(root, cid, vec![legacy_row(Some("C"))]);
+        let learned = crate::received::lookup_cloud_only(root, "C")
+            .unwrap()
+            .unwrap();
+        assert!(original.same_receipt(&learned));
+        let dir = root
+            .join("chronicle")
+            .join(&original.day)
+            .join(&original.stream)
+            .join(&original.segment);
+        let result = dir.join(LIBRARY_PHOTO_RESULT);
+        if scenario == "previous repair" {
+            let mut proof: serde_json::Value =
+                serde_json::from_slice(&fs::read(&result).unwrap()).unwrap();
+            proof["cloud_peer_supply"] = json!(true);
+            fs::write(&result, proof.to_string()).unwrap();
+        } else if scenario == "missing result" {
+            fs::remove_file(&result).unwrap();
+            process_raw_photo_with(
+                root,
+                &dir.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &empty_detector(root),
+                &|| false,
+            )
+            .unwrap();
+            let proof: serde_json::Value =
+                serde_json::from_slice(&fs::read(&result).unwrap()).unwrap();
+            assert_ne!(proof["cloud_peer_supply"], true);
+        }
+        assert_eq!(
+            crate::raw::receipt_owner_cid(root, &learned).as_deref(),
+            Some(cid),
+            "{scenario}"
+        );
+        scan_phone(root, cid, vec![legacy_row(None)]);
+        assert!(lease_wanted(root, cid, 10, None).unwrap().wanted.is_empty());
+        let other = "sha256:other";
+        write_authorized_clients(root, &[cid, other]);
+        scan_phone(
+            root,
+            other,
+            vec![row_with_cloud(
+                "x",
+                Some("D"),
+                "2026-12-06T09:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+        assert!(
+            crate::received::lookup_cloud_only(root, "D")
+                .unwrap()
+                .is_none()
+        );
+        let other_lease = lease_wanted(root, other, 10, None).unwrap();
+        assert_eq!(
+            other_lease.wanted.len(),
+            1,
+            "{scenario}: {:?} {:?}",
+            load_decisions(root),
+            load_wanted_state(root)
+        );
+    }
 }

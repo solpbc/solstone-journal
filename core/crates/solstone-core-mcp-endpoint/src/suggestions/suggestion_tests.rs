@@ -2010,6 +2010,201 @@ async fn pending_cap_excludes_stale_cards_but_daily_cap_counts_every_new_suggest
     );
 }
 
+#[test]
+fn every_kind_of_suggestion_meets_the_same_limits_at_the_owners_midnight() {
+    set_test_suggestions_ready(true);
+    super::TEST_SAME_PERSON_READY.set(true);
+    // Neither zone keeps UTC's day, and the one chosen has its next midnight
+    // at least an hour away, so the day can't turn while this runs.
+    let now = Timestamp::now();
+    let zone_name = ["Asia/Tokyo", "America/Denver"]
+        .into_iter()
+        .find(|name| now.in_tz(name).unwrap().hour() < 23)
+        .unwrap();
+    let midnight = now
+        .in_tz(zone_name)
+        .unwrap()
+        .start_of_day()
+        .unwrap()
+        .timestamp();
+    let today = solstone_core_time::utc_rfc3339(midnight);
+    let yesterday = solstone_core_time::utc_rfc3339(midnight - jiff::SignedDuration::from_secs(1));
+
+    let activity =
+        |day| json!({"reference": crate::names::activity_name(day, "work", "capacity").unwrap()});
+    let person = |id| crate::names::entity_name("work", id).unwrap();
+    for kind in [
+        "recording",
+        "what_happened",
+        "who_said_it",
+        "name",
+        "same_person",
+    ] {
+        let journal = init_test_journal();
+        let root = journal.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"identity": {"timezone": zone_name}}).to_string(),
+        )
+        .unwrap();
+        for day in ["20261110", "20261111", "20261112"] {
+            setup_activity(root, "work", day, "capacity", "Original");
+        }
+        for (id, name) in [
+            ("ada", "Ada"),
+            ("bea", "Bea"),
+            ("cal", "Cal"),
+            ("dee", "Dee"),
+        ] {
+            setup_entity(root, "work", id, name, &[]);
+        }
+        // The first day's activity covers this recording: a line suggestion
+        // counts as waiting only while one does.
+        setup_transcript_segment(
+            root,
+            "20261110",
+            "default",
+            "090000_300",
+            &[("09:00:10", "Good morning"), ("09:00:20", "Let us start")],
+        );
+        let segment =
+            crate::names::segment_name(root, "20261110", "default", "090000_300").unwrap();
+        let line = |time, text| json!({"reference": segment, "lines": [{"time": time, "starts_with": text}]});
+        let (first, second, value) = match kind {
+            "recording" => (activity("20261110"), activity("20261111"), json!({})),
+            "what_happened" => (
+                activity("20261110"),
+                activity("20261111"),
+                json!({"text": "A corrected account"}),
+            ),
+            "who_said_it" => (
+                line("09:00:10", "Good morning"),
+                line("09:00:20", "Let us start"),
+                json!({"speaker": "owner"}),
+            ),
+            "name" => (
+                json!({"reference": person("ada")}),
+                json!({"reference": person("bea")}),
+                json!({"text": "Zoe Example", "mode": "replace"}),
+            ),
+            _ => (
+                json!({"reference": person("ada"), "other_reference": person("bea")}),
+                json!({"reference": person("cal"), "other_reference": person("dee")}),
+                json!({}),
+            ),
+        };
+        let ask = |kind: &str, target: &Value, value: &Value, operation: &str| {
+            dispatch_authenticated_tool_call(
+                root,
+                DispatchPrincipal {
+                    connection: "bearer:test-agent",
+                    agent_identity: "another-identity",
+                },
+                ToolName::SuggestCorrection,
+                Some(&json!({
+                    "kind": kind, "target": target, "value": value, "basis": "owner_said",
+                    "reason": "The owner corrected the record.", "operation_id": operation,
+                })),
+                now,
+            )
+            .unwrap()
+            .value
+        };
+        let stored = |queued: &Value| {
+            assert_eq!(queued["status"], "pending", "{kind}: {queued}");
+            read_record(root, queued["suggestion_id"].as_str().unwrap())
+                .unwrap()
+                .unwrap()
+        };
+        let queued = ask(kind, &first, &value, "first");
+        let mut first_record = stored(&queued);
+        // The rest of each limit is filled from a target none of these share.
+        let filler = stored(&ask(
+            "recording",
+            &activity("20261112"),
+            &json!({}),
+            "filler",
+        ));
+        let copies = |count: usize, status: &str| -> Vec<super::store::SuggestionRecord> {
+            (0..count)
+                .map(|_| {
+                    let id = format!("sc_{}", super::submit::random_32_lower_hex());
+                    super::store::SuggestionRecord {
+                        operation_id: id.clone(),
+                        id,
+                        status: status.to_owned(),
+                        ..filler.clone()
+                    }
+                })
+                .collect()
+        };
+        let file = |records: &[super::store::SuggestionRecord], created_at: &str| {
+            for record in records {
+                super::store::save_record(
+                    root,
+                    &super::store::SuggestionRecord {
+                        created_at: created_at.to_owned(),
+                        ..record.clone()
+                    },
+                )
+                .unwrap();
+            }
+        };
+        // Past a limit, a duplicate hears the same as a new suggestion, with
+        // nothing about the one it repeats. A retry still gets its own answer.
+        let limited = |next: &str, state: &str| {
+            for (target, operation) in [(&second, "new"), (&first, "duplicate")] {
+                let mut reply = ask(kind, target, &value, operation);
+                reply.as_object_mut().unwrap().remove("message").unwrap();
+                assert_eq!(
+                    reply,
+                    json!({
+                        "schema": 1, "status": "rate_limited",
+                        "next": next, "operation_id": operation,
+                    }),
+                    "{kind}, {state}"
+                );
+            }
+            assert_eq!(
+                ask(kind, &first, &value, "first"),
+                queued,
+                "{kind}, {state}"
+            );
+        };
+
+        let answered = copies(super::DAILY_AGENT_CAP - 2, "dismissed");
+        file(&answered, &today);
+        limited("retry_tomorrow", "a full day");
+
+        file(&answered, &yesterday);
+        let duplicate = ask(kind, &first, &value, "duplicate");
+        assert_eq!(duplicate["status"], "already_exists", "{kind}: {duplicate}");
+        assert_eq!(duplicate["suggestion_id"], queued["suggestion_id"]);
+
+        file(&copies(super::PENDING_AGENT_CAP - 2, "pending"), &yesterday);
+        limited("wait_for_review", "a full queue");
+        file(&answered, &today);
+        limited("wait_for_review", "a full queue on a full day");
+
+        // The owner's answer comes before either limit.
+        first_record.status = if kind == "same_person" {
+            "dismissed"
+        } else {
+            "undone"
+        }
+        .to_owned();
+        super::store::save_record(root, &first_record).unwrap();
+        let repeated = ask(kind, &first, &value, "duplicate");
+        assert_eq!(repeated["status"], "owner_answered", "{kind}: {repeated}");
+        assert_eq!(
+            ask(kind, &second, &value, "new")["next"],
+            "retry_tomorrow",
+            "{kind}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn interrupted_stretch_accept_stays_reviewable_and_undo_preserves_failed_copy_owner_answer() {
     set_test_suggestions_ready(true);

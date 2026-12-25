@@ -942,16 +942,14 @@ pub(crate) fn range_totals(
             .ok();
 
     for stream in BODY_RECORD_STREAMS {
-        let mut nights = BTreeMap::new();
-        let mut stages = BTreeMap::<String, NightStages>::new();
+        let mut sleep = SourceSleep::default();
         let mut seen = BTreeSet::new();
         let stream_label = source_label(&labels, stream);
 
         for day in &scan_days {
             let in_span = day.as_str() >= day_from && day.as_str() <= day_to;
             let in_page = page_set.contains(day.as_str());
-            let mut movement = BTreeMap::<Option<String>, Movement>::new();
-            let mut readings = BTreeMap::<Option<String>, DayReadings>::new();
+            let mut rows = DayRows::default();
             let mut windows = windows_to_total(
                 journal,
                 snapshot,
@@ -992,83 +990,7 @@ pub(crate) fn range_totals(
                     {
                         continue;
                     }
-                    match row.kind {
-                        RowKind::Count
-                            if in_span
-                                && matches!(
-                                    row.label.as_str(),
-                                    "step count"
-                                        | "distance walking running"
-                                        | "active energy burned"
-                                ) =>
-                        {
-                            movement.entry(row.by.clone()).or_default().add_count(&row);
-                        }
-                        RowKind::Reading
-                            if in_span
-                                && matches!(
-                                    row.label.as_str(),
-                                    "resting heart rate"
-                                        | "heart rate variability sdnn"
-                                        | "heart rate"
-                                ) =>
-                        {
-                            readings
-                                .entry(row.by.clone())
-                                .or_default()
-                                .add_reading(&row);
-                        }
-                        RowKind::Dated if in_span && row.record_type == "daily_activity" => {
-                            let mut matched = false;
-                            if let Some(steps) =
-                                row.fields.get("steps").filter(|value| !value.is_null())
-                            {
-                                let counts = &mut movement.entry(row.by.clone()).or_default().steps;
-                                if let Some(steps) = steps.as_f64() {
-                                    counts.add(steps, None);
-                                } else {
-                                    counts.note = Some("a stored step count could not be read");
-                                }
-                                matched = true;
-                            }
-                            if let Some(kcal) = row
-                                .fields
-                                .get("active_calories")
-                                .or_else(|| row.fields.get("activeKilocalories"))
-                                .filter(|value| !value.is_null())
-                            {
-                                let counts = &mut movement
-                                    .entry(row.by.clone())
-                                    .or_default()
-                                    .active_energy_kcal;
-                                if let Some(kcal) = kcal.as_f64() {
-                                    counts.add(kcal, None);
-                                } else {
-                                    counts.note =
-                                        Some("a stored active energy count could not be read");
-                                }
-                                matched = true;
-                            }
-                            if !matched {
-                                continue;
-                            }
-                        }
-                        RowKind::Experience if row.experience.as_deref() == Some("sleep") => {
-                            nights.insert(row.id.clone(), row);
-                        }
-                        RowKind::Stage
-                            if let (Some(stage), Some(parent), Some(interval)) =
-                                (sleep_stage_key(&row.label), &row.of, row_interval(&row)) =>
-                        {
-                            let entry = stages.entry(parent.clone()).or_default();
-                            if stage.counts_as_asleep {
-                                entry.asleep.push(interval);
-                            }
-                            entry.by_stage.entry(stage.key).or_default().push(interval);
-                        }
-                        _ => continue,
-                    }
-                    used = true;
+                    used |= count_row(row, &mut sleep, in_span.then_some(&mut rows));
                 }
                 if used {
                     targets.push(segment_path);
@@ -1079,56 +1001,33 @@ pub(crate) fn range_totals(
                 continue;
             }
             let month = month_key(day);
-            for (recorder, movement) in movement {
-                let steps = movement.steps.total();
-                let distance_m = movement.distance_m.total();
-                let active_energy_kcal = movement.active_energy_kcal.total();
-                if steps != Ok(None) || distance_m != Ok(None) || active_energy_kcal != Ok(None) {
-                    let rollup = rollups
-                        .entry((stream_label.clone(), recorder.clone()))
-                        .or_default();
-                    let month_rollup = rollup.by_month.entry(month.clone()).or_default();
-                    rollup.span.days_with_data.insert(day.clone());
-                    month_rollup.days_with_data.insert(day.clone());
-                    rollup.span.steps.record(day, steps);
-                    month_rollup.steps.record(day, steps);
-                    rollup.span.distance_m.record(day, distance_m);
-                    month_rollup.distance_m.record(day, distance_m);
-                    rollup
-                        .span
-                        .active_energy_kcal
-                        .record(day, active_energy_kcal);
-                    month_rollup
-                        .active_energy_kcal
-                        .record(day, active_energy_kcal);
-
-                    if in_page {
-                        let mut record = json!({
-                            "source": stream_label, "recorded_by": recorder,
-                            "steps": steps.ok().flatten(), "distance_m": distance_m.ok().flatten(),
-                        });
-                        if let Err(note) = steps {
-                            record["steps_note"] = json!(note);
-                        }
-                        if let Err(note) = distance_m {
-                            record["distance_note"] = json!(note);
-                        }
-                        match active_energy_kcal {
-                            Ok(Some(kcal)) => record["active_energy_kcal"] = json!(kcal),
-                            Ok(None) => {}
-                            Err(note) => record["active_energy_note"] = json!(note),
-                        }
-                        let entry = summaries.entry(day.clone()).or_insert_with(|| json!({}));
-                        let list = entry
-                            .as_object_mut()
-                            .expect("body summary object")
-                            .entry("movement")
-                            .or_insert_with(|| json!([]));
-                        list.as_array_mut().expect("movement array").push(record);
-                    }
+            for (recorder, movement) in rows.movement {
+                let Some(totals) = movement.totals() else {
+                    continue;
+                };
+                let rollup = rollups
+                    .entry((stream_label.clone(), recorder.clone()))
+                    .or_default();
+                let month_rollup = rollup.by_month.entry(month.clone()).or_default();
+                rollup.span.days_with_data.insert(day.clone());
+                month_rollup.days_with_data.insert(day.clone());
+                rollup.span.steps.record(day, totals.steps);
+                month_rollup.steps.record(day, totals.steps);
+                rollup.span.distance_m.record(day, totals.distance_m);
+                month_rollup.distance_m.record(day, totals.distance_m);
+                rollup
+                    .span
+                    .active_energy_kcal
+                    .record(day, totals.active_energy_kcal);
+                month_rollup
+                    .active_energy_kcal
+                    .record(day, totals.active_energy_kcal);
+                if in_page {
+                    let record = totals.into_json(&stream_label, recorder);
+                    add_to_day(&mut summaries, day, "movement", record);
                 }
             }
-            for (recorder, day_readings) in readings {
+            for (recorder, day_readings) in rows.readings {
                 let rhr = day_readings.resting_heart_rate_bpm.finish();
                 let hrv = day_readings.hrv_sdnn_ms.finish();
                 let hr = day_readings.heart_rate_bpm.finish();
@@ -1152,13 +1051,7 @@ pub(crate) fn range_totals(
                     && let Some(record) =
                         readings_summary_to_json(stream_label.clone(), recorder, rhr, hrv, hr)
                 {
-                    let entry = summaries.entry(day.clone()).or_insert_with(|| json!({}));
-                    let list = entry
-                        .as_object_mut()
-                        .expect("body summary object")
-                        .entry("readings")
-                        .or_insert_with(|| json!([]));
-                    list.as_array_mut().expect("readings array").push(record);
+                    add_to_day(&mut summaries, day, "readings", record);
                 }
             }
         }
@@ -1175,28 +1068,15 @@ pub(crate) fn range_totals(
         }
         let mut mornings: BTreeMap<(Option<String>, String), MorningSleep> = BTreeMap::new();
         let zone = source_zone(journal, stream);
-        for (id, row) in nights {
-            let Some(wake) = row.end.as_deref().and_then(parse_source_time) else {
+        for (id, row) in sleep.nights {
+            let Some(day) = waking_day(&row, zone.as_ref()) else {
                 continue;
             };
-            let day = solstone_core_time::day_key(zone.as_ref().map_or_else(
-                || wake.date(),
-                |zone| wake.with_time_zone(zone.clone()).date(),
-            ));
             if day.as_str() < day_from || day.as_str() > day_to || hides.day_hidden(&day) {
                 continue;
             }
-            let night_stages = stages.remove(&id);
-            let asleep_seconds = night_stages
-                .as_ref()
-                .filter(|stage| !stage.asleep.is_empty())
-                .map(|stage| covered_seconds(stage.asleep.clone()))
-                .or_else(|| {
-                    row.fields
-                        .get("total_sleep_duration")
-                        .or_else(|| row.fields.get("sleepTimeSeconds"))
-                        .and_then(Value::as_u64)
-                });
+            let night_stages = sleep.stages.remove(&id);
+            let asleep_seconds = time_asleep(&row, night_stages.as_ref());
             if asleep_seconds.is_some_and(|s| s > 0) {
                 let morning = mornings.entry((row.by.clone(), day.clone())).or_default();
                 morning.sessions += 1;
@@ -1210,47 +1090,8 @@ pub(crate) fn range_totals(
                 }
             }
             if page_set.contains(day.as_str()) {
-                let mut stages_seconds = serde_json::Map::new();
-                if let Some(night_stages) = night_stages {
-                    for (stage_name, spans) in night_stages.by_stage {
-                        let seconds = covered_seconds(spans);
-                        if seconds > 0 {
-                            stages_seconds.insert(stage_name.to_owned(), json!(seconds));
-                        }
-                    }
-                } else {
-                    for (field, key) in [
-                        ("awake_time", "awake"),
-                        ("awakeSleepSeconds", "awake"),
-                        ("deep_sleep_duration", "deep"),
-                        ("deepSleepSeconds", "deep"),
-                        ("light_sleep_duration", "light"),
-                        ("lightSleepSeconds", "light"),
-                        ("rem_sleep_duration", "rem"),
-                        ("remSleepSeconds", "rem"),
-                    ] {
-                        if !stages_seconds.contains_key(key)
-                            && let Some(seconds) = row.fields.get(field).and_then(Value::as_u64)
-                            && seconds > 0
-                        {
-                            stages_seconds.insert(key.to_owned(), json!(seconds));
-                        }
-                    }
-                }
-                let mut night = json!({
-                    "source": stream_label, "recorded_by": row.by,
-                    "to_bed": row.start, "waking": row.end, "asleep_seconds": asleep_seconds,
-                });
-                if !stages_seconds.is_empty() {
-                    night["stages_seconds"] = Value::Object(stages_seconds);
-                }
-                let entry = summaries.entry(day).or_insert_with(|| json!({}));
-                let list = entry
-                    .as_object_mut()
-                    .expect("body summary object")
-                    .entry("nights")
-                    .or_insert_with(|| json!([]));
-                list.as_array_mut().expect("nights array").push(night);
+                let night = night_json(&stream_label, row, night_stages, asleep_seconds);
+                add_to_day(&mut summaries, &day, "nights", night);
             }
         }
 
@@ -1333,15 +1174,14 @@ pub(crate) fn week_totals_checked(
         solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(journal)
             .ok();
     for stream in BODY_RECORD_STREAMS {
-        let mut nights = BTreeMap::new();
-        let mut stages = BTreeMap::<String, NightStages>::new();
+        let mut sleep = SourceSleep::default();
         let mut seen = BTreeSet::new();
+        let stream_label = source_label(&labels, stream);
         for day in days {
             if cancelled() {
                 return Err(DispatchError::Tool(ToolError::FileUnreadable));
             }
-            let mut movement = BTreeMap::<Option<String>, Movement>::new();
-            let mut readings = BTreeMap::<Option<String>, DayReadings>::new();
+            let mut rows = DayRows::default();
             let mut windows = if holds_body(snapshot) {
                 windows_to_total(
                     journal,
@@ -1403,191 +1243,211 @@ pub(crate) fn week_totals_checked(
                     {
                         continue;
                     }
-                    match row.kind {
-                        RowKind::Count
-                            if matches!(
-                                row.label.as_str(),
-                                "step count" | "distance walking running" | "active energy burned"
-                            ) =>
-                        {
-                            movement.entry(row.by.clone()).or_default().add_count(&row);
-                        }
-                        RowKind::Reading
-                            if matches!(
-                                row.label.as_str(),
-                                "resting heart rate" | "heart rate variability sdnn" | "heart rate"
-                            ) =>
-                        {
-                            readings
-                                .entry(row.by.clone())
-                                .or_default()
-                                .add_reading(&row);
-                        }
-                        RowKind::Dated if row.record_type == "daily_activity" => {
-                            let mut matched = false;
-                            if let Some(steps) =
-                                row.fields.get("steps").filter(|value| !value.is_null())
-                            {
-                                let counts = &mut movement.entry(row.by.clone()).or_default().steps;
-                                if let Some(steps) = steps.as_f64() {
-                                    counts.add(steps, None);
-                                } else {
-                                    counts.note = Some("a stored step count could not be read");
-                                }
-                                matched = true;
-                            }
-                            if let Some(kcal) = row
-                                .fields
-                                .get("active_calories")
-                                .or_else(|| row.fields.get("activeKilocalories"))
-                                .filter(|value| !value.is_null())
-                            {
-                                let counts = &mut movement
-                                    .entry(row.by.clone())
-                                    .or_default()
-                                    .active_energy_kcal;
-                                if let Some(kcal) = kcal.as_f64() {
-                                    counts.add(kcal, None);
-                                } else {
-                                    counts.note =
-                                        Some("a stored active energy count could not be read");
-                                }
-                                matched = true;
-                            }
-                            if !matched {
-                                continue;
-                            }
-                        }
-                        RowKind::Experience if row.experience.as_deref() == Some("sleep") => {
-                            nights.insert(row.id.clone(), row);
-                        }
-                        RowKind::Stage
-                            if let (Some(stage), Some(parent), Some(interval)) =
-                                (sleep_stage_key(&row.label), &row.of, row_interval(&row)) =>
-                        {
-                            let entry = stages.entry(parent.clone()).or_default();
-                            if stage.counts_as_asleep {
-                                entry.asleep.push(interval);
-                            }
-                            entry.by_stage.entry(stage.key).or_default().push(interval);
-                        }
-                        _ => continue,
-                    }
-                    used = true;
+                    used |= count_row(row, &mut sleep, Some(&mut rows));
                 }
                 if used {
                     targets.push(segment_path);
                 }
             }
-            for (recorder, movement) in movement {
-                let steps = movement.steps.total();
-                let distance_m = movement.distance_m.total();
-                let active_energy_kcal = movement.active_energy_kcal.total();
-                if steps != Ok(None) || distance_m != Ok(None) || active_energy_kcal != Ok(None) {
-                    let mut record = json!({
-                        "source": source_label(&labels, stream), "recorded_by": recorder,
-                        "steps": steps.ok().flatten(), "distance_m": distance_m.ok().flatten(),
-                    });
-                    if let Err(note) = steps {
-                        record["steps_note"] = json!(note);
-                    }
-                    if let Err(note) = distance_m {
-                        record["distance_note"] = json!(note);
-                    }
-                    match active_energy_kcal {
-                        Ok(Some(kcal)) => record["active_energy_kcal"] = json!(kcal),
-                        Ok(None) => {}
-                        Err(note) => record["active_energy_note"] = json!(note),
-                    }
-                    let entry = summaries.entry(day.clone()).or_insert_with(|| json!({}));
-                    let list = entry
-                        .as_object_mut()
-                        .expect("body summary object")
-                        .entry("movement")
-                        .or_insert_with(|| json!([]));
-                    list.as_array_mut().expect("movement array").push(record);
+            for (recorder, movement) in rows.movement {
+                if let Some(totals) = movement.totals() {
+                    let record = totals.into_json(&stream_label, recorder);
+                    add_to_day(&mut summaries, day, "movement", record);
                 }
             }
-            for (recorder, day_readings) in readings {
-                if let Some(record) =
-                    day_readings.into_json(source_label(&labels, stream), recorder)
-                {
-                    let entry = summaries.entry(day.clone()).or_insert_with(|| json!({}));
-                    let list = entry
-                        .as_object_mut()
-                        .expect("body summary object")
-                        .entry("readings")
-                        .or_insert_with(|| json!([]));
-                    list.as_array_mut().expect("readings array").push(record);
+            for (recorder, day_readings) in rows.readings {
+                if let Some(record) = day_readings.into_json(stream_label.clone(), recorder) {
+                    add_to_day(&mut summaries, day, "readings", record);
                 }
             }
         }
-        for (id, row) in nights {
-            let Some(wake) = row.end.as_deref().and_then(parse_source_time) else {
+        let zone = source_zone(journal, stream);
+        for (id, row) in sleep.nights {
+            let Some(day) = waking_day(&row, zone.as_ref()) else {
                 continue;
             };
-            let zone = source_zone(journal, stream);
-            let day = solstone_core_time::day_key(
-                zone.map_or_else(|| wake.date(), |zone| wake.with_time_zone(zone).date()),
-            );
             if !days.contains(&day) || hides.day_hidden(&day) {
                 continue;
             }
-            let night_stages = stages.remove(&id);
-            let asleep_seconds = night_stages
-                .as_ref()
-                .filter(|stage| !stage.asleep.is_empty())
-                .map(|stage| covered_seconds(stage.asleep.clone()))
-                .or_else(|| {
-                    row.fields
-                        .get("total_sleep_duration")
-                        .or_else(|| row.fields.get("sleepTimeSeconds"))
-                        .and_then(Value::as_u64)
-                });
-            let mut stages_seconds = serde_json::Map::new();
-            if let Some(night_stages) = night_stages {
-                for (stage_name, spans) in night_stages.by_stage {
-                    let seconds = covered_seconds(spans);
-                    if seconds > 0 {
-                        stages_seconds.insert(stage_name.to_owned(), json!(seconds));
-                    }
-                }
-            } else {
-                for (field, key) in [
-                    ("awake_time", "awake"),
-                    ("awakeSleepSeconds", "awake"),
-                    ("deep_sleep_duration", "deep"),
-                    ("deepSleepSeconds", "deep"),
-                    ("light_sleep_duration", "light"),
-                    ("lightSleepSeconds", "light"),
-                    ("rem_sleep_duration", "rem"),
-                    ("remSleepSeconds", "rem"),
-                ] {
-                    if !stages_seconds.contains_key(key)
-                        && let Some(seconds) = row.fields.get(field).and_then(Value::as_u64)
-                        && seconds > 0
-                    {
-                        stages_seconds.insert(key.to_owned(), json!(seconds));
-                    }
-                }
-            }
-            let mut night = json!({
-                "source": source_label(&labels, stream), "recorded_by": row.by,
-                "to_bed": row.start, "waking": row.end, "asleep_seconds": asleep_seconds,
-            });
-            if !stages_seconds.is_empty() {
-                night["stages_seconds"] = Value::Object(stages_seconds);
-            }
-            let entry = summaries.entry(day).or_insert_with(|| json!({}));
-            let list = entry
-                .as_object_mut()
-                .expect("body summary object")
-                .entry("nights")
-                .or_insert_with(|| json!([]));
-            list.as_array_mut().expect("nights array").push(night);
+            let night_stages = sleep.stages.remove(&id);
+            let asleep_seconds = time_asleep(&row, night_stages.as_ref());
+            let night = night_json(&stream_label, row, night_stages, asleep_seconds);
+            add_to_day(&mut summaries, &day, "nights", night);
         }
     }
     Ok((summaries, targets))
+}
+
+/// One source's movement and readings on one day, kept by recorder.
+#[derive(Default)]
+struct DayRows {
+    movement: BTreeMap<Option<String>, Movement>,
+    readings: BTreeMap<Option<String>, DayReadings>,
+}
+
+impl DayRows {
+    /// Whether the row is a daily activity record holding steps or energy.
+    fn add_daily_activity(&mut self, row: &BodyRow) -> bool {
+        let steps = row.fields.get("steps").filter(|value| !value.is_null());
+        let kcal = row
+            .fields
+            .get("active_calories")
+            .or_else(|| row.fields.get("activeKilocalories"))
+            .filter(|value| !value.is_null());
+        if steps.is_none() && kcal.is_none() {
+            return false;
+        }
+        let movement = self.movement.entry(row.by.clone()).or_default();
+        if let Some(steps) = steps {
+            if let Some(steps) = steps.as_f64() {
+                movement.steps.add(steps, None);
+            } else {
+                movement.steps.note = Some("a stored step count could not be read");
+            }
+        }
+        if let Some(kcal) = kcal {
+            if let Some(kcal) = kcal.as_f64() {
+                movement.active_energy_kcal.add(kcal, None);
+            } else {
+                movement.active_energy_kcal.note =
+                    Some("a stored active energy count could not be read");
+            }
+        }
+        true
+    }
+}
+
+/// One source's nights and their stages, by night. A night's rows can sit on
+/// two days, so these are held until every day has been read.
+#[derive(Default)]
+struct SourceSleep {
+    nights: BTreeMap<String, BodyRow>,
+    stages: BTreeMap<String, NightStages>,
+}
+
+/// Counts one row toward its night, or toward `day`. Without a `day` only sleep
+/// counts. Returns whether the row counted.
+fn count_row(row: BodyRow, sleep: &mut SourceSleep, day: Option<&mut DayRows>) -> bool {
+    match (row.kind, day) {
+        (RowKind::Experience, _) if row.experience.as_deref() == Some("sleep") => {
+            sleep.nights.insert(row.id.clone(), row);
+        }
+        (RowKind::Stage, _) => {
+            let (Some(stage), Some(parent), Some(interval)) =
+                (sleep_stage_key(&row.label), &row.of, row_interval(&row))
+            else {
+                return false;
+            };
+            let entry = sleep.stages.entry(parent.clone()).or_default();
+            if stage.counts_as_asleep {
+                entry.asleep.push(interval);
+            }
+            entry.by_stage.entry(stage.key).or_default().push(interval);
+        }
+        (RowKind::Count, Some(day))
+            if matches!(
+                row.label.as_str(),
+                "step count" | "distance walking running" | "active energy burned"
+            ) =>
+        {
+            let movement = day.movement.entry(row.by.clone()).or_default();
+            movement.add_count(&row);
+        }
+        (RowKind::Reading, Some(day))
+            if matches!(
+                row.label.as_str(),
+                "resting heart rate" | "heart rate variability sdnn" | "heart rate"
+            ) =>
+        {
+            let readings = day.readings.entry(row.by.clone()).or_default();
+            readings.add_reading(&row);
+        }
+        (RowKind::Dated, Some(day)) if row.record_type == "daily_activity" => {
+            return day.add_daily_activity(&row);
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// The day a night ended, in the zone that placed its source's windows.
+fn waking_day(night: &BodyRow, zone: Option<&TimeZone>) -> Option<String> {
+    let wake = night.end.as_deref().and_then(parse_source_time)?;
+    Some(solstone_core_time::day_key(zone.map_or_else(
+        || wake.date(),
+        |zone| wake.with_time_zone(zone.clone()).date(),
+    )))
+}
+
+/// Time asleep: what the night's stages cover, else what its source recorded.
+fn time_asleep(night: &BodyRow, stages: Option<&NightStages>) -> Option<u64> {
+    stages
+        .filter(|stages| !stages.asleep.is_empty())
+        .map(|stages| covered_seconds(stages.asleep.clone()))
+        .or_else(|| {
+            night
+                .fields
+                .get("total_sleep_duration")
+                .or_else(|| night.fields.get("sleepTimeSeconds"))
+                .and_then(Value::as_u64)
+        })
+}
+
+/// One night as a day's summary lists it.
+fn night_json(
+    source: &str,
+    night: BodyRow,
+    stages: Option<NightStages>,
+    asleep_seconds: Option<u64>,
+) -> Value {
+    let mut stages_seconds = serde_json::Map::new();
+    if let Some(stages) = stages {
+        for (stage, spans) in stages.by_stage {
+            let seconds = covered_seconds(spans);
+            if seconds > 0 {
+                stages_seconds.insert(stage.to_owned(), json!(seconds));
+            }
+        }
+    } else {
+        for (field, key) in [
+            ("awake_time", "awake"),
+            ("awakeSleepSeconds", "awake"),
+            ("deep_sleep_duration", "deep"),
+            ("deepSleepSeconds", "deep"),
+            ("light_sleep_duration", "light"),
+            ("lightSleepSeconds", "light"),
+            ("rem_sleep_duration", "rem"),
+            ("remSleepSeconds", "rem"),
+        ] {
+            if !stages_seconds.contains_key(key)
+                && let Some(seconds) = night.fields.get(field).and_then(Value::as_u64)
+                && seconds > 0
+            {
+                stages_seconds.insert(key.to_owned(), json!(seconds));
+            }
+        }
+    }
+    let mut record = json!({
+        "source": source, "recorded_by": night.by,
+        "to_bed": night.start, "waking": night.end, "asleep_seconds": asleep_seconds,
+    });
+    if !stages_seconds.is_empty() {
+        record["stages_seconds"] = Value::Object(stages_seconds);
+    }
+    record
+}
+
+/// Adds a record to one of a day's lists.
+fn add_to_day(days: &mut BTreeMap<String, Value>, day: &str, list: &str, record: Value) {
+    days.entry(day.to_owned())
+        .or_insert_with(|| json!({}))
+        .as_object_mut()
+        .expect("body summary object")
+        .entry(list)
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+        .expect("body summary list")
+        .push(record);
 }
 
 #[derive(Default)]
@@ -1681,6 +1541,48 @@ impl Movement {
             return;
         }
         counts.add(value * scale, interval);
+    }
+
+    /// The day's totals, or `None` when nothing was stored.
+    fn totals(self) -> Option<MovementTotals> {
+        let totals = MovementTotals {
+            steps: self.steps.total(),
+            distance_m: self.distance_m.total(),
+            active_energy_kcal: self.active_energy_kcal.total(),
+        };
+        (totals.steps != Ok(None)
+            || totals.distance_m != Ok(None)
+            || totals.active_energy_kcal != Ok(None))
+        .then_some(totals)
+    }
+}
+
+/// One recorder's movement on one day: a total, nothing stored, or why the
+/// stored values have no total.
+struct MovementTotals {
+    steps: Result<Option<f64>, &'static str>,
+    distance_m: Result<Option<f64>, &'static str>,
+    active_energy_kcal: Result<Option<f64>, &'static str>,
+}
+
+impl MovementTotals {
+    fn into_json(self, source: &str, recorded_by: Option<String>) -> Value {
+        let mut record = json!({
+            "source": source, "recorded_by": recorded_by,
+            "steps": self.steps.ok().flatten(), "distance_m": self.distance_m.ok().flatten(),
+        });
+        if let Err(note) = self.steps {
+            record["steps_note"] = json!(note);
+        }
+        if let Err(note) = self.distance_m {
+            record["distance_note"] = json!(note);
+        }
+        match self.active_energy_kcal {
+            Ok(Some(kcal)) => record["active_energy_kcal"] = json!(kcal),
+            Ok(None) => {}
+            Err(note) => record["active_energy_note"] = json!(note),
+        }
+        record
     }
 }
 

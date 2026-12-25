@@ -422,13 +422,13 @@ journal.window.backup.copy.offload.reason.unavailable = ไม่มีข้อ
 
 journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = journal ของคุณระบุไม่ได้ว่าไฟล์บางส่วนอยู่ในข้อมูลสำรองชุดใด จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = คีย์ที่ journal คุณใช้เปิดข้อมูลสำรองไม่ได้
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = คีย์ที่ journal ของคุณใช้เปิดข้อมูลสำรองไม่ได้
 
 journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = ยังไม่ได้ตั้งค่าข้อมูลสำรอง จึงกู้คืนสิ่งใดจากข้อมูลสำรองไม่ได้
 
 journal.window.backup.copy.offload.restore.reason.labels.failed = การกู้คืนสื่อหยุดก่อนเสร็จ
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = คอมพิวเตอร์ของ journal คุณต้องมีพื้นที่ว่างเพิ่มก่อนกู้คืนสื่อ
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = คอมพิวเตอร์ของ journal ของคุณต้องมีพื้นที่ว่างเพิ่มก่อนกู้คืนสื่อ
 
 journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = อ่านบันทึกบางส่วนเกี่ยวกับสิ่งที่อยู่ในข้อมูลสำรองไม่ได้ journal จึงระบุไม่ได้ว่าต้องกู้คืนอะไร
 
@@ -452,7 +452,7 @@ journal.window.backup.copy.offload.restore.reason.labels.restore.held = journal 
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = ครั้งนี้นำสื่อบางส่วนกลับเข้า journal ไม่ได้และไม่ได้ใส่อะไรแทน ลองอีกครั้งภายหลัง
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = ไฟล์ที่บันทึกไว้ซึ่งไฟล์บางส่วนเป็นของรายการนั้นไม่อยู่ใน journal ของคุณแล้ว จึงไม่ได้กู้คืนไฟล์เหล่านั้น
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = ไฟล์ที่บันทึกไว้ซึ่งไฟล์บางส่วนสังกัดอยู่นั้นไม่อยู่ใน journal ของคุณแล้ว จึงไม่ได้กู้คืนไฟล์เหล่านั้น
 
 journal.window.backup.copy.offload.restore.reason.labels.timeout = ข้อมูลสำรองตอบกลับช้าเกินไป การกู้คืนสื่อจึงหยุด
 
@@ -588,7 +588,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous 
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = การปิดและลบข้อมูลสำรองหยุดลง และการลองครั้งนี้ไม่ได้ลบสิ่งใด ลองอีกครั้ง และหากยังหยุดอีก ให้ตรวจสอบการเชื่อมต่อและพื้นที่จัดเก็บของข้อมูลสำรอง
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ใช้งานโปรแกรมสำรองข้อมูลที่มากับ journal ไม่ได้ จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง ให้เริ่มคอมพิวเตอร์ของ journal คุณใหม่แล้วลองอีกครั้ง หากไม่ช่วย ให้ติดตั้ง journal ใหม่
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ใช้งานโปรแกรมสำรองข้อมูลที่มากับ journal ไม่ได้ จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง ให้เริ่มคอมพิวเตอร์ของ journal ของคุณใหม่แล้วลองอีกครั้ง หากไม่ช่วย ให้ติดตั้ง journal ใหม่
 
 journal.window.backup.copy.operation.reason.labels.timeout = ปลายทางตอบกลับช้าเกินไป ลองอีกครั้งในอีกสักครู่
 
@@ -644,7 +644,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = เกิดข้�
 
 journal.window.backup.copy.service.name = ข้อมูลสำรองที่เข้ารหัส
 
-journal.window.backup.copy.status.last.backup.never.run = ยังไม่มีข้อมูลสำรองที่เสร็จแล้วบนคอมพิวเตอร์ของ journal คุณ
+journal.window.backup.copy.status.last.backup.never.run = ยังไม่มีข้อมูลสำรองที่เสร็จแล้วบนคอมพิวเตอร์ของ journal ของคุณ
 
 journal.window.backup.detail.bin.directory = ไฟล์ปฏิบัติการปัจจุบันไม่ได้อยู่ในไดเรกทอรี { $bin_directory }
 
@@ -709,10 +709,10 @@ journal.window.backup.offload.restore.capacity.expectation = กำลังก�
 journal.window.backup.offload.restore.day.accessible.name = กู้คืนวันนั้น: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-   *[other] ไฟล์ที่กู้คืนแล้ว: { $files } · เพิ่มลงในคอมพิวเตอร์ของ journal คุณ: { $size }
+   *[other] ไฟล์ที่กู้คืนแล้ว: { $files } · เพิ่มลงในคอมพิวเตอร์ของ journal ของคุณ: { $size }
     }
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = เริ่มสำรองข้อมูลไม่ได้เพราะบริการเบื้องหลังของ journal ไม่ทำงาน ให้เริ่มคอมพิวเตอร์ของ journal คุณใหม่แล้วลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = เริ่มสำรองข้อมูลไม่ได้เพราะบริการเบื้องหลังของ journal ไม่ทำงาน ให้เริ่มคอมพิวเตอร์ของ journal ของคุณใหม่แล้วลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = ตั้งค่าข้อมูลสำรองที่นั่นไม่ได้ ไม่ได้บันทึกอะไร
 
@@ -1061,9 +1061,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะการสำรองข้อมูล
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ข้อมูลสำรองที่เข้ารหัสเชื่อมต่อกับพื้นที่จัดเก็บจากคอมพิวเตอร์ของ journal คุณไม่ได้
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ข้อมูลสำรองที่เข้ารหัสเชื่อมต่อกับพื้นที่จัดเก็บจากคอมพิวเตอร์ของ journal ของคุณไม่ได้
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = สำรองข้อมูลแบบเข้ารหัสบนคอมพิวเตอร์ของ journal คุณไม่ได้
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = สำรองข้อมูลแบบเข้ารหัสบนคอมพิวเตอร์ของ journal ของคุณไม่ได้
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = เชื่อมต่อกับข้อมูลสำรองที่เข้ารหัสไม่ได้
 
@@ -1097,7 +1097,7 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = นี่คือผลที่ journal บันทึกไว้ ไม่ใช่การตรวจสอบข้อมูลสำรองครั้งใหม่
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = คอมพิวเตอร์ของ journal คุณตั้งค่าหรือกู้คืนข้อมูลสำรองที่เข้ารหัสไม่ได้
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = คอมพิวเตอร์ของ journal ของคุณตั้งค่าหรือกู้คืนข้อมูลสำรองที่เข้ารหัสไม่ได้
 
 journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = การเชื่อมโยง journal ของคุณกับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
@@ -4790,9 +4790,9 @@ journal.window.backup.copy.operation.reason.labels.destination.changed = กา�
 
 journal.window.backup.copy.operation.reason.labels.journal.busy = มีการเปลี่ยนแปลงอื่นใน journal ของคุณกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
 
-journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal คุณต้องใช้คีย์นี้
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal ของคุณต้องใช้คีย์นี้
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.refused = คีย์กู้คืนที่ journal คุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = คีย์กู้คืนที่ journal ของคุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
 
 journal.window.backup.copy.operation.reason.labels.teardown.unknown = journal ของคุณระบุไม่ได้ว่าการปิดทำงานคืบหน้าไปถึงไหน ข้อมูลสำรองบางส่วนหรือทั้งหมดอาจถูกลบไปแล้ว ให้เริ่ม journal ใหม่แล้วเปิดหน้าสำรองข้อมูลอีกครั้ง หากการสำรองข้อมูลยังเปิดอยู่ ให้ลองอีกครั้งเพื่อทำให้เสร็จ
 
@@ -4800,15 +4800,15 @@ journal.window.backup.offload.restore.step.again = ไม่มีการน�
 
 journal.window.backup.offload.restore.step.conflict = หากไฟล์ใน journal ของคุณไม่ใช่ไฟล์ที่ต้องการ ให้ขอความช่วยเหลือ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม
 
-journal.window.backup.offload.restore.step.keep = ขอความช่วยเหลือสำหรับปัญหานี้ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเก็บสำเนาเดียวของสิ่งที่กู้คืนไม่ได้ไว้
+journal.window.backup.offload.restore.step.keep = ขอความช่วยเหลือสำหรับปัญหานี้ ระหว่างนั้นให้คงข้อมูลสำรองไว้ตามเดิม อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเก็บสำเนาเดียวของสิ่งที่ไม่กลับมาไว้
 
-journal.window.backup.offload.restore.step.online = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ ตรวจสอบว่าคอมพิวเตอร์ของ journal คุณออนไลน์อยู่ แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
+journal.window.backup.offload.restore.step.online = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ ตรวจสอบว่าคอมพิวเตอร์ของ journal ของคุณออนไลน์อยู่ แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
 journal.window.backup.offload.restore.step.portal = เปิดใช้ที่นั่นแล้วลองอีกครั้ง หลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
 
 journal.window.backup.offload.restore.step.restart = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ ให้เริ่ม journal ใหม่แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
-journal.window.backup.offload.restore.step.space = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ เพิ่มพื้นที่ว่างบนคอมพิวเตอร์ของ journal คุณ แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
+journal.window.backup.offload.restore.step.space = ไม่มีการนำสิ่งใดออกจากข้อมูลสำรองของคุณ เพิ่มพื้นที่ว่างบนคอมพิวเตอร์ของ journal ของคุณ แล้วลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
 journal.window.backup.offload.stopped.step.daily = ระบบจะไม่นำไฟล์ต้นฉบับออกจนกว่าจะตรวจสอบสำเนาในข้อมูลสำรองแล้ว และจะลองอีกครั้งทุกวัน หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
 
@@ -4831,10 +4831,10 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ซ่อนรายการนี้
 
 journal.window.backup.restored.untold = { $files_quantity ->
-   *[other] เมื่อกู้คืน journal มีไฟล์ { $files } ไฟล์ที่ไม่กลับมา และ journal ระบุไม่ได้ว่าไฟล์เหล่านั้นถูกนำออกโดยตั้งใจหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์เหล่านี้ และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าจะตรวจสอบเสร็จ เพราะอาจยังอยู่ที่นั่น
+   *[other] เมื่อกู้คืน journal ของคุณ มีไฟล์ { $files } ไฟล์ที่ไม่กลับมา และ journal ของคุณ ระบุไม่ได้ว่าไฟล์เหล่านั้นถูกนำออกโดยตั้งใจหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์เหล่านี้ และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะได้ไฟล์เหล่านี้ เพราะอาจยังอยู่ที่นั่น
     }
 
-journal.window.backup.restored.untold.unknown = เมื่อกู้คืน journal ระบบตรวจสอบไม่ได้ว่ามีไฟล์ใดขาดหายไปหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์ที่อาจหายไป และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าจะตรวจสอบเสร็จ เพราะอาจยังอยู่ที่นั่น
+journal.window.backup.restored.untold.unknown = เมื่อกู้คืน journal ของคุณ ตรวจสอบไม่ได้ว่ามีไฟล์ใดขาดหายไปหรือไม่ ขอความช่วยเหลือเพื่อค้นหาไฟล์ที่อาจหายไป และเก็บพื้นที่จัดเก็บข้อมูลสำรองไว้จนกว่าคุณจะได้ไฟล์เหล่านั้น เพราะอาจยังอยู่ที่นั่น
 
 journal.window.export.err.busy.body = กำลังเตรียมหรือดาวน์โหลดสำเนาอื่นอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
 

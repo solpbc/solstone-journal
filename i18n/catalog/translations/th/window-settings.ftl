@@ -3135,7 +3135,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] ข้อมูลสำรองทุกชุดกู้คืนสิ่งที่ลบถาวรแล้ว { $remaining } รายการนี้ไม่ได้ แต่สำเนายังอยู่ในบักเก็ตของคุณ
     }
 
-journal.window.settings.trash.backup.storage.refused = พื้นที่จัดเก็บปฏิเสธ หรือตอบตกลงแต่ยังเก็บไฟล์ไว้ หากคีย์พื้นที่จัดเก็บที่ journal คุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
+journal.window.settings.trash.backup.storage.refused = พื้นที่จัดเก็บปฏิเสธ หรือตอบตกลงแต่ยังเก็บไฟล์ไว้ หากคีย์พื้นที่จัดเก็บที่ journal ของคุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
        *[other] ข้อมูลสำรองทุกชุดกู้คืนสิ่งที่ลบถาวรแล้ว { $remaining } รายการนี้ไม่ได้ journal ของคุณยืนยันไม่ได้ว่าสำเนาหายไปจากบักเก็ตแล้ว
@@ -3655,7 +3655,7 @@ journal.window.settings.visible.text.local.access.is.open = เปิดกา�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = การประมวลผลคำพูดบนเครื่องใช้ { $slot1 }
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = journal ของคุณกำลังเก็บบันทึกการทำงานทั้งหมดไว้ หากต้องการลบรายการเก่าถาวร ให้เปิด "ลบบันทึกการทำงานเก่าถาวรโดยอัตโนมัติ" ก่อน
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = journal ของคุณกำลังเก็บบันทึกการทำงานทั้งหมดไว้ หากต้องการลบบันทึกเก่าถาวร ให้เปิด "ลบบันทึกการทำงานเก่าถาวรโดยอัตโนมัติ" ก่อน
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = สร้างสำเนาที่เข้ารหัสซึ่งคุณเท่านั้นที่อ่านได้
 
@@ -4283,7 +4283,7 @@ journal.window.sources.email.discover.hint.paid.imap = ผู้ให้บร�
 
 journal.window.sources.email.discover.hint.per.device = สร้างรหัสผ่าน IMAP แยกสำหรับอุปกรณ์นี้ในการตั้งค่าความปลอดภัยของผู้ให้บริการ แล้ววางด้านล่าง
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail เชื่อมต่อผ่าน Proton Mail Bridge บนคอมพิวเตอร์ของ journal คุณ (127.0.0.1:1143 แบบ STARTTLS) โดยต้องใช้ Proton Mail แบบชำระเงิน วางรหัสผ่าน IMAP ของ Bridge ด้านล่าง และเชื่อถือใบรับรองในเครื่องของ Bridge บัญชี Proton แบบฟรีส่งออกข้อความได้ด้วย Proton Mail Export Tool
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail เชื่อมต่อผ่าน Proton Mail Bridge บนคอมพิวเตอร์ของ journal ของคุณ (127.0.0.1:1143 แบบ STARTTLS) โดยต้องใช้ Proton Mail แบบชำระเงิน วางรหัสผ่าน IMAP ของ Bridge ด้านล่าง และเชื่อถือใบรับรองในเครื่องของ Bridge บัญชี Proton แบบฟรีส่งออกข้อความได้ด้วย Proton Mail Export Tool
 
 journal.window.sources.email.discover.hint.titan = หากลงชื่อเข้าใช้ไม่ได้ ให้เปิดการใช้งานแอปอีเมลของบุคคลที่สามในการตั้งค่าเว็บเมล Titan
 
@@ -7506,7 +7506,7 @@ journal.window.settings.trash.aside.count = { $quantity ->
 
 journal.window.settings.trash.aside.link = เปิดหน้าสำรองข้อมูลเพื่อดูเพิ่ม
 
-journal.window.settings.trash.backup.delete.refused = พื้นที่จัดเก็บปฏิเสธ หากคีย์พื้นที่จัดเก็บที่ journal คุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
+journal.window.settings.trash.backup.delete.refused = พื้นที่จัดเก็บปฏิเสธ หากคีย์พื้นที่จัดเก็บที่ journal ของคุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
 
 journal.window.settings.trash.unread.count = { $quantity ->
    *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือสำหรับรายการเหล่านี้

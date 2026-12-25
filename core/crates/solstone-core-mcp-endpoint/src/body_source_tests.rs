@@ -4608,3 +4608,506 @@ fn group_by_hour_includes_body_activities_and_enforces_body_permission() {
     assert_eq!(without_body["total"]["count"], json!(1));
     assert_eq!(without_body["body_note"], BODY_WORDS, "{without_body}");
 }
+
+const EVE: &str = "20250506";
+const FIRST: &str = "20250507";
+const SECOND: &str = "20250508";
+
+/// Two synthetic days and the day before them. A night crosses each midnight,
+/// two recorders and three sources overlap, and one row is in two windows.
+fn two_body_days(root: &Path) {
+    fix_zone(root, "America/Denver");
+    let row = |kind, id: &str, label: &str, by: &str, start: &str, end: &str| {
+        let mut row = interval(kind, (id, label), start, end, "0");
+        row.value = None;
+        row.by = Some(by.into());
+        row
+    };
+    let count = |id: &str, label: &str, by: &str, (value, unit): (&str, &str), hours: (u8, u8)| {
+        let at = |hour| format!("2025-05-07 {hour:02}:00:00 -0600");
+        let mut row = row(RowKind::Count, id, label, by, &at(hours.0), &at(hours.1));
+        row.value = Some(value.into());
+        row.unit = Some(unit.into());
+        row
+    };
+    let night = |id: &str, by: &str, start: &str, end: &str| {
+        let mut night = row(RowKind::Experience, id, "sleep", by, start, end);
+        night.experience = Some("sleep".into());
+        night
+    };
+    let stage = |id: &str, of: &str, label: &str, start: &str, end: &str| {
+        let mut stage = row(RowKind::Stage, id, label, "Watch", start, end);
+        stage.of = Some(of.into());
+        stage
+    };
+    let measured = |id: &str, label: &str, value: &str, unit: &str| {
+        let mut row = reading(id, "2025-05-07 07:00:00 -0600", value);
+        row.label = label.into();
+        row.unit = Some(unit.into());
+        row
+    };
+
+    // The day before: three windows hold movement or a reading alone, and one a
+    // night that ends on FIRST.
+    let mut eve_steps = count(
+        "eve-steps",
+        "step count",
+        "Watch",
+        ("99999", "count"),
+        (9, 10),
+    );
+    eve_steps.start = Some("2025-05-06 09:00:00 -0600".into());
+    eve_steps.end = Some("2025-05-06 10:00:00 -0600".into());
+    window(root, EVE, "090000_3600", &[eve_steps], None);
+    let eve_reading = reading("eve-hr", "2025-05-06 10:00:00 -0600", "99");
+    window(root, EVE, "100000_3600", &[eve_reading], None);
+    let eve_day = oura_row(
+        RowKind::Dated,
+        "eve-day",
+        "daily_activity",
+        "daily activity",
+        json!({"steps": 88_888, "active_calories": 999}),
+    );
+    window_in(root, OURA, EVE, "000000_86400", &[eve_day], None);
+    window(
+        root,
+        EVE,
+        "230000_3600",
+        &[
+            night(
+                "night",
+                "Watch",
+                "2025-05-06 23:00:00 -0600",
+                "2025-05-07 06:00:00 -0600",
+            ),
+            stage(
+                "night-core",
+                "night",
+                "asleep core",
+                "2025-05-06 23:00:00 -0600",
+                "2025-05-07 02:00:00 -0600",
+            ),
+        ],
+        None,
+    );
+
+    let steps = count("steps", "step count", "Watch", ("1000", "count"), (9, 10));
+    let mut second_copy = steps.clone();
+    second_copy.value = Some("7777".into());
+    // Awake is all this night's stages say, so its own figure is the time asleep.
+    let mut restless = night(
+        "restless",
+        "Phone",
+        "2025-05-07 00:30:00 -0600",
+        "2025-05-07 05:00:00 -0600",
+    );
+    restless
+        .fields
+        .insert("total_sleep_duration".into(), json!(12_000));
+    restless
+        .fields
+        .insert("deep_sleep_duration".into(), json!(4_000));
+    window(
+        root,
+        FIRST,
+        "060000_3600",
+        &[
+            stage(
+                "night-deep",
+                "night",
+                "asleep deep",
+                "2025-05-07 01:00:00 -0600",
+                "2025-05-07 05:00:00 -0600",
+            ),
+            stage(
+                "night-awake",
+                "night",
+                "awake",
+                "2025-05-07 05:00:00 -0600",
+                "2025-05-07 06:00:00 -0600",
+            ),
+            restless,
+            stage(
+                "restless-awake",
+                "restless",
+                "awake",
+                "2025-05-07 01:00:00 -0600",
+                "2025-05-07 01:10:00 -0600",
+            ),
+            steps,
+            count(
+                "km",
+                "distance walking running",
+                "Watch",
+                ("1.5", "km"),
+                (9, 10),
+            ),
+            count(
+                "kj",
+                "active energy burned",
+                "Watch",
+                ("418.4", "kJ"),
+                (9, 10),
+            ),
+            count("phone-a", "step count", "Phone", ("400", "count"), (9, 11)),
+            count("phone-b", "step count", "Phone", ("500", "count"), (10, 12)),
+            measured("rhr", "resting heart rate", "61", "count/min"),
+            measured("hrv", "heart rate variability sdnn", "0.05", "s"),
+            measured("hr", "heart rate", "88", "count/min"),
+        ],
+        None,
+    );
+    window(root, FIRST, "060000_3602", &[second_copy], None);
+    // Written in UTC, where it ends a day later than it did for the owner.
+    let mut nap = night(
+        "nap",
+        "Watch",
+        "2025-05-08 23:30:00 +0000",
+        "2025-05-09 00:30:00 +0000",
+    );
+    nap.fields
+        .insert("total_sleep_duration".into(), json!(1_500));
+    window(root, SECOND, "170000_3600", &[nap], None);
+    // Two sessions of the same morning, an hour of them at once.
+    let mut morning = Vec::new();
+    for (id, label, start, end) in [
+        ("early", "asleep core", "00", "04"),
+        ("late", "asleep deep", "03", "06"),
+    ] {
+        let at = |hour| format!("2025-05-08 {hour}:00:00 -0600");
+        morning.push(night(id, "Watch", &at(start), &at(end)));
+        morning.push(stage(
+            &format!("{id}-stage"),
+            id,
+            label,
+            &at(start),
+            &at(end),
+        ));
+    }
+    window(root, SECOND, "000000_3600", &morning, None);
+
+    // The other sources' own names for the same things.
+    let mut oura_night = oura_row(
+        RowKind::Experience,
+        "oura-night",
+        "sleep",
+        "sleep",
+        json!({"total_sleep_duration": 25_200, "deep_sleep_duration": 5_400,
+            "light_sleep_duration": 13_800, "rem_sleep_duration": 6_000, "awake_time": 1_200}),
+    );
+    oura_night.experience = Some("sleep".into());
+    oura_night.start = Some("2025-05-06T23:10:00-06:00".into());
+    oura_night.end = Some("2025-05-07T06:30:00-06:00".into());
+    let oura_day = oura_row(
+        RowKind::Dated,
+        "oura-day",
+        "daily_activity",
+        "daily activity",
+        json!({"steps": 1_100, "active_calories": 310}),
+    );
+    window_in(
+        root,
+        OURA,
+        FIRST,
+        "000000_86400",
+        &[oura_night, oura_day],
+        None,
+    );
+    let garmin = |mut row: BodyRow| {
+        row.source = "garmin".into();
+        row.by = Some("Garmin".into());
+        row
+    };
+    let mut garmin_night = garmin(oura_row(
+        RowKind::Experience,
+        "garmin-night",
+        "sleep",
+        "sleep",
+        json!({"sleepTimeSeconds": 24_000, "deepSleepSeconds": 5_000,
+            "lightSleepSeconds": 13_000, "remSleepSeconds": 6_000, "awakeSleepSeconds": 900}),
+    ));
+    garmin_night.experience = Some("sleep".into());
+    garmin_night.start = Some("2025-05-06T23:20:00-06:00".into());
+    garmin_night.end = Some("2025-05-07T06:20:00-06:00".into());
+    let garmin_day = garmin(oura_row(
+        RowKind::Dated,
+        "garmin-day",
+        "daily_activity",
+        "daily activity",
+        json!({"steps": 1_200, "activeKilocalories": 290}),
+    ));
+    stream_window(
+        root,
+        FIRST,
+        "import.garmin",
+        "000000_86400",
+        &[garmin_night, garmin_day],
+        None,
+    );
+}
+
+fn body_snapshot(root: &Path) -> crate::permissions::ConnectionReadSnapshot {
+    let decision = crate::permissions::evaluate_connection_read(root, CONNECTION);
+    let crate::permissions::PermissionDecision::Snapshot(snapshot) = decision else {
+        panic!("expected snapshot");
+    };
+    snapshot
+}
+
+type DayBodies = std::collections::BTreeMap<String, Value>;
+
+/// Each caller's days and targets, with whether it said anything was unread and,
+/// for a tile, damaged.
+struct BodyReads {
+    range: Result<(DayBodies, Vec<String>, bool), String>,
+    week: Result<(DayBodies, Vec<String>, bool), String>,
+    tile: (DayBodies, Vec<String>, bool, bool),
+}
+
+fn body_reads(root: &Path) -> BodyReads {
+    let snapshot = body_snapshot(root);
+    let given = [EVE, FIRST, SECOND].map(str::to_owned);
+    let served = |mut days: DayBodies| {
+        days.remove(EVE);
+        days
+    };
+    let mut unread = false;
+    let range =
+        crate::body_source::range_totals(root, &snapshot, FIRST, SECOND, &given[1..], &mut unread)
+            .map(|summary| (summary.days, summary.targets, unread))
+            .map_err(|error| format!("{error:?}"));
+    let mut unread = false;
+    let week = crate::body_source::week_totals(root, &snapshot, &given, &mut unread)
+        .map(|(days, targets)| (served(days), targets, unread))
+        .map_err(|error| format!("{error:?}"));
+    let (mut unread, mut damaged) = (false, false);
+    let (days, targets) = crate::body_source::week_totals_checked(
+        root,
+        &snapshot,
+        &given,
+        &|| false,
+        Some(&mut damaged),
+        &mut unread,
+    )
+    .unwrap();
+    BodyReads {
+        range,
+        week,
+        tile: (served(days), targets, unread, damaged),
+    }
+}
+
+/// The first page of a range, its later pages, a single week and a tile say the
+/// same of a day.
+#[test]
+fn a_day_has_one_body_summary_on_every_page_in_its_week_and_for_a_tile() {
+    let journal = oura_journal();
+    let root = journal.path();
+    two_body_days(root);
+    grant_kinds(
+        root,
+        &["transcripts", "facets", "body"],
+        ReadScope::WholeJournal,
+    );
+
+    let reads = body_reads(root);
+    let (range, range_targets, range_unread) = reads.range.unwrap();
+    let (week, week_targets, week_unread) = reads.week.unwrap();
+    let (tile, tile_targets, tile_unread, tile_damaged) = reads.tile;
+    assert!(!range_unread && !week_unread && !tile_unread && !tile_damaged);
+    // As text, so the order of the keys counts too.
+    let text = |days: &DayBodies| serde_json::to_string(days).unwrap();
+    assert_eq!(text(&range), text(&week));
+    assert_eq!(text(&range), text(&tile));
+
+    let garmin = "Garmin · imported";
+    let first = &range[FIRST];
+    let listed = |list: &str, source: &str, by: &str| {
+        let found: Vec<&Value> = first[list]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|record| record["source"] == source && record["recorded_by"] == by)
+            .collect();
+        assert_eq!(found.len(), 1, "{list} {source} {by}: {first}");
+        found[0].clone()
+    };
+    let watch = listed("movement", LABEL, "Watch");
+    assert_eq!(watch["steps"], json!(1000.0), "the first copy counts once");
+    assert_eq!(watch["distance_m"], json!(1500.0));
+    assert!((watch["active_energy_kcal"].as_f64().unwrap() - 100.0).abs() < 1e-9);
+    let phone = listed("movement", LABEL, "Phone");
+    assert!(phone["steps"].is_null() && phone["steps_note"].is_string());
+    let oura_day = listed("movement", OURA_LABEL, "Oura");
+    assert_eq!(oura_day["steps"], json!(1100.0));
+    assert_eq!(oura_day["active_energy_kcal"], json!(310.0));
+    let garmin_day = listed("movement", garmin, "Garmin");
+    assert_eq!(garmin_day["steps"], json!(1200.0));
+    assert_eq!(garmin_day["active_energy_kcal"], json!(290.0));
+    let readings = listed("readings", LABEL, "Synthetic Watch");
+    assert_eq!(readings["resting_heart_rate_bpm"]["min"], json!(61.0));
+    assert_eq!(readings["hrv_sdnn_ms"]["max"], json!(50.0));
+    assert_eq!(readings["heart_rate_bpm"]["count"], json!(1));
+
+    // 23:00 to 02:00 and 01:00 to 05:00 are six hours asleep, not seven.
+    let night = listed("nights", LABEL, "Watch");
+    assert_eq!(night["asleep_seconds"], json!(21_600));
+    assert_eq!(
+        night["stages_seconds"],
+        json!({"awake": 3_600, "core": 10_800, "deep": 14_400})
+    );
+    let restless = listed("nights", LABEL, "Phone");
+    assert_eq!(restless["asleep_seconds"], json!(12_000));
+    assert_eq!(restless["stages_seconds"], json!({"awake": 600}));
+    let oura_night = listed("nights", OURA_LABEL, "Oura");
+    assert_eq!(oura_night["asleep_seconds"], json!(25_200));
+    assert_eq!(
+        oura_night["stages_seconds"],
+        json!({"awake": 1_200, "deep": 5_400, "light": 13_800, "rem": 6_000})
+    );
+    let garmin_night = listed("nights", garmin, "Garmin");
+    assert_eq!(garmin_night["asleep_seconds"], json!(24_000));
+    assert_eq!(
+        garmin_night["stages_seconds"],
+        json!({"awake": 900, "deep": 5_000, "light": 13_000, "rem": 6_000})
+    );
+    let second: Vec<&Value> = range[SECOND]["nights"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|night| &night["asleep_seconds"])
+        .collect();
+    assert_eq!(second, [14_400, 10_800, 1_500]);
+
+    // The day before a range gives it sleep and nothing else.
+    let slept = format!("{EVE}/{STREAM}/230000_3600");
+    assert!(range_targets.contains(&slept) && week_targets.contains(&slept));
+    for waking in [
+        format!("{STREAM}/090000_3600"),
+        format!("{STREAM}/100000_3600"),
+        format!("{OURA}/000000_86400"),
+    ] {
+        let waking = format!("{EVE}/{waking}");
+        assert!(!range_targets.contains(&waking), "{waking}");
+        assert!(week_targets.contains(&waking), "{waking}");
+    }
+    assert_eq!(week_targets, tile_targets);
+
+    // The same through the tool: one page, a page a day, and the week.
+    let snapshot = body_snapshot(root);
+    let include = [solstone_core_indexer_query::AdmittedCategory::Body]
+        .into_iter()
+        .collect();
+    let page = |cursor: Option<&str>, max_days| {
+        crate::tools::week::project_range_with_limits(
+            root,
+            FIRST,
+            SECOND,
+            cursor,
+            crate::dispatch::DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            &snapshot,
+            &include,
+            max_days,
+            1_000_000,
+        )
+        .unwrap()
+        .value
+    };
+    let whole = page(None, 100);
+    // A morning's sessions count the hour they share once, then add the one
+    // that only has its source's own figure.
+    let totals = whole["body_totals"].as_array().unwrap();
+    let watch = totals
+        .iter()
+        .find(|total| total["source"] == LABEL && total["recorded_by"] == "Watch")
+        .unwrap();
+    assert_eq!(watch["sleep"]["asleep_seconds"], json!(21_600 + 23_100));
+    assert_eq!(watch["sleep"]["max_asleep_seconds"], json!(23_100));
+    assert_eq!(watch["sleep"]["nights"], json!(2));
+    assert_eq!(watch["sleep"]["split_nights"], json!(1));
+    assert_eq!(watch["steps"]["total"], json!(1000.0));
+    let page_one = page(None, 1);
+    let page_two = page(page_one["next_cursor"].as_str(), 1);
+    let single = call(
+        root,
+        "get_week",
+        json!({"week": "20250504", "include": ["body"]}),
+    );
+    let body = |answer: &Value, day: &str| {
+        let days = answer["days"].as_array().unwrap();
+        let row = days.iter().find(|row| row["day"] == day).unwrap();
+        row["summary"]["body"].clone()
+    };
+    assert_eq!(page_two["days"].as_array().unwrap().len(), 1);
+    assert_eq!(body(&whole, FIRST), body(&page_one, FIRST));
+    assert_eq!(body(&whole, SECOND), body(&page_two, SECOND));
+    for day in [FIRST, SECOND] {
+        assert_eq!(body(&whole, day)["nights"], range[day]["nights"]);
+        assert_eq!(body(&whole, day), body(&single, day));
+    }
+}
+
+/// Each caller answers a file it can't read whole in its own way.
+#[test]
+fn a_damaged_body_file_fails_an_agents_days_and_leaves_a_tile_its_valid_rows() {
+    let journal = oura_journal();
+    let root = journal.path();
+    two_body_days(root);
+    grant_kinds(
+        root,
+        &["transcripts", "facets", "body"],
+        ReadScope::WholeJournal,
+    );
+    let whole = body_reads(root).tile.0;
+    let file = root
+        .join("chronicle")
+        .join(FIRST)
+        .join(STREAM)
+        .join("060000_3600/body.jsonl");
+    let mut bytes = fs::read(&file).unwrap();
+
+    bytes.extend_from_slice(b"{not a row\n");
+    fs::write(&file, &bytes).unwrap();
+    let reads = body_reads(root);
+    for (days, _, unread) in [reads.range.unwrap(), reads.week.unwrap()] {
+        assert_eq!(days, whole);
+        assert!(!unread);
+    }
+    let (days, _, unread, damaged) = reads.tile;
+    assert_eq!(days, whole);
+    assert!(damaged && !unread);
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let shut = root
+            .join("chronicle")
+            .join(SECOND)
+            .join(STREAM)
+            .join("170000_3600/body.jsonl");
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(fs::read(&shut).is_err(), "run without root");
+        let reads = body_reads(root);
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o644)).unwrap();
+        for (days, _, unread) in [reads.range.unwrap(), reads.week.unwrap()] {
+            assert_eq!(days[FIRST], whole[FIRST]);
+            assert_eq!(days[SECOND]["nights"].as_array().unwrap().len(), 2);
+            assert!(unread);
+        }
+        let (days, _, unread, damaged) = reads.tile;
+        assert_eq!(days[FIRST], whole[FIRST]);
+        assert_eq!(days[SECOND]["nights"].as_array().unwrap().len(), 2);
+        assert!(unread && damaged);
+    }
+
+    bytes.extend_from_slice(b"\xff\n");
+    fs::write(&file, &bytes).unwrap();
+    let reads = body_reads(root);
+    assert!(reads.range.is_err() && reads.week.is_err());
+    let (days, _, unread, damaged) = reads.tile;
+    assert_eq!(days, whole);
+    assert!(damaged && !unread);
+}

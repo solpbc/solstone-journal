@@ -1170,7 +1170,7 @@ journal.window.health.status.working = ప్రాసెస్ అవుతో�
 
 journal.window.health.storage.privacy.accept = ఈ డ్రైవ్‌లో ఉంచండి
 
-journal.window.health.storage.privacy.accepted = మీ జర్నల్‌ను ఈ డ్రైవ్‌లో ఉంచాలని ఎంచుకున్నారు, అక్కడ మీ జర్నల్ కంప్యూటర్‌లోని ఇతర ఖాతాలు దాన్ని చదవగలవు.
+journal.window.health.storage.privacy.accepted = మీ జర్నల్‌ను ఈ డ్రైవ్‌లో ఉంచాలని ఎంచుకున్నారు, అక్కడ మీ జర్నల్ కంప్యూటర్‌లోని ఇతర ఖాతాలు దాన్ని చదవగల అవకాశం ఉంది.
 
 journal.window.health.storage.privacy.changed = మీ జర్నల్ నిల్వ మారింది. ఎంచుకునే ముందు దయచేసి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 

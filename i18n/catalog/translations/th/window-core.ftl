@@ -4796,7 +4796,7 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = ยัง
 
 journal.window.shell.connection.details = รายละเอียดการเชื่อมต่อ
 
-journal.window.home.originals.copy.done.declined.gone = รายการที่คุณเลือกไม่อยู่ในรายการแล้ว อาจถูกลบหรือเลือกเก็บไว้แล้ว
+journal.window.home.originals.copy.done.declined.gone = รายการที่คุณเลือกไม่อยู่ในรายการแล้ว อาจถูกลบหรือเก็บไว้แล้ว
 
 journal.window.home.originals.copy.done.declined.gone.some = บางรายการที่คุณเลือกไม่อยู่ในรายการแล้ว จึงไม่มีการเปลี่ยนแปลงใด ๆ เลือกใหม่จากรายการที่เหลือ
 
