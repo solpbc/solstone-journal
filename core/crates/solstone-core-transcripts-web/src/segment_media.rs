@@ -276,9 +276,7 @@ pub(crate) fn physical_segment_dir(
     stream: &str,
     key: &str,
 ) -> PathBuf {
-    journal_root
-        .join("chronicle")
-        .join(segment_rel(day, stream, key))
+    solstone_core_segment::stream_segment_dir(journal_root, day, stream, key)
 }
 
 pub(crate) fn modality(path: &Path, unclaimed_images: &BTreeSet<String>) -> Option<&'static str> {
@@ -311,6 +309,28 @@ fn screen_kind(raw: &str) -> Option<&'static str> {
 mod tests {
     use super::*;
     use solstone_core_retention::layout;
+
+    #[test]
+    fn transcript_folder_resolves_the_selected_audio_source() {
+        let root = tempfile::tempdir().unwrap();
+        for stream in [solstone_core_journal_io::DEFAULT_STREAM, "field.audio"] {
+            let dir = physical_segment_dir(root.path(), "20260805", stream, "070000_17");
+            fs::create_dir_all(dir.join("talents")).unwrap();
+            for source in ["mic_audio", "system_audio"] {
+                fs::write(dir.join(format!("{source}.jsonl")), "").unwrap();
+            }
+            let binding = || solstone_core_transcripts::speaker_label_source(&dir);
+            assert_eq!(binding(), (None, true));
+            for source in ["mic_audio", "system_audio"] {
+                fs::write(
+                    dir.join("talents/speaker_labels.json"),
+                    serde_json::json!({"source": source}).to_string(),
+                )
+                .unwrap();
+                assert_eq!(binding(), (Some(source.to_owned()), false));
+            }
+        }
+    }
 
     #[test]
     fn path_builders_agree_with_retention_layout() {

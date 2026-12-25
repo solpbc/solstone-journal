@@ -212,9 +212,7 @@ fn prepare_segment_localized_with(
             ),
         ));
     }
-    let dir = root
-        .join("chronicle")
-        .join(crate::segment_media::segment_rel(day, stream, key));
+    let dir = crate::segment_media::physical_segment_dir(root, day, stream, key);
     let private_still = stream == solstone_core_segment::PHOTOS_SOURCE
         && solstone_core_segment::photo_observation::library_photo_is_private(&dir);
     if !dir.is_dir() || (private_still && !crate::segment_media::has_independent_recording(&dir)) {

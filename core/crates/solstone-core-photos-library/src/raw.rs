@@ -639,9 +639,10 @@ fn supplied_by_cloud_peer(
     receipt: &PhotoReceipt,
     cid: &str,
     asset: &str,
+    marked_peer: bool,
 ) -> Result<bool, RebuildError> {
     if receipt.receipt_id.is_none() {
-        return Ok(false);
+        return Ok(marked_peer);
     }
     let scoped = ReceiptAliasKey::LibraryInventoryAsset {
         collection_id: solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
@@ -663,18 +664,44 @@ fn supplied_by_cloud_peer(
             .has_segment_index(&coord)
             .map_err(|e| RebuildError::Transient(e.to_string()))?
     {
-        return Ok(false);
+        return Ok(marked_peer);
     }
     let records = store
         .lookup_segment_receipts(&coord)
         .map_err(|e| RebuildError::Transient(e.to_string()))?;
     let scoped_hash = scoped.alias_key_hash();
-    let mut refs = records
+    let refs = records
         .iter()
         .filter(|r| r.receipt_id == receipt.receipt_id)
         .flat_map(|r| &r.source_refs);
-    Ok(refs.clone().any(|r| r.alias_namespace == "cloud")
-        && !refs.any(|r| r.alias_hash == scoped_hash))
+    if !refs.clone().any(|r| r.alias_namespace == "cloud") {
+        return Ok(marked_peer);
+    }
+    if refs.clone().any(|r| r.alias_hash == scoped_hash) {
+        return Ok(marked_peer);
+    }
+    // Learning a cloud ID after a local keep promotes both legacy aliases
+    // without adding a device alias. Even a previous repair may have mistaken
+    // that pair for a peer. Check the original keep before trusting that flag.
+    if refs.clone().all(|r| {
+        r.collection_hash.is_none() && matches!(r.alias_namespace.as_str(), "asset" | "cloud")
+    }) {
+        let bare = ReceiptAliasKey::LegacyLibraryAsset {
+            local_id: asset.to_owned(),
+        }
+        .alias_key_hash();
+        if refs.clone().any(|r| r.alias_hash == bare)
+            && let Some(meta) = read_image_meta_optional(
+                &segment_dir(journal, receipt).map_err(RebuildError::Provenance)?,
+            )?
+            && meta.get("asset_id").and_then(|v| v.as_str()) == Some(asset)
+            && meta.get("device_cid").and_then(|v| v.as_str()) == Some(cid)
+            && !meta.contains_key("cloud_id")
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 pub(super) fn rebuild_kept_result_if_absent(
@@ -743,7 +770,7 @@ pub(super) fn rebuild_kept_result_if_absent(
     proof["receipt_id"] = serde_json::json!(receipt.receipt_id);
     proof["ingest_cid"] = serde_json::Value::String(cid.clone());
     if let Some(asset) = obs.source.asset_id.as_deref()
-        && supplied_by_cloud_peer(journal, receipt, &cid, asset)?
+        && supplied_by_cloud_peer(journal, receipt, &cid, asset, false)?
     {
         proof["cloud_peer_supply"] = serde_json::Value::Bool(true);
     }
@@ -1737,24 +1764,22 @@ pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Optio
         return (!input.cloud_peer_supply).then_some(input.cid);
     }
     // Old retry results can also be missing the peer flag.
-    let owner = |cid: String| {
+    let owner = |cid: String, marked_peer: bool| {
         if receipt.receipt_id.is_some()
             && let Some(obs) =
                 solstone_core_segment::photo_observation::read_photo_observation(&dir)
             && let Some(asset) = obs.source.asset_id.as_deref()
-            && supplied_by_cloud_peer(journal, receipt, &cid, asset).ok()?
         {
-            return None;
+            let peer = supplied_by_cloud_peer(journal, receipt, &cid, asset, marked_peer).ok()?;
+            return (!peer).then_some(cid);
         }
-        Some(cid)
+        (!marked_peer).then_some(cid)
     };
     if let Ok(Some(proof)) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) {
         let proof_matches = receipt.receipt_id.is_none()
             || proof.get("receipt_id").and_then(|v| v.as_str()) == receipt.receipt_id.as_deref();
         if proof_matches {
-            if proof.get("cloud_peer_supply").and_then(|v| v.as_bool()) == Some(true) {
-                return None;
-            }
+            let marked_peer = proof["cloud_peer_supply"] == true;
             if let Some(cid) = proof
                 .get("ingest_cid")
                 .and_then(|v| v.as_str())
@@ -1762,15 +1787,18 @@ pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Optio
                 .filter(|s| !s.is_empty())
             {
                 return if proof["status"] == "kept" {
-                    owner(cid.to_owned())
+                    owner(cid.to_owned(), marked_peer)
                 } else {
-                    Some(cid.to_owned())
+                    (!marked_peer).then(|| cid.to_owned())
                 };
+            }
+            if marked_peer {
+                return None;
             }
         }
     }
     let cid = matching_ingest_cid(&dir, receipt).ok().flatten()?;
-    owner(cid)
+    owner(cid, false)
 }
 
 fn format_prior_receipt(
