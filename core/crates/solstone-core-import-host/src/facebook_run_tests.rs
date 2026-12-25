@@ -608,13 +608,13 @@ fn chats(path: &Path, more: bool) {
 
 /// Every chat in the journal: its stream and what each file says.
 fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
-    streams_matching(
+    expected_chats(
         journal,
         solstone_core_format::content::segment_items::messenger_stream,
     )
 }
 
-fn streams_matching(journal: &Path, accept: fn(&str) -> bool) -> BTreeMap<String, String> {
+fn expected_chats(journal: &Path, accept: fn(&str) -> bool) -> BTreeMap<String, String> {
     let mut found: BTreeMap<String, String> = BTreeMap::new();
     let Ok(days) = fs::read_dir(journal.join("chronicle")) else {
         return found;
@@ -625,9 +625,10 @@ fn streams_matching(journal: &Path, accept: fn(&str) -> bool) -> BTreeMap<String
         .flat_map(|rows| rows.flatten())
     {
         let name = stream.file_name().into_string().unwrap();
-        if !accept(&name) {
+        if !solstone_core_format::content::segment_items::chat_stream(&name) {
             continue;
         }
+        assert!(accept(&name), "chat in the wrong service: {name}");
         for segment in fs::read_dir(stream.path()).unwrap().flatten() {
             if let Ok(text) =
                 fs::read_to_string(segment.path().join("conversation_transcript.jsonl"))
@@ -1339,10 +1340,9 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
     let choices = &[("chats", "all"), ("pictures", "chats")];
     let first = bring_social("instagram", run_ig, j, FIRST, choices, |p| make(p, false));
     assert_eq!(first["entries"], 3, "{first}");
-    let held = streams_matching(j, instagram_chat_stream);
+    let held = expected_chats(j, instagram_chat_stream);
     assert_eq!(held.len(), 1);
     let (stream, text) = held.first_key_value().unwrap();
-    assert!(instagram_chat_stream(stream));
     assert!(
         text.contains("opening soon")
             && text.contains("on my way")
@@ -1375,7 +1375,7 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
     assert_eq!(words.len(), 2);
     assert!(words[0].0 == 1 && words[0].1.contains("first caption"));
     assert!(words[1].0 == 3 && words[1].1.contains("new neighbor"));
-    let messages = streams_matching(j, instagram_chat_stream);
+    let messages = expected_chats(j, instagram_chat_stream);
     assert_eq!(messages.len(), 1);
     assert_eq!(messages[stream].matches("opening soon").count(), 1);
     assert!(messages[stream].contains("doors open"));
